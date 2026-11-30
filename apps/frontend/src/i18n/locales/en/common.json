@@ -810,7 +810,7 @@
       },
       "organizedBy": "Organized by {{name}}",
       "reload": "Reload",
-      "searchPlaceholder": "Title, place or activity",
+      "searchPlaceholder": "Event, place, group or organizer",
       "seoTitle": "Events",
       "showAll": "Show all",
       "title": "Events"
