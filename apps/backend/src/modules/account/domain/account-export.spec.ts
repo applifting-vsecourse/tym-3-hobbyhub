@@ -1,0 +1,69 @@
+import { AccountExport, accountExportFiles, toCsv } from './account-export';
+
+const BOM = '\uFEFF';
+
+describe('toCsv', () => {
+  it('writes a header and rows with a BOM and CRLF', () => {
+    expect(toCsv(['a', 'b'], [['x', 1]])).toBe(`${BOM}a,b\r\nx,1\r\n`);
+  });
+
+  it('quotes commas, quotes and line breaks', () => {
+    expect(toCsv(['text'], [['Ahoj, "kluci"\nzítra']])).toBe(
+      `${BOM}text\r\n"Ahoj, ""kluci""\nzítra"\r\n`,
+    );
+  });
+
+  it('keeps a would-be formula as text', () => {
+    expect(toCsv(['text'], [['=HYPERLINK("x")'], ['-1'], ['@SUM']])).toBe(
+      `${BOM}text\r\n"'=HYPERLINK(""x"")"\r\n'-1\r\n'@SUM\r\n`,
+    );
+  });
+
+  it('leaves null and undefined empty and writes dates as ISO', () => {
+    expect(
+      toCsv(
+        ['a', 'b', 'c'],
+        [[null, undefined, new Date('2030-01-01T10:00:00Z')]],
+      ),
+    ).toBe(`${BOM}a,b,c\r\n,,2030-01-01T10:00:00.000Z\r\n`);
+  });
+});
+
+describe('accountExportFiles', () => {
+  const data: AccountExport = {
+    profile: [{ field: 'nickname', value: 'jana' }],
+    groups: [
+      {
+        group: 'Florbalisté',
+        kind: 'MEMBERSHIP',
+        state: 'MEMBER',
+        date: new Date('2030-01-01T00:00:00Z'),
+      },
+    ],
+    events: [],
+    texts: [{ kind: 'BIO', about: null, date: null, text: 'Hraju rád.' }],
+  };
+
+  it('makes one CSV per area', () => {
+    expect(Object.keys(accountExportFiles(data)).sort()).toEqual([
+      'events.csv',
+      'groups.csv',
+      'profile.csv',
+      'texts.csv',
+    ]);
+  });
+
+  it('puts the rows under their header', () => {
+    const files = accountExportFiles(data);
+    expect(files['profile.csv']).toBe(`${BOM}field,value\r\nnickname,jana\r\n`);
+    expect(files['groups.csv']).toBe(
+      `${BOM}group,kind,state,date\r\nFlorbalisté,MEMBERSHIP,MEMBER,2030-01-01T00:00:00.000Z\r\n`,
+    );
+    expect(files['events.csv']).toBe(
+      `${BOM}event,event_start,kind,state,date\r\n`,
+    );
+    expect(files['texts.csv']).toBe(
+      `${BOM}kind,about,date,text\r\nBIO,,,Hraju rád.\r\n`,
+    );
+  });
+});

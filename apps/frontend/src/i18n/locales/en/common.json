@@ -1,4 +1,40 @@
 {
+  "account": {
+    "data": {
+      "description": "Download a ZIP with everything HobbyHub knows about you: your profile, group memberships, event requests and participations, and the texts you wrote. Nobody else's data is in it.",
+      "download": "Download my data",
+      "downloading": "Preparing your data…",
+      "failed": "We couldn't download your data. Please try again.",
+      "title": "Your data"
+    },
+    "delete": {
+      "blockedHint": "Hand each event over to a co-organizer or cancel it; give each group another admin or cancel it. Then you can delete your account.",
+      "blockedIntro": "You can't delete your account yet. You are the only organizer of these events and groups:",
+      "blockerEvent": "Event · {{date}}",
+      "blockerGroup": "Group",
+      "cancel": "Keep my account",
+      "close": "Close",
+      "confirm": "Delete account for good",
+      "deleted": "Your account is deleted. Thanks for playing with us.",
+      "description": "Your account is deleted at once and for good, with everything you wrote in the app. It can't be undone.",
+      "exportHint": "Want to keep your data? Download it first.",
+      "failed": "We couldn't delete your account. Please try again.",
+      "loadError": "We couldn't check whether the account can be deleted.",
+      "loading": "Checking what you organize",
+      "open": "Delete account",
+      "passwordLabel": "Enter your password to confirm",
+      "passwordRequired": "Enter your password.",
+      "retry": "Try again",
+      "sheetTitle": "Delete your account for good?",
+      "title": "Delete account",
+      "tooManyAttempts": "Too many wrong attempts. Try again in 15 minutes.",
+      "warning": "Your profile, group memberships, event requests, ratings and the events and groups you organize alone are deleted. Events and groups with another organizer or admin go to them. You'll be signed out and won't be able to sign in with the same details again.",
+      "word": "DELETE",
+      "wordLabel": "Type {{word}} to confirm",
+      "wordMismatch": "Type the word DELETE exactly.",
+      "wrongPassword": "The password doesn't match. Your account is unchanged."
+    }
+  },
   "admin": {
     "administratorStatus": {
       "ACTIVE": "Active",
