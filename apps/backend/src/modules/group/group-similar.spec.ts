@@ -229,13 +229,26 @@ describeDb('similar groups', () => {
 
   it('reads where the user is now: the valid temporary place, else home', async () => {
     await inRolledBackTransaction(async ({ repository, createUser }) => {
-      const home = await createUser({
-        homeLatitude: PRAHA.latitude,
-        homeLongitude: PRAHA.longitude,
+      // CHECK user_home/temporary_location_all_or_nothing: a place is the
+      // whole address with its coordinates, or nothing.
+      const livesIn = (
+        city: string,
+        at: GeoPoint,
+      ): Partial<Prisma.UserCreateInput> => ({
+        homeStreet: 'Ulice 1',
+        homeCity: city,
+        homePostalCode: '11000',
+        homeCountry: 'Česko',
+        homeLatitude: at.latitude,
+        homeLongitude: at.longitude,
       });
+      const home = await createUser(livesIn('Praha', PRAHA));
       const away = await createUser({
-        homeLatitude: PRAHA.latitude,
-        homeLongitude: PRAHA.longitude,
+        ...livesIn('Praha', PRAHA),
+        temporaryStreet: 'Ulice 2',
+        temporaryCity: 'Brno',
+        temporaryPostalCode: '60200',
+        temporaryCountry: 'Česko',
         temporaryLatitude: BRNO.latitude,
         temporaryLongitude: BRNO.longitude,
         temporaryLocationValidUntil: new Date('2030-01-11T00:00:00Z'),
