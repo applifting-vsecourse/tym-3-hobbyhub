@@ -1103,6 +1103,9 @@
         "title": "Membership",
         "withdraw": "Withdraw request"
       },
+      "similar": {
+        "title": "Similar groups"
+      },
       "stats": {
         "average": "players on average",
         "meets": "meets",

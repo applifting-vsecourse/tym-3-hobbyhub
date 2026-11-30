@@ -37,6 +37,7 @@ import {
 } from './dto/group.response.dto';
 import { MyGroupResponseDto } from './dto/my-group.response.dto';
 import { NearbyGroupsResponseDto } from './dto/nearby-groups.response.dto';
+import { SimilarGroupsResponseDto } from './dto/similar-groups.response.dto';
 import { TransferOwnershipDto } from './dto/transfer-ownership.dto';
 import { UpdateGroupDto } from './dto/update-group.dto';
 import { UpdateMemberRoleDto } from './dto/update-member-role.dto';
@@ -145,6 +146,25 @@ export class GroupsController {
   ): Promise<GroupResponseDto> {
     const group = await this.groupsService.getPublicGroup(id, user);
     return GroupResponseDto.fromDomain(group);
+  }
+
+  // #305: groups like this one, under the detail. Open to visitors; whoever
+  // may not see the group gets the same 404 as the detail.
+  @Get(':id/similar')
+  @UseGuards(OptionalUserGuard)
+  @ApiOperation({
+    summary:
+      'Up to 4 public groups of the same activity category, nearest first',
+  })
+  @ApiResponse({ status: 200, type: SimilarGroupsResponseDto })
+  @ApiResponse({ status: 404, description: 'Group not found or not public' })
+  async similar(
+    @OptionalUser() user: Identity | undefined,
+    @Param('id') id: string,
+  ): Promise<SimilarGroupsResponseDto> {
+    return SimilarGroupsResponseDto.fromDomain(
+      await this.groupsService.listSimilarGroups(id, user),
+    );
   }
 
   @Get(':id/stats')
