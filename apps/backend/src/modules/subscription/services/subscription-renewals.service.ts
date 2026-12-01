@@ -1,5 +1,6 @@
 import {
   hasRunOut,
+  isAccountClosed,
   isRenewalDue,
   periodPaidAt,
   PREMIUM_CURRENCY,
@@ -10,6 +11,7 @@ import {
   RenewalCandidate,
   SubscriptionRepository,
 } from '@/modules/subscription/repositories/subscription.repository';
+import { SubscriptionRefundsService } from '@/modules/subscription/services/subscription-refunds.service';
 import { PaymentGateway } from '@/shared/payment-gateway/payment-gateway';
 import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
@@ -22,8 +24,10 @@ const errorMessageOf = (error: unknown): string =>
  * of the subscriptions that end within the hour, so premium never drops out
  * between two periods. A failed charge ends the renewals; premium still runs
  * to the end of what was paid. Cancelled subscriptions that ran out, and
- * those of blocked or deleted accounts, stop renewing. One backend instance
- * runs it; two passes never overlap.
+ * those of blocked or deleted accounts, stop renewing. A renewal the user
+ * cancelled while it was charged is refunded; refunds the gateway refused
+ * before are tried again. One backend instance runs it; two passes never
+ * overlap.
  */
 @Injectable()
 export class SubscriptionRenewalsService implements OnApplicationBootstrap {
@@ -33,6 +37,7 @@ export class SubscriptionRenewalsService implements OnApplicationBootstrap {
   constructor(
     private readonly repository: SubscriptionRepository,
     private readonly gateway: PaymentGateway,
+    private readonly refunds: SubscriptionRefundsService,
   ) {}
 
   onApplicationBootstrap(): void {
@@ -70,17 +75,21 @@ export class SubscriptionRenewalsService implements OnApplicationBootstrap {
         `Subscription renewal pass failed: ${errorMessageOf(error)}`,
         error instanceof Error ? error.stack : undefined,
       );
+    }
+    try {
+      await this.refunds.retryStuck(now);
+    } catch (error) {
+      this.logger.error(
+        `Retrying refunds failed: ${errorMessageOf(error)}`,
+        error instanceof Error ? error.stack : undefined,
+      );
     } finally {
       this.running = false;
     }
   }
 
   private async handle(candidate: RenewalCandidate, now: Date): Promise<void> {
-    if (
-      candidate.userStatus === 'BLOCKED' ||
-      candidate.userStatus === 'DELETED' ||
-      hasRunOut(candidate, now)
-    ) {
+    if (isAccountClosed(candidate.userStatus) || hasRunOut(candidate, now)) {
       await this.repository.expire(candidate.userId);
       return;
     }
@@ -114,7 +123,7 @@ export class SubscriptionRenewalsService implements OnApplicationBootstrap {
         );
         return { outcome: 'FAILED' as const, gatewayPaymentId: null };
       });
-    await this.repository.decidePayment({
+    const decided = await this.repository.decidePayment({
       paymentId: payment.id,
       userId: candidate.userId,
       decision: {
@@ -123,10 +132,26 @@ export class SubscriptionRenewalsService implements OnApplicationBootstrap {
         paymentMethodId: null,
         cardLast4: null,
       },
+      // Cancelled while it was charged: the cancellation stands, the money
+      // goes back.
+      isPayable: (subscription) =>
+        subscription !== null && isRenewalDue(subscription, now),
       periodFor: (subscription) => periodPaidAt(subscription, now),
       expireOnFailure: true,
       now,
     });
-    this.logger.log(`Renewal of ${candidate.userId}: ${charge.outcome}`);
+    if (decided === 'REFUND_DUE' && charge.gatewayPaymentId) {
+      await this.refunds.refund({
+        paymentId: payment.id,
+        gatewayPaymentId: charge.gatewayPaymentId,
+        amount: payment.amount,
+        currency: payment.currency,
+      });
+    }
+    this.logger.log(
+      `Renewal of ${candidate.userId}: ${
+        decided === 'REFUND_DUE' ? 'REFUNDED' : charge.outcome
+      }`,
+    );
   }
 }

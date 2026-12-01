@@ -1,4 +1,5 @@
 import {
+  accountViolations,
   addMonth,
   cancelViolations,
   cardChangeViolations,
@@ -156,15 +157,46 @@ describe('hasRunOut', () => {
 
 describe('checkoutViolations', () => {
   it('lets someone without a renewing subscription buy', () => {
-    expect(checkoutViolations(null)).toEqual([]);
-    expect(checkoutViolations(subscription({ status: 'EXPIRED' }))).toEqual([]);
+    expect(checkoutViolations(null, NOW)).toEqual([]);
+    expect(
+      checkoutViolations(
+        subscription({ status: 'EXPIRED', currentPeriodEnd: later(-DAY) }),
+        NOW,
+      ),
+    ).toEqual([]);
   });
 
   it('refuses a second subscription; a cancelled one is resumed instead', () => {
-    expect(checkoutViolations(subscription())).toEqual(['ALREADY_SUBSCRIBED']);
+    expect(checkoutViolations(subscription(), NOW)).toEqual([
+      'ALREADY_SUBSCRIBED',
+    ]);
     expect(
-      checkoutViolations(subscription({ cancelAtPeriodEnd: true })),
+      checkoutViolations(subscription({ cancelAtPeriodEnd: true }), NOW),
     ).toEqual(['ALREADY_SUBSCRIBED']);
+  });
+
+  // Review #310: the hourly job has not marked it expired yet, or a renewal
+  // got stuck pending; premium does not run, so it can be bought.
+  it('lets someone buy whose period ended while still marked active', () => {
+    expect(
+      checkoutViolations(
+        subscription({ cancelAtPeriodEnd: true, currentPeriodEnd: NOW }),
+        NOW,
+      ),
+    ).toEqual([]);
+    expect(
+      checkoutViolations(subscription({ currentPeriodEnd: later(-HOUR) }), NOW),
+    ).toEqual([]);
+  });
+});
+
+describe('accountViolations', () => {
+  it('refuses a blocked, deleted or unknown account', () => {
+    expect(accountViolations('ACTIVE')).toEqual([]);
+    expect(accountViolations('RESTRICTED')).toEqual([]);
+    expect(accountViolations('BLOCKED')).toEqual(['ACCOUNT_CLOSED']);
+    expect(accountViolations('DELETED')).toEqual(['ACCOUNT_CLOSED']);
+    expect(accountViolations(null)).toEqual(['ACCOUNT_CLOSED']);
   });
 });
 

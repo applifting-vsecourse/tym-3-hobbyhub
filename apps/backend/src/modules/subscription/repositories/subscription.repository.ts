@@ -1,6 +1,7 @@
 import { PrismaService } from '@/core/prisma/prisma.service';
 import { Prisma } from '@/generated/prisma/client';
 import {
+  AccountStatus,
   PaidPeriod,
   Payment,
   PaymentStatus,
@@ -43,8 +44,23 @@ const HISTORY_LIMIT = 100;
 
 /** A subscription the renewal job looks at, with its owner's account state. */
 export type RenewalCandidate = Subscription & {
-  userStatus: 'ACTIVE' | 'RESTRICTED' | 'BLOCKED' | 'DELETED';
+  userStatus: AccountStatus;
 };
+
+/** A payment that went through but pays for nothing, to be returned. */
+export type RefundDue = {
+  paymentId: string;
+  gatewayPaymentId: string;
+  amount: number;
+  currency: string;
+};
+
+/**
+ * What deciding a payment did: APPLIED as the gateway said, REFUND_DUE when
+ * it went through but `isPayable` no longer held (the caller refunds it),
+ * ALREADY_DECIDED when someone decided it before.
+ */
+export type DecideResult = 'APPLIED' | 'REFUND_DUE' | 'ALREADY_DECIDED';
 
 /** How the gateway decided a payment. */
 export type PaymentDecision = {
@@ -84,6 +100,14 @@ export class SubscriptionRepository {
     });
   }
 
+  async findAccountStatus(userId: string): Promise<AccountStatus | null> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { status: true },
+    });
+    return user?.status ?? null;
+  }
+
   findPayment(id: string): Promise<Payment | null> {
     return this.prisma.payment.findUnique({
       where: { id },
@@ -111,19 +135,22 @@ export class SubscriptionRepository {
   }
 
   /**
-   * Decides a pending payment, once: false when it was decided already. A
-   * paid one moves the subscription to the period `periodFor` gives for the
-   * subscription as it is now; `expireOnFailure` ends the renewals of a
+   * Decides a pending payment, once. A paid one moves the subscription to
+   * the period `periodFor` gives for the subscription as it is now, if
+   * `isPayable` still holds for it then: a second checkout paid in another
+   * tab, or a renewal the user cancelled while it was being charged, is
+   * marked for refund instead. `expireOnFailure` ends the renewals of a
    * subscription whose renewal failed.
    */
   decidePayment(data: {
     paymentId: string;
     userId: string;
     decision: PaymentDecision;
+    isPayable: (subscription: Subscription | null) => boolean;
     periodFor: (subscription: Subscription | null) => PaidPeriod;
     expireOnFailure: boolean;
     now: Date;
-  }): Promise<boolean> {
+  }): Promise<DecideResult> {
     const { paymentId, userId, decision, now } = data;
     return this.prisma.$transaction(async (tx) => {
       await this.lockUser(tx, userId);
@@ -136,20 +163,31 @@ export class SubscriptionRepository {
             decidedAt: now,
           },
         });
-        if (count === 0) return false;
+        if (count === 0) return 'ALREADY_DECIDED';
         if (decision.outcome === 'FAILED' && data.expireOnFailure) {
           await tx.subscription.updateMany({
             where: { userId, status: 'ACTIVE' },
             data: { status: 'EXPIRED' },
           });
         }
-        return true;
+        return 'APPLIED';
       }
 
       const subscription = await tx.subscription.findUnique({
         where: { userId },
         select: subscriptionSelect,
       });
+      if (!data.isPayable(subscription)) {
+        const { count } = await tx.payment.updateMany({
+          where: { id: paymentId, userId, status: 'PENDING' },
+          data: {
+            status: 'REFUND_PENDING',
+            gatewayPaymentId: decision.gatewayPaymentId,
+            decidedAt: now,
+          },
+        });
+        return count === 0 ? 'ALREADY_DECIDED' : 'REFUND_DUE';
+      }
       const period = data.periodFor(subscription);
       const { count } = await tx.payment.updateMany({
         where: { id: paymentId, userId, status: 'PENDING' },
@@ -161,7 +199,7 @@ export class SubscriptionRepository {
           decidedAt: now,
         },
       });
-      if (count === 0) return false;
+      if (count === 0) return 'ALREADY_DECIDED';
       const fields = {
         status: 'ACTIVE' as const,
         currentPeriodStart: period.currentPeriodStart,
@@ -179,14 +217,14 @@ export class SubscriptionRepository {
         create: { userId, ...fields },
         update: fields,
       });
-      return true;
+      return 'APPLIED';
     });
   }
 
   /**
    * Decides a pending card verification, once: false when it was decided
-   * already. A verified card was refunded and becomes the one the renewals
-   * are charged to, if the subscription still renews.
+   * already. A verified card becomes the one the renewals are charged to, if
+   * the subscription still renews, and the 1 Kč waits for its refund.
    */
   decideCardVerification(data: {
     paymentId: string;
@@ -208,7 +246,7 @@ export class SubscriptionRepository {
         },
         data: {
           status: verified
-            ? 'REFUNDED'
+            ? 'REFUND_PENDING'
             : decision.outcome === 'CANCELLED'
               ? 'CANCELLED'
               : 'FAILED',
@@ -228,6 +266,41 @@ export class SubscriptionRepository {
       }
       return true;
     });
+  }
+
+  /** The gateway took the refund. */
+  async markRefunded(paymentId: string): Promise<void> {
+    await this.prisma.payment.updateMany({
+      where: { id: paymentId, status: 'REFUND_PENDING' },
+      data: { status: 'REFUNDED' },
+    });
+  }
+
+  /**
+   * Refunds still waiting since before `decidedBefore`, for the hourly job to
+   * try again; newer ones may still be in the hands of whoever decided them.
+   */
+  async findRefundsDue(decidedBefore: Date): Promise<RefundDue[]> {
+    const rows = await this.prisma.payment.findMany({
+      where: {
+        status: 'REFUND_PENDING',
+        gatewayPaymentId: { not: null },
+        decidedAt: { lt: decidedBefore },
+      },
+      select: {
+        id: true,
+        gatewayPaymentId: true,
+        amount: true,
+        currency: true,
+      },
+      orderBy: { decidedAt: 'asc' },
+    });
+    return rows.map((row) => ({
+      paymentId: row.id,
+      gatewayPaymentId: row.gatewayPaymentId!,
+      amount: row.amount,
+      currency: row.currency,
+    }));
   }
 
   /** Active subscriptions whose period ends by `until`, for the renewal job. */

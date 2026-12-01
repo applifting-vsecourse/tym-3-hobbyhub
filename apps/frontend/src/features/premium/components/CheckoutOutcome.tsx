@@ -54,6 +54,14 @@ export function CheckoutOutcome({ completion, isError }: CheckoutOutcomeProps) {
       </Alert>
     )
   }
+  if (outcome === "REFUNDED") {
+    return (
+      <Alert role="status">
+        <CircleAlert aria-hidden />
+        <AlertDescription>{t("premium.outcome.refunded")}</AlertDescription>
+      </Alert>
+    )
+  }
   const message =
     outcome === "FAILED"
       ? isCardChange

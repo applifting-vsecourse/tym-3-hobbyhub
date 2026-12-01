@@ -4,16 +4,17 @@ import { useTranslation } from "react-i18next"
 
 import { ROUTES } from "@/app/routes"
 import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 
-/** #297: the way from Nastavení to the user's premium. */
-export function PremiumSettingsLink() {
+/** #297: the way to the user's premium from Nastavení and from the profile. */
+export function PremiumSettingsLink({ className }: { className?: string }) {
   const { t } = useTranslation()
   const headingId = useId()
 
   return (
     <section
       aria-labelledby={headingId}
-      className="flex flex-col items-start gap-4 border-t border-border pt-8"
+      className={cn("flex flex-col items-start gap-4 border-t border-border pt-8", className)}
     >
       <div className="flex flex-col gap-1">
         <h2
@@ -27,6 +28,7 @@ export function PremiumSettingsLink() {
       <Button
         asChild
         variant="outline"
+        className="max-md:h-11"
       >
         <Link to={ROUTES.premium}>{t("premium.settings.manage")}</Link>
       </Button>

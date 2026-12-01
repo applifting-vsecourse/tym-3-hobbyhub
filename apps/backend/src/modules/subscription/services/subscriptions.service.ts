@@ -1,4 +1,5 @@
 import {
+  accountViolations,
   cancelViolations,
   CARD_VERIFICATION_AMOUNT,
   cardChangeViolations,
@@ -14,6 +15,7 @@ import {
   SubscriptionViolation,
 } from '@/modules/subscription/domain/subscription';
 import { SubscriptionRepository } from '@/modules/subscription/repositories/subscription.repository';
+import { SubscriptionRefundsService } from '@/modules/subscription/services/subscription-refunds.service';
 import { Identity } from '@/shared/auth/domain/identity';
 import { Config } from '@/shared/config/config.service';
 import {
@@ -32,6 +34,7 @@ const VIOLATION_MESSAGES: Record<SubscriptionViolation, string> = {
   NOT_SUBSCRIBED: 'There is no active subscription',
   ALREADY_CANCELLED: 'The subscription is cancelled already',
   NOT_CANCELLED: 'The subscription is not cancelled',
+  ACCOUNT_CLOSED: 'The account is blocked or deleted',
 };
 
 const assertNoViolations = (violations: SubscriptionViolation[]): void => {
@@ -53,6 +56,12 @@ export const PREMIUM_PAGE_PATH = '/premium';
 /** What the payment the user came back with was for. */
 export type CheckoutPurpose = 'SUBSCRIPTION' | 'CARD_CHANGE';
 
+/**
+ * How the payment ended: as the gateway decided, or REFUNDED when it went
+ * through for a period paid already (another tab paid first) and is returned.
+ */
+export type CompletionOutcome = CheckoutOutcome | 'REFUNDED';
+
 /** The user's own view of premium. */
 export type SubscriptionView = {
   isPremium: boolean;
@@ -69,6 +78,7 @@ export class SubscriptionsService {
   constructor(
     private readonly repository: SubscriptionRepository,
     private readonly gateway: PaymentGateway,
+    private readonly refunds: SubscriptionRefundsService,
     private readonly config: Config,
   ) {}
 
@@ -85,9 +95,13 @@ export class SubscriptionsService {
   }
 
   /** Starts a payment; the user finishes it on the gateway's page. */
-  async startCheckout(user: Identity): Promise<{ redirectUrl: string }> {
+  async startCheckout(
+    user: Identity,
+    now: Date = new Date(),
+  ): Promise<{ redirectUrl: string }> {
+    await this.assertAccountOpen(user);
     const subscription = await this.repository.findSubscription(user.id);
-    assertNoViolations(checkoutViolations(subscription));
+    assertNoViolations(checkoutViolations(subscription, now));
     return this.checkout(user, 'INITIAL', PREMIUM_MONTHLY_PRICE);
   }
 
@@ -99,9 +113,18 @@ export class SubscriptionsService {
     user: Identity,
     now: Date = new Date(),
   ): Promise<{ redirectUrl: string }> {
+    await this.assertAccountOpen(user);
     const subscription = await this.repository.findSubscription(user.id);
     assertNoViolations(cardChangeViolations(subscription, now));
     return this.checkout(user, 'CARD_VERIFICATION', CARD_VERIFICATION_AMOUNT);
+  }
+
+  // The guard checks only the session; a blocked or deleted account must not
+  // start paying, nor take back a cancellation, while its session lives.
+  private async assertAccountOpen(user: Identity): Promise<void> {
+    assertNoViolations(
+      accountViolations(await this.repository.findAccountStatus(user.id)),
+    );
   }
 
   private async checkout(
@@ -132,14 +155,19 @@ export class SubscriptionsService {
 
   /**
    * Decides the payment from the result the gateway sent back with the user.
-   * Bringing the same result again changes nothing.
+   * Bringing the same result again changes nothing. Money that went through
+   * for nothing — the card verification, a second checkout when another tab
+   * paid first — is refunded.
    */
   async completeCheckout(
     user: Identity,
     token: string,
     now: Date = new Date(),
   ): Promise<
-    SubscriptionView & { outcome: CheckoutOutcome; purpose: CheckoutPurpose }
+    SubscriptionView & {
+      outcome: CompletionOutcome;
+      purpose: CheckoutPurpose;
+    }
   > {
     const result = await this.gateway.verifyCheckoutResult(token);
     if (!result) {
@@ -166,13 +194,18 @@ export class SubscriptionsService {
         now,
       });
       // Refunded once, by whoever decided it; the same result again does not
-      // refund twice.
+      // refund twice. A refund the gateway refused waits for the hourly job.
       if (
         decided &&
         result.outcome === 'SUCCEEDED' &&
         result.gatewayPaymentId
       ) {
-        await this.refundVerification(payment, result.gatewayPaymentId);
+        await this.refunds.refund({
+          paymentId: payment.id,
+          gatewayPaymentId: result.gatewayPaymentId,
+          amount: payment.amount,
+          currency: payment.currency,
+        });
       }
       return {
         outcome: result.outcome,
@@ -181,40 +214,41 @@ export class SubscriptionsService {
       };
     }
 
-    await this.repository.decidePayment({
+    const decided = await this.repository.decidePayment({
       paymentId: payment.id,
       userId: user.id,
       decision,
+      // Paid in two tabs: the one decided second finds premium running.
+      isPayable: (subscription) =>
+        checkoutViolations(subscription, now).length === 0,
       periodFor: (subscription) => periodPaidAt(subscription, now),
       expireOnFailure: false,
       now,
     });
+    if (decided === 'REFUND_DUE') {
+      if (result.gatewayPaymentId) {
+        await this.refunds.refund({
+          paymentId: payment.id,
+          gatewayPaymentId: result.gatewayPaymentId,
+          amount: payment.amount,
+          currency: payment.currency,
+        });
+      } else {
+        this.logger.error(
+          `Payment ${payment.id} is to be refunded but has no gateway id`,
+        );
+      }
+    }
+    // The same result brought again says what was decided the first time.
+    const isRefunded =
+      decided === 'REFUND_DUE' ||
+      (decided === 'ALREADY_DECIDED' &&
+        (payment.status === 'REFUND_PENDING' || payment.status === 'REFUNDED'));
     return {
-      outcome: result.outcome,
+      outcome: isRefunded ? 'REFUNDED' : result.outcome,
       purpose: 'SUBSCRIPTION',
       ...(await this.getMine(user, now)),
     };
-  }
-
-  // The card is changed already; a refund the gateway refused is logged for
-  // someone to return by hand rather than undoing the change.
-  private async refundVerification(
-    payment: Payment,
-    gatewayPaymentId: string,
-  ): Promise<void> {
-    try {
-      await this.gateway.refund({
-        gatewayPaymentId,
-        amount: payment.amount,
-        currency: payment.currency,
-      });
-    } catch (error) {
-      this.logger.error(
-        `Refund of card verification ${payment.id} failed: ${
-          error instanceof Error ? error.message : String(error)
-        }`,
-      );
-    }
   }
 
   /** No refund: premium runs to the end of the paid period. */
@@ -233,6 +267,7 @@ export class SubscriptionsService {
     user: Identity,
     now: Date = new Date(),
   ): Promise<SubscriptionView> {
+    await this.assertAccountOpen(user);
     const subscription = await this.repository.findSubscription(user.id);
     assertNoViolations(resumeViolations(subscription, now));
     await this.repository.setCancelAtPeriodEnd(user.id, false);

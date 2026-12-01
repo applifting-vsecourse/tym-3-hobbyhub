@@ -12,6 +12,7 @@ import {
 } from '@/shared/payment-gateway/payment-gateway';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { mock, MockProxy } from 'jest-mock-extended';
+import { SubscriptionRefundsService } from './subscription-refunds.service';
 import { SubscriptionsService } from './subscriptions.service';
 
 // #297, ADR-0032.
@@ -62,13 +63,15 @@ describe('SubscriptionsService', () => {
   ): {
     repository: MockProxy<SubscriptionRepository>;
     gateway: MockProxy<PaymentGateway>;
+    refunds: MockProxy<SubscriptionRefundsService>;
     service: SubscriptionsService;
   } => {
     const repository = mock<SubscriptionRepository>();
     repository.findSubscription.mockResolvedValue(current);
     repository.createPendingPayment.mockResolvedValue(pending);
     repository.findPayment.mockResolvedValue(pending);
-    repository.decidePayment.mockResolvedValue(true);
+    repository.findAccountStatus.mockResolvedValue('ACTIVE');
+    repository.decidePayment.mockResolvedValue('APPLIED');
     repository.decideCardVerification.mockResolvedValue(true);
     repository.setCancelAtPeriodEnd.mockResolvedValue(true);
     const gateway = mock<PaymentGateway>();
@@ -77,10 +80,13 @@ describe('SubscriptionsService', () => {
       redirectUrl: 'http://front.test/mock-gateway/checkout?session=s',
     });
     gateway.verifyCheckoutResult.mockResolvedValue(result());
+    const refunds = mock<SubscriptionRefundsService>();
+    refunds.refund.mockResolvedValue(true);
     return {
       repository,
       gateway,
-      service: new SubscriptionsService(repository, gateway, config),
+      refunds,
+      service: new SubscriptionsService(repository, gateway, refunds, config),
     };
   };
 
@@ -110,7 +116,7 @@ describe('SubscriptionsService', () => {
     it('makes a pending payment of 99 Kč and sends the user to the gateway', async () => {
       const { service, repository, gateway } = setup();
 
-      await expect(service.startCheckout(user)).resolves.toEqual({
+      await expect(service.startCheckout(user, NOW)).resolves.toEqual({
         redirectUrl: 'http://front.test/mock-gateway/checkout?session=s',
       });
       expect(repository.createPendingPayment).toHaveBeenCalledWith({
@@ -132,18 +138,42 @@ describe('SubscriptionsService', () => {
     });
 
     it('lets someone whose subscription expired buy again', async () => {
-      const { service } = setup(subscription({ status: 'EXPIRED' }));
-      await expect(service.startCheckout(user)).resolves.toBeDefined();
+      const { service } = setup(
+        subscription({ status: 'EXPIRED', currentPeriodEnd: later(-DAY) }),
+      );
+      await expect(service.startCheckout(user, NOW)).resolves.toBeDefined();
+    });
+
+    // Review #310: cancelled and run out, the hourly job not there yet.
+    it('lets someone buy whose cancelled subscription ran out before the job expired it', async () => {
+      const { service } = setup(
+        subscription({ cancelAtPeriodEnd: true, currentPeriodEnd: NOW }),
+      );
+      await expect(service.startCheckout(user, NOW)).resolves.toBeDefined();
     });
 
     it('refuses a second subscription', async () => {
       const { service, repository } = setup(subscription());
 
-      await expect(service.startCheckout(user)).rejects.toBeInstanceOf(
+      await expect(service.startCheckout(user, NOW)).rejects.toBeInstanceOf(
         BadRequestException,
       );
       expect(repository.createPendingPayment).not.toHaveBeenCalled();
     });
+
+    // Review #310: the guard checks only the session.
+    it.each([['BLOCKED' as const], ['DELETED' as const]])(
+      'refuses a %s account',
+      async (status) => {
+        const { service, repository } = setup();
+        repository.findAccountStatus.mockResolvedValue(status);
+
+        await expect(service.startCheckout(user, NOW)).rejects.toBeInstanceOf(
+          BadRequestException,
+        );
+        expect(repository.createPendingPayment).not.toHaveBeenCalled();
+      },
+    );
   });
 
   describe('completeCheckout', () => {
@@ -174,6 +204,51 @@ describe('SubscriptionsService', () => {
         end: addMonth(NOW),
         currentPeriodStart: NOW,
       });
+    });
+
+    // Review #310: paid in two tabs, the second finds premium running.
+    it('pays only while premium does not run yet', async () => {
+      const { service, repository } = setup();
+
+      await service.completeCheckout(user, 'token', NOW);
+      const { isPayable } = repository.decidePayment.mock.calls[0][0];
+      expect(isPayable(null)).toBe(true);
+      expect(isPayable(subscription({ status: 'EXPIRED' }))).toBe(true);
+      expect(isPayable(subscription({ currentPeriodEnd: NOW }))).toBe(true);
+      expect(isPayable(subscription())).toBe(false);
+    });
+
+    it('refunds a second payment for a period paid already', async () => {
+      const { service, repository, refunds } = setup(subscription());
+      repository.decidePayment.mockResolvedValue('REFUND_DUE');
+
+      await expect(
+        service.completeCheckout(user, 'token', NOW),
+      ).resolves.toMatchObject({
+        outcome: 'REFUNDED',
+        purpose: 'SUBSCRIPTION',
+        isPremium: true,
+      });
+      expect(refunds.refund).toHaveBeenCalledWith({
+        paymentId: 'pay1',
+        gatewayPaymentId: 'pi1',
+        amount: 9900,
+        currency: 'CZK',
+      });
+    });
+
+    it('says refunded again, without refunding twice, when the same result comes back', async () => {
+      const { service, repository, refunds } = setup(subscription());
+      repository.findPayment.mockResolvedValue({
+        ...pending,
+        status: 'REFUND_PENDING',
+      });
+      repository.decidePayment.mockResolvedValue('ALREADY_DECIDED');
+
+      await expect(
+        service.completeCheckout(user, 'token', NOW),
+      ).resolves.toMatchObject({ outcome: 'REFUNDED' });
+      expect(refunds.refund).not.toHaveBeenCalled();
     });
 
     it('passes on a declined or cancelled result', async () => {
@@ -247,6 +322,18 @@ describe('SubscriptionsService', () => {
       expect(repository.setCancelAtPeriodEnd).toHaveBeenCalledWith('u1', false);
     });
 
+    it('refuses to resume for a blocked account', async () => {
+      const { service, repository } = setup(
+        subscription({ cancelAtPeriodEnd: true }),
+      );
+      repository.findAccountStatus.mockResolvedValue('BLOCKED');
+
+      await expect(service.resume(user, NOW)).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
+      expect(repository.setCancelAtPeriodEnd).not.toHaveBeenCalled();
+    });
+
     it('refuses to resume what is not cancelled', async () => {
       const { service } = setup(subscription());
       await expect(service.resume(user, NOW)).rejects.toBeInstanceOf(
@@ -297,8 +384,18 @@ describe('SubscriptionsService', () => {
       expect(repository.createPendingPayment).not.toHaveBeenCalled();
     });
 
+    it('refuses a card change for a blocked account', async () => {
+      const { service, repository } = setup(subscription());
+      repository.findAccountStatus.mockResolvedValue('BLOCKED');
+
+      await expect(service.startCardChange(user, NOW)).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
+      expect(repository.createPendingPayment).not.toHaveBeenCalled();
+    });
+
     it('saves a verified card and refunds the 1 Kč', async () => {
-      const { service, repository, gateway } = setup(subscription());
+      const { service, repository, refunds } = setup(subscription());
       repository.findPayment.mockResolvedValue(verification);
 
       await expect(
@@ -319,7 +416,8 @@ describe('SubscriptionsService', () => {
         now: NOW,
       });
       expect(repository.decidePayment).not.toHaveBeenCalled();
-      expect(gateway.refund).toHaveBeenCalledWith({
+      expect(refunds.refund).toHaveBeenCalledWith({
+        paymentId: 'pay1',
         gatewayPaymentId: 'pi1',
         amount: 100,
         currency: 'CZK',
@@ -327,16 +425,16 @@ describe('SubscriptionsService', () => {
     });
 
     it('does not refund twice when the same result comes again', async () => {
-      const { service, repository, gateway } = setup(subscription());
+      const { service, repository, refunds } = setup(subscription());
       repository.findPayment.mockResolvedValue(verification);
       repository.decideCardVerification.mockResolvedValue(false);
 
       await service.completeCheckout(user, 'token', NOW);
-      expect(gateway.refund).not.toHaveBeenCalled();
+      expect(refunds.refund).not.toHaveBeenCalled();
     });
 
     it('refunds nothing for a declined card', async () => {
-      const { service, repository, gateway } = setup(subscription());
+      const { service, repository, gateway, refunds } = setup(subscription());
       repository.findPayment.mockResolvedValue(verification);
       gateway.verifyCheckoutResult.mockResolvedValue(
         result({ outcome: 'FAILED', paymentMethodId: null, cardLast4: null }),
@@ -345,13 +443,13 @@ describe('SubscriptionsService', () => {
       await expect(
         service.completeCheckout(user, 'token', NOW),
       ).resolves.toMatchObject({ outcome: 'FAILED', purpose: 'CARD_CHANGE' });
-      expect(gateway.refund).not.toHaveBeenCalled();
+      expect(refunds.refund).not.toHaveBeenCalled();
     });
 
-    it('keeps the new card when the refund fails', async () => {
-      const { service, repository, gateway } = setup(subscription());
+    it('keeps the new card when the refund waits for a retry', async () => {
+      const { service, repository, refunds } = setup(subscription());
       repository.findPayment.mockResolvedValue(verification);
-      gateway.refund.mockRejectedValue(new Error('gateway down'));
+      refunds.refund.mockResolvedValue(false);
 
       await expect(
         service.completeCheckout(user, 'token', NOW),

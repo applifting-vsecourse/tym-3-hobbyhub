@@ -1404,6 +1404,7 @@
     "language": {
       "label": "Jazyk"
     },
+    "premium": "Premium",
     "profile": "Můj profil",
     "settings": "Nastavení",
     "signIn": "Přihlásit se",
@@ -2466,6 +2467,7 @@
       "error": "Platbu se nepodařilo dokončit. Zkuste to prosím znovu.",
       "failed": "Platba byla zamítnuta a nic se nestrhlo. Zkuste to prosím jinou kartou.",
       "finishing": "Dokončujeme platbu…",
+      "refunded": "Premium už máte zaplacené z jiné platby, třeba z druhé záložky. Tuto platbu vám vracíme.",
       "succeeded": "Zaplaceno. Premium máte do {{date}}."
     },
     "payments": {

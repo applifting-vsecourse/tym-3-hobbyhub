@@ -5,6 +5,7 @@ import {
 } from '@/modules/subscription/repositories/subscription.repository';
 import { PaymentGateway } from '@/shared/payment-gateway/payment-gateway';
 import { mock, MockProxy } from 'jest-mock-extended';
+import { SubscriptionRefundsService } from './subscription-refunds.service';
 import { SubscriptionRenewalsService } from './subscription-renewals.service';
 
 // #297, ADR-0032: the hourly renewals.
@@ -46,21 +47,24 @@ describe('SubscriptionRenewalsService', () => {
   ): {
     repository: MockProxy<SubscriptionRepository>;
     gateway: MockProxy<PaymentGateway>;
+    refunds: MockProxy<SubscriptionRefundsService>;
     service: SubscriptionRenewalsService;
   } => {
     const repository = mock<SubscriptionRepository>();
     repository.findRenewalCandidates.mockResolvedValue(candidates);
     repository.claimRenewal.mockResolvedValue(claimed);
-    repository.decidePayment.mockResolvedValue(true);
+    repository.decidePayment.mockResolvedValue('APPLIED');
     const gateway = mock<PaymentGateway>();
     gateway.chargeSaved.mockResolvedValue({
       outcome: 'SUCCEEDED',
       gatewayPaymentId: 'pi9',
     });
+    const refunds = mock<SubscriptionRefundsService>();
     return {
       repository,
       gateway,
-      service: new SubscriptionRenewalsService(repository, gateway),
+      refunds,
+      service: new SubscriptionRenewalsService(repository, gateway, refunds),
     };
   };
 
@@ -98,8 +102,40 @@ describe('SubscriptionRenewalsService', () => {
     });
   });
 
+  it('pays only while the renewal is still due', async () => {
+    const due = candidate();
+    const { service, repository } = setup([due]);
+
+    await service.tick(NOW);
+    const { isPayable } = repository.decidePayment.mock.calls[0][0];
+    expect(isPayable(due)).toBe(true);
+    expect(isPayable(null)).toBe(false);
+    // Review #310: cancelled while the card was being charged.
+    expect(isPayable({ ...due, cancelAtPeriodEnd: true })).toBe(false);
+  });
+
+  it('refunds a renewal cancelled while it was charged', async () => {
+    const { service, repository, refunds } = setup([candidate()]);
+    repository.decidePayment.mockResolvedValue('REFUND_DUE');
+
+    await service.tick(NOW);
+    expect(refunds.refund).toHaveBeenCalledWith({
+      paymentId: 'pay9',
+      gatewayPaymentId: 'pi9',
+      amount: 9900,
+      currency: 'CZK',
+    });
+  });
+
+  it('tries the stuck refunds again on every pass', async () => {
+    const { service, refunds } = setup([]);
+
+    await service.tick(NOW);
+    expect(refunds.retryStuck).toHaveBeenCalledWith(NOW);
+  });
+
   it('records a declined renewal, which ends the renewals', async () => {
-    const { service, repository, gateway } = setup([candidate()]);
+    const { service, repository, gateway, refunds } = setup([candidate()]);
     gateway.chargeSaved.mockResolvedValue({
       outcome: 'FAILED',
       gatewayPaymentId: 'pi9',
@@ -110,6 +146,7 @@ describe('SubscriptionRenewalsService', () => {
       decision: { outcome: 'FAILED' },
       expireOnFailure: true,
     });
+    expect(refunds.refund).not.toHaveBeenCalled();
   });
 
   it('fails the renewal when the gateway cannot be reached', async () => {

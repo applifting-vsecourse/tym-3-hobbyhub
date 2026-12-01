@@ -60,7 +60,10 @@ export class SubscriptionsController {
     summary: "Start paying for premium; go to the gateway's page next",
   })
   @ApiResponse({ status: 201, type: CheckoutResponseDto })
-  @ApiResponse({ status: 400, description: 'The subscription renews already' })
+  @ApiResponse({
+    status: 400,
+    description: 'Premium runs already, or the account is blocked',
+  })
   checkout(@User() user: Identity): Promise<CheckoutResponseDto> {
     return this.subscriptions.startCheckout(user);
   }

@@ -659,7 +659,11 @@ enum PaymentStatus {
   SUCCEEDED
   FAILED
   CANCELLED
-  // A card verification, returned right after it was charged.
+  // Went through but pays for nothing — a card verification, a second
+  // checkout for a period paid already, a renewal cancelled while charged —
+  // and waits for the gateway to take the refund.
+  REFUND_PENDING
+  // Returned to the payer.
   REFUNDED
 }
 

@@ -123,10 +123,12 @@ function CheckoutForm({
 
   if (isPaying) {
     return (
-      <Loader
-        variant="dice"
-        label={t("premium.gateway.processing")}
-      />
+      <div className="flex justify-center py-8">
+        <Loader
+          variant="dice"
+          label={t("premium.gateway.processing")}
+        />
+      </div>
     )
   }
 

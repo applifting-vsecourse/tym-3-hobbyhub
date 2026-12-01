@@ -187,6 +187,19 @@ describe("PremiumPage", () => {
     ])
   })
 
+  // Review #310: paid in two tabs; the second payment is returned.
+  it("says a payment for premium paid already is refunded", async () => {
+    server({
+      "GET subscription": () => json(200, ACTIVE),
+      "GET subscription/payments": () => json(200, [PAID]),
+      "POST subscription/checkout/complete": () =>
+        json(200, { outcome: "REFUNDED", purpose: "SUBSCRIPTION", subscription: ACTIVE }),
+    })
+    await renderPage({ checkoutResult: "signed.result" })
+
+    expect(await screen.findByText(/^Premium už máte zaplacené z jiné platby/)).toBeInTheDocument()
+  })
+
   it("reports a declined payment", async () => {
     server({
       "GET subscription": () => json(200, NONE),

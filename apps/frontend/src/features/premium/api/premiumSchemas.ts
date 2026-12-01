@@ -36,7 +36,9 @@ export const paymentsSchema = z.array(paymentSchema)
 
 export const checkoutSchema = z.object({ redirectUrl: z.string() })
 
-export const checkoutOutcomeSchema = z.enum(["SUCCEEDED", "FAILED", "CANCELLED"])
+// REFUNDED: paid, but premium was paid already (another tab paid first), so
+// this payment is returned.
+export const checkoutOutcomeSchema = z.enum(["SUCCEEDED", "FAILED", "CANCELLED", "REFUNDED"])
 
 export type CheckoutOutcome = z.infer<typeof checkoutOutcomeSchema>
 

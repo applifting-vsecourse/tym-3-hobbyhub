@@ -31,6 +31,10 @@ export const PAYMENT_STATUSES = [
   'SUCCEEDED',
   'FAILED',
   'CANCELLED',
+  // Went through but pays for nothing (a card verification, a second payment
+  // for a period paid already): returned to the payer. REFUND_PENDING until
+  // the gateway takes the refund.
+  'REFUND_PENDING',
   'REFUNDED',
 ] as const;
 export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
@@ -151,17 +155,37 @@ export type SubscriptionViolation =
   | 'ALREADY_SUBSCRIBED'
   | 'NOT_SUBSCRIBED'
   | 'ALREADY_CANCELLED'
-  | 'NOT_CANCELLED';
+  | 'NOT_CANCELLED'
+  | 'ACCOUNT_CLOSED';
+
+export type AccountStatus = 'ACTIVE' | 'RESTRICTED' | 'BLOCKED' | 'DELETED';
+
+/** A blocked or deleted account pays for nothing and renews nothing. */
+export const isAccountClosed = (status: AccountStatus | null): boolean =>
+  status === null || status === 'BLOCKED' || status === 'DELETED';
+
+export const accountViolations = (
+  status: AccountStatus | null,
+): SubscriptionViolation[] =>
+  isAccountClosed(status) ? ['ACCOUNT_CLOSED'] : [];
 
 /**
- * Buying goes through the gateway when nothing renews: no subscription yet,
- * or one that expired (cancelled and run out, or a failed renewal). A
- * cancelled one still running is resumed instead, without paying.
+ * Buying goes through the gateway whenever premium does not run: no
+ * subscription yet, one that expired (cancelled and run out, or a failed
+ * renewal), or one still marked active whose period ended before the hourly
+ * job got to it. A renewing or cancelled one that still runs is not bought
+ * again; a cancelled one is resumed instead, without paying.
+ *
+ * Checked again when the payment is decided: a second checkout paid in
+ * another tab finds premium running and is refunded, not added on.
  */
 export const checkoutViolations = (
   subscription: Subscription | null,
+  now: Date,
 ): SubscriptionViolation[] =>
-  subscription?.status === 'ACTIVE' ? ['ALREADY_SUBSCRIBED'] : [];
+  subscription?.status === 'ACTIVE' && hasPremiumAt(subscription, now)
+    ? ['ALREADY_SUBSCRIBED']
+    : [];
 
 export const cancelViolations = (
   subscription: Subscription | null,

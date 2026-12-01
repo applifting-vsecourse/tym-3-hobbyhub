@@ -19,8 +19,12 @@ export class CompleteCheckoutDto {
 }
 
 export class CompleteCheckoutResponseDto {
-  @ApiProperty({ enum: ['SUCCEEDED', 'FAILED', 'CANCELLED'] })
-  outcome!: 'SUCCEEDED' | 'FAILED' | 'CANCELLED';
+  @ApiProperty({
+    enum: ['SUCCEEDED', 'FAILED', 'CANCELLED', 'REFUNDED'],
+    description:
+      'REFUNDED: paid, but premium was paid already (another tab paid first), so the payment is returned',
+  })
+  outcome!: 'SUCCEEDED' | 'FAILED' | 'CANCELLED' | 'REFUNDED';
 
   @ApiProperty({
     enum: ['SUBSCRIPTION', 'CARD_CHANGE'],

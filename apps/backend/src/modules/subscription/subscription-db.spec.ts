@@ -5,8 +5,17 @@
 import 'dotenv/config';
 import { PrismaService } from '@/core/prisma/prisma.service';
 import { PremiumStatus } from '@/shared/premium/premium-status';
-import { addMonth, isRenewalDue, periodPaidAt } from './domain/subscription';
-import { SubscriptionRepository } from './repositories/subscription.repository';
+import {
+  addMonth,
+  checkoutViolations,
+  isRenewalDue,
+  periodPaidAt,
+  Subscription,
+} from './domain/subscription';
+import {
+  DecideResult,
+  SubscriptionRepository,
+} from './repositories/subscription.repository';
 
 const describeDb = process.env.DB_TESTS ? describe : describe.skip;
 
@@ -53,7 +62,12 @@ describeDb('subscriptions in the database (#297)', () => {
       })
     ).id;
 
-  const pay = (userId: string, paymentId: string, at = now): Promise<boolean> =>
+  const pay = (
+    userId: string,
+    paymentId: string,
+    at = now,
+    isPayable: (subscription: Subscription | null) => boolean = () => true,
+  ): Promise<DecideResult> =>
     repository.decidePayment({
       paymentId,
       userId,
@@ -63,6 +77,7 @@ describeDb('subscriptions in the database (#297)', () => {
         paymentMethodId: 'mock_pm_ok_x',
         cardLast4: '4242',
       },
+      isPayable,
       periodFor: (subscription) => periodPaidAt(subscription, at),
       expireOnFailure: false,
       now: at,
@@ -146,8 +161,8 @@ describeDb('subscriptions in the database (#297)', () => {
       const userId = await aUser();
       const paymentId = await pendingPayment(userId);
 
-      await expect(pay(userId, paymentId)).resolves.toBe(true);
-      await expect(pay(userId, paymentId)).resolves.toBe(false);
+      await expect(pay(userId, paymentId)).resolves.toBe('APPLIED');
+      await expect(pay(userId, paymentId)).resolves.toBe('ALREADY_DECIDED');
 
       await expect(repository.findSubscription(userId)).resolves.toMatchObject({
         status: 'ACTIVE',
@@ -175,6 +190,7 @@ describeDb('subscriptions in the database (#297)', () => {
           paymentMethodId: null,
           cardLast4: null,
         },
+        isPayable: () => true,
         periodFor: (subscription) => periodPaidAt(subscription, now),
         expireOnFailure: false,
         now,
@@ -188,8 +204,53 @@ describeDb('subscriptions in the database (#297)', () => {
       const [owner, other] = [await aUser(), await aUser()];
       const paymentId = await pendingPayment(owner);
 
-      await expect(pay(other, paymentId)).resolves.toBe(false);
+      await expect(pay(other, paymentId)).resolves.toBe('ALREADY_DECIDED');
       await expect(repository.findSubscription(other)).resolves.toBeNull();
+    });
+
+    // Review #310: two tabs, both paid; the second adds no month.
+    it('marks a second checkout for refund instead of adding a month', async () => {
+      const userId = await aUser();
+      const [first, second] = [
+        await pendingPayment(userId),
+        await pendingPayment(userId),
+      ];
+      const isPayable = (subscription: Subscription | null): boolean =>
+        checkoutViolations(subscription, now).length === 0;
+
+      await expect(pay(userId, first, now, isPayable)).resolves.toBe('APPLIED');
+      await expect(pay(userId, second, now, isPayable)).resolves.toBe(
+        'REFUND_DUE',
+      );
+      await expect(pay(userId, second, now, isPayable)).resolves.toBe(
+        'ALREADY_DECIDED',
+      );
+
+      await expect(repository.findSubscription(userId)).resolves.toMatchObject({
+        currentPeriodEnd: addMonth(now),
+      });
+      await expect(repository.findPayment(second)).resolves.toMatchObject({
+        status: 'REFUND_PENDING',
+        periodStart: null,
+      });
+      await expect(repository.listPayments(userId)).resolves.toHaveLength(1);
+      // Waits for the hourly job once it is older than `decidedBefore`.
+      await expect(
+        repository.findRefundsDue(new Date(now.getTime() + 1)),
+      ).resolves.toEqual([
+        {
+          paymentId: second,
+          gatewayPaymentId: 'pi',
+          amount: 9900,
+          currency: 'CZK',
+        },
+      ]);
+      await expect(repository.findRefundsDue(now)).resolves.toEqual([]);
+
+      await repository.markRefunded(second);
+      await expect(repository.findPayment(second)).resolves.toMatchObject({
+        status: 'REFUNDED',
+      });
     });
   });
 
@@ -225,11 +286,11 @@ describeDb('subscriptions in the database (#297)', () => {
       });
       await expect(
         repository.findPayment(verification.id),
-      ).resolves.toMatchObject({ status: 'REFUNDED' });
+      ).resolves.toMatchObject({ status: 'REFUND_PENDING' });
       await expect(repository.listPayments(userId)).resolves.toHaveLength(1);
     });
 
-    it('refuses a verification that was kept, and a refunded payment for premium', async () => {
+    it('refuses a verification that was kept', async () => {
       const userId = await aUser();
       const base = { userId, amount: 100, currency: 'CZK', decidedAt: now };
       await expect(
@@ -242,11 +303,6 @@ describeDb('subscriptions in the database (#297)', () => {
             periodStart: now,
             periodEnd: addMonth(now),
           },
-        }),
-      ).rejects.toThrow(/payment_verification_refunded/);
-      await expect(
-        prisma.payment.create({
-          data: { ...base, type: 'INITIAL', status: 'REFUNDED' },
         }),
       ).rejects.toThrow(/payment_verification_refunded/);
     });
@@ -285,6 +341,7 @@ describeDb('subscriptions in the database (#297)', () => {
           paymentMethodId: null,
           cardLast4: null,
         },
+        isPayable: () => true,
         periodFor: (subscription) => periodPaidAt(subscription, due),
         expireOnFailure: true,
         now: due,
@@ -315,6 +372,30 @@ describeDb('subscriptions in the database (#297)', () => {
         status: 'ACTIVE',
         currentPeriodStart: now,
         currentPeriodEnd: addMonth(addMonth(now)),
+      });
+    });
+
+    // Review #310: cancelled between the claim and the charge's result.
+    it('keeps a cancellation made while the renewal was charged, and refunds it', async () => {
+      const userId = await aUser();
+      await pay(userId, await pendingPayment(userId));
+      const due = new Date(addMonth(now).getTime() - 30 * 60 * 1000);
+      const isDue = (subscription: Subscription | null): boolean =>
+        subscription !== null && isRenewalDue(subscription, due);
+      const payment = await repository.claimRenewal({
+        userId,
+        amount: 9900,
+        currency: 'CZK',
+        isDue,
+      });
+      await repository.setCancelAtPeriodEnd(userId, true);
+
+      await expect(pay(userId, payment!.id, due, isDue)).resolves.toBe(
+        'REFUND_DUE',
+      );
+      await expect(repository.findSubscription(userId)).resolves.toMatchObject({
+        cancelAtPeriodEnd: true,
+        currentPeriodEnd: addMonth(now),
       });
     });
   });

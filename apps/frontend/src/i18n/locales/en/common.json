@@ -1377,6 +1377,7 @@
     "language": {
       "label": "Language"
     },
+    "premium": "Premium",
     "profile": "My profile",
     "settings": "Settings",
     "signIn": "Sign in",
@@ -2417,6 +2418,7 @@
       "error": "The payment could not be finished. Please try again.",
       "failed": "The payment was declined and nothing was charged. Please try another card.",
       "finishing": "Finishing the payment…",
+      "refunded": "Your premium is paid already by another payment, perhaps from a second tab. This payment is being refunded.",
       "succeeded": "Paid. You have premium until {{date}}."
     },
     "payments": {
