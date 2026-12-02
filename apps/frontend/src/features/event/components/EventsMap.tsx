@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import mapboxgl from "mapbox-gl"
 import { useTranslation } from "react-i18next"
 
+import { ApproximateArea } from "@/components/hobbyhub/ApproximateArea"
 import { missingCount } from "@/components/hobbyhub/capacity"
 import { EventClusterPin, EventPin } from "@/components/hobbyhub/EventPin"
 import { DARK_STYLE, isDark, LIGHT_STYLE, MapMarker } from "@/components/hobbyhub/mapShared"
@@ -321,6 +322,16 @@ export function EventsMap({
           {t("events.map.unavailable")}
         </p>
       )}
+      {/* ADR-0032: a hidden address is only an area; the open event shows it. */}
+      {map && selected?.approximateRadiusM ? (
+        <ApproximateArea
+          key={selected.id}
+          map={map}
+          latitude={selected.latitude}
+          longitude={selected.longitude}
+          radiusM={selected.approximateRadiusM}
+        />
+      ) : null}
       {map
         ? pins.map((pin) => {
             const { event } = pin

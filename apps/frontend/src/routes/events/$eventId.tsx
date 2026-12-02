@@ -27,6 +27,7 @@ import { eventDetailQueryOptions } from "@/features/event/api/eventDetailQueryOp
 import { eventKeys } from "@/features/event/api/eventKeys"
 import type { EventDetail as EventDetailData } from "@/features/event/api/eventSchemas"
 import { participantInfoQueryOptions } from "@/features/event/api/participantInfoQueryOptions"
+import { EventApproximatePlace } from "@/features/event/components/EventApproximatePlace"
 import { EventDetail } from "@/features/event/components/EventDetail"
 import { EventPlace } from "@/features/event/components/EventPlace"
 import { OrganizerActions } from "@/features/event/components/OrganizerActions"
@@ -345,11 +346,21 @@ function EventDetailPage() {
               )
             }
             // #218: an address the organizer made public is for everyone; the
-            // contacts still wait for a seat.
+            // contacts still wait for a seat. A hidden one shows only its area
+            // (ADR-0032).
             publicPlace={
-              !hasInfoRight && eventQuery.data.location ? (
+              hasInfoRight ? undefined : eventQuery.data.location ? (
                 <EventPlace
                   location={eventQuery.data.location}
+                  pin={pinOf(eventQuery.data)}
+                />
+              ) : eventQuery.data.approximateRadiusM &&
+                eventQuery.data.latitude !== null &&
+                eventQuery.data.longitude !== null ? (
+                <EventApproximatePlace
+                  latitude={eventQuery.data.latitude}
+                  longitude={eventQuery.data.longitude}
+                  radiusM={eventQuery.data.approximateRadiusM}
                   pin={pinOf(eventQuery.data)}
                 />
               ) : undefined
