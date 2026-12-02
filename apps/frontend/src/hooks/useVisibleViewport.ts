@@ -24,9 +24,7 @@ function measure(viewport: VisualViewport): VisibleViewport {
 }
 
 const isSame = (a: VisibleViewport | null, b: VisibleViewport) =>
-  a?.bottomInset === b.bottomInset &&
-  a.height === b.height &&
-  a.isKeyboardOpen === b.isKeyboardOpen
+  a?.bottomInset === b.bottomInset && a.height === b.height && a.isKeyboardOpen === b.isKeyboardOpen
 
 /**
  * Follows `window.visualViewport` while `isActive`. When the on-screen keyboard
