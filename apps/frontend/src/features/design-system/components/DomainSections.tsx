@@ -545,7 +545,7 @@ export function DomainSections() {
           />
           <EventClusterPin label="9 akcí" />
         </Example>
-        <Example label="Přibližné místo: akce se skrytou adresou, jen oblast (ADR-0032)">
+        <Example label="Přibližné místo: akce se skrytou adresou, jen oblast (ADR-0033)">
           <ApproximateAreaMark size={120} />
         </Example>
         <Example

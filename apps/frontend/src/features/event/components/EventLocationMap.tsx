@@ -23,7 +23,7 @@ type EventLocationMapProps = {
   state: EventPinState
   /**
    * Set when the position is only the middle of an area (a hidden address,
-   * ADR-0032): the map shows the area, never a pin that would look exact.
+   * ADR-0033): the map shows the area, never a pin that would look exact.
    */
   approximateRadiusM?: number | null
   className?: string

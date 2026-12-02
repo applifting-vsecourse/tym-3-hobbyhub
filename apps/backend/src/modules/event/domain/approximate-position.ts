@@ -1,4 +1,4 @@
-// ADR-0032: where a hidden address (#218) is shown on a map. The position is
+// ADR-0033: where a hidden address (#218) is shown on a map. The position is
 // snapped to the middle of a cell of a fixed grid, so everyone sees the same
 // point for it and no number of requests says more than "somewhere in this
 // cell". It is computed when read and never stored: the exact position stays

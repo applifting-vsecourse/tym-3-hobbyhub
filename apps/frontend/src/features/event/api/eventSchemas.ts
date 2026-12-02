@@ -143,7 +143,7 @@ export const eventListItemSchema = z.object({
   city: z.string().nullable(),
   level: z.string().nullable(),
   // Where the event goes on a map: exact for a public address, the middle of an
-  // area for a hidden one (ADR-0032); null without a known position.
+  // area for a hidden one (ADR-0033); null without a known position.
   latitude: z.number().nullable(),
   longitude: z.number().nullable(),
   /** Set when the position is only approximate: the radius in metres of the area holding the place. */

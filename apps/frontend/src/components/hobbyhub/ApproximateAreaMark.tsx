@@ -21,7 +21,7 @@ type ApproximateAreaMarkProps = {
 
 /**
  * Přibližné místo — the dashed circle of an event whose address waits for
- * approval: "somewhere in here", never a point (ADR-0032).
+ * approval: "somewhere in here", never a point (ADR-0033).
  */
 export function ApproximateAreaMark({ size, label, className }: ApproximateAreaMarkProps) {
   return (

@@ -1406,6 +1406,7 @@
     "language": {
       "label": "Jazyk"
     },
+    "premium": "Premium",
     "profile": "Můj profil",
     "settings": "Nastavení",
     "signIn": "Přihlásit se",
@@ -2404,6 +2405,102 @@
       "text": "Žádost můžeš zrušit, dokud ji organizátor nevyřídí. Přestane ji vidět a o účast můžeš později požádat znovu.",
       "title": "Zrušit žádost o účast?"
     }
+  },
+  "premium": {
+    "active": {
+      "cancel": "Zrušit předplatné",
+      "description": "Premium máte do {{date}}. Pak se samo obnoví a strhne se {{price}}."
+    },
+    "back": "Zpět do nastavení",
+    "cancelSheet": {
+      "confirm": "Zrušit předplatné",
+      "description": "Peníze se nevracejí. Premium vám zůstane do {{date}} a další měsíc se už nestrhne. Do té doby můžete zrušení vzít zpět.",
+      "failed": "Předplatné se nepodařilo zrušit. Zkuste to prosím znovu.",
+      "title": "Zrušit předplatné?"
+    },
+    "cancelled": {
+      "description": "Předplatné je zrušené. Premium vám zůstane do {{date}}, další měsíc se už nestrhne.",
+      "resume": "Obnovit předplatné",
+      "resumeFailed": "Předplatné se nepodařilo obnovit. Zkuste to prosím znovu."
+    },
+    "card": {
+      "change": "Změnit kartu",
+      "current": "Platíte kartou končící {{last4}}.",
+      "startFailed": "Změnu karty se nepodařilo zahájit. Zkuste to prosím znovu."
+    },
+    "description": "Měsíční předplatné, které odemyká prémiové funkce HobbyHubu.",
+    "gateway": {
+      "backToPremium": "Zpět na Premium",
+      "behaviour": {
+        "DECLINED": "Banka platbu zamítne",
+        "RENEWALS_FAIL": "Projde, ale obnova za měsíc selže",
+        "SUCCEEDS": "Platba vždy projde"
+      },
+      "cancel": "Zrušit platbu",
+      "card": "Testovací karta",
+      "failed": "Platbu se nepodařilo provést. Zkuste to prosím znovu.",
+      "loading": "Načítáme platbu",
+      "notFound": "Platba neexistuje, nebo jí vypršel čas. Začněte prosím znovu.",
+      "pay": "Zaplatit {{amount}}",
+      "processing": "Ověřujeme platbu u banky…",
+      "purpose": {
+        "subscription": "HobbyHub Premium – předplatné na 1 měsíc",
+        "verification": "HobbyHub Premium – ověření karty"
+      },
+      "testDescription": "Tahle brána placení jen předvádí. Vyberte testovací kartu a zaplaťte, nebo platbu zrušte.",
+      "testTitle": "Nic se nestrhává",
+      "title": "Testovací platební brána",
+      "verification": "Ověřovací platba: částka se vám hned vrátí."
+    },
+    "loadError": "Předplatné se nepodařilo načíst.",
+    "loading": "Načítáme předplatné",
+    "offer": {
+      "buy": "Předplatit za {{price}} měsíčně",
+      "ended": "Vaše premium skončilo {{date}}.",
+      "price": "{{price}} měsíčně",
+      "startFailed": "Platbu se nepodařilo zahájit. Zkuste to prosím znovu.",
+      "terms": "Platí se kartou na měsíc dopředu a předplatné se samo obnovuje. Zrušit ho můžete kdykoli: premium vám zůstane do konce zaplaceného měsíce, peníze se nevracejí."
+    },
+    "outcome": {
+      "cancelled": "Platbu jste zrušili, nic se nestrhlo.",
+      "cardCancelled": "Změnu karty jste zrušili. Platíte dál původní kartou.",
+      "cardChanged": "Karta je změněná, další měsíc se strhne z karty končící {{last4}}. Ověřovací platbu jsme vám hned vrátili.",
+      "cardFailed": "Kartu se nepodařilo ověřit. Platíte dál původní kartou.",
+      "error": "Platbu se nepodařilo dokončit. Zkuste to prosím znovu.",
+      "failed": "Platba byla zamítnuta a nic se nestrhlo. Zkuste to prosím jinou kartou.",
+      "finishing": "Dokončujeme platbu…",
+      "refunded": "Premium už máte zaplacené z jiné platby, třeba z druhé záložky. Tuto platbu vám vracíme.",
+      "succeeded": "Zaplaceno. Premium máte do {{date}}."
+    },
+    "payments": {
+      "empty": "Zatím jste za premium nic neplatili. Každá platba se objeví tady.",
+      "failed": "Zamítnuto",
+      "loadError": "Platby se nepodařilo načíst.",
+      "loading": "Načítáme platby",
+      "paid": "Zaplaceno",
+      "period": "{{from}} – {{to}}",
+      "title": "Platby",
+      "type": {
+        "INITIAL": "Předplatné na měsíc",
+        "RENEWAL": "Obnovení předplatného"
+      }
+    },
+    "renewalFailed": {
+      "buy": "Předplatit znovu za {{price}} měsíčně",
+      "description": "Platba za další měsíc se nezdařila. Premium vám zůstane do {{date}}, pak skončí."
+    },
+    "retry": "Zkusit znovu",
+    "settings": {
+      "description": "Měsíční předplatné: stav, platby a zrušení.",
+      "manage": "Spravovat předplatné",
+      "title": "HobbyHub Premium"
+    },
+    "state": {
+      "active": "Aktivní",
+      "cancelled": "Zrušeno",
+      "renewalFailed": "Neobnoví se"
+    },
+    "title": "HobbyHub Premium"
   },
   "profile": {
     "cancel": "Zrušit",

@@ -322,7 +322,7 @@ export function EventsMap({
           {t("events.map.unavailable")}
         </p>
       )}
-      {/* ADR-0032: a hidden address is only an area; the open event shows it. */}
+      {/* ADR-0033: a hidden address is only an area; the open event shows it. */}
       {map && selected?.approximateRadiusM ? (
         <ApproximateArea
           key={selected.id}

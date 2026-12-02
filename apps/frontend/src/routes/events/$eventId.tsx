@@ -347,7 +347,7 @@ function EventDetailPage() {
             }
             // #218: an address the organizer made public is for everyone; the
             // contacts still wait for a seat. A hidden one shows only its area
-            // (ADR-0032).
+            // (ADR-0033).
             publicPlace={
               hasInfoRight ? undefined : eventQuery.data.location ? (
                 <EventPlace

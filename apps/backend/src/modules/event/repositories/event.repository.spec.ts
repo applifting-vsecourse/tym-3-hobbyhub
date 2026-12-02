@@ -71,7 +71,7 @@ describe('mapPrismaEventToListItem', () => {
       } as Partial<Event>),
     );
 
-    // ADR-0032: only the middle of its grid cell, with the area around it.
+    // ADR-0033: only the middle of its grid cell, with the area around it.
     expect(item).toMatchObject({
       isAddressPublic: false,
       placeName: null,
@@ -335,7 +335,7 @@ describe('EventRepository.getShowableEventById', () => {
     it('is not in the detail, nor the street anywhere in it, when hidden', async () => {
       const detail = await detailOf(false);
 
-      // ADR-0032: only the middle of its grid cell, never the exact point.
+      // ADR-0033: only the middle of its grid cell, never the exact point.
       expect(detail).toMatchObject({
         location: null,
         placeName: null,

@@ -577,7 +577,7 @@ export type EventListItem = {
   city: string | null;
   level: string | null;
   // For the map: the exact position of a public address, the middle of a grid
-  // cell for a hidden one (ADR-0032); null when the event has no coordinates
+  // cell for a hidden one (ADR-0033); null when the event has no coordinates
   // yet (geocoding, F-12.3).
   latitude: number | null;
   longitude: number | null;

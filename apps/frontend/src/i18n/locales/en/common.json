@@ -1379,6 +1379,7 @@
     "language": {
       "label": "Language"
     },
+    "premium": "Premium",
     "profile": "My profile",
     "settings": "Settings",
     "signIn": "Sign in",
@@ -2355,6 +2356,102 @@
       "text": "You can withdraw your request until the organizer decides. They will no longer see it, and you can ask to join again later.",
       "title": "Withdraw your request to join?"
     }
+  },
+  "premium": {
+    "active": {
+      "cancel": "Cancel subscription",
+      "description": "You have premium until {{date}}. It then renews itself and {{price}} is charged."
+    },
+    "back": "Back to settings",
+    "cancelSheet": {
+      "confirm": "Cancel subscription",
+      "description": "There are no refunds. Premium stays until {{date}} and the next month is not charged. Until then you can take the cancellation back.",
+      "failed": "The subscription could not be cancelled. Please try again.",
+      "title": "Cancel the subscription?"
+    },
+    "cancelled": {
+      "description": "The subscription is cancelled. Premium stays until {{date}}; the next month is not charged.",
+      "resume": "Resume subscription",
+      "resumeFailed": "The subscription could not be resumed. Please try again."
+    },
+    "card": {
+      "change": "Change card",
+      "current": "You pay with the card ending in {{last4}}.",
+      "startFailed": "The card change could not be started. Please try again."
+    },
+    "description": "A monthly subscription that unlocks HobbyHub's premium features.",
+    "gateway": {
+      "backToPremium": "Back to Premium",
+      "behaviour": {
+        "DECLINED": "The bank declines the payment",
+        "RENEWALS_FAIL": "Goes through, but the renewal a month later fails",
+        "SUCCEEDS": "The payment always goes through"
+      },
+      "cancel": "Cancel payment",
+      "card": "Test card",
+      "failed": "The payment could not be made. Please try again.",
+      "loading": "Loading the payment",
+      "notFound": "The payment does not exist or has expired. Please start again.",
+      "pay": "Pay {{amount}}",
+      "processing": "Checking the payment with the bank…",
+      "purpose": {
+        "subscription": "HobbyHub Premium – 1-month subscription",
+        "verification": "HobbyHub Premium – card verification"
+      },
+      "testDescription": "This gateway only demonstrates paying. Pick a test card and pay, or cancel the payment.",
+      "testTitle": "Nothing is charged",
+      "title": "Test payment gateway",
+      "verification": "Verification payment: the amount is refunded at once."
+    },
+    "loadError": "Your subscription could not be loaded.",
+    "loading": "Loading your subscription",
+    "offer": {
+      "buy": "Subscribe for {{price}} a month",
+      "ended": "Your premium ended on {{date}}.",
+      "price": "{{price}} a month",
+      "startFailed": "The payment could not be started. Please try again.",
+      "terms": "Paid by card a month in advance; the subscription renews itself. Cancel any time: premium stays until the end of the paid month, and there are no refunds."
+    },
+    "outcome": {
+      "cancelled": "You cancelled the payment; nothing was charged.",
+      "cardCancelled": "You cancelled the card change. You keep paying with the original card.",
+      "cardChanged": "The card is changed; the next month is charged to the card ending in {{last4}}. The verification payment was refunded at once.",
+      "cardFailed": "The card could not be verified. You keep paying with the original card.",
+      "error": "The payment could not be finished. Please try again.",
+      "failed": "The payment was declined and nothing was charged. Please try another card.",
+      "finishing": "Finishing the payment…",
+      "refunded": "Your premium is paid already by another payment, perhaps from a second tab. This payment is being refunded.",
+      "succeeded": "Paid. You have premium until {{date}}."
+    },
+    "payments": {
+      "empty": "You have not paid for premium yet. Every payment will show up here.",
+      "failed": "Declined",
+      "loadError": "Payments could not be loaded.",
+      "loading": "Loading payments",
+      "paid": "Paid",
+      "period": "{{from}} – {{to}}",
+      "title": "Payments",
+      "type": {
+        "INITIAL": "One-month subscription",
+        "RENEWAL": "Subscription renewal"
+      }
+    },
+    "renewalFailed": {
+      "buy": "Subscribe again for {{price}} a month",
+      "description": "The payment for the next month failed. Premium stays until {{date}}, then it ends."
+    },
+    "retry": "Try again",
+    "settings": {
+      "description": "Monthly subscription: status, payments and cancellation.",
+      "manage": "Manage subscription",
+      "title": "HobbyHub Premium"
+    },
+    "state": {
+      "active": "Active",
+      "cancelled": "Cancelled",
+      "renewalFailed": "Will not renew"
+    },
+    "title": "HobbyHub Premium"
   },
   "profile": {
     "cancel": "Cancel",

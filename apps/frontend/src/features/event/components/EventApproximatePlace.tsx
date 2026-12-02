@@ -19,7 +19,7 @@ type EventApproximatePlaceProps = {
 
 /**
  * "Kde se sejdeme" for someone the hidden address (#218) is not for yet: only
- * the area that holds the place (ADR-0032). The exact place comes with a seat,
+ * the area that holds the place (ADR-0033). The exact place comes with a seat,
  * in `EventPlace`.
  */
 export function EventApproximatePlace({

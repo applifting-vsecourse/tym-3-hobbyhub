@@ -171,7 +171,7 @@ describe("EventsMap", () => {
     ).toBeInTheDocument()
   })
 
-  // ADR-0032: a hidden address is only an area, drawn for the open event.
+  // ADR-0033: a hidden address is only an area, drawn for the open event.
   it("draws the area of the selected event whose address is hidden", async () => {
     await renderMap(
       [

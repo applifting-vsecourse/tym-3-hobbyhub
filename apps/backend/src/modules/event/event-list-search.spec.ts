@@ -485,7 +485,7 @@ describeDb('public event list search', () => {
           {},
           { locationLatitude: 50.0755, locationLongitude: 14.4378 },
           {
-            // ADR-0032: a hidden address counts by its approximate position.
+            // ADR-0033: a hidden address counts by its approximate position.
             isAddressPublic: false,
             locationLatitude: 50.0875,
             locationLongitude: 14.4213,
@@ -567,7 +567,7 @@ describeDb('public event list search', () => {
       );
     });
 
-    // ADR-0032: the distance to a hidden address is the distance to the middle
+    // ADR-0033: the distance to a hidden address is the distance to the middle
     // of its grid cell, the point the map shows; never to the exact place.
     it('measures a hidden address from its approximate position', async () => {
       await withEvents(

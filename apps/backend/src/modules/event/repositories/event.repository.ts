@@ -122,7 +122,7 @@ const mapAdminListItem = (
 
 // The position of the event as `mapPosition` gives it, in SQL with the alias
 // `e`: exact for a public address, the middle of the grid cell for a hidden one
-// (ADR-0032), so a distance never says more than the map does.
+// (ADR-0033), so a distance never says more than the map does.
 const positionSql = (
   column: '"locationLatitude"' | '"locationLongitude"',
   cellsPerDegree: number,
@@ -381,7 +381,7 @@ const listInclude = {
   },
 };
 
-// Where the event goes on a map (ADR-0032): a public address where it is, a
+// Where the event goes on a map (ADR-0033): a public address where it is, a
 // hidden one only in the middle of its grid cell.
 const mapPosition = (
   event: Pick<
