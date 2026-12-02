@@ -485,16 +485,18 @@ describeDb('public event list search', () => {
           {},
           { locationLatitude: 50.0755, locationLongitude: 14.4378 },
           {
-            // #218: a hidden address is never located.
+            // ADR-0032: a hidden address counts by its approximate position.
             isAddressPublic: false,
             locationLatitude: 50.0875,
             locationLongitude: 14.4213,
           },
         ],
-        async (repository, [, vinohrady]) => {
+        async (repository, [, vinohrady, hidden]) => {
           const page = await inRadius(repository, 10);
-          expect(page.items.map((item) => item.id)).toEqual([vinohrady]);
-          expect(page.withoutLocationCount).toBe(2);
+          expect(page.items.map((item) => item.id).sort()).toEqual(
+            [vinohrady, hidden].sort(),
+          );
+          expect(page.withoutLocationCount).toBe(1);
         },
       );
     });
@@ -551,29 +553,39 @@ describeDb('public event list search', () => {
       );
     });
 
-    it('puts events without coordinates and hidden addresses last, with no distance', async () => {
+    it('puts events without coordinates last, with no distance', async () => {
       await withEvents(
-        [
-          {},
-          {
-            isAddressPublic: false,
-            locationLatitude: 50.0875,
-            locationLongitude: 14.4213,
-          },
-          { locationLatitude: 49.1951, locationLongitude: 16.6068 },
-        ],
-        async (repository, [noCoordinates, privateVenue, brno]) => {
+        [{}, { locationLatitude: 49.1951, locationLongitude: 16.6068 }],
+        async (repository, [noCoordinates, brno]) => {
           const page = await nearest(repository);
           expect(page.items.map((item) => item.id)).toEqual([
             brno,
             noCoordinates,
-            privateVenue,
           ]);
           expect(page.items[1].distanceKm).toBeNull();
-          expect(page.items[2].distanceKm).toBeNull();
-          // A private venue is not put on a map either.
-          expect(page.items[2].latitude).toBeNull();
-          expect(page.items[2].longitude).toBeNull();
+        },
+      );
+    });
+
+    // ADR-0032: the distance to a hidden address is the distance to the middle
+    // of its grid cell, the point the map shows; never to the exact place.
+    it('measures a hidden address from its approximate position', async () => {
+      await withEvents(
+        [
+          {
+            isAddressPublic: false,
+            locationLatitude: near.latitude,
+            locationLongitude: near.longitude,
+          },
+        ],
+        async (repository) => {
+          const [item] = (await nearest(repository)).items;
+          expect(item.latitude).toBeCloseTo(50.085, 6);
+          expect(item.longitude).toBeCloseTo(14.414063, 6);
+          expect(item.approximateRadiusM).toBe(800);
+          // From Staroměstské náměstí to the middle of its cell, not zero.
+          expect(item.distanceKm).toBeGreaterThan(0.5);
+          expect(item.distanceKm).toBeLessThan(0.7);
         },
       );
     });

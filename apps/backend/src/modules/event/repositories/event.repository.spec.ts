@@ -62,7 +62,7 @@ describe('mapPrismaEventToListItem', () => {
   });
 
   // #218: a hidden address may be someone's home.
-  it('neither names nor locates a place whose address is hidden', () => {
+  it('neither names nor exactly locates a place whose address is hidden', () => {
     const item = mapPrismaEventToListItem(
       anEvent({
         isAddressPublic: false,
@@ -71,12 +71,46 @@ describe('mapPrismaEventToListItem', () => {
       } as Partial<Event>),
     );
 
+    // ADR-0032: only the middle of its grid cell, with the area around it.
     expect(item).toMatchObject({
       isAddressPublic: false,
       placeName: null,
+      latitude: 50.135,
+      longitude: 14.445313,
+      approximateRadiusM: 800,
+      district: 'Praha 8',
+    });
+  });
+
+  it('locates a public address exactly', () => {
+    const item = mapPrismaEventToListItem(
+      anEvent({
+        isAddressPublic: true,
+        locationLatitude: new Prisma.Decimal(50.13),
+        locationLongitude: new Prisma.Decimal(14.45),
+      } as Partial<Event>),
+    );
+
+    expect(item).toMatchObject({
+      latitude: 50.13,
+      longitude: 14.45,
+      approximateRadiusM: null,
+    });
+  });
+
+  it('has no position without coordinates, hidden or not', () => {
+    const item = mapPrismaEventToListItem(
+      anEvent({
+        isAddressPublic: false,
+        locationLatitude: null,
+        locationLongitude: null,
+      } as Partial<Event>),
+    );
+
+    expect(item).toMatchObject({
       latitude: null,
       longitude: null,
-      district: 'Praha 8',
+      approximateRadiusM: null,
     });
   });
 
@@ -301,12 +335,15 @@ describe('EventRepository.getShowableEventById', () => {
     it('is not in the detail, nor the street anywhere in it, when hidden', async () => {
       const detail = await detailOf(false);
 
+      // ADR-0032: only the middle of its grid cell, never the exact point.
       expect(detail).toMatchObject({
         location: null,
         placeName: null,
-        latitude: null,
+        latitude: 50.135,
+        approximateRadiusM: 800,
       });
       expect(JSON.stringify(detail)).not.toContain('Chabařovická');
+      expect(JSON.stringify(detail)).not.toContain('50.13,');
     });
   });
 });
