@@ -10,6 +10,7 @@ import { seedGroups } from './seed-groups';
 import { seedMembershipRequests } from './seed-membership-requests';
 import { seedRatings } from './seed-ratings';
 import { seedReports } from './seed-reports';
+import { seedSubscriptions } from './seed-subscriptions';
 
 export const seedDatabase = async (
   prisma: PrismaService,
@@ -43,6 +44,7 @@ export const seedDatabase = async (
     await seedReports(prisma, users);
     await seedRatings(prisma, users);
     await seedEventInterests(prisma, users);
+    await seedSubscriptions(prisma, users);
     return;
   }
 
@@ -125,6 +127,7 @@ export const seedDatabase = async (
   await seedReports(prisma, exampleUsers);
   await seedRatings(prisma, exampleUsers);
   await seedEventInterests(prisma, exampleUsers);
+  await seedSubscriptions(prisma, exampleUsers);
 };
 
 // ADR-0010, #238: the administrator is its own account, not a `User`.
