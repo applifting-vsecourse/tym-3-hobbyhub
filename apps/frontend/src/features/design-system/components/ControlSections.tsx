@@ -12,11 +12,11 @@ import { PhotoPicker } from "@/components/hobbyhub/PhotoPicker"
 import { PopularActivities } from "@/components/hobbyhub/PopularActivities"
 import { PremiumButton } from "@/components/hobbyhub/PremiumButton"
 import { PremiumCard } from "@/components/hobbyhub/PremiumCard"
-import { PromotedMark } from "@/components/hobbyhub/PromotedMark"
 import {
   ProfilePicturePicker,
   type ProfilePicture,
 } from "@/components/hobbyhub/ProfilePicturePicker"
+import { PromotedMark } from "@/components/hobbyhub/PromotedMark"
 import { ScrollToTopButton } from "@/components/hobbyhub/ScrollToTopButton"
 import { StatusBadge } from "@/components/hobbyhub/StatusBadge"
 import { ViewToggle, type EventsView } from "@/components/hobbyhub/ViewToggle"
