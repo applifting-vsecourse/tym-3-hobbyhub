@@ -186,6 +186,8 @@ export function EventDetail({
             {isHidden ? (
               <StatusBadge status="neutral">{t("events.detail.hidden.badge")}</StatusBadge>
             ) : null}
+            {/* #298: paid promotion is always marked (visibility matrix). */}
+            {event.isPromoted ? <StatusBadge status="promoted" /> : null}
             {state === "open" && !isHidden ? shareAction : null}
             {isHidden ? null : interestAction}
           </div>

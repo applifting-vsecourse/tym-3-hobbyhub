@@ -1,7 +1,8 @@
-import { useState } from "react"
+import { useCallback, useState } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { createFileRoute, Link, useLocation } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
+import { z } from "zod"
 
 import { AppShell } from "@/app/AppShell"
 import { ROUTES } from "@/app/routes"
@@ -44,13 +45,20 @@ import {
   type RequestSheetStep,
 } from "@/features/participation-request/components/ParticipationRequestSheet"
 import { decisionMessageOf, ownSeatView } from "@/features/participation-request/lib/joinPanel"
+import { PromoteEventAction } from "@/features/promotion/components/PromoteEventAction"
 import { eventRatingStateQueryOptions } from "@/features/rating/api/ratingQueryOptions"
 import { RateOrganizerPrompt } from "@/features/rating/components/RateOrganizerPrompt"
 import { RateParticipantsPrompt } from "@/features/rating/components/RateParticipantsPrompt"
 import { ReportAction } from "@/features/report/components/ReportAction"
 
+// #298: `promote` offers topping right after the event was created.
+const eventDetailSearchSchema = z.object({
+  promote: z.boolean().optional(),
+})
+
 export const Route = createFileRoute("/events/$eventId")({
   component: EventDetailPage,
+  validateSearch: eventDetailSearchSchema,
 })
 
 // The map pin of the event: the place with a seat or without one (#218).
@@ -67,6 +75,12 @@ const pinOf = (event: EventDetailData) => ({
 // a signed-in user asks to join right on the page (F-06.1).
 function EventDetailPage() {
   const { eventId } = Route.useParams()
+  const { promote: isPromotionOffered = false } = Route.useSearch()
+  const navigate = Route.useNavigate()
+  const dropPromotionOffer = useCallback(
+    () => void navigate({ search: {}, replace: true }),
+    [navigate],
+  )
   const { t, i18n } = useTranslation()
   const location = useLocation()
   const { user, isPending: isSessionPending } = useSession()
@@ -313,6 +327,19 @@ function EventDetailPage() {
                   event={eventQuery.data}
                   canEdit={!isHidden}
                   surface="dark"
+                  extraAction={
+                    // #298, ADR-0034: only an event the public list can show.
+                    !isHidden && eventQuery.data.visibility === "PUBLIC" ? (
+                      <PromoteEventAction
+                        eventId={eventId}
+                        isPromoted={eventQuery.data.isPromoted}
+                        userId={user.id}
+                        isOffered={isPromotionOffered}
+                        onOfferShown={dropPromotionOffer}
+                        surface="dark"
+                      />
+                    ) : null
+                  }
                 />
               ) : null
             }

@@ -29,6 +29,7 @@ const event: EventListItem = {
   organizerName: "Jana Nováková",
   group: null,
   contributionAmount: null,
+  isPromoted: false,
 }
 
 const NOW = new Date(2026, 9, 22, 12, 0)

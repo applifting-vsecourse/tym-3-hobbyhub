@@ -268,6 +268,9 @@ export function ControlSections() {
           <StatusBadge status="deadline">Uzávěrka za 2 dny</StatusBadge>
           <StatusBadge status="neutral" />
         </Example>
+        <Example label="Propagováno: topovaná akce (ADR-0034)">
+          <StatusBadge status="promoted" />
+        </Example>
       </ShowcaseSection>
 
       <ShowcaseSection

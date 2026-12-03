@@ -5,7 +5,9 @@ import { z } from "zod"
 
 import { Seo } from "@/components/Seo"
 
+import { useSession } from "@/features/auth/hooks/useSession"
 import { PremiumPage } from "@/features/premium/components/PremiumPage"
+import { PromotionsOverview } from "@/features/promotion/components/PromotionsOverview"
 
 // #297, ADR-0032: `checkout` is the signed result the payment gateway sends
 // the user back with.
@@ -23,6 +25,7 @@ function PremiumRoute() {
   const { checkout } = Route.useSearch()
   const navigate = Route.useNavigate()
   const dropCheckout = useCallback(() => void navigate({ search: {}, replace: true }), [navigate])
+  const { user } = useSession()
 
   return (
     <>
@@ -30,6 +33,7 @@ function PremiumRoute() {
       <PremiumPage
         checkoutResult={checkout}
         onCheckoutHandled={dropCheckout}
+        features={user ? <PromotionsOverview userId={user.id} /> : null}
       />
     </>
   )

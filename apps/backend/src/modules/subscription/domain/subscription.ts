@@ -85,6 +85,29 @@ export const addMonth = (date: Date): Date => {
 };
 
 /**
+ * #298, ADR-0034: the paid month that holds `now`, for what premium gives per
+ * month. Premium runs without a gap from `currentPeriodStart` (buying again is
+ * refused while it runs), and every payment adds one `addMonth`, so the months
+ * are those steps. Null without premium.
+ */
+export const paidMonthAt = (
+  subscription: Pick<
+    Subscription,
+    'currentPeriodStart' | 'currentPeriodEnd'
+  > | null,
+  now: Date,
+): { start: Date; end: Date } | null => {
+  if (!subscription || !hasPremiumAt(subscription, now)) return null;
+  let start = subscription.currentPeriodStart;
+  let end = addMonth(start);
+  while (end.getTime() <= now.getTime()) {
+    start = end;
+    end = addMonth(start);
+  }
+  return { start, end };
+};
+
+/**
  * The month a payment made `now` pays for: it starts where the paid period
  * ends, or now if it ended already, so no paid day is lost.
  */

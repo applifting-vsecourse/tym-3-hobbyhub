@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
 
@@ -16,6 +16,8 @@ type PremiumPageProps = {
   checkoutResult?: string
   /** Called once the result was handed over, to drop it from the address. */
   onCheckoutHandled: () => void
+  /** What premium gives, between the subscription and the payments (#298: topping). */
+  features?: ReactNode
 }
 
 /**
@@ -24,7 +26,7 @@ type PremiumPageProps = {
  * then dropped from the address, so a reload does not send it again; what
  * came of it stays on the page.
  */
-export function PremiumPage({ checkoutResult, onCheckoutHandled }: PremiumPageProps) {
+export function PremiumPage({ checkoutResult, onCheckoutHandled, features }: PremiumPageProps) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   // The result the page opened with: dropping it from the address must not
@@ -59,6 +61,7 @@ export function PremiumPage({ checkoutResult, onCheckoutHandled }: PremiumPagePr
         />
       ) : null}
       <PremiumSubscription />
+      {features}
       <PaymentHistory />
     </section>
   )

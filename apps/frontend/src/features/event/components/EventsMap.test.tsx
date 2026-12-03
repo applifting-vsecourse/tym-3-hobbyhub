@@ -102,6 +102,7 @@ const event = (overrides: Partial<EventListItem> = {}): EventListItem => ({
   organizerName: "Jana Nováková",
   group: null,
   contributionAmount: null,
+  isPromoted: false,
   ...overrides,
 })
 
@@ -139,6 +140,15 @@ describe("EventsMap", () => {
       screen.getByRole("button", { name: "Šachy v kavárně, minimum splněno" }),
     ).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: /Online šachy/ })).not.toBeInTheDocument()
+  })
+
+  // #298: a topped event says so, in its pin's name too.
+  it("names a topped event's pin as promoted", async () => {
+    await renderMap([event({ isPromoted: true })])
+
+    expect(
+      await screen.findByRole("button", { name: "Čtvrteční florbal, chybí 2, propagováno" }),
+    ).toBeInTheDocument()
   })
 
   it("groups events that are close together into one pin with their count", async () => {

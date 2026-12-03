@@ -449,6 +449,8 @@ model Event {
   ratingPrompts         RatingPrompt[]
   // #231, ADR-0030: who saved it to their "Zajímá mě" list; private to each.
   interests             EventInterest[]
+  // #298, ADR-0034: topped by its organizer; first in the lists until it starts.
+  promotion             EventPromotion?
 
   @@index([organizerId])
   @@index([activityId])
@@ -1097,6 +1099,7 @@ model User {
   // #297, ADR-0032: HobbyHub Premium and what the user paid for it.
   subscription           Subscription?
   payments               Payment[]
+  eventPromotions        EventPromotion[]
 
   @@unique([email])
   @@unique([username])
@@ -1112,20 +1115,20 @@ model User {
 model UserBlock {
   id String @id @default(cuid())
 
-  blocker     User           @relation("UserBlockBlocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocker     User            @relation("UserBlockBlocker", fields: [blockerId], references: [id], onDelete: Cascade)
   blockerId   String
-  blocked     User           @relation("UserBlockBlocked", fields: [blockedId], references: [id], onDelete: Cascade)
+  blocked     User            @relation("UserBlockBlocked", fields: [blockedId], references: [id], onDelete: Cascade)
   blockedId   String
-  createdBy   Administrator? @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  createdBy   Administrator?  @relation(fields: [createdById], references: [id], onDelete: Restrict)
   createdById String?
   // Seen by the administration only; 10–500 characters, set exactly when an
   // administrator made the block (CHECK in the migration).
-  reason      String?        @db.VarChar(500)
+  reason      String?         @db.VarChar(500)
   // #65, ADR-0031: who made the block. ADMINISTRATOR exactly when
   // `createdBy` is set (CHECK user_block_source in the migration), so a user
   // and an administrator may each block the same pair.
   source      UserBlockSource
-  createdAt   DateTime       @default(now())
+  createdAt   DateTime        @default(now())
 
   @@unique([blockerId, blockedId, source])
   @@index([blockedId])
@@ -1180,6 +1183,24 @@ model Payment {
 
   @@index([userId, createdAt])
   @@map("payment")
+}
+
+// #298, ADR-0034: the organizer topped the event with one of the promotions
+// their premium period gives them. At most one per event; it lasts until the
+// event starts and is never handed back. `createdAt` says which period it
+// counts against.
+model EventPromotion {
+  id String @id @default(cuid())
+
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  eventId   String   @unique
+  // Who spent the promotion: the main organizer at the time.
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@map("event_promotion")
 }
 
 // ADR-0010, ADR-0022: what an administrator did, kept as evidence. The target

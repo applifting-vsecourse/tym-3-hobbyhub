@@ -110,6 +110,12 @@ export class EventListItemResponseDto {
   })
   contributionAmount!: number | null;
 
+  @ApiProperty({
+    description:
+      'Topped by its organizer (paid promotion) and not started yet; shown as "Propagováno" (#298)',
+  })
+  isPromoted!: boolean;
+
   static fromDomain(event: EventListItem): EventListItemResponseDto {
     return {
       id: event.id,
@@ -133,6 +139,7 @@ export class EventListItemResponseDto {
       organizerName: event.organizerName,
       group: event.group,
       contributionAmount: event.contributionAmount,
+      isPromoted: event.isPromoted,
     };
   }
 }

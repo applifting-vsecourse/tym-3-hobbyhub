@@ -86,6 +86,9 @@
       "group": "Skupina",
       "noParticipants": "Na akci zatím nikdo není.",
       "participants": "Účastníci",
+      "promotion": "Topování",
+      "promotionActive": "topováno {{date}}, platí do začátku akce",
+      "promotionEnded": "topováno {{date}}, skončilo začátkem akce",
       "waitlistPosition": "{{status}}, {{position}}. v pořadí"
     },
     "eventStatus": {
@@ -842,7 +845,9 @@
       "loading": "Načítáme mapu…",
       "missing": "chybí {{count}}",
       "pinFull": "{{title}}, minimum splněno",
+      "pinFullPromoted": "{{title}}, minimum splněno, propagováno",
       "pinMissing": "{{title}}, chybí {{count}}",
+      "pinMissingPromoted": "{{title}}, chybí {{count}}, propagováno",
       "unavailable": "Mapu teď nemůžeme zobrazit.",
       "you": "Tvoje poloha"
     },
@@ -1801,6 +1806,7 @@
       "deadline": "Uzávěrka",
       "neutral": "Plno",
       "pending": "Čeká na schválení",
+      "promoted": "Propagováno",
       "rejected": "Zamítnuto"
     },
     "viewToggle": {
@@ -2610,6 +2616,48 @@
       "noBirthYear": "Rok narození jste zatím nezadali",
       "privateHint": "Tohle ostatní neuvidí.",
       "privateTitle": "Jen pro vás"
+    }
+  },
+  "promotion": {
+    "action": {
+      "done": "Akce je topovaná.",
+      "open": "Topovat",
+      "promoted": "Topováno do začátku akce",
+      "spent": "Všechna topování tohoto měsíce jsou využitá. Další budete mít {{date}}."
+    },
+    "overview": {
+      "description": "Topovaná akce je až do svého začátku v seznamech na prvních místech a nese štítek „Propagováno“. Topovat můžete v detailu své akce.",
+      "empty": "Žádnou akci právě netopujete.",
+      "loadError": "Topování se nepodařilo načíst.",
+      "loading": "Načítáme topování",
+      "noPremium": "Topování je součástí Premium: s ním můžete topovat 3 akce měsíčně.",
+      "title": "Topování akcí",
+      "until": "Topovaná do začátku, {{date}}",
+      "used_few": "Tento měsíc jste využili {{count}} ze {{limit}} topování. Znovu se počítají od {{date}}.",
+      "used_one": "Tento měsíc jste využili {{count}} ze {{limit}} topování. Znovu se počítají od {{date}}.",
+      "used_other": "Tento měsíc jste využili {{count}} ze {{limit}} topování. Znovu se počítají od {{date}}."
+    },
+    "refused": {
+      "ALREADY_PROMOTED": "Akce už je topovaná.",
+      "EVENT_NOT_PROMOTABLE": "Topovat jde jen veřejnou akci, která ještě nezačala.",
+      "NOT_PREMIUM": "Topování je součástí HobbyHub Premium.",
+      "NO_PROMOTION_LEFT": "Všechna topování tohoto měsíce jsou využitá."
+    },
+    "sheet": {
+      "back": "Zpět",
+      "description": "Topovaná akce je až do svého začátku v seznamech a na úvodní stránce na prvních místech a nese štítek „Propagováno“.",
+      "failed": "Akci se nepodařilo topovat. Zkuste to prosím znovu.",
+      "loadError": "Topování se nepodařilo načíst.",
+      "loading": "Načítáme topování",
+      "premiumText": "S HobbyHub Premium můžete topovat 3 akce měsíčně.",
+      "premiumTitle": "Topování je součástí Premium",
+      "remaining_few": "Zbývají vám {{count}} ze {{limit}} topování tohoto měsíce. Spuštěné topování se nevrací.",
+      "remaining_one": "Zbývá vám {{count}} ze {{limit}} topování tohoto měsíce. Spuštěné topování se nevrací.",
+      "remaining_other": "Zbývá vám {{count}} ze {{limit}} topování tohoto měsíce. Spuštěné topování se nevrací.",
+      "retry": "Zkusit znovu",
+      "submit": "Topovat",
+      "title": "Topovat akci?",
+      "toPremium": "Zobrazit Premium"
     }
   },
   "rating": {

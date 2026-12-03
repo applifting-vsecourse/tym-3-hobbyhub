@@ -23,6 +23,8 @@ type EventCardProps = {
   activity?: string
   /** Seats pop in one by one on first render. */
   isAnimated?: boolean
+  /** #298: topped by its organizer; the card says "Propagováno". */
+  isPromoted?: boolean
   className?: string
 }
 
@@ -41,6 +43,7 @@ export function EventCard({
   photo,
   activity,
   isAnimated = false,
+  isPromoted = false,
   className,
 }: EventCardProps) {
   const { t } = useTranslation()
@@ -81,6 +84,13 @@ export function EventCard({
           </span>
         </div>
         <p className="typo-small text-muted-foreground">{meta}</p>
+        {/* On the card, never on the accent band below, where it would vanish. */}
+        {isPromoted ? (
+          <StatusBadge
+            status="promoted"
+            className="mt-1 self-start"
+          />
+        ) : null}
       </div>
       {/* The roster wraps in its own column and the status stays top right, so a
           big roster never pushes it onto a line of its own; the band sits at the

@@ -597,6 +597,9 @@ export type EventListItem = {
   contributionAmount: number | null;
   // #239: only the organizer's own list ever holds a hidden event.
   isHidden: boolean;
+  // #298, ADR-0034: topped by its organizer and not started yet. Paid
+  // promotion, so everyone who sees the event sees it says so.
+  isPromoted: boolean;
 };
 
 export type EventListPage = {
@@ -819,6 +822,13 @@ export type AdminEventDetail = {
   hiddenBy: { id: string; name: string } | null;
   organizer: { id: string; name: string; email: string };
   group: { id: string; name: string } | null;
+  // #298, ADR-0034: whether, when and by whom the event was topped; `isActive`
+  // while it still puts the event first (until the start).
+  promotion: {
+    promotedAt: Date;
+    promotedBy: { id: string; name: string };
+    isActive: boolean;
+  } | null;
   participants: AdminEventParticipant[];
 };
 

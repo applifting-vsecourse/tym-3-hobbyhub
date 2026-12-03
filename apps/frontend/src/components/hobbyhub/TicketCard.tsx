@@ -22,6 +22,8 @@ type LandingCardBase = {
   friends?: FriendGoing[]
   /** What the viewer already is on the event: a seat, or a request. */
   viewerState?: ViewerState
+  /** #298: topped by its organizer; the card says "Propagováno". */
+  isPromoted?: boolean
   className?: string
 }
 
@@ -44,6 +46,16 @@ export function ViewerStateBadge({ state }: { state: ViewerState }) {
     return <StatusBadge status="pending">{t("hobbyhub.viewerState.pending")}</StatusBadge>
   }
   return null
+}
+
+/** "Propagováno" under the title of a topped event (#298), or nothing. */
+export function PromotedMark({ isPromoted }: { isPromoted?: boolean }) {
+  return isPromoted ? (
+    <StatusBadge
+      status="promoted"
+      className="self-start"
+    />
+  ) : null
 }
 
 /** The foot of a landing card: the roster, then the viewer's state or the free seats. */
@@ -127,6 +139,7 @@ export function TicketCard({
   max,
   friends = [],
   viewerState = null,
+  isPromoted = false,
   className,
 }: TicketCardProps) {
   const { t } = useTranslation()
@@ -168,6 +181,7 @@ export function TicketCard({
         />
         <h3 className="line-clamp-2 typo-title text-foreground">{title}</h3>
         <p className="truncate typo-small text-muted-foreground">{place}</p>
+        <PromotedMark isPromoted={isPromoted} />
         <FriendsGoing friends={friends} />
         <CardFoot
           taken={taken}

@@ -125,6 +125,20 @@ export class AdminEventParticipantResponseDto {
   waitlistPosition!: number | null;
 }
 
+// #298, ADR-0034: the topping of an event, for the administration.
+export class AdminEventPromotionResponseDto {
+  @ApiProperty()
+  promotedAt!: Date;
+
+  @ApiProperty({ type: AdminRefResponseDto })
+  promotedBy!: AdminRefResponseDto;
+
+  @ApiProperty({
+    description: 'Still puts the event first: it has not started yet',
+  })
+  isActive!: boolean;
+}
+
 export class AdminEventDetailResponseDto {
   @ApiProperty({ type: EventResponseDto })
   event!: EventResponseDto;
@@ -155,6 +169,13 @@ export class AdminEventDetailResponseDto {
   @ApiProperty({ type: AdminRefResponseDto, nullable: true })
   group!: AdminRefResponseDto | null;
 
+  @ApiProperty({
+    type: AdminEventPromotionResponseDto,
+    nullable: true,
+    description: 'Null for an event never topped (#298)',
+  })
+  promotion!: AdminEventPromotionResponseDto | null;
+
   @ApiProperty({ type: [AdminEventParticipantResponseDto] })
   participants!: AdminEventParticipantResponseDto[];
 
@@ -174,6 +195,14 @@ export class AdminEventDetailResponseDto {
         email: detail.organizer.email,
       },
       group: detail.group && { id: detail.group.id, name: detail.group.name },
+      promotion: detail.promotion && {
+        promotedAt: detail.promotion.promotedAt,
+        promotedBy: {
+          id: detail.promotion.promotedBy.id,
+          name: detail.promotion.promotedBy.name,
+        },
+        isActive: detail.promotion.isActive,
+      },
       participants: detail.participants.map((participant) => ({
         userId: participant.userId,
         name: participant.name,

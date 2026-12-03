@@ -17,7 +17,14 @@ type MapMarkerProps = {
   anchor: "bottom" | "center"
   /** Pixels to shift the marker sideways from its position, to lay pins on one spot side by side. */
   offsetX?: number
+  /** Drawn over the other markers, whatever order they were added in (#298: a topped event). */
+  isRaised?: boolean
   children: ReactNode
+}
+
+/** Markers are siblings in the order they were added; only a z-index lifts one over the rest. */
+const raise = (element: HTMLElement, isRaised: boolean) => {
+  element.style.zIndex = isRaised ? "2" : ""
 }
 
 /** Puts React content on the map: a Mapbox marker whose element React draws into. */
@@ -27,9 +34,13 @@ export function MapMarker({
   longitude,
   anchor,
   offsetX = 0,
+  isRaised = false,
   children,
 }: MapMarkerProps) {
   const [element] = useState(() => document.createElement("div"))
+  useEffect(() => {
+    raise(element, isRaised)
+  }, [element, isRaised])
   useEffect(() => {
     const marker = new mapboxgl.Marker({ element, anchor, offset: [offsetX, 0] })
       .setLngLat([longitude, latitude])

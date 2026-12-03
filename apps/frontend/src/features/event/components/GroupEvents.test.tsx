@@ -31,6 +31,7 @@ const anEvent = (overrides: Partial<GroupEvent> = {}): GroupEvent => ({
   organizerName: "Jana Nováková",
   group: null,
   contributionAmount: null,
+  isPromoted: false,
   status: "PUBLISHED",
   visibility: "PUBLIC",
   ...overrides,

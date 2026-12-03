@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
 import { Link } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
@@ -16,6 +16,8 @@ type OrganizerActionsProps = {
   readonly canEdit?: boolean
   /** On the dark roster surface of the detail (#224) the outlines turn light. */
   readonly surface?: "default" | "dark"
+  /** One more action of the organizer in the same row, e.g. topping it (#298). */
+  readonly extraAction?: ReactNode
 }
 
 /** Edit and cancel of an event that has not started; the page decides when to show it. */
@@ -23,6 +25,7 @@ export function OrganizerActions({
   event,
   canEdit = true,
   surface = "default",
+  extraAction,
 }: OrganizerActionsProps) {
   const { t } = useTranslation()
   const [isCancelOpen, setIsCancelOpen] = useState(false)
@@ -67,6 +70,7 @@ export function OrganizerActions({
       >
         {t("events.manage.cancel")}
       </Button>
+      {extraAction}
       <CancelEventDialog
         isOpen={isCancelOpen}
         onOpenChange={setIsCancelOpen}

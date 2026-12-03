@@ -45,6 +45,7 @@ const anEvent = (id: string, title: string) => ({
   organizerName: "Hostitel",
   group: null,
   contributionAmount: null,
+  isPromoted: false,
 })
 
 const page = (ids: string[], nextOffset: number | null = null) => ({

@@ -51,6 +51,12 @@ import {
   UpdateEventData,
   ViewerEventState,
 } from '@/modules/event/domain/event';
+import {
+  isPromotedAt,
+  promotionAllowanceOf,
+  PromotionViolation,
+  promotionViolations,
+} from '@/modules/event/domain/event-promotion';
 import { computeParticipantStats } from '@/modules/event/domain/participant-stats';
 import { isPubliclyVisible } from '@/modules/group/domain/group';
 import {
@@ -126,6 +132,12 @@ const distanceKmSql = ({ latitude, longitude }: GeoPoint): Prisma.Sql =>
       + cos(radians(${latitude}::float8)) * cos(radians(e."locationLatitude"::float8))
         * power(sin(radians(e."locationLongitude"::float8 - ${longitude}::float8) / 2), 2))))
     END`;
+
+// #298, ADR-0034: the topped events of a list first, while they have not
+// started; the list's own order goes on inside both parts.
+const promotedFirstSql = (now: Date): Prisma.Sql =>
+  Prisma.sql`(EXISTS (SELECT 1 FROM "event_promotion" ep WHERE ep."eventId" = e."id")
+    AND e."startAt" > ${now}) DESC`;
 
 // The condition of the public event list, with the alias `e` for the event and
 // `a` for its activity: what is public and not over, narrowed by the filter.
@@ -350,6 +362,7 @@ const listInclude = {
   level: true,
   organizer: { select: { name: true } },
   group: { select: { id: true, name: true, visibility: true, status: true } },
+  promotion: { select: { createdAt: true } },
   _count: {
     select: {
       participations: { where: { status: { in: LIST_TAKEN_STATUSES } } },
@@ -363,9 +376,11 @@ export const mapPrismaEventToListItem = (
     level: PrismaLevel | null;
     organizer: { name: string };
     group: Pick<PrismaGroup, 'id' | 'name' | 'visibility' | 'status'> | null;
+    promotion: { createdAt: Date } | null;
     _count: { participations: number };
   },
   distanceKm: number | null = null,
+  now: Date = new Date(),
 ): EventListItem => ({
   id: event.id,
   title: event.title,
@@ -406,6 +421,11 @@ export const mapPrismaEventToListItem = (
   contributionAmount:
     event.contributionAmount === null ? null : Number(event.contributionAmount),
   isHidden: event.isHidden,
+  // #298, ADR-0034: topped, until the event starts.
+  isPromoted: isPromotedAt(
+    { startAt: event.startAt, promotedAt: event.promotion?.createdAt ?? null },
+    now,
+  ),
 });
 
 // The address is all-or-nothing (CHECK in the migration), so one column
@@ -668,6 +688,71 @@ export class EventRepository {
     });
   }
 
+  // #298, ADR-0034: how many promotions the person spent in the month.
+  countPromotions(
+    userId: string,
+    month: { start: Date; end: Date },
+  ): Promise<number> {
+    return this.prisma.eventPromotion.count({
+      where: { userId, createdAt: { gte: month.start, lt: month.end } },
+    });
+  }
+
+  // #298: whether the event was ever topped.
+  async isPromoted(eventId: string): Promise<boolean> {
+    return (await this.prisma.eventPromotion.count({ where: { eventId } })) > 0;
+  }
+
+  // #298, ADR-0034: tops the event, repeating the checks under the locks of
+  // the person (two events topped at once could spend more than the month
+  // gives) and of the event (a cancellation in between).
+  async promoteEvent(
+    eventId: string,
+    userId: string,
+    month: { start: Date; end: Date },
+    now: Date,
+  ): Promise<{ ok: true } | { ok: false; violation: PromotionViolation }> {
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT 1 FROM "user" WHERE "id" = ${userId} FOR UPDATE`;
+      await tx.$queryRaw`SELECT 1 FROM "event" WHERE "id" = ${eventId} FOR UPDATE`;
+      const [event, used] = await Promise.all([
+        tx.event.findUniqueOrThrow({
+          where: { id: eventId },
+          select: {
+            status: true,
+            visibility: true,
+            isHidden: true,
+            startAt: true,
+            promotion: { select: { id: true } },
+          },
+        }),
+        tx.eventPromotion.count({
+          where: { userId, createdAt: { gte: month.start, lt: month.end } },
+        }),
+      ]);
+      const [violation] = promotionViolations(
+        { ...event, isPromoted: event.promotion !== null },
+        promotionAllowanceOf(month, used),
+        now,
+      );
+      if (violation) return { ok: false, violation } as const;
+      await tx.eventPromotion.create({
+        data: { eventId, userId, createdAt: now },
+      });
+      return { ok: true } as const;
+    });
+  }
+
+  // #298: the events the person tops now, soonest first, for /premium.
+  async getPromotedEvents(userId: string, now: Date): Promise<EventListItem[]> {
+    const events = await this.prisma.event.findMany({
+      where: { promotion: { userId }, startAt: { gt: now } },
+      include: listInclude,
+      orderBy: [{ startAt: 'asc' }, { id: 'asc' }],
+    });
+    return events.map((event) => mapPrismaEventToListItem(event, null, now));
+  }
+
   // Who an edit or a cancellation concerns (F-09.3). The waiting requests are
   // the request module's rows; reading their ids here spares the event module
   // a dependency on it, which would run in a circle (ADR-0015).
@@ -810,9 +895,10 @@ export class EventRepository {
     // wins when both are sent, so the list is nearest first around the place.
     const origin = filter.around ?? filter.near;
     const distance = origin ? distanceKmSql(origin) : Prisma.sql`NULL::float8`;
+    // Topped events first, unless the visitor sorts by distance (#298).
     const orderBy = origin
       ? Prisma.sql`"distanceKm" ASC NULLS LAST, e."startAt" ASC, e."id" ASC`
-      : Prisma.sql`e."startAt" ASC, e."id" ASC`;
+      : Prisma.sql`${promotedFirstSql(now)}, e."startAt" ASC, e."id" ASC`;
     // With a radius the total and the events it cannot place come from one
     // query over the filter without the radius (#261).
     const { around } = filter;
@@ -843,6 +929,7 @@ export class EventRepository {
       items: await this.listItemsInOrder(
         pageRows.map((row) => row.id),
         distances,
+        now,
       ),
       total: Number(totalRows[0]?.total ?? 0),
       ...(around
@@ -883,17 +970,24 @@ export class EventRepository {
       WHERE ${where}
       ORDER BY
         CASE WHEN ${sameCity} AND ${closeInTime} THEN 0 ELSE 1 END ASC,
+        ${promotedFirstSql(now)},
         abs(extract(epoch FROM (e."startAt" - s."startAt"))) ASC,
         e."id" ASC
       LIMIT ${SIMILAR_EVENTS_LIMIT}`;
-    return this.listItemsInOrder(rows.map((row) => row.id));
+    return this.listItemsInOrder(
+      rows.map((row) => row.id),
+      new Map(),
+      now,
+    );
   }
 
   // The list cards of the ids in the order given; an id that is gone by now
   // (deleted between the two queries) is left out.
+  // `now` is the one the query sorted by, so "topped" says what the order did.
   private async listItemsInOrder(
     ids: string[],
     distances: Map<string, number | null> = new Map(),
+    now: Date = new Date(),
   ): Promise<EventListItem[]> {
     const events = await this.prisma.event.findMany({
       where: { id: { in: ids } },
@@ -903,7 +997,7 @@ export class EventRepository {
     return ids.flatMap((id) => {
       const event = byId.get(id);
       return event
-        ? [mapPrismaEventToListItem(event, distances.get(id) ?? null)]
+        ? [mapPrismaEventToListItem(event, distances.get(id) ?? null, now)]
         : [];
     });
   }
@@ -951,7 +1045,11 @@ export class EventRepository {
         WHERE ${where}`,
     ]);
     return {
-      items: await this.listItemsInOrder(pageRows.map((row) => row.id)),
+      items: await this.listItemsInOrder(
+        pageRows.map((row) => row.id),
+        new Map(),
+        now,
+      ),
       total: Number(totalRows[0]?.total ?? 0),
     };
   }
@@ -986,6 +1084,7 @@ export class EventRepository {
         group: {
           select: { id: true, name: true, visibility: true, status: true },
         },
+        promotion: { select: { createdAt: true } },
         participations: {
           where: { status: { in: LIST_TAKEN_STATUSES } },
           select: { user: { select: { birthYear: true, gender: true } } },
@@ -1230,6 +1329,12 @@ export class EventRepository {
         organizer: { select: { id: true, name: true, email: true } },
         group: { select: { id: true, name: true } },
         hiddenBy: { select: { id: true, name: true } },
+        promotion: {
+          select: {
+            createdAt: true,
+            user: { select: { id: true, name: true } },
+          },
+        },
         participations: {
           select: {
             userId: true,
@@ -1253,6 +1358,14 @@ export class EventRepository {
       hiddenBy: row.hiddenBy,
       organizer: row.organizer,
       group: row.group,
+      promotion: row.promotion && {
+        promotedAt: row.promotion.createdAt,
+        promotedBy: row.promotion.user,
+        isActive: isPromotedAt(
+          { startAt: row.startAt, promotedAt: row.promotion.createdAt },
+          new Date(),
+        ),
+      },
       participants: row.participations.map((participation) => ({
         userId: participation.userId,
         name: participation.user.name,
@@ -1284,12 +1397,13 @@ export class EventRepository {
         ? [attendedByCondition(selection.attendedByAnyOf)]
         : []),
     ]);
+    // Topped events first, except in a row by distance (#298).
     const orderBy =
       selection.order === 'top'
-        ? Prisma.sql`${topScoreSql} DESC, e."startAt" ASC, e."id" ASC`
+        ? Prisma.sql`${promotedFirstSql(now)}, ${topScoreSql} DESC, e."startAt" ASC, e."id" ASC`
         : selection.order === 'nearest' && selection.around
           ? Prisma.sql`${distanceKmSql(selection.around)} ASC NULLS LAST, e."startAt" ASC, e."id" ASC`
-          : Prisma.sql`e."startAt" ASC, e."id" ASC`;
+          : Prisma.sql`${promotedFirstSql(now)}, e."startAt" ASC, e."id" ASC`;
     const rows = await this.prisma.$queryRaw<{ id: string }[]>`
       SELECT e."id" FROM "event" e
       JOIN "activity" a ON a."id" = e."activityId"

@@ -49,6 +49,7 @@ const item = (id: string, title: string) => ({
   organizerName: "Jana",
   group: null,
   contributionAmount: null,
+  isPromoted: false,
   hiddenReason: null,
 })
 

@@ -30,6 +30,7 @@ const event = (overrides: Partial<EventDetailData> = {}): EventDetailData => ({
   description: "Přátelský zápas v tělocvičně.",
   equipment: "Hokejka a sálová obuv",
   contributionAmount: 80,
+  isPromoted: false,
   contributionNote: null,
   status: "PUBLISHED",
   approvalMode: "MANUAL",

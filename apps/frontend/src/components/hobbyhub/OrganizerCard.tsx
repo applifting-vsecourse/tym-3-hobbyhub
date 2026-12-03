@@ -1,7 +1,7 @@
 import { ActivityIcon, isActivityKey } from "@/components/hobbyhub/ActivityIcon"
 import { FriendsGoing } from "@/components/hobbyhub/FriendsGoing"
 import { RatingScore } from "@/components/hobbyhub/RatingScore"
-import { CardFoot, type LandingCardBase } from "@/components/hobbyhub/TicketCard"
+import { CardFoot, PromotedMark, type LandingCardBase } from "@/components/hobbyhub/TicketCard"
 import { cn } from "@/lib/utils"
 
 export type OrganizerCardProps = LandingCardBase & {
@@ -33,6 +33,7 @@ export function OrganizerCard({
   max,
   friends = [],
   viewerState = null,
+  isPromoted = false,
   className,
 }: OrganizerCardProps) {
   return (
@@ -73,6 +74,7 @@ export function OrganizerCard({
         </div>
         <h3 className="line-clamp-2 typo-title text-foreground">{title}</h3>
         <p className="typo-small text-muted-foreground">{when}</p>
+        <PromotedMark isPromoted={isPromoted} />
         <FriendsGoing friends={friends} />
         <CardFoot
           taken={taken}

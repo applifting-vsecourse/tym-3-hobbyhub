@@ -36,6 +36,7 @@ const event = (id: string, title: string, day: number) => ({
   organizerName: "Jana Nováková",
   group: null,
   contributionAmount: null,
+  isPromoted: false,
 })
 
 const respond = (applications: unknown[], hosted: unknown[]) =>

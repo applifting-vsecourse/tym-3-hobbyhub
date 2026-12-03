@@ -1,5 +1,8 @@
 import { PrismaService } from '@/core/prisma/prisma.service';
-import { hasPremiumAt } from '@/modules/subscription/domain/subscription';
+import {
+  hasPremiumAt,
+  paidMonthAt,
+} from '@/modules/subscription/domain/subscription';
 import { Injectable } from '@nestjs/common';
 
 // #297, ADR-0032: the one question every premium feature asks, "has this user
@@ -18,6 +21,21 @@ export class PremiumStatus {
       select: { currentPeriodEnd: true },
     });
     return hasPremiumAt(subscription, now);
+  }
+
+  /**
+   * #298, ADR-0034: the paid month that holds `now`, for what premium gives
+   * per month (three promotions). Null without premium.
+   */
+  async paidMonth(
+    userId: string,
+    now: Date = new Date(),
+  ): Promise<{ start: Date; end: Date } | null> {
+    const subscription = await this.prisma.subscription.findUnique({
+      where: { userId },
+      select: { currentPeriodStart: true, currentPeriodEnd: true },
+    });
+    return paidMonthAt(subscription, now);
   }
 
   /** The users among `userIds` who have premium, for lists. */

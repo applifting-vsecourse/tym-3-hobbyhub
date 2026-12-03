@@ -86,6 +86,9 @@
       "group": "Group",
       "noParticipants": "Nobody is on the event yet.",
       "participants": "Participants",
+      "promotion": "Promotion",
+      "promotionActive": "promoted {{date}}, until the event starts",
+      "promotionEnded": "promoted {{date}}, ended when the event started",
       "waitlistPosition": "{{status}}, number {{position}} in line"
     },
     "eventStatus": {
@@ -829,7 +832,9 @@
       "loading": "Loading the map…",
       "missing": "{{count}} missing",
       "pinFull": "{{title}}, minimum reached",
+      "pinFullPromoted": "{{title}}, minimum reached, promoted",
       "pinMissing": "{{title}}, {{count}} missing",
+      "pinMissingPromoted": "{{title}}, {{count}} missing, promoted",
       "unavailable": "The map isn't available right now.",
       "you": "Your location"
     },
@@ -1768,6 +1773,7 @@
       "deadline": "Deadline",
       "neutral": "Full",
       "pending": "Awaiting approval",
+      "promoted": "Promoted",
       "rejected": "Rejected"
     },
     "viewToggle": {
@@ -2560,6 +2566,46 @@
       "noBirthYear": "You have not added your year of birth yet",
       "privateHint": "Others do not see this.",
       "privateTitle": "Only you"
+    }
+  },
+  "promotion": {
+    "action": {
+      "done": "The event is promoted.",
+      "open": "Promote",
+      "promoted": "Promoted until the event starts",
+      "spent": "Every promotion of this month is used. You get the next on {{date}}."
+    },
+    "overview": {
+      "description": "A promoted event comes first in the lists and carries the “Promoted” label until it starts. Promote an event from its detail.",
+      "empty": "You are not promoting any event right now.",
+      "loadError": "Could not load your promotions.",
+      "loading": "Loading your promotions",
+      "noPremium": "Promoting comes with Premium: it lets you promote 3 events a month.",
+      "title": "Promoting events",
+      "until": "Promoted until it starts, {{date}}",
+      "used_one": "This month you used {{count}} of {{limit}} promotions. They count again from {{date}}.",
+      "used_other": "This month you used {{count}} of {{limit}} promotions. They count again from {{date}}."
+    },
+    "refused": {
+      "ALREADY_PROMOTED": "The event is promoted already.",
+      "EVENT_NOT_PROMOTABLE": "Only a public event that has not started can be promoted.",
+      "NOT_PREMIUM": "Promoting comes with HobbyHub Premium.",
+      "NO_PROMOTION_LEFT": "Every promotion of this month is used."
+    },
+    "sheet": {
+      "back": "Back",
+      "description": "A promoted event comes first in the lists and on the home page and carries the “Promoted” label until it starts.",
+      "failed": "Could not promote the event. Please try again.",
+      "loadError": "Could not load your promotions.",
+      "loading": "Loading your promotions",
+      "premiumText": "With HobbyHub Premium you can promote 3 events a month.",
+      "premiumTitle": "Promoting comes with Premium",
+      "remaining_one": "You have {{count}} of {{limit}} promotions left this month. A promotion cannot be taken back.",
+      "remaining_other": "You have {{count}} of {{limit}} promotions left this month. A promotion cannot be taken back.",
+      "retry": "Try again",
+      "submit": "Promote",
+      "title": "Promote the event?",
+      "toPremium": "See Premium"
     }
   },
   "rating": {

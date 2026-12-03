@@ -335,15 +335,22 @@ export function EventsMap({
                 longitude={pin.longitude}
                 anchor="center"
                 offsetX={pin.offsetX}
+                isRaised={event?.isPromoted ?? false}
               >
                 <button
                   type="button"
                   aria-label={
                     event
-                      ? t(missing > 0 ? "events.map.pinMissing" : "events.map.pinFull", {
-                          title: event.title,
-                          count: missing,
-                        })
+                      ? t(
+                          event.isPromoted
+                            ? missing > 0
+                              ? "events.map.pinMissingPromoted"
+                              : "events.map.pinFullPromoted"
+                            : missing > 0
+                              ? "events.map.pinMissing"
+                              : "events.map.pinFull",
+                          { title: event.title, count: missing },
+                        )
                       : t("events.map.cluster", { count: pin.group.events.length })
                   }
                   className="cursor-pointer rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
@@ -360,6 +367,7 @@ export function EventsMap({
                         event.id === selected?.id ? "selected" : missing > 0 ? "missing" : "full"
                       }
                       isCompact={pin.isCompact}
+                      isPromoted={event.isPromoted}
                     />
                   ) : (
                     <EventClusterPin

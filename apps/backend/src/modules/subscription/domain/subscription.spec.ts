@@ -8,6 +8,7 @@ import {
   hasRunOut,
   isRenewalDue,
   nextPeriod,
+  paidMonthAt,
   periodPaidAt,
   resumeViolations,
   Subscription,
@@ -45,6 +46,39 @@ describe('hasPremiumAt', () => {
       false,
     );
     expect(hasPremiumAt(null, NOW)).toBe(false);
+  });
+});
+
+// #298, ADR-0034: the month the promotions are counted in.
+describe('paidMonthAt', () => {
+  const subscription = {
+    currentPeriodStart: new Date('2030-01-31T08:00:00.000Z'),
+    currentPeriodEnd: new Date('2030-04-28T08:00:00.000Z'),
+  };
+
+  it('is the first month right after buying', () => {
+    expect(
+      paidMonthAt(subscription, new Date('2030-02-10T00:00:00.000Z')),
+    ).toEqual({
+      start: new Date('2030-01-31T08:00:00.000Z'),
+      end: new Date('2030-02-28T08:00:00.000Z'),
+    });
+  });
+
+  it('steps month by month as the renewals did', () => {
+    expect(
+      paidMonthAt(subscription, new Date('2030-03-28T08:00:00.000Z')),
+    ).toEqual({
+      start: new Date('2030-03-28T08:00:00.000Z'),
+      end: new Date('2030-04-28T08:00:00.000Z'),
+    });
+  });
+
+  it('is null without premium', () => {
+    expect(paidMonthAt(null, new Date('2030-02-10T00:00:00.000Z'))).toBeNull();
+    expect(
+      paidMonthAt(subscription, new Date('2030-04-28T08:00:00.000Z')),
+    ).toBeNull();
   });
 });
 
