@@ -65,12 +65,21 @@ export class EventListItemResponseDto {
     type: Number,
     nullable: true,
     description:
-      'Only for public venues that have coordinates; private ones are not located',
+      'Exact for a public address; for a hidden one the middle of a grid cell (see approximateRadiusM). Null without coordinates',
   })
   latitude!: number | null;
 
   @ApiProperty({ type: Number, nullable: true })
   longitude!: number | null;
+
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    example: 800,
+    description:
+      'Radius in metres of the area holding the place when latitude and longitude are only approximate (hidden address); null when they are exact or missing',
+  })
+  approximateRadiusM!: number | null;
 
   @ApiProperty({
     type: Number,
@@ -125,6 +134,7 @@ export class EventListItemResponseDto {
       level: event.level,
       latitude: event.latitude,
       longitude: event.longitude,
+      approximateRadiusM: event.approximateRadiusM,
       distanceKm: event.distanceKm,
       activity: ActivityResponseDto.fromDomain(event.activity),
       minParticipants: event.minParticipants,
