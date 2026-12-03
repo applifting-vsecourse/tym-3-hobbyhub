@@ -32,9 +32,14 @@ type EventDetailProps = {
   joinAction: ReactNode
   /** Edit and cancel, for the organizer of an event that has not started. */
   organizerActions?: ReactNode
+  /** #301: the invite link of a private event, for its organizers until it ends. */
+  inviteLink?: ReactNode
   /** Names the organizer as a link to their profile: only signed-in people can open it. */
   isOrganizerLinked?: boolean
-  /** Copy the public link; shown to everyone while the event can still be joined (not once it is full). */
+  /**
+   * Copy the public link; shown to everyone while the event can still be joined
+   * (not once it is full). A private event has `inviteLink` instead.
+   */
   shareAction?: ReactNode
   /**
    * "Zajímá mě" (#231): save the event to one's list, or take it off. The page
@@ -103,6 +108,7 @@ export function EventDetail({
   activityLabel,
   joinAction,
   organizerActions,
+  inviteLink,
   isOrganizerLinked = false,
   shareAction,
   interestAction,
@@ -186,6 +192,10 @@ export function EventDetail({
             {/* #300: paid promotion is labelled for everyone (visibility matrix). */}
             {event.isPromoted ? (
               <StatusBadge status="neutral">{t("events.detail.promoted")}</StatusBadge>
+            ) : null}
+            {/* #301: only the people on it and those with the invite link get here. */}
+            {event.visibility === "PRIVATE" ? (
+              <StatusBadge status="neutral">{t("events.visibility.PRIVATE")}</StatusBadge>
             ) : null}
             {isHidden ? (
               <StatusBadge status="neutral">{t("events.detail.hidden.badge")}</StatusBadge>
@@ -315,6 +325,7 @@ export function EventDetail({
               />
             ) : null)}
           {isHidden ? null : freeSpotWatch}
+          {isHidden ? null : inviteLink}
           {/* Who runs it, with the organizer's own tools next to the way to the
             requests above: everything about the people in one place (#224). */}
           <div className="flex flex-col gap-3 border-t border-signal-soft/30 pt-4">

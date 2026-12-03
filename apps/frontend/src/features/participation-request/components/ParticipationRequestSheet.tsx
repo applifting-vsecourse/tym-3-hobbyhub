@@ -203,6 +203,8 @@ function SentView({
 
 type ParticipationRequestSheetProps = {
   eventId: string
+  /** The invite link a private event was opened with (#301). */
+  invite?: string
   event: RequestedEvent
   /** What the organizer will see of the applicant. */
   applicant: ApplicantProfile
@@ -213,6 +215,8 @@ type ParticipationRequestSheetProps = {
   onStepChange: (step: RequestSheetStep | null) => void
   /** Refreshes the page around the request once it is sent, refused or withdrawn. */
   onChange?: () => Promise<unknown>
+  /** After the request was withdrawn or the seat given back. */
+  onLeft?: () => void
 }
 
 /**
@@ -224,12 +228,14 @@ type ParticipationRequestSheetProps = {
  */
 export function ParticipationRequestSheet({
   eventId,
+  invite,
   event,
   applicant,
   approvalMode,
   step,
   onStepChange,
   onChange,
+  onLeft,
 }: ParticipationRequestSheetProps) {
   const { t } = useTranslation()
   const formId = useId()
@@ -252,7 +258,7 @@ export function ParticipationRequestSheet({
 
   // The server says which it was: approved means the seat is taken.
   const send = async (message: string | undefined) => {
-    const request = await requestToJoin.mutateAsync({ eventId, message })
+    const request = await requestToJoin.mutateAsync({ eventId, message, invite })
     onStepChange(request.status === "APPROVED" ? "joined" : "sent")
   }
 
@@ -379,6 +385,7 @@ export function ParticipationRequestSheet({
         step={step !== null && isSeatSheetStep(step) ? step : null}
         onStepChange={onStepChange}
         onChange={onChange}
+        onLeft={onLeft}
       />
     </>
   )

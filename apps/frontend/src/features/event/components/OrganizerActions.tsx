@@ -9,6 +9,7 @@ import type { CancelEventInput, EventDetail } from "@/features/event/api/eventSc
 import { CancelEventDialog } from "@/features/event/components/CancelEventDialog"
 import { useCancellationReasons } from "@/features/event/hooks/useCancellationReasons"
 import { useCancelEvent } from "@/features/event/hooks/useUpdateEvent"
+import { OUTLINE_ON_SIGNAL } from "@/features/event/lib/signalSurface"
 
 type OrganizerActionsProps = {
   readonly event: Pick<EventDetail, "id">
@@ -38,10 +39,7 @@ export function OrganizerActions({
     toast.success(t("events.cancel.done"))
   }
 
-  const onSurface =
-    surface === "dark"
-      ? "flex-1 border-signal-soft/40 text-signal-foreground hover:bg-signal-soft/15 hover:text-signal-foreground"
-      : undefined
+  const onSurface = surface === "dark" ? OUTLINE_ON_SIGNAL : undefined
 
   return (
     <div className="flex flex-wrap gap-2">
