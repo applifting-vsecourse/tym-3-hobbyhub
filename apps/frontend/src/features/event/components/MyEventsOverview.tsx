@@ -483,6 +483,7 @@ function InterestedEvents({
           day={eventDate(t, event.startAt, now, i18n.language)}
           time={eventClock(t, event.startAt, now, i18n.language)}
           title={event.title}
+          isPromoted={event.isPromoted}
           subtitle={eventMeta(t, event, activityLabel(event.activity))}
           taken={event.takenCount}
           min={event.minParticipants}
@@ -636,6 +637,7 @@ export function MyEventsOverview({
             day={eventDate(t, event.startAt, now, i18n.language)}
             time={eventClock(t, event.startAt, now, i18n.language)}
             title={event.title}
+            isPromoted={event.isPromoted}
             subtitle={eventMeta(t, event, activityLabel(event.activity))}
             taken={event.takenCount}
             min={event.minParticipants}

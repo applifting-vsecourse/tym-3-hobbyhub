@@ -373,6 +373,8 @@ const listInclude = {
   activity: true,
   level: true,
   organizer: { select: { name: true } },
+  // #300: whether it is promoted; nothing else of the promotion.
+  promotion: { select: { id: true } },
   group: { select: { id: true, name: true, visibility: true, status: true } },
   _count: {
     select: {
@@ -411,6 +413,7 @@ export const mapPrismaEventToListItem = (
     level: PrismaLevel | null;
     organizer: { name: string };
     group: Pick<PrismaGroup, 'id' | 'name' | 'visibility' | 'status'> | null;
+    promotion: { id: string } | null;
     _count: { participations: number };
   },
   distanceKm: number | null = null,
@@ -449,6 +452,8 @@ export const mapPrismaEventToListItem = (
   contributionAmount:
     event.contributionAmount === null ? null : Number(event.contributionAmount),
   isHidden: event.isHidden,
+  // #300, ADR-0034: paid promotion is labelled for everyone who sees it.
+  isPromoted: event.promotion !== null,
 });
 
 // The address is all-or-nothing (CHECK in the migration), so one column
@@ -1068,7 +1073,6 @@ export class EventRepository {
       ),
       statsMinParticipants: MIN_STATS_PARTICIPANTS,
       hiddenReason: event.isHidden ? event.hiddenReason : null,
-      isPromoted: event.promotion !== null,
       rating: await this.getPublicRatingScore(event.id),
       // #218: the exact address only when the organizer made it public.
       location: event.isAddressPublic ? mapLocation(event) : null,

@@ -4,6 +4,7 @@
 import 'dotenv/config';
 import { PrismaService } from '@/core/prisma/prisma.service';
 import { Prisma } from '@/generated/prisma/client';
+import { EventRepository } from '@/modules/event/repositories/event.repository';
 import { PromotionArea, PromotionAudience } from './domain/event-promotion';
 import {
   EventPromotionRepository,
@@ -20,6 +21,7 @@ const around: PromotionArea = { kind: 'AROUND', point: prague };
 describeDb('event promotions in the database (#300)', () => {
   const prisma = new PrismaService();
   const repository = new EventPromotionRepository(prisma);
+  const events = new EventRepository(prisma);
   const now = new Date('2030-01-15T12:00:00Z');
   const period = {
     start: new Date('2030-01-01T12:00:00Z'),
@@ -332,6 +334,21 @@ describeDb('event promotions in the database (#300)', () => {
         }),
       ]);
     });
+  });
+
+  // Visibility matrix: paid promotion is labelled wherever the event is listed.
+  it('says in the list that an event is promoted, and only that one', async () => {
+    const organizer = await aPlayer();
+    await aPlayer();
+    const promoted = await anEvent(organizer);
+    const plain = await anEvent(organizer);
+    await promote(promoted, organizer);
+
+    const items = await events.getListItemsByIds([promoted, plain]);
+
+    expect(
+      Object.fromEntries(items.map((item) => [item.id, item.isPromoted])),
+    ).toEqual({ [promoted]: true, [plain]: false });
   });
 
   it.each([
