@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { fireEvent, screen, within } from "@testing-library/react"
+import { fireEvent, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -187,6 +187,45 @@ describe("EventForm on a phone", () => {
     expect(screen.getByText("Chybí 8 do minima")).toBeInTheDocument()
   })
 
+  // #301: without premium the form does not mention it; offering it is #303.
+  it("offers a private event only with premium", async () => {
+    const { user } = await renderForm()
+    await fillFirstStep(user)
+    await continueToNextStep(user)
+
+    await screen.findByText("Krok 2 ze 3 · Kdo a kolik")
+    expect(screen.queryByRole("radio", { name: "Soukromá" })).not.toBeInTheDocument()
+  })
+
+  it("publishes a private event, with automatic approval preselected", async () => {
+    const { onSubmit, user } = await renderForm({ canBePrivate: true })
+    await fillFirstStep(user)
+    await continueToNextStep(user)
+    await screen.findByText("Krok 2 ze 3 · Kdo a kolik")
+    expect(screen.getByRole("radio", { name: "Veřejná" })).toBeChecked()
+    expect(screen.getByRole("radio", { name: "Ručně" })).toBeChecked()
+
+    await user.click(screen.getByRole("radio", { name: "Soukromá" }))
+
+    expect(screen.getByRole("radio", { name: "Automaticky" })).toBeChecked()
+    expect(screen.getByText(/jen ten, komu pošlete zvací odkaz/)).toBeVisible()
+
+    // Going back and forth follows the choice; the organizer may still change it.
+    await user.click(screen.getByRole("radio", { name: "Veřejná" }))
+    expect(screen.getByRole("radio", { name: "Ručně" })).toBeChecked()
+    await user.click(screen.getByRole("radio", { name: "Soukromá" }))
+    await user.click(screen.getByRole("radio", { name: "Ručně" }))
+    await continueToNextStep(user)
+    await user.type(await screen.findByLabelText("Popis akce"), "Jen pro naši partu.")
+    await user.click(screen.getByRole("button", { name: "Zveřejnit akci" }))
+
+    await waitFor(() =>
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ visibility: "PRIVATE", approvalMode: "MANUAL" }),
+      ),
+    )
+  })
+
   it("takes a typed count without clicking a hundred times", async () => {
     const { user } = await renderForm()
     await fillFirstStep(user)
@@ -288,6 +327,7 @@ describe("EventForm on a phone", () => {
 
     await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
     expect(onSubmit).toHaveBeenCalledWith({
+      visibility: "PUBLIC",
       title: "Čtvrteční florbal",
       activityId: "a-florbal",
       description: "Rekreační hra.",
@@ -500,6 +540,18 @@ const EXISTING: Event = {
 }
 
 describe("EventForm editing an event", () => {
+  it.each([
+    ["PUBLIC", "Veřejná"],
+    ["PRIVATE", "Soukromá"],
+  ] as const)("says who sees a %s event, without a way to change it", async (visibility, label) => {
+    setViewport(true)
+    await renderForm({ event: { ...EXISTING, visibility }, canBePrivate: true })
+
+    expect(screen.getByText("Viditelnost se po vytvoření akce nemění.")).toBeVisible()
+    expect(screen.getByText(label)).toBeVisible()
+    expect(screen.queryByRole("radio", { name: label })).not.toBeInTheDocument()
+  })
+
   it("starts with the values of the event", async () => {
     await renderForm({ event: EXISTING })
 

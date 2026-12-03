@@ -755,7 +755,8 @@
       "startDate": "Datum",
       "startTime": "Čas od",
       "street": "Ulice a číslo",
-      "title": "Název"
+      "title": "Název",
+      "visibility": "Kdo akci uvidí"
     },
     "form": {
       "activityEmpty": "Zatím tu nejsou žádné aktivity",
@@ -779,6 +780,7 @@
       "missingToMinimum_few": "Chybí {{count}} do minima",
       "missingToMinimum_one": "Chybí {{count}} do minima",
       "missingToMinimum_other": "Chybí {{count}} do minima",
+      "premiumRequired": "Soukromou akci můžete vytvořit jen s HobbyHub Premium. Obnovte si ho, nebo zvolte veřejnou akci.",
       "previewTitle": "Takto uvidí akci ostatní",
       "previousStep": "Zpět na předchozí krok",
       "publish": "Zveřejnit akci",
@@ -792,7 +794,8 @@
         "who": "Kdo a kolik"
       },
       "title": "Nová akce",
-      "updateFailed": "Změny se nepodařilo uložit. Zkuste to prosím znovu."
+      "updateFailed": "Změny se nepodařilo uložit. Zkuste to prosím znovu.",
+      "visibilityFixed": "Viditelnost se po vytvoření akce nemění."
     },
     "friends": {
       "and": "a",
@@ -815,6 +818,33 @@
       "loadMoreError": "Další akce se nepodařilo načíst. Zkuste to znovu.",
       "loading": "Načítáme akce přátel…",
       "previewTitle": "Kam jdou přátelé"
+    },
+    "inviteLink": {
+      "changeFailed": "Odkaz se nepodařilo změnit. Zkus to prosím znovu.",
+      "copy": "Kopírovat odkaz",
+      "create": "Vytvořit nový odkaz",
+      "disable": {
+        "action": "Vypnout",
+        "confirm": "Vypnout odkaz",
+        "done": "Zvací odkaz je vypnutý.",
+        "text": "Odkaz přestane hned a natrvalo fungovat a na akci se nedostane nikdo nový, dokud nevytvoříš jiný. Kdo má místo nebo čekající žádost, o nic nepřijde.",
+        "title": "Vypnout zvací odkaz?"
+      },
+      "keep": "Nechat, jak je",
+      "loadError": "Zvací odkaz se nepodařilo načíst.",
+      "loading": "Načítáme odkaz…",
+      "off": "Odkaz je vypnutý, nikdo nový se na akci nedostane. Kdo už má místo nebo čekající žádost, o nic nepřišel.",
+      "on": "Na akci se dostane každý, kdo má tento odkaz. V aplikaci ho uvidí jen organizátoři.",
+      "renew": {
+        "action": "Vyměnit za nový",
+        "confirm": "Vyměnit odkaz",
+        "done": "Máš nový zvací odkaz, starý už nefunguje.",
+        "text": "Odkaz, který už parta dostala, přestane hned a natrvalo fungovat. Kdo má místo nebo čekající žádost, o nic nepřijde.",
+        "title": "Vyměnit odkaz za nový?"
+      },
+      "share": "Poslat do chatu",
+      "shareNote": "Odkaz otevře soukromou akci každému, kdo ho má, i bez účtu. Přihlášení na akci už účet vyžaduje.",
+      "title": "Zvací odkaz"
     },
     "list": {
       "count_few": "{{count}} akce",
@@ -962,6 +992,15 @@
       "tooLong_few": "Maximálně {{count}} znaky",
       "tooLong_one": "Maximálně {{count}} znak",
       "tooLong_other": "Maximálně {{count}} znaků"
+    },
+    "visibility": {
+      "GROUP_ONLY": "Jen pro skupinu",
+      "PRIVATE": "Soukromá",
+      "PUBLIC": "Veřejná"
+    },
+    "visibilityHint": {
+      "PRIVATE": "Akce nebude v seznamu ani na mapě. Dostane se na ni jen ten, komu pošlete zvací odkaz; najdete ho po zveřejnění v detailu akce.",
+      "PUBLIC": "Akci najde kdokoli v seznamu i na mapě."
     }
   },
   "footer": {
@@ -2765,6 +2804,7 @@
       "EVENT_HIDDEN": "Tuto akci teď hodnotit nejde.",
       "EVENT_NOT_HELD": "Akce se neuskutečnila, hodnotit ji nejde.",
       "EVENT_NOT_OVER": "Akce ještě neskončila, hodnotit půjde až po ní.",
+      "EVENT_PRIVATE": "Soukromá akce se nehodnotí.",
       "IS_ORGANIZER": "Vlastní akci hodnotit nejde.",
       "NOT_MAIN_ORGANIZER": "Účastníky hodnotí jen hlavní organizátor.",
       "NO_SEAT": "Hodnotit může jen ten, kdo měl na akci schválené místo.",
