@@ -663,6 +663,7 @@
       },
       "title": "Event detail",
       "where": {
+        "approximate": "The map shows only an approximate area. The event takes place somewhere inside it.",
         "loadError": "Could not load the place and contacts",
         "loading": "Loading the place and contacts…",
         "mapLabel": "Map with the event location",
@@ -820,6 +821,7 @@
       "edit": "Edit event"
     },
     "map": {
+      "approximateArea": "Approximate place of the event",
       "closePreview": "Close preview",
       "cluster_one": "{{count}} event",
       "cluster_other": "{{count}} events",
