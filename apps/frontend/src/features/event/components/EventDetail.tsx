@@ -32,7 +32,10 @@ type EventDetailProps = {
   joinAction: ReactNode
   /** Edit and cancel, for the organizer of an event that has not started. */
   organizerActions?: ReactNode
-  /** #301: the invite link of a private event, for its organizers until it ends. */
+  /**
+   * #301: the invite link of a private event, among the organizer's tools,
+   * when the page does not put it beside the promotion inside `organizerActions`.
+   */
   inviteLink?: ReactNode
   /** Names the organizer as a link to their profile: only signed-in people can open it. */
   isOrganizerLinked?: boolean
@@ -325,7 +328,6 @@ export function EventDetail({
               />
             ) : null)}
           {isHidden ? null : freeSpotWatch}
-          {isHidden ? null : inviteLink}
           {/* Who runs it, with the organizer's own tools next to the way to the
             requests above: everything about the people in one place (#224). */}
           <div className="flex flex-col gap-3 border-t border-signal-soft/30 pt-4">
@@ -360,6 +362,7 @@ export function EventDetail({
               </p>
             ) : null}
             {organizerActions}
+            {isHidden ? null : inviteLink}
           </div>
         </aside>
       </div>

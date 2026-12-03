@@ -127,6 +127,19 @@ function EventDetailPage() {
   // not see it. Asked only for them.
   const hasPremium = useIsPremium({ isEnabled: isMainOrganizer })
   const canPromote = isMainOrganizer && hasPremium
+  // F-05.10: edit and cancel only for the organizer, and only until the start.
+  const hasOrganizerActions =
+    isMainOrganizer && event?.status === "PUBLISHED" && event.startAt > new Date()
+  // #301: the invite link of a private event, for any of its organizers until
+  // it ends.
+  const inviteAction =
+    isPrivate && user !== null && ownView === "organizer" && event.endAt > new Date() ? (
+      <InviteLinkAction
+        event={event}
+        userId={user.id}
+        surface="dark"
+      />
+    ) : undefined
   const canHaveRating =
     !isHidden &&
     !isPrivate &&
@@ -312,18 +325,9 @@ function EventDetailPage() {
             joinAction={joinAction}
             isOrganizerLinked={Boolean(user)}
             shareAction={isPrivate ? undefined : <ShareEventAction event={eventQuery.data} />}
-            inviteLink={
-              isPrivate &&
-              user !== null &&
-              ownView === "organizer" &&
-              eventQuery.data.endAt > new Date() ? (
-                <InviteLinkAction
-                  event={eventQuery.data}
-                  userId={user.id}
-                  surface="dark"
-                />
-              ) : undefined
-            }
+            // #301: beside the promotion when the organizer's tools are there;
+            // a co-organizer, or anyone once it started, gets it on its own.
+            inviteLink={hasOrganizerActions ? undefined : inviteAction}
             interestAction={interestAction}
             freeSpotWatch={freeSpotWatch}
             ratingPrompt={
@@ -345,22 +349,26 @@ function EventDetailPage() {
               ) : undefined
             }
             organizerActions={
-              // F-05.10: only the organizer, and only until the event starts.
-              user?.id === eventQuery.data.organizerId &&
-              eventQuery.data.status === "PUBLISHED" &&
-              eventQuery.data.startAt > new Date() ? (
+              hasOrganizerActions && user ? (
                 <OrganizerActions
                   event={eventQuery.data}
                   canEdit={!isHidden}
                   surface="dark"
                   promoteAction={
-                    canPromote ? (
-                      <PromoteEventAction
-                        event={eventQuery.data}
-                        userId={user.id}
-                        surface="dark"
-                        onPromoted={() => void refreshEvent()}
-                      />
+                    inviteAction || canPromote ? (
+                      // The premium tools together: the invite link of a
+                      // private event (#301), then the promotion (#300).
+                      <>
+                        {inviteAction}
+                        {canPromote ? (
+                          <PromoteEventAction
+                            event={eventQuery.data}
+                            userId={user.id}
+                            surface="dark"
+                            onPromoted={() => void refreshEvent()}
+                          />
+                        ) : null}
+                      </>
                     ) : undefined
                   }
                 />
