@@ -60,6 +60,9 @@
   --color-premium-foreground: var(--premium-foreground);
   --color-premium-inverse: var(--premium-inverse);
   --color-premium-inverse-foreground: var(--premium-inverse-foreground);
+  /* The large gold areas: bright gold in both themes. */
+  --color-premium-surface: var(--premium-surface);
+  --color-premium-surface-foreground: var(--premium-surface-foreground);
 
   --font-sans: var(--font-sans);
   --font-heading: var(--font-heading);
@@ -176,6 +179,16 @@
   }
 }
 
+/* The gold of HobbyHub Premium: the only place its values are written. The
+   `--premium*` tokens of both themes point here, and components use those
+   tokens only (src/styles/premium-colors.test.ts). */
+:root {
+  --gold-bright: #f5c451;
+  --gold-bright-ink: #3a2600;
+  --gold-deep: #8a5a00;
+  --gold-deep-ink: #ffffff;
+}
+
 /* `.light` forces the light values inside a dark page (design-system page). */
 :root,
 .light {
@@ -219,10 +232,12 @@
   --destructive-soft: #fde4df;
   --destructive-ink: #8f1f0f;
 
-  --premium: #8a5a00;
-  --premium-foreground: #ffffff;
-  --premium-inverse: #f5c451;
-  --premium-inverse-foreground: #3a2600;
+  --premium: var(--gold-deep);
+  --premium-foreground: var(--gold-deep-ink);
+  --premium-inverse: var(--gold-bright);
+  --premium-inverse-foreground: var(--gold-bright-ink);
+  --premium-surface: var(--gold-bright);
+  --premium-surface-foreground: var(--gold-bright-ink);
 
   --radius-sm: 0.5rem;
   --radius-md: 0.75rem;
@@ -271,10 +286,12 @@
   --destructive-soft: #3d1612;
   --destructive-ink: #ffb4a6;
 
-  --premium: #f5c451;
-  --premium-foreground: #3a2600;
-  --premium-inverse: #8a5a00;
-  --premium-inverse-foreground: #ffffff;
+  --premium: var(--gold-bright);
+  --premium-foreground: var(--gold-bright-ink);
+  --premium-inverse: var(--gold-deep);
+  --premium-inverse-foreground: var(--gold-deep-ink);
+  --premium-surface: var(--gold-bright);
+  --premium-surface-foreground: var(--gold-bright-ink);
 }
 
 /*

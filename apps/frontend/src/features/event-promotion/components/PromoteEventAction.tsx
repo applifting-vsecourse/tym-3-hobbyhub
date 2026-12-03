@@ -8,6 +8,7 @@ import { toast } from "sonner"
 import { Loader } from "@/components/hobbyhub/Loader"
 import { PremiumAllowance } from "@/components/hobbyhub/PremiumAllowance"
 import { PremiumButton } from "@/components/hobbyhub/PremiumButton"
+import { PremiumFacts } from "@/components/hobbyhub/PremiumFacts"
 import { ResponsiveSheet } from "@/components/hobbyhub/ResponsiveSheet"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -202,20 +203,9 @@ function PromotionState({ state, isSoon }: { state: EventPromotionState; isSoon:
 
   return (
     <>
-      <ul className="flex flex-col gap-3 typo-body text-foreground">
-        {FACTS.map(({ icon: Icon, key }) => (
-          <li
-            key={key}
-            className="flex items-start gap-3"
-          >
-            <Icon
-              aria-hidden
-              className="size-5 shrink-0 text-premium"
-            />
-            {t(`eventPromotion.facts.${key}`)}
-          </li>
-        ))}
-      </ul>
+      <PremiumFacts
+        facts={FACTS.map(({ icon, key }) => ({ icon, text: t(`eventPromotion.facts.${key}`) }))}
+      />
       {isSoon ? (
         <Alert>
           <Clock aria-hidden />

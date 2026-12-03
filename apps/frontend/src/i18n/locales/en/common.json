@@ -563,6 +563,14 @@
     "soon": "The event starts soon. The e-mail may not arrive in time; the invitation will be in the bell at once.",
     "submit": "Promote event",
     "title": "Event promotion",
+    "usage": {
+      "empty": "You have not promoted any event this month yet. You can promote one on its page.",
+      "invited": "{{number}} invited",
+      "invitedFew": "fewer than 5 invited",
+      "loadError": "The use of promotions could not be loaded.",
+      "loading": "Loading promotions",
+      "title": "Event promotions"
+    },
     "violations": {
       "ALREADY_PROMOTED": "The event was promoted already and cannot be promoted again.",
       "EVENT_FULL": "The event is full, so the people invited could not join.",
@@ -2403,6 +2411,12 @@
       "description": "You have premium until {{date}}. It then renews itself and {{price}} is charged."
     },
     "back": "Back to settings",
+    "benefits": {
+      "channels": "The invitation comes by e-mail and to the bell.",
+      "people": "You reach up to 50 people nearby who have the same activity among their favourites.",
+      "promotions": "You can promote 3 of your events every month.",
+      "title": "What premium unlocks"
+    },
     "cancelSheet": {
       "confirm": "Cancel subscription",
       "description": "There are no refunds. Premium stays until {{date}} and the next month is not charged. Until then you can take the cancellation back.",
@@ -2419,7 +2433,6 @@
       "current": "You pay with the card ending in {{last4}}.",
       "startFailed": "The card change could not be started. Please try again."
     },
-    "description": "A monthly subscription that unlocks HobbyHub's premium features.",
     "gateway": {
       "backToPremium": "Back to Premium",
       "behaviour": {
@@ -2446,6 +2459,7 @@
     "loadError": "Your subscription could not be loaded.",
     "loading": "Loading your subscription",
     "offer": {
+      "anytime": "Cancel anytime",
       "buy": "Subscribe for {{price}} a month",
       "ended": "Your premium ended on {{date}}.",
       "price": "{{price}} a month",
@@ -2489,9 +2503,11 @@
     "state": {
       "active": "Active",
       "cancelled": "Cancelled",
+      "none": "No premium yet",
       "renewalFailed": "Will not renew"
     },
-    "title": "HobbyHub Premium"
+    "title": "HobbyHub Premium",
+    "validUntil": "Valid until {{date}}"
   },
   "profile": {
     "cancel": "Cancel",

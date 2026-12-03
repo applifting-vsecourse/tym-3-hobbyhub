@@ -566,6 +566,14 @@
     "soon": "Akce začíná brzy. E-mail nemusí dorazit včas, ve zvonečku bude pozvánka hned.",
     "submit": "Propagovat akci",
     "title": "Propagace akce",
+    "usage": {
+      "empty": "Zatím jste tento měsíc žádnou akci nepropagovali. Propagovat ji můžete v jejím detailu.",
+      "invited": "{{number}} pozvaných",
+      "invitedFew": "méně než 5 pozvaných",
+      "loadError": "Využití propagací se nepodařilo načíst.",
+      "loading": "Načítáme propagace",
+      "title": "Propagace akcí"
+    },
     "violations": {
       "ALREADY_PROMOTED": "Akce už byla propagovaná, podruhé to nejde.",
       "EVENT_FULL": "Akce je plná, pozvaní by se neměli kam přihlásit.",
@@ -2452,6 +2460,12 @@
       "description": "Premium máte do {{date}}. Pak se samo obnoví a strhne se {{price}}."
     },
     "back": "Zpět do nastavení",
+    "benefits": {
+      "channels": "Pozvánka přijde e-mailem i do zvonečku.",
+      "people": "Oslovíte až 50 lidí z okolí, kteří mají stejnou aktivitu mezi oblíbenými.",
+      "promotions": "Každý měsíc můžete propagovat 3 své akce.",
+      "title": "Co premium odemyká"
+    },
     "cancelSheet": {
       "confirm": "Zrušit předplatné",
       "description": "Peníze se nevracejí. Premium vám zůstane do {{date}} a další měsíc se už nestrhne. Do té doby můžete zrušení vzít zpět.",
@@ -2468,7 +2482,6 @@
       "current": "Platíte kartou končící {{last4}}.",
       "startFailed": "Změnu karty se nepodařilo zahájit. Zkuste to prosím znovu."
     },
-    "description": "Měsíční předplatné, které odemyká prémiové funkce HobbyHubu.",
     "gateway": {
       "backToPremium": "Zpět na Premium",
       "behaviour": {
@@ -2495,6 +2508,7 @@
     "loadError": "Předplatné se nepodařilo načíst.",
     "loading": "Načítáme předplatné",
     "offer": {
+      "anytime": "Zrušíte kdykoli",
       "buy": "Předplatit za {{price}} měsíčně",
       "ended": "Vaše premium skončilo {{date}}.",
       "price": "{{price}} měsíčně",
@@ -2538,9 +2552,11 @@
     "state": {
       "active": "Aktivní",
       "cancelled": "Zrušeno",
+      "none": "Zatím bez premia",
       "renewalFailed": "Neobnoví se"
     },
-    "title": "HobbyHub Premium"
+    "title": "HobbyHub Premium",
+    "validUntil": "Platí do {{date}}"
   },
   "profile": {
     "cancel": "Zrušit",

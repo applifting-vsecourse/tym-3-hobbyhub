@@ -36,7 +36,14 @@ const COLOR_GROUPS = [
   },
   {
     label: "Premium (inverse na tmavém povrchu soupisky)",
-    tokens: ["premium", "premium-foreground", "premium-inverse", "premium-inverse-foreground"],
+    tokens: [
+      "premium",
+      "premium-foreground",
+      "premium-inverse",
+      "premium-inverse-foreground",
+      "premium-surface",
+      "premium-surface-foreground",
+    ],
   },
 ]
 

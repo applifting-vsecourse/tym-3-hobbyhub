@@ -11,6 +11,7 @@ import { PageTab, PageTabs } from "@/components/hobbyhub/PageTabs"
 import { PhotoPicker } from "@/components/hobbyhub/PhotoPicker"
 import { PopularActivities } from "@/components/hobbyhub/PopularActivities"
 import { PremiumButton } from "@/components/hobbyhub/PremiumButton"
+import { PremiumCard } from "@/components/hobbyhub/PremiumCard"
 import {
   ProfilePicturePicker,
   type ProfilePicture,
@@ -256,6 +257,17 @@ export function ControlSections() {
           <PremiumButton>Propagovat akci</PremiumButton>
           <PremiumButton size="sm">Najít parťáka</PremiumButton>
           <PremiumButton disabled>Topovat akci</PremiumButton>
+        </Example>
+        <Example label="Členská karta (PremiumCard): zlatá hlavička stránky Premium, pro člena i bez premia">
+          <div className="w-full max-w-md">
+            <PremiumCard
+              title="HobbyHub Premium"
+              state="Aktivní"
+              name="CaffeinatedDuck"
+              detail="Platí do 23. prosince 2026"
+              price="99 Kč měsíčně"
+            />
+          </div>
         </Example>
         <Example label="Premium na tmavém povrchu soupisky (surface dark)">
           <div className="rounded-xl bg-signal p-4">

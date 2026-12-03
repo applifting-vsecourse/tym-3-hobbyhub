@@ -55,7 +55,8 @@ type ResponsiveSheetProps = {
 }
 
 // The gold of the header, the same for the dialog and the drawer.
-const PREMIUM_HEADER = "items-center gap-2 bg-premium pb-6 text-center text-premium-foreground"
+const PREMIUM_HEADER =
+  "items-center gap-2 bg-premium-surface pb-6 text-center text-premium-surface-foreground"
 
 function PremiumFigure({ children }: { children?: string }) {
   return children ? <p className="typo-display">{children}</p> : null
@@ -100,7 +101,7 @@ export function ResponsiveSheet({
           className={cn(
             "max-h-[85vh] sm:max-w-lg",
             premium &&
-              "overflow-hidden *:data-[slot=dialog-close]:text-premium-foreground *:data-[slot=dialog-close]:opacity-100",
+              "overflow-hidden *:data-[slot=dialog-close]:text-premium-surface-foreground *:data-[slot=dialog-close]:opacity-100",
             children ? "grid-rows-[auto_minmax(0,1fr)_auto]" : "grid-rows-[auto_auto]",
           )}
         >
@@ -110,10 +111,10 @@ export function ResponsiveSheet({
                 aria-hidden
                 className="size-7"
               />
-              <DialogTitle className="text-premium-foreground">{title}</DialogTitle>
+              <DialogTitle className="text-premium-surface-foreground">{title}</DialogTitle>
               <PremiumFigure>{premium.figure}</PremiumFigure>
               {premium.text ? (
-                <DialogDescription className="text-premium-foreground">
+                <DialogDescription className="text-premium-surface-foreground">
                   {premium.text}
                 </DialogDescription>
               ) : null}
@@ -139,7 +140,9 @@ export function ResponsiveSheet({
       {trigger ? <DrawerTrigger asChild>{trigger}</DrawerTrigger> : null}
       {/* The gold reaches the top edge, under the handle, which turns with it. */}
       <DrawerContent
-        className={premium && "*:first:relative *:first:z-10 *:first:bg-premium-foreground/50"}
+        className={
+          premium && "*:first:relative *:first:z-10 *:first:bg-premium-surface-foreground/50"
+        }
       >
         {premium ? (
           <DrawerHeader className={cn("relative -mt-4.25 rounded-t-xl px-12 pt-8", PREMIUM_HEADER)}>
@@ -147,10 +150,10 @@ export function ResponsiveSheet({
               aria-hidden
               className="size-7"
             />
-            <DrawerTitle className="text-premium-foreground">{title}</DrawerTitle>
+            <DrawerTitle className="text-premium-surface-foreground">{title}</DrawerTitle>
             <PremiumFigure>{premium.figure}</PremiumFigure>
             {premium.text ? (
-              <DrawerDescription className="text-premium-foreground">
+              <DrawerDescription className="text-premium-surface-foreground">
                 {premium.text}
               </DrawerDescription>
             ) : null}
@@ -158,7 +161,7 @@ export function ResponsiveSheet({
               <Button
                 variant="ghost"
                 size="icon"
-                className="absolute top-4 right-3 text-premium-foreground hover:bg-premium-foreground/15"
+                className="absolute top-4 right-3 text-premium-surface-foreground hover:bg-premium-surface-foreground/15"
                 aria-label={t("common.close")}
               >
                 <XIcon />
