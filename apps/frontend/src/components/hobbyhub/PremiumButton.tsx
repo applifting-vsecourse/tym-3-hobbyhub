@@ -1,0 +1,68 @@
+import type { ComponentProps } from "react"
+import { Crown } from "lucide-react"
+import { Slot } from "radix-ui"
+import { useTranslation } from "react-i18next"
+
+import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
+
+type PremiumButtonProps = Omit<ComponentProps<typeof Button>, "variant" | "size"> & {
+  /** M (44 px) or S (36 px), as the kit's button. */
+  size?: "default" | "sm"
+  /** `dark` on the signal surface, whose colours are the page's turned around. */
+  surface?: "light" | "dark"
+}
+
+const SIZES = {
+  default: { button: "pr-4 pl-15 has-[>svg]:pr-4", crown: "w-11" },
+  sm: { button: "pr-3 pl-12 has-[>svg]:pr-3 max-md:h-11", crown: "w-9" },
+} as const
+
+/**
+ * Tlačítko premium — the way into any feature of HobbyHub Premium (#300): a
+ * gold outline and a crown in its own field. Every such button is this one, so
+ * premium always looks the same. With `asChild` the look goes to the link
+ * inside. Screen readers hear that the feature is premium after the label.
+ */
+export function PremiumButton({
+  size = "default",
+  surface = "light",
+  className,
+  children,
+  ...props
+}: PremiumButtonProps) {
+  const { t } = useTranslation()
+  const isOnDark = surface === "dark"
+
+  return (
+    <Button
+      variant="outline"
+      size={size}
+      className={cn(
+        "relative overflow-hidden border-2",
+        SIZES[size].button,
+        isOnDark
+          ? "border-premium-inverse text-signal-foreground hover:bg-premium-inverse/15 hover:text-signal-foreground"
+          : "border-premium text-foreground hover:bg-premium/15 hover:text-foreground",
+        className,
+      )}
+      {...props}
+    >
+      <span
+        aria-hidden
+        className={cn(
+          "absolute inset-y-0 left-0 flex items-center justify-center",
+          SIZES[size].crown,
+          isOnDark
+            ? "bg-premium-inverse text-premium-inverse-foreground"
+            : "bg-premium text-premium-foreground",
+        )}
+      >
+        <Crown className="size-5" />
+      </span>
+      <Slot.Slottable>{children}</Slot.Slottable>
+      {/* The space keeps the label and the hint apart in the accessible name. */}{" "}
+      <span className="sr-only">{t("hobbyhub.premiumButton.hint")}</span>
+    </Button>
+  )
+}

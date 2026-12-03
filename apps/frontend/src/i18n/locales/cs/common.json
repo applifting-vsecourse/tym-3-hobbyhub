@@ -1754,6 +1754,9 @@
       "label": "Fotka nebo ilustrace (nepovinné)",
       "upload": "Nahrát fotku"
     },
+    "premiumButton": {
+      "hint": "(funkce Premium)"
+    },
     "profileCover": {
       "auto": "Podle prvního sportu",
       "change": "Změnit grafiku",

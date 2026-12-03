@@ -10,6 +10,7 @@ import { FilterChip } from "@/components/hobbyhub/FilterChip"
 import { PageTab, PageTabs } from "@/components/hobbyhub/PageTabs"
 import { PhotoPicker } from "@/components/hobbyhub/PhotoPicker"
 import { PopularActivities } from "@/components/hobbyhub/PopularActivities"
+import { PremiumButton } from "@/components/hobbyhub/PremiumButton"
 import {
   ProfilePicturePicker,
   type ProfilePicture,
@@ -250,6 +251,16 @@ export function ControlSections() {
           </Button>
           <Button variant="link">Zobrazit všechny</Button>
           <Button disabled>Požádat o účast</Button>
+        </Example>
+        <Example label="Premium (PremiumButton): vstup do každé prémiové funkce; velikost M, S a zakázané">
+          <PremiumButton>Propagovat akci</PremiumButton>
+          <PremiumButton size="sm">Najít parťáka</PremiumButton>
+          <PremiumButton disabled>Topovat akci</PremiumButton>
+        </Example>
+        <Example label="Premium na tmavém povrchu soupisky (surface dark)">
+          <div className="rounded-xl bg-signal p-4">
+            <PremiumButton surface="dark">Propagovat akci</PremiumButton>
+          </div>
         </Example>
         <Example label="Zpět nahoru (ScrollToTopButton): do lišty, která zůstává vidět při posouvání dlouhé stránky; na začátek stránky, nebo s targetId k sekci, které lišta patří">
           <ScrollToTopButton />

@@ -1721,6 +1721,9 @@
       "label": "Photo or illustration (optional)",
       "upload": "Upload photo"
     },
+    "premiumButton": {
+      "hint": "(Premium feature)"
+    },
     "profileCover": {
       "auto": "Based on my first sport",
       "change": "Change cover",
