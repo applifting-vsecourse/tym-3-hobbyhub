@@ -541,18 +541,21 @@
     }
   },
   "eventPromotion": {
-    "description": "We will send an invitation by e-mail and to the bell to people who have this activity among their favourites and live within reach of the event. The event will then say that it is promoted.",
     "done": "The event is promoted, the invitations are on their way.",
+    "facts": {
+      "how": "The invitation comes by e-mail and to the bell.",
+      "label": "The event gets the label “Promoted event”.",
+      "who": "People who have this activity among their favourites and live within reach of the event."
+    },
     "failed": "The event could not be promoted. Please try again.",
+    "fewerThanFive": "Fewer than 5",
     "loadError": "The promotion could not be loaded.",
     "loading": "Finding out whom the event will reach",
     "once": "Each event can be promoted only once. If you cancel it afterwards, the promotion is not returned.",
     "open": "Promote event",
     "openPromoted": "Event promotion",
-    "reachedFew": "Promoted on {{date}}. Fewer than 5 people were invited.",
-    "reached_few": "Promoted on {{date}}. {{count}} people were invited.",
-    "reached_one": "Promoted on {{date}}. {{count}} person was invited.",
-    "reached_other": "Promoted on {{date}}. {{count}} people were invited.",
+    "promotedOn": "You promoted the event on {{date}}. It cannot be promoted again.",
+    "reached": "people were invited to your event",
     "remaining_few": "You have {{count}} of {{limit}} promotions left until {{date}}.",
     "remaining_one": "You have {{count}} of {{limit}} promotions left until {{date}}.",
     "remaining_other": "You have {{count}} of {{limit}} promotions left until {{date}}.",
@@ -570,10 +573,7 @@
       "LIMIT_REACHED": "You have used all the promotions of this paid month. You will have more on {{date}} with the next paid month.",
       "NO_RECIPIENTS": "There is nobody to reach now: no one else nearby has this activity among their favourites, or they have had enough invitations. No promotion was used."
     },
-    "willReachFew": "Fewer than 5 people will be invited.",
-    "willReach_few": "{{count}} people will be invited.",
-    "willReach_one": "{{count}} person will be invited.",
-    "willReach_other": "{{count}} people will be invited."
+    "willReach": "people will be invited to your event"
   },
   "events": {
     "addressVisibility": {

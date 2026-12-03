@@ -1,10 +1,12 @@
 import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { Loader2 } from "lucide-react"
+import type { TFunction } from "i18next"
+import { BadgeCheck, Bell, Clock, Heart, Loader2, type LucideIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 
 import { Loader } from "@/components/hobbyhub/Loader"
+import { PremiumAllowance } from "@/components/hobbyhub/PremiumAllowance"
 import { PremiumButton } from "@/components/hobbyhub/PremiumButton"
 import { ResponsiveSheet } from "@/components/hobbyhub/ResponsiveSheet"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -76,9 +78,7 @@ export function PromoteEventAction({
         isOpen={isOpen}
         onOpenChange={setIsOpen}
         title={t("eventPromotion.title")}
-        // What will happen, only while it still can.
-        description={canPromote ? t("eventPromotion.description") : undefined}
-        hasCloseButton
+        premium={state ? reachOf(t, state) : {}}
         footer={
           canPromote ? (
             <Button
@@ -133,56 +133,97 @@ export function PromoteEventAction({
   )
 }
 
+/**
+ * The big fact of the gold header: whom the promotion will reach, or did.
+ * Nothing when the event cannot be promoted: the reason below says it all.
+ */
+function reachOf(t: TFunction, state: EventPromotionState): { figure?: string; text?: string } {
+  const { recipients, promotedAt, violations } = state
+  if (!promotedAt && violations.length > 0) return {}
+  return {
+    figure:
+      recipients.size === "COUNTED" ? String(recipients.count) : t("eventPromotion.fewerThanFive"),
+    text: t(promotedAt ? "eventPromotion.reached" : "eventPromotion.willReach"),
+  }
+}
+
+const FACTS: { icon: LucideIcon; key: "who" | "how" | "label" }[] = [
+  { icon: Heart, key: "who" },
+  { icon: Bell, key: "how" },
+  { icon: BadgeCheck, key: "label" },
+]
+
 function PromotionState({ state, isSoon }: { state: EventPromotionState; isSoon: boolean }) {
   const { t, i18n } = useTranslation()
-  const { recipients, promotedAt, violations } = state
+  const { promotedAt, violations } = state
   const formatDate = (date: Date) =>
     new Intl.DateTimeFormat(i18n.resolvedLanguage, { dateStyle: "long" }).format(date)
-  const remaining = t("eventPromotion.remaining", {
-    count: state.remaining,
-    limit: state.limit,
-    date: formatDate(state.periodEndsAt),
-  })
+  const allowance = (
+    <div className="border-t border-border pt-4">
+      <PremiumAllowance
+        remaining={state.remaining}
+        limit={state.limit}
+        label={t("eventPromotion.remaining", {
+          count: state.remaining,
+          limit: state.limit,
+          date: formatDate(state.periodEndsAt),
+        })}
+      />
+    </div>
+  )
 
   if (promotedAt) {
     return (
       <>
         <p className="typo-body text-foreground">
-          {recipients.size === "COUNTED"
-            ? t("eventPromotion.reached", { count: recipients.count, date: formatDate(promotedAt) })
-            : t("eventPromotion.reachedFew", { date: formatDate(promotedAt) })}
+          {t("eventPromotion.promotedOn", { date: formatDate(promotedAt) })}
         </p>
-        <p className="typo-body text-muted-foreground">{remaining}</p>
+        {allowance}
       </>
     )
   }
 
   if (violations.length > 0) {
     return (
-      <ul className="flex flex-col gap-2 typo-body text-foreground">
-        {violations.map((violation) => (
-          <li key={violation}>
-            {t(`eventPromotion.violations.${violation}`, { date: formatDate(state.periodEndsAt) })}
-          </li>
-        ))}
-      </ul>
+      <>
+        <ul className="flex flex-col gap-2 typo-body text-foreground">
+          {violations.map((violation) => (
+            <li key={violation}>
+              {t(`eventPromotion.violations.${violation}`, {
+                date: formatDate(state.periodEndsAt),
+              })}
+            </li>
+          ))}
+        </ul>
+        {allowance}
+      </>
     )
   }
 
   return (
     <>
-      <p className="typo-body text-foreground">
-        {recipients.size === "COUNTED"
-          ? t("eventPromotion.willReach", { count: recipients.count })
-          : t("eventPromotion.willReachFew")}
-      </p>
-      <p className="typo-body text-muted-foreground">{remaining}</p>
-      <p className="typo-body text-muted-foreground">{t("eventPromotion.once")}</p>
+      <ul className="flex flex-col gap-3 typo-body text-foreground">
+        {FACTS.map(({ icon: Icon, key }) => (
+          <li
+            key={key}
+            className="flex items-start gap-3"
+          >
+            <Icon
+              aria-hidden
+              className="size-5 shrink-0 text-premium"
+            />
+            {t(`eventPromotion.facts.${key}`)}
+          </li>
+        ))}
+      </ul>
       {isSoon ? (
         <Alert>
+          <Clock aria-hidden />
           <AlertDescription>{t("eventPromotion.soon")}</AlertDescription>
         </Alert>
       ) : null}
+      {allowance}
+      <p className="typo-small text-muted-foreground">{t("eventPromotion.once")}</p>
     </>
   )
 }

@@ -58,7 +58,8 @@ describe("PromoteEventAction (#300)", () => {
   it("says how many people it reaches and what is left, and asks only when opened", async () => {
     await open(aState())
 
-    expect(await screen.findByText("Pozvánku dostane 12 lidí.")).toBeInTheDocument()
+    expect(await screen.findByText("lidí pozveme na vaši akci")).toBeInTheDocument()
+    expect(screen.getByText("12")).toBeInTheDocument()
     expect(screen.getByText("Do 1. února 2030 vám zbývají 2 propagace z 3.")).toBeInTheDocument()
     expect(get).toHaveBeenCalledWith("events/e1/promotion")
     expect(post).not.toHaveBeenCalled()
@@ -75,12 +76,14 @@ describe("PromoteEventAction (#300)", () => {
     post.mockReturnValue(answers(promoted))
     get.mockReturnValue(answers(promoted))
 
-    await screen.findByText("Pozvánku dostane 12 lidí.")
+    await screen.findByText("lidí pozveme na vaši akci")
     await userEvent.click(submit()!)
 
     expect(
-      await screen.findByText("Propagováno 10. ledna 2030. Pozvánku dostalo 12 lidí."),
+      await screen.findByText("Akci jste propagovali 10. ledna 2030. Podruhé to nejde."),
     ).toBeInTheDocument()
+    expect(screen.getByText("12")).toBeInTheDocument()
+    expect(screen.getByText("lidí dostalo pozvánku na vaši akci")).toBeInTheDocument()
     expect(post).toHaveBeenCalledTimes(1)
     expect(toast.success).toHaveBeenCalled()
     expect(onPromoted).toHaveBeenCalled()
@@ -91,7 +94,7 @@ describe("PromoteEventAction (#300)", () => {
   it("says only that there are fewer than 5", async () => {
     await open(aState({ recipients: { size: "FEW", count: null } }))
 
-    expect(await screen.findByText("Pozvánku dostane méně než 5 lidí.")).toBeInTheDocument()
+    expect(await screen.findByText("Méně než 5")).toBeInTheDocument()
     expect(submit()).toBeInTheDocument()
   })
 
@@ -103,6 +106,8 @@ describe("PromoteEventAction (#300)", () => {
     await open(aState({ violations: [violation] }))
 
     expect(await screen.findByText(text)).toBeInTheDocument()
+    // No big number above a reason why not.
+    expect(screen.queryByText("12")).not.toBeInTheDocument()
     expect(submit()).not.toBeInTheDocument()
   })
 
@@ -114,7 +119,7 @@ describe("PromoteEventAction (#300)", () => {
 
   it("says when it failed and loads the fresh state", async () => {
     await open(aState())
-    await screen.findByText("Pozvánku dostane 12 lidí.")
+    await screen.findByText("lidí pozveme na vaši akci")
     post.mockReturnValue({ json: () => Promise.reject(new Error("400")) })
     get.mockReturnValue(answers(aState({ violations: ["EVENT_FULL"] })))
 

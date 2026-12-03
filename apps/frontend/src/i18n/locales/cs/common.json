@@ -544,18 +544,21 @@
     }
   },
   "eventPromotion": {
-    "description": "Pozvánku pošleme e-mailem a do zvonečku lidem, kteří mají tuhle aktivitu mezi oblíbenými a mají to na akci v dosahu. U akce pak bude označení, že je propagovaná.",
     "done": "Akce je propagovaná, pozvánky jsou na cestě.",
+    "facts": {
+      "how": "Pozvánka přijde e-mailem a do zvonečku.",
+      "label": "Akce získá označení „Propagovaná akce“.",
+      "who": "Lidé, kteří mají tuhle aktivitu mezi oblíbenými a mají to na akci v dosahu."
+    },
     "failed": "Akci se nepodařilo propagovat. Zkuste to prosím znovu.",
+    "fewerThanFive": "Méně než 5",
     "loadError": "Propagaci se nepodařilo načíst.",
     "loading": "Zjišťujeme, koho akce osloví",
     "once": "Každou akci jde propagovat jen jednou. Když ji pak zrušíte, propagace se nevrací.",
     "open": "Propagovat akci",
     "openPromoted": "Propagace akce",
-    "reachedFew": "Propagováno {{date}}. Pozvánku dostalo méně než 5 lidí.",
-    "reached_few": "Propagováno {{date}}. Pozvánku dostali {{count}} lidé.",
-    "reached_one": "Propagováno {{date}}. Pozvánku dostal {{count}} člověk.",
-    "reached_other": "Propagováno {{date}}. Pozvánku dostalo {{count}} lidí.",
+    "promotedOn": "Akci jste propagovali {{date}}. Podruhé to nejde.",
+    "reached": "lidí dostalo pozvánku na vaši akci",
     "remaining_few": "Do {{date}} vám zbývají {{count}} propagace z {{limit}}.",
     "remaining_one": "Do {{date}} vám zbývá {{count}} propagace z {{limit}}.",
     "remaining_other": "Do {{date}} vám zbývá {{count}} propagací z {{limit}}.",
@@ -573,10 +576,7 @@
       "LIMIT_REACHED": "Všechny propagace z tohoto předplaceného měsíce jste využili. Další budete mít {{date}} s novým zaplaceným měsícem.",
       "NO_RECIPIENTS": "Teď není koho oslovit: nikdo další v okolí tuhle aktivitu nemá mezi oblíbenými, nebo už dostal dost pozvánek. Propagaci jsme vám neodečetli."
     },
-    "willReachFew": "Pozvánku dostane méně než 5 lidí.",
-    "willReach_few": "Pozvánku dostanou {{count}} lidé.",
-    "willReach_one": "Pozvánku dostane {{count}} člověk.",
-    "willReach_other": "Pozvánku dostane {{count}} lidí."
+    "willReach": "lidí pozveme na vaši akci"
   },
   "events": {
     "addressVisibility": {
