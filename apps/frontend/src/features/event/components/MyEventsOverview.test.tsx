@@ -39,6 +39,7 @@ const event = (overrides: Partial<EventListItem> = {}): EventListItem => ({
   group: null,
   contributionAmount: null,
   isPromoted: false,
+  isTopped: false,
   ...overrides,
 })
 
@@ -208,6 +209,23 @@ describe("MyEventsOverview", () => {
 
     expect(screen.getByRole("link", { name: /Skrytá/ })).toHaveTextContent("Skrytá správcem")
     expect(screen.getByRole("link", { name: /Viditelná/ })).not.toHaveTextContent("Skrytá správcem")
+  })
+
+  // #300: paid promotion is labelled wherever the event is listed.
+  it("puts a crown after the title of a promoted event, and says so", async () => {
+    await renderOverview(
+      list([]),
+      list([
+        event({ id: "h1", title: "Propagovaná", isPromoted: true }),
+        event({ id: "h2", title: "Obyčejná" }),
+      ]),
+      { tab: "hosted" },
+    )
+
+    expect(
+      screen.getByRole("link", { name: /^Dnes 19:00 Propagovaná Propagovaná akce / }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: /Obyčejná/ })).not.toHaveTextContent("Propagovaná akce")
   })
 
   // #235: the organizer is pointed to the participants they may still rate.

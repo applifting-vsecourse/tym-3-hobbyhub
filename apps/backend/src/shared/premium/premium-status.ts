@@ -1,8 +1,5 @@
 import { PrismaService } from '@/core/prisma/prisma.service';
-import {
-  hasPremiumAt,
-  paidMonthAt,
-} from '@/modules/subscription/domain/subscription';
+import { hasPremiumAt } from '@/modules/subscription/domain/subscription';
 import { Injectable } from '@nestjs/common';
 
 // #297, ADR-0032: the one question every premium feature asks, "has this user
@@ -24,10 +21,13 @@ export class PremiumStatus {
   }
 
   /**
-   * #298, ADR-0034: the paid month that holds `now`, for what premium gives
-   * per month (three promotions). Null without premium.
+   * #300, ADR-0034: the paid month `now` falls into, which the monthly limits
+   * of premium features count from; null without premium. It is read from the
+   * payment that paid for it: `currentPeriodStart` stays where the first
+   * payment put it while renewals only push the end. Premium given without a
+   * payment (by hand) counts as one period.
    */
-  async paidMonth(
+  async paidPeriodAt(
     userId: string,
     now: Date = new Date(),
   ): Promise<{ start: Date; end: Date } | null> {
@@ -35,7 +35,23 @@ export class PremiumStatus {
       where: { userId },
       select: { currentPeriodStart: true, currentPeriodEnd: true },
     });
-    return paidMonthAt(subscription, now);
+    if (!subscription || !hasPremiumAt(subscription, now)) return null;
+    const payment = await this.prisma.payment.findFirst({
+      where: {
+        userId,
+        status: 'SUCCEEDED',
+        periodStart: { lte: now },
+        periodEnd: { gt: now },
+      },
+      select: { periodStart: true, periodEnd: true },
+      orderBy: { periodStart: 'desc' },
+    });
+    return payment?.periodStart && payment.periodEnd
+      ? { start: payment.periodStart, end: payment.periodEnd }
+      : {
+          start: subscription.currentPeriodStart,
+          end: subscription.currentPeriodEnd,
+        };
   }
 
   /** The users among `userIds` who have premium, for lists. */

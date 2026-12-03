@@ -76,6 +76,9 @@ enum NotificationType {
   // #228, ADR-0026: someone asks to be friends; the request was accepted.
   FRIEND_REQUEST
   FRIEND_REQUEST_ACCEPTED
+  // #300, ADR-0034: an organizer with premium promotes their event to people
+  // who like its activity and live within reach of it.
+  EVENT_PROMOTED
 
   @@map("notification_type")
 }
@@ -449,8 +452,10 @@ model Event {
   ratingPrompts         RatingPrompt[]
   // #231, ADR-0030: who saved it to their "Zajímá mě" list; private to each.
   interests             EventInterest[]
-  // #298, ADR-0034: topped by its organizer; first in the lists until it starts.
+  // #300, ADR-0034: its paid promotion, at most one ever.
   promotion             EventPromotion?
+  // #298, ADR-0036: topped by its organizer; first in the lists until it starts.
+  topping               EventTopping?
 
   @@index([organizerId])
   @@index([activityId])
@@ -515,6 +520,40 @@ model EventInterest {
   @@unique([userId, eventId])
   @@index([eventId])
   @@map("event_interest")
+}
+
+// #300, ADR-0034: the promotion of an event, sent once to people it may
+// interest. At most one per event (the unique `eventId`). How many promotions
+// an organizer has left is counted from `createdAt` within their paid period.
+// That an event is promoted, everyone who sees it may know; who it reached,
+// nobody.
+model EventPromotion {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  event      Event                     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  eventId    String                    @unique
+  // The main organizer who used one of their promotions for it.
+  promoter   User                      @relation("EventPromotionPromoter", fields: [promoterId], references: [id], onDelete: Cascade)
+  promoterId String
+  recipients EventPromotionRecipient[]
+
+  @@index([promoterId, createdAt])
+  @@map("event_promotion")
+}
+
+// #300, ADR-0034: one person a promotion reached. The cap of promotions a
+// person gets in 7 days is counted from these, not from the notifications.
+model EventPromotionRecipient {
+  promotion   EventPromotion @relation(fields: [promotionId], references: [id], onDelete: Cascade)
+  promotionId String
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId      String
+  createdAt   DateTime       @default(now())
+
+  @@id([promotionId, userId])
+  @@index([userId, createdAt])
+  @@map("event_promotion_recipient")
 }
 
 // #233, ADR-0021: a reminder that went out for an event. The poller inserts
@@ -790,6 +829,10 @@ enum EmailSkipReason {
   UNVERIFIED
   // The recipient had too many non-critical e-mails in the last hour.
   RECIPIENT_CAP
+  // #300, ADR-0034: it was still waiting when `validUntil` passed.
+  EXPIRED
+  // #300, ADR-0034: taken back while waiting; what it says no longer holds.
+  WITHDRAWN
 }
 
 model EmailDelivery {
@@ -819,6 +862,9 @@ model EmailDelivery {
 
   attempts          Int              @default(0)
   nextAttemptAt     DateTime         @default(now())
+  // #300: worth nothing from this moment on, so not sent any more. Null: sent
+  // whenever its turn comes.
+  validUntil        DateTime?
   lastError         String?          @db.Text
   skipReason        EmailSkipReason?
   // The provider's id of the sent message, to look it up there.
@@ -1074,32 +1120,37 @@ model User {
   blocks    UserBlock[] @relation("UserBlockBlocker")
   blockedBy UserBlock[] @relation("UserBlockBlocked")
 
-  organizedEvents        Event[]                @relation("EventOrganizer")
-  coOrganizedEvents      Event[]                @relation("EventCoOrganizers")
-  participations         Participation[]
-  participationRequests  ParticipationRequest[]
+  organizedEvents         Event[]                   @relation("EventOrganizer")
+  coOrganizedEvents       Event[]                   @relation("EventCoOrganizers")
+  participations          Participation[]
+  participationRequests   ParticipationRequest[]
   // #231, ADR-0030: the events on the user's own "Zajímá mě" list.
-  eventInterests         EventInterest[]
-  groupMemberships       GroupMembership[]
-  membershipRequests     MembershipRequest[]
-  notifications          Notification[]         @relation("NotificationRecipient")
-  causedNotifications    Notification[]         @relation("NotificationActor")
-  emailDeliveries        EmailDelivery[]
+  eventInterests          EventInterest[]
+  groupMemberships        GroupMembership[]
+  membershipRequests      MembershipRequest[]
+  notifications           Notification[]            @relation("NotificationRecipient")
+  causedNotifications     Notification[]            @relation("NotificationActor")
+  emailDeliveries         EmailDelivery[]
   // ADR-0023: reports this user filed, and reports about them; the latter
   // are never shown to them.
-  filedReports           Report[]               @relation("ReportReporter")
-  reportsAbout           Report[]               @relation("ReportTargetUser")
-  sentFriendRequests     FriendRequest[]        @relation("FriendRequestSender")
-  receivedFriendRequests FriendRequest[]        @relation("FriendRequestRecipient")
-  friendshipsAsA         Friendship[]           @relation("FriendshipUserA")
-  friendshipsAsB         Friendship[]           @relation("FriendshipUserB")
+  filedReports            Report[]                  @relation("ReportReporter")
+  reportsAbout            Report[]                  @relation("ReportTargetUser")
+  sentFriendRequests      FriendRequest[]           @relation("FriendRequestSender")
+  receivedFriendRequests  FriendRequest[]           @relation("FriendRequestRecipient")
+  friendshipsAsA          Friendship[]              @relation("FriendshipUserA")
+  friendshipsAsB          Friendship[]              @relation("FriendshipUserB")
   // #236, ADR-0027: ratings this user gave, and ratings about them.
-  givenRatings           Rating[]               @relation("RatingAuthor")
-  receivedRatings        Rating[]               @relation("RatingRatedUser")
+  givenRatings            Rating[]                  @relation("RatingAuthor")
+  receivedRatings         Rating[]                  @relation("RatingRatedUser")
   // #297, ADR-0032: HobbyHub Premium and what the user paid for it.
-  subscription           Subscription?
-  payments               Payment[]
-  eventPromotions        EventPromotion[]
+  subscription            Subscription?
+  payments                Payment[]
+  // #300, ADR-0034: promotions this user paid for with premium, and the ones
+  // that reached them.
+  eventPromotions         EventPromotion[]          @relation("EventPromotionPromoter")
+  receivedEventPromotions EventPromotionRecipient[]
+  // #298, ADR-0036: events this user topped with premium.
+  eventToppings           EventTopping[]
 
   @@unique([email])
   @@unique([username])
@@ -1185,22 +1236,22 @@ model Payment {
   @@map("payment")
 }
 
-// #298, ADR-0034: the organizer topped the event with one of the promotions
-// their premium period gives them. At most one per event; it lasts until the
-// event starts and is never handed back. `createdAt` says which period it
+// #298, ADR-0036: the organizer topped the event with one of the toppings
+// their paid premium period gives them. At most one per event; it lasts until
+// the event starts and is never handed back. `createdAt` says which period it
 // counts against.
-model EventPromotion {
+model EventTopping {
   id String @id @default(cuid())
 
   event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
   eventId   String   @unique
-  // Who spent the promotion: the main organizer at the time.
+  // Who spent the topping: the main organizer at the time.
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId    String
   createdAt DateTime @default(now())
 
   @@index([userId, createdAt])
-  @@map("event_promotion")
+  @@map("event_topping")
 }
 
 // ADR-0010, ADR-0022: what an administrator did, kept as evidence. The target

@@ -12,12 +12,17 @@ import { PaymentHistory } from "@/features/premium/components/PaymentHistory"
 import { PremiumSubscription } from "@/features/premium/components/PremiumSubscription"
 
 type PremiumPageProps = {
+  /** The signed-in user's nickname, for the card. */
+  name: string
+  /**
+   * What the user used of each premium feature this month (#300). Every
+   * feature brings its own; shown only with premium.
+   */
+  usage?: ReactNode
   /** The signed result the payment gateway sent the user back with. */
   checkoutResult?: string
   /** Called once the result was handed over, to drop it from the address. */
   onCheckoutHandled: () => void
-  /** What premium gives, between the subscription and the payments (#298: topping). */
-  features?: ReactNode
 }
 
 /**
@@ -26,7 +31,7 @@ type PremiumPageProps = {
  * then dropped from the address, so a reload does not send it again; what
  * came of it stays on the page.
  */
-export function PremiumPage({ checkoutResult, onCheckoutHandled, features }: PremiumPageProps) {
+export function PremiumPage({ name, usage, checkoutResult, onCheckoutHandled }: PremiumPageProps) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   // The result the page opened with: dropping it from the address must not
@@ -45,24 +50,24 @@ export function PremiumPage({ checkoutResult, onCheckoutHandled, features }: Pre
   }, [isSettled, onCheckoutHandled, queryClient])
 
   return (
-    <section className="mx-auto flex w-full max-w-column-2xl flex-col gap-8 px-page py-6 md:py-12">
-      <div className="flex flex-col gap-2">
-        <BackLink
-          to={ROUTES.settings}
-          label={t("premium.back")}
+    <section className="mx-auto w-full max-w-column-2xl px-page py-6 md:py-12">
+      <BackLink
+        to={ROUTES.settings}
+        label={t("premium.back")}
+      />
+      <div className="flex flex-col gap-8">
+        {result ? (
+          <CheckoutOutcome
+            completion={completion.data}
+            isError={completion.isError}
+          />
+        ) : null}
+        <PremiumSubscription
+          name={name}
+          usage={usage}
         />
-        <h1 className="typo-h1 text-foreground">{t("premium.title")}</h1>
-        <p className="typo-body text-muted-foreground">{t("premium.description")}</p>
+        <PaymentHistory />
       </div>
-      {result ? (
-        <CheckoutOutcome
-          completion={completion.data}
-          isError={completion.isError}
-        />
-      ) : null}
-      <PremiumSubscription />
-      {features}
-      <PaymentHistory />
     </section>
   )
 }

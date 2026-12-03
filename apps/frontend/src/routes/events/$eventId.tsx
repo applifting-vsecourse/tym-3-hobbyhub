@@ -24,6 +24,8 @@ import { FreeSpotWatch } from "@/features/event-interest/components/FreeSpotWatc
 import { InterestAction } from "@/features/event-interest/components/InterestAction"
 import { useToggleEventInterest } from "@/features/event-interest/hooks/useToggleEventInterest"
 import { useToggleFreeSpotWatch } from "@/features/event-interest/hooks/useToggleFreeSpotWatch"
+import { PromoteEventAction } from "@/features/event-promotion/components/PromoteEventAction"
+import { TopEventAction } from "@/features/event-topping/components/TopEventAction"
 import { eventDetailQueryOptions } from "@/features/event/api/eventDetailQueryOptions"
 import { eventKeys } from "@/features/event/api/eventKeys"
 import type { EventDetail as EventDetailData } from "@/features/event/api/eventSchemas"
@@ -46,15 +48,15 @@ import {
   type RequestSheetStep,
 } from "@/features/participation-request/components/ParticipationRequestSheet"
 import { decisionMessageOf, ownSeatView } from "@/features/participation-request/lib/joinPanel"
-import { PromoteEventAction } from "@/features/promotion/components/PromoteEventAction"
+import { useIsPremium } from "@/features/premium/hooks/usePremium"
 import { eventRatingStateQueryOptions } from "@/features/rating/api/ratingQueryOptions"
 import { RateOrganizerPrompt } from "@/features/rating/components/RateOrganizerPrompt"
 import { RateParticipantsPrompt } from "@/features/rating/components/RateParticipantsPrompt"
 import { ReportAction } from "@/features/report/components/ReportAction"
 
-// #298: `promote` offers topping right after the event was created.
+// #298: `top` offers topping right after the event was created.
 const eventDetailSearchSchema = z.object({
-  promote: z.boolean().optional(),
+  top: z.boolean().optional(),
 })
 
 export const Route = createFileRoute("/events/$eventId")({
@@ -76,9 +78,9 @@ const pinOf = (event: EventDetailData) => ({
 // a signed-in user asks to join right on the page (F-06.1).
 function EventDetailPage() {
   const { eventId } = Route.useParams()
-  const { promote: isPromotionOffered = false } = Route.useSearch()
+  const { top: isToppingOffered = false } = Route.useSearch()
   const navigate = Route.useNavigate()
-  const dropPromotionOffer = useCallback(
+  const dropToppingOffer = useCallback(
     () => void navigate({ search: {}, replace: true }),
     [navigate],
   )
@@ -127,6 +129,10 @@ function EventDetailPage() {
   // the answer is 404 for anyone else; the server says whether the period is
   // still on and what was sent.
   const isMainOrganizer = user !== null && user.id === event?.organizerId
+  // #300: promoting is for the main organizer with premium; everyone else does
+  // not see it. Asked only for them.
+  const hasPremium = useIsPremium({ isEnabled: isMainOrganizer })
+  const canPromote = isMainOrganizer && hasPremium
   const canHaveRating =
     !isHidden &&
     user !== null &&
@@ -328,18 +334,28 @@ function EventDetailPage() {
                   event={eventQuery.data}
                   canEdit={!isHidden}
                   surface="dark"
-                  extraAction={
-                    // #298, ADR-0034: only an event the public list can show.
-                    !isHidden && eventQuery.data.visibility === "PUBLIC" ? (
+                  promoteAction={
+                    canPromote ? (
                       <PromoteEventAction
-                        eventId={eventId}
-                        isPromoted={eventQuery.data.isPromoted}
+                        event={eventQuery.data}
                         userId={user.id}
-                        isOffered={isPromotionOffered}
-                        onOfferShown={dropPromotionOffer}
+                        surface="dark"
+                        onPromoted={() => void refreshEvent()}
+                      />
+                    ) : undefined
+                  }
+                  topAction={
+                    // #298, ADR-0036: only an event the public list can show.
+                    // Without premium it leads to the offer (DESIGN.md).
+                    !isHidden && eventQuery.data.visibility === "PUBLIC" ? (
+                      <TopEventAction
+                        event={eventQuery.data}
+                        userId={user.id}
+                        isOffered={isToppingOffered}
+                        onOfferShown={dropToppingOffer}
                         surface="dark"
                       />
-                    ) : null
+                    ) : undefined
                   }
                 />
               ) : null

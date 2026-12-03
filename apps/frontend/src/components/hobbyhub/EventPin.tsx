@@ -1,4 +1,4 @@
-import { MegaphoneIcon } from "lucide-react"
+import { Crown } from "lucide-react"
 
 import { ActivityIcon, isActivityKey } from "@/components/hobbyhub/ActivityIcon"
 import { cn } from "@/lib/utils"
@@ -15,7 +15,7 @@ type EventPinProps = {
   state: EventPinState
   /** Just the sport icon, for a crowded map; the name comes with a closer zoom. */
   isCompact?: boolean
-  /** #298: topped by its organizer; a small accent mark on the pin's corner. */
+  /** #300, #298: promoted or topped; a small gold crown on the pin's corner. */
   isPromoted?: boolean
   className?: string
 }
@@ -31,9 +31,9 @@ const STATE_CLASSES: Record<EventPinState, string> = {
  * Špendlík akce na mapě — a pill with the sport icon, the event's name and how
  * many people are missing, so a pin says what it is without being opened.
  * Colour says whether people are missing (graphite), the event is full (green)
- * or it is the selected one (light, with a dark outline). A topped event (#298)
- * carries a small accent mark with a megaphone on its corner. Wrap it in a button to make
- * it interactive.
+ * or it is the selected one (light, with a dark outline). A promoted or topped
+ * event (#300, #298) carries a small gold crown on its corner, the map's
+ * `PromotedMark`. Wrap it in a button to make it interactive.
  */
 export function EventPin({
   activity,
@@ -74,9 +74,9 @@ export function EventPin({
       {isPromoted ? (
         <span
           aria-hidden
-          className="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-accent text-accent-foreground ring-2 ring-background"
+          className="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-premium text-premium-foreground ring-2 ring-background"
         >
-          <MegaphoneIcon className="size-3" />
+          <Crown className="size-3" />
         </span>
       ) : null}
     </span>

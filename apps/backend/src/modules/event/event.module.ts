@@ -14,11 +14,11 @@ import { AdminUserEventsController } from './controllers/admin-user-events.contr
 import { EventsController } from './controllers/events.controller';
 import { FriendEventsController } from './controllers/friend-events.controller';
 import { GroupEventsController } from './controllers/group-events.controller';
-import { PromotionsController } from './controllers/promotions.controller';
+import { ToppingsController } from './controllers/toppings.controller';
 import { EventReminderRepository } from './repositories/event-reminder.repository';
 import { EventRepository } from './repositories/event.repository';
-import { EventPromotionsService } from './services/event-promotions.service';
 import { EventRemindersService } from './services/event-reminders.service';
+import { EventToppingsService } from './services/event-toppings.service';
 import { EventsService } from './services/events.service';
 import { FriendEventsService } from './services/friend-events.service';
 
@@ -44,7 +44,7 @@ import { FriendEventsService } from './services/friend-events.service';
     AdminEventsController,
     AdminUserEventsController,
     FriendEventsController,
-    PromotionsController,
+    ToppingsController,
   ],
   providers: [
     EventsService,
@@ -54,8 +54,8 @@ import { FriendEventsService } from './services/friend-events.service';
     EventReminderRepository,
     // #226: events seen through friends.
     FriendEventsService,
-    // #298, ADR-0034: topping an event.
-    EventPromotionsService,
+    // #298, ADR-0036: topping an event.
+    EventToppingsService,
   ],
   exports: [EventsService, FriendEventsService],
 })

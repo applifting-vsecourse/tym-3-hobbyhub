@@ -16,8 +16,10 @@ type OrganizerActionsProps = {
   readonly canEdit?: boolean
   /** On the dark roster surface of the detail (#224) the outlines turn light. */
   readonly surface?: "default" | "dark"
-  /** One more action of the organizer in the same row, e.g. topping it (#298). */
-  readonly extraAction?: ReactNode
+  /** #300: "Propagovat akci", on a row of its own; the page decides who gets it. */
+  readonly promoteAction?: ReactNode
+  /** #298: "Topovat", on a row of its own like promoting; the page decides who gets it. */
+  readonly topAction?: ReactNode
 }
 
 /** Edit and cancel of an event that has not started; the page decides when to show it. */
@@ -25,7 +27,8 @@ export function OrganizerActions({
   event,
   canEdit = true,
   surface = "default",
-  extraAction,
+  promoteAction,
+  topAction,
 }: OrganizerActionsProps) {
   const { t } = useTranslation()
   const [isCancelOpen, setIsCancelOpen] = useState(false)
@@ -70,7 +73,8 @@ export function OrganizerActions({
       >
         {t("events.manage.cancel")}
       </Button>
-      {extraAction}
+      {promoteAction}
+      {topAction}
       <CancelEventDialog
         isOpen={isCancelOpen}
         onOpenChange={setIsCancelOpen}

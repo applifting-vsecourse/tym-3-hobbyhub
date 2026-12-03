@@ -51,6 +51,7 @@ const item = (id: string, title: string) => ({
   group: null,
   contributionAmount: null,
   isPromoted: false,
+  isTopped: false,
   hiddenReason: null,
 })
 

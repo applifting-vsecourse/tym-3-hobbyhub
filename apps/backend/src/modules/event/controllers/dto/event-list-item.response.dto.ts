@@ -121,9 +121,15 @@ export class EventListItemResponseDto {
 
   @ApiProperty({
     description:
-      'Topped by its organizer (paid promotion) and not started yet; shown as "Propagováno" (#298)',
+      'The organizer paid to have the event sent to people (#300); every page that shows it says so',
   })
   isPromoted!: boolean;
+
+  @ApiProperty({
+    description:
+      'Topped by its organizer and not started yet, so first in the lists (#298); marked as paid promotion',
+  })
+  isTopped!: boolean;
 
   static fromDomain(event: EventListItem): EventListItemResponseDto {
     return {
@@ -150,6 +156,7 @@ export class EventListItemResponseDto {
       group: event.group,
       contributionAmount: event.contributionAmount,
       isPromoted: event.isPromoted,
+      isTopped: event.isTopped,
     };
   }
 }

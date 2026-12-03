@@ -105,6 +105,7 @@ const event = (overrides: Partial<EventListItem> = {}): EventListItem => ({
   group: null,
   contributionAmount: null,
   isPromoted: false,
+  isTopped: false,
   ...overrides,
 })
 
@@ -146,10 +147,10 @@ describe("EventsMap", () => {
 
   // #298: a topped event says so, in its pin's name too.
   it("names a topped event's pin as promoted", async () => {
-    await renderMap([event({ isPromoted: true })])
+    await renderMap([event({ isTopped: true })])
 
     expect(
-      await screen.findByRole("button", { name: "Čtvrteční florbal, chybí 2, propagováno" }),
+      await screen.findByRole("button", { name: "Čtvrteční florbal, chybí 2, propagovaná akce" }),
     ).toBeInTheDocument()
   })
 

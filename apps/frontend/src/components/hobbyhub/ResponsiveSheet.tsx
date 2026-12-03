@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import { XIcon } from "lucide-react"
+import { Crown, XIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import { Button } from "@/components/ui/button"
@@ -44,7 +44,22 @@ type ResponsiveSheetProps = {
    * little room that a pinned footer covers the field.
    */
   isFooterScrolling?: boolean
+  /**
+   * The sheet of a HobbyHub Premium feature (#300): a gold header with the
+   * crown, the title and, when there is one, the fact that matters most, big,
+   * with a line under it. Pass `{}` while it is not known. It takes the place
+   * of `description` and `headerAction`, and always has a close button.
+   */
+  premium?: { figure?: string; text?: string }
   children?: ReactNode
+}
+
+// The gold of the header, the same for the dialog and the drawer.
+const PREMIUM_HEADER =
+  "items-center gap-2 bg-premium-surface pb-6 text-center text-premium-surface-foreground"
+
+function PremiumFigure({ children }: { children?: string }) {
+  return children ? <p className="typo-display">{children}</p> : null
 }
 
 /**
@@ -62,6 +77,7 @@ export function ResponsiveSheet({
   footer,
   hasCloseButton = false,
   isFooterScrolling = false,
+  premium,
   children,
 }: ResponsiveSheetProps) {
   const { t } = useTranslation()
@@ -84,13 +100,31 @@ export function ResponsiveSheet({
         <DialogContent
           className={cn(
             "max-h-[85vh] sm:max-w-lg",
+            premium &&
+              "overflow-hidden *:data-[slot=dialog-close]:text-premium-surface-foreground *:data-[slot=dialog-close]:opacity-100",
             children ? "grid-rows-[auto_minmax(0,1fr)_auto]" : "grid-rows-[auto_auto]",
           )}
         >
-          <DialogHeader className="pr-8">
-            {titleRow(DialogTitle)}
-            {description ? <DialogDescription>{description}</DialogDescription> : null}
-          </DialogHeader>
+          {premium ? (
+            <DialogHeader className={cn("-mx-6 -mt-6 px-12 pt-6 sm:text-center", PREMIUM_HEADER)}>
+              <Crown
+                aria-hidden
+                className="size-7"
+              />
+              <DialogTitle className="text-premium-surface-foreground">{title}</DialogTitle>
+              <PremiumFigure>{premium.figure}</PremiumFigure>
+              {premium.text ? (
+                <DialogDescription className="text-premium-surface-foreground">
+                  {premium.text}
+                </DialogDescription>
+              ) : null}
+            </DialogHeader>
+          ) : (
+            <DialogHeader className="pr-8">
+              {titleRow(DialogTitle)}
+              {description ? <DialogDescription>{description}</DialogDescription> : null}
+            </DialogHeader>
+          )}
           {children ? <div className="-mx-6 overflow-y-auto px-6">{children}</div> : null}
           {footer ? <DialogFooter className="sm:flex-col">{footer}</DialogFooter> : null}
         </DialogContent>
@@ -104,25 +138,56 @@ export function ResponsiveSheet({
       onOpenChange={onOpenChange}
     >
       {trigger ? <DrawerTrigger asChild>{trigger}</DrawerTrigger> : null}
-      <DrawerContent>
-        <DrawerHeader>
-          {titleRow(
-            DrawerTitle,
-            headerAction ??
-              (hasCloseButton ? (
-                <DrawerClose asChild>
-                  <Button
-                    variant="secondary"
-                    size="icon"
-                    aria-label={t("common.close")}
-                  >
-                    <XIcon />
-                  </Button>
-                </DrawerClose>
-              ) : null),
-          )}
-          {description ? <DrawerDescription>{description}</DrawerDescription> : null}
-        </DrawerHeader>
+      {/* The gold reaches the top edge, under the handle, which turns with it. */}
+      <DrawerContent
+        className={
+          premium && "*:first:relative *:first:z-10 *:first:bg-premium-surface-foreground/50"
+        }
+      >
+        {premium ? (
+          <DrawerHeader className={cn("relative -mt-4.25 rounded-t-xl px-12 pt-8", PREMIUM_HEADER)}>
+            <Crown
+              aria-hidden
+              className="size-7"
+            />
+            <DrawerTitle className="text-premium-surface-foreground">{title}</DrawerTitle>
+            <PremiumFigure>{premium.figure}</PremiumFigure>
+            {premium.text ? (
+              <DrawerDescription className="text-premium-surface-foreground">
+                {premium.text}
+              </DrawerDescription>
+            ) : null}
+            <DrawerClose asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="absolute top-4 right-3 text-premium-surface-foreground hover:bg-premium-surface-foreground/15"
+                aria-label={t("common.close")}
+              >
+                <XIcon />
+              </Button>
+            </DrawerClose>
+          </DrawerHeader>
+        ) : (
+          <DrawerHeader>
+            {titleRow(
+              DrawerTitle,
+              headerAction ??
+                (hasCloseButton ? (
+                  <DrawerClose asChild>
+                    <Button
+                      variant="secondary"
+                      size="icon"
+                      aria-label={t("common.close")}
+                    >
+                      <XIcon />
+                    </Button>
+                  </DrawerClose>
+                ) : null),
+            )}
+            {description ? <DrawerDescription>{description}</DrawerDescription> : null}
+          </DrawerHeader>
+        )}
         {children || (footer && isFooterScrolling) ? (
           <div
             className={cn("overflow-y-auto px-5 pt-3", (!footer || isFooterScrolling) && "pb-6")}

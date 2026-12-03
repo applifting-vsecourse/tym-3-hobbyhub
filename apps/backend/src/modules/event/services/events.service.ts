@@ -212,6 +212,8 @@ export class EventsService {
     // change is saved (ADR-0015). Other edits are theirs to discover.
     const changes = eventChangesOf(event, result.event);
     if (changes.length > 0) {
+      // #300: the invitations still waiting name the old time and city.
+      await this.notificationsService.withdrawEventPromotion(result.event);
       const { participantIds } =
         await this.eventRepository.getEventAudience(id);
       await this.notificationsService.notifyEventChanged({
@@ -259,6 +261,10 @@ export class EventsService {
         CHANGE_VIOLATION_MESSAGES[result.violation],
       );
     }
+    // #300: nobody is invited to a cancelled event any more.
+    await this.notificationsService.withdrawEventPromotion(result.event, {
+      isEventGone: true,
+    });
     // F-09.3: the participants and the people still waiting came for nothing.
     const audience = await this.eventRepository.getEventAudience(id);
     await this.notificationsService.notifyEventCancelled({
@@ -736,6 +742,12 @@ export class EventsService {
           ? ['EVENT_ALREADY_HIDDEN']
           : ['EVENT_NOT_HIDDEN'],
       );
+    }
+    // #300: for the people invited to it, the event does not exist any more.
+    if (moderation.kind === 'HIDE') {
+      await this.notificationsService.withdrawEventPromotion(changed, {
+        isEventGone: true,
+      });
     }
     if (moderationConcernsPeople(changed, now)) {
       const audience = await this.eventRepository.getHiddenEventAudience(id);

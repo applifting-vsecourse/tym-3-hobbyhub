@@ -114,6 +114,9 @@ export function notificationText(
     // #232: nobody named; who left is none of the watcher's business.
     case "SPOT_AVAILABLE":
       return t("notifications.text.SPOT_AVAILABLE", { title })
+    // #300: says it is paid for, as the visibility matrix asks.
+    case "EVENT_PROMOTED":
+      return t("notifications.text.EVENT_PROMOTED", { title })
     // #240: neither what was reported nor what the administrator did.
     case "REPORT_RESOLVED":
       return t("notifications.text.REPORT_RESOLVED")

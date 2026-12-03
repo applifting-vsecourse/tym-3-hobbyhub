@@ -4,8 +4,8 @@ import { useTranslation } from "react-i18next"
 import { ActivityIcon, isActivityKey } from "@/components/hobbyhub/ActivityIcon"
 import { missingCount, type Capacity } from "@/components/hobbyhub/capacity"
 import { EventPhoto } from "@/components/hobbyhub/EventPhoto"
+import { PromotedMark } from "@/components/hobbyhub/PromotedMark"
 import { SeatMeter } from "@/components/hobbyhub/SeatMeter"
-import { StatusBadge } from "@/components/hobbyhub/StatusBadge"
 import { cn } from "@/lib/utils"
 
 type ScheduleRowProps = Capacity & {
@@ -32,13 +32,13 @@ type ScheduleRowProps = Capacity & {
   details?: string
   /** A state of the person on this event (`StatusBadge`). Narrow: at the end of the seats line; wide: under who runs it. */
   badge?: ReactNode
-  /** #298: topped by its organizer; says "Propagováno" beside the badge. */
-  isPromoted?: boolean
   /**
    * The caller puts a 44px menu over the narrow row's top right corner (Moje
    * akce): the title leaves it room instead of running under it (#294).
    */
   hasCornerMenu?: boolean
+  /** #300, #298: the gold crown after the title of a promoted or topped event. */
+  isPromoted?: boolean
   className?: string
 }
 
@@ -67,8 +67,8 @@ export function ScheduleRow({
   activity,
   details,
   badge,
-  isPromoted = false,
   hasCornerMenu = false,
+  isPromoted = false,
   className,
   ...capacity
 }: ScheduleRowProps) {
@@ -111,6 +111,7 @@ export function ScheduleRow({
             )}
           >
             {title}
+            {isPromoted ? <PromotedMark /> : null}
           </h3>
           <p className="truncate typo-small text-muted-foreground @3xl:col-start-2 @3xl:row-start-2 @3xl:whitespace-normal">
             {subtitle}
@@ -135,14 +136,13 @@ export function ScheduleRow({
                   : t("hobbyhub.capacity.full")}
               </p>
             </div>
-            {badge || distance || isPromoted ? (
+            {badge || distance ? (
               <div
                 className={cn(
                   "ml-auto flex items-center gap-2 @3xl:col-start-3 @3xl:ml-0 @3xl:flex-col @3xl:items-start @3xl:gap-1.5",
                   details ? "@3xl:row-start-2 @3xl:pt-1" : "@3xl:row-start-1 @3xl:pt-0.5",
                 )}
               >
-                {isPromoted ? <StatusBadge status="promoted" /> : null}
                 {badge}
                 {distance ? <p className="typo-small text-muted-foreground">{distance}</p> : null}
               </div>

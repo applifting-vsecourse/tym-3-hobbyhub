@@ -25,6 +25,8 @@ export const notificationTypeSchema = z.enum([
   "HOSTED_RATING_PROMPT",
   "FRIEND_REQUEST",
   "FRIEND_REQUEST_ACCEPTED",
+  // #300: a paid invitation to an event the recipient may like.
+  "EVENT_PROMOTED",
 ])
 
 // #175: the kinds the notification page filters by, as the server names them

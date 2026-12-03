@@ -183,11 +183,13 @@ export function EventDetail({
             {event.visibility === "GROUP_ONLY" ? (
               <StatusBadge status="neutral">{t("events.detail.groupOnly")}</StatusBadge>
             ) : null}
+            {/* #300, #298: paid promotion is labelled for everyone (visibility matrix). */}
+            {event.isPromoted || event.isTopped ? (
+              <StatusBadge status="neutral">{t("events.detail.promoted")}</StatusBadge>
+            ) : null}
             {isHidden ? (
               <StatusBadge status="neutral">{t("events.detail.hidden.badge")}</StatusBadge>
             ) : null}
-            {/* #298: paid promotion is always marked (visibility matrix). */}
-            {event.isPromoted ? <StatusBadge status="promoted" /> : null}
             {state === "open" && !isHidden ? shareAction : null}
             {isHidden ? null : interestAction}
           </div>

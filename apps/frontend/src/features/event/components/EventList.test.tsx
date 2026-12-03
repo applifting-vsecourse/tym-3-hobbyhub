@@ -51,6 +51,7 @@ const event = (overrides: Partial<EventListItem> = {}): EventListItem => ({
   group: null,
   contributionAmount: null,
   isPromoted: false,
+  isTopped: false,
   ...overrides,
 })
 
@@ -75,18 +76,18 @@ describe("EventList", () => {
     expect(screen.getByText("chybí 1")).toBeInTheDocument()
   })
 
-  // #298: paid promotion is always marked.
+  // #298: topping is paid promotion, marked with the same crown.
   it("marks a topped event as promoted, and only that one", () => {
     render(
       <EventList
         activityLabel={(activity) => activity.name}
-        events={[event({ isPromoted: true }), event({ id: "e2", title: "Jiná akce" })]}
+        events={[event({ isTopped: true }), event({ id: "e2", title: "Jiná akce" })]}
         total={2}
         now={NOW}
       />,
     )
 
-    expect(screen.getAllByText("Propagováno")).toHaveLength(1)
+    expect(screen.getAllByText("Propagovaná akce")).toHaveLength(1)
   })
 
   // #224: on a large screen the row also says who runs the event and what it costs.

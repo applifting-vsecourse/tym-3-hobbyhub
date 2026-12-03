@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next"
 
 import { ActivityIcon, isActivityKey } from "@/components/hobbyhub/ActivityIcon"
 import { FriendsGoing } from "@/components/hobbyhub/FriendsGoing"
-import { CardFoot, PromotedMark, type LandingCardBase } from "@/components/hobbyhub/TicketCard"
+import { PromotedMark } from "@/components/hobbyhub/PromotedMark"
+import { CardFoot, type LandingCardBase } from "@/components/hobbyhub/TicketCard"
 import { cn } from "@/lib/utils"
 
 export type CountdownCardProps = LandingCardBase & {
@@ -96,9 +97,11 @@ export function CountdownCard({
           ) : null}
           {activityLabel}
         </p>
-        <h3 className="line-clamp-2 typo-title text-foreground">{title}</h3>
+        <h3 className="line-clamp-2 typo-title text-foreground">
+          {title}
+          {isPromoted ? <PromotedMark /> : null}
+        </h3>
         <p className="truncate typo-small text-muted-foreground">{place}</p>
-        <PromotedMark isPromoted={isPromoted} />
         <FriendsGoing friends={friends} />
         <CardFoot
           taken={taken}

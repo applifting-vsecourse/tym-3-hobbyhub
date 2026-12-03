@@ -32,6 +32,7 @@ const event = (overrides: Partial<EventDetailData> = {}): EventDetailData => ({
   equipment: "Hokejka a sálová obuv",
   contributionAmount: 80,
   isPromoted: false,
+  isTopped: false,
   contributionNote: null,
   status: "PUBLISHED",
   approvalMode: "MANUAL",
@@ -62,6 +63,22 @@ const renderDetail = (overrides: Partial<EventDetailData> = {}, isOrganizerLinke
   )
 
 describe("EventDetail", () => {
+  // #300: paid promotion must be visibly labelled for everyone (visibility matrix).
+  it("says that the event is promoted, and only then", async () => {
+    const { unmount } = await renderDetail({ isPromoted: true })
+    expect(screen.getByText("Propagovaná akce")).toBeInTheDocument()
+    unmount()
+
+    await renderDetail()
+    expect(screen.queryByText("Propagovaná akce")).not.toBeInTheDocument()
+  })
+
+  // #298: topping is paid promotion too, with the same label.
+  it("says that a topped event is promoted", async () => {
+    await renderDetail({ isTopped: true })
+    expect(screen.getByText("Propagovaná akce")).toBeInTheDocument()
+  })
+
   // #240: the page decides who may report; the detail only places it.
   it("shows the report action when the page hands one in", async () => {
     await renderWithRouter(

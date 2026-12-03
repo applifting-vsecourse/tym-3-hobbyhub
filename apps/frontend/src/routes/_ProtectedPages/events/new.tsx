@@ -58,7 +58,7 @@ function NewEventPage() {
     await navigate({
       to: "/events/$eventId",
       params: { eventId: event.id },
-      search: { promote: true },
+      search: { top: true },
     })
   }
 

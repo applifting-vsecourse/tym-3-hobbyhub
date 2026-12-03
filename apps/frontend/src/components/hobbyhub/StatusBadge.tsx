@@ -10,8 +10,6 @@ const STATUSES = {
   cancelled: "secondary",
   deadline: "signal",
   neutral: "secondary",
-  // #298: paid promotion, always marked (visibility matrix).
-  promoted: "accent",
 } as const
 
 export type Status = keyof typeof STATUSES

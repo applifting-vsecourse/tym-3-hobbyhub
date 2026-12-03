@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next"
 
 import { ActivityIcon, isActivityKey } from "@/components/hobbyhub/ActivityIcon"
 import { missingCount } from "@/components/hobbyhub/capacity"
+import { PromotedMark } from "@/components/hobbyhub/PromotedMark"
 import { RosterSeats } from "@/components/hobbyhub/RosterSeats"
 import { StatusBadge } from "@/components/hobbyhub/StatusBadge"
 import { cn } from "@/lib/utils"
@@ -23,7 +24,7 @@ type EventCardProps = {
   activity?: string
   /** Seats pop in one by one on first render. */
   isAnimated?: boolean
-  /** #298: topped by its organizer; the card says "Propagováno". */
+  /** #300, #298: promoted or topped; the gold crown after the title. */
   isPromoted?: boolean
   className?: string
 }
@@ -78,19 +79,15 @@ export function EventCard({
       )}
       <div className="flex flex-col gap-1 px-3.5 py-3">
         <div className="flex items-center justify-between gap-3">
-          <h3 className="min-w-0 truncate typo-title text-foreground">{title}</h3>
+          <h3 className="min-w-0 truncate typo-title text-foreground">
+            {title}
+            {isPromoted ? <PromotedMark /> : null}
+          </h3>
           <span className="shrink-0 rounded-full bg-accent px-2.5 py-0.75 typo-small text-accent-foreground">
             {when}
           </span>
         </div>
         <p className="typo-small text-muted-foreground">{meta}</p>
-        {/* On the card, never on the accent band below, where it would vanish. */}
-        {isPromoted ? (
-          <StatusBadge
-            status="promoted"
-            className="mt-1 self-start"
-          />
-        ) : null}
       </div>
       {/* The roster wraps in its own column and the status stays top right, so a
           big roster never pushes it onto a line of its own; the band sits at the

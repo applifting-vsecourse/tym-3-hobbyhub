@@ -737,6 +737,8 @@ describe('EventsService', () => {
         participantIds: ['p1', 'p2'],
         changedBy: organizer,
       });
+      // #300: the waiting invitations name the old time.
+      expect(notifications.withdrawEventPromotion).toHaveBeenCalledWith(moved);
     });
 
     // #232: a larger maximum, or fewer seats taken outside the app.
@@ -989,6 +991,11 @@ describe('EventsService', () => {
         applicantIds: ['a1'],
         cancelledBy: organizer,
       });
+      // #300: the invitations go, from the queue and from the bell.
+      expect(notifications.withdrawEventPromotion).toHaveBeenCalledWith(
+        cancelled,
+        { isEventGone: true },
+      );
     });
 
     it('refuses someone who is not the organizer', async () => {

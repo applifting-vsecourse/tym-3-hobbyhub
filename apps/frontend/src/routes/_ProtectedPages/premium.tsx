@@ -6,8 +6,9 @@ import { z } from "zod"
 import { Seo } from "@/components/Seo"
 
 import { useSession } from "@/features/auth/hooks/useSession"
+import { EventPromotionUsage } from "@/features/event-promotion/components/EventPromotionUsage"
+import { EventToppingUsage } from "@/features/event-topping/components/EventToppingUsage"
 import { PremiumPage } from "@/features/premium/components/PremiumPage"
-import { PromotionsOverview } from "@/features/promotion/components/PromotionsOverview"
 
 // #297, ADR-0032: `checkout` is the signed result the payment gateway sends
 // the user back with.
@@ -22,18 +23,27 @@ export const Route = createFileRoute("/_ProtectedPages/premium")({
 
 function PremiumRoute() {
   const { t } = useTranslation()
+  const { user } = useSession()
   const { checkout } = Route.useSearch()
   const navigate = Route.useNavigate()
   const dropCheckout = useCallback(() => void navigate({ search: {}, replace: true }), [navigate])
-  const { user } = useSession()
 
   return (
     <>
       <Seo title={t("premium.title")} />
       <PremiumPage
+        name={user?.name ?? ""}
+        // Each premium feature adds its own usage here.
+        usage={
+          user ? (
+            <>
+              <EventPromotionUsage userId={user.id} />
+              <EventToppingUsage userId={user.id} />
+            </>
+          ) : undefined
+        }
         checkoutResult={checkout}
         onCheckoutHandled={dropCheckout}
-        features={user ? <PromotionsOverview userId={user.id} /> : null}
       />
     </>
   )

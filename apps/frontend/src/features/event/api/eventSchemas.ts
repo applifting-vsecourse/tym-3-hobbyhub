@@ -161,8 +161,13 @@ export const eventListItemSchema = z.object({
   group: z.object({ id: z.string(), name: z.string() }).nullable(),
   /** Per seat in CZK, information only. */
   contributionAmount: z.number().nullable(),
-  /** #298: topped by its organizer (paid promotion); every card says "Propagováno". */
+  /**
+   * #300: its organizer paid to have it sent to people; every page that shows
+   * it says so (visibility matrix).
+   */
   isPromoted: z.boolean(),
+  /** #298: topped by its organizer, so first in the lists; marked as paid promotion too. */
+  isTopped: z.boolean(),
 })
 
 export const eventListSchema = z.object({

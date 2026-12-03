@@ -346,14 +346,15 @@ export function EventsMap({
                 longitude={pin.longitude}
                 anchor="center"
                 offsetX={pin.offsetX}
-                isRaised={event?.isPromoted ?? false}
+                // #298: a topped event is drawn over the pins around it.
+                isRaised={event?.isTopped ?? false}
               >
                 <button
                   type="button"
                   aria-label={
                     event
                       ? t(
-                          event.isPromoted
+                          event.isPromoted || event.isTopped
                             ? missing > 0
                               ? "events.map.pinMissingPromoted"
                               : "events.map.pinFullPromoted"
@@ -378,7 +379,7 @@ export function EventsMap({
                         event.id === selected?.id ? "selected" : missing > 0 ? "missing" : "full"
                       }
                       isCompact={pin.isCompact}
-                      isPromoted={event.isPromoted}
+                      isPromoted={event.isPromoted || event.isTopped}
                     />
                   ) : (
                     <EventClusterPin

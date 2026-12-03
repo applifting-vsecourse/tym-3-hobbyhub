@@ -86,9 +86,9 @@
       "group": "Group",
       "noParticipants": "Nobody is on the event yet.",
       "participants": "Participants",
-      "promotion": "Promotion",
-      "promotionActive": "promoted {{date}}, until the event starts",
-      "promotionEnded": "promoted {{date}}, ended when the event started",
+      "topping": "Topping",
+      "toppingActive": "topped {{date}}, until the event starts",
+      "toppingEnded": "topped {{date}}, ended when the event started",
       "waitlistPosition": "{{status}}, number {{position}} in line"
     },
     "eventStatus": {
@@ -543,6 +543,86 @@
       "title": "Page not found"
     }
   },
+  "eventPromotion": {
+    "done": "The event is promoted, the invitations are on their way.",
+    "facts": {
+      "how": "The invitation comes by e-mail and to the bell.",
+      "label": "The event gets the label “Promoted event”.",
+      "who": "People who have this activity among their favourites and live within reach of the event."
+    },
+    "failed": "The event could not be promoted. Please try again.",
+    "fewerThanFive": "Fewer than 5",
+    "loadError": "The promotion could not be loaded.",
+    "loading": "Finding out whom the event will reach",
+    "once": "Each event can be promoted only once. If you cancel it afterwards, the promotion is not returned.",
+    "open": "Promote event",
+    "openPromoted": "Event promotion",
+    "promotedOn": "You promoted the event on {{date}}. It cannot be promoted again.",
+    "reached": "people were invited to your event",
+    "remaining_few": "You have {{count}} of {{limit}} promotions left until {{date}}.",
+    "remaining_one": "You have {{count}} of {{limit}} promotions left until {{date}}.",
+    "remaining_other": "You have {{count}} of {{limit}} promotions left until {{date}}.",
+    "retry": "Try again",
+    "soon": "The event starts soon. The e-mail may not arrive in time; the invitation will be in the bell at once.",
+    "submit": "Promote event",
+    "title": "Event promotion",
+    "usage": {
+      "empty": "You have not promoted any event this month yet. You can promote one on its page.",
+      "invited": "{{number}} invited",
+      "invitedFew": "fewer than 5 invited",
+      "loadError": "The use of promotions could not be loaded.",
+      "loading": "Loading promotions",
+      "title": "Event promotions"
+    },
+    "violations": {
+      "ALREADY_PROMOTED": "The event was promoted already and cannot be promoted again.",
+      "EVENT_FULL": "The event is full, so the people invited could not join.",
+      "EVENT_HIDDEN": "An administrator hid the event, so it cannot be promoted now.",
+      "EVENT_NOT_PUBLIC": "Only a public event can be promoted.",
+      "EVENT_NOT_PUBLISHED": "Only a published event can be promoted.",
+      "EVENT_STARTED": "The event has already started and cannot be promoted.",
+      "LIMIT_REACHED": "You have used all the promotions of this paid month. You will have more on {{date}} with the next paid month.",
+      "NO_RECIPIENTS": "There is nobody to reach now: no one else nearby has this activity among their favourites, or they have had enough invitations. No promotion was used."
+    },
+    "willReach": "people will be invited to your event"
+  },
+  "eventTopping": {
+    "done": "The event is topped.",
+    "facts": {
+      "first": "The event comes before the others in the event list, on the home page and among similar events.",
+      "label": "The event gets the label “Promoted event”.",
+      "until": "It lasts until the event starts."
+    },
+    "failed": "The event could not be topped. Please try again.",
+    "isFirst": "the event comes first in the lists",
+    "loadError": "The toppings could not be loaded.",
+    "loading": "Loading toppings",
+    "noPremium": "Topping comes with HobbyHub Premium: it lets you top 3 events a month.",
+    "once": "Each event can be topped only once. If you cancel it afterwards, the topping is not returned.",
+    "open": "Top event",
+    "openTopped": "Event topping",
+    "remaining_one": "You have {{count}} of {{limit}} toppings left until {{date}}.",
+    "remaining_other": "You have {{count}} of {{limit}} toppings left until {{date}}.",
+    "retry": "Try again",
+    "submit": "Top event",
+    "title": "Event topping",
+    "toPremium": "See Premium",
+    "topped": "The event is topped until it starts. It cannot be topped again.",
+    "until": "until {{date}}",
+    "usage": {
+      "empty": "You are not topping any event right now. You can top one on its page.",
+      "loadError": "The use of toppings could not be loaded.",
+      "title": "Topping events",
+      "until": "Topped until it starts, {{date}}"
+    },
+    "violations": {
+      "ALREADY_TOPPED": "The event is topped already; it cannot be topped again.",
+      "EVENT_NOT_TOPPABLE": "Only a public event that has not started can be topped.",
+      "NOT_PREMIUM": "Topping comes with HobbyHub Premium.",
+      "NO_TOPPING_LEFT": "Every topping of this month is used. You get the next on {{date}}."
+    },
+    "willBeFirst": "the event will come first in the lists"
+  },
   "events": {
     "addressVisibility": {
       "afterApproval": "Approved participants only",
@@ -624,6 +704,7 @@
       "missingToMin": "{{count}} missing to the minimum",
       "organizedByGroup": "Organized by group",
       "organizer": "Organized by <profile>{{name}}</profile>",
+      "promoted": "Promoted event",
       "rating": {
         "participantsPrompt_one": "You can rate the participants until {{deadline}}. {{count}} of {{total}} left.",
         "participantsPrompt_other": "You can rate the participants until {{deadline}}. {{count}} of {{total}} left.",
@@ -834,9 +915,9 @@
       "loading": "Loading the map…",
       "missing": "{{count}} missing",
       "pinFull": "{{title}}, minimum reached",
-      "pinFullPromoted": "{{title}}, minimum reached, promoted",
+      "pinFullPromoted": "{{title}}, minimum reached, promoted event",
       "pinMissing": "{{title}}, {{count}} missing",
-      "pinMissingPromoted": "{{title}}, {{count}} missing, promoted",
+      "pinMissingPromoted": "{{title}}, {{count}} missing, promoted event",
       "unavailable": "The map isn't available right now.",
       "you": "Your location"
     },
@@ -1690,6 +1771,9 @@
       "label": "Photo or illustration (optional)",
       "upload": "Upload photo"
     },
+    "premiumButton": {
+      "hint": "(Premium feature)"
+    },
     "profileCover": {
       "auto": "Based on my first sport",
       "change": "Change cover",
@@ -1744,6 +1828,7 @@
       "sheetTitle": "Choose a picture",
       "upload": "Upload your own photo"
     },
+    "promotedMark": "Promoted event",
     "roster": {
       "free": "Free seat",
       "missingToMinimum": "Needed to reach the minimum"
@@ -1775,7 +1860,6 @@
       "deadline": "Deadline",
       "neutral": "Full",
       "pending": "Awaiting approval",
-      "promoted": "Promoted",
       "rejected": "Rejected"
     },
     "viewToggle": {
@@ -2045,6 +2129,7 @@
         "organizer": "An administrator hid your event {{title}}",
         "participant": "The event {{title}} was removed by an administrator"
       },
+      "EVENT_PROMOTED": "Promoted event: you might like {{title}}",
       "EVENT_REMINDER": {
         "started": "{{title}} started {{when}}",
         "upcoming": "{{title}} starts {{when}}"
@@ -2369,6 +2454,12 @@
       "description": "You have premium until {{date}}. It then renews itself and {{price}} is charged."
     },
     "back": "Back to settings",
+    "benefits": {
+      "channels": "The invitation comes by e-mail and to the bell.",
+      "people": "You reach up to 50 people nearby who have the same activity among their favourites.",
+      "promotions": "You can promote 3 of your events every month.",
+      "title": "What premium unlocks"
+    },
     "cancelSheet": {
       "confirm": "Cancel subscription",
       "description": "There are no refunds. Premium stays until {{date}} and the next month is not charged. Until then you can take the cancellation back.",
@@ -2385,7 +2476,6 @@
       "current": "You pay with the card ending in {{last4}}.",
       "startFailed": "The card change could not be started. Please try again."
     },
-    "description": "A monthly subscription that unlocks HobbyHub's premium features.",
     "gateway": {
       "backToPremium": "Back to Premium",
       "behaviour": {
@@ -2412,6 +2502,7 @@
     "loadError": "Your subscription could not be loaded.",
     "loading": "Loading your subscription",
     "offer": {
+      "anytime": "Cancel anytime",
       "buy": "Subscribe for {{price}} a month",
       "ended": "Your premium ended on {{date}}.",
       "price": "{{price}} a month",
@@ -2455,9 +2546,11 @@
     "state": {
       "active": "Active",
       "cancelled": "Cancelled",
+      "none": "No premium yet",
       "renewalFailed": "Will not renew"
     },
-    "title": "HobbyHub Premium"
+    "title": "HobbyHub Premium",
+    "validUntil": "Valid until {{date}}"
   },
   "profile": {
     "cancel": "Cancel",
@@ -2568,46 +2661,6 @@
       "noBirthYear": "You have not added your year of birth yet",
       "privateHint": "Others do not see this.",
       "privateTitle": "Only you"
-    }
-  },
-  "promotion": {
-    "action": {
-      "done": "The event is promoted.",
-      "open": "Promote",
-      "promoted": "Promoted until the event starts",
-      "spent": "Every promotion of this month is used. You get the next on {{date}}."
-    },
-    "overview": {
-      "description": "A promoted event comes first in the lists and carries the “Promoted” label until it starts. Promote an event from its detail.",
-      "empty": "You are not promoting any event right now.",
-      "loadError": "Could not load your promotions.",
-      "loading": "Loading your promotions",
-      "noPremium": "Promoting comes with Premium: it lets you promote 3 events a month.",
-      "title": "Promoting events",
-      "until": "Promoted until it starts, {{date}}",
-      "used_one": "This month you used {{count}} of {{limit}} promotions. They count again from {{date}}.",
-      "used_other": "This month you used {{count}} of {{limit}} promotions. They count again from {{date}}."
-    },
-    "refused": {
-      "ALREADY_PROMOTED": "The event is promoted already.",
-      "EVENT_NOT_PROMOTABLE": "Only a public event that has not started can be promoted.",
-      "NOT_PREMIUM": "Promoting comes with HobbyHub Premium.",
-      "NO_PROMOTION_LEFT": "Every promotion of this month is used."
-    },
-    "sheet": {
-      "back": "Back",
-      "description": "A promoted event comes first in the lists and on the home page and carries the “Promoted” label until it starts.",
-      "failed": "Could not promote the event. Please try again.",
-      "loadError": "Could not load your promotions.",
-      "loading": "Loading your promotions",
-      "premiumText": "With HobbyHub Premium you can promote 3 events a month.",
-      "premiumTitle": "Promoting comes with Premium",
-      "remaining_one": "You have {{count}} of {{limit}} promotions left this month. A promotion cannot be taken back.",
-      "remaining_other": "You have {{count}} of {{limit}} promotions left this month. A promotion cannot be taken back.",
-      "retry": "Try again",
-      "submit": "Promote",
-      "title": "Promote the event?",
-      "toPremium": "See Premium"
     }
   },
   "rating": {

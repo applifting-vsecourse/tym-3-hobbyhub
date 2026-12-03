@@ -1,4 +1,4 @@
-import { EventPromotionsService } from '@/modules/event/services/event-promotions.service';
+import { EventToppingsService } from '@/modules/event/services/event-toppings.service';
 import { EventsService } from '@/modules/event/services/events.service';
 import { FriendEventsService } from '@/modules/event/services/friend-events.service';
 import { OptionalUser, User } from '@/shared/auth/decorators/user.decorator';
@@ -32,7 +32,7 @@ import {
   EventListResponseDto,
   SimilarEventsResponseDto,
 } from './dto/event-list-item.response.dto';
-import { PromotionAllowanceResponseDto } from './dto/event-promotion.response.dto';
+import { ToppingAllowanceResponseDto } from './dto/event-topping.response.dto';
 import {
   EventResponseDto,
   ParticipantEventInfoResponseDto,
@@ -49,7 +49,7 @@ export class EventsController {
   constructor(
     private readonly eventsService: EventsService,
     private readonly friendEventsService: FriendEventsService,
-    private readonly promotionsService: EventPromotionsService,
+    private readonly toppingsService: EventToppingsService,
   ) {}
 
   // Public: browsing events needs no account (E2). A signed-in user does not
@@ -275,32 +275,32 @@ export class EventsController {
     return EventResponseDto.fromDomain(event);
   }
 
-  // #298, ADR-0034: the main organizer tops the event with a promotion of
+  // #298, ADR-0036: the main organizer tops the event with a topping of
   // their premium month; it comes first in the lists until it starts.
-  @Post(':id/promotion')
+  @Post(':id/topping')
   @UseGuards(AuthenticatedUserGuard)
   @ApiCookieAuth()
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Top an event I organize (HobbyHub Premium)' })
   @ApiResponse({
     status: 201,
-    type: PromotionAllowanceResponseDto,
+    type: ToppingAllowanceResponseDto,
     description: 'Topped; what is left of the month',
   })
   @ApiResponse({
     status: 400,
     description:
-      'Refused; `violations` says why: NOT_PREMIUM, NO_PROMOTION_LEFT, ALREADY_PROMOTED, EVENT_NOT_PROMOTABLE',
+      'Refused; `violations` says why: NOT_PREMIUM, NO_TOPPING_LEFT, ALREADY_TOPPED, EVENT_NOT_TOPPABLE',
   })
   @ApiResponse({ status: 401, description: 'Not signed in' })
   @ApiResponse({ status: 403, description: 'Not the main organizer' })
   @ApiResponse({ status: 404, description: 'Event not found' })
-  async promote(
+  async topEvent(
     @User() user: Identity,
     @Param('id') id: string,
-  ): Promise<PromotionAllowanceResponseDto> {
-    return PromotionAllowanceResponseDto.fromDomain(
-      await this.promotionsService.promoteEvent(user, id),
+  ): Promise<ToppingAllowanceResponseDto> {
+    return ToppingAllowanceResponseDto.fromDomain(
+      await this.toppingsService.topEvent(user, id),
     );
   }
 
