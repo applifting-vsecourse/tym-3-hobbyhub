@@ -121,3 +121,20 @@ export type EventPromotionState = {
   // The end of the paid month; the next one brings the full limit again.
   periodEndsAt: Date;
 };
+
+/** A promotion the organizer used: which event and how many it reached. */
+export type UsedPromotion = {
+  eventId: string;
+  eventTitle: string;
+  promotedAt: Date;
+  recipients: ShownRecipientCount;
+};
+
+/** The organizer's own promotions of the paid month, for the premium page. */
+export type PromotionUsage = {
+  limit: number;
+  remaining: number;
+  periodEndsAt: Date;
+  // The newest first.
+  promotions: UsedPromotion[];
+};

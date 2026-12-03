@@ -6,6 +6,7 @@ import { PremiumModule } from '@/shared/premium/premium.module';
 import { UserBlockVisibilityModule } from '@/shared/user-block/user-block.module';
 import { Module } from '@nestjs/common';
 import { EventPromotionsController } from './controllers/event-promotions.controller';
+import { MyEventPromotionsController } from './controllers/my-event-promotions.controller';
 import { EventPromotionRepository } from './repositories/event-promotion.repository';
 import { EventPromotionsService } from './services/event-promotions.service';
 
@@ -21,7 +22,7 @@ import { EventPromotionsService } from './services/event-promotions.service';
     EventModule,
     NotificationModule,
   ],
-  controllers: [EventPromotionsController],
+  controllers: [EventPromotionsController, MyEventPromotionsController],
   providers: [EventPromotionsService, EventPromotionRepository],
 })
 export class EventPromotionModule {}

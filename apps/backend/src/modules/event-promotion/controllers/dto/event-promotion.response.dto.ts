@@ -7,7 +7,7 @@ import {
 } from '@/modules/event-promotion/domain/event-promotion';
 import { ApiProperty } from '@nestjs/swagger';
 
-class PromotionRecipientsDto {
+export class PromotionRecipientsDto {
   @ApiProperty({
     enum: ['NONE', 'FEW', 'COUNTED'],
     description: `NONE: nobody; FEW: someone, but fewer than ${PROMOTION_MIN_SHOWN_COUNT}; COUNTED: see count`,

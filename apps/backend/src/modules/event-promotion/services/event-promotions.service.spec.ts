@@ -174,6 +174,45 @@ describe('EventPromotionsService', () => {
     );
   });
 
+  it('lists what the user promoted in the paid month, never a small number', async () => {
+    const { repository, service } = setup();
+    repository.listUsed.mockResolvedValue([
+      {
+        eventId: 'e2',
+        eventTitle: 'Běh',
+        promotedAt: now,
+        recipientCount: 3,
+      },
+      {
+        eventId: 'e1',
+        eventTitle: 'Florbal',
+        promotedAt: now,
+        recipientCount: 7,
+      },
+    ]);
+
+    await expect(service.getUsage(organizer, now)).resolves.toEqual({
+      limit: 3,
+      remaining: 1,
+      periodEndsAt: period.end,
+      promotions: [
+        {
+          eventId: 'e2',
+          eventTitle: 'Běh',
+          promotedAt: now,
+          recipients: { size: 'FEW', count: null },
+        },
+        {
+          eventId: 'e1',
+          eventTitle: 'Florbal',
+          promotedAt: now,
+          recipients: { size: 'COUNTED', count: 7 },
+        },
+      ],
+    });
+    expect(repository.listUsed).toHaveBeenCalledWith('organizer', period);
+  });
+
   // Scenario 8: not only the button is missing.
   it('refuses an organizer without premium, reading and promoting alike', async () => {
     const { premium, repository, service } = setup();
@@ -183,6 +222,9 @@ describe('EventPromotionsService', () => {
       ForbiddenException,
     );
     await expect(service.promote(organizer, 'e1', now)).rejects.toThrow(
+      ForbiddenException,
+    );
+    await expect(service.getUsage(organizer, now)).rejects.toThrow(
       ForbiddenException,
     );
     expect(repository.promote).not.toHaveBeenCalled();

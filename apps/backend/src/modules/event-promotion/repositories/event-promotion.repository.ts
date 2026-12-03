@@ -87,6 +87,36 @@ export class EventPromotionRepository {
     });
   }
 
+  /** What the organizer promoted within the period, the newest first. */
+  async listUsed(
+    promoterId: string,
+    period: Period,
+  ): Promise<
+    {
+      eventId: string;
+      eventTitle: string;
+      promotedAt: Date;
+      recipientCount: number;
+    }[]
+  > {
+    const rows = await this.prisma.eventPromotion.findMany({
+      where: { promoterId, createdAt: { gte: period.start, lt: period.end } },
+      select: {
+        eventId: true,
+        createdAt: true,
+        event: { select: { title: true } },
+        _count: { select: { recipients: true } },
+      },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    });
+    return rows.map((row) => ({
+      eventId: row.eventId,
+      eventTitle: row.event.title,
+      promotedAt: row.createdAt,
+      recipientCount: row._count.recipients,
+    }));
+  }
+
   /**
    * The people a promotion would reach now: an active account with the
    * activity among its favourites, living within reach, who has had nothing to

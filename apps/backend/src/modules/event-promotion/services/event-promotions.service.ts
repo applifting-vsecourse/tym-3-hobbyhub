@@ -3,6 +3,7 @@ import {
   promotionAreaOf,
   PromotionAudience,
   PROMOTIONS_PER_PERIOD,
+  PromotionUsage,
   PromotionViolation,
   promotionViolations,
   remainingPromotions,
@@ -100,6 +101,33 @@ export class EventPromotionsService {
     return this.stateOf(user, event, audience, period, now);
   }
 
+  // For the premium page: what the user used of the paid month. Their own
+  // only; the number of people reached as careful as everywhere else.
+  async getUsage(
+    user: Identity,
+    now: Date = new Date(),
+  ): Promise<PromotionUsage> {
+    const period = await this.paidPeriodOf(user, now);
+    const used = await this.repository.listUsed(user.id, period);
+    return {
+      limit: PROMOTIONS_PER_PERIOD,
+      remaining: remainingPromotions(used.length),
+      periodEndsAt: period.end,
+      promotions: used.map(({ recipientCount, ...promotion }) => ({
+        ...promotion,
+        recipients: shownRecipientCount(recipientCount),
+      })),
+    };
+  }
+
+  private async paidPeriodOf(user: Identity, now: Date): Promise<Period> {
+    const period = await this.premium.paidPeriodAt(user.id, now);
+    if (!period) {
+      throw new ForbiddenException('Promoting an event needs premium');
+    }
+    return period;
+  }
+
   // To anyone but its organizers the event does not exist (404); a
   // co-organizer, and an organizer without premium, is refused (403).
   private async load(
@@ -109,10 +137,7 @@ export class EventPromotionsService {
   ): Promise<{ event: Event; audience: PromotionAudience; period: Period }> {
     const { organizerIds } = await this.events.getOrganizedEvent(eventId, user);
     const event = await this.events.getEventOfOrganizer(user, eventId);
-    const period = await this.premium.paidPeriodAt(user.id, now);
-    if (!period) {
-      throw new ForbiddenException('Promoting an event needs premium');
-    }
+    const period = await this.paidPeriodOf(user, now);
     // A block either way, with any of the organizers: the event does not exist
     // for one side, and the other does not want to hear of it (#239, #65).
     const apart = await Promise.all(

@@ -324,6 +324,13 @@ describeDb('event promotions in the database (#300)', () => {
       await promote(await anEvent(organizer), organizer, period.start);
 
       await expect(repository.countUsed(organizer, period)).resolves.toBe(1);
+      await expect(repository.listUsed(organizer, period)).resolves.toEqual([
+        expect.objectContaining({
+          eventTitle: 'Test',
+          promotedAt: period.start,
+          recipientCount: 1,
+        }),
+      ]);
     });
   });
 
