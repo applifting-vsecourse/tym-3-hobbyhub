@@ -540,6 +540,41 @@
       "title": "Page not found"
     }
   },
+  "eventPromotion": {
+    "description": "We will send an invitation by e-mail and to the bell to people who have this activity among their favourites and live within reach of the event. The event will then say that it is promoted.",
+    "done": "The event is promoted, the invitations are on their way.",
+    "failed": "The event could not be promoted. Please try again.",
+    "loadError": "The promotion could not be loaded.",
+    "loading": "Finding out whom the event will reach",
+    "once": "Each event can be promoted only once. If you cancel it afterwards, the promotion is not returned.",
+    "open": "Promote event",
+    "openPromoted": "Event promotion",
+    "reachedFew": "Promoted on {{date}}. Fewer than 5 people were invited.",
+    "reached_few": "Promoted on {{date}}. {{count}} people were invited.",
+    "reached_one": "Promoted on {{date}}. {{count}} person was invited.",
+    "reached_other": "Promoted on {{date}}. {{count}} people were invited.",
+    "remaining_few": "You have {{count}} of {{limit}} promotions left until {{date}}.",
+    "remaining_one": "You have {{count}} of {{limit}} promotions left until {{date}}.",
+    "remaining_other": "You have {{count}} of {{limit}} promotions left until {{date}}.",
+    "retry": "Try again",
+    "soon": "The event starts soon. The e-mail may not arrive in time; the invitation will be in the bell at once.",
+    "submit": "Promote event",
+    "title": "Event promotion",
+    "violations": {
+      "ALREADY_PROMOTED": "The event was promoted already and cannot be promoted again.",
+      "EVENT_FULL": "The event is full, so the people invited could not join.",
+      "EVENT_HIDDEN": "An administrator hid the event, so it cannot be promoted now.",
+      "EVENT_NOT_PUBLIC": "Only a public event can be promoted.",
+      "EVENT_NOT_PUBLISHED": "Only a published event can be promoted.",
+      "EVENT_STARTED": "The event has already started and cannot be promoted.",
+      "LIMIT_REACHED": "You have used all the promotions of this paid month. You will have more on {{date}} with the next paid month.",
+      "NO_RECIPIENTS": "There is nobody to reach now: no one else nearby has this activity among their favourites, or they have had enough invitations. No promotion was used."
+    },
+    "willReachFew": "Fewer than 5 people will be invited.",
+    "willReach_few": "{{count}} people will be invited.",
+    "willReach_one": "{{count}} person will be invited.",
+    "willReach_other": "{{count}} people will be invited."
+  },
   "events": {
     "addressVisibility": {
       "afterApproval": "Approved participants only",
@@ -621,6 +656,7 @@
       "missingToMin": "{{count}} missing to the minimum",
       "organizedByGroup": "Organized by group",
       "organizer": "Organized by <profile>{{name}}</profile>",
+      "promoted": "Promoted event",
       "rating": {
         "participantsPrompt_one": "You can rate the participants until {{deadline}}. {{count}} of {{total}} left.",
         "participantsPrompt_other": "You can rate the participants until {{deadline}}. {{count}} of {{total}} left.",
@@ -2039,6 +2075,7 @@
         "organizer": "An administrator hid your event {{title}}",
         "participant": "The event {{title}} was removed by an administrator"
       },
+      "EVENT_PROMOTED": "Promoted event: you might like {{title}}",
       "EVENT_REMINDER": {
         "started": "{{title}} started {{when}}",
         "upcoming": "{{title}} starts {{when}}"
