@@ -968,8 +968,8 @@ export class EventRepository {
     return events.map((event) => mapPrismaEventToListItem(event));
   }
 
-  // F-06.3, #177: a page of the public events a person organizes (or
-  // co-organizes), narrowed by the filter. The ones still on come first,
+  // F-06.3, #177: a page of the events a person organizes (or co-organizes),
+  // whoever else may see them (#301), narrowed by the filter. The ones still on come first,
   // soonest first; then the ones that are over, latest first. A draft and an
   // event that was called off are left out: the list has no word for them.
   async getOrganizedBy(
@@ -981,7 +981,6 @@ export class EventRepository {
     // A hidden event stays on the organizer's own list (ADR-0022).
     const where = allOf([
       Prisma.sql`e."status" IN ('PUBLISHED', 'FINISHED')`,
-      Prisma.sql`e."visibility" = 'PUBLIC'`,
       Prisma.sql`(e."organizerId" = ${userId} OR EXISTS (
         SELECT 1 FROM "_EventCoOrganizers" c
         WHERE c."A" = e."id" AND c."B" = ${userId}))`,
