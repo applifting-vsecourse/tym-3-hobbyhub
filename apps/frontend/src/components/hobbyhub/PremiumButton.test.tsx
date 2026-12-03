@@ -35,6 +35,12 @@ describe("PremiumButton", () => {
     expect(screen.getByRole("button")).not.toHaveClass("border-premium")
   })
 
+  it("leaves the hint out where it leads to premium itself", () => {
+    render(<PremiumButton hasHint={false}>Spravovat předplatné</PremiumButton>)
+
+    expect(screen.getByRole("button", { name: "Spravovat předplatné" })).toBeInTheDocument()
+  })
+
   it("can be disabled", () => {
     render(<PremiumButton disabled>Topovat akci</PremiumButton>)
 

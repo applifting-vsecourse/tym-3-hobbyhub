@@ -11,6 +11,11 @@ type PremiumButtonProps = Omit<ComponentProps<typeof Button>, "variant" | "size"
   size?: "default" | "sm"
   /** `dark` on the signal surface, whose colours are the page's turned around. */
   surface?: "light" | "dark"
+  /**
+   * False where the button leads to premium itself and the text around says
+   * so: there it is no premium feature.
+   */
+  hasHint?: boolean
 }
 
 const SIZES = {
@@ -22,11 +27,12 @@ const SIZES = {
  * Tlačítko premium — the way into any feature of HobbyHub Premium (#300): a
  * gold outline and a crown in its own field. Every such button is this one, so
  * premium always looks the same. With `asChild` the look goes to the link
- * inside. Screen readers hear that the feature is premium after the label.
+ * inside. Screen readers hear that the feature is premium after the label (`hasHint`).
  */
 export function PremiumButton({
   size = "default",
   surface = "light",
+  hasHint = true,
   className,
   children,
   ...props
@@ -62,7 +68,7 @@ export function PremiumButton({
       </span>
       <Slot.Slottable>{children}</Slot.Slottable>
       {/* The space keeps the label and the hint apart in the accessible name. */}{" "}
-      <span className="sr-only">{t("hobbyhub.premiumButton.hint")}</span>
+      {hasHint ? <span className="sr-only">{t("hobbyhub.premiumButton.hint")}</span> : null}
     </Button>
   )
 }
