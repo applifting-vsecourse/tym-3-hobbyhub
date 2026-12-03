@@ -12,6 +12,7 @@ import { PhotoPicker } from "@/components/hobbyhub/PhotoPicker"
 import { PopularActivities } from "@/components/hobbyhub/PopularActivities"
 import { PremiumButton } from "@/components/hobbyhub/PremiumButton"
 import { PremiumCard } from "@/components/hobbyhub/PremiumCard"
+import { PromotedMark } from "@/components/hobbyhub/PromotedMark"
 import {
   ProfilePicturePicker,
   type ProfilePicture,
@@ -268,6 +269,12 @@ export function ControlSections() {
               price="99 Kč měsíčně"
             />
           </div>
+        </Example>
+        <Example label="Propagovaná akce (PromotedMark): korunka za názvem v seznamech">
+          <p className="typo-title text-foreground">
+            Malá kopaná na umělce
+            <PromotedMark />
+          </p>
         </Example>
         <Example label="Premium na tmavém povrchu soupisky (surface dark)">
           <div className="rounded-xl bg-signal p-4">

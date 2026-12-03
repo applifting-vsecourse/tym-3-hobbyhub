@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next"
 import { ActivityIcon, isActivityKey } from "@/components/hobbyhub/ActivityIcon"
 import { missingCount, type Capacity } from "@/components/hobbyhub/capacity"
 import { EventPhoto } from "@/components/hobbyhub/EventPhoto"
+import { PromotedMark } from "@/components/hobbyhub/PromotedMark"
 import { SeatMeter } from "@/components/hobbyhub/SeatMeter"
 import { cn } from "@/lib/utils"
 
@@ -36,6 +37,8 @@ type ScheduleRowProps = Capacity & {
    * akce): the title leaves it room instead of running under it (#294).
    */
   hasCornerMenu?: boolean
+  /** #300: the gold crown after the title of a promoted event. */
+  isPromoted?: boolean
   className?: string
 }
 
@@ -65,6 +68,7 @@ export function ScheduleRow({
   details,
   badge,
   hasCornerMenu = false,
+  isPromoted = false,
   className,
   ...capacity
 }: ScheduleRowProps) {
@@ -107,6 +111,7 @@ export function ScheduleRow({
             )}
           >
             {title}
+            {isPromoted ? <PromotedMark /> : null}
           </h3>
           <p className="truncate typo-small text-muted-foreground @3xl:col-start-2 @3xl:row-start-2 @3xl:whitespace-normal">
             {subtitle}

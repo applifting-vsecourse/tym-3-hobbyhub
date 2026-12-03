@@ -161,6 +161,11 @@ export const eventListItemSchema = z.object({
   group: z.object({ id: z.string(), name: z.string() }).nullable(),
   /** Per seat in CZK, information only. */
   contributionAmount: z.number().nullable(),
+  /**
+   * #300: its organizer paid to have it sent to people; every page that shows
+   * it says so (visibility matrix).
+   */
+  isPromoted: z.boolean(),
 })
 
 export const eventListSchema = z.object({
@@ -213,8 +218,6 @@ export const eventDetailSchema = eventListItemSchema.extend({
    * hidden event, so anyone else always sees null.
    */
   hiddenReason: z.string().nullable(),
-  /** #300: its organizer paid to have it sent to people; the page says so to everyone. */
-  isPromoted: z.boolean(),
   /** #236: the participants' revealed ratings; both null below three. */
   rating: ratingScoreSchema,
   /**
