@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 
 import { Loader } from "@/components/hobbyhub/Loader"
+import { PremiumButton } from "@/components/hobbyhub/PremiumButton"
 import { ResponsiveSheet } from "@/components/hobbyhub/ResponsiveSheet"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -19,8 +20,8 @@ const LATE_EMAIL_MS = 24 * 60 * 60 * 1000
 type PromoteEventActionProps = {
   event: { id: string; startAt: Date; isPromoted: boolean }
   userId: string
-  /** For the surface the button sits on. */
-  className?: string
+  /** What the button sits on: the page, or the dark roster surface. */
+  surface?: "light" | "dark"
   /** The event now says it is promoted; the page refreshes it. */
   onPromoted?: () => void
   /** Injectable so "soon" is stable in tests. */
@@ -36,7 +37,7 @@ type PromoteEventActionProps = {
 export function PromoteEventAction({
   event,
   userId,
-  className,
+  surface,
   onPromoted,
   now = new Date(),
 }: PromoteEventActionProps) {
@@ -60,17 +61,17 @@ export function PromoteEventAction({
 
   return (
     <>
-      <Button
+      <PremiumButton
         type="button"
-        variant="outline"
-        className={className}
+        surface={surface}
+        className="w-full"
         onClick={() => {
           promote.reset()
           setIsOpen(true)
         }}
       >
         {t(event.isPromoted ? "eventPromotion.openPromoted" : "eventPromotion.open")}
-      </Button>
+      </PremiumButton>
       <ResponsiveSheet
         isOpen={isOpen}
         onOpenChange={setIsOpen}

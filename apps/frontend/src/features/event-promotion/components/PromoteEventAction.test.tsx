@@ -45,7 +45,7 @@ const open = async (
       />
     </QueryClientProvider>,
   )
-  await userEvent.click(screen.getByRole("button", { name: "Propagovat akci" }))
+  await userEvent.click(screen.getByRole("button", { name: "Propagovat akci (funkce Premium)" }))
   await screen.findByRole("dialog")
   return { onPromoted }
 }

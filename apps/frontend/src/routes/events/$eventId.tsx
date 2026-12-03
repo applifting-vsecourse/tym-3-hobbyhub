@@ -320,17 +320,15 @@ function EventDetailPage() {
                   event={eventQuery.data}
                   canEdit={!isHidden}
                   surface="dark"
-                  renderPromote={
-                    canPromote
-                      ? (className) => (
-                          <PromoteEventAction
-                            event={eventQuery.data}
-                            userId={user.id}
-                            className={className}
-                            onPromoted={() => void refreshEvent()}
-                          />
-                        )
-                      : undefined
+                  promoteAction={
+                    canPromote ? (
+                      <PromoteEventAction
+                        event={eventQuery.data}
+                        userId={user.id}
+                        surface="dark"
+                        onPromoted={() => void refreshEvent()}
+                      />
+                    ) : undefined
                   }
                 />
               ) : null
