@@ -27,7 +27,6 @@ import {
   EventChangeResult,
   EventDetail,
   EventFacts,
-  EventFilter,
   EventFriend,
   EventListFilter,
   EventListItem,
@@ -49,6 +48,7 @@ import {
   MIN_STATS_PARTICIPANTS,
   NO_EVENT_FILTER,
   occupancyOf,
+  OrganizedEventFilter,
   Page,
   ParticipantEventInfo,
   SIMILAR_EVENTS_LIMIT,
@@ -982,7 +982,7 @@ export class EventRepository {
     userId: string,
     now: Date,
     { limit, offset }: Page,
-    filter: EventFilter = NO_EVENT_FILTER,
+    filter: OrganizedEventFilter = NO_EVENT_FILTER,
   ): Promise<EventListPage> {
     // A hidden event stays on the organizer's own list (ADR-0022).
     const where = allOf([
@@ -991,6 +991,7 @@ export class EventRepository {
         SELECT 1 FROM "_EventCoOrganizers" c
         WHERE c."A" = e."id" AND c."B" = ${userId}))`,
       ...eventFilterConditions(filter),
+      ...(filter.onlyPrivate ? [Prisma.sql`e."visibility" = 'PRIVATE'`] : []),
     ]);
     const isAhead = Prisma.sql`(e."status" = 'PUBLISHED' AND e."endAt" >= ${now})`;
     const [pageRows, totalRows] = await Promise.all([

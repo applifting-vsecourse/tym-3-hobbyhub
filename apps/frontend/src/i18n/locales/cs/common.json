@@ -1757,6 +1757,7 @@
         }
       },
       "price": "Cena za místo (Kč)",
+      "privateOnly": "Jen soukromé",
       "radius": "Okruh",
       "radiusOption": "{{km}} km",
       "rangeFrom": "Od",

@@ -604,6 +604,10 @@ export const EVENT_LIST_MAX_RADIUS_KM = 50;
 export type EventListFilter = EventFilter &
   EventListRanges & { near?: GeoPoint; around?: AroundFilter };
 
+// #301: the organizer's own list ("Pořádám") can be narrowed to the private
+// events, so one whose invite link got lost is easy to find again.
+export type OrganizedEventFilter = EventFilter & { onlyPrivate?: boolean };
+
 export const NO_EVENT_FILTER: EventFilter = { activityIds: [] };
 
 export { foldForSearch } from '@/shared/search/fold-for-search';

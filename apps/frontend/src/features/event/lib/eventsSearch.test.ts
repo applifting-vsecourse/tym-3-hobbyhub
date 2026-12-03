@@ -80,6 +80,7 @@ describe("filtersFromSearch", () => {
         approvalMode: "",
         hasUpcomingEvent: false,
         groupSort: "newest",
+        onlyPrivate: false,
       },
       isRangeReversed: false,
     })
@@ -102,6 +103,7 @@ describe("filtersFromSearch", () => {
       approvalMode: "",
       hasUpcomingEvent: false,
       groupSort: "newest",
+      onlyPrivate: false,
     })
   })
 
@@ -330,5 +332,24 @@ describe("the filters only groups have (ADR-0028)", () => {
   it("count as filters, so an empty list says nothing matches", () => {
     expect(hasFilters({ ...filtersFromSearch({}).filters, approvalMode: "OPEN" })).toBe(true)
     expect(hasFilters({ ...filtersFromSearch({}).filters, hasUpcomingEvent: true })).toBe(true)
+  })
+})
+
+// #301: "Pořádám" can be narrowed to the organizer's private events.
+describe("the private-only filter", () => {
+  it("reads it from the address, off where it is not", () => {
+    expect(filtersFromSearch({ private: true }).filters.onlyPrivate).toBe(true)
+    expect(filtersFromSearch({}).filters.onlyPrivate).toBe(false)
+  })
+
+  it("writes it into the address and drops it when switched off", () => {
+    expect(searchWithFilters({}, { onlyPrivate: true })).toMatchObject({ private: true })
+    expect(searchWithFilters({ private: true }, { onlyPrivate: false })).toMatchObject({
+      private: undefined,
+    })
+  })
+
+  it("counts as a filter, so an empty list says nothing matches", () => {
+    expect(hasFilters({ ...filtersFromSearch({}).filters, onlyPrivate: true })).toBe(true)
   })
 })

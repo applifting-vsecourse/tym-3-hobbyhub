@@ -155,6 +155,20 @@ describeDb('EventRepository: private events', () => {
     expect(list.total).toBe(1);
   });
 
+  it("stays on its organizer's list, and alone when asked for the private ones", async () => {
+    const { organizer, publicId, privateId } = await aPair();
+
+    const all = await repository.getOrganizedBy(organizer, now, page);
+    const onlyPrivate = await repository.getOrganizedBy(organizer, now, page, {
+      activityIds: [],
+      onlyPrivate: true,
+    });
+
+    expect(ids(all).sort()).toEqual([publicId, privateId].sort());
+    expect(ids(onlyPrivate)).toEqual([privateId]);
+    expect(onlyPrivate.total).toBe(1);
+  });
+
   it('is not on the landing page, not even through people on it', async () => {
     const { participant, publicId, privateId } = await aPair();
 

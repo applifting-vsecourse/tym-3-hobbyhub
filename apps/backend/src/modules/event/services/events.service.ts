@@ -14,7 +14,6 @@ import {
   eventChangeViolations,
   EventDetail,
   EventFacts,
-  EventFilter,
   EventListFilter,
   eventListFilterViolations,
   EventListItem,
@@ -36,6 +35,7 @@ import {
   LandingCity,
   LandingEventSelection,
   moderationConcernsPeople,
+  OrganizedEventFilter,
   Page,
   ParticipantEventInfo,
   spotBecameFree,
@@ -162,7 +162,7 @@ export class EventsService {
   getOrganizedEvents(
     user: Identity,
     page: Page,
-    filter: EventFilter,
+    filter: OrganizedEventFilter,
     now: Date = new Date(),
   ): Promise<EventListPage> {
     return this.eventRepository.getOrganizedBy(user.id, now, page, filter);

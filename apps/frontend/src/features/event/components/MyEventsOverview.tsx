@@ -278,7 +278,8 @@ function MyEventsTabs({
     <PageTabs label={t("myEvents.tabs.label")}>
       <PageTab
         to="/my-events"
-        search={(previous) => ({ ...previous, tab: undefined })}
+        // The private-only filter belongs to "Pořádám" (#301).
+        search={(previous) => ({ ...previous, tab: undefined, private: undefined })}
         isActive={active === "applications"}
       >
         {labels.applications}
@@ -292,7 +293,7 @@ function MyEventsTabs({
       </PageTab>
       <PageTab
         to="/my-events"
-        search={(previous) => ({ ...previous, tab: "interested" as const })}
+        search={(previous) => ({ ...previous, tab: "interested" as const, private: undefined })}
         isActive={active === "interested"}
       >
         {labels.interested}

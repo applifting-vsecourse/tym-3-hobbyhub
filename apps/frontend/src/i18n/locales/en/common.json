@@ -1727,6 +1727,7 @@
         }
       },
       "price": "Price per spot (CZK)",
+      "privateOnly": "Private only",
       "radius": "Radius",
       "radiusOption": "{{km}} km",
       "rangeFrom": "From",
