@@ -10,6 +10,11 @@ import {
   RequestStatus,
 } from '@/generated/prisma/client';
 import {
+  APPROXIMATE_LAT_CELLS_PER_DEGREE,
+  APPROXIMATE_LNG_CELLS_PER_DEGREE,
+  approximatePosition,
+} from '@/modules/event/domain/approximate-position';
+import {
   ADMIN_USER_EVENTS_LIMIT,
   AdminEventDetail,
   AdminEventListItem,
@@ -121,16 +126,35 @@ const mapAdminListItem = (
   group: row.group,
 });
 
-// Great-circle distance in km (haversine) from `near` to the event, with the
-// alias `e`. Null for a hidden address, which is never located (#218), and
-// for an event without coordinates; those sort last.
+// The position of the event as `mapPosition` gives it, in SQL with the alias
+// `e`: exact for a public address, the middle of the grid cell for a hidden one
+// (ADR-0033), so a distance never says more than the map does.
+const positionSql = (
+  column: '"locationLatitude"' | '"locationLongitude"',
+  cellsPerDegree: number,
+): Prisma.Sql => {
+  const exact = Prisma.sql`e.${Prisma.raw(column)}::float8`;
+  return Prisma.sql`(CASE WHEN e."isAddressPublic" THEN ${exact}
+    ELSE (floor(${exact} * ${cellsPerDegree}::float8) + 0.5) / ${cellsPerDegree}::float8 END)`;
+};
+const LATITUDE_SQL = positionSql(
+  '"locationLatitude"',
+  APPROXIMATE_LAT_CELLS_PER_DEGREE,
+);
+const LONGITUDE_SQL = positionSql(
+  '"locationLongitude"',
+  APPROXIMATE_LNG_CELLS_PER_DEGREE,
+);
+
+// Great-circle distance in km (haversine) from `near` to the event's position
+// above, with the alias `e`. Null for an event without coordinates; those sort
+// last.
 const distanceKmSql = ({ latitude, longitude }: GeoPoint): Prisma.Sql =>
-  Prisma.sql`CASE WHEN e."isAddressPublic"
-      AND e."locationLatitude" IS NOT NULL AND e."locationLongitude" IS NOT NULL
-    THEN 2 * 6371 * asin(sqrt(least(1, 
-      power(sin(radians(e."locationLatitude"::float8 - ${latitude}::float8) / 2), 2)
-      + cos(radians(${latitude}::float8)) * cos(radians(e."locationLatitude"::float8))
-        * power(sin(radians(e."locationLongitude"::float8 - ${longitude}::float8) / 2), 2))))
+  Prisma.sql`CASE WHEN e."locationLatitude" IS NOT NULL AND e."locationLongitude" IS NOT NULL
+    THEN 2 * 6371 * asin(sqrt(least(1,
+      power(sin(radians(${LATITUDE_SQL} - ${latitude}::float8) / 2), 2)
+      + cos(radians(${latitude}::float8)) * cos(radians(${LATITUDE_SQL}))
+        * power(sin(radians(${LONGITUDE_SQL} - ${longitude}::float8) / 2), 2))))
     END`;
 
 // #298, ADR-0034: the topped events of a list first, while they have not
@@ -370,6 +394,30 @@ const listInclude = {
   },
 };
 
+// Where the event goes on a map (ADR-0033): a public address where it is, a
+// hidden one only in the middle of its grid cell.
+const mapPosition = (
+  event: Pick<
+    PrismaEvent,
+    'isAddressPublic' | 'locationLatitude' | 'locationLongitude'
+  >,
+): Pick<EventListItem, 'latitude' | 'longitude' | 'approximateRadiusM'> => {
+  if (event.locationLatitude == null || event.locationLongitude == null) {
+    return { latitude: null, longitude: null, approximateRadiusM: null };
+  }
+  const latitude = event.locationLatitude.toNumber();
+  const longitude = event.locationLongitude.toNumber();
+  if (event.isAddressPublic) {
+    return { latitude, longitude, approximateRadiusM: null };
+  }
+  const area = approximatePosition(latitude, longitude);
+  return {
+    latitude: area.latitude,
+    longitude: area.longitude,
+    approximateRadiusM: area.radiusM,
+  };
+};
+
 export const mapPrismaEventToListItem = (
   event: PrismaEvent & {
     activity: PrismaActivity;
@@ -390,17 +438,12 @@ export const mapPrismaEventToListItem = (
   venueType: event.venueType,
   isAddressPublic: event.isAddressPublic,
   // #218: a hidden address may be someone's home: neither the name of the
-  // place nor its position leaves the server.
+  // place nor its exact position leaves the server.
   placeName: event.isAddressPublic ? event.locationPlaceName : null,
   district: event.locationDistrict,
   city: event.locationCity,
   level: event.level?.name ?? null,
-  latitude: event.isAddressPublic
-    ? (event.locationLatitude?.toNumber() ?? null)
-    : null,
-  longitude: event.isAddressPublic
-    ? (event.locationLongitude?.toNumber() ?? null)
-    : null,
+  ...mapPosition(event),
   distanceKm,
   activity: {
     id: event.activity.id,

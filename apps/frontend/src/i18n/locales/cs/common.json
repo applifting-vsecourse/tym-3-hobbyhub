@@ -672,6 +672,7 @@
       },
       "title": "Detail akce",
       "where": {
+        "approximate": "Na mapě je jen přibližná oblast. Akce se koná někde uvnitř.",
         "loadError": "Místo a kontakty se nepodařilo načíst",
         "loading": "Načítáme místo a kontakty…",
         "mapLabel": "Mapa s místem akce",
@@ -835,6 +836,7 @@
       "edit": "Upravit akci"
     },
     "map": {
+      "approximateArea": "Přibližné místo akce",
       "closePreview": "Zavřít náhled",
       "cluster_few": "{{count}} akce",
       "cluster_one": "{{count}} akce",

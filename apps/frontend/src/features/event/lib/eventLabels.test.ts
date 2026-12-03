@@ -30,6 +30,7 @@ const event = (overrides: Partial<EventListItem> = {}): EventListItem => ({
   level: "Pokročilí",
   latitude: 50.1297,
   longitude: 14.4421,
+  approximateRadiusM: null,
   distanceKm: null,
   activity: { id: "a1", name: "Florbal", icon: "florbal" },
   minParticipants: 8,
