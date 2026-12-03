@@ -602,6 +602,9 @@ export type EventListItem = {
   contributionAmount: number | null;
   // #239: only the organizer's own list ever holds a hidden event.
   isHidden: boolean;
+  // #300, ADR-0034: its organizer paid to have it sent to people. Everyone who
+  // sees the event may know (visibility matrix).
+  isPromoted: boolean;
 };
 
 export type EventListPage = {
@@ -758,9 +761,6 @@ export type EventDetail = EventListItem & {
   // #239: set only when an organizer opens their event an administrator hid;
   // nobody else ever gets a hidden event.
   hiddenReason: string | null;
-  // #300, ADR-0034: its organizer paid to have it sent to people. Everyone who
-  // sees the event may know (visibility matrix).
-  isPromoted: boolean;
   // #236, ADR-0027: what the participants' revealed ratings say of the event,
   // the same for everyone: both null below three ratings.
   rating: ShownRatingScore;
