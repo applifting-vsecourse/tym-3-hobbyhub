@@ -254,6 +254,40 @@ describeDb('event schema constraints', () => {
     ).rejects.toThrow('participation_waitlist_position');
   });
 
+  // #301, ADR-0035
+  it('keeps an invite link to private events', async () => {
+    await expect(
+      inRolledBackTransaction(async (tx) => {
+        const { data } = await baseEvent(tx);
+        await tx.event.create({ data: { ...data, inviteToken: 'secret' } });
+      }),
+    ).rejects.toThrow('event_invite_token_private_only');
+    await inRolledBackTransaction(async (tx) => {
+      const { data } = await baseEvent(tx);
+      await tx.event.create({
+        data: { ...data, visibility: 'PRIVATE', inviteToken: 'secret' },
+      });
+    });
+  });
+
+  it('keeps a private event out of groups', async () => {
+    await expect(
+      inRolledBackTransaction(async (tx) => {
+        const { data } = await baseEvent(tx);
+        const group = await tx.group.create({
+          data: {
+            name: 'Test',
+            description: 'Test',
+            activityId: data.activityId,
+          },
+        });
+        await tx.event.create({
+          data: { ...data, visibility: 'PRIVATE', groupId: group.id },
+        });
+      }),
+    ).rejects.toThrow('event_private_without_group');
+  });
+
   it('requires a deadline for an invitation', async () => {
     await expect(
       inRolledBackTransaction(async (tx) => {

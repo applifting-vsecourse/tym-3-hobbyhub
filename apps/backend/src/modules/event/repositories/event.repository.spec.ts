@@ -233,7 +233,7 @@ describe('EventRepository', () => {
 });
 
 describe('EventRepository.getShowableEventById', () => {
-  it('only looks at public or group-only, visible events that are not drafts', async () => {
+  it('looks at anything but drafts and hidden events, the service decides who sees it', async () => {
     const findFirst = jest.fn().mockResolvedValue(null);
     const prisma = { event: { findFirst } } as unknown as PrismaService;
 
@@ -246,7 +246,6 @@ describe('EventRepository.getShowableEventById', () => {
         where: {
           id: 'e1',
           status: { not: 'DRAFT' },
-          visibility: { in: ['PUBLIC', 'GROUP_ONLY'] },
           isHidden: false,
         },
       }),
@@ -377,7 +376,6 @@ describe('EventRepository.getShowableEventSeatFacts', () => {
         where: {
           id: 'e1',
           status: { not: 'DRAFT' },
-          visibility: { in: ['PUBLIC', 'GROUP_ONLY'] },
           isHidden: false,
         },
       }),

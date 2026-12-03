@@ -244,8 +244,9 @@ export class EventDetailResponseDto extends EventListItemResponseDto {
   cancellationNote!: string | null;
 
   @ApiProperty({
-    enum: ['PUBLIC', 'GROUP_ONLY'],
-    description: 'GROUP_ONLY: shown to the members of its group only',
+    enum: ['PUBLIC', 'GROUP_ONLY', 'PRIVATE'],
+    description:
+      'GROUP_ONLY: shown to the members of its group only; PRIVATE: to the people on it and whoever has the invite link',
   })
   visibility!: EventDetail['visibility'];
 
