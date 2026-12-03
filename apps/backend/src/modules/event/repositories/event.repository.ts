@@ -454,6 +454,7 @@ export const mapPrismaEventToListItem = (
   isHidden: event.isHidden,
   // #300, ADR-0034: paid promotion is labelled for everyone who sees it.
   isPromoted: event.promotion !== null,
+  visibility: event.visibility,
 });
 
 // The address is all-or-nothing (CHECK in the migration), so one column

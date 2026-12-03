@@ -599,7 +599,8 @@ export function MyEventsOverview({
   const hasHostedMenu = hosted.items.some((event) => (event.participantsToRate ?? 0) > 0)
 
   const row = (
-    event: EventListItem & Partial<Pick<HostedEvent, "isHidden" | "participantsToRate">>,
+    event: EventListItem &
+      Partial<Pick<HostedEvent, "isHidden" | "participantsToRate" | "visibility">>,
     application?: MyApplication,
   ) => {
     const status = application?.status
@@ -638,6 +639,7 @@ export function MyEventsOverview({
             time={eventClock(t, event.startAt, now, i18n.language)}
             title={event.title}
             isPromoted={event.isPromoted}
+            isPrivate={event.visibility === "PRIVATE"}
             subtitle={eventMeta(t, event, activityLabel(event.activity))}
             taken={event.takenCount}
             min={event.minParticipants}

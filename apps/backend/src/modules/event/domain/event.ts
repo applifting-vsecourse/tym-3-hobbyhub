@@ -654,6 +654,8 @@ export type EventListItem = {
   // #300, ADR-0034: its organizer paid to have it sent to people. Everyone who
   // sees the event may know (visibility matrix).
   isPromoted: boolean;
+  // #301: a private event shows only on the lists of the people on it.
+  visibility: EventVisibility;
 };
 
 export type EventListPage = {
