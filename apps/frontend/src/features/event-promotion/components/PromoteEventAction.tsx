@@ -1,0 +1,187 @@
+import { useState } from "react"
+import { useQuery } from "@tanstack/react-query"
+import { Loader2 } from "lucide-react"
+import { useTranslation } from "react-i18next"
+import { toast } from "sonner"
+
+import { Loader } from "@/components/hobbyhub/Loader"
+import { ResponsiveSheet } from "@/components/hobbyhub/ResponsiveSheet"
+import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Button } from "@/components/ui/button"
+
+import { eventPromotionQueryOptions } from "@/features/event-promotion/api/eventPromotionRequests"
+import type { EventPromotionState } from "@/features/event-promotion/api/eventPromotionSchemas"
+import { usePromoteEvent } from "@/features/event-promotion/hooks/usePromoteEvent"
+
+/** An e-mail may wait in the queue this long when the day's limit is used up. */
+const LATE_EMAIL_MS = 24 * 60 * 60 * 1000
+
+type PromoteEventActionProps = {
+  event: { id: string; startAt: Date; isPromoted: boolean }
+  userId: string
+  /** For the surface the button sits on. */
+  className?: string
+  /** The event now says it is promoted; the page refreshes it. */
+  onPromoted?: () => void
+  /** Injectable so "soon" is stable in tests. */
+  now?: Date
+}
+
+/**
+ * #300, ADR-0034: "Propagovat akci" among the organizer's tools, and the sheet
+ * that says how many people it reaches and how many promotions are left before
+ * it is confirmed. The page shows it only to the main organizer with premium;
+ * the server checks both again.
+ */
+export function PromoteEventAction({
+  event,
+  userId,
+  className,
+  onPromoted,
+  now = new Date(),
+}: PromoteEventActionProps) {
+  const { t } = useTranslation()
+  const [isOpen, setIsOpen] = useState(false)
+  const stateQuery = useQuery({
+    ...eventPromotionQueryOptions(event.id, userId),
+    enabled: isOpen,
+  })
+  const promote = usePromoteEvent(event.id, userId)
+  const state = stateQuery.data
+  const canPromote = state?.violations.length === 0
+
+  const handlePromote = () =>
+    promote.mutate(undefined, {
+      onSuccess: () => {
+        toast.success(t("eventPromotion.done"))
+        onPromoted?.()
+      },
+    })
+
+  return (
+    <>
+      <Button
+        type="button"
+        variant="outline"
+        className={className}
+        onClick={() => {
+          promote.reset()
+          setIsOpen(true)
+        }}
+      >
+        {t(event.isPromoted ? "eventPromotion.openPromoted" : "eventPromotion.open")}
+      </Button>
+      <ResponsiveSheet
+        isOpen={isOpen}
+        onOpenChange={setIsOpen}
+        title={t("eventPromotion.title")}
+        // What will happen, only while it still can.
+        description={canPromote ? t("eventPromotion.description") : undefined}
+        hasCloseButton
+        footer={
+          canPromote ? (
+            <Button
+              type="button"
+              className="w-full"
+              disabled={promote.isPending}
+              onClick={handlePromote}
+            >
+              {promote.isPending ? <Loader2 className="size-4 animate-spin" /> : null}
+              {t("eventPromotion.submit")}
+            </Button>
+          ) : undefined
+        }
+      >
+        <div className="flex flex-col gap-4">
+          {promote.isError ? (
+            <Alert variant="destructive">
+              <AlertDescription>{t("eventPromotion.failed")}</AlertDescription>
+            </Alert>
+          ) : null}
+          {state ? (
+            <PromotionState
+              state={state}
+              isSoon={event.startAt.getTime() - now.getTime() < LATE_EMAIL_MS}
+            />
+          ) : stateQuery.isError ? (
+            <Alert variant="destructive">
+              <AlertDescription className="flex items-center justify-between gap-3">
+                {t("eventPromotion.loadError")}
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="max-md:h-11"
+                  onClick={() => void stateQuery.refetch()}
+                >
+                  {t("eventPromotion.retry")}
+                </Button>
+              </AlertDescription>
+            </Alert>
+          ) : (
+            <div className="flex justify-center py-4">
+              <Loader
+                variant="seats"
+                label={t("eventPromotion.loading")}
+              />
+            </div>
+          )}
+        </div>
+      </ResponsiveSheet>
+    </>
+  )
+}
+
+function PromotionState({ state, isSoon }: { state: EventPromotionState; isSoon: boolean }) {
+  const { t, i18n } = useTranslation()
+  const { recipients, promotedAt, violations } = state
+  const formatDate = (date: Date) =>
+    new Intl.DateTimeFormat(i18n.resolvedLanguage, { dateStyle: "long" }).format(date)
+  const remaining = t("eventPromotion.remaining", {
+    count: state.remaining,
+    limit: state.limit,
+    date: formatDate(state.periodEndsAt),
+  })
+
+  if (promotedAt) {
+    return (
+      <>
+        <p className="typo-body text-foreground">
+          {recipients.size === "COUNTED"
+            ? t("eventPromotion.reached", { count: recipients.count, date: formatDate(promotedAt) })
+            : t("eventPromotion.reachedFew", { date: formatDate(promotedAt) })}
+        </p>
+        <p className="typo-body text-muted-foreground">{remaining}</p>
+      </>
+    )
+  }
+
+  if (violations.length > 0) {
+    return (
+      <ul className="flex flex-col gap-2 typo-body text-foreground">
+        {violations.map((violation) => (
+          <li key={violation}>
+            {t(`eventPromotion.violations.${violation}`, { date: formatDate(state.periodEndsAt) })}
+          </li>
+        ))}
+      </ul>
+    )
+  }
+
+  return (
+    <>
+      <p className="typo-body text-foreground">
+        {recipients.size === "COUNTED"
+          ? t("eventPromotion.willReach", { count: recipients.count })
+          : t("eventPromotion.willReachFew")}
+      </p>
+      <p className="typo-body text-muted-foreground">{remaining}</p>
+      <p className="typo-body text-muted-foreground">{t("eventPromotion.once")}</p>
+      {isSoon ? (
+        <Alert>
+          <AlertDescription>{t("eventPromotion.soon")}</AlertDescription>
+        </Alert>
+      ) : null}
+    </>
+  )
+}

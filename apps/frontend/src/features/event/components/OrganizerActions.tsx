@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
 import { Link } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
@@ -16,6 +16,11 @@ type OrganizerActionsProps = {
   readonly canEdit?: boolean
   /** On the dark roster surface of the detail (#224) the outlines turn light. */
   readonly surface?: "default" | "dark"
+  /**
+   * #300: "Propagovat akci"; the page decides who gets it. It is handed the
+   * look of the buttons beside it.
+   */
+  readonly renderPromote?: (className: string | undefined) => ReactNode
 }
 
 /** Edit and cancel of an event that has not started; the page decides when to show it. */
@@ -23,6 +28,7 @@ export function OrganizerActions({
   event,
   canEdit = true,
   surface = "default",
+  renderPromote,
 }: OrganizerActionsProps) {
   const { t } = useTranslation()
   const [isCancelOpen, setIsCancelOpen] = useState(false)
@@ -67,6 +73,7 @@ export function OrganizerActions({
       >
         {t("events.manage.cancel")}
       </Button>
+      {renderPromote?.(onSurface)}
       <CancelEventDialog
         isOpen={isCancelOpen}
         onOpenChange={setIsCancelOpen}

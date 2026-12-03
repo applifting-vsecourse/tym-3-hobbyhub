@@ -14,10 +14,11 @@ import { goTo } from "@/features/premium/lib/redirect"
 /**
  * #297, ADR-0032: "has the signed-in user paid for premium?", the frontend's
  * one way to ask. False until it is known. Signed-in pages only: for a visitor
- * the request is refused.
+ * the request is refused, so a page open to visitors asks only once it knows
+ * who is there (`isEnabled`).
  */
-export function useIsPremium() {
-  const query = useQuery(subscriptionQueryOptions())
+export function useIsPremium({ isEnabled = true }: { isEnabled?: boolean } = {}) {
+  const query = useQuery({ ...subscriptionQueryOptions(), enabled: isEnabled })
   return query.data?.isPremium ?? false
 }
 
