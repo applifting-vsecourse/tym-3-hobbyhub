@@ -1,0 +1,411 @@
+// #297, ADR-0032: subscriptions and payments against a real PostgreSQL: the
+// CHECK constraints of the migration, a payment decided only once, the
+// renewal claimed only once, and the single source of truth. On request:
+//   DB_TESTS=1 pnpm backend test subscription-db
+import 'dotenv/config';
+import { PrismaService } from '@/core/prisma/prisma.service';
+import { PremiumStatus } from '@/shared/premium/premium-status';
+import {
+  addMonth,
+  checkoutViolations,
+  isRenewalDue,
+  periodPaidAt,
+  Subscription,
+} from './domain/subscription';
+import {
+  DecideResult,
+  SubscriptionRepository,
+} from './repositories/subscription.repository';
+
+const describeDb = process.env.DB_TESTS ? describe : describe.skip;
+
+describeDb('subscriptions in the database (#297)', () => {
+  const prisma = new PrismaService();
+  const repository = new SubscriptionRepository(prisma);
+  const premium = new PremiumStatus(prisma);
+  const now = new Date('2030-01-15T12:00:00Z');
+  const userIds: string[] = [];
+
+  afterEach(async () => {
+    await prisma.user.deleteMany({ where: { id: { in: userIds } } });
+    userIds.length = 0;
+  });
+
+  afterAll(async () => {
+    await prisma.$disconnect();
+  });
+
+  const random = (): string => Math.random().toString(36).slice(2);
+
+  const aUser = async (): Promise<string> => {
+    const user = await prisma.user.create({
+      data: {
+        id: `test-${random()}`,
+        name: `Test ${random()}`,
+        email: `test-${random()}@example.com`,
+        emailVerified: true,
+        createdAt: now,
+        updatedAt: now,
+      },
+    });
+    userIds.push(user.id);
+    return user.id;
+  };
+
+  const pendingPayment = async (userId: string): Promise<string> =>
+    (
+      await repository.createPendingPayment({
+        userId,
+        type: 'INITIAL',
+        amount: 9900,
+        currency: 'CZK',
+      })
+    ).id;
+
+  const pay = (
+    userId: string,
+    paymentId: string,
+    at = now,
+    isPayable: (subscription: Subscription | null) => boolean = () => true,
+  ): Promise<DecideResult> =>
+    repository.decidePayment({
+      paymentId,
+      userId,
+      decision: {
+        outcome: 'SUCCEEDED',
+        gatewayPaymentId: 'pi',
+        paymentMethodId: 'mock_pm_ok_x',
+        cardLast4: '4242',
+      },
+      isPayable,
+      periodFor: (subscription) => periodPaidAt(subscription, at),
+      expireOnFailure: false,
+      now: at,
+    });
+
+  describe('CHECK constraints', () => {
+    it('refuses a payment of nothing', async () => {
+      const userId = await aUser();
+      await expect(
+        prisma.payment.create({
+          data: {
+            userId,
+            type: 'INITIAL',
+            status: 'PENDING',
+            amount: 0,
+            currency: 'CZK',
+          },
+        }),
+      ).rejects.toThrow(/payment_amount_positive/);
+    });
+
+    it('refuses a paid payment without its period, and a period on an unpaid one', async () => {
+      const userId = await aUser();
+      const base = {
+        userId,
+        type: 'INITIAL' as const,
+        amount: 9900,
+        currency: 'CZK',
+        decidedAt: now,
+      };
+      await expect(
+        prisma.payment.create({ data: { ...base, status: 'SUCCEEDED' } }),
+      ).rejects.toThrow(/payment_period_when_paid/);
+      await expect(
+        prisma.payment.create({
+          data: {
+            ...base,
+            status: 'FAILED',
+            periodStart: now,
+            periodEnd: addMonth(now),
+          },
+        }),
+      ).rejects.toThrow(/payment_period_when_paid/);
+    });
+
+    it('refuses a pending payment that is decided, and a decided one that is not', async () => {
+      const userId = await aUser();
+      const base = {
+        userId,
+        type: 'INITIAL' as const,
+        amount: 9900,
+        currency: 'CZK',
+      };
+      await expect(
+        prisma.payment.create({
+          data: { ...base, status: 'PENDING', decidedAt: now },
+        }),
+      ).rejects.toThrow(/payment_decided/);
+      await expect(
+        prisma.payment.create({ data: { ...base, status: 'CANCELLED' } }),
+      ).rejects.toThrow(/payment_decided/);
+    });
+
+    it('refuses a subscription period that ends before it starts', async () => {
+      const userId = await aUser();
+      await expect(
+        prisma.subscription.create({
+          data: {
+            userId,
+            status: 'ACTIVE',
+            currentPeriodStart: now,
+            currentPeriodEnd: now,
+          },
+        }),
+      ).rejects.toThrow(/subscription_period/);
+    });
+  });
+
+  describe('deciding a payment', () => {
+    it('starts premium for a month, once however often the result comes', async () => {
+      const userId = await aUser();
+      const paymentId = await pendingPayment(userId);
+
+      await expect(pay(userId, paymentId)).resolves.toBe('APPLIED');
+      await expect(pay(userId, paymentId)).resolves.toBe('ALREADY_DECIDED');
+
+      await expect(repository.findSubscription(userId)).resolves.toMatchObject({
+        status: 'ACTIVE',
+        currentPeriodStart: now,
+        currentPeriodEnd: addMonth(now),
+        paymentMethodId: 'mock_pm_ok_x',
+      });
+      await expect(premium.isPremium(userId, now)).resolves.toBe(true);
+      await expect(premium.isPremium(userId, addMonth(now))).resolves.toBe(
+        false,
+      );
+      await expect(repository.listPayments(userId)).resolves.toHaveLength(1);
+    });
+
+    it('leaves a cancelled checkout out of the history', async () => {
+      const userId = await aUser();
+      const paymentId = await pendingPayment(userId);
+
+      await repository.decidePayment({
+        paymentId,
+        userId,
+        decision: {
+          outcome: 'CANCELLED',
+          gatewayPaymentId: null,
+          paymentMethodId: null,
+          cardLast4: null,
+        },
+        isPayable: () => true,
+        periodFor: (subscription) => periodPaidAt(subscription, now),
+        expireOnFailure: false,
+        now,
+      });
+
+      await expect(repository.findSubscription(userId)).resolves.toBeNull();
+      await expect(repository.listPayments(userId)).resolves.toEqual([]);
+    });
+
+    it("does not decide someone else's payment", async () => {
+      const [owner, other] = [await aUser(), await aUser()];
+      const paymentId = await pendingPayment(owner);
+
+      await expect(pay(other, paymentId)).resolves.toBe('ALREADY_DECIDED');
+      await expect(repository.findSubscription(other)).resolves.toBeNull();
+    });
+
+    // Review #310: two tabs, both paid; the second adds no month.
+    it('marks a second checkout for refund instead of adding a month', async () => {
+      const userId = await aUser();
+      const [first, second] = [
+        await pendingPayment(userId),
+        await pendingPayment(userId),
+      ];
+      const isPayable = (subscription: Subscription | null): boolean =>
+        checkoutViolations(subscription, now).length === 0;
+
+      await expect(pay(userId, first, now, isPayable)).resolves.toBe('APPLIED');
+      await expect(pay(userId, second, now, isPayable)).resolves.toBe(
+        'REFUND_DUE',
+      );
+      await expect(pay(userId, second, now, isPayable)).resolves.toBe(
+        'ALREADY_DECIDED',
+      );
+
+      await expect(repository.findSubscription(userId)).resolves.toMatchObject({
+        currentPeriodEnd: addMonth(now),
+      });
+      await expect(repository.findPayment(second)).resolves.toMatchObject({
+        status: 'REFUND_PENDING',
+        periodStart: null,
+      });
+      await expect(repository.listPayments(userId)).resolves.toHaveLength(1);
+      // Waits for the hourly job once it is older than `decidedBefore`.
+      await expect(
+        repository.findRefundsDue(new Date(now.getTime() + 1)),
+      ).resolves.toEqual([
+        {
+          paymentId: second,
+          gatewayPaymentId: 'pi',
+          amount: 9900,
+          currency: 'CZK',
+        },
+      ]);
+      await expect(repository.findRefundsDue(now)).resolves.toEqual([]);
+
+      await repository.markRefunded(second);
+      await expect(repository.findPayment(second)).resolves.toMatchObject({
+        status: 'REFUNDED',
+      });
+    });
+  });
+
+  describe('changing the card', () => {
+    it('saves a verified card once, and leaves the verification out of the history', async () => {
+      const userId = await aUser();
+      await pay(userId, await pendingPayment(userId));
+      const verification = await repository.createPendingPayment({
+        userId,
+        type: 'CARD_VERIFICATION',
+        amount: 100,
+        currency: 'CZK',
+      });
+      const decide = (): Promise<boolean> =>
+        repository.decideCardVerification({
+          paymentId: verification.id,
+          userId,
+          decision: {
+            outcome: 'SUCCEEDED',
+            gatewayPaymentId: 'pi',
+            paymentMethodId: 'mock_pm_ok_new',
+            cardLast4: '0341',
+          },
+          now,
+        });
+
+      await expect(decide()).resolves.toBe(true);
+      await expect(decide()).resolves.toBe(false);
+
+      await expect(repository.findSubscription(userId)).resolves.toMatchObject({
+        paymentMethodId: 'mock_pm_ok_new',
+        paymentMethodLast4: '0341',
+      });
+      await expect(
+        repository.findPayment(verification.id),
+      ).resolves.toMatchObject({ status: 'REFUND_PENDING' });
+      await expect(repository.listPayments(userId)).resolves.toHaveLength(1);
+    });
+
+    it('refuses a verification that was kept', async () => {
+      const userId = await aUser();
+      const base = { userId, amount: 100, currency: 'CZK', decidedAt: now };
+      await expect(
+        prisma.payment.create({
+          // With a period, so only the rule under test refuses it.
+          data: {
+            ...base,
+            type: 'CARD_VERIFICATION',
+            status: 'SUCCEEDED',
+            periodStart: now,
+            periodEnd: addMonth(now),
+          },
+        }),
+      ).rejects.toThrow(/payment_verification_refunded/);
+    });
+  });
+
+  describe('renewals', () => {
+    it('claims a due renewal once, and a failed one ends the renewals', async () => {
+      const userId = await aUser();
+      await pay(userId, await pendingPayment(userId));
+      const due = new Date(addMonth(now).getTime() - 30 * 60 * 1000);
+      const claim = (): ReturnType<SubscriptionRepository['claimRenewal']> =>
+        repository.claimRenewal({
+          userId,
+          amount: 9900,
+          currency: 'CZK',
+          isDue: (subscription) => isRenewalDue(subscription, due),
+        });
+
+      const payment = await claim();
+      expect(payment).toMatchObject({ type: 'RENEWAL', status: 'PENDING' });
+      await expect(claim()).resolves.toBeNull();
+      await expect(
+        repository.findRenewalCandidates(addMonth(now)),
+      ).resolves.toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ userId, userStatus: 'ACTIVE' }),
+        ]),
+      );
+
+      await repository.decidePayment({
+        paymentId: payment!.id,
+        userId,
+        decision: {
+          outcome: 'FAILED',
+          gatewayPaymentId: 'pi',
+          paymentMethodId: null,
+          cardLast4: null,
+        },
+        isPayable: () => true,
+        periodFor: (subscription) => periodPaidAt(subscription, due),
+        expireOnFailure: true,
+        now: due,
+      });
+
+      await expect(repository.findSubscription(userId)).resolves.toMatchObject({
+        status: 'EXPIRED',
+        currentPeriodEnd: addMonth(now),
+      });
+      // Premium still runs to the end of what was paid.
+      await expect(premium.isPremium(userId, due)).resolves.toBe(true);
+    });
+
+    it('extends a paid renewal from the end of the period', async () => {
+      const userId = await aUser();
+      await pay(userId, await pendingPayment(userId));
+      const due = new Date(addMonth(now).getTime() - 30 * 60 * 1000);
+      const payment = await repository.claimRenewal({
+        userId,
+        amount: 9900,
+        currency: 'CZK',
+        isDue: (subscription) => isRenewalDue(subscription, due),
+      });
+
+      await pay(userId, payment!.id, due);
+
+      await expect(repository.findSubscription(userId)).resolves.toMatchObject({
+        status: 'ACTIVE',
+        currentPeriodStart: now,
+        currentPeriodEnd: addMonth(addMonth(now)),
+      });
+    });
+
+    // Review #310: cancelled between the claim and the charge's result.
+    it('keeps a cancellation made while the renewal was charged, and refunds it', async () => {
+      const userId = await aUser();
+      await pay(userId, await pendingPayment(userId));
+      const due = new Date(addMonth(now).getTime() - 30 * 60 * 1000);
+      const isDue = (subscription: Subscription | null): boolean =>
+        subscription !== null && isRenewalDue(subscription, due);
+      const payment = await repository.claimRenewal({
+        userId,
+        amount: 9900,
+        currency: 'CZK',
+        isDue,
+      });
+      await repository.setCancelAtPeriodEnd(userId, true);
+
+      await expect(pay(userId, payment!.id, due, isDue)).resolves.toBe(
+        'REFUND_DUE',
+      );
+      await expect(repository.findSubscription(userId)).resolves.toMatchObject({
+        cancelAtPeriodEnd: true,
+        currentPeriodEnd: addMonth(now),
+      });
+    });
+  });
+
+  it('lists who has premium', async () => {
+    const [paid, unpaid] = [await aUser(), await aUser()];
+    await pay(paid, await pendingPayment(paid));
+
+    await expect(premium.premiumAmong([paid, unpaid], now)).resolves.toEqual(
+      new Set([paid]),
+    );
+  });
+});

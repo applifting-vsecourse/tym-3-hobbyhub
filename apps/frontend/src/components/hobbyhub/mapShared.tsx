@@ -17,6 +17,11 @@ type MapMarkerProps = {
   anchor: "bottom" | "center"
   /** Pixels to shift the marker sideways from its position, to lay pins on one spot side by side. */
   offsetX?: number
+  /**
+   * Drawn under every other marker and lets clicks and drags through to the map
+   * (and the pins) beneath it: an area, not something to press.
+   */
+  isBackdrop?: boolean
   children: ReactNode
 }
 
@@ -27,9 +32,17 @@ export function MapMarker({
   longitude,
   anchor,
   offsetX = 0,
+  isBackdrop = false,
   children,
 }: MapMarkerProps) {
-  const [element] = useState(() => document.createElement("div"))
+  const [element] = useState(() => {
+    const created = document.createElement("div")
+    // Markers are siblings in the order they were added; a backdrop added later
+    // than the pins must still stay under them.
+    created.style.zIndex = isBackdrop ? "0" : "1"
+    if (isBackdrop) created.style.pointerEvents = "none"
+    return created
+  })
   useEffect(() => {
     const marker = new mapboxgl.Marker({ element, anchor, offset: [offsetX, 0] })
       .setLngLat([longitude, latitude])

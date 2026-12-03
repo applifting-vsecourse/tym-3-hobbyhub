@@ -576,11 +576,16 @@ export type EventListItem = {
   district: string | null;
   city: string | null;
   level: string | null;
-  // A public address only, for the map; null for a hidden one and when the
-  // event has no coordinates yet (geocoding, F-12.3).
+  // For the map: the exact position of a public address, the middle of a grid
+  // cell for a hidden one (ADR-0033); null when the event has no coordinates
+  // yet (geocoding, F-12.3).
   latitude: number | null;
   longitude: number | null;
-  // Straight-line distance from `EventListFilter.near`, in km; null without it.
+  // Set when the position is only approximate: the radius in metres of the
+  // area that holds the place. Null for an exact position or none.
+  approximateRadiusM: number | null;
+  // Straight-line distance from `EventListFilter.near`, in km, to the position
+  // above; null without it.
   distanceKm: number | null;
   activity: Activity;
   // Needed for the event to happen; "missing" always counts towards this.
