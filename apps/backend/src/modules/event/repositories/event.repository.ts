@@ -1033,6 +1033,7 @@ export class EventRepository {
           where: { status: { in: LIST_TAKEN_STATUSES } },
           select: { user: { select: { birthYear: true, gender: true } } },
         },
+        promotion: { select: { id: true } },
       },
     });
     if (!event) return null;
@@ -1061,6 +1062,7 @@ export class EventRepository {
       ),
       statsMinParticipants: MIN_STATS_PARTICIPANTS,
       hiddenReason: event.isHidden ? event.hiddenReason : null,
+      isPromoted: event.promotion !== null,
       rating: await this.getPublicRatingScore(event.id),
       // #218: the exact address only when the organizer made it public.
       location: event.isAddressPublic ? mapLocation(event) : null,

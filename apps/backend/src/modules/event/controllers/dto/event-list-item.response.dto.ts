@@ -270,6 +270,12 @@ export class EventDetailResponseDto extends EventListItemResponseDto {
   hiddenReason!: string | null;
 
   @ApiProperty({
+    description:
+      'The organizer paid to have the event sent to people (#300); the page says so to everyone',
+  })
+  isPromoted!: boolean;
+
+  @ApiProperty({
     type: RatingScoreResponseDto,
     description:
       "The participants' revealed ratings of the event (#236); both null below 3 ratings",
@@ -330,6 +336,7 @@ export class EventDetailResponseDto extends EventListItemResponseDto {
         : null,
       statsMinParticipants: event.statsMinParticipants,
       hiddenReason: event.hiddenReason,
+      isPromoted: event.isPromoted,
       rating: RatingScoreResponseDto.fromDomain(event.rating),
       location: event.location
         ? EventLocationResponseDto.fromDomain(event.location)

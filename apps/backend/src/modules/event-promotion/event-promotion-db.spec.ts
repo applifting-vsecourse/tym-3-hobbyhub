@@ -1,0 +1,346 @@
+// #300, ADR-0034: promotions against a real PostgreSQL: who is picked, in what
+// order, and the limits under concurrent requests. On request:
+//   DB_TESTS=1 pnpm backend test event-promotion-db
+import 'dotenv/config';
+import { PrismaService } from '@/core/prisma/prisma.service';
+import { Prisma } from '@/generated/prisma/client';
+import { PromotionArea, PromotionAudience } from './domain/event-promotion';
+import {
+  EventPromotionRepository,
+  PromoteResult,
+} from './repositories/event-promotion.repository';
+
+const describeDb = process.env.DB_TESTS ? describe : describe.skip;
+
+const DAY = 24 * 60 * 60 * 1000;
+// Prague; a degree of latitude is about 111 km.
+const prague = { latitude: 50.08, longitude: 14.42 };
+const around: PromotionArea = { kind: 'AROUND', point: prague };
+
+describeDb('event promotions in the database (#300)', () => {
+  const prisma = new PrismaService();
+  const repository = new EventPromotionRepository(prisma);
+  const now = new Date('2030-01-15T12:00:00Z');
+  const period = {
+    start: new Date('2030-01-01T12:00:00Z'),
+    end: new Date('2030-02-01T12:00:00Z'),
+  };
+  const userIds: string[] = [];
+  const eventIds: string[] = [];
+  let categoryId: string;
+  let activityId: string;
+
+  const random = (): string => Math.random().toString(36).slice(2);
+
+  beforeEach(async () => {
+    const category = await prisma.activityCategory.create({
+      data: {
+        name: `cat-${random()}`,
+        icon: `cat-${random()}`,
+        order: Math.floor(Math.random() * 2_000_000_000),
+      },
+    });
+    categoryId = category.id;
+    const activity = await prisma.activity.create({
+      data: {
+        name: `act-${random()}`,
+        icon: 'florbal',
+        categoryId,
+        defaultMinParticipants: 2,
+        defaultMaxParticipants: 4,
+      },
+    });
+    activityId = activity.id;
+  });
+
+  afterEach(async () => {
+    await prisma.event.deleteMany({ where: { id: { in: eventIds } } });
+    await prisma.user.deleteMany({ where: { id: { in: userIds } } });
+    await prisma.activity.deleteMany({ where: { categoryId } });
+    await prisma.activityCategory.delete({ where: { id: categoryId } });
+    eventIds.length = 0;
+    userIds.length = 0;
+  });
+
+  afterAll(async () => {
+    await prisma.$disconnect();
+  });
+
+  // Likes the activity and lives `km` north of the event, unless said otherwise.
+  const aPlayer = async (
+    km = 1,
+    data: Partial<Prisma.UserCreateInput> = {},
+  ): Promise<string> => {
+    const user = await prisma.user.create({
+      data: {
+        id: `test-${random()}`,
+        name: 'Test',
+        email: `test-${random()}@example.com`,
+        emailVerified: true,
+        createdAt: now,
+        updatedAt: now,
+        homeStreet: 'Ulice 1',
+        homeCity: 'Praha',
+        homePostalCode: '11000',
+        homeCountry: 'Česko',
+        homeLatitude: prague.latitude + km / 111.2,
+        homeLongitude: prague.longitude,
+        travelRadiusKm: 10,
+        interests: { create: { activityId } },
+        ...data,
+      },
+    });
+    userIds.push(user.id);
+    return user.id;
+  };
+
+  const anEvent = async (
+    organizerId: string,
+    data: Partial<Prisma.EventUncheckedCreateInput> = {},
+  ): Promise<string> => {
+    const startAt = new Date(now.getTime() + 5 * DAY);
+    const event = await prisma.event.create({
+      data: {
+        title: 'Test',
+        description: 'Test',
+        status: 'PUBLISHED',
+        venueType: 'PLACE',
+        startAt,
+        endAt: new Date(startAt.getTime() + 3600 * 1000),
+        minParticipants: 2,
+        maxParticipants: 8,
+        locationStreet: 'Ulice 1',
+        locationCity: 'Praha',
+        locationPostalCode: '11000',
+        locationCountry: 'Česko',
+        activityId,
+        organizerId,
+        ...data,
+      },
+    });
+    eventIds.push(event.id);
+    return event.id;
+  };
+
+  const audienceOf = (
+    eventId: string,
+    organizerId: string,
+    area: PromotionArea = around,
+  ): PromotionAudience => ({
+    eventId,
+    activityId,
+    area,
+    excludedUserIds: [organizerId],
+  });
+
+  const promote = (
+    eventId: string,
+    promoterId: string,
+    at = now,
+  ): Promise<PromoteResult> =>
+    repository.promote({
+      promoterId,
+      period,
+      limit: 3,
+      audience: audienceOf(eventId, promoterId),
+      now: at,
+    });
+
+  describe('whom it reaches', () => {
+    it('the people within their own reach, the nearest first', async () => {
+      const organizer = await aPlayer();
+      const eventId = await anEvent(organizer);
+      const far = await aPlayer(9);
+      const near = await aPlayer(2);
+      await aPlayer(11);
+      const travelsFar = await aPlayer(40, { travelRadiusKm: 50 });
+      const byDefault = await aPlayer(20, { travelRadiusKm: null });
+
+      await expect(
+        repository.findRecipientIds(audienceOf(eventId, organizer), now),
+      ).resolves.toEqual([near, far, byDefault, travelsFar]);
+    });
+
+    it('nobody without the activity, without a home or with a closed account', async () => {
+      const organizer = await aPlayer();
+      const eventId = await anEvent(organizer);
+      await aPlayer(1, { interests: undefined });
+      await aPlayer(1, {
+        homeStreet: null,
+        homeCity: null,
+        homePostalCode: null,
+        homeCountry: null,
+        homeLatitude: null,
+        homeLongitude: null,
+      });
+      await aPlayer(1, { status: 'BLOCKED' });
+      await aPlayer(1, { status: 'DELETED' });
+
+      await expect(
+        repository.findRecipientIds(audienceOf(eventId, organizer), now),
+      ).resolves.toEqual([]);
+    });
+
+    it('nobody who has a seat, asks for one or was refused', async () => {
+      const organizer = await aPlayer();
+      const eventId = await anEvent(organizer);
+      const [goes, asks, refused, stranger] = [
+        await aPlayer(),
+        await aPlayer(),
+        await aPlayer(),
+        await aPlayer(),
+      ];
+      await prisma.participation.create({
+        data: { eventId, userId: goes, status: 'APPROVED' },
+      });
+      await prisma.participationRequest.createMany({
+        data: [
+          { eventId, userId: asks, status: 'PENDING' },
+          { eventId, userId: refused, status: 'REJECTED', decidedAt: now },
+        ],
+      });
+
+      await expect(
+        repository.findRecipientIds(audienceOf(eventId, organizer), now),
+      ).resolves.toEqual([stranger]);
+    });
+
+    it('anyone for an online event, and by the city without a position', async () => {
+      const organizer = await aPlayer();
+      const eventId = await anEvent(organizer);
+      const brno = await aPlayer(200, { homeCity: 'Brno' });
+      const homeless = await aPlayer(1, {
+        homeStreet: null,
+        homeCity: null,
+        homePostalCode: null,
+        homeCountry: null,
+        homeLatitude: null,
+        homeLongitude: null,
+      });
+
+      const online = await repository.findRecipientIds(
+        audienceOf(eventId, organizer, { kind: 'ANYWHERE' }),
+        now,
+      );
+      expect([...online].sort()).toEqual([brno, homeless].sort());
+      await expect(
+        repository.findRecipientIds(
+          audienceOf(eventId, organizer, { kind: 'CITY', city: 'BRNO' }),
+          now,
+        ),
+      ).resolves.toEqual([brno]);
+    });
+
+    it('at most 50 people', async () => {
+      const organizer = await aPlayer();
+      const eventId = await anEvent(organizer);
+      for (let index = 0; index < 52; index += 1) await aPlayer(1);
+
+      const result = await promote(eventId, organizer);
+
+      expect(result.ok && result.recipientIds).toHaveLength(50);
+      await expect(repository.findOfEvent(eventId)).resolves.toEqual({
+        createdAt: now,
+        recipientCount: 50,
+      });
+    });
+  });
+
+  describe('limits', () => {
+    it('skips someone with 4 promotions in 7 days, and lets them back after', async () => {
+      const player = await aPlayer(1);
+      const other = await aPlayer(5);
+      for (let index = 0; index < 4; index += 1) {
+        const promoter = await aPlayer(500);
+        const result = await promote(await anEvent(promoter), promoter);
+        expect(result).toEqual({ ok: true, recipientIds: [player, other] });
+      }
+      const organizer = await aPlayer(500);
+      const audience = audienceOf(await anEvent(organizer), organizer);
+
+      await expect(repository.findRecipientIds(audience, now)).resolves.toEqual(
+        [],
+      );
+      await expect(
+        repository.findRecipientIds(
+          audience,
+          new Date(now.getTime() + 7 * DAY),
+        ),
+      ).resolves.toEqual([player, other]);
+    });
+
+    it('promotes an event once, even when asked twice at the same time', async () => {
+      const organizer = await aPlayer();
+      const eventId = await anEvent(organizer);
+      await aPlayer();
+
+      const results = await Promise.all([
+        promote(eventId, organizer),
+        promote(eventId, organizer),
+      ]);
+
+      expect(results.filter((result) => result.ok)).toHaveLength(1);
+    });
+
+    it('never goes over the organizer’s limit at the same time', async () => {
+      const organizer = await aPlayer();
+      await aPlayer();
+      const events: string[] = [];
+      for (let index = 0; index < 5; index += 1) {
+        events.push(await anEvent(organizer));
+      }
+
+      const results = await Promise.all(
+        events.map((eventId) => promote(eventId, organizer)),
+      );
+
+      expect(results.filter((result) => result.ok)).toHaveLength(3);
+      await expect(repository.countUsed(organizer, period)).resolves.toBe(3);
+    });
+
+    it('never goes over a person’s cap when organizers promote at once', async () => {
+      const player = await aPlayer(1);
+      const calls: [string, string][] = [];
+      for (let index = 0; index < 6; index += 1) {
+        const promoter = await aPlayer(500);
+        calls.push([await anEvent(promoter), promoter]);
+      }
+
+      await Promise.all(calls.map((call) => promote(...call)));
+
+      await expect(
+        prisma.eventPromotionRecipient.count({ where: { userId: player } }),
+      ).resolves.toBe(4);
+    });
+
+    it('counts only the promotions of the paid month', async () => {
+      const organizer = await aPlayer();
+      await aPlayer();
+      await promote(
+        await anEvent(organizer),
+        organizer,
+        new Date(period.start.getTime() - 1),
+      );
+      await promote(await anEvent(organizer), organizer, period.start);
+
+      await expect(repository.countUsed(organizer, period)).resolves.toBe(1);
+    });
+  });
+
+  it.each([
+    ['cancelled', { status: 'CANCELLED', cancelledAt: now }],
+    [
+      'hidden',
+      { isHidden: true, hiddenAt: now, hiddenReason: 'Porušuje pravidla' },
+    ],
+    ['group-only', { visibility: 'GROUP_ONLY' }],
+    ['started', { startAt: new Date('2030-01-15T12:00:00Z') }],
+  ] as const)('does not promote an event %s meanwhile', async (_, data) => {
+    const organizer = await aPlayer();
+    await aPlayer();
+    const eventId = await anEvent(organizer);
+    await prisma.event.update({ where: { id: eventId }, data });
+
+    await expect(promote(eventId, organizer)).resolves.toEqual({ ok: false });
+  });
+});
