@@ -820,25 +820,36 @@
       "previewTitle": "Kam jdou přátelé"
     },
     "inviteLink": {
-      "changeFailed": "Odkaz se nepodařilo změnit. Zkus to prosím znovu.",
+      "changeFailed": "Odkaz se nepodařilo změnit. Zkuste to prosím znovu.",
       "copy": "Kopírovat odkaz",
       "create": "Vytvořit nový odkaz",
       "disable": {
         "action": "Vypnout",
         "confirm": "Vypnout odkaz",
         "done": "Zvací odkaz je vypnutý.",
-        "text": "Odkaz přestane hned a natrvalo fungovat a na akci se nedostane nikdo nový, dokud nevytvoříš jiný. Kdo má místo nebo čekající žádost, o nic nepřijde.",
+        "text": "Odkaz přestane hned a natrvalo fungovat a na akci se nedostane nikdo nový, dokud nevytvoříte jiný. Kdo má místo nebo čekající žádost, o nic nepřijde.",
         "title": "Vypnout zvací odkaz?"
+      },
+      "facts": {
+        "seats": "Kdo už má místo nebo čekající žádost, o něj výměnou ani vypnutím odkazu nepřijde.",
+        "until": "Odkaz funguje do konce akce.",
+        "who": "V aplikaci odkaz vidí jen organizátoři."
       },
       "keep": "Nechat, jak je",
       "loadError": "Zvací odkaz se nepodařilo načíst.",
       "loading": "Načítáme odkaz…",
-      "off": "Odkaz je vypnutý, nikdo nový se na akci nedostane. Kdo už má místo nebo čekající žádost, o nic nepřišel.",
-      "on": "Na akci se dostane každý, kdo má tento odkaz. V aplikaci ho uvidí jen organizátoři.",
+      "off": {
+        "figure": "Vypnutý",
+        "text": "nikdo nový se na akci nedostane"
+      },
+      "on": {
+        "figure": "Zapnutý",
+        "text": "na akci se dostane každý, kdo má odkaz"
+      },
       "renew": {
-        "action": "Vyměnit za nový",
+        "action": "Vyměnit",
         "confirm": "Vyměnit odkaz",
-        "done": "Máš nový zvací odkaz, starý už nefunguje.",
+        "done": "Máte nový zvací odkaz, starý už nefunguje.",
         "text": "Odkaz, který už parta dostala, přestane hned a natrvalo fungovat. Kdo má místo nebo čekající žádost, o nic nepřijde.",
         "title": "Vyměnit odkaz za nový?"
       },
@@ -961,6 +972,20 @@
       "occupied": "Obsazeno {{taken}} z {{total}}",
       "untitled": "Název akce"
     },
+    "privateEvent": {
+      "facts": {
+        "approval": "Pozvaní dostanou místo hned. Schvalování můžete přepnout na ruční.",
+        "hidden": "Akce nebude v seznamu, na mapě ani ve vyhledávání.",
+        "link": "Po zveřejnění dostanete zvací odkaz, který pošlete své partě."
+      },
+      "figure": "Jen pro zvané",
+      "final": "Po zveřejnění už nejde změnit, jestli je akce veřejná, nebo soukromá.",
+      "makePrivate": "Vytvořit jako soukromou",
+      "makePublic": "Změnit na veřejnou",
+      "open": "Udělat akci soukromou",
+      "text": "uvidí ji jen lidé se zvacím odkazem",
+      "title": "Soukromá akce"
+    },
     "share": {
       "button": "Sdílet do chatu",
       "descriptionMissing": "Chybí {{count}} do minima. Pošli zprávu do skupiny, kde už jste, a zbytek vyřeší odkaz.",
@@ -999,7 +1024,7 @@
       "PUBLIC": "Veřejná"
     },
     "visibilityHint": {
-      "PRIVATE": "Akce nebude v seznamu ani na mapě. Dostane se na ni jen ten, komu pošlete zvací odkaz; najdete ho po zveřejnění v detailu akce.",
+      "PRIVATE": "Na akci se dostane jen ten, komu pošlete zvací odkaz. Najdete ho po zveřejnění v detailu akce.",
       "PUBLIC": "Akci najde kdokoli v seznamu i na mapě."
     }
   },

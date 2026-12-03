@@ -194,7 +194,8 @@ describe("EventForm on a phone", () => {
     await continueToNextStep(user)
 
     await screen.findByText("Krok 2 ze 3 · Kdo a kolik")
-    expect(screen.queryByRole("radio", { name: "Soukromá" })).not.toBeInTheDocument()
+    expect(screen.queryByText("Kdo akci uvidí")).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: /funkce Premium/ })).not.toBeInTheDocument()
   })
 
   it("publishes a private event, with automatic approval preselected", async () => {
@@ -202,18 +203,24 @@ describe("EventForm on a phone", () => {
     await fillFirstStep(user)
     await continueToNextStep(user)
     await screen.findByText("Krok 2 ze 3 · Kdo a kolik")
-    expect(screen.getByRole("radio", { name: "Veřejná" })).toBeChecked()
+    expect(screen.getByText("Veřejná")).toBeVisible()
     expect(screen.getByRole("radio", { name: "Ručně" })).toBeChecked()
 
-    await user.click(screen.getByRole("radio", { name: "Soukromá" }))
+    await user.click(screen.getByRole("button", { name: "Udělat akci soukromou (funkce Premium)" }))
+    // Opening the sheet changes nothing yet.
+    expect(await screen.findByText("Jen pro zvané")).toBeVisible()
+    await user.click(screen.getByRole("button", { name: "Vytvořit jako soukromou" }))
 
+    expect(await screen.findByText(/jen ten, komu pošlete zvací odkaz/)).toBeVisible()
     expect(screen.getByRole("radio", { name: "Automaticky" })).toBeChecked()
-    expect(screen.getByText(/jen ten, komu pošlete zvací odkaz/)).toBeVisible()
 
     // Going back and forth follows the choice; the organizer may still change it.
-    await user.click(screen.getByRole("radio", { name: "Veřejná" }))
-    expect(screen.getByRole("radio", { name: "Ručně" })).toBeChecked()
-    await user.click(screen.getByRole("radio", { name: "Soukromá" }))
+    await user.click(screen.getByRole("button", { name: "Soukromá akce (funkce Premium)" }))
+    await user.click(await screen.findByRole("button", { name: "Změnit na veřejnou" }))
+    expect(await screen.findByRole("radio", { name: "Ručně" })).toBeChecked()
+    await user.click(screen.getByRole("button", { name: "Udělat akci soukromou (funkce Premium)" }))
+    await user.click(await screen.findByRole("button", { name: "Vytvořit jako soukromou" }))
+    expect(await screen.findByRole("radio", { name: "Automaticky" })).toBeChecked()
     await user.click(screen.getByRole("radio", { name: "Ručně" }))
     await continueToNextStep(user)
     await user.type(await screen.findByLabelText("Popis akce"), "Jen pro naši partu.")
@@ -549,7 +556,7 @@ describe("EventForm editing an event", () => {
 
     expect(screen.getByText("Viditelnost se po vytvoření akce nemění.")).toBeVisible()
     expect(screen.getByText(label)).toBeVisible()
-    expect(screen.queryByRole("radio", { name: label })).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: /funkce Premium/ })).not.toBeInTheDocument()
   })
 
   it("starts with the values of the event", async () => {

@@ -32,7 +32,7 @@ import { participantInfoQueryOptions } from "@/features/event/api/participantInf
 import { EventApproximatePlace } from "@/features/event/components/EventApproximatePlace"
 import { EventDetail } from "@/features/event/components/EventDetail"
 import { EventPlace } from "@/features/event/components/EventPlace"
-import { InviteLinkPanel } from "@/features/event/components/InviteLinkPanel"
+import { InviteLinkAction } from "@/features/event/components/InviteLinkAction"
 import { OrganizerActions } from "@/features/event/components/OrganizerActions"
 import { ParticipantInfo } from "@/features/event/components/ParticipantInfo"
 import { ShareEventAction } from "@/features/event/components/ShareEventAction"
@@ -317,9 +317,10 @@ function EventDetailPage() {
               user !== null &&
               ownView === "organizer" &&
               eventQuery.data.endAt > new Date() ? (
-                <InviteLinkPanel
+                <InviteLinkAction
                   event={eventQuery.data}
                   userId={user.id}
+                  surface="dark"
                 />
               ) : undefined
             }

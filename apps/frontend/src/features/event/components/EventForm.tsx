@@ -41,8 +41,10 @@ import {
   VENUE_TYPES,
   type Event,
   type EventFormInput,
+  type NewEventVisibility,
 } from "@/features/event/api/eventSchemas"
 import { EventPreview } from "@/features/event/components/EventPreview"
+import { EventVisibilityField } from "@/features/event/components/EventVisibilityField"
 import { contactKind } from "@/features/event/lib/contact"
 import { combineDateTime, splitDateTime } from "@/features/event/lib/eventDateTime"
 
@@ -936,10 +938,12 @@ function WhoFields({ editedVisibility, canBePrivate }: WhoFieldsProps) {
 
   // #301: whoever gets the invite link was invited, so a private event starts
   // with automatic approval; the organizer can still change it right below.
-  const prefillApprovalMode = (value: string) =>
+  const chooseVisibility = (value: NewEventVisibility) => {
+    form.setValue("visibility", value, { shouldDirty: true })
     form.setValue("approvalMode", value === "PRIVATE" ? "AUTOMATIC" : "MANUAL", {
       shouldDirty: true,
     })
+  }
 
   return (
     <>
@@ -969,13 +973,9 @@ function WhoFields({ editedVisibility, canBePrivate }: WhoFieldsProps) {
         </div>
       ) : // A chosen PRIVATE stays in sight even if premium runs out meanwhile.
       canBePrivate || visibility === "PRIVATE" ? (
-        <ChipChoiceField
-          name="visibility"
-          label={t("events.fields.visibility")}
-          options={NEW_EVENT_VISIBILITIES}
-          optionLabel={(option) => t(`events.visibility.${option}`)}
-          onValueChange={prefillApprovalMode}
-          description={t(`events.visibilityHint.${visibility}`)}
+        <EventVisibilityField
+          value={visibility}
+          onValueChange={chooseVisibility}
         />
       ) : null}
       <ChipChoiceField
@@ -1148,13 +1148,11 @@ function TextField({ name, label, description, ...inputProps }: TextFieldProps) 
 }
 
 type ChipChoiceFieldProps<Option extends string> = {
-  readonly name: "addressVisibility" | "approvalMode" | "durationChoice" | "visibility"
+  readonly name: "addressVisibility" | "approvalMode" | "durationChoice"
   readonly label: string
   readonly options: readonly Option[]
   readonly optionLabel: (option: Option) => string
   readonly description?: string
-  /** After the field took the new value, e.g. to prefill another one. */
-  readonly onValueChange?: (value: string) => void
 }
 
 /** One of a few options as chips; one is always chosen. */
@@ -1164,7 +1162,6 @@ function ChipChoiceField<Option extends string>({
   options,
   optionLabel,
   description,
-  onValueChange,
 }: ChipChoiceFieldProps<Option>) {
   const { control } = useFormContext<FormValues>()
   const labelId = useId()
@@ -1189,9 +1186,7 @@ function ChipChoiceField<Option extends string>({
             value={field.value}
             // Radix clears the value on a second tap; one option is always chosen.
             onValueChange={(value) => {
-              if (!value) return
-              field.onChange(value)
-              onValueChange?.(value)
+              if (value) field.onChange(value)
             }}
             className="flex-wrap"
           >
