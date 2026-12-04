@@ -7,6 +7,8 @@ export const hostedEventSchema = eventListItemSchema.extend({
   isHidden: z.boolean(),
   /** #235: participants the organizer may still rate; 0 when nobody or the period is not on. */
   participantsToRate: z.number().int(),
+  /** #301: the organizer sees which of their events are private. */
+  visibility: z.enum(["PUBLIC", "GROUP_ONLY", "PRIVATE"]),
 })
 
 export type HostedEvent = z.infer<typeof hostedEventSchema>

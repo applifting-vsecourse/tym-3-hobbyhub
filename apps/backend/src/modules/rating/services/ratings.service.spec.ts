@@ -21,6 +21,7 @@ const anEvent = (
   status: 'PUBLISHED',
   endAt,
   isHidden: false,
+  isPrivate: false,
   organizerId: 'org',
   organizerName: 'Tomáš',
   coOrganizerIds: ['co'],

@@ -252,7 +252,6 @@ describeDb('ParticipationRequestRepository', () => {
 
     it.each([
       ['hidden', HIDDEN],
-      ['not public', { visibility: 'PRIVATE' as const }],
       ['a draft', { status: 'DRAFT' as const }],
     ])('leaves out an event that is %s', async (_, change) => {
       const { eventId, userIds } = await eventWith(2, 1);
@@ -377,6 +376,47 @@ describeDb('ParticipationRequestRepository', () => {
       expect(result.total).toBe(1);
       expect(result.items.map((item) => item.eventId)).toEqual([florbal]);
     });
+
+    // #301, ADR-0035: the list follows who may see the event, so a private or
+    // a group-only one stays while the person is on it and goes with the access.
+    it.each(['PRIVATE', 'GROUP_ONLY'] as const)(
+      'keeps a %s event only for someone still on it',
+      async (visibility) => {
+        const { eventId, userIds } = await eventWith(3, 4);
+        await prisma.event.update({
+          where: { id: eventId },
+          data: { visibility },
+        });
+        const [seated, pending, rejected, gone] = userIds as [
+          string,
+          string,
+          string,
+          string,
+        ];
+        await prisma.participation.createMany({
+          data: [
+            { eventId, userId: seated, status: 'APPROVED' },
+            { eventId, userId: gone, status: 'CANCELLED' },
+          ],
+        });
+        await prisma.participationRequest.createMany({
+          data: [
+            { eventId, userId: pending },
+            { eventId, userId: rejected, status: 'REJECTED', decidedAt: at },
+          ],
+        });
+
+        const totals = await Promise.all(
+          [seated, pending, rejected, gone].map(
+            async (userId) =>
+              (await repository.getApplicationFacts(userId, before, page))
+                .total,
+          ),
+        );
+
+        expect(totals).toEqual([1, 1, 0, 0]);
+      },
+    );
 
     it('leaves out an event where the person only waits on the waitlist', async () => {
       const { eventId, userIds } = await eventWith(2, 1);

@@ -56,6 +56,22 @@ describe("SelectedEventCard", () => {
     expect(screen.getByText("chybí 1")).toBeInTheDocument()
   })
 
+  // #300: the map's card says it too, not only the list.
+  it("marks a promoted event with a crown after its title", async () => {
+    await renderWithRouter(
+      <SelectedEventCard
+        event={{ ...event, isPromoted: true }}
+        activityLabel="Florbal"
+        onClose={vi.fn()}
+        now={NOW}
+      />,
+    )
+
+    expect(
+      screen.getByRole("heading", { name: /Čtvrteční florbal\s*Propagovaná akce/ }),
+    ).toBeInTheDocument()
+  })
+
   it("closes without opening the detail", async () => {
     const onClose = vi.fn()
     await renderWithRouter(

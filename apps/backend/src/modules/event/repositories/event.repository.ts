@@ -27,7 +27,6 @@ import {
   EventChangeResult,
   EventDetail,
   EventFacts,
-  EventFilter,
   EventFriend,
   EventListFilter,
   EventListItem,
@@ -49,6 +48,7 @@ import {
   MIN_STATS_PARTICIPANTS,
   NO_EVENT_FILTER,
   occupancyOf,
+  OrganizedEventFilter,
   Page,
   ParticipantEventInfo,
   SIMILAR_EVENTS_LIMIT,
@@ -254,13 +254,11 @@ const topScoreSql = Prisma.sql`(
   ), 0) / 5
 )`;
 
-// F-07.2: what may be shown to someone, depending on who they are: public or
-// group-only, never a draft, a private event or one hidden by a moderator.
-// Whether this person may see a group-only one is the service's to decide
-// (`canSeeEvent`).
+// F-07.2: what may be shown to someone, depending on who they are: never a
+// draft or an event hidden by a moderator. Whether this person may see a
+// group-only or a private one is the service's to decide (`canSeeEvent`).
 const SHOWABLE_EVENT = {
   status: { not: 'DRAFT' },
-  visibility: { in: ['PUBLIC', 'GROUP_ONLY'] },
   isHidden: false,
 } as const satisfies Prisma.EventWhereInput;
 
@@ -338,6 +336,7 @@ const eventFactsSelect = {
   status: true,
   visibility: true,
   groupId: true,
+  inviteToken: true,
   startAt: true,
   endAt: true,
   approvalMode: true,
@@ -369,6 +368,7 @@ const mapEventFacts = (event: EventFactsRow): EventFacts => {
     status: event.status,
     visibility: event.visibility,
     groupId: event.groupId,
+    inviteToken: event.inviteToken,
     startAt: event.startAt,
     endAt: event.endAt,
     approvalMode: event.approvalMode,
@@ -475,6 +475,7 @@ export const mapPrismaEventToListItem = (
     { startAt: event.startAt, toppedAt: event.topping?.createdAt ?? null },
     now,
   ),
+  visibility: event.visibility,
 });
 
 // The address is all-or-nothing (CHECK in the migration), so one column
@@ -559,7 +560,12 @@ export class EventRepository {
 
   // F-05.1 has no drafts: an event is created published, in one write.
   async createPublishedEvent(
-    data: CreateEventData & { organizerId: string; publishedAt: Date },
+    data: CreateEventData & {
+      organizerId: string;
+      publishedAt: Date;
+      // #301: the invite link of a private event; null for a public one.
+      inviteToken: string | null;
+    },
   ): Promise<Event> {
     const event = await this.prisma.event.create({
       data: {
@@ -567,6 +573,8 @@ export class EventRepository {
         description: data.description,
         equipment: data.equipment ?? null,
         status: EventStatus.PUBLISHED,
+        visibility: data.visibility,
+        inviteToken: data.inviteToken,
         publishedAt: data.publishedAt,
         venueType: 'PLACE',
         isAddressPublic: data.isAddressPublic,
@@ -1061,24 +1069,24 @@ export class EventRepository {
     return events.map((event) => mapPrismaEventToListItem(event));
   }
 
-  // F-06.3, #177: a page of the public events a person organizes (or
-  // co-organizes), narrowed by the filter. The ones still on come first,
+  // F-06.3, #177: a page of the events a person organizes (or co-organizes),
+  // whoever else may see them (#301), narrowed by the filter. The ones still on come first,
   // soonest first; then the ones that are over, latest first. A draft and an
   // event that was called off are left out: the list has no word for them.
   async getOrganizedBy(
     userId: string,
     now: Date,
     { limit, offset }: Page,
-    filter: EventFilter = NO_EVENT_FILTER,
+    filter: OrganizedEventFilter = NO_EVENT_FILTER,
   ): Promise<EventListPage> {
     // A hidden event stays on the organizer's own list (ADR-0022).
     const where = allOf([
       Prisma.sql`e."status" IN ('PUBLISHED', 'FINISHED')`,
-      Prisma.sql`e."visibility" = 'PUBLIC'`,
       Prisma.sql`(e."organizerId" = ${userId} OR EXISTS (
         SELECT 1 FROM "_EventCoOrganizers" c
         WHERE c."A" = e."id" AND c."B" = ${userId}))`,
       ...eventFilterConditions(filter),
+      ...(filter.onlyPrivate ? [Prisma.sql`e."visibility" = 'PRIVATE'`] : []),
     ]);
     const isAhead = Prisma.sql`(e."status" = 'PUBLISHED' AND e."endAt" >= ${now})`;
     const [pageRows, totalRows] = await Promise.all([
@@ -1103,7 +1111,7 @@ export class EventRepository {
     };
   }
 
-  // The detail: public or group-only (the service checks who asks), and an
+  // The detail, whoever may see it (the service checks who asks), and an
   // event that was cancelled or is over stays reachable, so a shared link
   // still explains what happened.
   async getShowableEventById(id: string): Promise<EventDetail | null> {
@@ -1159,7 +1167,7 @@ export class EventRepository {
       organizerId: event.organizer.id,
       cancellationReason: event.cancellationReason?.name ?? null,
       cancellationNote: event.cancellationNote,
-      visibility: event.visibility as EventDetail['visibility'],
+      visibility: event.visibility,
       stats: computeParticipantStats(
         participants,
         event.startAt,
@@ -1225,6 +1233,21 @@ export class EventRepository {
         (participation) => participation.userId === userId,
       ),
     };
+  }
+
+  // #301, ADR-0035: a new invite link (the old one stops working), or null to
+  // turn it off. Matches only a private event that is not over, and says
+  // whether it did.
+  async setInviteToken(
+    id: string,
+    inviteToken: string | null,
+    now: Date,
+  ): Promise<boolean> {
+    const { count } = await this.prisma.event.updateMany({
+      where: { id, visibility: 'PRIVATE', endAt: { gt: now } },
+      data: { inviteToken },
+    });
+    return count > 0;
   }
 
   // F-07.2: whether someone holds or awaits a seat on the event, so a

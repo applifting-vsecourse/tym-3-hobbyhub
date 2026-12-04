@@ -126,7 +126,9 @@ type ListRangesSearch = Partial<
     approval: "OPEN" | "APPROVAL"
     upcoming: boolean
     sort: "newest" | "nearest" | "members"
-  }>
+  }> &
+  // Only the organizer's own events in "Moje akce" (#301).
+  Partial<{ private: boolean }>
 
 /** An empty text is no filter, and keeps the address clean. */
 export const nonEmpty = (value = "") => (value.trim() === "" ? undefined : value.trim())
@@ -158,6 +160,8 @@ export type EventFilterValues = {
   approvalMode: GroupApprovalFilter
   hasUpcomingEvent: boolean
   groupSort: GroupSortFilter
+  /** #301: the organizer's own events, only the private ones. */
+  onlyPrivate: boolean
 }
 
 /** A change of the filters behind the panel and the chips; the search text goes its own way. */
@@ -190,6 +194,7 @@ export function filtersFromSearch({
   approval,
   upcoming: isUpcoming,
   sort,
+  private: isPrivate,
 }: EventsSearch & ListRangesSearch): {
   filters: EventFilterValues
   isRangeReversed: boolean
@@ -222,6 +227,7 @@ export function filtersFromSearch({
       hasUpcomingEvent: isUpcoming ?? false,
       // The nearest first needs a place; without one it is the newest.
       groupSort: sort === "nearest" && placeLat === undefined ? "newest" : (sort ?? "newest"),
+      onlyPrivate: isPrivate ?? false,
     },
     isRangeReversed: isDateReversed || isPriceReversed || isHoursReversed || isCapacityReversed,
   }
@@ -267,6 +273,7 @@ export function searchWithFilters<T extends EventsSearch & ListRangesSearch>(
     ...(next.groupSort !== undefined && {
       sort: next.groupSort === "newest" ? undefined : next.groupSort,
     }),
+    ...(next.onlyPrivate !== undefined && { private: next.onlyPrivate || undefined }),
   }
 }
 
@@ -288,6 +295,7 @@ export const activeFilterCount = (filters: EventFilterValues): number =>
     filters.capacityFrom !== "" || filters.capacityTo !== "",
     filters.approvalMode !== "",
     filters.hasUpcomingEvent,
+    filters.onlyPrivate,
   ].filter(Boolean).length
 
 /** Some filter is on, so an empty list means "nothing matches", not "nothing yet". */
@@ -307,4 +315,5 @@ export const hasFilters = (filters: EventFilterValues): boolean =>
   filters.capacityFrom !== "" ||
   filters.capacityTo !== "" ||
   filters.approvalMode !== "" ||
-  filters.hasUpcomingEvent
+  filters.hasUpcomingEvent ||
+  filters.onlyPrivate

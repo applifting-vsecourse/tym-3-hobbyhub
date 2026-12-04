@@ -78,6 +78,7 @@ describe("MyUpcomingEvents", () => {
         {
           ...event("e1", "Můj florbal", 11),
           isHidden: false,
+          visibility: "PUBLIC",
           participantsToRate: 0,
           isPromoted: true,
         },

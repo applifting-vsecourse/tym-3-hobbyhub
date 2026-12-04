@@ -69,9 +69,13 @@ type Options = {
 // Through a router: the tabs and the rows are links.
 const renderOverview = (
   applications: MyEventsList<MyApplication> = list([]),
-  hosted: MyEventsList<EventListItem & { isHidden?: boolean; participantsToRate?: number }> = list(
-    [],
-  ),
+  hosted: MyEventsList<
+    EventListItem & {
+      isHidden?: boolean
+      participantsToRate?: number
+      visibility?: "PUBLIC" | "GROUP_ONLY" | "PRIVATE"
+    }
+  > = list([]),
   {
     tab = "applications",
     interested = list([]),
@@ -226,6 +230,24 @@ describe("MyEventsOverview", () => {
       screen.getByRole("link", { name: /^Dnes 19:00 Propagovaná Propagovaná akce / }),
     ).toBeInTheDocument()
     expect(screen.getByRole("link", { name: /Obyčejná/ })).not.toHaveTextContent("Propagovaná akce")
+  })
+
+  // #301: the organizer sees which of their events only the invited get to.
+  it("puts a lock after the title of a private event, and says so", async () => {
+    await renderOverview(
+      list([]),
+      list([
+        { ...event({ id: "h1", title: "Parta" }), visibility: "PRIVATE" as const },
+        { ...event({ id: "h2", title: "Veřejná" }), visibility: "PUBLIC" as const },
+      ]),
+      { tab: "hosted" },
+    )
+
+    expect(
+      screen.getByRole("link", { name: /^Dnes 19:00 Parta Soukromá akce / }),
+    ).toBeInTheDocument()
+    expect(screen.getByTitle("Soukromá akce")).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: /Veřejná/ })).not.toHaveTextContent("Soukromá akce")
   })
 
   // #235: the organizer is pointed to the participants they may still rate.

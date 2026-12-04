@@ -14,6 +14,7 @@ const EVENT_VIOLATIONS: RatingViolation[] = [
   "EVENT_CANCELLED",
   "EVENT_NOT_HELD",
   "EVENT_HIDDEN",
+  "EVENT_PRIVATE",
 ]
 
 type RateParticipantsPromptProps = {

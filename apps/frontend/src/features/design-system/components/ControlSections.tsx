@@ -12,6 +12,7 @@ import { PhotoPicker } from "@/components/hobbyhub/PhotoPicker"
 import { PopularActivities } from "@/components/hobbyhub/PopularActivities"
 import { PremiumButton } from "@/components/hobbyhub/PremiumButton"
 import { PremiumCard } from "@/components/hobbyhub/PremiumCard"
+import { PrivateMark } from "@/components/hobbyhub/PrivateMark"
 import {
   ProfilePicturePicker,
   type ProfilePicture,
@@ -274,6 +275,12 @@ export function ControlSections() {
           <p className="typo-title text-foreground">
             Malá kopaná na umělce
             <PromotedMark />
+          </p>
+        </Example>
+        <Example label="Soukromá akce (PrivateMark): zámek za názvem v seznamu Pořádám (#301)">
+          <p className="typo-title text-foreground">
+            Parta z čtvrtka
+            <PrivateMark />
           </p>
         </Example>
         <Example label="Premium na tmavém povrchu soupisky (surface dark)">

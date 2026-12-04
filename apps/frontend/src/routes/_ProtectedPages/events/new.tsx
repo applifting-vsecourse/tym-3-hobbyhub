@@ -13,9 +13,11 @@ import { EmailNotVerifiedError } from "@/lib/emailNotVerified"
 import { activityName } from "@/features/activity/activityName"
 import { activitiesQueryOptions } from "@/features/activity/api/activitiesQueryOptions"
 import { VerifyEmailSheet } from "@/features/auth/components/VerifyEmailSheet"
-import type { UpdateEventInput } from "@/features/event/api/eventSchemas"
+import { PremiumRequiredError } from "@/features/event/api/createEvent"
+import type { EventFormInput } from "@/features/event/api/eventSchemas"
 import { EventForm } from "@/features/event/components/EventForm"
 import { useCreateEvent } from "@/features/event/hooks/useCreateEvent"
+import { useIsPremium } from "@/features/premium/hooks/usePremium"
 
 export const Route = createFileRoute("/_ProtectedPages/events/new")({
   component: NewEventPage,
@@ -26,6 +28,9 @@ function NewEventPage() {
   const navigate = useNavigate()
   const activitiesQuery = useQuery(activitiesQueryOptions())
   const createEvent = useCreateEvent()
+  // #301: a private event is a premium feature. Without premium the form does
+  // not mention it; offering premium is #303.
+  const isPremium = useIsPremium()
   const [isVerifySheetOpen, setIsVerifySheetOpen] = useState(false)
   const activityOptions = useMemo(
     () =>
@@ -44,7 +49,7 @@ function NewEventPage() {
   // values, and the message comes from the mutation state below.
   // #218: the form also says the kind of venue, for an edit; a new event is
   // always at a place, and the API refuses the field.
-  const handleSubmit = async ({ venueType: _venueType, ...input }: UpdateEventInput) => {
+  const handleSubmit = async ({ venueType: _venueType, ...input }: EventFormInput) => {
     let event
     try {
       event = await createEvent.mutateAsync(input)
@@ -78,10 +83,15 @@ function NewEventPage() {
           isSubmitting={createEvent.isPending}
           errorMessage={
             createEvent.isError && !(createEvent.error instanceof EmailNotVerifiedError)
-              ? t("events.form.createFailed")
+              ? t(
+                  createEvent.error instanceof PremiumRequiredError
+                    ? "events.form.premiumRequired"
+                    : "events.form.createFailed",
+                )
               : null
           }
           onSubmit={handleSubmit}
+          canBePrivate={isPremium}
           backLink={
             <BackLink
               to={ROUTES.home}

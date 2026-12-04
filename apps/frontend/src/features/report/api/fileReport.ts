@@ -1,4 +1,5 @@
 import { api, HTTPError } from "@/lib/api-client"
+import { withInvite } from "@/lib/eventInvite"
 
 import {
   filedReportSchema,
@@ -21,10 +22,14 @@ export async function fileReport({
   target,
   reasonId,
   text,
+  invite,
 }: FileReportInput): Promise<FiledReport> {
   try {
     const json = await api
-      .post("reports", { json: { targetType: target.type, targetId: target.id, reasonId, text } })
+      .post("reports", {
+        json: { targetType: target.type, targetId: target.id, reasonId, text },
+        ...withInvite(invite),
+      })
       .json()
     return filedReportSchema.parse(json)
   } catch (error) {

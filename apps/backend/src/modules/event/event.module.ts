@@ -35,7 +35,7 @@ import { FriendEventsService } from './services/friend-events.service';
     GroupModule,
     // #226: which friends let friends see their events.
     FriendshipModule,
-    // #298: topping an event is part of premium.
+    // #301: who may create a private event; #298: topping is part of premium.
     PremiumModule,
   ],
   controllers: [

@@ -9,6 +9,8 @@ import { cn } from "@/lib/utils"
 
 type EventCardProps = {
   title: string
+  /** #300, #298: promoted or topped; a gold crown follows the title. */
+  isPromoted?: boolean
   /** Short when label, e.g. "Dnes 19:00". */
   when: string
   /** Place and level, e.g. "ZŠ Kobylisy · pokročilí". */
@@ -24,8 +26,6 @@ type EventCardProps = {
   activity?: string
   /** Seats pop in one by one on first render. */
   isAnimated?: boolean
-  /** #300, #298: promoted or topped; the gold crown after the title. */
-  isPromoted?: boolean
   className?: string
 }
 
@@ -36,6 +36,7 @@ type EventCardProps = {
  */
 export function EventCard({
   title,
+  isPromoted = false,
   when,
   meta,
   taken,
@@ -44,7 +45,6 @@ export function EventCard({
   photo,
   activity,
   isAnimated = false,
-  isPromoted = false,
   className,
 }: EventCardProps) {
   const { t } = useTranslation()
@@ -79,9 +79,14 @@ export function EventCard({
       )}
       <div className="flex flex-col gap-1 px-3.5 py-3">
         <div className="flex items-center justify-between gap-3">
-          <h3 className="min-w-0 truncate typo-title text-foreground">
-            {title}
-            {isPromoted ? <PromotedMark /> : null}
+          {/* A long title shortens itself, never the crown after it. */}
+          <h3 className="flex min-w-0 typo-title text-foreground">
+            <span className="truncate">{title}</span>
+            {isPromoted ? (
+              <span className="shrink-0 pl-1">
+                <PromotedMark />
+              </span>
+            ) : null}
           </h3>
           <span className="shrink-0 rounded-full bg-accent px-2.5 py-0.75 typo-small text-accent-foreground">
             {when}
