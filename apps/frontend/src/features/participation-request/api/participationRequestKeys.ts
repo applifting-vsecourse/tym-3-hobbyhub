@@ -9,6 +9,9 @@ export const participationRequestKeys = {
   // request state of the one before.
   mine: (eventId: string, userId: string) =>
     [...participationRequestKeys.all(), "mine", eventId, userId] as const,
+  // And with the invite link a private event was opened with (#301).
+  mineWith: (eventId: string, userId: string, invite?: string) =>
+    [...participationRequestKeys.mine(eventId, userId), invite ?? null] as const,
   // The organizer's list of waiting requests (F-05.7).
   pending: (eventId: string) => [...participationRequestKeys.all(), "pending", eventId] as const,
   // The rejected and withdrawn under the waiting requests (F-05.6).

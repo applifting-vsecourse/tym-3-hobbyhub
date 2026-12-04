@@ -7,6 +7,7 @@ export const interestRuleViolationSchema = z.enum([
   "EVENT_FINISHED",
   "EVENT_STARTED",
   "IS_ORGANIZER",
+  "EVENT_PRIVATE",
 ])
 
 /**
@@ -25,6 +26,7 @@ export const watchRuleViolationSchema = z.enum([
   "ALREADY_REQUESTED",
   "REJECTED_BEFORE",
   "BLOCKED_ORGANIZER",
+  "EVENT_PRIVATE",
 ])
 
 export type WatchRuleViolation = z.infer<typeof watchRuleViolationSchema>

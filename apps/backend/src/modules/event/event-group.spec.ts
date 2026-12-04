@@ -171,7 +171,10 @@ describeDb('EventRepository: group events', () => {
     const open = await anEvent(group, 12);
     await anEvent(group, 13, { visibility: EventVisibility.GROUP_ONLY });
     await anEvent(group, 14, { status: EventStatus.DRAFT });
-    await anEvent(group, 15, { visibility: EventVisibility.PRIVATE });
+    await anEvent(group, 15, {
+      visibility: EventVisibility.PRIVATE,
+      groupId: null,
+    });
     await anEvent(group, 16, HIDDEN);
     const other = await aGroup();
     await anEvent(other, 12);

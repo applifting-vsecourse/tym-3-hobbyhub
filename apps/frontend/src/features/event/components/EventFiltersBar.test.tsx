@@ -34,6 +34,7 @@ const NONE: EventFilterValues = {
   approvalMode: "",
   hasUpcomingEvent: false,
   groupSort: "newest",
+  onlyPrivate: false,
 }
 
 const renderBar = (
@@ -288,5 +289,31 @@ describe("EventFiltersBar", () => {
 
     expect(onFiltersChange).toHaveBeenCalledWith({ approvalMode: "" })
     expect(onFiltersChange).toHaveBeenCalledWith({ hasUpcomingEvent: false })
+  })
+
+  // #301: only "Pořádám" offers it.
+  it("offers the private events only where the page asks for them, and applies them", async () => {
+    const { onFiltersChange } = renderBar({}, { fields: ["activity", "private"] })
+
+    await userEvent.click(screen.getByRole("button", { name: /filtr/i }))
+    await userEvent.click(screen.getByRole("button", { name: "Jen soukromé" }))
+    await userEvent.click(screen.getByRole("button", { name: "Zobrazit výsledky" }))
+
+    expect(onFiltersChange).toHaveBeenCalledWith(expect.objectContaining({ onlyPrivate: true }))
+  })
+
+  it("does not offer the private events where the page does not", async () => {
+    renderBar()
+    await userEvent.click(screen.getByRole("button", { name: /filtr/i }))
+
+    expect(screen.queryByRole("button", { name: "Jen soukromé" })).not.toBeInTheDocument()
+  })
+
+  it("shows the private-only filter as a chip that removes it", async () => {
+    const { onFiltersChange } = renderBar({ onlyPrivate: true })
+
+    await userEvent.click(screen.getByRole("button", { name: "Jen soukromé" }))
+
+    expect(onFiltersChange).toHaveBeenCalledWith({ onlyPrivate: false })
   })
 })

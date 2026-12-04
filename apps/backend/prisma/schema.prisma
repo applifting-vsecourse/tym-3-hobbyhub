@@ -390,7 +390,8 @@ model Event {
   contributionAmount            Decimal? @db.Decimal(10, 2)
   contributionNote              String?  @db.VarChar(200)
 
-  // F-05.2 / F-05.4 private event via an invitation link.
+  // #301, ADR-0035: the secret of a private event's invite link; null when the
+  // link is off. Only for PRIVATE, which has no group (CHECKs in the migration).
   inviteToken     String?        @unique @db.VarChar(100)
   // F-06.5 link to an external group chat.
   externalChatUrl String?        @db.Text

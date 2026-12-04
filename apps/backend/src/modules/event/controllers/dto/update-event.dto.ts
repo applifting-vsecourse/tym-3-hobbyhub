@@ -16,6 +16,7 @@ import {
 // online event (which cannot be created yet) can be edited, and has no address.
 export class UpdateEventDto extends OmitType(CreateEventDto, [
   'location',
+  'visibility',
 ] as const) {
   @ApiProperty({
     enum: VENUE_TYPES,

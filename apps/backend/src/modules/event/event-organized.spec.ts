@@ -216,7 +216,6 @@ describeDb('EventRepository: organized events', () => {
   it.each([
     ['cancelled', { status: EventStatus.CANCELLED }],
     ['a draft', { status: EventStatus.DRAFT }],
-    ['not public', { visibility: 'PRIVATE' }],
   ])('leaves out an event that is %s', async (_, extra) => {
     const me = await aUser();
     await anEvent(me, await anActivity(), 5, extra);
@@ -224,6 +223,14 @@ describeDb('EventRepository: organized events', () => {
     const result = await repository.getOrganizedBy(me, now, page);
 
     expect(result).toEqual({ items: [], total: 0 });
+  });
+
+  // #301: it is in no public list, so this is where the organizer finds it.
+  it.each(['PRIVATE', 'GROUP_ONLY'])('keeps an own %s event', async (value) => {
+    const me = await aUser();
+    const id = await anEvent(me, await anActivity(), 5, { visibility: value });
+
+    expect(ids(await repository.getOrganizedBy(me, now, page))).toEqual([id]);
   });
 
   // #239, ADR-0022: the organizer still has the event an administrator hid.

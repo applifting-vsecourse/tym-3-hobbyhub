@@ -27,6 +27,13 @@ export const EVENT_PARTICIPANTS_LIMIT = 500;
 export type EventStatus =
   'DRAFT' | 'PUBLISHED' | 'CANCELLED' | 'FINISHED' | 'NOT_HELD';
 export type EventVisibility = 'PUBLIC' | 'GROUP_ONLY' | 'PRIVATE';
+// #301, ADR-0035: what the organizer picks for a new event. It never changes
+// afterwards; a group-only event does not come from the form.
+export const NEW_EVENT_VISIBILITIES = [
+  'PUBLIC',
+  'PRIVATE',
+] as const satisfies readonly EventVisibility[];
+export type NewEventVisibility = (typeof NEW_EVENT_VISIBILITIES)[number];
 // #218, ADR-0029: a place or online. Whether a place's exact address is
 // public is the organizer's choice, `isAddressPublic`, not a kind of venue.
 export type VenueType = 'PLACE' | 'ONLINE';
@@ -153,6 +160,9 @@ export type EventFacts = {
   // Who may see it (`canSeeEvent`): the group decides for a group-only event.
   visibility: EventVisibility;
   groupId: string | null;
+  // #301: the secret of a private event's invite link, null when the link is
+  // off. Leaves the server only towards the organizers.
+  inviteToken: string | null;
   startAt: Date;
   endAt: Date;
   approvalMode: ApprovalMode;
@@ -166,20 +176,54 @@ export type EventFacts = {
 // F-07.2: who may see an event that is not a draft and not hidden by a
 // moderator. A public one, everyone. A group-only one, the group's members,
 // its organizers, and whoever holds or awaits a seat on it, so someone who
-// left the group can still see the event and cancel. A private one (invite
-// link, F-05.2) has its own way in and is never shown here.
+// left the group can still see the event and cancel. A private one (#301,
+// ADR-0035) the same involved people, and whoever comes with its invite link.
 export type EventViewer = {
   isGroupMember: boolean;
   // An organizer, or holding or awaiting a seat (`INVOLVED_PARTICIPATION_STATUSES`).
   isInvolved: boolean;
+  // They came with the event's working invite link (`isInviteValid`).
+  hasInvite: boolean;
 };
 
 export const canSeeEvent = (
   visibility: EventVisibility,
   viewer: EventViewer,
+): boolean => {
+  switch (visibility) {
+    case 'PUBLIC':
+      return true;
+    case 'GROUP_ONLY':
+      return viewer.isGroupMember || viewer.isInvolved;
+    case 'PRIVATE':
+      return viewer.isInvolved || viewer.hasInvite;
+  }
+};
+
+// #301, ADR-0035: whether `invite` is the event's invite link and still lets
+// people in: until the planned end, also when the event is full, started or
+// called off, so the link explains why one cannot join.
+export const isInviteValid = (
+  event: Pick<EventFacts, 'visibility' | 'inviteToken' | 'endAt'>,
+  invite: string | undefined,
+  now: Date,
 ): boolean =>
-  visibility === 'PUBLIC' ||
-  (visibility === 'GROUP_ONLY' && (viewer.isGroupMember || viewer.isInvolved));
+  event.visibility === 'PRIVATE' &&
+  event.inviteToken !== null &&
+  event.inviteToken === invite &&
+  event.endAt.getTime() > now.getTime();
+
+// #301: why the organizers cannot read, renew or turn off the invite link:
+// only a private event has one, and only until it ends.
+export type InviteLinkViolation = 'EVENT_NOT_PRIVATE' | 'EVENT_OVER';
+
+export const inviteLinkViolations = (
+  event: Pick<EventFacts, 'visibility' | 'endAt'>,
+  now: Date,
+): InviteLinkViolation[] => {
+  if (event.visibility !== 'PRIVATE') return ['EVENT_NOT_PRIVATE'];
+  return event.endAt.getTime() <= now.getTime() ? ['EVENT_OVER'] : [];
+};
 
 // Participations that tie a person to an event for `canSeeEvent`; a pending
 // request to join counts too.
@@ -205,6 +249,8 @@ export const isOrganizerOf = (
 ): boolean => event.organizerIds.includes(userId);
 
 export type CreateEventData = {
+  // #301: PRIVATE needs HobbyHub Premium.
+  visibility: NewEventVisibility;
   title: string;
   activityId: string;
   description: string;
@@ -289,8 +335,11 @@ export const eventRuleViolations = (
 };
 
 // An edit keeps the kind of event: an online event stays online and has no
-// address, the others always have one.
-export type UpdateEventData = Omit<CreateEventData, 'location'> & {
+// address, the others always have one. Who may see it never changes (#301).
+export type UpdateEventData = Omit<
+  CreateEventData,
+  'location' | 'visibility'
+> & {
   venueType: VenueType;
   location?: CreateEventData['location'];
 };
@@ -555,6 +604,10 @@ export const EVENT_LIST_MAX_RADIUS_KM = 50;
 export type EventListFilter = EventFilter &
   EventListRanges & { near?: GeoPoint; around?: AroundFilter };
 
+// #301: the organizer's own list ("Pořádám") can be narrowed to the private
+// events, so one whose invite link got lost is easy to find again.
+export type OrganizedEventFilter = EventFilter & { onlyPrivate?: boolean };
+
 export const NO_EVENT_FILTER: EventFilter = { activityIds: [] };
 
 export { foldForSearch } from '@/shared/search/fold-for-search';
@@ -605,6 +658,8 @@ export type EventListItem = {
   // #300, ADR-0034: its organizer paid to have it sent to people. Everyone who
   // sees the event may know (visibility matrix).
   isPromoted: boolean;
+  // #301: a private event shows only on the lists of the people on it.
+  visibility: EventVisibility;
 };
 
 export type EventListPage = {
@@ -753,8 +808,8 @@ export type EventDetail = EventListItem & {
   organizerId: string;
   cancellationReason: string | null;
   cancellationNote: string | null;
-  // F-07.2: a group-only event says so; a private one never gets here.
-  visibility: 'PUBLIC' | 'GROUP_ONLY';
+  // F-07.2, #301: a group-only and a private event say so.
+  visibility: EventVisibility;
   stats: ParticipantStats | null;
   // How many included people the stats need, so the UI can say when they appear.
   statsMinParticipants: number;

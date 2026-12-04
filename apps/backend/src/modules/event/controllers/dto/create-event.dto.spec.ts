@@ -51,6 +51,30 @@ describe('CreateEventDto', () => {
       expect(dto.endAt).toEqual(new Date(validBody.endAt));
     });
 
+    it('is public unless the organizer says private (#301)', async () => {
+      await expect(validate(validBody)).resolves.toMatchObject({
+        visibility: 'PUBLIC',
+      });
+      await expect(
+        validate({ ...validBody, visibility: 'PRIVATE' }),
+      ).resolves.toMatchObject({ visibility: 'PRIVATE' });
+    });
+
+    it.each(['GROUP_ONLY', 'SECRET', null])(
+      'refuses the visibility %s',
+      async (visibility) => {
+        await expect(
+          validate({ ...validBody, visibility }),
+        ).rejects.toBeInstanceOf(BadRequestException);
+      },
+    );
+
+    it('refuses an invite token, which the server makes', async () => {
+      await expect(
+        validate({ ...validBody, inviteToken: 'x' }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+    });
+
     it('takes the position of an address picked from the suggestions', async () => {
       const dto = await validate({
         ...validBody,

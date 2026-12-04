@@ -32,6 +32,8 @@ type CancelParticipationSheetProps = {
   onStepChange: (step: SeatSheetStep | null) => void
   /** Refreshes the page around the seat once it was given back or the request withdrawn. */
   onChange?: () => Promise<unknown>
+  /** After it succeeded, e.g. to leave a page the person may no longer see. */
+  onLeft?: () => void
 }
 
 /**
@@ -45,6 +47,7 @@ export function CancelParticipationSheet({
   step,
   onStepChange,
   onChange,
+  onLeft,
 }: CancelParticipationSheetProps) {
   const { t } = useTranslation()
   const cancelFormId = useId()
@@ -67,6 +70,7 @@ export function CancelParticipationSheet({
       await withdraw.mutateAsync(eventId)
       close()
       toast.success(t("participationRequests.withdraw.done"))
+      onLeft?.()
     } catch {
       toast.error(t("participationRequests.withdraw.failed"))
     }
@@ -77,6 +81,7 @@ export function CancelParticipationSheet({
     await cancelSeat.mutateAsync({ eventId, message })
     close()
     toast.success(t("participationRequests.cancel.done"))
+    onLeft?.()
   }
 
   const cancelRefusal =
