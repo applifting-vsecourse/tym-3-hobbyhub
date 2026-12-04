@@ -22,6 +22,7 @@ import { Route as ProtectedPagesFriendsRouteImport } from './routes/_ProtectedPa
 import { Route as ProtectedPagesMyEventsRouteImport } from './routes/_ProtectedPages/my-events'
 import { Route as ProtectedPagesNotificationsRouteImport } from './routes/_ProtectedPages/notifications'
 import { Route as ProtectedPagesOnboardingRouteImport } from './routes/_ProtectedPages/onboarding'
+import { Route as ProtectedPagesPremiumRouteImport } from './routes/_ProtectedPages/premium'
 import { Route as AdminAdminPagesRouteImport } from './routes/admin/_AdminPages'
 import { Route as AdminForgotPasswordRouteImport } from './routes/admin/forgot-password'
 import { Route as AdminLoginRouteImport } from './routes/admin/login'
@@ -30,6 +31,7 @@ import { Route as EventsIndexRouteImport } from './routes/events/index'
 import { Route as EventsEventIdRouteImport } from './routes/events/$eventId'
 import { Route as GroupsIndexRouteImport } from './routes/groups/index'
 import { Route as GroupsGroupIdRouteImport } from './routes/groups/$groupId'
+import { Route as MockGatewayCheckoutRouteImport } from './routes/mock-gateway/checkout'
 import { Route as ProtectedPagesEventsNewRouteImport } from './routes/_ProtectedPages/events/new'
 import { Route as ProtectedPagesGroupsNewRouteImport } from './routes/_ProtectedPages/groups/new'
 import { Route as ProtectedPagesProfileIndexRouteImport } from './routes/_ProtectedPages/profile/index'
@@ -119,6 +121,11 @@ const ProtectedPagesOnboardingRoute =
     path: '/onboarding',
     getParentRoute: () => ProtectedPagesRoute,
   } as any)
+const ProtectedPagesPremiumRoute = ProtectedPagesPremiumRouteImport.update({
+  id: '/premium',
+  path: '/premium',
+  getParentRoute: () => ProtectedPagesRoute,
+} as any)
 const AdminAdminPagesRoute = AdminAdminPagesRouteImport.update({
   id: '/admin/_AdminPages',
   path: '/admin',
@@ -157,6 +164,11 @@ const GroupsIndexRoute = GroupsIndexRouteImport.update({
 const GroupsGroupIdRoute = GroupsGroupIdRouteImport.update({
   id: '/groups/$groupId',
   path: '/groups/$groupId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MockGatewayCheckoutRoute = MockGatewayCheckoutRouteImport.update({
+  id: '/mock-gateway/checkout',
+  path: '/mock-gateway/checkout',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProtectedPagesEventsNewRoute = ProtectedPagesEventsNewRouteImport.update({
@@ -302,12 +314,14 @@ export interface FileRoutesByFullPath {
   '/my-events': typeof ProtectedPagesMyEventsRoute
   '/notifications': typeof ProtectedPagesNotificationsRoute
   '/onboarding': typeof ProtectedPagesOnboardingRoute
+  '/premium': typeof ProtectedPagesPremiumRoute
   '/admin': typeof AdminAdminPagesRouteWithChildren
   '/admin/forgot-password': typeof AdminForgotPasswordRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/set-password': typeof AdminSetPasswordRoute
   '/events/$eventId': typeof EventsEventIdRoute
   '/groups/$groupId': typeof GroupsGroupIdRoute
+  '/mock-gateway/checkout': typeof MockGatewayCheckoutRoute
   '/events/': typeof EventsIndexRoute
   '/groups/': typeof GroupsIndexRoute
   '/events/new': typeof ProtectedPagesEventsNewRoute
@@ -346,11 +360,13 @@ export interface FileRoutesByTo {
   '/my-events': typeof ProtectedPagesMyEventsRoute
   '/notifications': typeof ProtectedPagesNotificationsRoute
   '/onboarding': typeof ProtectedPagesOnboardingRoute
+  '/premium': typeof ProtectedPagesPremiumRoute
   '/admin/forgot-password': typeof AdminForgotPasswordRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/set-password': typeof AdminSetPasswordRoute
   '/events/$eventId': typeof EventsEventIdRoute
   '/groups/$groupId': typeof GroupsGroupIdRoute
+  '/mock-gateway/checkout': typeof MockGatewayCheckoutRoute
   '/events': typeof EventsIndexRoute
   '/groups': typeof GroupsIndexRoute
   '/events/new': typeof ProtectedPagesEventsNewRoute
@@ -391,12 +407,14 @@ export interface FileRoutesById {
   '/_ProtectedPages/my-events': typeof ProtectedPagesMyEventsRoute
   '/_ProtectedPages/notifications': typeof ProtectedPagesNotificationsRoute
   '/_ProtectedPages/onboarding': typeof ProtectedPagesOnboardingRoute
+  '/_ProtectedPages/premium': typeof ProtectedPagesPremiumRoute
   '/admin/_AdminPages': typeof AdminAdminPagesRouteWithChildren
   '/admin/forgot-password': typeof AdminForgotPasswordRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/set-password': typeof AdminSetPasswordRoute
   '/events/$eventId': typeof EventsEventIdRoute
   '/groups/$groupId': typeof GroupsGroupIdRoute
+  '/mock-gateway/checkout': typeof MockGatewayCheckoutRoute
   '/events/': typeof EventsIndexRoute
   '/groups/': typeof GroupsIndexRoute
   '/_ProtectedPages/events/new': typeof ProtectedPagesEventsNewRoute
@@ -437,12 +455,14 @@ export interface FileRouteTypes {
     | '/my-events'
     | '/notifications'
     | '/onboarding'
+    | '/premium'
     | '/admin'
     | '/admin/forgot-password'
     | '/admin/login'
     | '/admin/set-password'
     | '/events/$eventId'
     | '/groups/$groupId'
+    | '/mock-gateway/checkout'
     | '/events/'
     | '/groups/'
     | '/events/new'
@@ -481,11 +501,13 @@ export interface FileRouteTypes {
     | '/my-events'
     | '/notifications'
     | '/onboarding'
+    | '/premium'
     | '/admin/forgot-password'
     | '/admin/login'
     | '/admin/set-password'
     | '/events/$eventId'
     | '/groups/$groupId'
+    | '/mock-gateway/checkout'
     | '/events'
     | '/groups'
     | '/events/new'
@@ -525,12 +547,14 @@ export interface FileRouteTypes {
     | '/_ProtectedPages/my-events'
     | '/_ProtectedPages/notifications'
     | '/_ProtectedPages/onboarding'
+    | '/_ProtectedPages/premium'
     | '/admin/_AdminPages'
     | '/admin/forgot-password'
     | '/admin/login'
     | '/admin/set-password'
     | '/events/$eventId'
     | '/groups/$groupId'
+    | '/mock-gateway/checkout'
     | '/events/'
     | '/groups/'
     | '/_ProtectedPages/events/new'
@@ -573,6 +597,7 @@ export interface RootRouteChildren {
   AdminSetPasswordRoute: typeof AdminSetPasswordRoute
   EventsEventIdRoute: typeof EventsEventIdRoute
   GroupsGroupIdRoute: typeof GroupsGroupIdRoute
+  MockGatewayCheckoutRoute: typeof MockGatewayCheckoutRoute
   EventsIndexRoute: typeof EventsIndexRoute
   GroupsIndexRoute: typeof GroupsIndexRoute
 }
@@ -670,6 +695,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedPagesOnboardingRouteImport
       parentRoute: typeof ProtectedPagesRoute
     }
+    '/_ProtectedPages/premium': {
+      id: '/_ProtectedPages/premium'
+      path: '/premium'
+      fullPath: '/premium'
+      preLoaderRoute: typeof ProtectedPagesPremiumRouteImport
+      parentRoute: typeof ProtectedPagesRoute
+    }
     '/admin/_AdminPages': {
       id: '/admin/_AdminPages'
       path: '/admin'
@@ -724,6 +756,13 @@ declare module '@tanstack/react-router' {
       path: '/groups/$groupId'
       fullPath: '/groups/$groupId'
       preLoaderRoute: typeof GroupsGroupIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mock-gateway/checkout': {
+      id: '/mock-gateway/checkout'
+      path: '/mock-gateway/checkout'
+      fullPath: '/mock-gateway/checkout'
+      preLoaderRoute: typeof MockGatewayCheckoutRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_ProtectedPages/events/new': {
@@ -888,6 +927,7 @@ interface ProtectedPagesRouteChildren {
   ProtectedPagesMyEventsRoute: typeof ProtectedPagesMyEventsRoute
   ProtectedPagesNotificationsRoute: typeof ProtectedPagesNotificationsRoute
   ProtectedPagesOnboardingRoute: typeof ProtectedPagesOnboardingRoute
+  ProtectedPagesPremiumRoute: typeof ProtectedPagesPremiumRoute
   ProtectedPagesEventsNewRoute: typeof ProtectedPagesEventsNewRoute
   ProtectedPagesGroupsNewRoute: typeof ProtectedPagesGroupsNewRoute
   ProtectedPagesProfileUserIdRoute: typeof ProtectedPagesProfileUserIdRoute
@@ -907,6 +947,7 @@ const ProtectedPagesRouteChildren: ProtectedPagesRouteChildren = {
   ProtectedPagesMyEventsRoute: ProtectedPagesMyEventsRoute,
   ProtectedPagesNotificationsRoute: ProtectedPagesNotificationsRoute,
   ProtectedPagesOnboardingRoute: ProtectedPagesOnboardingRoute,
+  ProtectedPagesPremiumRoute: ProtectedPagesPremiumRoute,
   ProtectedPagesEventsNewRoute: ProtectedPagesEventsNewRoute,
   ProtectedPagesGroupsNewRoute: ProtectedPagesGroupsNewRoute,
   ProtectedPagesProfileUserIdRoute: ProtectedPagesProfileUserIdRoute,
@@ -974,6 +1015,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminSetPasswordRoute: AdminSetPasswordRoute,
   EventsEventIdRoute: EventsEventIdRoute,
   GroupsGroupIdRoute: GroupsGroupIdRoute,
+  MockGatewayCheckoutRoute: MockGatewayCheckoutRoute,
   EventsIndexRoute: EventsIndexRoute,
   GroupsIndexRoute: GroupsIndexRoute,
 }

@@ -7,6 +7,7 @@ import volejbalPhoto from "@/assets/event-photos/volejbal.jpg"
 import vyletPhoto from "@/assets/event-photos/vylet.jpg"
 import { AddressSearch } from "@/components/hobbyhub/AddressSearch"
 import { AdminTable } from "@/components/hobbyhub/AdminTable"
+import { ApproximateAreaMark } from "@/components/hobbyhub/ApproximateAreaMark"
 import { BottomNav } from "@/components/hobbyhub/BottomNav"
 import { ChatShare } from "@/components/hobbyhub/ChatShare"
 import { CountdownCard } from "@/components/hobbyhub/CountdownCard"
@@ -543,6 +544,9 @@ export function DomainSections() {
             state="selected"
           />
           <EventClusterPin label="9 akcí" />
+        </Example>
+        <Example label="Přibližné místo: akce se skrytou adresou, jen oblast (ADR-0033)">
+          <ApproximateAreaMark size={120} />
         </Example>
         <Example
           label="Špendlík skupiny: počet členů, shluk skupin"

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import { useEffect, useRef, type ReactNode } from "react"
 import { XIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
@@ -23,7 +23,11 @@ import {
   DrawerTrigger,
 } from "@/components/ui/drawer"
 import { DESKTOP_QUERY, useMediaQuery } from "@/hooks/useMediaQuery"
+import { useVisibleViewport } from "@/hooks/useVisibleViewport"
 import { cn } from "@/lib/utils"
+
+/** What stays visible of the page above a phone drawer, so it still reads as a sheet. */
+const DRAWER_TOP_GAP_PX = 16
 
 type ResponsiveSheetProps = {
   isOpen: boolean
@@ -66,6 +70,23 @@ export function ResponsiveSheet({
 }: ResponsiveSheetProps) {
   const { t } = useTranslation()
   const isDesktop = useMediaQuery(DESKTOP_QUERY)
+  const bodyRef = useRef<HTMLDivElement>(null)
+  // vaul's own keyboard handling (`repositionInputs`) adds the keyboard's
+  // height on top of the panning iOS Safari already does, which pushes the
+  // drawer off the screen and its buttons out of reach. The drawer sits on top
+  // of what is visible instead, and never grows taller than that.
+  const visible = useVisibleViewport(isOpen && !isDesktop)
+  const keyboard = visible?.isKeyboardOpen ? visible : null
+
+  // Once the keyboard has opened, keep the field being typed into in view.
+  const keyboardHeight = keyboard?.height
+  useEffect(() => {
+    if (keyboardHeight === undefined) return
+    const focused = document.activeElement
+    if (focused instanceof HTMLElement && bodyRef.current?.contains(focused)) {
+      focused.scrollIntoView({ block: "nearest" })
+    }
+  }, [keyboardHeight])
 
   const titleRow = (Title: typeof DialogTitle | typeof DrawerTitle, action = headerAction) => (
     <div className="flex items-center justify-between gap-3">
@@ -102,9 +123,22 @@ export function ResponsiveSheet({
     <Drawer
       open={isOpen}
       onOpenChange={onOpenChange}
+      repositionInputs={false}
     >
       {trigger ? <DrawerTrigger asChild>{trigger}</DrawerTrigger> : null}
-      <DrawerContent>
+      <DrawerContent
+        // iOS draws its keyboard toolbars as see-through glass outside the
+        // visible viewport: where the page reaches under them, the sheet's
+        // colour carries on there instead of the page.
+        className={cn(
+          keyboard && "after:absolute after:inset-x-0 after:top-full after:h-screen after:bg-card",
+        )}
+        style={
+          keyboard
+            ? { bottom: keyboard.bottomInset, maxHeight: keyboard.height - DRAWER_TOP_GAP_PX }
+            : undefined
+        }
+      >
         <DrawerHeader>
           {titleRow(
             DrawerTitle,
@@ -125,6 +159,7 @@ export function ResponsiveSheet({
         </DrawerHeader>
         {children || (footer && isFooterScrolling) ? (
           <div
+            ref={bodyRef}
             className={cn("overflow-y-auto px-5 pt-3", (!footer || isFooterScrolling) && "pb-6")}
           >
             {children}
