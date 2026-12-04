@@ -43,6 +43,7 @@ const event = (overrides: Partial<EventDetailData> = {}): EventDetailData => ({
   stats: { included: 4, total: 5, medianAge: 36, gender: { male: 3, female: 1, unknown: 1 } },
   statsMinParticipants: 3,
   hiddenReason: null,
+  isPromoted: false,
   rating: { count: null, average: null },
   location: null,
   ...overrides,
@@ -61,6 +62,16 @@ const renderDetail = (overrides: Partial<EventDetailData> = {}, isOrganizerLinke
   )
 
 describe("EventDetail", () => {
+  // #300: paid promotion must be visibly labelled for everyone (visibility matrix).
+  it("says that the event is promoted, and only then", async () => {
+    const { unmount } = await renderDetail({ isPromoted: true })
+    expect(screen.getByText("Propagovaná akce")).toBeInTheDocument()
+    unmount()
+
+    await renderDetail()
+    expect(screen.queryByText("Propagovaná akce")).not.toBeInTheDocument()
+  })
+
   // #240: the page decides who may report; the detail only places it.
   it("shows the report action when the page hands one in", async () => {
     await renderWithRouter(

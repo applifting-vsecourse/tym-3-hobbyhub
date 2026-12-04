@@ -602,6 +602,9 @@ export type EventListItem = {
   contributionAmount: number | null;
   // #239: only the organizer's own list ever holds a hidden event.
   isHidden: boolean;
+  // #300, ADR-0034: its organizer paid to have it sent to people. Everyone who
+  // sees the event may know (visibility matrix).
+  isPromoted: boolean;
 };
 
 export type EventListPage = {

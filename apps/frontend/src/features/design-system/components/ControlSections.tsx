@@ -10,10 +10,13 @@ import { FilterChip } from "@/components/hobbyhub/FilterChip"
 import { PageTab, PageTabs } from "@/components/hobbyhub/PageTabs"
 import { PhotoPicker } from "@/components/hobbyhub/PhotoPicker"
 import { PopularActivities } from "@/components/hobbyhub/PopularActivities"
+import { PremiumButton } from "@/components/hobbyhub/PremiumButton"
+import { PremiumCard } from "@/components/hobbyhub/PremiumCard"
 import {
   ProfilePicturePicker,
   type ProfilePicture,
 } from "@/components/hobbyhub/ProfilePicturePicker"
+import { PromotedMark } from "@/components/hobbyhub/PromotedMark"
 import { ScrollToTopButton } from "@/components/hobbyhub/ScrollToTopButton"
 import { StatusBadge } from "@/components/hobbyhub/StatusBadge"
 import { ViewToggle, type EventsView } from "@/components/hobbyhub/ViewToggle"
@@ -250,6 +253,33 @@ export function ControlSections() {
           </Button>
           <Button variant="link">Zobrazit všechny</Button>
           <Button disabled>Požádat o účast</Button>
+        </Example>
+        <Example label="Premium (PremiumButton): vstup do každé prémiové funkce; velikost M, S a zakázané">
+          <PremiumButton>Propagovat akci</PremiumButton>
+          <PremiumButton size="sm">Najít parťáka</PremiumButton>
+          <PremiumButton disabled>Topovat akci</PremiumButton>
+        </Example>
+        <Example label="Členská karta (PremiumCard): zlatá hlavička stránky Premium, pro člena i bez premia">
+          <div className="w-full max-w-md">
+            <PremiumCard
+              title="HobbyHub Premium"
+              state="Aktivní"
+              name="CaffeinatedDuck"
+              detail="Platí do 23. prosince 2026"
+              price="99 Kč měsíčně"
+            />
+          </div>
+        </Example>
+        <Example label="Propagovaná akce (PromotedMark): korunka za názvem v seznamech">
+          <p className="typo-title text-foreground">
+            Malá kopaná na umělce
+            <PromotedMark />
+          </p>
+        </Example>
+        <Example label="Premium na tmavém povrchu soupisky (surface dark)">
+          <div className="rounded-xl bg-signal p-4">
+            <PremiumButton surface="dark">Propagovat akci</PremiumButton>
+          </div>
         </Example>
         <Example label="Zpět nahoru (ScrollToTopButton): do lišty, která zůstává vidět při posouvání dlouhé stránky; na začátek stránky, nebo s targetId k sekci, které lišta patří">
           <ScrollToTopButton />

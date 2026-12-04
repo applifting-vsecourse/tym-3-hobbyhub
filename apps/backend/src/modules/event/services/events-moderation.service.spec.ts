@@ -99,6 +99,11 @@ describe('EventsService – moderation (#239)', () => {
       ...audience,
       reason: REASON,
     });
+    // #300: for the people invited to it the event is gone, bell included.
+    expect(notifications.withdrawEventPromotion).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'e1' }),
+      { isEventGone: true },
+    );
   });
 
   it('brings a hidden event back and tells the same people', async () => {
