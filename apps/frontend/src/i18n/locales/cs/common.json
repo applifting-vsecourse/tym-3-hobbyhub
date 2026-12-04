@@ -543,6 +543,49 @@
       "title": "Stránka nenalezena"
     }
   },
+  "eventPromotion": {
+    "done": "Akce je propagovaná, pozvánky jsou na cestě.",
+    "facts": {
+      "how": "Pozvánka přijde e-mailem a do zvonečku.",
+      "label": "Akce získá označení „Propagovaná akce“.",
+      "who": "Lidé, kteří mají tuhle aktivitu mezi oblíbenými a mají to na akci v dosahu."
+    },
+    "failed": "Akci se nepodařilo propagovat. Zkuste to prosím znovu.",
+    "fewerThanFive": "Méně než 5",
+    "loadError": "Propagaci se nepodařilo načíst.",
+    "loading": "Zjišťujeme, koho akce osloví",
+    "once": "Každou akci jde propagovat jen jednou. Když ji pak zrušíte, propagace se nevrací.",
+    "open": "Propagovat akci",
+    "openPromoted": "Propagace akce",
+    "promotedOn": "Akci jste propagovali {{date}}. Podruhé to nejde.",
+    "reached": "lidí dostalo pozvánku na vaši akci",
+    "remaining_few": "Do {{date}} vám zbývají {{count}} propagace z {{limit}}.",
+    "remaining_one": "Do {{date}} vám zbývá {{count}} propagace z {{limit}}.",
+    "remaining_other": "Do {{date}} vám zbývá {{count}} propagací z {{limit}}.",
+    "retry": "Zkusit znovu",
+    "soon": "Akce začíná brzy. E-mail nemusí dorazit včas, ve zvonečku bude pozvánka hned.",
+    "submit": "Propagovat akci",
+    "title": "Propagace akce",
+    "usage": {
+      "empty": "Zatím jste tento měsíc žádnou akci nepropagovali. Propagovat ji můžete v jejím detailu.",
+      "invited": "{{number}} pozvaných",
+      "invitedFew": "méně než 5 pozvaných",
+      "loadError": "Využití propagací se nepodařilo načíst.",
+      "loading": "Načítáme propagace",
+      "title": "Propagace akcí"
+    },
+    "violations": {
+      "ALREADY_PROMOTED": "Akce už byla propagovaná, podruhé to nejde.",
+      "EVENT_FULL": "Akce je plná, pozvaní by se neměli kam přihlásit.",
+      "EVENT_HIDDEN": "Akci skryl správce, propagovat ji teď nejde.",
+      "EVENT_NOT_PUBLIC": "Propagovat jde jen veřejnou akci.",
+      "EVENT_NOT_PUBLISHED": "Propagovat jde jen zveřejněnou akci.",
+      "EVENT_STARTED": "Akce už začala, propagovat ji nejde.",
+      "LIMIT_REACHED": "Všechny propagace z tohoto předplaceného měsíce jste využili. Další budete mít {{date}} s novým zaplaceným měsícem.",
+      "NO_RECIPIENTS": "Teď není koho oslovit: nikdo další v okolí tuhle aktivitu nemá mezi oblíbenými, nebo už dostal dost pozvánek. Propagaci jsme vám neodečetli."
+    },
+    "willReach": "lidí pozveme na vaši akci"
+  },
   "events": {
     "addressVisibility": {
       "afterApproval": "Až schválení účastníci",
@@ -625,6 +668,7 @@
       "missingToMin": "chybí {{count}} do minima",
       "organizedByGroup": "Pořádá skupina",
       "organizer": "Pořádá <profile>{{name}}</profile>",
+      "promoted": "Propagovaná akce",
       "rating": {
         "participantsPrompt_few": "Účastníky můžeš ohodnotit do {{deadline}}. Zbývají {{count}} z {{total}}.",
         "participantsPrompt_one": "Účastníky můžeš ohodnotit do {{deadline}}. Zbývá {{count}} z {{total}}.",
@@ -1718,6 +1762,9 @@
       "label": "Fotka nebo ilustrace (nepovinné)",
       "upload": "Nahrát fotku"
     },
+    "premiumButton": {
+      "hint": "(funkce Premium)"
+    },
     "profileCover": {
       "auto": "Podle prvního sportu",
       "change": "Změnit grafiku",
@@ -1772,6 +1819,7 @@
       "sheetTitle": "Vyberte si obrázek",
       "upload": "Nahrát vlastní fotku"
     },
+    "promotedMark": "Propagovaná akce",
     "roster": {
       "free": "Volné místo",
       "missingToMinimum": "Chybí do minima"
@@ -2079,6 +2127,7 @@
         "organizer": "Správce skryl tvoji akci {{title}}",
         "participant": "Akce {{title}} byla odstraněna správcem"
       },
+      "EVENT_PROMOTED": "Propagovaná akce: {{title}} by tě mohla zajímat",
       "EVENT_REMINDER": {
         "started": "Akce {{title}} začala {{when}}",
         "upcoming": "Akce {{title}} začíná {{when}}"
@@ -2412,6 +2461,12 @@
       "description": "Premium máte do {{date}}. Pak se samo obnoví a strhne se {{price}}."
     },
     "back": "Zpět do nastavení",
+    "benefits": {
+      "channels": "Pozvánka přijde e-mailem i do zvonečku.",
+      "people": "Oslovíte až 50 lidí z okolí, kteří mají stejnou aktivitu mezi oblíbenými.",
+      "promotions": "Každý měsíc můžete propagovat 3 své akce.",
+      "title": "Co premium odemyká"
+    },
     "cancelSheet": {
       "confirm": "Zrušit předplatné",
       "description": "Peníze se nevracejí. Premium vám zůstane do {{date}} a další měsíc se už nestrhne. Do té doby můžete zrušení vzít zpět.",
@@ -2428,7 +2483,6 @@
       "current": "Platíte kartou končící {{last4}}.",
       "startFailed": "Změnu karty se nepodařilo zahájit. Zkuste to prosím znovu."
     },
-    "description": "Měsíční předplatné, které odemyká prémiové funkce HobbyHubu.",
     "gateway": {
       "backToPremium": "Zpět na Premium",
       "behaviour": {
@@ -2455,6 +2509,7 @@
     "loadError": "Předplatné se nepodařilo načíst.",
     "loading": "Načítáme předplatné",
     "offer": {
+      "anytime": "Zrušíte kdykoli",
       "buy": "Předplatit za {{price}} měsíčně",
       "ended": "Vaše premium skončilo {{date}}.",
       "price": "{{price}} měsíčně",
@@ -2498,9 +2553,11 @@
     "state": {
       "active": "Aktivní",
       "cancelled": "Zrušeno",
+      "none": "Zatím bez premia",
       "renewalFailed": "Neobnoví se"
     },
-    "title": "HobbyHub Premium"
+    "title": "HobbyHub Premium",
+    "validUntil": "Platí do {{date}}"
   },
   "profile": {
     "cancel": "Zrušit",

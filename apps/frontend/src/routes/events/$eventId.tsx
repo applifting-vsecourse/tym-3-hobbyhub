@@ -23,6 +23,7 @@ import { FreeSpotWatch } from "@/features/event-interest/components/FreeSpotWatc
 import { InterestAction } from "@/features/event-interest/components/InterestAction"
 import { useToggleEventInterest } from "@/features/event-interest/hooks/useToggleEventInterest"
 import { useToggleFreeSpotWatch } from "@/features/event-interest/hooks/useToggleFreeSpotWatch"
+import { PromoteEventAction } from "@/features/event-promotion/components/PromoteEventAction"
 import { eventDetailQueryOptions } from "@/features/event/api/eventDetailQueryOptions"
 import { eventKeys } from "@/features/event/api/eventKeys"
 import type { EventDetail as EventDetailData } from "@/features/event/api/eventSchemas"
@@ -45,6 +46,7 @@ import {
   type RequestSheetStep,
 } from "@/features/participation-request/components/ParticipationRequestSheet"
 import { decisionMessageOf, ownSeatView } from "@/features/participation-request/lib/joinPanel"
+import { useIsPremium } from "@/features/premium/hooks/usePremium"
 import { eventRatingStateQueryOptions } from "@/features/rating/api/ratingQueryOptions"
 import { RateOrganizerPrompt } from "@/features/rating/components/RateOrganizerPrompt"
 import { RateParticipantsPrompt } from "@/features/rating/components/RateParticipantsPrompt"
@@ -113,6 +115,10 @@ function EventDetailPage() {
   // the answer is 404 for anyone else; the server says whether the period is
   // still on and what was sent.
   const isMainOrganizer = user !== null && user.id === event?.organizerId
+  // #300: promoting is for the main organizer with premium; everyone else does
+  // not see it. Asked only for them.
+  const hasPremium = useIsPremium({ isEnabled: isMainOrganizer })
+  const canPromote = isMainOrganizer && hasPremium
   const canHaveRating =
     !isHidden &&
     user !== null &&
@@ -314,6 +320,16 @@ function EventDetailPage() {
                   event={eventQuery.data}
                   canEdit={!isHidden}
                   surface="dark"
+                  promoteAction={
+                    canPromote ? (
+                      <PromoteEventAction
+                        event={eventQuery.data}
+                        userId={user.id}
+                        surface="dark"
+                        onPromoted={() => void refreshEvent()}
+                      />
+                    ) : undefined
+                  }
                 />
               ) : null
             }

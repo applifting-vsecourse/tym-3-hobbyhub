@@ -65,11 +65,17 @@ export class NotificationEmailsService {
           subject: content.subject,
           html,
           notificationId: notification.id,
+          ...(content.validUntil ? { validUntil: content.validUntil } : {}),
           ...(verified ? {} : { skipReason: 'UNVERIFIED' as const }),
         }));
       }),
     );
     await this.outbox.enqueue(emails);
+  }
+
+  // #300, ADR-0034: what still waits in the queue is not sent any more.
+  withdrawFor(notificationIds: readonly string[]): Promise<void> {
+    return this.outbox.withdraw(notificationIds);
   }
 
   private render(content: NotificationEmailContent): Promise<string> {

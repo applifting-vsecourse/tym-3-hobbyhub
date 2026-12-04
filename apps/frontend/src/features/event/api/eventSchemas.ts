@@ -161,6 +161,11 @@ export const eventListItemSchema = z.object({
   group: z.object({ id: z.string(), name: z.string() }).nullable(),
   /** Per seat in CZK, information only. */
   contributionAmount: z.number().nullable(),
+  /**
+   * #300: its organizer paid to have it sent to people; every page that shows
+   * it says so (visibility matrix).
+   */
+  isPromoted: z.boolean(),
 })
 
 export const eventListSchema = z.object({

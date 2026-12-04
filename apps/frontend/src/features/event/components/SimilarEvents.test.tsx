@@ -51,6 +51,7 @@ const item = (id: string, title: string) => ({
   group: null,
   contributionAmount: null,
   hiddenReason: null,
+  isPromoted: false,
 })
 
 const respondWith = (items: unknown[]) =>

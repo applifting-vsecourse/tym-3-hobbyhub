@@ -50,6 +50,7 @@ const event = (overrides: Partial<EventListItem> = {}): EventListItem => ({
   organizerName: "Jana Nováková",
   group: null,
   contributionAmount: null,
+  isPromoted: false,
   ...overrides,
 })
 
@@ -94,6 +95,23 @@ describe("EventList", () => {
 
     expect(screen.getByText("Pořádá Jana Nováková · Zdarma")).toBeInTheDocument()
     expect(screen.getByText("Pořádá Florbal Kobylisy · 80 Kč")).toBeInTheDocument()
+  })
+
+  // #300: paid promotion is labelled wherever the event is listed (visibility matrix).
+  it("marks a promoted event with a crown after its title, and only that one", () => {
+    render(
+      <EventList
+        activityLabel={(activity) => activity.name}
+        events={[event({ isPromoted: true }), event({ id: "e2", title: "Volejbal" })]}
+        total={2}
+        now={NOW}
+      />,
+    )
+
+    expect(
+      screen.getByRole("heading", { name: "Čtvrteční florbal Propagovaná akce" }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: "Volejbal" })).toBeInTheDocument()
   })
 
   it("lists events nearest first with their distance and day, without day headings", () => {

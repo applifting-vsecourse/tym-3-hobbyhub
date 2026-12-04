@@ -183,6 +183,10 @@ export function EventDetail({
             {event.visibility === "GROUP_ONLY" ? (
               <StatusBadge status="neutral">{t("events.detail.groupOnly")}</StatusBadge>
             ) : null}
+            {/* #300: paid promotion is labelled for everyone (visibility matrix). */}
+            {event.isPromoted ? (
+              <StatusBadge status="neutral">{t("events.detail.promoted")}</StatusBadge>
+            ) : null}
             {isHidden ? (
               <StatusBadge status="neutral">{t("events.detail.hidden.badge")}</StatusBadge>
             ) : null}

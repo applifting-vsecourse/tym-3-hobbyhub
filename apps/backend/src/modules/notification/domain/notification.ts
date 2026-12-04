@@ -29,6 +29,7 @@ export const NOTIFICATION_TYPES = [
   'HOSTED_RATING_PROMPT',
   'FRIEND_REQUEST',
   'FRIEND_REQUEST_ACCEPTED',
+  'EVENT_PROMOTED',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
@@ -63,6 +64,8 @@ export const NOTIFICATION_TYPES_BY_KIND = {
     'HOSTED_EVENT_REMINDER',
     'RATING_PROMPT',
     'HOSTED_RATING_PROMPT',
+    // #300: a paid invitation to an event the person may like.
+    'EVENT_PROMOTED',
   ],
   groups: ['GROUP_INVITATION'],
   other: ['ONBOARDING_SERIES', 'MONTHLY_RECOMMENDATION', 'REPORT_RESOLVED'],
@@ -120,7 +123,8 @@ export type NotificationPayload = {
   // EVENT_REMINDER, HOSTED_EVENT_REMINDER
   reminder?: EventReminderKind;
   // EVENT_REMINDER, HOSTED_EVENT_REMINDER: the start the reminder was for, an
-  // ISO date (JSON has no dates).
+  // ISO date (JSON has no dates). EVENT_PROMOTED: the start the invitation
+  // was for.
   startsAt?: string;
   // HOSTED_EVENT_REMINDER
   occupancy?: ReminderOccupancy;
@@ -128,6 +132,9 @@ export type NotificationPayload = {
   prompt?: RatingPromptKind;
   // RATING_PROMPT, HOSTED_RATING_PROMPT: the last moment to rate, an ISO date.
   deadline?: string;
+  // EVENT_PROMOTED, for its e-mail only: what is played and in which city;
+  // null for an online event. Never more of the address (ADR-0034).
+  promotion?: { activity: string; city: string | null };
 };
 
 export type NotificationPerson = { id: string; name: string };
