@@ -126,9 +126,14 @@ export async function resetExamplePromotions(
     select: { id: true },
   });
   if (!promoter) return;
-  await prisma.notification.deleteMany({
-    where: { type: 'EVENT_PROMOTED', actorId: promoter.id },
+  const invitations = { type: 'EVENT_PROMOTED' as const, actorId: promoter.id };
+  // The e-mails still waiting go with them, or they would reach Mailpit after
+  // the seed all the same: the delivery outlives its notification.
+  await prisma.emailDelivery.updateMany({
+    where: { status: 'PENDING', notification: invitations },
+    data: { status: 'SKIPPED', skipReason: 'WITHDRAWN', html: '' },
   });
+  await prisma.notification.deleteMany({ where: invitations });
   await prisma.eventPromotion.deleteMany({
     where: { promoterId: promoter.id },
   });
