@@ -284,6 +284,20 @@ describeDb('event promotions in the database (#300)', () => {
       expect(results.filter((result) => result.ok)).toHaveLength(1);
     });
 
+    it('sends nothing for an event filled since the service looked', async () => {
+      const organizer = await aPlayer();
+      const eventId = await anEvent(organizer, {
+        maxParticipants: 2,
+        externalOccupiedSpots: 2,
+      });
+      await aPlayer();
+
+      await expect(promote(eventId, organizer)).resolves.toEqual({ ok: false });
+      await expect(
+        prisma.eventPromotion.count({ where: { eventId } }),
+      ).resolves.toBe(0);
+    });
+
     it('never goes over the organizer’s limit at the same time', async () => {
       const organizer = await aPlayer();
       await aPlayer();

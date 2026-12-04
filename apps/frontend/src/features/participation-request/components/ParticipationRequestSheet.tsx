@@ -193,8 +193,12 @@ function SentView({
         capacity={event.max}
       />
       <p className="typo-body text-muted-foreground">{text}</p>
-      <div className="flex w-full flex-col items-start rounded-lg border border-border px-4 pt-3 text-left">
-        <StatusBadge status={status} />
+      {/* No `items-start` here: the row is a size container, so it takes no
+          width from its content, and a shrink-wrapped one hides the title. */}
+      <div className="flex w-full flex-col rounded-lg border border-border px-4 pt-3 text-left">
+        <div>
+          <StatusBadge status={status} />
+        </div>
         <RequestedEventRow event={event} />
       </div>
     </div>
