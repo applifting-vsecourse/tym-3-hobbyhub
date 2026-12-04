@@ -30,6 +30,12 @@ export const NOTIFICATION_TYPES = [
   'FRIEND_REQUEST',
   'FRIEND_REQUEST_ACCEPTED',
   'EVENT_PROMOTED',
+  // #309, ADR-0038: the recipient's own premium.
+  'PREMIUM_PAID',
+  'PREMIUM_RENEWED',
+  'PREMIUM_RENEWAL_FAILED',
+  'PREMIUM_ENDING',
+  'PREMIUM_CARD_CHANGED',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
@@ -68,7 +74,17 @@ export const NOTIFICATION_TYPES_BY_KIND = {
     'EVENT_PROMOTED',
   ],
   groups: ['GROUP_INVITATION'],
-  other: ['ONBOARDING_SERIES', 'MONTHLY_RECOMMENDATION', 'REPORT_RESOLVED'],
+  other: [
+    'ONBOARDING_SERIES',
+    'MONTHLY_RECOMMENDATION',
+    'REPORT_RESOLVED',
+    // #309: the recipient's own premium.
+    'PREMIUM_PAID',
+    'PREMIUM_RENEWED',
+    'PREMIUM_RENEWAL_FAILED',
+    'PREMIUM_ENDING',
+    'PREMIUM_CARD_CHANGED',
+  ],
 } as const satisfies Record<NotificationKind, readonly NotificationType[]>;
 
 export const notificationTypesOf = (
@@ -135,7 +151,21 @@ export type NotificationPayload = {
   // EVENT_PROMOTED, for its e-mail only: what is played and in which city;
   // null for an online event. Never more of the address (ADR-0034).
   promotion?: { activity: string; city: string | null };
+  // PREMIUM_PAID, PREMIUM_RENEWED, PREMIUM_RENEWAL_FAILED, PREMIUM_ENDING: the
+  // end of the paid period, an ISO date, for the bell only (ADR-0038). Never
+  // the amount nor the card.
+  premiumUntil?: string;
 };
+
+// #309, ADR-0038: what happened to the recipient's own premium.
+export type PremiumNotificationType = Extract<
+  NotificationType,
+  | 'PREMIUM_PAID'
+  | 'PREMIUM_RENEWED'
+  | 'PREMIUM_RENEWAL_FAILED'
+  | 'PREMIUM_ENDING'
+  | 'PREMIUM_CARD_CHANGED'
+>;
 
 export type NotificationPerson = { id: string; name: string };
 export type NotificationEvent = { id: string; title: string };

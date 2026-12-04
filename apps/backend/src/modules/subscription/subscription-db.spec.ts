@@ -400,6 +400,73 @@ describeDb('subscriptions in the database (#297)', () => {
     });
   });
 
+  // #309, ADR-0038: a cancelled subscription is told once per period end.
+  describe('telling of the end of premium', () => {
+    const DAY = 24 * 60 * 60 * 1000;
+    const aSubscription = async (
+      data: { cancelAtPeriodEnd: boolean; endsIn: number },
+      status: 'ACTIVE' | 'BLOCKED' = 'ACTIVE',
+    ): Promise<string> => {
+      const userId = await aUser();
+      if (status !== 'ACTIVE') {
+        await prisma.user.update({ where: { id: userId }, data: { status } });
+      }
+      await prisma.subscription.create({
+        data: {
+          userId,
+          status: 'ACTIVE',
+          currentPeriodStart: new Date(now.getTime() - 20 * DAY),
+          currentPeriodEnd: new Date(now.getTime() + data.endsIn),
+          cancelAtPeriodEnd: data.cancelAtPeriodEnd,
+        },
+      });
+      return userId;
+    };
+    const claimedOf = async (at = now): Promise<string[]> =>
+      (await repository.claimEndingNotices(at))
+        .map((claim) => claim.userId)
+        .filter((id) => userIds.includes(id));
+
+    it('claims a cancelled one ending within 3 days, once', async () => {
+      const ending = await aSubscription({
+        cancelAtPeriodEnd: true,
+        endsIn: 2 * DAY,
+      });
+      await aSubscription({ cancelAtPeriodEnd: true, endsIn: 5 * DAY });
+      await aSubscription({ cancelAtPeriodEnd: false, endsIn: 2 * DAY });
+      await aSubscription(
+        { cancelAtPeriodEnd: true, endsIn: 2 * DAY },
+        'BLOCKED',
+      );
+
+      expect(await claimedOf()).toEqual([ending]);
+      expect(await claimedOf()).toEqual([]);
+    });
+
+    it('does not tell twice when the cancellation is taken back and made again', async () => {
+      const userId = await aSubscription({
+        cancelAtPeriodEnd: true,
+        endsIn: 2 * DAY,
+      });
+      expect(await claimedOf()).toEqual([userId]);
+
+      await repository.setCancelAtPeriodEnd(userId, false);
+      await repository.setCancelAtPeriodEnd(userId, true);
+
+      expect(await claimedOf()).toEqual([]);
+    });
+
+    it('claims it once when two passes run at once', async () => {
+      const userId = await aSubscription({
+        cancelAtPeriodEnd: true,
+        endsIn: 2 * DAY,
+      });
+
+      const [first, second] = await Promise.all([claimedOf(), claimedOf()]);
+      expect([...first, ...second]).toEqual([userId]);
+    });
+  });
+
   it('lists who has premium', async () => {
     const [paid, unpaid] = [await aUser(), await aUser()];
     await pay(paid, await pendingPayment(paid));

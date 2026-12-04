@@ -1,3 +1,4 @@
+import { NotificationsService } from '@/modules/notification/services/notifications.service';
 import {
   accountViolations,
   cancelViolations,
@@ -80,6 +81,7 @@ export class SubscriptionsService {
     private readonly gateway: PaymentGateway,
     private readonly refunds: SubscriptionRefundsService,
     private readonly config: Config,
+    private readonly notifications: NotificationsService,
   ) {}
 
   async getMine(
@@ -207,6 +209,19 @@ export class SubscriptionsService {
           currency: payment.currency,
         });
       }
+      // #309, ADR-0038: a new card for the renewals, told once; mail too, in
+      // case it was not the owner who changed it.
+      if (
+        decided &&
+        result.outcome === 'SUCCEEDED' &&
+        result.paymentMethodId !== null
+      ) {
+        await this.notifications.notifyPremium({
+          type: 'PREMIUM_CARD_CHANGED',
+          owner: user,
+          premiumUntil: null,
+        });
+      }
       return {
         outcome: result.outcome,
         purpose: 'CARD_CHANGE',
@@ -239,6 +254,15 @@ export class SubscriptionsService {
         );
       }
     }
+    const view = await this.getMine(user, now);
+    // #309, ADR-0038: premium bought, told once, by whoever decided it.
+    if (decided === 'APPLIED' && result.outcome === 'SUCCEEDED') {
+      await this.notifications.notifyPremium({
+        type: 'PREMIUM_PAID',
+        owner: user,
+        premiumUntil: view.subscription?.currentPeriodEnd ?? null,
+      });
+    }
     // The same result brought again says what was decided the first time.
     const isRefunded =
       decided === 'REFUND_DUE' ||
@@ -247,7 +271,7 @@ export class SubscriptionsService {
     return {
       outcome: isRefunded ? 'REFUNDED' : result.outcome,
       purpose: 'SUBSCRIPTION',
-      ...(await this.getMine(user, now)),
+      ...view,
     };
   }
 

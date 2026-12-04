@@ -1,3 +1,4 @@
+import { NotificationsService } from '@/modules/notification/services/notifications.service';
 import { addMonth, Payment } from '@/modules/subscription/domain/subscription';
 import {
   RenewalCandidate,
@@ -8,7 +9,7 @@ import { mock, MockProxy } from 'jest-mock-extended';
 import { SubscriptionRefundsService } from './subscription-refunds.service';
 import { SubscriptionRenewalsService } from './subscription-renewals.service';
 
-// #297, ADR-0032: the hourly renewals.
+// #297, ADR-0032: the hourly renewals; #309, ADR-0038: what the owner hears.
 
 const NOW = new Date('2030-01-15T12:00:00Z');
 const MINUTE = 60 * 1000;
@@ -48,10 +49,17 @@ describe('SubscriptionRenewalsService', () => {
     repository: MockProxy<SubscriptionRepository>;
     gateway: MockProxy<PaymentGateway>;
     refunds: MockProxy<SubscriptionRefundsService>;
+    notifications: MockProxy<NotificationsService>;
     service: SubscriptionRenewalsService;
   } => {
     const repository = mock<SubscriptionRepository>();
     repository.findRenewalCandidates.mockResolvedValue(candidates);
+    repository.expire.mockResolvedValue(true);
+    repository.claimEndingNotices.mockResolvedValue([]);
+    repository.findSubscription.mockResolvedValue({
+      ...candidate(),
+      currentPeriodEnd: addMonth(later(30 * MINUTE)),
+    });
     repository.claimRenewal.mockResolvedValue(claimed);
     repository.decidePayment.mockResolvedValue('APPLIED');
     const gateway = mock<PaymentGateway>();
@@ -60,11 +68,18 @@ describe('SubscriptionRenewalsService', () => {
       gatewayPaymentId: 'pi9',
     });
     const refunds = mock<SubscriptionRefundsService>();
+    const notifications = mock<NotificationsService>();
     return {
       repository,
       gateway,
       refunds,
-      service: new SubscriptionRenewalsService(repository, gateway, refunds),
+      notifications,
+      service: new SubscriptionRenewalsService(
+        repository,
+        gateway,
+        refunds,
+        notifications,
+      ),
     };
   };
 
@@ -223,5 +238,99 @@ describe('SubscriptionRenewalsService', () => {
     await expect(service.tick(NOW)).resolves.toBeUndefined();
     expect(repository.decidePayment).toHaveBeenCalledTimes(1);
     expect(repository.decidePayment.mock.calls[0][0].userId).toBe('u2');
+  });
+
+  describe('telling the owner (#309)', () => {
+    it('confirms a renewal, with the new end of premium', async () => {
+      const { service, notifications } = setup([candidate()]);
+
+      await service.tick(NOW);
+      expect(notifications.notifyPremium).toHaveBeenCalledWith({
+        type: 'PREMIUM_RENEWED',
+        owner: { id: 'u1' },
+        premiumUntil: addMonth(later(30 * MINUTE)),
+      });
+    });
+
+    it('tells of a declined renewal, and until when premium runs', async () => {
+      const { service, gateway, notifications } = setup([candidate()]);
+      gateway.chargeSaved.mockResolvedValue({
+        outcome: 'FAILED',
+        gatewayPaymentId: 'pi9',
+      });
+
+      await service.tick(NOW);
+      expect(notifications.notifyPremium).toHaveBeenCalledWith({
+        type: 'PREMIUM_RENEWAL_FAILED',
+        owner: { id: 'u1' },
+        premiumUntil: later(30 * MINUTE),
+      });
+    });
+
+    it('tells nothing when another pass decided it, nor of a refund', async () => {
+      const first = setup([candidate()]);
+      first.repository.decidePayment.mockResolvedValue('ALREADY_DECIDED');
+      await first.service.tick(NOW);
+      expect(first.notifications.notifyPremium).not.toHaveBeenCalled();
+
+      const second = setup([candidate()]);
+      second.repository.decidePayment.mockResolvedValue('REFUND_DUE');
+      await second.service.tick(NOW);
+      expect(second.notifications.notifyPremium).not.toHaveBeenCalled();
+    });
+
+    it('tells of a renewal without a card once, by the pass that ended it', async () => {
+      const { service, repository, notifications } = setup([
+        candidate({ paymentMethodId: null }),
+      ]);
+
+      await service.tick(NOW);
+      expect(notifications.notifyPremium).toHaveBeenCalledWith(
+        expect.objectContaining({ type: 'PREMIUM_RENEWAL_FAILED' }),
+      );
+
+      notifications.notifyPremium.mockClear();
+      repository.expire.mockResolvedValue(false);
+      await service.tick(NOW);
+      expect(notifications.notifyPremium).not.toHaveBeenCalled();
+    });
+
+    it('tells a closed account nothing, nor a cancelled one that ran out', async () => {
+      const { service, notifications } = setup([
+        candidate({ userStatus: 'BLOCKED' }),
+        candidate({
+          userId: 'u2',
+          cancelAtPeriodEnd: true,
+          currentPeriodEnd: later(-MINUTE),
+        }),
+      ]);
+
+      await service.tick(NOW);
+      expect(notifications.notifyPremium).not.toHaveBeenCalled();
+    });
+
+    it('tells the owners whose cancelled premium ends within days', async () => {
+      const { service, repository, notifications } = setup([]);
+      const end = later(2 * 24 * 60 * MINUTE);
+      repository.claimEndingNotices.mockResolvedValue([
+        { userId: 'u3', currentPeriodEnd: end },
+      ]);
+
+      await service.tick(NOW);
+      expect(repository.claimEndingNotices).toHaveBeenCalledWith(NOW);
+      expect(notifications.notifyPremium).toHaveBeenCalledWith({
+        type: 'PREMIUM_ENDING',
+        owner: { id: 'u3' },
+        premiumUntil: end,
+      });
+    });
+
+    it('still retries the refunds when telling of endings fails', async () => {
+      const { service, repository, refunds } = setup([]);
+      repository.claimEndingNotices.mockRejectedValue(new Error('db'));
+
+      await expect(service.tick(NOW)).resolves.toBeUndefined();
+      expect(refunds.retryStuck).toHaveBeenCalledWith(NOW);
+    });
   });
 });
