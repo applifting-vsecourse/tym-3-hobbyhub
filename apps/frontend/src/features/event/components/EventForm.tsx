@@ -10,6 +10,8 @@ import { AppForm } from "@/components/form/AppForm"
 import { ActivityCombobox } from "@/components/hobbyhub/ActivityCombobox"
 import { AddressSearch } from "@/components/hobbyhub/AddressSearch"
 import { Counter } from "@/components/hobbyhub/Counter"
+import { eventPhotoOf, isSendableEventPhoto } from "@/components/hobbyhub/eventPhotoSource"
+import { ProfileCoverPicker } from "@/components/hobbyhub/ProfileCoverPicker"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import {
@@ -124,6 +126,9 @@ const createSchema = (t: TFunction, now: () => Date, approvedCount: number, isOn
         latitude: z.number().nullable(),
         longitude: z.number().nullable(),
         positionOf: z.string(),
+        // #319: an id of the app's covers, an own picture as a data URL, or none.
+        // A seeded photo (an address) is kept as it is and not sent again.
+        imageUrl: z.string().nullable(),
         minParticipants: people.min(1),
         maxParticipants: people.min(1),
         externalOccupiedSpots: people,
@@ -229,6 +234,7 @@ const defaultValues = (t: TFunction): FormValues => ({
   latitude: null,
   longitude: null,
   positionOf: "",
+  imageUrl: null,
   minParticipants: 2,
   maxParticipants: 4,
   externalOccupiedSpots: 0,
@@ -282,6 +288,7 @@ const valuesOfEvent = (event: Event): FormValues => {
     equipment: event.equipment ?? "",
     externalChatUrl: event.externalChatUrl ?? "",
     contact: event.contact ?? "",
+    imageUrl: event.imageUrl,
     venueType: event.venueType,
     addressVisibility: event.isAddressPublic ? "public" : "afterApproval",
     approvalMode: event.approvalMode,
@@ -342,6 +349,9 @@ const toInput = (values: FormValues): UpdateEventInput => {
         : Number(values.contributionAmount.trim().replace(",", ".")),
     contributionNote: values.contributionNote.trim() || undefined,
     externalChatUrl: values.externalChatUrl.trim() || undefined,
+    ...(values.imageUrl === null || isSendableEventPhoto(values.imageUrl)
+      ? { imageUrl: values.imageUrl }
+      : {}),
     contact: values.contact.trim() || undefined,
   }
 }
@@ -628,7 +638,7 @@ function StepFields({ step, ...activityProps }: ActivityFieldProps & { readonly 
     case "who":
       return <WhoFields />
     case "details":
-      return <DetailsFields />
+      return <DetailsFields activities={activityProps.activities} />
   }
 }
 
@@ -951,12 +961,34 @@ function WhoFields() {
   )
 }
 
-function DetailsFields() {
+function DetailsFields({ activities }: { readonly activities: ActivityOption[] }) {
   const { t } = useTranslation()
   const form = useFormContext<FormValues>()
+  const activityId = useWatch({ control: form.control, name: "activityId" })
+  const activityIcon = activities.find((candidate) => candidate.id === activityId)?.icon
 
   return (
     <>
+      <FormField
+        control={form.control}
+        name="imageUrl"
+        render={({ field }) => (
+          // Chosen from the app's pictures or uploaded, as the cover of a profile.
+          <ProfileCoverPicker
+            value={field.value}
+            firstActivityIcon={activityIcon}
+            onChange={(value) => form.setValue("imageUrl", value, { shouldDirty: true })}
+            isNoneBlank
+            texts={{
+              label: t("events.fields.photo"),
+              change: t("events.form.photoChange"),
+              sheetTitle: t("events.form.photoSheetTitle"),
+              sheetDescription: t("events.form.photoSheetDescription"),
+              auto: t("events.form.photoNone"),
+            }}
+          />
+        )}
+      />
       <FormField
         control={form.control}
         name="description"
@@ -1034,6 +1066,7 @@ function PreviewFromForm({ activities }: { readonly activities: ActivityOption[]
     minParticipants,
     maxParticipants,
     externalOccupiedSpots,
+    imageUrl,
   ] = useWatch({
     control,
     name: [
@@ -1046,6 +1079,7 @@ function PreviewFromForm({ activities }: { readonly activities: ActivityOption[]
       "minParticipants",
       "maxParticipants",
       "externalOccupiedSpots",
+      "imageUrl",
     ],
   })
   const activity = activities.find((candidate) => candidate.id === activityId)
@@ -1059,13 +1093,14 @@ function PreviewFromForm({ activities }: { readonly activities: ActivityOption[]
       taken={externalOccupiedSpots}
       min={minParticipants}
       max={maxParticipants}
+      photo={eventPhotoOf(imageUrl)}
     />
   )
 }
 
 type TextFieldProps = Omit<ComponentProps<typeof Input>, "name"> & {
   // The position is no text: it comes from the suggested address.
-  readonly name: Exclude<keyof FormValues, "latitude" | "longitude">
+  readonly name: Exclude<keyof FormValues, "latitude" | "longitude" | "imageUrl">
   readonly label: string
   readonly description?: string
 }

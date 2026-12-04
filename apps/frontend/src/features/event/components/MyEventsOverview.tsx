@@ -5,6 +5,7 @@ import { Ellipsis } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import { ROUTES } from "@/app/routes"
+import { eventPhotoOf } from "@/components/hobbyhub/eventPhotoSource"
 import { Loader } from "@/components/hobbyhub/Loader"
 import { PageTab, PageTabs } from "@/components/hobbyhub/PageTabs"
 import { ScheduleRow } from "@/components/hobbyhub/ScheduleRow"
@@ -488,7 +489,7 @@ function InterestedEvents({
           min={event.minParticipants}
           max={event.maxParticipants}
           // The title next to it says what the photo shows.
-          photo={event.imageUrl ? { src: event.imageUrl, alt: "" } : undefined}
+          photo={eventPhotoOf(event.imageUrl)}
           activity={event.activity.icon}
           details={eventHostAndPrice(t, event, i18n.language)}
           className="border-t-0"
@@ -641,7 +642,7 @@ export function MyEventsOverview({
             min={event.minParticipants}
             max={event.maxParticipants}
             // The title next to it says what the photo shows.
-            photo={event.imageUrl ? { src: event.imageUrl, alt: "" } : undefined}
+            photo={eventPhotoOf(event.imageUrl)}
             activity={event.activity.icon}
             // Who runs it says nothing new on the person's own events.
             details={

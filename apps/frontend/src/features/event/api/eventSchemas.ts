@@ -45,6 +45,7 @@ export const eventSchema = z.object({
   title: z.string(),
   description: z.string(),
   equipment: z.string().nullable(),
+  imageUrl: z.string().nullable(),
   status: z.enum(["DRAFT", "PUBLISHED", "CANCELLED", "FINISHED", "NOT_HELD"]),
   visibility: z.enum(["PUBLIC", "GROUP_ONLY", "PRIVATE"]),
   venueType: z.enum(VENUE_TYPES),
@@ -118,6 +119,8 @@ export type CreateEventInput = {
   /** Shown to approved participants only. */
   externalChatUrl?: string
   contact?: string
+  /** An id of the app's covers or an own WebP data URL; null (an edit) removes the photo, left out keeps it. */
+  imageUrl?: string | null
 }
 
 /**

@@ -214,6 +214,38 @@ describe('CreateEventDto', () => {
       });
     });
 
+    it('takes the id of a cover or an own WebP picture, or none', async () => {
+      await expect(
+        validate({ ...validBody, imageUrl: 'florbal' }),
+      ).resolves.toMatchObject({ imageUrl: 'florbal' });
+      const own = 'data:image/webp;base64,UklGRg==';
+      await expect(
+        validate({ ...validBody, imageUrl: own }),
+      ).resolves.toMatchObject({ imageUrl: own });
+      await expect(
+        validate({ ...validBody, imageUrl: null }),
+      ).resolves.toMatchObject({ imageUrl: null });
+      await expect(validate(validBody)).resolves.not.toHaveProperty(
+        'imageUrl',
+        expect.anything(),
+      );
+    });
+
+    it.each([
+      ['a link as the photo', { imageUrl: 'https://example.com/a.png' }],
+      ['a PNG data URL', { imageUrl: 'data:image/png;base64,iVBORw0KGgo=' }],
+      ['a script as the photo', { imageUrl: 'javascript:alert(1)' }],
+      ['an empty photo', { imageUrl: '' }],
+      [
+        'a picture over 2 MB',
+        { imageUrl: 'data:image/webp;base64,' + 'A'.repeat(2796228) },
+      ],
+    ])('refuses %s', async (_, override) => {
+      await expect(
+        validate({ ...validBody, ...override }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+    });
+
     it.each([
       [
         'a chat link that is not http(s)',

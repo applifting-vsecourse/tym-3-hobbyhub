@@ -312,6 +312,7 @@ describe("EventForm on a phone", () => {
       externalOccupiedSpots: 4,
       contributionAmount: 80,
       contributionNote: "na místě",
+      imageUrl: null,
     })
   })
 
@@ -463,6 +464,7 @@ const EXISTING: Event = {
   title: "Čtvrteční florbal",
   description: "Přátelský zápas.",
   equipment: null,
+  imageUrl: null,
   status: "PUBLISHED",
   visibility: "PUBLIC",
   venueType: "PLACE",
@@ -521,6 +523,46 @@ describe("EventForm editing an event", () => {
 
     expect(onSubmit).toHaveBeenCalledWith(
       expect.objectContaining({ title: "Páteční florbal", activityId: "a-florbal" }),
+    )
+  })
+
+  it("saves the photo picked from the app's pictures", async () => {
+    const { onSubmit, user } = await renderForm({ event: EXISTING })
+
+    await continueToNextStep(user)
+    await continueToNextStep(user)
+    await user.click(screen.getByRole("button", { name: "Změnit fotku" }))
+    await user.click(await screen.findByRole("button", { name: "Volejbal" }))
+    await user.click(screen.getByRole("button", { name: "Uložit změny" }))
+
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ imageUrl: "volejbal" }))
+  })
+
+  it("takes the photo away when none is chosen", async () => {
+    const { onSubmit, user } = await renderForm({
+      event: { ...EXISTING, imageUrl: "florbal" },
+    })
+
+    await continueToNextStep(user)
+    await continueToNextStep(user)
+    await user.click(screen.getByRole("button", { name: "Změnit fotku" }))
+    await user.click(await screen.findByRole("button", { name: /Bez fotky/ }))
+    await user.click(screen.getByRole("button", { name: "Uložit změny" }))
+
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ imageUrl: null }))
+  })
+
+  it("does not send an older photo that is an address, so the event keeps it", async () => {
+    const { onSubmit, user } = await renderForm({
+      event: { ...EXISTING, imageUrl: "https://example.com/photo.jpg" },
+    })
+
+    await continueToNextStep(user)
+    await continueToNextStep(user)
+    await user.click(screen.getByRole("button", { name: "Uložit změny" }))
+
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.not.objectContaining({ imageUrl: expect.anything() as unknown }),
     )
   })
 

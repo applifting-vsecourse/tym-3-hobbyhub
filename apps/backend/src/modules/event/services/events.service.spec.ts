@@ -41,6 +41,7 @@ const anEvent = (overrides: Partial<Event> = {}): Event => ({
   title: 'Čtvrteční florbal',
   description: 'Rekreační hra pro mírně pokročilé.',
   equipment: null,
+  imageUrl: null,
   status: 'PUBLISHED',
   visibility: 'PUBLIC',
   venueType: 'PLACE',
