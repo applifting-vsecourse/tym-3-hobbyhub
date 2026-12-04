@@ -9,6 +9,7 @@ import {
   NotificationPage,
   NotificationPayload,
   Page,
+  PremiumNotificationType,
   RatingPromptKind,
   recipientsExcept,
   ReminderOccupancy,
@@ -478,6 +479,25 @@ export class NotificationsService {
         error instanceof Error ? error.stack : String(error),
       );
     }
+  }
+
+  // #309, ADR-0038: something happened to the owner's own premium. Nobody
+  // caused it and only the owner hears of it. The caller tells only once per
+  // payment, card or period; `premiumUntil` is the end of the paid period,
+  // none for a new card.
+  async notifyPremium(input: {
+    type: PremiumNotificationType;
+    owner: Who;
+    premiumUntil: Date | null;
+  }): Promise<void> {
+    await this.record({
+      type: input.type,
+      recipientIds: [input.owner.id],
+      actorId: null,
+      payload: input.premiumUntil
+        ? { premiumUntil: input.premiumUntil.toISOString() }
+        : {},
+    });
   }
 
   // #228: the recipient decided the request, wherever: its notification is

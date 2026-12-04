@@ -1,4 +1,5 @@
 import { PrismaModule } from '@/core/prisma/prisma.module';
+import { NotificationModule } from '@/modules/notification/notification.module';
 import { AuthModule } from '@/shared/auth/auth.module';
 import { Config } from '@/shared/config/config.service';
 import { PaymentGatewayModule } from '@/shared/payment-gateway/payment-gateway.module';
@@ -17,6 +18,8 @@ import { SubscriptionsService } from './services/subscriptions.service';
     AuthModule,
     PrismaModule,
     PaymentGatewayModule,
+    // #309, ADR-0038: the owner hears of their premium.
+    NotificationModule,
     ConfigModule.forRootAsync(Config, { validate: true }),
   ],
   controllers: [SubscriptionsController],

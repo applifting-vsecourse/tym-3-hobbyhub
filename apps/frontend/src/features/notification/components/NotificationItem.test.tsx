@@ -39,6 +39,7 @@ const aFriendRequest = (
   reminder: null,
   reason: null,
   ratingPrompt: null,
+  premiumUntil: null,
   ...overrides,
 })
 
@@ -168,5 +169,24 @@ describe("NotificationItem, an accepted request (#228)", () => {
       await screen.findByRole("link", { name: /Jana přijal\(a\) vaši žádost o přátelství/ }),
     ).toHaveAttribute("href", "/profile/u3")
     expect(screen.queryByRole("button")).toBeNull()
+  })
+})
+
+describe("NotificationItem, the recipient's premium (#309)", () => {
+  it("leads to the page of premium", async () => {
+    await renderItem(
+      aFriendRequest("PENDING", {
+        type: "PREMIUM_RENEWAL_FAILED",
+        actor: null,
+        friendRequest: null,
+        premiumUntil: new Date(2030, 1, 15, 12, 0),
+      }),
+    )
+
+    expect(
+      await screen.findByRole("link", {
+        name: /Platba za další měsíc HobbyHub Premium se nepovedla/,
+      }),
+    ).toHaveAttribute("href", "/premium")
   })
 })

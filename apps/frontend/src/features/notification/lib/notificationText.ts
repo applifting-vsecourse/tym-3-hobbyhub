@@ -17,10 +17,21 @@ export type NotificationTarget =
   | { kind: "group"; groupId: string }
   | { kind: "profile"; userId: string }
   | { kind: "myEvents" }
+  | { kind: "premium" }
   | null
+
+/** #309, ADR-0038: what happened to the recipient's own premium. */
+const PREMIUM_TYPES: readonly Notification["type"][] = [
+  "PREMIUM_PAID",
+  "PREMIUM_RENEWED",
+  "PREMIUM_RENEWAL_FAILED",
+  "PREMIUM_ENDING",
+  "PREMIUM_CARD_CHANGED",
+]
 
 export function notificationTarget(notification: Notification): NotificationTarget {
   const { type, event, group, actor } = notification
+  if (PREMIUM_TYPES.includes(type)) return { kind: "premium" }
   // #228: a friend request and its acceptance lead to the other person.
   if (type === "FRIEND_REQUEST" || type === "FRIEND_REQUEST_ACCEPTED") {
     return actor ? { kind: "profile", userId: actor.id } : null
@@ -158,6 +169,20 @@ export function notificationText(
       const until = startsWhen(t, ratingPrompt.deadline, now, locale)
       return t(`notifications.text.${type}.${ratingPrompt.kind}`, { title, until })
     }
+    // #309: until when premium runs, never the amount nor the card.
+    case "PREMIUM_PAID":
+    case "PREMIUM_RENEWED":
+    case "PREMIUM_RENEWAL_FAILED":
+    case "PREMIUM_ENDING": {
+      const { premiumUntil } = notification
+      return premiumUntil
+        ? t(`notifications.text.${type}.dated`, {
+            date: new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(premiumUntil),
+          })
+        : t(`notifications.text.${type}.undated`)
+    }
+    case "PREMIUM_CARD_CHANGED":
+      return t("notifications.text.PREMIUM_CARD_CHANGED")
     case "FRIEND_REQUEST":
       return t("notifications.text.FRIEND_REQUEST", { name })
     case "FRIEND_REQUEST_ACCEPTED":

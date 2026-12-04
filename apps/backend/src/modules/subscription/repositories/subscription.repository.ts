@@ -2,6 +2,9 @@ import { PrismaService } from '@/core/prisma/prisma.service';
 import { Prisma } from '@/generated/prisma/client';
 import {
   AccountStatus,
+  ENDING_NOTICE_LEAD_MS,
+  isAccountClosed,
+  isEndingNoticeDue,
   PaidPeriod,
   Payment,
   PaymentStatus,
@@ -352,11 +355,69 @@ export class SubscriptionRepository {
   }
 
   /** Stops the renewals; the paid period still runs to its end. */
-  async expire(userId: string): Promise<void> {
-    await this.prisma.subscription.updateMany({
+  /** False when it was not active, so this call ended nothing (#309). */
+  async expire(userId: string): Promise<boolean> {
+    const { count } = await this.prisma.subscription.updateMany({
       where: { userId, status: 'ACTIVE' },
       data: { status: 'EXPIRED' },
     });
+    return count > 0;
+  }
+
+  /**
+   * #309, ADR-0038: the cancelled subscriptions whose premium ends soon and
+   * whose owner was not told yet, marked as told. Each is marked by a write
+   * that holds only while the notice is still due, so two passes never claim
+   * the same one; the caller tells exactly those returned. Closed accounts
+   * are left out: they renew nothing and hear nothing.
+   */
+  async claimEndingNotices(
+    now: Date,
+  ): Promise<{ userId: string; currentPeriodEnd: Date }[]> {
+    const rows = await this.prisma.subscription.findMany({
+      where: {
+        status: 'ACTIVE',
+        cancelAtPeriodEnd: true,
+        currentPeriodEnd: {
+          gt: now,
+          lte: new Date(now.getTime() + ENDING_NOTICE_LEAD_MS),
+        },
+      },
+      select: {
+        userId: true,
+        status: true,
+        cancelAtPeriodEnd: true,
+        currentPeriodEnd: true,
+        endingNoticeFor: true,
+        user: { select: { status: true } },
+      },
+    });
+    const claimed: { userId: string; currentPeriodEnd: Date }[] = [];
+    for (const row of rows) {
+      if (isAccountClosed(row.user.status) || !isEndingNoticeDue(row, now)) {
+        continue;
+      }
+      const { count } = await this.prisma.subscription.updateMany({
+        where: {
+          userId: row.userId,
+          status: 'ACTIVE',
+          cancelAtPeriodEnd: true,
+          currentPeriodEnd: row.currentPeriodEnd,
+          OR: [
+            { endingNoticeFor: null },
+            { endingNoticeFor: { not: row.currentPeriodEnd } },
+          ],
+        },
+        data: { endingNoticeFor: row.currentPeriodEnd },
+      });
+      if (count > 0) {
+        claimed.push({
+          userId: row.userId,
+          currentPeriodEnd: row.currentPeriodEnd,
+        });
+      }
+    }
+    return claimed;
   }
 
   /** False when the subscription was not active. */

@@ -308,6 +308,37 @@ const standaloneDraft = (notification: Notification): Draft | null => {
         buttonLabel: 'Zobrazit upozornění',
         path: '/notifications',
       };
+    // #309, ADR-0038: only the reason and the way to /premium: neither the
+    // amount, the card nor the period. A purchase has no e-mail: the page
+    // showed it as it happened.
+    case 'PREMIUM_RENEWED':
+      return {
+        heading: 'Předplatné HobbyHub Premium se obnovilo',
+        body: 'Zaplatili jsme další měsíc z tvojí uložené karty. Podrobnosti platby najdeš na stránce Premium.',
+        buttonLabel: 'Zobrazit Premium',
+        path: '/premium',
+      };
+    case 'PREMIUM_RENEWAL_FAILED':
+      return {
+        heading: 'Platba za HobbyHub Premium se nepovedla',
+        body: 'Další měsíc se nám nepodařilo zaplatit. Premium ti zůstane do konce zaplaceného období, pak skončí. Předplatit si ho můžeš znovu na stránce Premium.',
+        buttonLabel: 'Zobrazit Premium',
+        path: '/premium',
+      };
+    case 'PREMIUM_ENDING':
+      return {
+        heading: 'HobbyHub Premium ti brzy skončí',
+        body: 'Tvoje předplatné je zrušené, takže se další měsíc už nezaplatí. Do konce období můžeš zrušení vzít zpět na stránce Premium.',
+        buttonLabel: 'Zobrazit Premium',
+        path: '/premium',
+      };
+    case 'PREMIUM_CARD_CHANGED':
+      return {
+        heading: 'Karta pro HobbyHub Premium se změnila',
+        body: 'Další měsíce budeme strhávat z nově ověřené karty. Pokud změna nebyla od tebe, podívej se na stránku Premium a změň si heslo.',
+        buttonLabel: 'Zobrazit Premium',
+        path: '/premium',
+      };
     default:
       return null;
   }

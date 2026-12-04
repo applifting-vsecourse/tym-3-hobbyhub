@@ -27,6 +27,12 @@ export const notificationTypeSchema = z.enum([
   "FRIEND_REQUEST_ACCEPTED",
   // #300: a paid invitation to an event the recipient may like.
   "EVENT_PROMOTED",
+  // #309, ADR-0038: the recipient's own premium.
+  "PREMIUM_PAID",
+  "PREMIUM_RENEWED",
+  "PREMIUM_RENEWAL_FAILED",
+  "PREMIUM_ENDING",
+  "PREMIUM_CARD_CHANGED",
 ])
 
 // #175: the kinds the notification page filters by, as the server names them
@@ -78,6 +84,8 @@ export const notificationSchema = z.object({
   reason: z.string().nullable(),
   reminder: reminderSchema.nullable(),
   ratingPrompt: ratingPromptSchema.nullable().default(null),
+  /** #309: until when the recipient's premium runs; never the amount nor the card. */
+  premiumUntil: z.coerce.date().nullable().default(null),
 })
 
 export const notificationPageSchema = z.object({
