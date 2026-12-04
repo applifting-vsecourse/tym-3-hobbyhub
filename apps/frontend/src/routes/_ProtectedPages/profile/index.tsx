@@ -17,6 +17,7 @@ import { VerifyEmailPrompt } from "@/features/auth/components/VerifyEmailPrompt"
 import { useSession } from "@/features/auth/hooks/useSession"
 import { MyUpcomingEvents } from "@/features/event/components/MyUpcomingEvents"
 import { ProfilePrompt } from "@/features/onboarding/components/ProfilePrompt"
+import { PremiumSettingsLink } from "@/features/premium/components/PremiumSettingsLink"
 import { profileQueryOptions } from "@/features/profile/api/profileQueryOptions"
 import { ProfileView } from "@/features/profile/components/ProfileView"
 
@@ -86,6 +87,7 @@ function ProfilePage() {
             >
               <ChangePassword />
               <AppSettingsSection />
+              <PremiumSettingsLink className="pt-6" />
             </ProfileView>
           </>
         )}

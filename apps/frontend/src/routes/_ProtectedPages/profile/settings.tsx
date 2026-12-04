@@ -6,13 +6,15 @@ import { BackLink } from "@/components/BackLink"
 import { Seo } from "@/components/Seo"
 
 import { AppSettingsForm } from "@/features/auth/components/AppSettingsForm"
+import { PremiumSettingsLink } from "@/features/premium/components/PremiumSettingsLink"
 import { BlockedUsersSection } from "@/features/user-block/components/BlockedUsersSection"
 
 export const Route = createFileRoute("/_ProtectedPages/profile/settings")({
   component: SettingsPage,
 })
 
-// #262: language and theme, out of the header. #65: the people I blocked.
+// #262: language and theme, out of the header. #297: the way to premium.
+// #65: the people I blocked.
 function SettingsPage() {
   const { t } = useTranslation()
 
@@ -29,6 +31,7 @@ function SettingsPage() {
           <p className="typo-body text-muted-foreground">{t("settings.description")}</p>
         </div>
         <AppSettingsForm />
+        <PremiumSettingsLink />
         <BlockedUsersSection />
       </section>
     </>
