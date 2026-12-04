@@ -18,6 +18,7 @@ export const ratingViolationSchema = z.enum([
   "EVENT_CANCELLED",
   "EVENT_NOT_HELD",
   "EVENT_HIDDEN",
+  "EVENT_PRIVATE",
   "IS_ORGANIZER",
   "NOT_MAIN_ORGANIZER",
   "PARTICIPANT_IS_ORGANIZER",

@@ -17,6 +17,8 @@ type ReportActionProps = {
   readonly target: ReportTarget
   /** The event's title or the person's name, for the sheet. */
   readonly targetName: string
+  /** The invite link a private event was opened with (#301). */
+  readonly invite?: string
 }
 
 /** What went wrong, in words the reporter can act on. */
@@ -37,7 +39,7 @@ function errorMessageOf(t: TFunction, error: unknown): string {
  * page shows it only to a signed-in person who may report the target; the
  * server decides again.
  */
-export function ReportAction({ target, targetName }: ReportActionProps) {
+export function ReportAction({ target, targetName, invite }: ReportActionProps) {
   const { t } = useTranslation()
   const [isOpen, setIsOpen] = useState(false)
   const reasonsQuery = useReportReasons(isOpen)
@@ -49,6 +51,7 @@ export function ReportAction({ target, targetName }: ReportActionProps) {
       target,
       reasonId: values.reasonId,
       text: values.text.trim(),
+      invite,
     })
     setIsOpen(false)
     toast.success(t("reports.done"))

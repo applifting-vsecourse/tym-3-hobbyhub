@@ -238,8 +238,25 @@ describe("EventDetail", () => {
     expect(screen.getByText("Jen pro členy skupiny")).toBeVisible()
   })
 
+  it("labels a private event and places its invite link (#301)", async () => {
+    await renderWithRouter(
+      <EventDetail
+        event={event({ visibility: "PRIVATE" })}
+        activityLabel="Florbal"
+        joinAction={null}
+        inviteLink={<button type="button">Kopírovat odkaz</button>}
+        now={NOW}
+      />,
+    )
+
+    expect(screen.getByText("Soukromá")).toBeVisible()
+    expect(screen.getByRole("button", { name: "Kopírovat odkaz" })).toBeVisible()
+  })
+
   it("does not label a public event", async () => {
     await renderDetail()
+
+    expect(screen.queryByText("Soukromá")).not.toBeInTheDocument()
 
     expect(screen.queryByText("Jen pro členy skupiny")).not.toBeInTheDocument()
   })

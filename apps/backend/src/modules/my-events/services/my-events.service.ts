@@ -3,6 +3,7 @@ import { EventInterestsService } from '@/modules/event-interest/services/event-i
 import {
   EventFilter,
   eventListFilterViolations,
+  OrganizedEventFilter,
   Page,
 } from '@/modules/event/domain/event';
 import { EventsService } from '@/modules/event/services/events.service';
@@ -65,11 +66,12 @@ export class MyEventsService {
   }
 
   // One page of the events the person organizes: the ones still on first,
-  // soonest first; then the ones that are over, latest first.
+  // soonest first; then the ones that are over, latest first. #301: only the
+  // private ones, when the organizer asks.
   async getHosted(
     user: Identity,
     page: Page,
-    filter: EventFilter,
+    filter: OrganizedEventFilter,
     now: Date = new Date(),
   ): Promise<MyHostedEventPage> {
     assertValidFilter(filter);

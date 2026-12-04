@@ -6,6 +6,7 @@ import { GroupModule } from '@/modules/group/group.module';
 import { NotificationModule } from '@/modules/notification/notification.module';
 import { AdminAuthModule } from '@/shared/admin-auth/admin-auth.module';
 import { AuthModule } from '@/shared/auth/auth.module';
+import { PremiumModule } from '@/shared/premium/premium.module';
 import { UserBlockVisibilityModule } from '@/shared/user-block/user-block.module';
 import { Module } from '@nestjs/common';
 import { AdminEventsController } from './controllers/admin-events.controller';
@@ -32,6 +33,8 @@ import { FriendEventsService } from './services/friend-events.service';
     GroupModule,
     // #226: which friends let friends see their events.
     FriendshipModule,
+    // #301: who may create a private event.
+    PremiumModule,
   ],
   controllers: [
     EventsController,
