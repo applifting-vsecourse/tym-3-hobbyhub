@@ -41,6 +41,7 @@ import {
   type Event,
   type UpdateEventInput,
 } from "@/features/event/api/eventSchemas"
+import { EventLocationPicker } from "@/features/event/components/EventLocationPicker"
 import { EventPreview } from "@/features/event/components/EventPreview"
 import { contactKind } from "@/features/event/lib/contact"
 import { combineDateTime, splitDateTime } from "@/features/event/lib/eventDateTime"
@@ -826,9 +827,9 @@ function AddressPicker() {
     AddressSuggestion,
     "label" | "street" | "city" | "postalCode"
   > | null>(null)
-  const [street, city, postalCode, latitude, positionOf] = useWatch({
+  const [street, city, postalCode, latitude, longitude, positionOf] = useWatch({
     control: form.control,
-    name: ["street", "city", "postalCode", "latitude", "positionOf"],
+    name: ["street", "city", "postalCode", "latitude", "longitude", "positionOf"],
   })
   if (!hasAddressSuggestions()) return null
 
@@ -893,6 +894,20 @@ function AddressPicker() {
           t(isStreetShown ? "events.form.addressStreetPicked" : "events.form.addressHint")
         )}
       </p>
+      {isLocated && latitude !== null && longitude !== null ? (
+        <>
+          <EventLocationPicker
+            latitude={latitude}
+            longitude={longitude}
+            // Only the position moves; the address as typed stays.
+            onChange={(position) => {
+              form.setValue("latitude", position.latitude, options)
+              form.setValue("longitude", position.longitude, options)
+            }}
+          />
+          <p className="typo-small text-muted-foreground">{t("events.form.pinHint")}</p>
+        </>
+      ) : null}
     </div>
   )
 }

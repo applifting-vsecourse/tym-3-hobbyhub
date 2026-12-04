@@ -17,6 +17,26 @@ vi.mock("@/config/env", () => ({
   },
 }))
 
+// The map needs WebGL; a stand-in with a button that moves the pin is enough here.
+vi.mock("@/features/event/components/EventLocationPicker", () => ({
+  EventLocationPicker: ({
+    latitude,
+    longitude,
+    onChange,
+  }: {
+    latitude: number
+    longitude: number
+    onChange: (position: { latitude: number; longitude: number }) => void
+  }) => (
+    <button
+      type="button"
+      onClick={() => onChange({ latitude: 50.5, longitude: 14.5 })}
+    >
+      Pin {latitude} {longitude}
+    </button>
+  ),
+}))
+
 const GEOCODER_ANSWER = {
   features: [
     {
@@ -341,6 +361,17 @@ describe("EventForm address suggestions", () => {
     expect(screen.getByLabelText("Město")).toHaveValue("Praha")
     expect(screen.getByLabelText("PSČ")).toHaveValue("182 00")
     expect(screen.getByLabelText("Země")).toHaveValue("Česko")
+    expect(screen.getByText("Poloha adresy je uložená, akce se ukáže na mapě.")).toBeInTheDocument()
+  })
+
+  it("moves only the position when the pin is dragged, the address stays", async () => {
+    const { user } = await renderForm()
+    await pickSuggestedAddress(user)
+
+    await user.click(screen.getByRole("button", { name: /^Pin 50\.1297 14\.4421$/ }))
+
+    expect(screen.getByRole("button", { name: "Pin 50.5 14.5" })).toBeInTheDocument()
+    expect(screen.getByLabelText("Ulice a číslo")).toHaveValue("Chabařovická 4")
     expect(screen.getByText("Poloha adresy je uložená, akce se ukáže na mapě.")).toBeInTheDocument()
   })
 

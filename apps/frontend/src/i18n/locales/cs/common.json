@@ -735,6 +735,8 @@
       "missingToMinimum_few": "Chybí {{count}} do minima",
       "missingToMinimum_one": "Chybí {{count}} do minima",
       "missingToMinimum_other": "Chybí {{count}} do minima",
+      "pinHint": "Přetáhněte špendlík, nebo klepněte do mapy, na přesné místo akce. Napsaná adresa se nezmění.",
+      "pinMapLabel": "Mapa se špendlíkem pro upřesnění místa akce",
       "previewTitle": "Takto uvidí akci ostatní",
       "previousStep": "Zpět na předchozí krok",
       "publish": "Zveřejnit akci",
