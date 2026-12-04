@@ -38,6 +38,7 @@ const event = (id: string, title: string, day: number) => ({
   group: null,
   contributionAmount: null,
   isPromoted: false,
+  isTopped: false,
 })
 
 const respond = (applications: unknown[], hosted: unknown[]) =>

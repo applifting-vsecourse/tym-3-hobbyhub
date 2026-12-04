@@ -43,6 +43,10 @@ export const landingEventSchema = z.object({
   maxParticipants: z.number(),
   takenCount: z.number(),
   organizerName: z.string(),
+  /** #300: its organizer paid to have it sent to people; marked on the card. */
+  isPromoted: z.boolean(),
+  /** #298: topped by its organizer, so first in the rows; marked on the card too. */
+  isTopped: z.boolean(),
   /** The viewer holds a seat, or asked for one; null for a visitor or neither. */
   viewerState: z.enum(["JOINED", "PENDING"]).nullable(),
   /** Friends going who allow friends to see their upcoming events; nobody else. */

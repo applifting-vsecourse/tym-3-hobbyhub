@@ -39,6 +39,7 @@ const event = (overrides: Partial<EventListItem> = {}): EventListItem => ({
   group: null,
   contributionAmount: null,
   isPromoted: false,
+  isTopped: false,
   ...overrides,
 })
 

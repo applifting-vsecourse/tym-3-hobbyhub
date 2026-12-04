@@ -455,6 +455,10 @@ model Event {
   interests             EventInterest[]
   // #300, ADR-0034: its paid promotion, at most one ever.
   promotion             EventPromotion?
+  // #298, ADR-0036: topped by its organizer; first in the lists until it starts.
+  topping               EventTopping?
+  // #299, ADR-0037: payments for topping this event over the monthly limit.
+  toppingPayments       Payment[]
 
   @@index([organizerId])
   @@index([activityId])
@@ -692,6 +696,8 @@ enum PaymentType {
   RENEWAL
   // 1 Kč charged to check a new card and refunded at once; not in the history.
   CARD_VERIFICATION
+  // #299, ADR-0037: one topping of one event over the monthly limit.
+  EVENT_TOPPING
 }
 
 enum PaymentStatus {
@@ -1148,6 +1154,8 @@ model User {
   // that reached them.
   eventPromotions         EventPromotion[]          @relation("EventPromotionPromoter")
   receivedEventPromotions EventPromotionRecipient[]
+  // #298, ADR-0036: events this user topped with premium.
+  eventToppings           EventTopping[]
 
   @@unique([email])
   @@unique([username])
@@ -1228,9 +1236,37 @@ model Payment {
   gatewayPaymentId  String?       @db.VarChar(100)
   createdAt         DateTime      @default(now())
   decidedAt         DateTime?
+  // #299, ADR-0037: the event an EVENT_TOPPING pays for, and only there
+  // (CHECK payment_event_when_topping). Kept as history if the event goes.
+  event             Event?        @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  eventId           String?
+  // The topping it paid for, once decided.
+  topping           EventTopping?
 
   @@index([userId, createdAt])
   @@map("payment")
+}
+
+// #298, ADR-0036: the organizer topped the event with one of the toppings
+// their paid premium period gives them. At most one per event; it lasts until
+// the event starts and is never handed back. `createdAt` says which period it
+// counts against.
+model EventTopping {
+  id String @id @default(cuid())
+
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  eventId   String   @unique
+  // Who spent the topping: the main organizer at the time.
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  createdAt DateTime @default(now())
+  // #299, ADR-0037: the payment for a topping over the monthly limit; null
+  // for one of the toppings premium includes, which alone count to it.
+  payment   Payment? @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+  paymentId String?  @unique
+
+  @@index([userId, createdAt])
+  @@map("event_topping")
 }
 
 // ADR-0010, ADR-0022: what an administrator did, kept as evidence. The target

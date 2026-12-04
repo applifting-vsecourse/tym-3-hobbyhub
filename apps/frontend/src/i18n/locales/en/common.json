@@ -86,6 +86,10 @@
       "group": "Group",
       "noParticipants": "Nobody is on the event yet.",
       "participants": "Participants",
+      "topping": "Topping",
+      "toppingActive": "topped {{date}}, until the event starts",
+      "toppingEnded": "topped {{date}}, ended when the event started",
+      "toppingPaid": "paid for over the monthly limit",
       "waitlistPosition": "{{status}}, number {{position}} in line"
     },
     "eventStatus": {
@@ -583,6 +587,59 @@
     },
     "willReach": "people will be invited to your event"
   },
+  "eventTopping": {
+    "done": "The event is topped.",
+    "facts": {
+      "first": "The event comes before the others in the event list, on the home page and among similar events.",
+      "label": "The event gets the label “Promoted event”.",
+      "until": "It lasts until the event starts."
+    },
+    "failed": "The event could not be topped. Please try again.",
+    "isFirst": "the event comes first in the lists",
+    "loadError": "The toppings could not be loaded.",
+    "loading": "Loading toppings",
+    "noPremium": "Topping comes with HobbyHub Premium: it lets you top 3 events a month.",
+    "once": "Each event can be topped only once. If you cancel it afterwards, the topping is not returned.",
+    "open": "Top event",
+    "openTopped": "Event topping",
+    "paid": {
+      "failed": "The payment could not be started. Please try again.",
+      "offer": "All toppings of this month are used; you will have more on {{date}}. You can top this event right away for {{price}}.",
+      "once": "You pay for this event only, and only once. If you cancel it later, the money is not returned. Should it become impossible to top while you pay, we return the money.",
+      "outcome": {
+        "CANCELLED": "You cancelled the payment. The event is not topped and you paid nothing.",
+        "FAILED": "The payment did not go through, the event is not topped. Try again, perhaps with another card.",
+        "REFUNDED": "The payment went through, but the event could no longer be topped: it started, was cancelled or is topped already. We are returning the money.",
+        "SUCCEEDED": "Paid. The event is topped until it starts.",
+        "error": "The payment result could not be verified. You will see how it ended in the payment history on the Premium page.",
+        "finishing": "Finishing the payment…"
+      },
+      "submit": "Pay {{price}} and top"
+    },
+    "remaining_one": "You have {{count}} of {{limit}} toppings left until {{date}}.",
+    "remaining_other": "You have {{count}} of {{limit}} toppings left until {{date}}.",
+    "retry": "Try again",
+    "submit": "Top event",
+    "title": "Event topping",
+    "toPremium": "See Premium",
+    "topped": "The event is topped until it starts. It cannot be topped again.",
+    "until": "until {{date}}",
+    "usage": {
+      "empty": "You are not topping any event right now. You can top one on its page.",
+      "loadError": "The use of toppings could not be loaded.",
+      "paid": "Paid",
+      "title": "Topping events",
+      "until": "Topped until it starts, {{date}}"
+    },
+    "violations": {
+      "ALREADY_TOPPED": "The event is topped already; it cannot be topped again.",
+      "EVENT_NOT_TOPPABLE": "Only a public event that has not started can be topped.",
+      "INCLUDED_TOPPING_LEFT": "While a topping included in Premium is left, that one is used.",
+      "NOT_PREMIUM": "Topping comes with HobbyHub Premium.",
+      "NO_TOPPING_LEFT": "Every topping of this month is used. You get the next on {{date}}."
+    },
+    "willBeFirst": "the event will come first in the lists"
+  },
   "events": {
     "addressVisibility": {
       "afterApproval": "Approved participants only",
@@ -916,7 +973,9 @@
       "loading": "Loading the map…",
       "missing": "{{count}} missing",
       "pinFull": "{{title}}, minimum reached",
+      "pinFullPromoted": "{{title}}, minimum reached, promoted event",
       "pinMissing": "{{title}}, {{count}} missing",
+      "pinMissingPromoted": "{{title}}, {{count}} missing, promoted event",
       "unavailable": "The map isn't available right now.",
       "you": "Your location"
     },
@@ -2545,14 +2604,16 @@
       "succeeded": "Paid. You have premium until {{date}}."
     },
     "payments": {
-      "empty": "You have not paid for premium yet. Every payment will show up here.",
+      "empty": "You have not paid for anything yet. Every payment will show up here.",
       "failed": "Declined",
       "loadError": "Payments could not be loaded.",
       "loading": "Loading payments",
       "paid": "Paid",
       "period": "{{from}} – {{to}}",
       "title": "Payments",
+      "toppingOf": "Topping of {{title}}",
       "type": {
+        "EVENT_TOPPING": "Event topping",
         "INITIAL": "One-month subscription",
         "RENEWAL": "Subscription renewal"
       }

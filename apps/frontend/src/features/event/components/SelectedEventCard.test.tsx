@@ -31,6 +31,7 @@ const event: EventListItem = {
   group: null,
   contributionAmount: null,
   isPromoted: false,
+  isTopped: false,
 }
 
 const NOW = new Date(2026, 9, 22, 12, 0)

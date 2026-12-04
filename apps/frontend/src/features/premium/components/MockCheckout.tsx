@@ -14,6 +14,8 @@ import { Button } from "@/components/ui/button"
 import { FormControl, FormField, FormItem, FormLabel } from "@/components/ui/form"
 import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { formatMoney } from "@/lib/formatMoney"
+import { goTo } from "@/lib/redirect"
 
 import {
   cancelMockCheckout,
@@ -21,8 +23,6 @@ import {
   payMockCheckout,
 } from "@/features/premium/api/premiumRequests"
 import type { MockCheckout as Checkout } from "@/features/premium/api/premiumSchemas"
-import { formatMoney } from "@/features/premium/lib/formatMoney"
-import { goTo } from "@/features/premium/lib/redirect"
 
 const schema = z.object({ cardNumber: z.string().min(1) })
 

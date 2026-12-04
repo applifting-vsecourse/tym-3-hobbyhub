@@ -211,6 +211,7 @@ export function DomainSections() {
           <div className="grid w-full gap-4 sm:grid-cols-2">
             <EventCard
               title="Čtvrteční florbal"
+              isPromoted
               when="Dnes 19:00"
               meta="ZŠ Kobylisy · pokročilí"
               taken={7}
@@ -321,6 +322,7 @@ export function DomainSections() {
               day="Zítra"
               time="20:30"
               title="Volejbal pod lampami (bez fotky)"
+              isPromoted
               subtitle="Stromovka, mírně pokročilí"
               taken={5}
               min={5}
@@ -544,6 +546,21 @@ export function DomainSections() {
             state="selected"
           />
           <EventClusterPin label="9 akcí" />
+        </Example>
+        <Example label="Propagovaná nebo topovaná akce: zlatá korunka v rohu; topovaná je nad ostatními špendlíky (ADR-0034, ADR-0036)">
+          <EventPin
+            activity="florbal"
+            title="Čtvrteční florbal"
+            missingLabel="chybí 2"
+            state="missing"
+            isPromoted
+          />
+          <EventPin
+            activity="tenis"
+            title="Tenis na Letné"
+            state="full"
+            isPromoted
+          />
         </Example>
         <Example label="Přibližné místo: akce se skrytou adresou, jen oblast (ADR-0033)">
           <ApproximateAreaMark size={120} />

@@ -295,13 +295,12 @@ describeDb('subscriptions in the database (#297)', () => {
       const base = { userId, amount: 100, currency: 'CZK', decidedAt: now };
       await expect(
         prisma.payment.create({
-          // With a period, so only the rule under test refuses it.
+          // Without a period, which only a payment for premium has (#299),
+          // so only the rule under test refuses it.
           data: {
             ...base,
             type: 'CARD_VERIFICATION',
             status: 'SUCCEEDED',
-            periodStart: now,
-            periodEnd: addMonth(now),
           },
         }),
       ).rejects.toThrow(/payment_verification_refunded/);

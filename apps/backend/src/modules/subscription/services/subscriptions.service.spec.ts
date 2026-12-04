@@ -45,6 +45,7 @@ const pending: Payment = {
   periodEnd: null,
   createdAt: NOW,
   decidedAt: null,
+  event: null,
 };
 
 const result = (extra: Partial<CheckoutResult> = {}): CheckoutResult => ({
