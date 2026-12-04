@@ -96,7 +96,7 @@ export function GroupEvents({
                   day={eventDate(t, event.startAt, now, i18n.language)}
                   time={eventClock(t, event.startAt, now, i18n.language)}
                   title={event.title}
-                  isPromoted={event.isPromoted}
+                  isPromoted={event.isPromoted || event.isTopped}
                   subtitle={eventMeta(t, event, activityLabel(event.activity))}
                   taken={event.takenCount}
                   min={event.minParticipants}

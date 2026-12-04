@@ -86,6 +86,9 @@
       "group": "Skupina",
       "noParticipants": "Na akci zatím nikdo není.",
       "participants": "Účastníci",
+      "topping": "Topování",
+      "toppingActive": "topováno {{date}}, platí do začátku akce",
+      "toppingEnded": "topováno {{date}}, skončilo začátkem akce",
       "waitlistPosition": "{{status}}, {{position}}. v pořadí"
     },
     "eventStatus": {
@@ -586,6 +589,44 @@
     },
     "willReach": "lidí pozveme na vaši akci"
   },
+  "eventTopping": {
+    "done": "Akce je topovaná.",
+    "facts": {
+      "first": "Akce bude v seznamu akcí, na úvodní stránce a mezi podobnými akcemi před ostatními.",
+      "label": "Akce získá označení „Propagovaná akce“.",
+      "until": "Platí až do začátku akce."
+    },
+    "failed": "Akci se nepodařilo topovat. Zkuste to prosím znovu.",
+    "isFirst": "je akce v seznamech na prvních místech",
+    "loadError": "Topování se nepodařilo načíst.",
+    "loading": "Načítáme topování",
+    "noPremium": "Topování je součástí HobbyHub Premium: s ním můžete topovat 3 akce měsíčně.",
+    "once": "Každou akci jde topovat jen jednou. Když ji pak zrušíte, topování se nevrací.",
+    "open": "Topovat akci",
+    "openTopped": "Topování akce",
+    "remaining_few": "Do {{date}} vám zbývají {{count}} topování z {{limit}}.",
+    "remaining_one": "Do {{date}} vám zbývá {{count}} topování z {{limit}}.",
+    "remaining_other": "Do {{date}} vám zbývá {{count}} topování z {{limit}}.",
+    "retry": "Zkusit znovu",
+    "submit": "Topovat akci",
+    "title": "Topování akce",
+    "toPremium": "Zobrazit Premium",
+    "topped": "Akce je topovaná do svého začátku. Podruhé to nejde.",
+    "until": "do {{date}}",
+    "usage": {
+      "empty": "Žádnou akci právě netopujete. Topovat ji můžete v jejím detailu.",
+      "loadError": "Využití topování se nepodařilo načíst.",
+      "title": "Topování akcí",
+      "until": "Topovaná do začátku, {{date}}"
+    },
+    "violations": {
+      "ALREADY_TOPPED": "Akce už je topovaná, podruhé to nejde.",
+      "EVENT_NOT_TOPPABLE": "Topovat jde jen veřejnou akci, která ještě nezačala.",
+      "NOT_PREMIUM": "Topování je součástí HobbyHub Premium.",
+      "NO_TOPPING_LEFT": "Všechna topování tohoto měsíce jsou využitá. Další budete mít {{date}}."
+    },
+    "willBeFirst": "bude akce v seznamech na prvních místech"
+  },
   "events": {
     "addressVisibility": {
       "afterApproval": "Až schválení účastníci",
@@ -929,7 +970,9 @@
       "loading": "Načítáme mapu…",
       "missing": "chybí {{count}}",
       "pinFull": "{{title}}, minimum splněno",
+      "pinFullPromoted": "{{title}}, minimum splněno, propagovaná akce",
       "pinMissing": "{{title}}, chybí {{count}}",
+      "pinMissingPromoted": "{{title}}, chybí {{count}}, propagovaná akce",
       "unavailable": "Mapu teď nemůžeme zobrazit.",
       "you": "Tvoje poloha"
     },

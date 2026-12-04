@@ -7,6 +7,7 @@ import { Seo } from "@/components/Seo"
 
 import { useSession } from "@/features/auth/hooks/useSession"
 import { EventPromotionUsage } from "@/features/event-promotion/components/EventPromotionUsage"
+import { EventToppingUsage } from "@/features/event-topping/components/EventToppingUsage"
 import { PremiumPage } from "@/features/premium/components/PremiumPage"
 
 // #297, ADR-0032: `checkout` is the signed result the payment gateway sends
@@ -33,7 +34,14 @@ function PremiumRoute() {
       <PremiumPage
         name={user?.name ?? ""}
         // Each premium feature adds its own usage here.
-        usage={user ? <EventPromotionUsage userId={user.id} /> : undefined}
+        usage={
+          user ? (
+            <>
+              <EventPromotionUsage userId={user.id} />
+              <EventToppingUsage userId={user.id} />
+            </>
+          ) : undefined
+        }
         checkoutResult={checkout}
         onCheckoutHandled={dropCheckout}
       />

@@ -59,7 +59,12 @@ function NewEventPage() {
       throw error
     }
     toast.success(t("events.form.created"))
-    await navigate({ to: "/events/$eventId", params: { eventId: event.id } })
+    // #298: offer topping the new event right away.
+    await navigate({
+      to: "/events/$eventId",
+      params: { eventId: event.id },
+      search: { top: true },
+    })
   }
 
   return (

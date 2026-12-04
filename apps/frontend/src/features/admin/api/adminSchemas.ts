@@ -122,6 +122,14 @@ export const adminEventDetailSchema = z.object({
   hiddenBy: refSchema.nullable(),
   organizer: refSchema.extend({ email: z.string() }),
   group: refSchema.nullable(),
+  /** #298, ADR-0036: when and by whom the event was topped; `isActive` until it starts. */
+  topping: z
+    .object({
+      toppedAt: z.coerce.date(),
+      toppedBy: refSchema,
+      isActive: z.boolean(),
+    })
+    .nullable(),
   participants: z.array(
     z.object({
       userId: z.string(),

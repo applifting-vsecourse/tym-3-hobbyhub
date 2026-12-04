@@ -80,7 +80,7 @@ export function UpcomingEvents({
               isAnimated
               className="h-full transition-colors duration-200 group-hover:border-primary group-focus-visible:border-primary"
               title={event.title}
-              isPromoted={event.isPromoted}
+              isPromoted={event.isPromoted || event.isTopped}
               when={eventWhen(t, event.startAt, now, i18n.language)}
               meta={eventMeta(t, event, activityLabel(event.activity))}
               taken={event.takenCount}
