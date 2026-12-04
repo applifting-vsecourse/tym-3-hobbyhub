@@ -12,7 +12,7 @@ import { strFromU8, unzipSync } from 'fflate';
 import { mock, MockProxy } from 'jest-mock-extended';
 import { AccountService } from './account.service';
 
-// #307, ADR-0033.
+// #307, ADR-0034.
 
 const NOW = new Date('2030-01-10T12:00:00Z');
 const HOUR = 3600 * 1000;

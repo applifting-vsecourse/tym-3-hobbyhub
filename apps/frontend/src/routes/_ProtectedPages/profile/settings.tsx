@@ -8,14 +8,16 @@ import { Seo } from "@/components/Seo"
 import { AccountDataSection } from "@/features/auth/components/AccountDataSection"
 import { AppSettingsForm } from "@/features/auth/components/AppSettingsForm"
 import { DeleteAccountSection } from "@/features/auth/components/DeleteAccountSection"
+import { PremiumSettingsLink } from "@/features/premium/components/PremiumSettingsLink"
 import { BlockedUsersSection } from "@/features/user-block/components/BlockedUsersSection"
 
 export const Route = createFileRoute("/_ProtectedPages/profile/settings")({
   component: SettingsPage,
 })
 
-// #262: language and theme, out of the header. #65: the people I blocked.
-// #307: my data to download, and deleting the account, last.
+// #262: language and theme, out of the header. #297: the way to premium.
+// #65: the people I blocked. #307: my data to download, and deleting the
+// account, last.
 function SettingsPage() {
   const { t } = useTranslation()
 
@@ -32,6 +34,7 @@ function SettingsPage() {
           <p className="typo-body text-muted-foreground">{t("settings.description")}</p>
         </div>
         <AppSettingsForm />
+        <PremiumSettingsLink />
         <BlockedUsersSection />
         <AccountDataSection />
         <DeleteAccountSection />

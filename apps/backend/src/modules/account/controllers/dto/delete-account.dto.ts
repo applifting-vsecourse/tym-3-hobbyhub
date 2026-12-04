@@ -5,7 +5,7 @@ import { IsOptional, IsString, MaxLength } from 'class-validator';
 const PASSWORD_MAX_LENGTH = 128;
 const CONFIRMATION_MAX_LENGTH = 20;
 
-// #307, ADR-0033: how the owner confirms the deletion. Which of the two the
+// #307, ADR-0034: how the owner confirms the deletion. Which of the two the
 // account needs is the service's call (GET /account/deletion says it); the
 // account to delete is always the session's.
 export class DeleteAccountDto {

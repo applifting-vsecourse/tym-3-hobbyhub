@@ -20,6 +20,7 @@ import { ProfileModule } from './modules/profile/profile.module';
 import { RatingModule } from './modules/rating/rating.module';
 import { ReportReasonModule } from './modules/report-reason/report-reason.module';
 import { ReportModule } from './modules/report/report.module';
+import { SubscriptionModule } from './modules/subscription/subscription.module';
 import { UserBlockModule } from './modules/user-block/user-block.module';
 import { WelcomeModule } from './modules/welcome/welcome.module';
 import { AdminAuthModule } from './shared/admin-auth/admin-auth.module';
@@ -58,6 +59,8 @@ const imports = [
   RatingModule,
   // #215: the pre-filtered rows of the landing page.
   LandingModule,
+  // #297, ADR-0032: HobbyHub Premium and the mock payment gateway.
+  SubscriptionModule,
 ];
 
 @Module({

@@ -33,7 +33,7 @@ export function useDownloadAccountData() {
 }
 
 /**
- * #307, ADR-0033: deletes the account. The server ends every session with
+ * #307, ADR-0034: deletes the account. The server ends every session with
  * it, so afterwards the app forgets everything it cached, as after signing
  * out, and goes home.
  */

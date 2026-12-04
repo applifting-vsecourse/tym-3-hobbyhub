@@ -39,7 +39,7 @@ const badRequest = (violations: string[]): BadRequestException =>
     violations,
   });
 
-// #307, ADR-0033: the owner downloads their data and deletes their account.
+// #307, ADR-0034: the owner downloads their data and deletes their account.
 // Both act on the session's user only.
 @Injectable()
 export class AccountService {

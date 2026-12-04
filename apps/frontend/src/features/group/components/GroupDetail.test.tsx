@@ -298,7 +298,8 @@ describe("GroupDetail", () => {
       await user.click(within(dialog).getByRole("button", { name: "Zrušit žádost" }))
 
       await waitFor(() => expect(withdrawMembershipRequest.mock.calls[0]?.[0]).toBe("g1"))
-      expect(toast.success).toHaveBeenCalledWith("Žádost zrušena")
+      // The toast comes from onSuccess, a tick after the request resolves.
+      await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Žádost zrušena"))
       expect(await screen.findByRole("button", { name: "Požádat o členství" })).toBeVisible()
     })
 

@@ -64,7 +64,7 @@ const deletionErrorOf = (t: TFunction, error: unknown): string | null => {
 }
 
 /**
- * #307, ADR-0033: "Smazat účet", at once and for good. The sheet first asks
+ * #307, ADR-0034: "Smazat účet", at once and for good. The sheet first asks
  * the server what stops it (events and groups the person alone organizes),
  * then for the password, or the word SMAZAT from an account that signs in
  * only with Google.

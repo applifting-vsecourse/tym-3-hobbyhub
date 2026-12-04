@@ -23,6 +23,7 @@ const anEvent = (overrides: Partial<GroupEvent> = {}): GroupEvent => ({
   level: null,
   latitude: null,
   longitude: null,
+  approximateRadiusM: null,
   distanceKm: null,
   activity: { id: "a1", name: "Florbal", icon: "florbal" },
   minParticipants: 8,

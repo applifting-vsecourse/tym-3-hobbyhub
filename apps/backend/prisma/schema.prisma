@@ -422,7 +422,7 @@ model Event {
   activityId            String
   level                 Level?                 @relation(fields: [levelId], references: [id])
   levelId               String?
-  // ON DELETE RESTRICT (default): the account deletion (#307, ADR-0033) first
+  // ON DELETE RESTRICT (default): the account deletion (#307, ADR-0034) first
   // hands the event to a co-organizer or deletes it; participations and
   // co-organizing cascade with the user.
   organizer             User                   @relation("EventOrganizer", fields: [organizerId], references: [id])
@@ -604,7 +604,7 @@ enum RatingDirection {
 // (`endAt` + 7 days): the views `rating_revealed`, `user_rating_score` and
 // `event_rating_score` in the migration hold that rule, and the scores are
 // read from them. Every relation is Restrict: a rating outlives nothing it is
-// about. The account deletion (#307, ADR-0033) deletes the ratings by and
+// about. The account deletion (#307, ADR-0034) deletes the ratings by and
 // about the person first.
 model Rating {
   id String @id @default(cuid())
@@ -639,6 +639,33 @@ model Rating {
 enum UserBlockSource {
   ADMINISTRATOR
   USER
+}
+
+// #297, ADR-0032: whether a subscription still renews. It never ends premium:
+// that is `currentPeriodEnd` alone.
+enum SubscriptionStatus {
+  ACTIVE
+  EXPIRED
+}
+
+enum PaymentType {
+  INITIAL
+  RENEWAL
+  // 1 Kč charged to check a new card and refunded at once; not in the history.
+  CARD_VERIFICATION
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  CANCELLED
+  // Went through but pays for nothing — a card verification, a second
+  // checkout for a period paid already, a renewal cancelled while charged —
+  // and waits for the gateway to take the refund.
+  REFUND_PENDING
+  // Returned to the payer.
+  REFUNDED
 }
 
 enum FriendRequestStatus {
@@ -1068,6 +1095,9 @@ model User {
   // #236, ADR-0027: ratings this user gave, and ratings about them.
   givenRatings           Rating[]               @relation("RatingAuthor")
   receivedRatings        Rating[]               @relation("RatingRatedUser")
+  // #297, ADR-0032: HobbyHub Premium and what the user paid for it.
+  subscription           Subscription?
+  payments               Payment[]
 
   @@unique([email])
   @@unique([username])
@@ -1101,6 +1131,56 @@ model UserBlock {
   @@unique([blockerId, blockedId, source])
   @@index([blockedId])
   @@map("user_block")
+}
+
+// #297, ADR-0032: the user's HobbyHub Premium, at most one. The user has
+// premium exactly while `currentPeriodEnd` is in the future; `status` only
+// says whether the next period will be charged. CHECK subscription_period in
+// the migration: the period ends after it starts.
+model Subscription {
+  id String @id @default(cuid())
+
+  user               User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId             String             @unique
+  status             SubscriptionStatus
+  currentPeriodStart DateTime
+  currentPeriodEnd   DateTime
+  // Cancelled by the user: runs to the end of the period, then EXPIRED.
+  cancelAtPeriodEnd  Boolean            @default(false)
+  // The gateway's token of the saved card the renewals are charged to.
+  paymentMethodId    String?            @db.VarChar(100)
+  // The last four digits of that card, which only the owner sees.
+  paymentMethodLast4 String?            @db.VarChar(4)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  @@index([status, currentPeriodEnd])
+  @@map("subscription")
+}
+
+// #297, ADR-0032: one attempt to pay for a month of premium, or to verify a
+// new card. The period is set exactly on a paid one (CHECK
+// payment_period_when_paid), the amount is in haléře and positive (CHECK
+// payment_amount_positive), and a verification is never kept, only refunded
+// (CHECK payment_verification_refunded).
+model Payment {
+  id String @id @default(cuid())
+
+  user              User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId            String
+  type              PaymentType
+  status            PaymentStatus
+  amount            Int
+  currency          String        @db.VarChar(3)
+  periodStart       DateTime?
+  periodEnd         DateTime?
+  gatewayCheckoutId String?       @db.VarChar(100)
+  gatewayPaymentId  String?       @db.VarChar(100)
+  createdAt         DateTime      @default(now())
+  decidedAt         DateTime?
+
+  @@index([userId, createdAt])
+  @@map("payment")
 }
 
 // ADR-0010, ADR-0022: what an administrator did, kept as evidence. The target
