@@ -1,5 +1,7 @@
 import {
+  isPaidToppingApplicable,
   isToppedAt,
+  paidToppingViolations,
   toppingAllowanceOf,
   TOPPINGS_PER_MONTH,
   toppingViolations,
@@ -84,5 +86,62 @@ describe('isToppedAt', () => {
 
   it('is false for an event never topped', () => {
     expect(isToppedAt({ startAt, toppedAt: null }, NOW)).toBe(false);
+  });
+});
+
+// #299, ADR-0037: one more topping, paid for.
+describe('paidToppingViolations', () => {
+  const event = {
+    status: 'PUBLISHED' as const,
+    visibility: 'PUBLIC' as const,
+    isHidden: false,
+    startAt: new Date('2030-01-20T18:00:00Z'),
+    isTopped: false,
+  };
+  const spent = toppingAllowanceOf(MONTH, TOPPINGS_PER_MONTH);
+
+  it('sells one once the month is spent', () => {
+    expect(paidToppingViolations(event, spent, NOW)).toEqual([]);
+  });
+
+  it('sells none while one of the month is left', () => {
+    expect(
+      paidToppingViolations(event, toppingAllowanceOf(MONTH, 2), NOW),
+    ).toEqual(['INCLUDED_TOPPING_LEFT']);
+  });
+
+  it('sells none without premium', () => {
+    expect(paidToppingViolations(event, null, NOW)).toEqual(['NOT_PREMIUM']);
+  });
+
+  it('holds to the rules of topping the event', () => {
+    expect(
+      paidToppingViolations({ ...event, isHidden: true }, spent, NOW),
+    ).toEqual(['EVENT_NOT_TOPPABLE']);
+    expect(
+      paidToppingViolations({ ...event, isTopped: true }, spent, NOW),
+    ).toEqual(['ALREADY_TOPPED']);
+  });
+});
+
+describe('isPaidToppingApplicable', () => {
+  const event = {
+    status: 'PUBLISHED' as const,
+    visibility: 'PUBLIC' as const,
+    isHidden: false,
+    startAt: new Date('2030-01-20T18:00:00Z'),
+    isTopped: false,
+  };
+
+  it('tops an upcoming public event of someone with premium', () => {
+    expect(isPaidToppingApplicable(event, true, NOW)).toBe(true);
+  });
+
+  it('does not once premium is over, the event topped or started', () => {
+    expect(isPaidToppingApplicable(event, false, NOW)).toBe(false);
+    expect(
+      isPaidToppingApplicable({ ...event, isTopped: true }, true, NOW),
+    ).toBe(false);
+    expect(isPaidToppingApplicable(event, true, event.startAt)).toBe(false);
   });
 });

@@ -27,6 +27,7 @@ import { useToggleEventInterest } from "@/features/event-interest/hooks/useToggl
 import { useToggleFreeSpotWatch } from "@/features/event-interest/hooks/useToggleFreeSpotWatch"
 import { PromoteEventAction } from "@/features/event-promotion/components/PromoteEventAction"
 import { TopEventAction } from "@/features/event-topping/components/TopEventAction"
+import { ToppingCheckoutOutcome } from "@/features/event-topping/components/ToppingCheckoutOutcome"
 import { eventDetailQueryOptions } from "@/features/event/api/eventDetailQueryOptions"
 import { eventKeys } from "@/features/event/api/eventKeys"
 import type { EventDetail as EventDetailData } from "@/features/event/api/eventSchemas"
@@ -57,9 +58,11 @@ import { RateParticipantsPrompt } from "@/features/rating/components/RatePartici
 import { ReportAction } from "@/features/report/components/ReportAction"
 
 // #301: the invite link of a private event; #298: `top` offers topping right
-// after the event was created.
+// after the event was created; #299: `checkout` is the signed result the
+// payment gateway sends the user back with after paying for a topping.
 const eventDetailSearchSchema = inviteSearchSchema.extend({
   top: z.boolean().optional(),
+  checkout: z.string().optional(),
 })
 
 export const Route = createFileRoute("/events/$eventId")({
@@ -81,12 +84,17 @@ const pinOf = (event: EventDetailData) => ({
 // a signed-in user asks to join right on the page (F-06.1).
 function EventDetailPage() {
   const { eventId } = Route.useParams()
-  const { invite, top: isToppingOffered = false } = Route.useSearch()
+  const { invite, top: isToppingOffered = false, checkout } = Route.useSearch()
   const navigate = useNavigate()
   const navigateHere = Route.useNavigate()
   // The offer is shown once; the invite link, if any, stays in the address.
   const dropToppingOffer = useCallback(
     () => void navigateHere({ search: (prev) => ({ ...prev, top: undefined }), replace: true }),
+    [navigateHere],
+  )
+  const dropCheckout = useCallback(
+    () =>
+      void navigateHere({ search: (prev) => ({ ...prev, checkout: undefined }), replace: true }),
     [navigateHere],
   )
   const { t, i18n } = useTranslation()
@@ -311,6 +319,14 @@ function EventDetailPage() {
           to={ROUTES.events}
           label={t("events.detail.back")}
         />
+        {checkout && user ? (
+          <div className="mb-6">
+            <ToppingCheckoutOutcome
+              result={checkout}
+              onHandled={dropCheckout}
+            />
+          </div>
+        ) : null}
         {eventQuery.isPending ? (
           <div className="flex justify-center py-16">
             <Loader

@@ -33,13 +33,15 @@ const paymentSelect = {
   periodEnd: true,
   createdAt: true,
   decidedAt: true,
+  event: { select: { id: true, title: true } },
 } as const;
 
 // The history shows what was decided: a payment the user gave up on or never
 // finished at the gateway is no part of it.
-// A card verification is no payment for premium either.
+// A card verification is no payment for anything either; a topping over the
+// monthly limit is (#299, ADR-0037).
 const HISTORY_STATUSES: PaymentStatus[] = ['SUCCEEDED', 'FAILED'];
-const HISTORY_TYPES: PaymentType[] = ['INITIAL', 'RENEWAL'];
+const HISTORY_TYPES: PaymentType[] = ['INITIAL', 'RENEWAL', 'EVENT_TOPPING'];
 const HISTORY_LIMIT = 100;
 
 /** A subscription the renewal job looks at, with its owner's account state. */

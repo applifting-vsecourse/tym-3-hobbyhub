@@ -3,12 +3,12 @@ import { screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
+import { goTo } from "@/lib/redirect"
 import { renderWithRouter } from "@/test/renderWithRouter"
 
 import { MockCheckout } from "@/features/premium/components/MockCheckout"
-import { goTo } from "@/features/premium/lib/redirect"
 
-vi.mock("@/features/premium/lib/redirect", () => ({ goTo: vi.fn() }))
+vi.mock("@/lib/redirect", () => ({ goTo: vi.fn() }))
 
 beforeEach(() => {
   vi.mocked(goTo).mockReset()

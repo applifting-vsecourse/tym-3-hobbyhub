@@ -3,14 +3,19 @@ import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
+import { goTo } from "@/lib/redirect"
 import { renderWithRouter } from "@/test/renderWithRouter"
 
 import { TopEventAction } from "@/features/event-topping/components/TopEventAction"
 
-// #298, ADR-0036: "Topovat akci" on the detail of the main organizer's event.
+// #298, ADR-0036: "Topovat akci" on the detail of the main organizer's event;
+// #299, ADR-0037: one more for 29 Kč once the month's are spent.
+
+vi.mock("@/lib/redirect", () => ({ goTo: vi.fn() }))
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  vi.mocked(goTo).mockClear()
 })
 
 const json = (status: number, body: unknown) =>
@@ -21,6 +26,7 @@ const json = (status: number, body: unknown) =>
 
 const RENEWS_AT = "2030-02-10T00:00:00.000Z"
 const allowance = (used: number) => ({ limit: 3, used, remaining: 3 - used, renewsAt: RENEWS_AT })
+const PRICE = { amount: 2900, currency: "CZK" }
 
 type Routes = Record<string, () => Response>
 
@@ -60,7 +66,8 @@ const openSheet = async (label = "Topovat akci (funkce Premium)") => {
 describe("TopEventAction", () => {
   it("says until when it goes first and what is left, then tops the event", async () => {
     const sent = server({
-      "GET event-toppings/mine": () => json(200, { allowance: allowance(1), events: [] }),
+      "GET event-toppings/mine": () =>
+        json(200, { allowance: allowance(1), events: [], price: PRICE }),
       "POST events/e1/topping": () => json(201, allowance(2)),
     })
     await renderAction()
@@ -77,7 +84,7 @@ describe("TopEventAction", () => {
 
   it("leads to Premium without it, looking the same", async () => {
     const sent = server({
-      "GET event-toppings/mine": () => json(200, { allowance: null, events: [] }),
+      "GET event-toppings/mine": () => json(200, { allowance: null, events: [], price: PRICE }),
     })
     await renderAction()
 
@@ -91,21 +98,54 @@ describe("TopEventAction", () => {
     expect(sent).not.toContain("POST events/e1/topping")
   })
 
-  it("says when the next comes once the month is spent, and offers nothing to confirm", async () => {
-    server({ "GET event-toppings/mine": () => json(200, { allowance: allowance(3), events: [] }) })
+  it("offers one more for 29 Kč once the month is spent, paid at the gateway", async () => {
+    const sent = server({
+      "GET event-toppings/mine": () =>
+        json(200, { allowance: allowance(3), events: [], price: PRICE }),
+      "POST events/e1/topping/checkout": () =>
+        json(201, { redirectUrl: "https://gateway.test/cs1" }),
+    })
     await renderAction()
 
     const sheet = await openSheet()
-
     expect(
-      await within(sheet).findByText(/Všechna topování tohoto měsíce jsou využitá/),
+      await within(sheet).findByText(/Tuto akci můžete topovat hned za 29\sKč/),
     ).toBeInTheDocument()
     expect(within(sheet).queryByRole("button", { name: "Topovat akci" })).not.toBeInTheDocument()
+
+    await userEvent
+      .setup()
+      .click(within(sheet).getByRole("button", { name: /Zaplatit 29\sKč a topovat/ }))
+
+    await waitFor(() => expect(goTo).toHaveBeenCalledWith("https://gateway.test/cs1"))
+    expect(sent).toContain("POST events/e1/topping/checkout")
+    expect(sent).not.toContain("POST events/e1/topping")
+  })
+
+  it("says why the server sold no topping", async () => {
+    server({
+      "GET event-toppings/mine": () =>
+        json(200, { allowance: allowance(3), events: [], price: PRICE }),
+      "POST events/e1/topping/checkout": () =>
+        json(400, { statusCode: 400, message: ["x"], violations: ["INCLUDED_TOPPING_LEFT"] }),
+    })
+    await renderAction()
+
+    const sheet = await openSheet()
+    await userEvent
+      .setup()
+      .click(await within(sheet).findByRole("button", { name: /Zaplatit 29\sKč a topovat/ }))
+
+    expect(
+      await within(sheet).findByText("Dokud vám zbývá topování v ceně Premium, použije se to."),
+    ).toBeInTheDocument()
+    expect(goTo).not.toHaveBeenCalled()
   })
 
   it("says why the server refused", async () => {
     server({
-      "GET event-toppings/mine": () => json(200, { allowance: allowance(0), events: [] }),
+      "GET event-toppings/mine": () =>
+        json(200, { allowance: allowance(0), events: [], price: PRICE }),
       "POST events/e1/topping": () =>
         json(400, { statusCode: 400, message: ["x"], violations: ["EVENT_NOT_TOPPABLE"] }),
     })
@@ -121,7 +161,10 @@ describe("TopEventAction", () => {
   })
 
   it("only says so for an event topped already", async () => {
-    server({ "GET event-toppings/mine": () => json(200, { allowance: allowance(1), events: [] }) })
+    server({
+      "GET event-toppings/mine": () =>
+        json(200, { allowance: allowance(1), events: [], price: PRICE }),
+    })
     await renderAction({
       event: { id: "e1", startAt: new Date(2030, 0, 20, 18, 0), isTopped: true },
     })
@@ -133,7 +176,10 @@ describe("TopEventAction", () => {
   })
 
   it("offers itself right after the event was created", async () => {
-    server({ "GET event-toppings/mine": () => json(200, { allowance: allowance(0), events: [] }) })
+    server({
+      "GET event-toppings/mine": () =>
+        json(200, { allowance: allowance(0), events: [], price: PRICE }),
+    })
     const onOfferShown = vi.fn()
     await renderAction({ isOffered: true, onOfferShown })
 
@@ -142,7 +188,9 @@ describe("TopEventAction", () => {
   })
 
   it("does not offer itself without premium", async () => {
-    server({ "GET event-toppings/mine": () => json(200, { allowance: null, events: [] }) })
+    server({
+      "GET event-toppings/mine": () => json(200, { allowance: null, events: [], price: PRICE }),
+    })
     const onOfferShown = vi.fn()
     await renderAction({ isOffered: true, onOfferShown })
 

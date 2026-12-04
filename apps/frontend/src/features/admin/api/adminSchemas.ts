@@ -128,6 +128,8 @@ export const adminEventDetailSchema = z.object({
       toppedAt: z.coerce.date(),
       toppedBy: refSchema,
       isActive: z.boolean(),
+      // #299: paid for over the monthly limit, not one premium included.
+      isPaid: z.boolean(),
     })
     .nullable(),
   participants: z.array(
