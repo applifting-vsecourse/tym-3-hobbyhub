@@ -1,5 +1,5 @@
 import { PrismaService } from '@/core/prisma/prisma.service';
-import { Prisma } from '@/generated/prisma/client';
+import { ParticipationStatus, Prisma } from '@/generated/prisma/client';
 import {
   PROMOTION_MAX_RECIPIENTS,
   PROMOTION_RECIPIENT_WINDOW_MS,
@@ -7,6 +7,7 @@ import {
   PromotionAudience,
   PROMOTIONS_PER_RECIPIENT,
 } from '@/modules/event-promotion/domain/event-promotion';
+import { occupancyOf } from '@/modules/event/domain/event';
 import { TRAVEL_RADIUS_DEFAULT_KM } from '@/modules/onboarding/domain/onboarding';
 import { Injectable } from '@nestjs/common';
 
@@ -17,6 +18,29 @@ export type PromoteResult =
   | { ok: true; recipientIds: string[] }
   // Something changed since the service looked; it looks again and says what.
   | { ok: false };
+
+// The free seats of the event as the transaction sees them now.
+const freeSpotsOf = async (tx: Tx, eventId: string): Promise<number> => {
+  const event = await tx.event.findUniqueOrThrow({
+    where: { id: eventId },
+    select: {
+      minParticipants: true,
+      maxParticipants: true,
+      externalOccupiedSpots: true,
+      _count: {
+        select: {
+          participations: { where: { status: ParticipationStatus.APPROVED } },
+        },
+      },
+    },
+  });
+  return occupancyOf({
+    minParticipants: event.minParticipants,
+    maxParticipants: event.maxParticipants,
+    externalOccupiedSpots: event.externalOccupiedSpots,
+    approvedCount: event._count.participations,
+  }).freeSpots;
+};
 
 // The lock every promotion takes; any number no other lock of the app uses.
 const PROMOTION_LOCK = 300_034;
@@ -176,6 +200,9 @@ export class EventPromotionRepository {
           AND "visibility" = 'PUBLIC' AND NOT "isHidden" AND "startAt" > ${now}
         FOR UPDATE`;
       if (promotable.length === 0) return { ok: false };
+      // Counted only now, under the lock an approval takes too: a seat given
+      // away since the service looked must not send invitations to a full event.
+      if ((await freeSpotsOf(tx, eventId)) <= 0) return { ok: false };
       const existing = await tx.eventPromotion.count({ where: { eventId } });
       if (existing > 0) return { ok: false };
       const used = await this.countUsed(promoterId, data.period, tx);
