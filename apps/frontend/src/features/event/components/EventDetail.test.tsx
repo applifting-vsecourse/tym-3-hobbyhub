@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react"
+import { screen, within } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 
 import { renderWithRouter } from "@/test/renderWithRouter"
@@ -14,13 +14,15 @@ const event = (overrides: Partial<EventDetailData> = {}): EventDetailData => ({
   imageUrl: null,
   startAt: new Date(2026, 9, 22, 19, 0),
   endAt: new Date(2026, 9, 22, 20, 30),
-  venueType: "PUBLIC_VENUE",
+  venueType: "PLACE",
+  isAddressPublic: true,
   placeName: "ZŠ Kobylisy",
   district: "Praha 8",
   city: "Praha",
   level: "Pokročilí",
   latitude: 50.1297,
   longitude: 14.4421,
+  approximateRadiusM: null,
   distanceKm: null,
   activity: { id: "a1", name: "Florbal", icon: "florbal" },
   minParticipants: 8,
@@ -40,6 +42,10 @@ const event = (overrides: Partial<EventDetailData> = {}): EventDetailData => ({
   visibility: "PUBLIC",
   stats: { included: 4, total: 5, medianAge: 36, gender: { male: 3, female: 1, unknown: 1 } },
   statsMinParticipants: 3,
+  hiddenReason: null,
+  isPromoted: false,
+  rating: { count: null, average: null },
+  location: null,
   ...overrides,
 })
 
@@ -56,10 +62,149 @@ const renderDetail = (overrides: Partial<EventDetailData> = {}, isOrganizerLinke
   )
 
 describe("EventDetail", () => {
+  // #300: paid promotion must be visibly labelled for everyone (visibility matrix).
+  it("says that the event is promoted, and only then", async () => {
+    const { unmount } = await renderDetail({ isPromoted: true })
+    expect(screen.getByText("Propagovaná akce")).toBeInTheDocument()
+    unmount()
+
+    await renderDetail()
+    expect(screen.queryByText("Propagovaná akce")).not.toBeInTheDocument()
+  })
+
+  // #240: the page decides who may report; the detail only places it.
+  it("shows the report action when the page hands one in", async () => {
+    await renderWithRouter(
+      <EventDetail
+        event={event()}
+        activityLabel="Florbal"
+        joinAction={null}
+        reportAction={<button type="button">Nahlásit akci</button>}
+        now={NOW}
+      />,
+    )
+
+    expect(screen.getByRole("button", { name: "Nahlásit akci" })).toBeInTheDocument()
+  })
+
+  // #231: the page decides when "Zajímá mě" is offered; the detail places it
+  // beside the title, also on an event that is over (to take it off the list).
+  it.each<Partial<EventDetailData>>([{}, { status: "FINISHED" }])(
+    "shows the Zajímá mě action the page hands in (%j)",
+    async (overrides) => {
+      await renderWithRouter(
+        <EventDetail
+          event={event(overrides)}
+          activityLabel="Florbal"
+          joinAction={null}
+          interestAction={<button type="button">Zajímá mě</button>}
+          now={NOW}
+        />,
+      )
+
+      expect(screen.getByRole("button", { name: "Zajímá mě" })).toBeInTheDocument()
+    },
+  )
+
+  it("offers no Zajímá mě on an event an administrator hid", async () => {
+    await renderWithRouter(
+      <EventDetail
+        event={event({ hiddenReason: "Nabízí placené služby." })}
+        activityLabel="Florbal"
+        joinAction={null}
+        interestAction={<button type="button">Zajímá mě</button>}
+        now={NOW}
+      />,
+    )
+
+    expect(screen.queryByRole("button", { name: "Zajímá mě" })).not.toBeInTheDocument()
+  })
+
+  // #232: the page decides when watching is offered; the detail puts it in
+  // the seat panel of a full event, and never on one an administrator hid.
+  it("puts the watching for a free seat into the seat panel", async () => {
+    await renderWithRouter(
+      <EventDetail
+        event={event({ takenCount: 10, maxParticipants: 10 })}
+        activityLabel="Florbal"
+        joinAction={null}
+        freeSpotWatch={<button type="button">Hlídat volné místo</button>}
+        now={NOW}
+      />,
+    )
+
+    expect(
+      within(screen.getByRole("complementary", { name: "Soupiska" })).getByRole("button", {
+        name: "Hlídat volné místo",
+      }),
+    ).toBeInTheDocument()
+  })
+
+  it("offers no watching on an event an administrator hid", async () => {
+    await renderWithRouter(
+      <EventDetail
+        event={event({ takenCount: 10, maxParticipants: 10, hiddenReason: "Spam." })}
+        activityLabel="Florbal"
+        joinAction={null}
+        freeSpotWatch={<button type="button">Hlídat volné místo</button>}
+        now={NOW}
+      />,
+    )
+
+    expect(screen.queryByRole("button", { name: "Hlídat volné místo" })).not.toBeInTheDocument()
+  })
+
+  // #234: the page asks the server whether the organizer may be rated; the
+  // detail only places what it hands in, under the event's state.
+  it("shows the way to rate the organizer when the page hands one in", async () => {
+    await renderWithRouter(
+      <EventDetail
+        event={event()}
+        activityLabel="Florbal"
+        joinAction={null}
+        ratingPrompt={<a href="/events/e1/ratings">Ohodnotit organizátora</a>}
+        now={NOW}
+      />,
+    )
+
+    expect(screen.getByRole("link", { name: "Ohodnotit organizátora" })).toBeInTheDocument()
+  })
+
   it("links the organizer to their profile", async () => {
     await renderDetail({ organizerId: "org-1", organizerName: "Jana" }, true)
 
     expect(screen.getByRole("link", { name: "Jana" }).getAttribute("href")).toBe("/profile/org-1")
+  })
+
+  describe("friends on the event (#226)", () => {
+    const friend = (id: string, name: string) => ({ id, name, image: null })
+
+    it("names the friends who go, each a link to the profile", async () => {
+      await renderDetail({ friends: [friend("f1", "Libor"), friend("f2", "Eva")] })
+
+      expect(screen.getByText(/Jdou vaši přátelé/)).toHaveTextContent(
+        "Jdou vaši přátelé Libor a Eva",
+      )
+      expect(screen.getByRole("link", { name: "Libor" })).toHaveAttribute("href", "/profile/f1")
+    })
+
+    it("says who was there once the event is over", async () => {
+      await renderDetail({
+        startAt: new Date(2026, 9, 20, 19, 0),
+        endAt: new Date(2026, 9, 20, 20, 30),
+        status: "FINISHED",
+        friends: [friend("f1", "Libor")],
+      })
+
+      expect(screen.getByText(/zúčastnil/)).toHaveTextContent(
+        "Akce se z vašich přátel zúčastnil(a) Libor",
+      )
+    })
+
+    it("names nobody without friends there, or for a visitor", async () => {
+      await renderDetail({ friends: [] })
+      expect(screen.queryByText(/vaši přátelé|vašich přátel/)).toBeNull()
+    })
   })
 
   it("names the organizer without a link for a visitor", async () => {
@@ -124,17 +269,39 @@ describe("EventDetail", () => {
   })
 
   it("tells a visitor when the exact address and the contacts appear", async () => {
-    await renderDetail()
+    await renderDetail({ isAddressPublic: false, placeName: null })
 
     expect(
       screen.getByText("Přesnou adresu a kontakt na organizátora uvidíš po potvrzení účasti."),
     ).toBeInTheDocument()
+    expect(screen.getByText("Přesná adresa po schválení")).toBeInTheDocument()
+  })
+
+  // #218: an address the organizer made public is for everyone.
+  it("shows a public address to a visitor and promises only the contacts", async () => {
+    await renderWithRouter(
+      <EventDetail
+        event={event({ isAddressPublic: true })}
+        activityLabel="Florbal"
+        joinAction={null}
+        publicPlace={<p>Chabařovická 4</p>}
+        now={NOW}
+      />,
+    )
+
+    expect(screen.getByText("Chabařovická 4")).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        "Kontakt na organizátora a odkaz na chat, pokud je vyplnil, uvidíš po potvrzení účasti.",
+      ),
+    ).toBeInTheDocument()
+    expect(screen.queryByText("Přesná adresa po schválení")).not.toBeInTheDocument()
   })
 
   it("shows the place and contacts of a participant instead of the hint", async () => {
     await renderWithRouter(
       <EventDetail
-        event={event({ venueType: "PRIVATE_VENUE" })}
+        event={event({ isAddressPublic: false })}
         activityLabel="Florbal"
         joinAction={null}
         participantInfo={<p>Kde se sejdeme</p>}
@@ -282,6 +449,23 @@ describe("EventDetail", () => {
     expect(screen.getByText("Důvod: Nepříznivé počasí · Hrajeme příští týden")).toBeInTheDocument()
   })
 
+  // #239: only the organizers ever get a hidden event, with the reason.
+  it("tells the organizer an administrator hid the event, and offers no seat", async () => {
+    await renderDetail({ hiddenReason: "Nabízí placené služby." })
+
+    expect(screen.getByText("Skrytá správcem")).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        "Správce akci skryl, takže ji kromě organizátorů nikdo nevidí. Důvod: Nabízí placené služby.",
+      ),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Obsadit místo" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Sdílet" })).not.toBeInTheDocument()
+    expect(
+      screen.getByText("Dokud je akce skrytá, nikdo nový se nepřihlásí a žádosti počkají."),
+    ).toBeInTheDocument()
+  })
+
   it("shows what the page gives the organizer", async () => {
     await renderWithRouter(
       <EventDetail
@@ -294,5 +478,17 @@ describe("EventDetail", () => {
     )
 
     expect(screen.getByRole("button", { name: "Upravit akci" })).toBeInTheDocument()
+  })
+
+  // #236: from three revealed ratings on; an event without them says nothing.
+  it("shows the event's rating only once others may see it", async () => {
+    await renderDetail({ rating: { count: 6, average: 4.25 } })
+    expect(screen.getByRole("heading", { name: "Hodnocení akce" })).toBeInTheDocument()
+    expect(screen.getByRole("img", { name: "Hodnocení 4,3 z 5, 6 hodnocení" })).toBeInTheDocument()
+  })
+
+  it("shows no rating section below three ratings", async () => {
+    await renderDetail()
+    expect(screen.queryByRole("heading", { name: "Hodnocení akce" })).not.toBeInTheDocument()
   })
 })

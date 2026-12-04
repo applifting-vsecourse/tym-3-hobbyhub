@@ -9,10 +9,15 @@ import { Counter } from "@/components/hobbyhub/Counter"
 import { FilterChip } from "@/components/hobbyhub/FilterChip"
 import { PageTab, PageTabs } from "@/components/hobbyhub/PageTabs"
 import { PhotoPicker } from "@/components/hobbyhub/PhotoPicker"
+import { PopularActivities } from "@/components/hobbyhub/PopularActivities"
+import { PremiumButton } from "@/components/hobbyhub/PremiumButton"
+import { PremiumCard } from "@/components/hobbyhub/PremiumCard"
 import {
   ProfilePicturePicker,
   type ProfilePicture,
 } from "@/components/hobbyhub/ProfilePicturePicker"
+import { PromotedMark } from "@/components/hobbyhub/PromotedMark"
+import { ScrollToTopButton } from "@/components/hobbyhub/ScrollToTopButton"
 import { StatusBadge } from "@/components/hobbyhub/StatusBadge"
 import { ViewToggle, type EventsView } from "@/components/hobbyhub/ViewToggle"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
@@ -51,12 +56,31 @@ const BUTTON_TYPES = [
 
 const FILTERS = ["Chybí lidé", "Vítáni nováčci", "Tento týden"]
 
+const BALL = { id: "micove-sporty", name: "Míčové sporty", icon: "micove-sporty", order: 1 }
+const PRECISION = { id: "presnost", name: "Přesnost a míření", icon: "presnost", order: 3 }
+const BOARD = {
+  id: "deskovky",
+  name: "Deskové a karetní hry",
+  icon: "deskove-a-karetni-hry",
+  order: 11,
+}
+
 const ACTIVITY_OPTIONS = [
-  { id: "florbal", label: "Florbal", icon: "florbal" },
-  { id: "sachy", label: "Šachy", icon: "sachy" },
-  { id: "volejbal", label: "Volejbal", icon: "volejbal" },
-  { id: "deskove-hry", label: "Deskové hry", icon: "deskove-hry" },
+  { id: "florbal", label: "Florbal", icon: "florbal", category: BALL },
+  { id: "volejbal", label: "Volejbal", icon: "volejbal", category: BALL },
+  { id: "lukostrelba", label: "Lukostřelba", icon: "lukostrelba", category: PRECISION },
+  { id: "sipky", label: "Šipky", icon: "sipky", category: PRECISION },
+  { id: "sachy", label: "Šachy", icon: "sachy", category: BOARD },
+  { id: "deskove-hry", label: "Deskové hry", icon: "deskove-hry", category: BOARD },
 ]
+
+const POPULAR_EXAMPLE = ACTIVITY_OPTIONS.map((option, index) => ({
+  id: option.id,
+  name: option.label,
+  icon: option.icon,
+  category: option.category,
+  popularityRank: index + 1,
+}))
 
 function UnsavedChangesExample() {
   const form = useForm({ defaultValues: { note: "" } })
@@ -94,6 +118,41 @@ function ActivityComboboxExample() {
         placeholder="Vyberte aktivitu"
       />
     </div>
+  )
+}
+
+function ActivityFilterExample() {
+  const [activities, setActivities] = useState<string[]>(["florbal"])
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      <Label htmlFor="ds-activities">Aktivity ve filtru (jde vybrat i celou kategorii)</Label>
+      <ActivityCombobox
+        id="ds-activities"
+        isMultiple
+        options={ACTIVITY_OPTIONS}
+        value={activities}
+        onValueChange={setActivities}
+        placeholder="Všechny aktivity"
+      />
+    </div>
+  )
+}
+
+function PopularActivitiesExample() {
+  const [chosen, setChosen] = useState<string[]>(["volejbal"])
+
+  return (
+    <PopularActivities
+      activities={POPULAR_EXAMPLE}
+      activityLabel={(activity) => activity.name}
+      chosenIds={chosen}
+      onToggle={(id) =>
+        setChosen((current) =>
+          current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
+        )
+      }
+    />
   )
 }
 
@@ -195,6 +254,36 @@ export function ControlSections() {
           <Button variant="link">Zobrazit všechny</Button>
           <Button disabled>Požádat o účast</Button>
         </Example>
+        <Example label="Premium (PremiumButton): vstup do každé prémiové funkce; velikost M, S a zakázané">
+          <PremiumButton>Propagovat akci</PremiumButton>
+          <PremiumButton size="sm">Najít parťáka</PremiumButton>
+          <PremiumButton disabled>Topovat akci</PremiumButton>
+        </Example>
+        <Example label="Členská karta (PremiumCard): zlatá hlavička stránky Premium, pro člena i bez premia">
+          <div className="w-full max-w-md">
+            <PremiumCard
+              title="HobbyHub Premium"
+              state="Aktivní"
+              name="CaffeinatedDuck"
+              detail="Platí do 23. prosince 2026"
+              price="99 Kč měsíčně"
+            />
+          </div>
+        </Example>
+        <Example label="Propagovaná akce (PromotedMark): korunka za názvem v seznamech">
+          <p className="typo-title text-foreground">
+            Malá kopaná na umělce
+            <PromotedMark />
+          </p>
+        </Example>
+        <Example label="Premium na tmavém povrchu soupisky (surface dark)">
+          <div className="rounded-xl bg-signal p-4">
+            <PremiumButton surface="dark">Propagovat akci</PremiumButton>
+          </div>
+        </Example>
+        <Example label="Zpět nahoru (ScrollToTopButton): do lišty, která zůstává vidět při posouvání dlouhé stránky; na začátek stránky, nebo s targetId k sekci, které lišta patří">
+          <ScrollToTopButton />
+        </Example>
       </ShowcaseSection>
 
       <ShowcaseSection
@@ -228,21 +317,21 @@ export function ControlSections() {
             onValueChange={setView}
           />
         </Example>
-        <Example label="Taby stránky v adrese (odkazy, např. /groups?tab=discover)">
+        <Example label="Taby stránky v adrese (odkazy, např. /groups?tab=mine)">
           <PageTabs label="Ukázka tabů stránky">
             <PageTab
               to="/groups"
               search={{}}
               isActive
             >
-              Moje skupiny
+              Objevit
             </PageTab>
             <PageTab
               to="/groups"
-              search={{ tab: "discover" }}
+              search={{ tab: "mine" }}
               isActive={false}
             >
-              Objevit
+              Moje skupiny
             </PageTab>
           </PageTabs>
         </Example>
@@ -292,6 +381,8 @@ export function ControlSections() {
             />
           </div>
           <ActivityComboboxExample />
+          <ActivityFilterExample />
+          <PopularActivitiesExample />
           <UnsavedChangesExample />
           <PhotoPickerExample />
           <ProfilePicturePickerExample />

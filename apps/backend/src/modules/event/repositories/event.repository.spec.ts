@@ -1,5 +1,6 @@
 import { PrismaService } from '@/core/prisma/prisma.service';
-import { Activity, Event, Level } from '@/generated/prisma/client';
+import { Activity, Event, Level, Prisma } from '@/generated/prisma/client';
+import { EventDetail } from '@/modules/event/domain/event';
 import { EventRepository, mapPrismaEventToListItem } from './event.repository';
 
 const anEvent = (
@@ -18,7 +19,8 @@ const anEvent = (
     imageUrl: null,
     startAt: new Date('2026-10-22T17:00:00Z'),
     endAt: new Date('2026-10-22T19:00:00Z'),
-    venueType: 'PUBLIC_VENUE',
+    venueType: 'PLACE',
+    isAddressPublic: true,
     locationPlaceName: 'ZŠ Kobylisy',
     locationDistrict: 'Praha 8',
     locationCity: 'Praha',
@@ -33,6 +35,9 @@ const anEvent = (
       defaultMaxParticipants: 12,
     } as Activity,
     level,
+    organizer: { name: 'Jana Nováková' },
+    group: null,
+    contributionAmount: null,
     _count: { participations },
     ...overrides,
   }) as Parameters<typeof mapPrismaEventToListItem>[0];
@@ -56,17 +61,97 @@ describe('mapPrismaEventToListItem', () => {
     expect(item).not.toHaveProperty('locationLatitude');
   });
 
-  it('does not name a private venue', () => {
+  // #218: a hidden address may be someone's home.
+  it('neither names nor exactly locates a place whose address is hidden', () => {
     const item = mapPrismaEventToListItem(
-      anEvent({ venueType: 'PRIVATE_VENUE' }),
+      anEvent({
+        isAddressPublic: false,
+        locationLatitude: new Prisma.Decimal(50.13),
+        locationLongitude: new Prisma.Decimal(14.45),
+      } as Partial<Event>),
     );
 
-    expect(item.placeName).toBeNull();
-    expect(item.district).toBe('Praha 8');
+    // ADR-0033: only the middle of its grid cell, with the area around it.
+    expect(item).toMatchObject({
+      isAddressPublic: false,
+      placeName: null,
+      latitude: 50.135,
+      longitude: 14.445313,
+      approximateRadiusM: 800,
+      district: 'Praha 8',
+    });
+  });
+
+  it('locates a public address exactly', () => {
+    const item = mapPrismaEventToListItem(
+      anEvent({
+        isAddressPublic: true,
+        locationLatitude: new Prisma.Decimal(50.13),
+        locationLongitude: new Prisma.Decimal(14.45),
+      } as Partial<Event>),
+    );
+
+    expect(item).toMatchObject({
+      latitude: 50.13,
+      longitude: 14.45,
+      approximateRadiusM: null,
+    });
+  });
+
+  it('has no position without coordinates, hidden or not', () => {
+    const item = mapPrismaEventToListItem(
+      anEvent({
+        isAddressPublic: false,
+        locationLatitude: null,
+        locationLongitude: null,
+      } as Partial<Event>),
+    );
+
+    expect(item).toMatchObject({
+      latitude: null,
+      longitude: null,
+      approximateRadiusM: null,
+    });
   });
 
   it('has no level when the organizer did not set one', () => {
     expect(mapPrismaEventToListItem(anEvent({}, 0, null)).level).toBeNull();
+  });
+
+  // #224: a row on a large screen says who runs the event and what a seat costs.
+  it('names the organizer, a public group and the contribution', () => {
+    const item = mapPrismaEventToListItem({
+      ...anEvent({
+        contributionAmount: new Prisma.Decimal(150),
+      } as Partial<Event>),
+      group: {
+        id: 'g1',
+        name: 'Florbal Kobylisy',
+        visibility: 'PUBLIC',
+        status: 'ACTIVE',
+      },
+    });
+
+    expect(item).toMatchObject({
+      organizerName: 'Jana Nováková',
+      group: { id: 'g1', name: 'Florbal Kobylisy' },
+      contributionAmount: 150,
+    });
+  });
+
+  it('does not name a private group', () => {
+    const item = mapPrismaEventToListItem({
+      ...anEvent(),
+      group: {
+        id: 'g1',
+        name: 'Tajný klub',
+        visibility: 'PRIVATE',
+        status: 'ACTIVE',
+      },
+    });
+
+    expect(item.group).toBeNull();
+    expect(item.contributionAmount).toBeNull();
   });
 });
 
@@ -179,7 +264,14 @@ describe('EventRepository.getShowableEventById', () => {
       organizer: { name: 'Jana Nováková' },
       participations: [{ user: { birthYear: 1990, gender: 'MALE' } }],
     });
-    const prisma = { event: { findFirst } } as unknown as PrismaService;
+    // #236: two revealed ratings, below what others may see.
+    const $queryRaw = jest
+      .fn()
+      .mockResolvedValue([{ count: 2, publicAverage: null }]);
+    const prisma = {
+      event: { findFirst },
+      $queryRaw,
+    } as unknown as PrismaService;
 
     const detail = await new EventRepository(prisma).getShowableEventById('e1');
 
@@ -188,11 +280,71 @@ describe('EventRepository.getShowableEventById', () => {
       contributionAmount: 80,
       takenCount: 3,
       stats: null,
+      rating: { count: null, average: null },
     });
     expect(detail).not.toHaveProperty('onlineUrl');
     expect(detail).not.toHaveProperty('locationStreet');
     expect(detail).not.toHaveProperty('locationLatitude');
     expect(JSON.stringify(detail)).not.toContain('birthYear');
+  });
+
+  // #218, ADR-0029: the exact address goes to everyone only when the
+  // organizer made it public (visibility matrix, "Přesná adresa").
+  describe('the exact address', () => {
+    const detailOf = async (
+      isAddressPublic: boolean,
+    ): Promise<EventDetail | null> => {
+      const findFirst = jest.fn().mockResolvedValue({
+        ...anEvent({ isAddressPublic } as Partial<Event>),
+        description: 'Popis',
+        equipment: null,
+        contributionAmount: null,
+        status: 'PUBLISHED',
+        approvalMode: 'MANUAL',
+        locationStreet: 'Chabařovická 4',
+        locationPostalCode: '18200',
+        locationCountry: 'Česko',
+        locationLatitude: new Prisma.Decimal(50.13),
+        locationLongitude: new Prisma.Decimal(14.45),
+        organizer: { name: 'Jana Nováková' },
+        participations: [],
+      });
+      // #236: the detail also asks for the event's revealed ratings.
+      const $queryRaw = jest
+        .fn()
+        .mockResolvedValue([{ count: 0, publicAverage: null }]);
+      const prisma = {
+        event: { findFirst },
+        $queryRaw,
+      } as unknown as PrismaService;
+      return new EventRepository(prisma).getShowableEventById('e1');
+    };
+
+    it('is in the detail when the organizer made it public', async () => {
+      await expect(detailOf(true)).resolves.toMatchObject({
+        location: {
+          street: 'Chabařovická 4',
+          city: 'Praha',
+          postalCode: '18200',
+          placeName: 'ZŠ Kobylisy',
+          latitude: 50.13,
+        },
+      });
+    });
+
+    it('is not in the detail, nor the street anywhere in it, when hidden', async () => {
+      const detail = await detailOf(false);
+
+      // ADR-0033: only the middle of its grid cell, never the exact point.
+      expect(detail).toMatchObject({
+        location: null,
+        placeName: null,
+        latitude: 50.135,
+        approximateRadiusM: 800,
+      });
+      expect(JSON.stringify(detail)).not.toContain('Chabařovická');
+      expect(JSON.stringify(detail)).not.toContain('50.13,');
+    });
   });
 });
 
@@ -337,7 +489,19 @@ describe('EventRepository: guarded writes', () => {
           calls.push('write');
           return Promise.resolve({ count });
         }),
-        findUniqueOrThrow: jest.fn(() => Promise.reject(new Error(STOP))),
+        // #232: the seats before the edit are read under the lock; reading
+        // the saved event afterwards ends the test.
+        findUniqueOrThrow: jest.fn((args: { select?: object }) => {
+          if (args.select && 'minParticipants' in args.select) {
+            calls.push('seats');
+            return Promise.resolve({
+              minParticipants: 2,
+              maxParticipants: 8,
+              externalOccupiedSpots: 0,
+            });
+          }
+          return Promise.reject(new Error(STOP));
+        }),
       },
     };
     const prisma = {
@@ -351,7 +515,7 @@ describe('EventRepository: guarded writes', () => {
 
     await expect(repository.updateEvent('e1', edit, now)).rejects.toThrow(STOP);
 
-    expect(calls).toEqual(['lock', 'count', 'write']);
+    expect(calls).toEqual(['lock', 'count', 'seats', 'write']);
   });
 
   it('locks the event before writing a cancellation', async () => {
@@ -380,6 +544,12 @@ describe('EventRepository: guarded writes', () => {
       const calls: string[] = [];
       const findUniqueOrThrow = jest
         .fn()
+        // #232: the free seats before the write, then the maximum.
+        .mockResolvedValueOnce({
+          minParticipants: 2,
+          maxParticipants: 8,
+          externalOccupiedSpots: 4,
+        })
         .mockResolvedValueOnce({ maxParticipants: 8 })
         .mockRejectedValue(new Error(STOP));
       const tx = {

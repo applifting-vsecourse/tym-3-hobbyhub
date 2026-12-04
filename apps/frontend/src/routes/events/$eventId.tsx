@@ -17,15 +17,27 @@ import { HTTPError } from "@/lib/api-client"
 import { activityName } from "@/features/activity/activityName"
 import { useSession } from "@/features/auth/hooks/useSession"
 import { encodeRedirectUri } from "@/features/auth/lib/redirect"
+import { eventInterestKeys } from "@/features/event-interest/api/eventInterestKeys"
+import { eventInterestQueryOptions } from "@/features/event-interest/api/eventInterestQueryOptions"
+import { FreeSpotWatch } from "@/features/event-interest/components/FreeSpotWatch"
+import { InterestAction } from "@/features/event-interest/components/InterestAction"
+import { useToggleEventInterest } from "@/features/event-interest/hooks/useToggleEventInterest"
+import { useToggleFreeSpotWatch } from "@/features/event-interest/hooks/useToggleFreeSpotWatch"
+import { PromoteEventAction } from "@/features/event-promotion/components/PromoteEventAction"
 import { eventDetailQueryOptions } from "@/features/event/api/eventDetailQueryOptions"
 import { eventKeys } from "@/features/event/api/eventKeys"
+import type { EventDetail as EventDetailData } from "@/features/event/api/eventSchemas"
 import { participantInfoQueryOptions } from "@/features/event/api/participantInfoQueryOptions"
+import { EventApproximatePlace } from "@/features/event/components/EventApproximatePlace"
 import { EventDetail } from "@/features/event/components/EventDetail"
+import { EventPlace } from "@/features/event/components/EventPlace"
 import { OrganizerActions } from "@/features/event/components/OrganizerActions"
 import { ParticipantInfo } from "@/features/event/components/ParticipantInfo"
 import { ShareEventAction } from "@/features/event/components/ShareEventAction"
-import { eventPlaceAndLevel, eventTime } from "@/features/event/lib/eventLabels"
+import { SimilarEvents } from "@/features/event/components/SimilarEvents"
+import { eventClock, eventDate, eventPlaceAndLevel } from "@/features/event/lib/eventLabels"
 import { myRequestQueryOptions } from "@/features/participation-request/api/myRequestQueryOptions"
+import { participationRequestKeys } from "@/features/participation-request/api/participationRequestKeys"
 import { JoinRequestAction } from "@/features/participation-request/components/JoinRequestAction"
 import { OrganizerPanel } from "@/features/participation-request/components/OrganizerPanel"
 import { OwnRequestPanel } from "@/features/participation-request/components/OwnRequestPanel"
@@ -34,9 +46,24 @@ import {
   type RequestSheetStep,
 } from "@/features/participation-request/components/ParticipationRequestSheet"
 import { decisionMessageOf, ownSeatView } from "@/features/participation-request/lib/joinPanel"
+import { useIsPremium } from "@/features/premium/hooks/usePremium"
+import { eventRatingStateQueryOptions } from "@/features/rating/api/ratingQueryOptions"
+import { RateOrganizerPrompt } from "@/features/rating/components/RateOrganizerPrompt"
+import { RateParticipantsPrompt } from "@/features/rating/components/RateParticipantsPrompt"
+import { ReportAction } from "@/features/report/components/ReportAction"
 
 export const Route = createFileRoute("/events/$eventId")({
   component: EventDetailPage,
+})
+
+// The map pin of the event: the place with a seat or without one (#218).
+const pinOf = (event: EventDetailData) => ({
+  activity: event.activity.icon,
+  title: event.title,
+  state:
+    missingCount({ taken: event.takenCount, min: event.minParticipants }) > 0
+      ? ("missing" as const)
+      : ("full" as const),
 })
 
 // Public detail (F-02.4). A visitor is sent to sign up and brought back here;
@@ -54,33 +81,128 @@ function EventDetailPage() {
   })
   const myRequestQuery = useQuery({
     ...myRequestQueryOptions(eventId, user?.id ?? ""),
-    enabled: user !== null,
+    enabled: user !== null && eventQuery.data?.hiddenReason == null,
   })
 
   const ownView = myRequestQuery.data ? ownSeatView(myRequestQuery.data) : null
   // F-06.5: the exact place and the contacts go to the organizer and to people
   // with a seat, while the event is on. The server decides again.
   const event = eventQuery.data
+  // #239: an event an administrator hid is shown only to its organizers, and
+  // it is not run until it is back: no seats, no requests, no contacts.
+  const isHidden = event?.hiddenReason != null
   const hasInfoRight =
+    !isHidden &&
     user !== null &&
     (ownView === "approved" || ownView === "organizer") &&
     event?.status === "PUBLISHED" &&
     event.endAt > new Date()
+  // #240: anyone signed in may report an event they do not organize. Wait
+  // for their own request: it is what tells a co-organizer apart.
+  const canReport =
+    user !== null &&
+    event !== undefined &&
+    !isHidden &&
+    user.id !== event.organizerId &&
+    myRequestQuery.isSuccess &&
+    ownView !== "organizer"
   const infoQuery = useQuery({
     ...participantInfoQueryOptions(eventId, user?.id ?? ""),
     enabled: hasInfoRight,
   })
+  // #234: someone who had a seat may rate the organizer once the event is
+  // over, #235: the main organizer the participants. Asked only then, since
+  // the answer is 404 for anyone else; the server says whether the period is
+  // still on and what was sent.
+  const isMainOrganizer = user !== null && user.id === event?.organizerId
+  // #300: promoting is for the main organizer with premium; everyone else does
+  // not see it. Asked only for them.
+  const hasPremium = useIsPremium({ isEnabled: isMainOrganizer })
+  const canPromote = isMainOrganizer && hasPremium
+  const canHaveRating =
+    !isHidden &&
+    user !== null &&
+    (ownView === "approved" || isMainOrganizer) &&
+    event !== undefined &&
+    (event.status === "PUBLISHED" || event.status === "FINISHED") &&
+    event.endAt <= new Date()
+  const ratingQuery = useQuery({
+    ...eventRatingStateQueryOptions(eventId, user?.id ?? ""),
+    enabled: canHaveRating,
+  })
+
+  // #231: "Zajímá mě". The signed-in person's own state comes from its own
+  // query, never from the public detail, which is the same for everyone.
+  const interestQuery = useQuery({
+    ...eventInterestQueryOptions(eventId, user?.id ?? ""),
+    enabled: user !== null && event !== undefined && !isHidden,
+  })
+  const toggleInterest = useToggleEventInterest(eventId, user?.id ?? "")
 
   const queryClient = useQueryClient()
   // A seat taken at once (automatic approval) changes the roster; a request
   // waiting for the organizer does not, but a refusal may mean the event filled
   // up or started meanwhile. Either way the page shows the latest state.
   const refreshEvent = () => queryClient.invalidateQueries({ queryKey: eventKeys.detail(eventId) })
+  // #232: asking to join, or taking the seat, stops the watching for a free
+  // seat on the server; the panel shows it at once.
+  const refreshAfterRequest = () =>
+    Promise.all([
+      refreshEvent(),
+      queryClient.invalidateQueries({
+        queryKey: eventInterestKeys.state(eventId, user?.id ?? ""),
+      }),
+    ])
+  // #232: a refused watch may mean a seat freed up meanwhile; the page then
+  // shows the seats as they are, and the way to join.
+  const toggleWatch = useToggleFreeSpotWatch(user?.id ?? "", {
+    onFailure: () => {
+      void refreshEvent()
+      void queryClient.invalidateQueries({
+        queryKey: participationRequestKeys.mine(eventId, user?.id ?? ""),
+      })
+    },
+  })
   // The sheet lives here, not in the seat panel: sending a request swaps the
   // free seat for the pending request, and the sheet has to survive that.
   const [sheetStep, setSheetStep] = useState<RequestSheetStep | null>(null)
 
   const from = encodeRedirectUri(location)
+  // #231: offered while the event may still be saved (published, not started,
+  // not one's own, as the server says), and to take off an event saved
+  // earlier whatever happened to it since. A visitor is sent to sign in for
+  // an event that has not started.
+  const interest = interestQuery.data
+  const interestAction = !event ? undefined : user ? (
+    interest && (interest.isSaved || interest.violations.length === 0) ? (
+      <InterestAction
+        isSaved={interest.isSaved}
+        onToggle={() => toggleInterest.mutate(!interest.isSaved)}
+      />
+    ) : undefined
+  ) : !isSessionPending && event.status === "PUBLISHED" && event.startAt > new Date() ? (
+    <InterestAction signInFrom={from} />
+  ) : undefined
+  // #232: offered on a full event while being full is the one thing keeping
+  // the person from asking to join (as the server says), and to switch off
+  // while they watch, even once a seat freed up. A visitor is sent to sign in
+  // for a full event that has not started.
+  const freeSpotWatch = !event ? undefined : user ? (
+    interest &&
+    (interest.watchViolations.length === 0 ||
+      (interest.isWatching &&
+        interest.watchViolations.every((violation) => violation === "EVENT_NOT_FULL"))) ? (
+      <FreeSpotWatch
+        isWatching={interest.isWatching}
+        onToggle={() => toggleWatch.mutate({ eventId, shouldWatch: !interest.isWatching })}
+      />
+    ) : undefined
+  ) : !isSessionPending &&
+    event.status === "PUBLISHED" &&
+    event.startAt > new Date() &&
+    event.takenCount >= event.maxParticipants ? (
+    <FreeSpotWatch signInFrom={from} />
+  ) : undefined
   // Asking is not taking: with manual approval the seat comes only once the
   // organizer says yes; with automatic approval the server takes it at once.
   const joinLabel = t(
@@ -138,7 +260,7 @@ function EventDetailPage() {
   return (
     <>
       <Seo title={eventQuery.data?.title ?? t("events.detail.title")} />
-      <AppShell className="mx-auto w-full max-w-4xl px-4 py-6 md:py-12">
+      <AppShell className="mx-auto w-full max-w-column-6xl px-page py-6 md:py-12">
         <BackLink
           to={ROUTES.events}
           label={t("events.detail.back")}
@@ -169,27 +291,46 @@ function EventDetailPage() {
             activityLabel={activityName(t, eventQuery.data.activity)}
             joinAction={joinAction}
             isOrganizerLinked={Boolean(user)}
-            groupLink={
-              eventQuery.data.group ? (
-                <p className="typo-small text-muted-foreground">
-                  {t("events.detail.organizedByGroup")}{" "}
-                  <Link
-                    to="/groups/$groupId"
-                    params={{ groupId: eventQuery.data.group.id }}
-                    className="font-medium text-foreground underline underline-offset-4"
-                  >
-                    {eventQuery.data.group.name}
-                  </Link>
-                </p>
-              ) : null
-            }
             shareAction={<ShareEventAction event={eventQuery.data} />}
+            interestAction={interestAction}
+            freeSpotWatch={freeSpotWatch}
+            ratingPrompt={
+              // Quiet while loading and when it fails: the notification and
+              // the overview of one's events lead to the rating too.
+              !canHaveRating || !ratingQuery.data ? undefined : isMainOrganizer ? (
+                <RateParticipantsPrompt state={ratingQuery.data} />
+              ) : (
+                <RateOrganizerPrompt state={ratingQuery.data} />
+              )
+            }
+            reportAction={
+              canReport ? (
+                <ReportAction
+                  target={{ type: "EVENT", id: eventId }}
+                  targetName={eventQuery.data.title}
+                />
+              ) : undefined
+            }
             organizerActions={
               // F-05.10: only the organizer, and only until the event starts.
               user?.id === eventQuery.data.organizerId &&
               eventQuery.data.status === "PUBLISHED" &&
               eventQuery.data.startAt > new Date() ? (
-                <OrganizerActions event={eventQuery.data} />
+                <OrganizerActions
+                  event={eventQuery.data}
+                  canEdit={!isHidden}
+                  surface="dark"
+                  promoteAction={
+                    canPromote ? (
+                      <PromoteEventAction
+                        event={eventQuery.data}
+                        userId={user.id}
+                        surface="dark"
+                        onPromoted={() => void refreshEvent()}
+                      />
+                    ) : undefined
+                  }
+                />
               ) : null
             }
             participantInfo={
@@ -216,22 +357,32 @@ function EventDetailPage() {
               ) : (
                 <ParticipantInfo
                   info={infoQuery.data}
-                  pin={{
-                    activity: eventQuery.data.activity.icon,
-                    title: eventQuery.data.title,
-                    state:
-                      missingCount({
-                        taken: eventQuery.data.takenCount,
-                        min: eventQuery.data.minParticipants,
-                      }) > 0
-                        ? "missing"
-                        : "full",
-                  }}
+                  pin={pinOf(eventQuery.data)}
                 />
               )
             }
+            // #218: an address the organizer made public is for everyone; the
+            // contacts still wait for a seat. A hidden one shows only its area
+            // (ADR-0033).
+            publicPlace={
+              hasInfoRight ? undefined : eventQuery.data.location ? (
+                <EventPlace
+                  location={eventQuery.data.location}
+                  pin={pinOf(eventQuery.data)}
+                />
+              ) : eventQuery.data.approximateRadiusM &&
+                eventQuery.data.latitude !== null &&
+                eventQuery.data.longitude !== null ? (
+                <EventApproximatePlace
+                  latitude={eventQuery.data.latitude}
+                  longitude={eventQuery.data.longitude}
+                  radiusM={eventQuery.data.approximateRadiusM}
+                  pin={pinOf(eventQuery.data)}
+                />
+              ) : undefined
+            }
             ownRequest={
-              ownView === "organizer" ? (
+              isHidden ? undefined : ownView === "organizer" ? (
                 <OrganizerPanel eventId={eventId} />
               ) : ownView ? (
                 <OwnRequestPanel
@@ -253,12 +404,20 @@ function EventDetailPage() {
             }
           />
         )}
+        {eventQuery.data && !isHidden ? (
+          <SimilarEvents
+            eventId={eventId}
+            viewerId={user?.id ?? null}
+            activityLabel={(activity) => activityName(t, activity)}
+          />
+        ) : null}
         {user && eventQuery.data ? (
           <ParticipationRequestSheet
             eventId={eventId}
             event={{
               title: eventQuery.data.title,
-              time: eventTime(eventQuery.data.startAt, i18n.language),
+              day: eventDate(t, eventQuery.data.startAt, new Date(), i18n.language),
+              time: eventClock(t, eventQuery.data.startAt, new Date(), i18n.language),
               place: eventPlaceAndLevel(t, eventQuery.data),
               taken: eventQuery.data.takenCount,
               min: eventQuery.data.minParticipants,
@@ -277,7 +436,7 @@ function EventDetailPage() {
             approvalMode={eventQuery.data.approvalMode}
             step={sheetStep}
             onStepChange={setSheetStep}
-            onChange={refreshEvent}
+            onChange={refreshAfterRequest}
           />
         ) : null}
       </AppShell>

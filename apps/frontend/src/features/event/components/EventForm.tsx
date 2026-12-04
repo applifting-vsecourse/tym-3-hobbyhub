@@ -27,19 +27,53 @@ import { Textarea } from "@/components/ui/textarea"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { DESKTOP_QUERY, useMediaQuery } from "@/hooks/useMediaQuery"
 import { useRevalidateOnLanguageChange } from "@/hooks/useRevalidateOnLanguageChange"
-import { hasAddressSuggestions } from "@/lib/addressSuggestions"
+import {
+  geocodeAddress,
+  hasAddressSuggestions,
+  type AddressSuggestion,
+} from "@/lib/addressSuggestions"
 import { cn } from "@/lib/utils"
 
 import {
   APPROVAL_MODES,
-  CREATABLE_VENUE_TYPES,
   EVENT_LIMITS,
-  type CreateEventInput,
+  VENUE_TYPES,
   type Event,
+  type UpdateEventInput,
 } from "@/features/event/api/eventSchemas"
 import { EventPreview } from "@/features/event/components/EventPreview"
 import { contactKind } from "@/features/event/lib/contact"
 import { combineDateTime, splitDateTime } from "@/features/event/lib/eventDateTime"
+
+const CUSTOM_DURATION = "custom"
+// The lengths offered as chips, in minutes; the first one is preselected.
+const DURATION_PRESETS = [60, 120, 180, 240] as const
+const DEFAULT_DURATION_MINUTES = 120
+const MIN_DURATION_MINUTES = 15
+
+/** Hours and minutes typed by hand; `null` when neither is a whole number. */
+const customDurationMinutes = (values: Pick<FormValues, "durationHours" | "durationMinutes">) => {
+  const hours = values.durationHours.trim() === "" ? 0 : Number(values.durationHours)
+  const minutes = values.durationMinutes.trim() === "" ? 0 : Number(values.durationMinutes)
+  if (!Number.isInteger(hours) || !Number.isInteger(minutes) || hours < 0 || minutes < 0) {
+    return null
+  }
+  return hours * 60 + minutes
+}
+
+// A length of an existing event: a chip when it matches one, otherwise typed by hand.
+const durationValuesOf = (minutes: number) =>
+  (DURATION_PRESETS as readonly number[]).includes(minutes)
+    ? { durationChoice: String(minutes), durationHours: "", durationMinutes: "" }
+    : {
+        durationChoice: CUSTOM_DURATION,
+        durationHours: String(Math.floor(minutes / 60)),
+        durationMinutes: String(minutes % 60),
+      }
+
+// #218, ADR-0029: who sees the exact address of a place. Sent as
+// `isAddressPublic`; the hidden one comes first, as the safer default.
+const ADDRESS_VISIBILITIES = ["afterApproval", "public"] as const
 
 // Characters as the server and database count them: an emoji is one, not the
 // two UTF-16 units of `string.length`.
@@ -77,8 +111,9 @@ const createSchema = (t: TFunction, now: () => Date, approvedCount: number, isOn
           ),
         startDate: z.string().min(1, t("events.validation.dateRequired")),
         startTime: z.string().min(1, t("events.validation.timeRequired")),
-        endDate: z.string().min(1, t("events.validation.dateRequired")),
-        endTime: z.string().min(1, t("events.validation.timeRequired")),
+        durationChoice: z.string(),
+        durationHours: z.string(),
+        durationMinutes: z.string(),
         street: address(EVENT_LIMITS.streetMax, t("events.validation.streetRequired")),
         city: address(EVENT_LIMITS.cityMax, t("events.validation.cityRequired")),
         postalCode: address(EVENT_LIMITS.postalCodeMax, t("events.validation.postalCodeRequired")),
@@ -113,13 +148,13 @@ const createSchema = (t: TFunction, now: () => Date, approvedCount: number, isOn
           (value) => value === "" || contactKind(value) !== null,
           t("events.validation.contactInvalid"),
         ),
-        venueType: z.enum(["PUBLIC_VENUE", "PRIVATE_VENUE", "ONLINE"]),
+        venueType: z.enum(VENUE_TYPES),
+        addressVisibility: z.enum(ADDRESS_VISIBILITIES),
         approvalMode: z.enum(APPROVAL_MODES),
       })
       // Rules between fields. Each lands on the field the organizer has to change.
       .superRefine((values, ctx) => {
         const start = combineDateTime(values.startDate, values.startTime)
-        const end = combineDateTime(values.endDate, values.endTime)
         if (start && start.getTime() <= now().getTime()) {
           ctx.addIssue({
             code: "custom",
@@ -127,12 +162,15 @@ const createSchema = (t: TFunction, now: () => Date, approvedCount: number, isOn
             message: t("events.validation.startInPast"),
           })
         }
-        if (start && end && end.getTime() <= start.getTime()) {
-          ctx.addIssue({
-            code: "custom",
-            path: ["endTime"],
-            message: t("events.validation.endBeforeStart"),
-          })
+        if (values.durationChoice === CUSTOM_DURATION) {
+          const total = customDurationMinutes(values)
+          if (total === null || total < MIN_DURATION_MINUTES) {
+            ctx.addIssue({
+              code: "custom",
+              path: ["durationMinutes"],
+              message: t("events.validation.durationTooShort", { count: MIN_DURATION_MINUTES }),
+            })
+          }
         }
         if (values.minParticipants > values.maxParticipants) {
           ctx.addIssue({
@@ -180,8 +218,9 @@ const defaultValues = (t: TFunction): FormValues => ({
   title: "",
   startDate: "",
   startTime: "",
-  endDate: "",
-  endTime: "",
+  durationChoice: String(DEFAULT_DURATION_MINUTES),
+  durationHours: "",
+  durationMinutes: "",
   street: "",
   city: "",
   postalCode: "",
@@ -199,7 +238,9 @@ const defaultValues = (t: TFunction): FormValues => ({
   equipment: "",
   externalChatUrl: "",
   contact: "",
-  venueType: "PUBLIC_VENUE",
+  venueType: "PLACE",
+  // #218: safer by default; the organizer makes an address public on purpose.
+  addressVisibility: "afterApproval",
   approvalMode: "MANUAL",
 })
 
@@ -210,14 +251,13 @@ const addressKey = (values: Pick<FormValues, "street" | "city" | "postalCode">) 
 // The form's values for an event that is being edited.
 const valuesOfEvent = (event: Event): FormValues => {
   const start = splitDateTime(event.startAt)
-  const end = splitDateTime(event.endAt)
+  const minutes = Math.round((event.endAt.getTime() - event.startAt.getTime()) / 60_000)
   return {
     activityId: event.activity.id,
     title: event.title,
     startDate: start.date,
     startTime: start.time,
-    endDate: end.date,
-    endTime: end.time,
+    ...durationValuesOf(minutes),
     street: event.location?.street ?? "",
     city: event.location?.city ?? "",
     postalCode: event.location?.postalCode ?? "",
@@ -243,15 +283,29 @@ const valuesOfEvent = (event: Event): FormValues => {
     externalChatUrl: event.externalChatUrl ?? "",
     contact: event.contact ?? "",
     venueType: event.venueType,
+    addressVisibility: event.isAddressPublic ? "public" : "afterApproval",
     approvalMode: event.approvalMode,
   }
 }
 
+// An address that was typed, or finished by hand after a street was picked, has no
+// position yet: it is looked up when the event is sent, so it gets onto the map too.
+const withPosition = async (values: FormValues, language: string): Promise<FormValues> => {
+  const isLocated = values.latitude !== null && values.positionOf === addressKey(values)
+  if (values.venueType === "ONLINE" || isLocated) return values
+  const position = await geocodeAddress(values, language)
+  return position ? { ...values, ...position, positionOf: addressKey(values) } : values
+}
+
 // Optional fields left empty are not sent at all. Dates are validated by then.
-const toInput = (values: FormValues): CreateEventInput => {
+const toInput = (values: FormValues): UpdateEventInput => {
   const start = combineDateTime(values.startDate, values.startTime)
-  const end = combineDateTime(values.endDate, values.endTime)
-  if (!start || !end) throw new Error("EventForm: submitted without a valid date")
+  const minutes =
+    values.durationChoice === CUSTOM_DURATION
+      ? customDurationMinutes(values)
+      : Number(values.durationChoice)
+  if (!start || minutes === null) throw new Error("EventForm: submitted without a valid date")
+  const end = new Date(start.getTime() + minutes * 60_000)
 
   return {
     title: values.title.trim(),
@@ -259,6 +313,7 @@ const toInput = (values: FormValues): CreateEventInput => {
     description: values.description.trim(),
     equipment: values.equipment.trim() || undefined,
     venueType: values.venueType,
+    isAddressPublic: values.venueType !== "ONLINE" && values.addressVisibility === "public",
     approvalMode: values.approvalMode,
     startAt: start.toISOString(),
     endAt: end.toISOString(),
@@ -301,13 +356,15 @@ const STEP_FIELDS: Record<Step, (keyof FormValues)[]> = {
     "title",
     "startDate",
     "startTime",
-    "endDate",
-    "endTime",
+    "durationChoice",
+    "durationHours",
+    "durationMinutes",
     "street",
     "city",
     "postalCode",
     "country",
     "placeName",
+    "addressVisibility",
   ],
   who: [
     "minParticipants",
@@ -317,7 +374,7 @@ const STEP_FIELDS: Record<Step, (keyof FormValues)[]> = {
     "contributionAmount",
     "contributionNote",
   ],
-  details: ["description", "equipment", "externalChatUrl", "contact", "venueType"],
+  details: ["description", "equipment", "externalChatUrl", "contact"],
 }
 
 export type ActivityOption = {
@@ -337,7 +394,7 @@ type EventFormProps = {
   readonly onRetryActivities: () => void
   readonly isSubmitting: boolean
   readonly errorMessage?: string | null
-  readonly onSubmit: (values: CreateEventInput) => void | Promise<void>
+  readonly onSubmit: (values: UpdateEventInput) => void | Promise<void>
   /** The event being edited (F-05.10); without it the form creates a new one. */
   readonly event?: Event
   /** Round back button of the first phone step (a link to the previous page). */
@@ -363,7 +420,7 @@ export function EventForm({
   cancelAction,
   now = realNow,
 }: EventFormProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const isDesktop = useMediaQuery(DESKTOP_QUERY)
   const isEditing = event !== undefined
   const approvedCount = event?.approvedCount ?? 0
@@ -418,7 +475,7 @@ export function EventForm({
   return (
     <AppForm
       form={form}
-      onSubmit={(values) => onSubmit(toInput(values))}
+      onSubmit={async (values) => onSubmit(toInput(await withPosition(values, i18n.language)))}
       onInvalid={showFirstBrokenStep}
       // Enter on a phone step moves on; only the last step publishes.
       onBeforeSubmit={() => {
@@ -519,7 +576,7 @@ export function EventForm({
             {step === "who" ? <MissingToMinimum /> : null}
             {step === "details" ? <PreviewFromForm activities={activities} /> : null}
           </div>
-          {/* Under the BottomNav (z-40), so its raised "Přidat" stays on top. */}
+          {/* Under the BottomNav (z-40), so its raised "Přidat akci" stays on top. */}
           <div className="fixed inset-x-0 bottom-0 z-30 bg-background px-4 pt-3 pb-above-bottom-nav">
             {/*
               Distinct keys, so the two buttons never share a DOM node. The step
@@ -584,7 +641,10 @@ function WhatFields({
   const { t } = useTranslation()
   const form = useFormContext<FormValues>()
   // An online event has no address to ask for.
-  const venueType = useWatch({ control: form.control, name: "venueType" })
+  const [venueType, addressVisibility] = useWatch({
+    control: form.control,
+    name: ["venueType", "addressVisibility"],
+  })
 
   const activityPlaceholder = isActivitiesLoading
     ? t("events.form.activityLoading")
@@ -601,11 +661,7 @@ function WhatFields({
     form.setValue("maxParticipants", activity.defaultMaxParticipants, { shouldDirty: true })
   }
 
-  // Most events end the day they start: the end date follows until it is set later.
-  const followStartDate = (startDate: string) => {
-    const endDate = form.getValues("endDate")
-    if (!endDate || endDate < startDate) form.setValue("endDate", startDate)
-  }
+  const durationChoice = useWatch({ control: form.control, name: "durationChoice" })
 
   return (
     <>
@@ -665,10 +721,6 @@ function WhatFields({
                 <Input
                   type="date"
                   {...field}
-                  onChange={(event) => {
-                    field.onChange(event)
-                    followStartDate(event.target.value)
-                  }}
                 />
               </FormControl>
               <FormMessage />
@@ -680,17 +732,37 @@ function WhatFields({
           type="time"
           label={t("events.fields.startTime")}
         />
-        <TextField
-          name="endDate"
-          type="date"
-          label={t("events.fields.endDate")}
-        />
-        <TextField
-          name="endTime"
-          type="time"
-          label={t("events.fields.endTime")}
-        />
       </div>
+      <ChipChoiceField
+        name="durationChoice"
+        label={t("events.fields.duration")}
+        options={[...DURATION_PRESETS.map(String), CUSTOM_DURATION]}
+        optionLabel={(option) =>
+          option === CUSTOM_DURATION
+            ? t("events.duration.custom")
+            : t("events.duration.hours", { count: Number(option) / 60 })
+        }
+      />
+      {durationChoice === CUSTOM_DURATION ? (
+        <div className="grid grid-cols-2 gap-3">
+          <TextField
+            name="durationHours"
+            type="number"
+            inputMode="numeric"
+            min={0}
+            step={1}
+            label={t("events.fields.durationHours")}
+          />
+          <TextField
+            name="durationMinutes"
+            type="number"
+            inputMode="numeric"
+            min={0}
+            step={1}
+            label={t("events.fields.durationMinutes")}
+          />
+        </div>
+      ) : null}
 
       {venueType === "ONLINE" ? null : (
         <fieldset className="space-y-4">
@@ -726,6 +798,14 @@ function WhatFields({
             label={t("events.fields.placeName")}
             placeholder={t("events.placeholders.placeName")}
           />
+          {/* #218: instead of a type of place, who sees the exact address. */}
+          <ChipChoiceField
+            name="addressVisibility"
+            label={t("events.fields.addressVisibility")}
+            options={ADDRESS_VISIBILITIES}
+            optionLabel={(option) => t(`events.addressVisibility.${option}`)}
+            description={t(`events.addressVisibilityHint.${addressVisibility}`)}
+          />
         </fieldset>
       )}
     </>
@@ -741,6 +821,11 @@ function AddressPicker() {
   const { t } = useTranslation()
   const form = useFormContext<FormValues>()
   const [pickedLabel, setPickedLabel] = useState("")
+  // A street was picked and its house number is still to be typed.
+  const [pickedStreet, setPickedStreet] = useState<Pick<
+    AddressSuggestion,
+    "label" | "street" | "city" | "postalCode"
+  > | null>(null)
   const [street, city, postalCode, latitude, positionOf] = useWatch({
     control: form.control,
     name: ["street", "city", "postalCode", "latitude", "positionOf"],
@@ -748,25 +833,51 @@ function AddressPicker() {
   if (!hasAddressSuggestions()) return null
 
   const isLocated = latitude !== null && positionOf === addressKey({ street, city, postalCode })
+  // The picked street stays shown until its house number is typed or another place is.
+  const isStreetShown =
+    !isLocated &&
+    pickedStreet !== null &&
+    street.trim() === pickedStreet.street &&
+    city === pickedStreet.city &&
+    postalCode === pickedStreet.postalCode
   const options = { shouldDirty: true, shouldTouch: true, shouldValidate: true }
+
+  /** Fills the address fields; `position` is where the address is, or null while it has no house number. */
+  const fillAddress = (
+    address: Pick<AddressSuggestion, "street" | "city" | "postalCode" | "country">,
+    position: Pick<AddressSuggestion, "latitude" | "longitude"> | null,
+  ) => {
+    form.setValue("street", address.street, options)
+    form.setValue("city", address.city, options)
+    form.setValue("postalCode", address.postalCode, options)
+    if (address.country) form.setValue("country", address.country, options)
+    form.setValue("latitude", position?.latitude ?? null, options)
+    form.setValue("longitude", position?.longitude ?? null, options)
+    form.setValue("positionOf", position ? addressKey(address) : "", options)
+  }
 
   return (
     <div className="space-y-2">
       <Label htmlFor="event-address-search">{t("events.fields.addressSearch")}</Label>
       <AddressSearch
         id="event-address-search"
-        value={isLocated ? pickedLabel : ""}
+        value={isLocated ? pickedLabel : isStreetShown ? pickedStreet.label : ""}
         placeholder={t("events.placeholders.addressSearch")}
+        // A street alone fills what it knows; the house number is left to type, and
+        // the event is not on the map until the address is whole.
+        onSelectStreet={(address) => {
+          fillAddress({ ...address, street: `${address.street} ` }, null)
+          setPickedStreet(address)
+        }}
+        // The list hands the focus back to its button as it closes; the street is next.
+        onCloseAutoFocus={(event) => {
+          event.preventDefault()
+          form.setFocus("street")
+        }}
         onSelect={(address) => {
-          const key = addressKey(address)
+          fillAddress(address, address)
           setPickedLabel(address.label)
-          form.setValue("street", address.street, options)
-          form.setValue("city", address.city, options)
-          form.setValue("postalCode", address.postalCode, options)
-          if (address.country) form.setValue("country", address.country, options)
-          form.setValue("latitude", address.latitude, options)
-          form.setValue("longitude", address.longitude, options)
-          form.setValue("positionOf", key, options)
+          setPickedStreet(null)
         }}
       />
       <p className="flex items-center gap-1.5 typo-small text-muted-foreground">
@@ -779,7 +890,7 @@ function AddressPicker() {
             {t("events.form.addressLocated")}
           </>
         ) : (
-          t("events.form.addressHint")
+          t(isStreetShown ? "events.form.addressStreetPicked" : "events.form.addressHint")
         )}
       </p>
     </div>
@@ -843,8 +954,6 @@ function WhoFields() {
 function DetailsFields() {
   const { t } = useTranslation()
   const form = useFormContext<FormValues>()
-  // The kind of an online event is not up to the organizer (ADR-0006).
-  const venueType = useWatch({ control: form.control, name: "venueType" })
 
   return (
     <>
@@ -884,14 +993,6 @@ function DetailsFields() {
         label={t("events.fields.contact")}
         placeholder={t("events.placeholders.contact")}
       />
-      {venueType === "ONLINE" ? null : (
-        <ChipChoiceField
-          name="venueType"
-          label={t("events.fields.venueType")}
-          options={CREATABLE_VENUE_TYPES}
-          optionLabel={(venueType) => t(`events.venueType.${venueType}`)}
-        />
-      )}
     </>
   )
 }
@@ -994,7 +1095,7 @@ function TextField({ name, label, description, ...inputProps }: TextFieldProps) 
 }
 
 type ChipChoiceFieldProps<Option extends string> = {
-  readonly name: "venueType" | "approvalMode"
+  readonly name: "addressVisibility" | "approvalMode" | "durationChoice"
   readonly label: string
   readonly options: readonly Option[]
   readonly optionLabel: (option: Option) => string

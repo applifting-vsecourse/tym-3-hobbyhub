@@ -1,4 +1,5 @@
 import { Activity } from '@/modules/activity/domain/activity';
+import type { ShownRatingScore } from '@/modules/rating/domain/rating';
 
 // Same limits as the CHECK constraints and column widths of `event`.
 export const EVENT_TITLE_MIN_LENGTH = 3;
@@ -7,6 +8,10 @@ export const EVENT_DESCRIPTION_MAX_LENGTH = 2000;
 export const EVENT_EQUIPMENT_MAX_LENGTH = 500;
 export const EVENT_CONTRIBUTION_NOTE_MAX_LENGTH = 200;
 export const EVENT_CANCELLATION_NOTE_MAX_LENGTH = 500;
+// #239, ADR-0022: why an administrator hid an event (CHECK
+// event_hidden_reason_length in the migration).
+export const EVENT_HIDDEN_REASON_MIN_LENGTH = 10;
+export const EVENT_HIDDEN_REASON_MAX_LENGTH = 500;
 export const EVENT_CHAT_URL_MAX_LENGTH = 500;
 export const EVENT_CONTACT_MAX_LENGTH = 200;
 // Decimal(10, 2)
@@ -22,20 +27,22 @@ export const EVENT_PARTICIPANTS_LIMIT = 500;
 export type EventStatus =
   'DRAFT' | 'PUBLISHED' | 'CANCELLED' | 'FINISHED' | 'NOT_HELD';
 export type EventVisibility = 'PUBLIC' | 'GROUP_ONLY' | 'PRIVATE';
-export type VenueType = 'PUBLIC_VENUE' | 'PRIVATE_VENUE' | 'ONLINE';
+// #218, ADR-0029: a place or online. Whether a place's exact address is
+// public is the organizer's choice, `isAddressPublic`, not a kind of venue.
+export type VenueType = 'PLACE' | 'ONLINE';
 
 // MANUAL: the organizer decides every request to join (F-05.7). AUTOMATIC: a
 // request takes a free seat at once (F-05.5).
 export const APPROVAL_MODES = ['MANUAL', 'AUTOMATIC'] as const;
 export type ApprovalMode = (typeof APPROVAL_MODES)[number];
 
-// F-05.1 creates events at a place. ONLINE waits for the PO's decision on
-// ADR-0006 and is refused by the API until then.
-export const CREATABLE_VENUE_TYPES = [
-  'PUBLIC_VENUE',
-  'PRIVATE_VENUE',
+// Every venue type, for an edit, which keeps the kind of the event. F-05.1
+// creates events at a place only: ONLINE waits for the PO's decision on
+// ADR-0006, and the API does not offer it for a new event.
+export const VENUE_TYPES = [
+  'PLACE',
+  'ONLINE',
 ] as const satisfies readonly VenueType[];
-export type CreatableVenueType = (typeof CREATABLE_VENUE_TYPES)[number];
 
 // Model datatype `Location` (ADR-0001). The coordinates come from the address
 // the organizer picked from the suggestions (F-02.2); an address typed by hand
@@ -88,6 +95,21 @@ export const occupancyOf = (event: {
   };
 };
 
+// #232: the free seats of one event just before a change and right after it,
+// both counted under the event's lock, so no other change slips in between.
+export type SpotChange = {
+  freeSpotsBefore: number;
+  freeSpotsAfter: number;
+};
+
+// #232: whether a change turned a full event into one with a free seat, the
+// one moment the people watching it hear about. More seats freeing up on an
+// event that has one already, or a full event staying full, is not it.
+export const spotBecameFree = ({
+  freeSpotsBefore,
+  freeSpotsAfter,
+}: SpotChange): boolean => freeSpotsBefore <= 0 && freeSpotsAfter > 0;
+
 export type Event = Occupancy & {
   id: string;
   title: string;
@@ -96,6 +118,8 @@ export type Event = Occupancy & {
   status: EventStatus;
   visibility: EventVisibility;
   venueType: VenueType;
+  // #218, ADR-0029: everyone who sees the event sees its exact address.
+  isAddressPublic: boolean;
   approvalMode: ApprovalMode;
   startAt: Date;
   endAt: Date;
@@ -115,6 +139,10 @@ export type Event = Occupancy & {
   organizerId: string;
   cancellationReason: string | null;
   cancellationNote: string | null;
+  // #239, ADR-0022: hidden by an administrator, and why. Only the organizers
+  // and the administration ever see the reason.
+  isHidden: boolean;
+  hiddenReason: string | null;
 };
 
 // What the rules about an event's seats need to know: who runs it, when and in
@@ -131,6 +159,8 @@ export type EventFacts = {
   // The organizer and the co-organizers.
   organizerIds: string[];
   freeSpots: number;
+  // #239: a hidden event exists only for its organizers, who cannot run it.
+  isHidden: boolean;
 };
 
 // F-07.2: who may see an event that is not a draft and not hidden by a
@@ -179,7 +209,9 @@ export type CreateEventData = {
   activityId: string;
   description: string;
   equipment?: string;
-  venueType: CreatableVenueType;
+  // #218: whether everyone sees the exact address, or only the people with a
+  // seat. A new event is always at a place (ADR-0006).
+  isAddressPublic: boolean;
   approvalMode: ApprovalMode;
   startAt: Date;
   endAt: Date;
@@ -258,10 +290,7 @@ export const eventRuleViolations = (
 
 // An edit keeps the kind of event: an online event stays online and has no
 // address, the others always have one.
-export type UpdateEventData = Omit<
-  CreateEventData,
-  'venueType' | 'location'
-> & {
+export type UpdateEventData = Omit<CreateEventData, 'location'> & {
   venueType: VenueType;
   location?: CreateEventData['location'];
 };
@@ -272,6 +301,7 @@ export type CancelEventData = {
 };
 
 export type EventChangeViolation =
+  | 'EVENT_HIDDEN'
   | 'EVENT_NOT_CHANGEABLE'
   | 'EVENT_NOT_CANCELLABLE'
   | 'MAX_BELOW_OCCUPIED'
@@ -283,9 +313,13 @@ const hasStarted = (event: Pick<Event, 'startAt'>, now: Date): boolean =>
   event.startAt.getTime() <= now.getTime();
 
 // F-05.10: a draft or published event can be edited until it starts; only a
-// published one can be cancelled, and not once it has started either.
+// published one can be cancelled, and not once it has started either. One an
+// administrator hid can be cancelled, not edited (ADR-0022).
 export const eventChangeViolations = (
-  event: Pick<Event, 'status' | 'startAt' | 'approvedCount' | 'venueType'>,
+  event: Pick<
+    Event,
+    'status' | 'startAt' | 'approvedCount' | 'venueType' | 'isHidden'
+  >,
   change:
     | {
         kind: 'update';
@@ -293,6 +327,7 @@ export const eventChangeViolations = (
         externalOccupiedSpots: number;
         venueType: VenueType;
         hasLocation: boolean;
+        isAddressPublic: boolean;
       }
     | { kind: 'cancel' },
   now: Date,
@@ -302,6 +337,7 @@ export const eventChangeViolations = (
       ? []
       : ['EVENT_NOT_CANCELLABLE'];
   }
+  if (event.isHidden) return ['EVENT_HIDDEN'];
   const changeable =
     (event.status === 'DRAFT' || event.status === 'PUBLISHED') &&
     !hasStarted(event, now);
@@ -323,7 +359,11 @@ export const eventChangeViolations = (
   if (change.venueType !== 'ONLINE' && !change.hasLocation) {
     violations.push('LOCATION_REQUIRED');
   }
-  if (change.venueType === 'ONLINE' && change.hasLocation) {
+  // An online event has no address to show, nor to make public (#218).
+  if (
+    change.venueType === 'ONLINE' &&
+    (change.hasLocation || change.isAddressPublic)
+  ) {
     violations.push('LOCATION_NOT_ALLOWED');
   }
   return violations;
@@ -335,14 +375,15 @@ export const eventChangeViolations = (
 export const externalSpotsViolations = (
   event: Pick<
     Event,
-    'status' | 'startAt' | 'maxParticipants' | 'approvedCount'
+    'status' | 'startAt' | 'maxParticipants' | 'approvedCount' | 'isHidden'
   >,
   externalOccupiedSpots: number,
   now: Date,
 ): Extract<
   EventChangeViolation,
-  'EVENT_NOT_CHANGEABLE' | 'MAX_BELOW_OCCUPIED'
+  'EVENT_HIDDEN' | 'EVENT_NOT_CHANGEABLE' | 'MAX_BELOW_OCCUPIED'
 >[] => {
+  if (event.isHidden) return ['EVENT_HIDDEN'];
   const changeable =
     (event.status === 'DRAFT' || event.status === 'PUBLISHED') &&
     !hasStarted(event, now);
@@ -359,10 +400,48 @@ export type EventAudience = {
   applicantIds: string[];
 };
 
+// #239, ADR-0022: who hiding an event, or bringing it back, concerns: the
+// audience of a change plus the people on the waitlist, and the organizers.
+export type HiddenEventAudience = EventAudience & {
+  waitlistedIds: string[];
+  organizerIds: string[];
+};
+
+// #239, ADR-0022: an administrator hides any event but a draft, and brings
+// back only a hidden one.
+export type EventModeration = 'HIDE' | 'RESTORE';
+export type EventModerationViolation =
+  'EVENT_IS_DRAFT' | 'EVENT_ALREADY_HIDDEN' | 'EVENT_NOT_HIDDEN';
+
+export const eventModerationViolations = (
+  event: Pick<Event, 'status' | 'isHidden'>,
+  moderation: EventModeration,
+): EventModerationViolation[] => {
+  if (moderation === 'RESTORE') {
+    return event.isHidden ? [] : ['EVENT_NOT_HIDDEN'];
+  }
+  if (event.status === 'DRAFT') return ['EVENT_IS_DRAFT'];
+  return event.isHidden ? ['EVENT_ALREADY_HIDDEN'] : [];
+};
+
+// Only people who still expect the event hear that it went or came back: not
+// for one that is over or was called off.
+export const moderationConcernsPeople = (
+  event: Pick<Event, 'status' | 'endAt'>,
+  now: Date,
+): boolean =>
+  event.status === 'PUBLISHED' && event.endAt.getTime() > now.getTime();
+
 // What a guarded write reports: the changed event, or the rule that no longer
 // held when the write was made.
 export type EventChangeResult =
   { ok: true; event: Event } | { ok: false; violation: EventChangeViolation };
+
+// #232: an edit that may change the seats also says how many were free just
+// before it, so the service can tell a full event that got a free seat.
+export type EventSeatsChangeResult =
+  | { ok: true; event: Event; freeSpotsBefore: number }
+  | { ok: false; violation: EventChangeViolation };
 
 // ---------------------------------------------------------------------------
 // Public event list (F-02.3)
@@ -373,6 +452,12 @@ export const EVENT_LIST_MAX_LIMIT = 50;
 
 export type Page = { limit: number; offset: number };
 
+// Similar events under an event detail: how many are offered, and how far from
+// the start of the viewed event another one may start to count as "around the
+// same time".
+export const SIMILAR_EVENTS_LIMIT = 4;
+export const SIMILAR_EVENTS_WINDOW_DAYS = 14;
+
 export const EVENT_LIST_MAX_ACTIVITY_FILTERS = 50;
 
 export const EVENT_LIST_SEARCH_MAX_LENGTH = 100;
@@ -381,19 +466,40 @@ export const EVENT_LIST_LOCATION_MAX_LENGTH = 100;
 // The zone in which "a day" is read by the date filter: where the events are.
 export const EVENT_LIST_TIME_ZONE = 'Europe/Prague';
 
-export type EventListFilterViolation = 'DATE_FROM_AFTER_DATE_TO';
+export type EventListFilterViolation =
+  | 'DATE_FROM_AFTER_DATE_TO'
+  | 'PRICE_FROM_AFTER_PRICE_TO'
+  | 'DURATION_FROM_AFTER_DURATION_TO'
+  | 'CAPACITY_FROM_AFTER_CAPACITY_TO';
+
+// The limits of the number ranges of the public list (#214): sanity caps that
+// keep the query sensible, not business rules.
+export const EVENT_LIST_MAX_DURATION_HOURS = 24 * 31;
+
+const reversed = (from?: number, to?: number): boolean =>
+  from !== undefined && to !== undefined && from > to;
 
 // Rules between the fields of the list filter. ISO dates compare as text.
 export const eventListFilterViolations = (
-  filter: Pick<EventFilter, 'dateFrom' | 'dateTo'>,
-): EventListFilterViolation[] =>
-  filter.dateFrom && filter.dateTo && filter.dateFrom > filter.dateTo
-    ? ['DATE_FROM_AFTER_DATE_TO']
-    : [];
+  filter: Pick<EventFilter, 'dateFrom' | 'dateTo'> & Partial<EventListRanges>,
+): EventListFilterViolation[] => [
+  ...(filter.dateFrom && filter.dateTo && filter.dateFrom > filter.dateTo
+    ? (['DATE_FROM_AFTER_DATE_TO'] as const)
+    : []),
+  ...(reversed(filter.priceFrom, filter.priceTo)
+    ? (['PRICE_FROM_AFTER_PRICE_TO'] as const)
+    : []),
+  ...(reversed(filter.durationHoursFrom, filter.durationHoursTo)
+    ? (['DURATION_FROM_AFTER_DURATION_TO'] as const)
+    : []),
+  ...(reversed(filter.capacityFrom, filter.capacityTo)
+    ? (['CAPACITY_FROM_AFTER_CAPACITY_TO'] as const)
+    : []),
+];
 
-// TODO(F-02.1b #91): `location` is plain text for now. A radius filter needs
-// every event to have coordinates (geocoding, F-12.3), and similar spellings
-// ("Brno" ~ "Brnoo") need matching by similarity.
+// TODO(F-02.1b #91): similar spellings ("Brno" ~ "Brnoo") need matching by
+// similarity. The radius around a picked place is `EventListFilter.around`
+// (#261); `location` stays as the text filter of the other listings.
 // What the public list can be narrowed by (F-02.1). Nothing set means all.
 // `search` matches title, place, city, district and activity; `location` the
 // place, city and district. Both ignore case and diacritics, and every word of
@@ -413,19 +519,50 @@ export type EventFilter = {
   // `EVENT_LIST_TIME_ZONE`; either end may be left open.
   dateFrom?: string;
   dateTo?: string;
+  // #239, ADR-0022: people whose events do not exist for the one asking
+  // (`UserBlockVisibility.hiddenFor`); never from the request.
+  hiddenOrganizerIds?: string[];
 };
 
-export type EventListFilter = EventFilter & { near?: GeoPoint };
+// What only the public list can be narrowed by besides the `EventFilter` (#214);
+// every range is inclusive and either end may be left open.
+// `price` is the contribution per seat in CZK (an event without one costs 0),
+// `duration` is hours from start to end, `capacity` is how many people the event
+// holds in all, and `onlyWithFreeSpots` keeps the events that still have a seat.
+export type EventListRanges = {
+  onlyWithFreeSpots?: boolean;
+  /**
+   * #215 "Last minute": only events that have not started and start within
+   * this many hours.
+   */
+  startsWithinHours?: number;
+  priceFrom?: number;
+  priceTo?: number;
+  durationHoursFrom?: number;
+  durationHoursTo?: number;
+  capacityFrom?: number;
+  capacityTo?: number;
+};
+
+// #261: the place the visitor picked and how far from it an event may be, in km.
+// Only the public list offers it. Events without a position and online events
+// are left out; the page says how many of the first kind were.
+export type AroundFilter = GeoPoint & { radiusKm: number };
+
+// The largest radius the server takes; the page offers 5, 10, 25 and 50 km.
+export const EVENT_LIST_MAX_RADIUS_KM = 50;
+
+export type EventListFilter = EventFilter &
+  EventListRanges & { near?: GeoPoint; around?: AroundFilter };
 
 export const NO_EVENT_FILTER: EventFilter = { activityIds: [] };
 
-// The form a text is compared in: lower case, no diacritics, no outer spaces.
-export const foldForSearch = (text: string): string =>
-  text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+export { foldForSearch } from '@/shared/search/fold-for-search';
 
 // What a row in the event list needs. The address is deliberately only
-// approximate: the street never leaves the server here, and the name and the
-// coordinates of a private venue (someone's home) are dropped too.
+// approximate: the street never leaves the server here, and unless the
+// organizer made the address public (#218), the name of the place and its
+// coordinates (perhaps someone's home) are dropped too.
 export type EventListItem = {
   id: string;
   title: string;
@@ -433,15 +570,22 @@ export type EventListItem = {
   startAt: Date;
   endAt: Date;
   venueType: VenueType;
+  // #218: whether the organizer made the exact address public.
+  isAddressPublic: boolean;
   placeName: string | null;
   district: string | null;
   city: string | null;
   level: string | null;
-  // Public venues only, for the map; null for private venues and when the
-  // event has no coordinates yet (geocoding, F-12.3).
+  // For the map: the exact position of a public address, the middle of a grid
+  // cell for a hidden one (ADR-0033); null when the event has no coordinates
+  // yet (geocoding, F-12.3).
   latitude: number | null;
   longitude: number | null;
-  // Straight-line distance from `EventListFilter.near`, in km; null without it.
+  // Set when the position is only approximate: the radius in metres of the
+  // area that holds the place. Null for an exact position or none.
+  approximateRadiusM: number | null;
+  // Straight-line distance from `EventListFilter.near`, in km, to the position
+  // above; null without it.
   distanceKm: number | null;
   activity: Activity;
   // Needed for the event to happen; "missing" always counts towards this.
@@ -449,9 +593,27 @@ export type EventListItem = {
   maxParticipants: number;
   // Approved and attended people plus those the organizer brought along.
   takenCount: number;
+  // Who runs it and the group behind it, public like on the detail (visibility
+  // matrix), so a row on a large screen can say so (#224). Only a public,
+  // active group is named.
+  organizerName: string;
+  group: { id: string; name: string } | null;
+  // Per seat in CZK; information only, nothing is paid in the app.
+  contributionAmount: number | null;
+  // #239: only the organizer's own list ever holds a hidden event.
+  isHidden: boolean;
+  // #300, ADR-0034: its organizer paid to have it sent to people. Everyone who
+  // sees the event may know (visibility matrix).
+  isPromoted: boolean;
 };
 
-export type EventListPage = { items: EventListItem[]; total: number };
+export type EventListPage = {
+  items: EventListItem[];
+  total: number;
+  // #261: with a radius filter, the events that fit every other filter but have
+  // no position, so the radius could not place them.
+  withoutLocationCount?: number;
+};
 
 // F-07.2: the events of a group, on its page. Not over yet soonest first, or
 // over (or called off before) newest first.
@@ -464,9 +626,93 @@ export type GroupEventListItem = EventListItem & {
   visibility: 'PUBLIC' | 'GROUP_ONLY';
 };
 
-export type GroupEventPage = { items: GroupEventListItem[]; total: number };
+export type GroupEventPage = {
+  items: GroupEventListItem[];
+  total: number;
+  // Only for a non-member asking for the past: how many group-only events
+  // there were. A number and nothing else, so the page can show blurred
+  // placeholders without the events leaving the server.
+  hiddenCount?: number;
+};
 
 export const GROUP_EVENTS_PAGE_SIZE = 10;
+
+// #226, ADR-0026: the events of friends. A friend counts on an event they hold
+// a seat on (approved, or attended once it is over; never pending, waitlisted
+// or a no-show) or organize. A page of 10 at a time.
+export const FRIEND_EVENTS_PAGE_SIZE = 10;
+
+export const FRIEND_SEAT_STATUSES = ['APPROVED', 'ATTENDED'] as const;
+
+// Upcoming: not over yet, so one going on now still counts; past: over.
+export type EventPeriod = GroupEventsPeriod;
+
+/**
+ * Which friends' switch applies to an event: upcoming until it ends, past
+ * after. A cancelled event, one that did not take place or a draft has no
+ * friends to show (null).
+ */
+export const friendPeriodOf = (
+  event: { status: EventStatus; endAt: Date },
+  now: Date,
+): EventPeriod | null => {
+  if (event.status !== 'PUBLISHED' && event.status !== 'FINISHED') return null;
+  return event.endAt.getTime() > now.getTime() ? 'upcoming' : 'past';
+};
+
+/**
+ * Who looks at events through a friend, as the queries need it: the groups
+ * they are in (for group-only events) and the people whose events do not
+ * exist for them (#239).
+ */
+export type EventViewerScope = {
+  userId: string;
+  groupIds: string[];
+  hiddenOrganizerIds: string[];
+};
+
+/** A friend on an event: only what their public profile shows. */
+export type EventFriend = {
+  id: string;
+  /** The nickname, the one name a person has (ADR-0025). */
+  name: string;
+  image: string | null;
+};
+
+/** A page of the events of one person, as a friend may see them. */
+export type PersonEventPage = {
+  items: EventListItem[];
+  total: number;
+  /** Where the next page starts; null on the last one. */
+  nextOffset: number | null;
+};
+
+/** An upcoming event my friends go to or organize, with which of them. */
+export type FriendsEventItem = {
+  event: EventListItem;
+  friends: EventFriend[];
+};
+
+export type FriendsEventPage = {
+  items: FriendsEventItem[];
+  total: number;
+  nextOffset: number | null;
+};
+
+/** The detail of an event, with my friends on it (#226) when I am signed in. */
+export type EventDetailWithFriends = {
+  event: EventDetail;
+  /** Absent for a visitor, who has no friends. */
+  friends?: EventFriend[];
+};
+
+/** Where the next page starts after `count` items from `offset`, of `total`. */
+export const nextOffsetOf = (
+  offset: number,
+  count: number,
+  total: number,
+): number | null =>
+  count > 0 && offset + count < total ? offset + count : null;
 
 // Statistics are hidden below this many included participants, so nobody can
 // be picked out of them (F-06.7).
@@ -501,22 +747,27 @@ export type ParticipantEventInfo = {
 export type EventDetail = EventListItem & {
   description: string;
   equipment: string | null;
-  // Information only; nothing is paid in the app.
-  contributionAmount: number | null;
   contributionNote: string | null;
   status: PublicEventStatus;
   approvalMode: ApprovalMode;
   organizerId: string;
-  organizerName: string;
   cancellationReason: string | null;
   cancellationNote: string | null;
-  // The group that organizes the event; only a public, active one is linked.
-  group: { id: string; name: string } | null;
   // F-07.2: a group-only event says so; a private one never gets here.
   visibility: 'PUBLIC' | 'GROUP_ONLY';
   stats: ParticipantStats | null;
   // How many included people the stats need, so the UI can say when they appear.
   statsMinParticipants: number;
+  // #239: set only when an organizer opens their event an administrator hid;
+  // nobody else ever gets a hidden event.
+  hiddenReason: string | null;
+  // #236, ADR-0027: what the participants' revealed ratings say of the event,
+  // the same for everyone: both null below three ratings.
+  rating: ShownRatingScore;
+  // #218, ADR-0029: the exact address, for everyone who sees the event, when
+  // the organizer made it public; null otherwise (then only the people with a
+  // seat get it, through `ParticipantEventInfo`).
+  location: EventLocation | null;
 };
 
 export type ContactKind = 'email' | 'phone';
@@ -536,3 +787,95 @@ export const contactKindOf = (value: string): ContactKind | null => {
     return 'phone';
   return null;
 };
+
+// #238: an event as the administration lists it. Every event, whatever its
+// status, visibility or moderation (the visibility matrix: Superadmin).
+export type AdminEventListItem = {
+  id: string;
+  title: string;
+  status: EventStatus;
+  visibility: EventVisibility;
+  isHidden: boolean;
+  startAt: Date;
+  createdAt: Date;
+  activityName: string;
+  organizer: { id: string; name: string };
+  group: { id: string; name: string } | null;
+};
+
+// Everyone who holds or waits for a seat, with the state of it.
+export type AdminEventParticipant = {
+  userId: string;
+  name: string;
+  status:
+    | 'APPROVED'
+    | 'WAITLISTED'
+    | 'CANCELLED'
+    | 'ATTENDED'
+    | 'NO_SHOW'
+    | 'INVITED'
+    | 'DECLINED';
+  waitlistPosition: number | null;
+};
+
+export type AdminEventDetail = {
+  event: Event;
+  isHidden: boolean;
+  // #239: when and by whom; the reason is on `event`. Null for an event
+  // hidden before ADR-0022.
+  hiddenAt: Date | null;
+  hiddenBy: { id: string; name: string } | null;
+  organizer: { id: string; name: string; email: string };
+  group: { id: string; name: string } | null;
+  participants: AdminEventParticipant[];
+};
+
+// #238: a person's events in the administration's user detail: what they
+// organize (main or co-organizer) and where they hold or held a seat.
+export type AdminUserEvents = {
+  organized: AdminEventListItem[];
+  participations: (AdminEventListItem & {
+    participationStatus: AdminEventParticipant['status'];
+  })[];
+};
+
+export const ADMIN_USER_EVENTS_LIMIT = 50;
+
+// #215: the most hours ahead "Last minute" may look in the event list.
+export const EVENT_LIST_MAX_STARTS_WITHIN_HOURS = 48;
+
+// #215: how one row of the landing page picks its events. Every row holds
+// only what the event list shows (public, published, not hidden) and on top
+// of it: not started yet, a free seat left, not organized by the viewer.
+// `order` decides which come first; the rest narrows the row.
+export type LandingEventOrder = 'soonest' | 'top' | 'nearest';
+
+export type LandingEventSelection = {
+  order: LandingEventOrder;
+  limit: number;
+  /** Starts no later than this instant ("Last minute"). */
+  startsBefore?: Date;
+  /** First and last day (YYYY-MM-DD, `EVENT_LIST_TIME_ZONE`) of the start. */
+  dateFrom?: string;
+  dateTo?: string;
+  /**
+   * "Tvoje oblíbené aktivity": an activity of this person's profile, an
+   * activity or an organizer of an event they played, or one of their groups.
+   */
+  likedBy?: string;
+  /** Organized by one of these people, or one of them holds an approved seat. */
+  attendedByAnyOf?: string[];
+  /** Within the radius of a point; an event without a position is left out. */
+  around?: AroundFilter;
+  /** In this city, ignoring case. */
+  city?: string;
+};
+
+// #215: what the viewer already is on an event a landing row shows.
+export type ViewerEventState = 'JOINED' | 'PENDING';
+
+// #215: a city with upcoming events, for the visitor's choice of "near".
+export type LandingCity = { city: string; eventCount: number };
+
+// #215: someone organizes the event or holds an approved seat on it.
+export type EventAttendee = { eventId: string; userId: string };

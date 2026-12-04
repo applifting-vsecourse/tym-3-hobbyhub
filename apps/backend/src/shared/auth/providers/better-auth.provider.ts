@@ -13,6 +13,7 @@ import {
 } from '@/core/email/templates/verify-email';
 import { PrismaService } from '@/core/prisma/prisma.service';
 import { betterAuthCoreConfig } from '@/shared/auth/config/better-auth.config';
+import { googleSignUp } from '@/shared/auth/registration/google-signup.plugin';
 import {
   registrationBeforeHook,
   registrationDatabaseHooks,
@@ -40,17 +41,27 @@ const createAuth = (
     database: prismaAdapter(prismaService, {
       provider: 'postgresql',
     }),
-    user: {
-      additionalFields: {
-        role: {
-          type: 'string',
-          required: true,
-          defaultValue: 'user',
-          input: false,
-        },
-      },
-    },
-    trustedOrigins: [config.frontendUrl],
+    trustedOrigins: config.frontendOrigins,
+    // A password account whose e-mail was never verified must not be taken
+    // over by whoever signs in with Google under that address.
+    account: { accountLinking: { requireLocalEmailVerified: true } },
+    // Google redirects to `${backendUrl}/api/auth/callback/google`. Off unless
+    // both credentials are set, so the app still starts without them.
+    socialProviders:
+      config.googleClientId && config.googleClientSecret
+        ? {
+            google: {
+              clientId: config.googleClientId,
+              clientSecret: config.googleClientSecret,
+              // An account is created only through the sign-up form (gender,
+              // year of birth, 18+, terms): the database hook refuses a Google
+              // user that did not come through it, see the hooks.
+              // Always let the user pick the Google account; otherwise Google
+              // silently signs in the one used last in this browser.
+              prompt: 'select_account' as const,
+            },
+          }
+        : {},
     emailVerification: {
       sendVerificationEmail: async ({ user, url }) => {
         // F-03.2: once a minute per address, the registration's e-mail too.
@@ -117,7 +128,7 @@ const createAuth = (
         });
       },
     },
-    plugins: [...(betterAuthCoreConfig.plugins ?? [])],
+    plugins: [...(betterAuthCoreConfig.plugins ?? []), googleSignUp()],
   });
 
 export type BetterAuth = ReturnType<typeof createAuth>;

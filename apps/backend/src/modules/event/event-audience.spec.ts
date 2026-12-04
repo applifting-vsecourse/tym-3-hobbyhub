@@ -69,7 +69,11 @@ describeDb('EventRepository: the audience of an event', () => {
 
   const anActivity = async (): Promise<string> => {
     const category = await prisma.activityCategory.create({
-      data: { name: `cat-${random()}` },
+      data: {
+        name: `cat-${random()}`,
+        icon: `cat-${random()}`,
+        order: Math.floor(Math.random() * 2_000_000_000),
+      },
     });
     created.categoryIds.push(category.id);
     const activity = await prisma.activity.create({
@@ -95,7 +99,7 @@ describeDb('EventRepository: the audience of an event', () => {
         description: 'Test',
         status: EventStatus.PUBLISHED,
         approvalMode: ApprovalMode.MANUAL,
-        venueType: VenueType.PUBLIC_VENUE,
+        venueType: VenueType.PLACE,
         startAt: start,
         endAt: new Date(start.getTime() + 2 * 3600 * 1000),
         minParticipants: 2,

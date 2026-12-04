@@ -18,6 +18,7 @@ const aNotification = (
   actor: { id: 'u2', name: APPLICANT },
   event: { id: 'e1', title: EVENT_TITLE },
   group: null,
+  friendRequest: null,
   ...overrides,
 });
 
@@ -27,6 +28,43 @@ const aboutGroup = {
 };
 
 describe('notificationEmailOf', () => {
+  // #300, ADR-0034: the one e-mail that names the event, and says it is paid.
+  describe('a paid invitation', () => {
+    const promoted = (city: string | null): Notification =>
+      aNotification({
+        type: 'EVENT_PROMOTED',
+        event: { id: 'e1', title: 'Čtvrteční\nflorbal' },
+        payload: {
+          startsAt: '2030-01-10T17:00:00.000Z',
+          promotion: { activity: 'Florbal', city },
+        },
+      });
+
+    it('names the event, its activity, time and city, and expires with the start', () => {
+      const email = notificationEmailOf(promoted('Praha'));
+
+      expect(email).toMatchObject({
+        subject: 'Propagovaná akce: Čtvrteční florbal',
+        path: '/events/e1',
+        critical: false,
+        validUntil: new Date('2030-01-10T17:00:00.000Z'),
+      });
+      expect(email?.body).toContain('Florbal · čtvrtek 10. ledna');
+      expect(email?.body).toContain('18:00 · Praha.');
+      expect(email?.body).toContain('Organizátor za propagaci platí.');
+    });
+
+    it('says online instead of a city', () => {
+      expect(notificationEmailOf(promoted(null))?.body).toContain('· online.');
+    });
+
+    it('never names the organizer', () => {
+      expect(
+        JSON.stringify(notificationEmailOf(promoted('Praha'))),
+      ).not.toContain(APPLICANT);
+    });
+  });
+
   it('tells an organizer there is a request and leads to the requests', () => {
     expect(notificationEmailOf(aNotification())).toEqual(
       expect.objectContaining({
@@ -136,6 +174,55 @@ describe('notificationEmailOf', () => {
     },
   );
 
+  // #233, ADR-0021: a reminder says only that the event is near, not what,
+  // where or when: a late one may go after an outage, so neither "zítra" nor
+  // "za 2 hodiny" would hold. Both versions are critical; late is worthless.
+  it.each<Notification['payload']>([
+    { reminder: 'DAY', startsAt: '2030-01-02T17:00:00.000Z' },
+    { reminder: 'TWO_HOURS', startsAt: '2030-01-02T17:00:00.000Z' },
+  ])('reminds a participant %j that the event is near', (payload) => {
+    const content = notificationEmailOf(
+      aNotification({ type: 'EVENT_REMINDER', payload }),
+    );
+
+    expect(JSON.stringify(content)).not.toMatch(/zítra|hodin/);
+    expect(content).toEqual(
+      expect.objectContaining({
+        subject: 'Akce, na kterou jdeš, se blíží',
+        buttonLabel: 'Zobrazit akci',
+        path: '/events/e1',
+        critical: true,
+      }),
+    );
+  });
+
+  it('reminds an organizer and leads to the participants, without the numbers', () => {
+    const content = notificationEmailOf(
+      aNotification({
+        type: 'HOSTED_EVENT_REMINDER',
+        payload: {
+          reminder: 'TWO_HOURS',
+          startsAt: '2030-01-02T17:00:00.000Z',
+          occupancy: {
+            occupiedSpots: 7,
+            maxParticipants: 12,
+            missingToMinimum: 1,
+          },
+        },
+      }),
+    );
+
+    expect(content).toEqual(
+      expect.objectContaining({
+        subject: 'Tvoje akce se blíží',
+        buttonLabel: 'Zobrazit účastníky',
+        path: '/events/e1/participants?tab=participants',
+        critical: true,
+      }),
+    );
+    expect(JSON.stringify(content)).not.toMatch(/\b(7|12)\b/);
+  });
+
   it('tells a group’s admins and leads to the group’s requests', () => {
     expect(notificationEmailOf(aNotification(aboutGroup))).toEqual(
       expect.objectContaining({
@@ -175,6 +262,23 @@ describe('notificationEmailOf', () => {
       ['EVENT_CHANGED', { changes: ['TIME', 'PLACE'] }],
       ['EVENT_CANCELLED', {}],
       ['PARTICIPANT_CANCELLED', { message: MESSAGE }],
+      ['SPOT_AVAILABLE', {}],
+      [
+        'EVENT_REMINDER',
+        { reminder: 'DAY', startsAt: '2030-01-02T17:00:00.000Z' },
+      ],
+      [
+        'HOSTED_EVENT_REMINDER',
+        { reminder: 'DAY', startsAt: '2030-01-02T17:00:00.000Z' },
+      ],
+      [
+        'RATING_PROMPT',
+        { prompt: 'FIRST', deadline: '2030-01-09T19:00:00.000Z' },
+      ],
+      [
+        'HOSTED_RATING_PROMPT',
+        { prompt: 'LAST_CALL', deadline: '2030-01-09T19:00:00.000Z' },
+      ],
     ])('%s %j', (type, payload) => {
       const text = JSON.stringify(
         notificationEmailOf(aNotification({ ...target, type, payload })),
@@ -186,10 +290,171 @@ describe('notificationEmailOf', () => {
     });
   });
 
+  // #236, ADR-0027: the calls to rate lead to the rating page and say no
+  // date: the e-mail may be read after the deadline moved closer.
+  describe('a call to rate an event', () => {
+    it.each<[NotificationType, 'FIRST' | 'LAST_CALL', string]>([
+      ['RATING_PROMPT', 'FIRST', 'Jak se ti akce líbila? Ohodnoť organizátora'],
+      ['RATING_PROMPT', 'LAST_CALL', 'Poslední den na ohodnocení organizátora'],
+      [
+        'HOSTED_RATING_PROMPT',
+        'FIRST',
+        'Jací byli spoluhráči? Ohodnoť účastníky své akce',
+      ],
+      [
+        'HOSTED_RATING_PROMPT',
+        'LAST_CALL',
+        'Poslední den na ohodnocení účastníků tvé akce',
+      ],
+    ])('%s %s leads to the rating page', (type, prompt, subject) => {
+      expect(
+        notificationEmailOf(
+          aNotification({
+            type,
+            actor: null,
+            payload: { prompt, deadline: '2030-01-09T19:00:00.000Z' },
+          }),
+        ),
+      ).toEqual(
+        expect.objectContaining({
+          subject,
+          path: '/events/e1/ratings',
+          critical: false,
+        }),
+      );
+    });
+  });
+
+  describe('an event an administrator hid (#239)', () => {
+    it('tells an organizer, without the reason, and leads to the event', () => {
+      const email = notificationEmailOf(
+        aNotification({
+          type: 'EVENT_HIDDEN',
+          actor: null,
+          payload: { reason: 'Nabízí placené služby.' },
+        }),
+      );
+
+      expect(email).toEqual(
+        expect.objectContaining({
+          subject: 'Tvoji akci skryl správce',
+          path: '/events/e1',
+          critical: true,
+        }),
+      );
+      expect(JSON.stringify(email)).not.toContain('Nabízí placené služby.');
+    });
+
+    it('tells a participant it is gone and leads to their own events', () => {
+      const email = notificationEmailOf(
+        aNotification({ type: 'EVENT_HIDDEN', actor: null }),
+      );
+
+      expect(email).toEqual(
+        expect.objectContaining({
+          subject: 'Akce, kterou máš v přehledu, byla odstraněna',
+          path: '/my-events',
+        }),
+      );
+      expect(JSON.stringify(email)).not.toContain(EVENT_TITLE);
+    });
+
+    it('tells everyone when it is back', () => {
+      expect(
+        notificationEmailOf(
+          aNotification({ type: 'EVENT_RESTORED', actor: null }),
+        ),
+      ).toEqual(
+        expect.objectContaining({
+          subject: 'Akce, kterou máš v přehledu, je zpět',
+          path: '/events/e1',
+          critical: false,
+        }),
+      );
+    });
+  });
+
+  // #240, ADR-0023: only that the report was dealt with, never about what or
+  // how: it must not give away a block between two people.
+  it('tells a reporter their report was dealt with, and nothing more', () => {
+    const content = notificationEmailOf(
+      aNotification({
+        type: 'REPORT_RESOLVED',
+        actor: null,
+        event: null,
+        group: null,
+      }),
+    );
+
+    expect(content).toEqual({
+      subject: 'Tvoje nahlášení jsme vyřídili',
+      heading: 'Tvoje nahlášení jsme vyřídili',
+      body: 'Děkujeme, že pomáháš udržet HobbyHub bezpečný. Správce tvoje nahlášení prošel a vyřídil.',
+      buttonLabel: 'Zobrazit upozornění',
+      path: '/notifications',
+      critical: false,
+    });
+  });
+
+  // #232: neither the title nor how many seats; a free seat is first come,
+  // first served, so it goes first.
+  it('tells a watcher a seat freed up, critical and without the title', () => {
+    const content = notificationEmailOf(
+      aNotification({ type: 'SPOT_AVAILABLE', actor: null, payload: {} }),
+    );
+
+    expect(content).toEqual({
+      subject: 'Na akci, kterou hlídáš, se uvolnilo místo',
+      heading: 'Na akci, kterou hlídáš, se uvolnilo místo',
+      body: 'Místo ti nedržíme: dostane ho, kdo se přihlásí první. Přihlásit se můžeš v detailu akce.',
+      buttonLabel: 'Zobrazit akci',
+      path: '/events/e1',
+      critical: true,
+    });
+    expect(JSON.stringify(content)).not.toContain(EVENT_TITLE);
+  });
+
   it('has no e-mail for a type nothing creates yet', () => {
     expect(
-      notificationEmailOf(aNotification({ type: 'SPOT_AVAILABLE' })),
+      notificationEmailOf(aNotification({ type: 'CONFIRMATION_PROMPT' })),
     ).toBeNull();
+  });
+
+  describe('a friend request (#228)', () => {
+    const friendRequest = { id: 'fr1', status: 'PENDING' as const };
+
+    it('tells the recipient there is a request, without the name, and leads to the tab', () => {
+      const content = notificationEmailOf(
+        aNotification({
+          type: 'FRIEND_REQUEST',
+          event: null,
+          friendRequest,
+        }),
+      );
+
+      expect(content).toEqual(
+        expect.objectContaining({
+          subject: 'Máš novou žádost o přátelství',
+          buttonLabel: 'Zobrazit žádosti',
+          path: '/friends?tab=requests',
+          critical: false,
+        }),
+      );
+      const text = JSON.stringify(content);
+      expect(text).not.toContain(APPLICANT);
+    });
+
+    it('has no e-mail for an accepted request, only the bell', () => {
+      expect(
+        notificationEmailOf(
+          aNotification({
+            type: 'FRIEND_REQUEST_ACCEPTED',
+            event: null,
+            friendRequest: { id: 'fr1', status: 'ACCEPTED' },
+          }),
+        ),
+      ).toBeNull();
+    });
   });
 
   it('has no e-mail when the event or group is gone', () => {

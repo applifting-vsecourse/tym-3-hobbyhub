@@ -7,6 +7,7 @@ import {
   NotificationKind,
   NotificationPage,
   NotificationPayload,
+  NotificationType,
   notificationTypesOf,
   Page,
 } from '@/modules/notification/domain/notification';
@@ -19,11 +20,22 @@ const include = {
   actor: { select: { id: true, name: true } },
   event: { select: { id: true, title: true } },
   group: { select: { id: true, name: true } },
+  friendRequest: { select: { id: true, status: true } },
 } as const satisfies Prisma.NotificationInclude;
 
 type NotificationRow = Prisma.NotificationGetPayload<{
   include: typeof include;
 }>;
+
+// #239, ADR-0022: what people blocked from the recipient caused does not
+// exist for them. A notification without an actor stays (`NOT IN` alone
+// would drop it with the NULL).
+const notCausedBy = (
+  hiddenActorIds: string[],
+): Prisma.NotificationWhereInput =>
+  hiddenActorIds.length > 0
+    ? { OR: [{ actorId: null }, { actorId: { notIn: hiddenActorIds } }] }
+    : {};
 
 // The column is JSON; anything that is not an object is treated as empty.
 const payloadOf = (value: Prisma.JsonValue): NotificationPayload =>
@@ -41,6 +53,7 @@ const mapToDomain = (row: NotificationRow): Notification => ({
   actor: row.actor,
   event: row.event,
   group: row.group,
+  friendRequest: row.friendRequest,
 });
 
 // A kind is the set of its types; without one, every type.
@@ -62,6 +75,7 @@ export class NotificationRepository {
         actorId: data.actorId,
         eventId: data.eventId ?? null,
         groupId: data.groupId ?? null,
+        friendRequestId: data.friendRequestId ?? null,
         payload: (data.payload ?? {}) as Prisma.InputJsonObject,
       })),
       select: { id: true },
@@ -77,7 +91,13 @@ export class NotificationRepository {
       where: { id: { in: [...ids] } },
       include: {
         ...include,
-        recipient: { select: { email: true, emailVerified: true } },
+        recipient: {
+          select: {
+            email: true,
+            emailVerified: true,
+            disabledNotifications: true,
+          },
+        },
       },
     });
     return rows.map((row) => ({
@@ -92,9 +112,11 @@ export class NotificationRepository {
     recipientId: string,
     page: Page,
     filter: NotificationFilter = {},
+    hiddenActorIds: string[] = [],
   ): Promise<NotificationPage> {
     const where: Prisma.NotificationWhereInput = {
       recipientId,
+      ...notCausedBy(hiddenActorIds),
       ...(filter.read === undefined
         ? {}
         : { readAt: filter.read ? { not: null } : null }),
@@ -113,9 +135,12 @@ export class NotificationRepository {
     return { items: rows.map(mapToDomain), total };
   }
 
-  countUnread(recipientId: string): Promise<number> {
+  countUnread(
+    recipientId: string,
+    hiddenActorIds: string[] = [],
+  ): Promise<number> {
     return this.prisma.notification.count({
-      where: { recipientId, readAt: null },
+      where: { recipientId, readAt: null, ...notCausedBy(hiddenActorIds) },
     });
   }
 
@@ -135,6 +160,47 @@ export class NotificationRepository {
       include,
     });
     return row ? mapToDomain(row) : null;
+  }
+
+  // #300: the notifications of one type about an event, whoever got them.
+  async findIdsOfEvent(
+    eventId: string,
+    type: NotificationType,
+  ): Promise<string[]> {
+    const rows = await this.prisma.notification.findMany({
+      where: { eventId, type },
+      select: { id: true },
+    });
+    return rows.map((row) => row.id);
+  }
+
+  async deleteByIds(ids: readonly string[]): Promise<void> {
+    await this.prisma.notification.deleteMany({
+      where: { id: { in: [...ids] } },
+    });
+  }
+
+  // #228: a withdrawn friend request takes its notifications away, read or
+  // not. Returns how many went.
+  async deleteOfFriendRequest(friendRequestId: string): Promise<number> {
+    const { count } = await this.prisma.notification.deleteMany({
+      where: { friendRequestId },
+    });
+    return count;
+  }
+
+  // #228: the recipient decided the request elsewhere (the tab, the profile),
+  // so its notification counts as seen.
+  async markReadOfFriendRequest(
+    recipientId: string,
+    friendRequestId: string,
+    at: Date,
+  ): Promise<number> {
+    const { count } = await this.prisma.notification.updateMany({
+      where: { recipientId, friendRequestId, readAt: null },
+      data: { readAt: at },
+    });
+    return count;
   }
 
   // Returns how many were unread until now.

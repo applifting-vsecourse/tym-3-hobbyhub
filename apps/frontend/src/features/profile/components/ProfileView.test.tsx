@@ -8,6 +8,7 @@ import { ProfileView } from "@/features/profile/components/ProfileView"
 
 const profile = (overrides: Partial<Profile> = {}): Profile => ({
   name: "Jana",
+  nicknameChangeableFrom: null,
   joinedAt: new Date("2026-09-15T10:00:00Z"),
   bio: "Hraju rok, rád zkusím nové věci.",
   image: null,
@@ -29,6 +30,9 @@ const profile = (overrides: Partial<Profile> = {}): Profile => ({
     latitude: 50.09,
     longitude: 14.44,
   },
+  friendsSeeEventHistory: true,
+  friendsSeeUpcomingEvents: false,
+  ratings: { asOrganizer: { count: 0, average: null }, asParticipant: { count: 0, average: null } },
   ...overrides,
 })
 
@@ -64,6 +68,24 @@ describe("ProfileView", () => {
     expect(screen.queryByText("Žena")).not.toBeInTheDocument()
   })
 
+  it("says under the private heading what friends see, with a way to change it (#227)", async () => {
+    await renderView(profile())
+
+    expect(screen.getByText("Přátelé vidí vaši historii akcí")).toBeInTheDocument()
+    expect(screen.getByText("Přátelé nevidí vaše budoucí akce")).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "úpravě profilu" })).toHaveAttribute(
+      "href",
+      "/profile/edit",
+    )
+  })
+
+  it("follows the switches the other way round too (#227)", async () => {
+    await renderView(profile({ friendsSeeEventHistory: false, friendsSeeUpcomingEvents: true }))
+
+    expect(screen.getByText("Přátelé nevidí vaši historii akcí")).toBeInTheDocument()
+    expect(screen.getByText("Přátelé vidí vaše budoucí akce")).toBeInTheDocument()
+  })
+
   it("invites to fill in an empty profile", async () => {
     await renderView(profile({ bio: null, interests: [], address: null, birthYear: null }))
 
@@ -71,5 +93,32 @@ describe("ProfileView", () => {
     expect(screen.getByRole("link", { name: "Přidat, co hraju" })).toBeInTheDocument()
     expect(screen.getByText("Adresu jste zatím nezadali")).toBeInTheDocument()
     expect(screen.getByText("Rok narození jste zatím nezadali")).toBeInTheDocument()
+  })
+
+  // #236: the owner sees their numbers even below three ratings, and why
+  // others do not.
+  it("shows both scores, with a word on what others see below three", async () => {
+    await renderView(
+      profile({
+        ratings: {
+          asOrganizer: { count: 4, average: 4.5 },
+          asParticipant: { count: 2, average: 5 },
+        },
+      }),
+    )
+
+    expect(screen.getByRole("heading", { name: "Hodnocení" })).toBeInTheDocument()
+    expect(screen.getByRole("img", { name: "Hodnocení 4,5 z 5, 4 hodnocení" })).toBeInTheDocument()
+    expect(screen.getByText("Máš 2 hodnocení, ostatním se ukáže od 3.")).toBeInTheDocument()
+  })
+
+  // #234: who rated them and what they sent is theirs alone, one tap away.
+  it("leads to the person's own ratings", async () => {
+    await renderView(profile())
+
+    expect(screen.getByRole("link", { name: "Zobrazit moje hodnocení" })).toHaveAttribute(
+      "href",
+      "/profile/ratings",
+    )
   })
 })

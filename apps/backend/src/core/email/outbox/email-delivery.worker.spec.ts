@@ -16,6 +16,7 @@ const aDueEmail = (overrides: Partial<DueEmail> = {}): DueEmail => ({
   subject: 'Předmět',
   html: '<p>x</p>',
   attempts: 0,
+  validUntil: null,
   ...overrides,
 });
 
@@ -56,6 +57,20 @@ describe('EmailDeliveryWorker', () => {
       worker: new EmailDeliveryWorker(repository, emailService, config),
     };
   };
+
+  // #300: an invitation to an event that has started meanwhile.
+  it('skips an e-mail whose time is over instead of sending it', async () => {
+    const { repository, emailService, worker } = setup([
+      aDueEmail({ id: 'late', validUntil: now }),
+      aDueEmail({ id: 'fine', validUntil: new Date(now.getTime() + 1) }),
+    ]);
+
+    await worker.tick(now);
+
+    expect(repository.markSkipped).toHaveBeenCalledWith('late', 'EXPIRED');
+    expect(emailService.sendEmail).toHaveBeenCalledTimes(1);
+    expect(repository.markSent).toHaveBeenCalledWith('fine', 1, 'msg-1', now);
+  });
 
   it('sends what is due and records the provider’s id', async () => {
     const { repository, emailService, worker } = setup([aDueEmail()]);

@@ -2,12 +2,34 @@ import {
   canSeeEvent,
   eventChangeViolations,
   eventListFilterViolations,
+  eventModerationViolations,
   eventRuleViolations,
   externalSpotsViolations,
   foldForSearch,
   isOrganizerOf,
+  moderationConcernsPeople,
   occupancyOf,
+  spotBecameFree,
 } from '@/modules/event/domain/event';
+
+// #232: the one moment the people watching a full event hear about.
+describe('spotBecameFree', () => {
+  it.each([
+    [0, 1, true],
+    [0, 3, true],
+    [1, 2, false],
+    [0, 0, false],
+    [1, 0, false],
+    [2, 1, false],
+  ])(
+    'from %i free seats to %i is %s',
+    (freeSpotsBefore, freeSpotsAfter, expected) => {
+      expect(spotBecameFree({ freeSpotsBefore, freeSpotsAfter })).toBe(
+        expected,
+      );
+    },
+  );
+});
 
 describe('occupancyOf', () => {
   it('adds seats taken outside the app to the approved participants', () => {
@@ -152,6 +174,29 @@ describe('eventListFilterViolations', () => {
       }),
     ).toEqual(['DATE_FROM_AFTER_DATE_TO']);
   });
+
+  it('refuses reversed price, duration and capacity ranges', () => {
+    expect(
+      eventListFilterViolations({
+        priceFrom: 200,
+        priceTo: 100,
+        durationHoursFrom: 3,
+        durationHoursTo: 1,
+        capacityFrom: 10,
+        capacityTo: 5,
+      }),
+    ).toEqual([
+      'PRICE_FROM_AFTER_PRICE_TO',
+      'DURATION_FROM_AFTER_DURATION_TO',
+      'CAPACITY_FROM_AFTER_CAPACITY_TO',
+    ]);
+  });
+
+  it('accepts equal and half-open number ranges', () => {
+    expect(
+      eventListFilterViolations({ priceFrom: 0, priceTo: 0, capacityFrom: 4 }),
+    ).toEqual([]);
+  });
 });
 
 describe('eventChangeViolations', () => {
@@ -159,10 +204,11 @@ describe('eventChangeViolations', () => {
   const later = new Date('2026-10-24T12:00:00Z');
   const event = {
     status: 'PUBLISHED' as const,
-    venueType: 'PUBLIC_VENUE' as const,
+    venueType: 'PLACE' as const,
     startAt: later,
     externalOccupiedSpots: 4,
     approvedCount: 3,
+    isHidden: false,
   };
 
   it('lets a future event be edited', () => {
@@ -173,8 +219,9 @@ describe('eventChangeViolations', () => {
           kind: 'update',
           maxParticipants: 7,
           externalOccupiedSpots: 4,
-          venueType: 'PUBLIC_VENUE',
+          venueType: 'PLACE',
           hasLocation: true,
+          isAddressPublic: false,
         },
         now,
       ),
@@ -189,8 +236,9 @@ describe('eventChangeViolations', () => {
           kind: 'update',
           maxParticipants: 12,
           externalOccupiedSpots: 4,
-          venueType: 'PUBLIC_VENUE',
+          venueType: 'PLACE',
           hasLocation: true,
+          isAddressPublic: false,
         },
         now,
       ),
@@ -205,8 +253,9 @@ describe('eventChangeViolations', () => {
           kind: 'update',
           maxParticipants: 6,
           externalOccupiedSpots: 4,
-          venueType: 'PUBLIC_VENUE',
+          venueType: 'PLACE',
           hasLocation: true,
+          isAddressPublic: false,
         },
         now,
       ),
@@ -221,8 +270,9 @@ describe('eventChangeViolations', () => {
           kind: 'update',
           maxParticipants: 6,
           externalOccupiedSpots: 3,
-          venueType: 'PUBLIC_VENUE',
+          venueType: 'PLACE',
           hasLocation: true,
+          isAddressPublic: false,
         },
         now,
       ),
@@ -241,8 +291,9 @@ describe('eventChangeViolations', () => {
           kind: 'update',
           maxParticipants: 12,
           externalOccupiedSpots: 4,
-          venueType: 'PUBLIC_VENUE',
+          venueType: 'PLACE',
           hasLocation: true,
+          isAddressPublic: false,
         },
         now,
       ),
@@ -259,6 +310,7 @@ describe('eventChangeViolations', () => {
           externalOccupiedSpots: 4,
           venueType: 'ONLINE',
           hasLocation: false,
+          isAddressPublic: false,
         },
         now,
       ),
@@ -266,8 +318,8 @@ describe('eventChangeViolations', () => {
   });
 
   it.each([
-    ['an online event to a place', 'ONLINE' as const, 'PUBLIC_VENUE' as const],
-    ['a place to online', 'PUBLIC_VENUE' as const, 'ONLINE' as const],
+    ['an online event to a place', 'ONLINE' as const, 'PLACE' as const],
+    ['a place to online', 'PLACE' as const, 'ONLINE' as const],
   ])('refuses turning %s', (_, from, to) => {
     expect(
       eventChangeViolations(
@@ -278,6 +330,7 @@ describe('eventChangeViolations', () => {
           externalOccupiedSpots: 4,
           venueType: to,
           hasLocation: to !== 'ONLINE',
+          isAddressPublic: false,
         },
         now,
       ),
@@ -292,8 +345,9 @@ describe('eventChangeViolations', () => {
           kind: 'update',
           maxParticipants: 12,
           externalOccupiedSpots: 4,
-          venueType: 'PUBLIC_VENUE',
+          venueType: 'PLACE',
           hasLocation: false,
+          isAddressPublic: false,
         },
         now,
       ),
@@ -310,11 +364,51 @@ describe('eventChangeViolations', () => {
           externalOccupiedSpots: 4,
           venueType: 'ONLINE',
           hasLocation: true,
+          isAddressPublic: false,
         },
         now,
       ),
     ).toEqual(['LOCATION_NOT_ALLOWED']);
   });
+
+  // #218: an online event has no address to make public.
+  it('refuses a public address for an online event', () => {
+    expect(
+      eventChangeViolations(
+        { ...event, venueType: 'ONLINE' },
+        {
+          kind: 'update',
+          maxParticipants: 12,
+          externalOccupiedSpots: 4,
+          venueType: 'ONLINE',
+          hasLocation: false,
+          isAddressPublic: true,
+        },
+        now,
+      ),
+    ).toEqual(['LOCATION_NOT_ALLOWED']);
+  });
+
+  // #218: the organizer may make the address public or hide it again.
+  it.each([true, false])(
+    'lets a place make its address public or not (%s)',
+    (isAddressPublic) => {
+      expect(
+        eventChangeViolations(
+          event,
+          {
+            kind: 'update',
+            maxParticipants: 12,
+            externalOccupiedSpots: 4,
+            venueType: 'PLACE',
+            hasLocation: true,
+            isAddressPublic,
+          },
+          now,
+        ),
+      ).toEqual([]);
+    },
+  );
 
   it('lets a published future event be cancelled', () => {
     expect(eventChangeViolations(event, { kind: 'cancel' }, now)).toEqual([]);
@@ -368,6 +462,7 @@ describe('externalSpotsViolations', () => {
     startAt: new Date('2026-10-24T12:00:00Z'),
     maxParticipants: 10,
     approvedCount: 6,
+    isHidden: false,
   };
 
   it('allows the outside seats up to the seats left by the approved', () => {
@@ -395,5 +490,101 @@ describe('externalSpotsViolations', () => {
     expect(externalSpotsViolations({ ...event, ...change }, 1, now)).toEqual([
       'EVENT_NOT_CHANGEABLE',
     ]);
+  });
+});
+
+describe('eventModerationViolations (#239)', () => {
+  it('hides a published, cancelled or finished event', () => {
+    for (const status of ['PUBLISHED', 'CANCELLED', 'FINISHED'] as const) {
+      expect(
+        eventModerationViolations({ status, isHidden: false }, 'HIDE'),
+      ).toEqual([]);
+    }
+  });
+
+  it('does not hide a draft, which nobody sees anyway', () => {
+    expect(
+      eventModerationViolations({ status: 'DRAFT', isHidden: false }, 'HIDE'),
+    ).toEqual(['EVENT_IS_DRAFT']);
+  });
+
+  it('does not hide an event twice', () => {
+    expect(
+      eventModerationViolations(
+        { status: 'PUBLISHED', isHidden: true },
+        'HIDE',
+      ),
+    ).toEqual(['EVENT_ALREADY_HIDDEN']);
+  });
+
+  it('brings back only a hidden event', () => {
+    expect(
+      eventModerationViolations(
+        { status: 'PUBLISHED', isHidden: true },
+        'RESTORE',
+      ),
+    ).toEqual([]);
+    expect(
+      eventModerationViolations(
+        { status: 'PUBLISHED', isHidden: false },
+        'RESTORE',
+      ),
+    ).toEqual(['EVENT_NOT_HIDDEN']);
+  });
+});
+
+describe('moderationConcernsPeople (#239)', () => {
+  const now = new Date('2030-01-01T12:00:00Z');
+  const later = new Date('2030-01-01T14:00:00Z');
+  const earlier = new Date('2030-01-01T10:00:00Z');
+
+  it('concerns the people of an event still on', () => {
+    expect(
+      moderationConcernsPeople({ status: 'PUBLISHED', endAt: later }, now),
+    ).toBe(true);
+  });
+
+  it('concerns nobody once it is over or called off', () => {
+    expect(
+      moderationConcernsPeople({ status: 'PUBLISHED', endAt: earlier }, now),
+    ).toBe(false);
+    expect(
+      moderationConcernsPeople({ status: 'CANCELLED', endAt: later }, now),
+    ).toBe(false);
+  });
+});
+
+describe('a hidden event (#239)', () => {
+  const later = new Date('2030-01-01T14:00:00Z');
+  const now = new Date('2030-01-01T12:00:00Z');
+  const hidden = {
+    status: 'PUBLISHED' as const,
+    venueType: 'PLACE' as const,
+    startAt: later,
+    maxParticipants: 10,
+    approvedCount: 2,
+    isHidden: true,
+  };
+
+  it('cannot be edited', () => {
+    expect(
+      eventChangeViolations(
+        hidden,
+        {
+          kind: 'update',
+          maxParticipants: 10,
+          externalOccupiedSpots: 0,
+          venueType: 'PLACE',
+          hasLocation: true,
+          isAddressPublic: false,
+        },
+        now,
+      ),
+    ).toEqual(['EVENT_HIDDEN']);
+    expect(externalSpotsViolations(hidden, 1, now)).toEqual(['EVENT_HIDDEN']);
+  });
+
+  it('can still be cancelled by its organizer', () => {
+    expect(eventChangeViolations(hidden, { kind: 'cancel' }, now)).toEqual([]);
   });
 });

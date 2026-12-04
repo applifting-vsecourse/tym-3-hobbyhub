@@ -8,10 +8,13 @@ import { FilterChip } from "@/components/hobbyhub/FilterChip"
 import {
   EMPTY_FILTERS,
   FiltersSheet,
+  type EventFilters,
   type FilterActivitiesState,
+  type FiltersSheetField,
 } from "@/components/hobbyhub/FiltersSheet"
 import { SearchField } from "@/components/hobbyhub/SearchField"
 
+import { formatContribution } from "@/features/event/lib/eventDateTime"
 import {
   EVENT_SEARCH_MAX_LENGTH,
   type EventFilterChange,
@@ -28,6 +31,78 @@ const dateRangeLabel = (t: TFunction, language: string, from: string, to: string
   return ""
 }
 
+/**
+ * "100–200 Kč", "od 100 Kč" or "do 200 Kč"; nothing without either end. The
+ * numbers go through `Intl` ("1,5 h", "2 500 Kč"), not as they sit in the address.
+ */
+const rangeLabel = (
+  t: TFunction,
+  language: string,
+  kind: "price" | "duration" | "capacity",
+  from: string,
+  to: string,
+) => {
+  const plain = new Intl.NumberFormat(language, { maximumFractionDigits: 2 })
+  const number = (value: string) => plain.format(Number(value))
+  // The price carries the currency once, after the last number.
+  const last = (value: string) =>
+    kind === "price" ? formatContribution(Number(value), language) : number(value)
+  if (from && to) {
+    return t(`events.list.filters.${kind}.range`, { from: number(from), to: last(to) })
+  }
+  if (from) return t(`events.list.filters.${kind}.from`, { value: last(from) })
+  if (to) return t(`events.list.filters.${kind}.to`, { value: last(to) })
+  return ""
+}
+
+/** The filters in the address as the panel's draft. */
+export const toPanelFilters = (filters: EventFilterValues): EventFilters => ({
+  ...EMPTY_FILTERS,
+  activities: filters.activityIds,
+  location: filters.location,
+  place: filters.place,
+  radiusKm: filters.radiusKm,
+  dateFrom: filters.dateFrom,
+  dateTo: filters.dateTo,
+  freeSpotsOnly: filters.freeSpotsOnly,
+  lastMinute: filters.lastMinute,
+  priceFrom: filters.priceFrom,
+  priceTo: filters.priceTo,
+  hoursFrom: filters.hoursFrom,
+  hoursTo: filters.hoursTo,
+  capacityFrom: filters.capacityFrom,
+  capacityTo: filters.capacityTo,
+  approvalMode: filters.approvalMode,
+  hasUpcomingEvent: filters.hasUpcomingEvent,
+  groupSort: filters.groupSort,
+})
+
+/** What the panel applied, as a change of the address; a filter the page does not offer stays as it is. */
+export const fromPanelFilters = (
+  applied: EventFilters,
+  fields: FiltersSheetField[],
+): EventFilterChange => ({
+  activityIds: applied.activities,
+  // The place picker replaces the text of the place where a page offers it (#261).
+  location: fields.includes("place") ? "" : applied.location,
+  ...(fields.includes("place") && { place: applied.place, radiusKm: applied.radiusKm }),
+  dateFrom: applied.dateFrom,
+  dateTo: applied.dateTo,
+  ...(fields.includes("freeSpots") && {
+    freeSpotsOnly: applied.freeSpotsOnly,
+    lastMinute: applied.lastMinute,
+  }),
+  ...(fields.includes("price") && { priceFrom: applied.priceFrom, priceTo: applied.priceTo }),
+  ...(fields.includes("duration") && { hoursFrom: applied.hoursFrom, hoursTo: applied.hoursTo }),
+  ...(fields.includes("capacity") && {
+    capacityFrom: applied.capacityFrom,
+    capacityTo: applied.capacityTo,
+  }),
+  ...(fields.includes("approval") && { approvalMode: applied.approvalMode }),
+  ...(fields.includes("upcomingEvent") && { hasUpcomingEvent: applied.hasUpcomingEvent }),
+  ...(fields.includes("groupSort") && { groupSort: applied.groupSort }),
+})
+
 type EventFiltersBarProps = {
   /** The filters in the address. */
   filters: EventFilterValues
@@ -37,16 +112,33 @@ type EventFiltersBarProps = {
   searchText: string
   onSearchTextChange: (text: string) => void
   onFiltersChange: (next: EventFilterChange) => void
+  /** Which filters the panel offers; the public list adds the ranges of #214. */
+  fields?: FiltersSheetField[]
   /** The activities to pick from, translated; the activity feature owns them. */
   activityOptions: ActivityComboboxOption[]
   /** Loading and error of the activities, so the panel can say why there is no picker. */
   activitiesState: FilterActivitiesState
+  /** Accessible name of the search field; the event list's by default. */
+  searchLabel?: string
+  /** Hint of the search field; the event list's by default. */
+  searchPlaceholder?: string
   /** How the page sorts its results, said in the panel; the event list's by default. */
   sortNote?: string
   /** Chips the page adds in front of the chosen filters, e.g. "Nejblíž mně". */
   leadingChips?: ReactNode
   /** Messages of the page under the bar. */
   children?: ReactNode
+  /**
+   * What the filters button of the search field does. By default it opens the
+   * dialog; a page with the side panel (#224) opens the panel instead, or
+   * passes `null` while the panel is open and the button has nothing to do.
+   */
+  onOpenFilters?: (() => void) | null
+  /**
+   * The chosen filters as chips under the field. Off while the side panel is
+   * open beside the list (#224): it shows the same filters already.
+   */
+  shouldShowChips?: boolean
 }
 
 /**
@@ -62,9 +154,14 @@ export function EventFiltersBar({
   onFiltersChange,
   activityOptions,
   activitiesState,
+  fields = ["activity", "when", "location"],
+  searchLabel,
+  searchPlaceholder,
   sortNote,
   leadingChips,
   children,
+  onOpenFilters,
+  shouldShowChips = true,
 }: EventFiltersBarProps) {
   const { t, i18n } = useTranslation()
   const [isOpen, setIsOpen] = useState(false)
@@ -76,37 +173,54 @@ export function EventFiltersBar({
     label: activityOptions.find((option) => option.id === id)?.label,
   }))
   const dateLabel = dateRangeLabel(t, i18n.language, filters.dateFrom, filters.dateTo)
-  const hasChips = selectedActivities.length > 0 || filters.location !== "" || dateLabel !== ""
+  // The number ranges as chips; one that is not set has no label and no chip.
+  const rangeChips: { key: string; label: string; clear: EventFilterChange }[] = [
+    {
+      key: "price",
+      label: rangeLabel(t, i18n.language, "price", filters.priceFrom, filters.priceTo),
+      clear: { priceFrom: "", priceTo: "" },
+    },
+    {
+      key: "duration",
+      label: rangeLabel(t, i18n.language, "duration", filters.hoursFrom, filters.hoursTo),
+      clear: { hoursFrom: "", hoursTo: "" },
+    },
+    {
+      key: "capacity",
+      label: rangeLabel(t, i18n.language, "capacity", filters.capacityFrom, filters.capacityTo),
+      clear: { capacityFrom: "", capacityTo: "" },
+    },
+  ]
+  const hasChips =
+    shouldShowChips &&
+    (selectedActivities.length > 0 ||
+      filters.location !== "" ||
+      filters.place !== null ||
+      dateLabel !== "" ||
+      filters.freeSpotsOnly ||
+      filters.lastMinute ||
+      filters.approvalMode !== "" ||
+      filters.hasUpcomingEvent ||
+      rangeChips.some(({ label }) => label !== ""))
 
   return (
     <div className="flex flex-col gap-3">
       <SearchField
-        label={t("hobbyhub.search.label")}
-        placeholder={t("events.list.searchPlaceholder")}
+        label={searchLabel ?? t("hobbyhub.search.label")}
+        placeholder={searchPlaceholder ?? t("events.list.searchPlaceholder")}
         maxLength={EVENT_SEARCH_MAX_LENGTH}
         value={searchText}
         onChange={(event) => onSearchTextChange(event.target.value)}
-        onOpenFilters={() => setIsOpen(true)}
+        onOpenFilters={
+          onOpenFilters === undefined ? () => setIsOpen(true) : (onOpenFilters ?? undefined)
+        }
       />
       <FiltersSheet
         isOpen={isOpen}
         onOpenChange={setIsOpen}
-        value={{
-          ...EMPTY_FILTERS,
-          activities: filters.activityIds,
-          location: filters.location,
-          dateFrom: filters.dateFrom,
-          dateTo: filters.dateTo,
-        }}
-        onApply={(applied) =>
-          onFiltersChange({
-            activityIds: applied.activities,
-            location: applied.location,
-            dateFrom: applied.dateFrom,
-            dateTo: applied.dateTo,
-          })
-        }
-        fields={["activity", "when", "location"]}
+        value={toPanelFilters(filters)}
+        onApply={(applied) => onFiltersChange(fromPanelFilters(applied, fields))}
+        fields={fields}
         sortNote={sortNote}
         activitiesState={activitiesState}
         activityOptions={activityOptions}
@@ -153,6 +267,25 @@ export function EventFiltersBar({
                   />
                 </FilterChip>
               ) : null}
+              {filters.place ? (
+                <FilterChip
+                  pressed
+                  onPressedChange={() => onFiltersChange({ place: null })}
+                >
+                  <MapPin
+                    aria-hidden
+                    className="size-4 text-muted-foreground"
+                  />
+                  {t("events.list.filters.place", {
+                    place: filters.place.label,
+                    radius: filters.radiusKm,
+                  })}
+                  <X
+                    aria-hidden
+                    className="size-4 text-muted-foreground"
+                  />
+                </FilterChip>
+              ) : null}
               {dateLabel ? (
                 <FilterChip
                   pressed
@@ -169,6 +302,69 @@ export function EventFiltersBar({
                   />
                 </FilterChip>
               ) : null}
+              {filters.freeSpotsOnly ? (
+                <FilterChip
+                  pressed
+                  onPressedChange={() => onFiltersChange({ freeSpotsOnly: false })}
+                >
+                  {t("events.list.filters.freeSpots")}
+                  <X
+                    aria-hidden
+                    className="size-4 text-muted-foreground"
+                  />
+                </FilterChip>
+              ) : null}
+              {filters.lastMinute ? (
+                <FilterChip
+                  pressed
+                  onPressedChange={() => onFiltersChange({ lastMinute: false })}
+                >
+                  {t("events.list.filters.lastMinute")}
+                  <X
+                    aria-hidden
+                    className="size-4 text-muted-foreground"
+                  />
+                </FilterChip>
+              ) : null}
+              {filters.approvalMode !== "" ? (
+                <FilterChip
+                  pressed
+                  onPressedChange={() => onFiltersChange({ approvalMode: "" })}
+                >
+                  {t(`groups.approval.${filters.approvalMode}`)}
+                  <X
+                    aria-hidden
+                    className="size-4 text-muted-foreground"
+                  />
+                </FilterChip>
+              ) : null}
+              {filters.hasUpcomingEvent ? (
+                <FilterChip
+                  pressed
+                  onPressedChange={() => onFiltersChange({ hasUpcomingEvent: false })}
+                >
+                  {t("hobbyhub.filters.upcomingEvent")}
+                  <X
+                    aria-hidden
+                    className="size-4 text-muted-foreground"
+                  />
+                </FilterChip>
+              ) : null}
+              {rangeChips.map(({ key, label, clear }) =>
+                label ? (
+                  <FilterChip
+                    key={key}
+                    pressed
+                    onPressedChange={() => onFiltersChange(clear)}
+                  >
+                    {label}
+                    <X
+                      aria-hidden
+                      className="size-4 text-muted-foreground"
+                    />
+                  </FilterChip>
+                ) : null,
+              )}
             </div>
           ) : null}
         </div>

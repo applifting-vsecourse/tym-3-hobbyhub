@@ -58,7 +58,11 @@ describeDb('event schema constraints', () => {
       },
     });
     const category = await tx.activityCategory.create({
-      data: { name: `cat-${Math.random().toString(36).slice(2)}` },
+      data: {
+        name: `cat-${Math.random().toString(36).slice(2)}`,
+        icon: `cat-${Math.random().toString(36).slice(2)}`,
+        order: Math.floor(Math.random() * 2_000_000_000),
+      },
     });
     const activity = await tx.activity.create({
       data: {
@@ -73,7 +77,7 @@ describeDb('event schema constraints', () => {
     const data = {
       title: 'Test',
       description: 'Test',
-      venueType: VenueType.PUBLIC_VENUE,
+      venueType: VenueType.PLACE,
       startAt: start,
       endAt: new Date(start.getTime() + 2 * 3600 * 1000),
       minParticipants: 4,
@@ -139,6 +143,19 @@ describeDb('event schema constraints', () => {
     [
       'event_online_url_only_online',
       { onlineUrl: 'https://meet.example.com/x' },
+    ],
+    // #218: an online event has no address to make public.
+    [
+      'event_online_address_not_public',
+      {
+        venueType: VenueType.ONLINE,
+        onlineUrl: 'https://meet.example.com/x',
+        isAddressPublic: true,
+        locationStreet: null,
+        locationCity: null,
+        locationPostalCode: null,
+        locationCountry: null,
+      },
     ],
   ])('rejects %s', async (constraint, override) => {
     await expect(

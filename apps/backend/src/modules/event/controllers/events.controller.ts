@@ -1,4 +1,5 @@
 import { EventsService } from '@/modules/event/services/events.service';
+import { FriendEventsService } from '@/modules/event/services/friend-events.service';
 import { OptionalUser, User } from '@/shared/auth/decorators/user.decorator';
 import { Identity } from '@/shared/auth/domain/identity';
 import { AuthenticatedUserGuard } from '@/shared/auth/guards/authenticated-user.guard';
@@ -28,6 +29,7 @@ import { eventFilterOf } from './dto/event-filter.query';
 import {
   EventDetailResponseDto,
   EventListResponseDto,
+  SimilarEventsResponseDto,
 } from './dto/event-list-item.response.dto';
 import {
   EventResponseDto,
@@ -42,10 +44,15 @@ import { eventsValidationPipe } from './events-validation.pipe';
 @Controller('events')
 @UsePipes(eventsValidationPipe)
 export class EventsController {
-  constructor(private readonly eventsService: EventsService) {}
+  constructor(
+    private readonly eventsService: EventsService,
+    private readonly friendEventsService: FriendEventsService,
+  ) {}
 
-  // Public: browsing events needs no account (E2).
+  // Public: browsing events needs no account (E2). A signed-in user does not
+  // see the events of people blocked from them (#239).
   @Get()
+  @UseGuards(OptionalUserGuard)
   @ApiOperation({
     summary:
       'List upcoming public events, soonest first or nearest first with lat and lng',
@@ -55,16 +62,39 @@ export class EventsController {
     status: 400,
     description: 'Invalid limit, offset or filter',
   })
-  async list(@Query() query: ListEventsQuery): Promise<EventListResponseDto> {
+  async list(
+    @OptionalUser() user: Identity | undefined,
+    @Query() query: ListEventsQuery,
+  ): Promise<EventListResponseDto> {
     const page = await this.eventsService.getUpcomingPublicEvents(
       { limit: query.limit, offset: query.offset },
       {
         ...eventFilterOf(query),
+        onlyWithFreeSpots: query.onlyWithFreeSpots,
+        startsWithinHours: query.startsWithinHours,
+        priceFrom: query.priceFrom,
+        priceTo: query.priceTo,
+        durationHoursFrom: query.durationHoursFrom,
+        durationHoursTo: query.durationHoursTo,
+        capacityFrom: query.capacityFrom,
+        capacityTo: query.capacityTo,
         near:
           query.lat !== undefined && query.lng !== undefined
             ? { latitude: query.lat, longitude: query.lng }
             : undefined,
+        around:
+          query.aroundLat !== undefined &&
+          query.aroundLng !== undefined &&
+          query.radiusKm !== undefined
+            ? {
+                latitude: query.aroundLat,
+                longitude: query.aroundLng,
+                radiusKm: query.radiusKm,
+              }
+            : undefined,
       },
+      undefined,
+      user,
     );
     return EventListResponseDto.fromDomain(page);
   }
@@ -91,7 +121,7 @@ export class EventsController {
       activityId: body.activityId,
       description: body.description,
       equipment: body.equipment,
-      venueType: body.venueType,
+      isAddressPublic: body.isAddressPublic,
       approvalMode: body.approvalMode,
       startAt: body.startAt,
       endAt: body.endAt,
@@ -191,6 +221,7 @@ export class EventsController {
       description: body.description,
       equipment: body.equipment,
       venueType: body.venueType,
+      isAddressPublic: body.isAddressPublic,
       approvalMode: body.approvalMode,
       startAt: body.startAt,
       endAt: body.endAt,
@@ -260,10 +291,32 @@ export class EventsController {
     return ParticipantEventInfoResponseDto.fromDomain(info);
   }
 
-  // Detail (F-02.4): approximate place only; the exact address and the
-  // online link of an event stay with approved participants (F-10.4). Open to
-  // visitors; a group-only event (F-07.2) only to its group's members and
-  // those holding a seat.
+  // Events like this one, shown under the detail. Open to visitors; whoever
+  // may not see the event gets the same 404 as the detail.
+  @Get(':id/similar')
+  @UseGuards(OptionalUserGuard)
+  @ApiOperation({
+    summary:
+      'Up to 4 upcoming public events with a free seat that resemble this one',
+  })
+  @ApiResponse({ status: 200, type: SimilarEventsResponseDto })
+  @ApiResponse({
+    status: 404,
+    description: 'Event not found, or not visible to the viewer',
+  })
+  async similar(
+    @OptionalUser() user: Identity | undefined,
+    @Param('id') id: string,
+  ): Promise<SimilarEventsResponseDto> {
+    const items = await this.eventsService.getSimilarEvents(id, user);
+    return SimilarEventsResponseDto.fromDomain(items);
+  }
+
+  // Detail (F-02.4): the district and the city, and the exact address only
+  // when the organizer made it public (#218, ADR-0029); otherwise it stays,
+  // like the online link and the contacts, with the organizers and the people
+  // with a seat (F-10.4, participant-info). Open to visitors; a group-only
+  // event (F-07.2) only to its group's members and those holding a seat.
   @Get(':id')
   @UseGuards(OptionalUserGuard)
   @ApiOperation({ summary: 'Get an event the viewer may see' })
@@ -276,7 +329,9 @@ export class EventsController {
     @OptionalUser() user: Identity | undefined,
     @Param('id') id: string,
   ): Promise<EventDetailResponseDto> {
-    const event = await this.eventsService.getEventDetail(id, user);
-    return EventDetailResponseDto.fromDomainDetail(event);
+    // #226: with my friends on it, for a signed-in viewer.
+    return EventDetailResponseDto.fromDomainWithFriends(
+      await this.friendEventsService.getEventDetail(id, user),
+    );
   }
 }

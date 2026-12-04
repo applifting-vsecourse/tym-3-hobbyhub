@@ -7,14 +7,22 @@ import MapPinIcon from "@/assets/ui-icons/map-pin.svg?react"
 import { ActivityIcon, isActivityKey } from "@/components/hobbyhub/ActivityIcon"
 import { missingCount } from "@/components/hobbyhub/capacity"
 import { EventPhoto } from "@/components/hobbyhub/EventPhoto"
+import { RatingScore } from "@/components/hobbyhub/RatingScore"
 import { RosterSeats } from "@/components/hobbyhub/RosterSeats"
 import { StatusBadge } from "@/components/hobbyhub/StatusBadge"
 import { YourSeat } from "@/components/hobbyhub/YourSeat"
 import { cn } from "@/lib/utils"
 
 import type { EventDetail as EventDetailData } from "@/features/event/api/eventSchemas"
+import { FriendsOnEvent } from "@/features/event/components/FriendsOnEvent"
 import { formatContribution } from "@/features/event/lib/eventDateTime"
-import { eventDay, eventEnd, eventPlace, eventTime } from "@/features/event/lib/eventLabels"
+import {
+  eventClock,
+  eventDate,
+  eventDay,
+  eventEnd,
+  eventPlace,
+} from "@/features/event/lib/eventLabels"
 
 type EventDetailProps = {
   event: EventDetailData
@@ -26,10 +34,13 @@ type EventDetailProps = {
   organizerActions?: ReactNode
   /** Names the organizer as a link to their profile: only signed-in people can open it. */
   isOrganizerLinked?: boolean
-  /** Link to the group that organizes the event; absent when none does. */
-  groupLink?: ReactNode
   /** Copy the public link; shown to everyone while the event can still be joined (not once it is full). */
   shareAction?: ReactNode
+  /**
+   * "Zajímá mě" (#231): save the event to one's list, or take it off. The page
+   * decides when it is offered; shown beside the title whatever the state.
+   */
+  interestAction?: ReactNode
   /**
    * The signed-in person's own place (their request, their seat, their event).
    * Shown instead of the free seat, whatever state the event is in, so a
@@ -37,10 +48,27 @@ type EventDetailProps = {
    */
   ownRequest?: ReactNode
   /**
+   * #232: "Hlídat volné místo" on a full event, under the person's own place
+   * or where the free seat would be. The page decides when it is offered.
+   */
+  freeSpotWatch?: ReactNode
+  /**
    * The exact place and the contacts, for the organizer and people with a seat.
    * Absent for everyone else, who is told when they appear instead.
    */
   participantInfo?: ReactNode
+  /**
+   * #218: the exact place for everyone else, when the organizer made the
+   * address public. The contacts still wait for a seat.
+   */
+  publicPlace?: ReactNode
+  /** "Nahlásit akci" (#240), for a signed-in person who does not organize it. */
+  reportAction?: ReactNode
+  /**
+   * The way to rate the organizer (#234), for someone who had a seat while the
+   * rating period is on; then that they have rated. Under the event's state.
+   */
+  ratingPrompt?: ReactNode
   /** Injectable so "today" and "over" are stable in tests. */
   now?: Date
 }
@@ -76,25 +104,30 @@ export function EventDetail({
   joinAction,
   organizerActions,
   isOrganizerLinked = false,
-  groupLink,
   shareAction,
+  interestAction,
   ownRequest,
+  freeSpotWatch,
   participantInfo,
+  publicPlace,
+  reportAction,
+  ratingPrompt,
   now = new Date(),
 }: EventDetailProps) {
   const { t, i18n } = useTranslation()
   const locale = i18n.language
   const state = eventState(event, now)
+  const isHidden = event.hiddenReason !== null
   const missing = missingCount({ taken: event.takenCount, min: event.minParticipants })
   const { stats } = event
   const day = eventDay(t, event.startAt, now, locale)
   const isToday = day === t("events.day.today")
   const where = eventPlace(t, event)
-  // A public venue is named above; the others stay vague until approval.
+  // A public address is shown in full (#218); a hidden one stays vague until approval.
   const addressNote =
     event.venueType === "ONLINE"
       ? { label: t("events.detail.linkLabel"), value: t("events.detail.address.online") }
-      : event.venueType === "PRIVATE_VENUE" && !participantInfo
+      : !event.isAddressPublic && !participantInfo
         ? { label: t("events.detail.addressLabel"), value: t("events.detail.address.private") }
         : null
   const practical = [
@@ -128,17 +161,11 @@ export function EventDetail({
     : []
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-x-8 lg:gap-y-8">
+    // On a large screen (#224) the photo and the roster share the right
+    // column, one under the other and equally wide; the description keeps its
+    // line length on the left. On a phone the photo still opens the page.
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-x-8 lg:gap-y-8 xl:grid-cols-[minmax(0,1fr)_26rem] xl:gap-x-12">
       <header className="flex flex-col gap-4 lg:col-start-1 lg:row-start-1">
-        {event.imageUrl ? (
-          // Decorative: the title below says what the event is.
-          <EventPhoto
-            src={event.imageUrl}
-            alt=""
-            rounding="xl"
-            className="h-48 md:h-72"
-          />
-        ) : null}
         <div className="flex flex-col gap-2">
           <p className="flex items-center gap-2 typo-label text-muted-foreground">
             {isActivityKey(event.activity.icon) ? (
@@ -156,8 +183,31 @@ export function EventDetail({
             {event.visibility === "GROUP_ONLY" ? (
               <StatusBadge status="neutral">{t("events.detail.groupOnly")}</StatusBadge>
             ) : null}
-            {state === "open" ? shareAction : null}
+            {/* #300: paid promotion is labelled for everyone (visibility matrix). */}
+            {event.isPromoted ? (
+              <StatusBadge status="neutral">{t("events.detail.promoted")}</StatusBadge>
+            ) : null}
+            {isHidden ? (
+              <StatusBadge status="neutral">{t("events.detail.hidden.badge")}</StatusBadge>
+            ) : null}
+            {state === "open" && !isHidden ? shareAction : null}
+            {isHidden ? null : interestAction}
           </div>
+          {/* #226: which of my friends go, or were there once it is over,
+              right under the title, before the time and the place. */}
+          {event.friends ? (
+            <FriendsOnEvent
+              friends={event.friends}
+              period={event.endAt > now ? "upcoming" : "past"}
+              variant="band"
+            />
+          ) : null}
+          {/* #239: only the organizers get here; nobody else sees the event. */}
+          {isHidden ? (
+            <p className="typo-body text-foreground">
+              {t("events.detail.hidden.text", { reason: event.hiddenReason })}
+            </p>
+          ) : null}
           {state !== "open" ? (
             <p className="typo-body text-foreground">{t(`events.detail.state.${state}Text`)}</p>
           ) : null}
@@ -171,15 +221,18 @@ export function EventDetail({
                 .join(" · ")}
             </p>
           ) : null}
+          {ratingPrompt}
         </div>
 
-        {/* When and where: the time is the main fact, so it is the one big thing. */}
+        {/* When and where: the date is the main fact, so it is the one big thing. */}
         <div className="flex flex-wrap items-start gap-x-8 gap-y-3">
           <div className="flex flex-col">
-            <p className={cn("typo-small", isToday ? "text-signal-ink" : "text-muted-foreground")}>
-              {day}
+            <p className={cn("typo-time", isToday ? "text-signal-ink" : "text-foreground")}>
+              {eventDate(t, event.startAt, now, locale)}
             </p>
-            <p className="typo-time text-foreground">{eventTime(event.startAt, locale)}</p>
+            <p className="typo-small text-muted-foreground">
+              {eventClock(t, event.startAt, now, locale)}
+            </p>
             <p className="typo-small text-muted-foreground">
               {t("hobbyhub.eventDetail.until", {
                 time: eventEnd(event.startAt, event.endAt, locale),
@@ -207,68 +260,98 @@ export function EventDetail({
             ) : null}
           </ul>
         </div>
-        <p className="typo-small text-muted-foreground">
-          <Trans
-            t={t}
-            i18nKey="events.detail.organizer"
-            values={{ name: event.organizerName }}
-            components={{
-              profile: isOrganizerLinked ? (
-                <Link
-                  to="/profile/$userId"
-                  params={{ userId: event.organizerId }}
-                  className="underline underline-offset-4"
-                />
-              ) : (
-                <span />
-              ),
-            }}
-          />
-        </p>
-        {groupLink}
-        {organizerActions}
       </header>
 
-      <aside
-        aria-labelledby="roster-heading"
-        className="flex h-fit flex-col gap-4 rounded-xl bg-signal p-4 text-signal-foreground lg:col-start-2 lg:row-span-2 lg:row-start-1"
-      >
-        <div className="flex items-center justify-between gap-3">
-          <h2
-            id="roster-heading"
-            className="typo-h3"
-          >
-            {t("events.detail.roster")}
-          </h2>
-          {missing > 0 && state === "open" ? (
-            <span className="rounded-full bg-signal-foreground px-2.5 py-0.75 typo-small text-signal">
-              {t("events.detail.missingToMin", { count: missing })}
-            </span>
-          ) : null}
-        </div>
-        <RosterSeats
-          size="lg"
-          surface="dark"
-          taken={event.takenCount}
-          min={event.minParticipants}
-          capacity={event.maxParticipants}
-        />
-        <p className="typo-small text-signal-soft">
-          {t("events.detail.seats", { taken: event.takenCount, total: event.maxParticipants })}
-        </p>
-        {ownRequest ??
-          (state === "open" ? (
-            <YourSeat
-              surface="dark"
-              description={t(
-                event.approvalMode === "MANUAL"
-                  ? "events.detail.approvalManual"
-                  : "events.detail.approvalAutomatic",
-              )}
-              action={joinAction}
-            />
-          ) : null)}
-      </aside>
+      {/* One column from `lg`; on a phone its two parts take their own places. */}
+      <div className="contents lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:flex lg:flex-col lg:gap-4">
+        {event.imageUrl ? (
+          // Decorative: the title says what the event is.
+          <EventPhoto
+            src={event.imageUrl}
+            alt=""
+            rounding="xl"
+            className="h-48 max-lg:order-first md:h-72 lg:aspect-video lg:h-auto"
+          />
+        ) : null}
+        <aside
+          aria-labelledby="roster-heading"
+          className="flex h-fit flex-col gap-4 rounded-xl bg-signal p-4 text-signal-foreground"
+        >
+          <div className="flex items-center justify-between gap-3">
+            <h2
+              id="roster-heading"
+              className="typo-h3"
+            >
+              {t("events.detail.roster")}
+            </h2>
+            {missing > 0 && state === "open" ? (
+              <span className="rounded-full bg-signal-foreground px-2.5 py-0.75 typo-small text-signal">
+                {t("events.detail.missingToMin", { count: missing })}
+              </span>
+            ) : null}
+          </div>
+          <RosterSeats
+            size="lg"
+            surface="dark"
+            taken={event.takenCount}
+            min={event.minParticipants}
+            capacity={event.maxParticipants}
+          />
+          <p className="typo-small text-signal-soft">
+            {t("events.detail.seats", { taken: event.takenCount, total: event.maxParticipants })}
+          </p>
+          {ownRequest ??
+            (isHidden ? (
+              <p className="typo-small text-signal-soft">{t("events.detail.hidden.seats")}</p>
+            ) : state === "open" ? (
+              <YourSeat
+                surface="dark"
+                description={t(
+                  event.approvalMode === "MANUAL"
+                    ? "events.detail.approvalManual"
+                    : "events.detail.approvalAutomatic",
+                )}
+                action={joinAction}
+              />
+            ) : null)}
+          {isHidden ? null : freeSpotWatch}
+          {/* Who runs it, with the organizer's own tools next to the way to the
+            requests above: everything about the people in one place (#224). */}
+          <div className="flex flex-col gap-3 border-t border-signal-soft/30 pt-4">
+            <p className="typo-small text-signal-soft">
+              <Trans
+                t={t}
+                i18nKey="events.detail.organizer"
+                values={{ name: event.organizerName }}
+                components={{
+                  profile: isOrganizerLinked ? (
+                    <Link
+                      to="/profile/$userId"
+                      params={{ userId: event.organizerId }}
+                      className="text-signal-foreground underline underline-offset-4"
+                    />
+                  ) : (
+                    <span className="text-signal-foreground" />
+                  ),
+                }}
+              />
+            </p>
+            {event.group ? (
+              <p className="typo-small text-signal-soft">
+                {t("events.detail.organizedByGroup")}{" "}
+                <Link
+                  to="/groups/$groupId"
+                  params={{ groupId: event.group.id }}
+                  className="font-medium text-signal-foreground underline underline-offset-4"
+                >
+                  {event.group.name}
+                </Link>
+              </p>
+            ) : null}
+            {organizerActions}
+          </div>
+        </aside>
+      </div>
 
       <div className="flex flex-col gap-8 lg:col-start-1 lg:row-start-2">
         <p className="max-w-prose typo-body-lg break-words whitespace-pre-line text-foreground">
@@ -289,10 +372,32 @@ export function EventDetail({
           </dl>
         ) : null}
 
-        {participantInfo ??
-          (state === "open" || state === "full" ? (
-            <p className="typo-small text-muted-foreground">{t("events.detail.hiddenInfo")}</p>
-          ) : null)}
+        {participantInfo ?? (
+          <>
+            {publicPlace}
+            {!isHidden && (state === "open" || state === "full") ? (
+              <p className="typo-small text-muted-foreground">
+                {t(
+                  event.isAddressPublic
+                    ? "events.detail.hiddenContacts"
+                    : "events.detail.hiddenInfo",
+                )}
+              </p>
+            ) : null}
+          </>
+        )}
+
+        {/* #236: from three revealed ratings on; before that nothing at all,
+          since an upcoming event has none to show. */}
+        {event.rating.average === null ? null : (
+          <section className="flex flex-col gap-3 border-t border-border pt-4">
+            <h2 className="typo-h3 text-foreground">{t("events.detail.rating.title")}</h2>
+            <RatingScore
+              average={event.rating.average}
+              count={event.rating.count}
+            />
+          </section>
+        )}
 
         <section className="flex flex-col gap-3 border-t border-border pt-4">
           <h2 className="typo-h3 text-foreground">{t("events.detail.stats.title")}</h2>
@@ -324,6 +429,8 @@ export function EventDetail({
             </p>
           )}
         </section>
+
+        {reportAction ? <div className="border-t border-border pt-4">{reportAction}</div> : null}
       </div>
     </div>
   )

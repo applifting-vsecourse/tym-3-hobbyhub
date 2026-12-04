@@ -1,9 +1,391 @@
 {
+  "admin": {
+    "administratorStatus": {
+      "ACTIVE": "Aktivní",
+      "DEACTIVATED": "Odebraný",
+      "INVITED": "Pozvaný"
+    },
+    "administrators": {
+      "actionFailed": "Akce se nepodařila. Zkuste to prosím znovu.",
+      "actions": "Akce",
+      "byOn": "{{name}}, {{date}}",
+      "cancelInvitation": "Zrušit pozvánku",
+      "createdAt": "Založen",
+      "createdBy": "Přidal(a)",
+      "deactivate": "Odebrat",
+      "deactivated": "{{name}} už do administrace nemá přístup.",
+      "deactivatedBy": "Odebral(a)",
+      "email": "E-mail",
+      "fromServer": "server",
+      "intro": "Správci se zvou e-mailem a heslo si nastaví sami. Sebe odebrat nelze a vždy zůstane aspoň jeden aktivní správce.",
+      "invite": "Přidat správce",
+      "invited": "Pozvánka odešla na {{email}}.",
+      "lastActive": "Poslední aktivní správce",
+      "name": "Jméno",
+      "reactivate": "Obnovit přístup",
+      "reactivated": "{{name}} dostal(a) novou pozvánku, staré heslo už neplatí.",
+      "resend": "Poslat pozvánku znovu",
+      "resent": "Nová pozvánka pro {{name}} odešla, předchozí odkaz už nefunguje.",
+      "status": "Stav",
+      "thatIsYou": "To jste vy",
+      "title": "Správci"
+    },
+    "blocks": {
+      "actions": "Akce",
+      "alreadyBlocked": "Tito dva už jsou proti sobě zablokovaní.",
+      "block": "Zablokovat vůči…",
+      "blockDescription": "Navzájem se přestanou vidět a nemohou se kontaktovat. Čekající žádosti jednoho u druhého se uzavřou a účast nebo členství tam, kde jeden pořádá nebo spravuje, se zruší. Nikdo z nich se o blokaci nedozví, důvod vidí jen správci.",
+      "blockSubmit": "Zablokovat",
+      "blockTitle": "Zablokovat uživatele {{name}} vůči…",
+      "blocked": "Uživatelé jsou proti sobě zablokovaní",
+      "byAdministrator": "Správce, oběma směry",
+      "byOtherUser": "{{name}}, jedním směrem",
+      "byThisUser": "{{name}} sám(a)",
+      "cancel": "Zrušit",
+      "createdAt": "Zablokováno",
+      "createdBy": "Zablokoval(a)",
+      "empty": "Uživatel není s nikým zablokovaný.",
+      "failed": "Blokaci se nepodařilo uložit. Zkuste to prosím znovu.",
+      "otherUser": "Uživatel",
+      "pickError": "Uživatele se nepodařilo načíst.",
+      "pickHint": "Pište jméno nebo e-mail.",
+      "pickNoMatch": "Nikoho takového jsme nenašli.",
+      "pickPlaceholder": "Vyberte uživatele",
+      "pickRequired": "Vyberte uživatele",
+      "pickSearch": "Jméno nebo e-mail",
+      "reason": "Důvod",
+      "reasonLabel": "Důvod blokace",
+      "reasonTooLong": "Důvod může mít nejvýš 500 znaků",
+      "reasonTooShort": "Napište důvod, aspoň 10 znaků",
+      "source": "Kdo blokoval",
+      "title": "Blokace",
+      "unblock": "Zrušit blokaci",
+      "unblockFailed": "Blokaci se nepodařilo zrušit. Zkuste to prosím znovu.",
+      "unblockSubmit": "Zrušit blokaci",
+      "unblockText": "Oba se zase uvidí. Zrušené účasti, členství a žádosti se neobnoví.",
+      "unblockTitle": "Zrušit blokaci mezi {{name}} a {{other}}?",
+      "unblocked": "Blokace je zrušená"
+    },
+    "deactivate": {
+      "cancel": "Zrušit",
+      "confirm": "Odebrat",
+      "failed": "Správce se nepodařilo odebrat. Zkuste to prosím znovu.",
+      "lastActive": "Mezitím zbyl jen jeden aktivní správce, toho odebrat nelze.",
+      "text": "{{name}} okamžitě přijde o přístup do administrace a bude odhlášen(a) na všech zařízeních. Přístup jde později obnovit novou pozvánkou.",
+      "title": "Odebrat správce {{name}}?"
+    },
+    "event": {
+      "address": "Přesná adresa",
+      "basics": "Základní údaje",
+      "cancellation": "Důvod zrušení",
+      "capacity": "Obsazenost",
+      "capacityValue": "{{approved}} schválených, {{min}}–{{max}} míst",
+      "contact": "Kontakt pro účastníky",
+      "description": "Popis",
+      "externalChat": "Externí chat",
+      "group": "Skupina",
+      "noParticipants": "Na akci zatím nikdo není.",
+      "participants": "Účastníci",
+      "waitlistPosition": "{{status}}, {{position}}. v pořadí"
+    },
+    "eventStatus": {
+      "CANCELLED": "Zrušená",
+      "DRAFT": "Koncept",
+      "FINISHED": "Proběhlá",
+      "NOT_HELD": "Nekonala se",
+      "PUBLISHED": "Zveřejněná"
+    },
+    "eventVisibility": {
+      "GROUP_ONLY": "Jen pro skupinu",
+      "PRIVATE": "Soukromá",
+      "PUBLIC": "Veřejná"
+    },
+    "events": {
+      "activity": "Aktivita",
+      "empty": "Zatím tu nejsou žádné akce.",
+      "hidden": "Skrytá",
+      "name": "Název",
+      "organizer": "Organizátor",
+      "search": "Hledat podle názvu",
+      "startAt": "Termín",
+      "state": "Stav",
+      "title": "Akce"
+    },
+    "forgotPassword": {
+      "description": "Zadejte e-mail svého účtu správce a pošleme vám odkaz pro nastavení nového hesla.",
+      "sent": "Pokud k tomuto e-mailu existuje aktivní účet správce, poslali jsme na něj odkaz pro nastavení nového hesla. Platí 1 hodinu.",
+      "title": "Zapomenuté heslo správce"
+    },
+    "gender": {
+      "FEMALE": "Žena",
+      "MALE": "Muž"
+    },
+    "group": {
+      "basics": "Základní údaje",
+      "joinedAt": "Ve skupině od",
+      "location": "Lokalita",
+      "members_few": "{{count}} členové",
+      "members_one": "{{count}} člen",
+      "members_other": "{{count}} členů",
+      "message": "Zpráva",
+      "noRequests": "Žádná žádost nečeká.",
+      "requestedAt": "Podána",
+      "requests": "Čekající žádosti o členství",
+      "role": "Role",
+      "schedule": "Obvyklý termín"
+    },
+    "groupRole": {
+      "ADMIN": "Správce skupiny",
+      "MEMBER": "Člen",
+      "OWNER": "Zakladatel"
+    },
+    "groupStatus": {
+      "ACTIVE": "Aktivní",
+      "CANCELLED": "Zrušená"
+    },
+    "groups": {
+      "activity": "Aktivita",
+      "createdAt": "Založena",
+      "empty": "Zatím tu nejsou žádné skupiny.",
+      "memberCount": "Členů",
+      "name": "Název",
+      "private": "Soukromá",
+      "search": "Hledat podle názvu",
+      "state": "Stav",
+      "title": "Skupiny"
+    },
+    "invite": {
+      "deactivated": "Tento správce byl odebrán. Najděte ho v seznamu a obnovte mu přístup.",
+      "description": "Kolega dostane e-mail s odkazem, kde si nastaví heslo. Odkaz platí 72 hodin.",
+      "email": "E-mail",
+      "emailInvalid": "Neplatný e-mail",
+      "emailRequired": "Zadejte e-mail",
+      "failed": "Pozvánku se nepodařilo poslat. Zkuste to prosím znovu.",
+      "name": "Jméno",
+      "nameRequired": "Zadejte jméno",
+      "nameTooLong": "Jméno je příliš dlouhé",
+      "submit": "Poslat pozvánku",
+      "taken": "Tento e-mail už správci patří.",
+      "title": "Přidat správce"
+    },
+    "list": {
+      "next": "Další",
+      "noMatch": "Hledání nic nenašlo.",
+      "pages": "Stránky výpisu",
+      "previous": "Předchozí",
+      "range": "{{from}}–{{to}} z {{total}}"
+    },
+    "loadFailed": "Data se nepodařilo načíst.",
+    "loading": "Načítáme…",
+    "moderation": {
+      "cancel": "Zrušit",
+      "changedMeanwhile": "Akci mezitím změnil jiný správce. Údaje níže jsou aktuální.",
+      "draft": "Koncept nikdo nevidí, skrýt ho nejde.",
+      "failed": "Akci se nepodařilo změnit. Zkuste to prosím znovu.",
+      "hidden": "Akce je skrytá",
+      "hiddenAt": "Skryto",
+      "hiddenBy": "Skryl(a)",
+      "hide": "Skrýt akci",
+      "hideDescription": "Akce zmizí všem kromě organizátorů. Organizátoři uvidí důvod, účastníci, žadatelé a náhradníci jen to, že akce byla odstraněna. Akci jde později zase odkrýt.",
+      "hideSubmit": "Skrýt akci",
+      "hideTitle": "Skrýt akci {{title}}",
+      "reason": "Důvod",
+      "reasonLabel": "Důvod skrytí",
+      "reasonTooLong": "Důvod může mít nejvýš 500 znaků",
+      "reasonTooShort": "Napište důvod, aspoň 10 znaků",
+      "restore": "Odkrýt akci",
+      "restoreSubmit": "Odkrýt",
+      "restoreText": "Akce se vrátí do výpisů. Organizátoři, účastníci, žadatelé a náhradníci dostanou upozornění.",
+      "restoreTitle": "Odkrýt akci {{title}}?",
+      "restored": "Akce je znovu vidět",
+      "title": "Skrytí akce",
+      "visible": "Akci vidí každý, komu ji pravidla ukazují."
+    },
+    "nav": {
+      "administrators": "Správci",
+      "events": "Akce",
+      "groups": "Skupiny",
+      "label": "Navigace administrace",
+      "newReports_few": "{{count}} nová nahlášení",
+      "newReports_one": "{{count}} nové nahlášení",
+      "newReports_other": "{{count}} nových nahlášení",
+      "reports": "Nahlášení",
+      "users": "Uživatelé"
+    },
+    "no": "Ne",
+    "none": "—",
+    "participationStatus": {
+      "APPROVED": "Schválený",
+      "ATTENDED": "Zúčastnil se",
+      "CANCELLED": "Odhlášený",
+      "DECLINED": "Odmítl pozvání",
+      "INVITED": "Pozvaný",
+      "NO_SHOW": "Nedorazil",
+      "WAITLISTED": "Náhradník"
+    },
+    "reports": {
+      "aboutEvent": "Nahlášení akce",
+      "aboutUser": "Nahlášení na uživatele",
+      "assign": {
+        "administrator": "Správce",
+        "description": "Odpovědným se stane vybraný správce.",
+        "noColleagues": "Není komu předat: žádný další aktivní správce.",
+        "pickRequired": "Vyberte správce",
+        "placeholder": "Vyberte správce",
+        "submit": "Předat",
+        "title": "Předat nahlášení"
+      },
+      "assignee": "Odpovědný správce",
+      "basics": "Nahlášení",
+      "createdAt": "Přijato",
+      "detailTitle": {
+        "EVENT": "Nahlášení akce {{name}}",
+        "USER": "Nahlášení uživatele {{name}}"
+      },
+      "empty": "Žádné otevřené nahlášení. Nová se tu objeví, jakmile je někdo pošle.",
+      "filedByUser": "Podaná nahlášení",
+      "filter": {
+        "anyTarget": "Akce i uživatelé",
+        "mine": "Jen přiřazená mně",
+        "status": "Stav",
+        "statuses": {
+          "ALL": "Všechna",
+          "IN_PROGRESS": "Řeší se",
+          "NEW": "Nová",
+          "OPEN": "Otevřená",
+          "RESOLVED": "Vyřešená"
+        },
+        "target": "Co je nahlášeno",
+        "targets": {
+          "EVENT": "Akce",
+          "USER": "Uživatelé"
+        }
+      },
+      "history": {
+        "ASSIGNED": "Přiřazeno správci {{assignee}} · {{admin}}",
+        "CREATED": "Přijato od uživatele {{reporter}}",
+        "REOPENED": "Znovu otevřeno · {{admin}}",
+        "RESOLVED": "Vyřešeno · {{admin}}",
+        "title": "Historie"
+      },
+      "intervention": {
+        "blockPair": "Zablokovat dvojici",
+        "pairText": "Nahlášení uživatele je žádost o blokaci: {{reporter}} a {{target}} se po zablokování navzájem neuvidí. Nikdo z nich se o blokaci nedozví.",
+        "pairTitle": "Blokace dvojice"
+      },
+      "noMatch": "Filtru neodpovídá žádné nahlášení.",
+      "noneAboutEvent": "Akci nikdo nenahlásil.",
+      "noneAboutUser": "Na uživatele nikdo nic nenahlásil.",
+      "noneFiledByUser": "Uživatel nic nenahlásil.",
+      "otherOpenEmpty": "Na stejný cíl žádné další otevřené nahlášení není.",
+      "otherOpenTitle": "Další otevřená nahlášení na stejný cíl",
+      "otherOpen_few": "+{{count}} další otevřená",
+      "otherOpen_one": "+{{count}} další otevřené",
+      "otherOpen_other": "+{{count}} dalších otevřených",
+      "reason": "Důvod",
+      "refused": {
+        "ALREADY_ASSIGNED": "Nahlášení už má na starosti vybraný správce.",
+        "ALREADY_RESOLVED": "Nahlášení už je vyřešené.",
+        "ASSIGNEE_NOT_ACTIVE": "Vybraný správce už nemá přístup do administrace.",
+        "CHANGED": "Nahlášení mezitím změnil kolega. Stránka ukazuje aktuální stav.",
+        "NOT_RESOLVED": "Nahlášení není vyřešené, není co otevírat."
+      },
+      "reporter": "Kdo nahlásil",
+      "resolutionNote": "Poznámka k řešení",
+      "resolve": {
+        "description": "Poznámku uvidí jen správci. Nahlašující dostane upozornění, že jsme nahlášení vyřídili, ale ne jak.",
+        "note": "Poznámka k řešení",
+        "notePlaceholder": "Např. dvojice zablokována, chování odpovídá i dalším nahlášením.",
+        "noteTooLong": "Poznámka může mít nejvýš 500 znaků",
+        "noteTooShort": "Napište poznámku, aspoň 10 znaků",
+        "submit": "Vyřešit",
+        "title": "Vyřešit nahlášení"
+      },
+      "resolvedAt": "Vyřešeno",
+      "state": "Stav",
+      "status": {
+        "IN_PROGRESS": "Řeší se",
+        "NEW": "Nové",
+        "RESOLVED": "Vyřešené"
+      },
+      "stepFailed": "Krok se nepovedl. Zkuste to znovu.",
+      "steps": {
+        "handOver": "Předat kolegovi",
+        "handedOver": "Nahlášení předáno.",
+        "reopen": "Znovu otevřít",
+        "reopened": "Nahlášení je znovu otevřené.",
+        "resolve": "Vyřešit",
+        "resolved": "Nahlášení vyřešeno.",
+        "take": "Převzít",
+        "taken": "Nahlášení máte na starosti.",
+        "title": "Řešení"
+      },
+      "target": "Cíl",
+      "targetType": {
+        "EVENT": "Akce",
+        "USER": "Uživatel"
+      },
+      "text": "Co se stalo",
+      "title": "Nahlášení"
+    },
+    "retry": "Zkusit znovu",
+    "setPassword": {
+      "description": "Zvolte si heslo do administrace, aspoň {{minimum}} znaků. Po uložení vás odhlásíme na všech zařízeních.",
+      "done": "Heslo je nastavené. Přihlaste se s ním do administrace.",
+      "invalidDescription": "Odkaz je neplatný, už byl použit, nebo vypršel. Pozvánku vám pošle znovu kolega, nový odkaz na heslo si vyžádáte sami.",
+      "signIn": "Přihlásit se do administrace",
+      "title": "Nastavení hesla správce"
+    },
+    "signIn": {
+      "description": "Administrace HobbyHubu má vlastní účty, oddělené od běžných uživatelů.",
+      "footer": "Účet správce zakládá provoz aplikace, registrace tu není.",
+      "title": "Přihlášení správce"
+    },
+    "signOut": {
+      "failed": "Odhlášení se nezdařilo.",
+      "label": "Odhlásit"
+    },
+    "title": "Administrace",
+    "user": {
+      "account": "Účet",
+      "address": "Bydliště",
+      "bio": "O mně",
+      "birthYear": "Rok narození",
+      "gender": "Pohlaví",
+      "interests": "Zájmy",
+      "noOrganized": "Žádné akce nepořádá.",
+      "noParticipations": "Na žádné akci nemá místo.",
+      "organized": "Pořádané akce",
+      "participations": "Účast na akcích",
+      "profile": "Profil"
+    },
+    "userStatus": {
+      "ACTIVE": "Aktivní",
+      "BLOCKED": "Zablokovaný",
+      "DELETED": "Smazaný",
+      "RESTRICTED": "Omezený"
+    },
+    "users": {
+      "createdAt": "Registrace",
+      "email": "E-mail",
+      "emailVerified": "Ověřený e-mail",
+      "empty": "Zatím tu nejsou žádní uživatelé.",
+      "name": "Jméno",
+      "search": "Hledat podle jména nebo e-mailu",
+      "status": "Stav",
+      "title": "Uživatelé"
+    },
+    "yes": "Ano"
+  },
   "auth": {
     "back": "Zpět",
     "errors": {
       "adulthoodNotConfirmed": "Bez potvrzení plnoletosti se nelze zaregistrovat.",
       "emailNotVerified": "E-mail zatím není ověřený.",
+      "googleEmailExists": "Účet s tímto e-mailem už existuje. Přihlaste se heslem.",
+      "googleExpired": "Přihlášení přes Google vypršelo. Zkuste to prosím znovu.",
+      "googleFailed": "Přihlášení přes Google se nezdařilo.",
+      "googleNoAccount": "S tímto Google účtem zatím není registrace. Zaregistrujte se prosím.",
       "invalidBirthYear": "Neplatný rok narození.",
       "invalidCredentials": "Nesprávný e-mail nebo heslo.",
       "invalidEmail": "Neplatný e-mail.",
@@ -23,7 +405,7 @@
       "confirmPassword": "Zopakujte heslo",
       "email": "E-mail",
       "gender": "Pohlaví",
-      "name": "Jméno / přezdívka",
+      "nickname": "Přezdívka",
       "password": "Heslo"
     },
     "forgotPassword": {
@@ -37,6 +419,10 @@
     "gender": {
       "female": "Žena",
       "male": "Muž"
+    },
+    "google": {
+      "button": "Pokračovat přes Google",
+      "divider": "nebo"
     },
     "password": {
       "hide": "Skrýt",
@@ -77,7 +463,11 @@
       "adulthood": "Touto registrací potvrzuji, že je mi alespoň 18 let.",
       "description": "Profil doplníte později.",
       "descriptionReturn": "Po registraci se vrátíte k akci. Profil doplníte později.",
+      "finishGoogle": "Dokončit registraci",
       "genderNote": "Soukromý údaj, nikdo další ho neuvidí. Slouží jen k souhrnným statistikám akcí.",
+      "googleDescription": "Google účet {{email}}. Doplňte pár informací a dokončete registraci.",
+      "googleDescriptionNoEmail": "Doplňte pár informací a dokončete registraci.",
+      "googleTitle": "Vítejte v HobbyHubu",
       "privacyNote": "Stačí rok, přesné datum nechceme. Soukromý údaj, nikdo další ho neuvidí. Slouží k ověření věku 18+ a k souhrnným statistikám akcí.",
       "signInLink": "Už mám účet · Přihlásit se",
       "submit": "Vytvořit účet a pokračovat",
@@ -92,8 +482,8 @@
       "emailInvalid": "Neplatný e-mail",
       "emailRequired": "Zadejte e-mail",
       "genderRequired": "Vyberte pohlaví",
-      "nameRequired": "Zadejte jméno nebo přezdívku",
       "passwordMin": "Heslo musí mít alespoň 8 znaků",
+      "passwordMinLength": "Heslo musí mít alespoň {{minimum}} znaků",
       "passwordRequired": "Zadejte heslo",
       "passwordsMismatch": "Hesla se neshodují",
       "termsRequired": "Bez souhlasu s podmínkami se nelze zaregistrovat",
@@ -117,6 +507,10 @@
         "signIn": "Přihlásit se a poslat nový",
         "title": "Odkaz už nefunguje"
       },
+      "prompt": {
+        "description": "Poslali jsme ti odkaz na {{email}}. Dokud ho nepotvrdíš, nemůžeš zveřejňovat akce ani zakládat skupiny a upozornění ti nechodí e-mailem. Nedorazil? Pošli si nový.",
+        "title": "Dokonči ověření e-mailu"
+      },
       "resend": "Poslat e-mail znovu",
       "resendFailed": "E-mail se nepodařilo odeslat. Zkus to znovu.",
       "resendIn": "Poslat znovu za {{seconds}} s",
@@ -129,6 +523,7 @@
   },
   "common": {
     "close": "Zavřít",
+    "scrollToTop": "Zpět nahoru",
     "unsavedChanges": {
       "description": "Máte rozpracované změny, které nejsou odeslané. Když odejdete, ztratí se.",
       "leave": "Odejít",
@@ -148,7 +543,58 @@
       "title": "Stránka nenalezena"
     }
   },
+  "eventPromotion": {
+    "done": "Akce je propagovaná, pozvánky jsou na cestě.",
+    "facts": {
+      "how": "Pozvánka přijde e-mailem a do zvonečku.",
+      "label": "Akce získá označení „Propagovaná akce“.",
+      "who": "Lidé, kteří mají tuhle aktivitu mezi oblíbenými a mají to na akci v dosahu."
+    },
+    "failed": "Akci se nepodařilo propagovat. Zkuste to prosím znovu.",
+    "fewerThanFive": "Méně než 5",
+    "loadError": "Propagaci se nepodařilo načíst.",
+    "loading": "Zjišťujeme, koho akce osloví",
+    "once": "Každou akci jde propagovat jen jednou. Když ji pak zrušíte, propagace se nevrací.",
+    "open": "Propagovat akci",
+    "openPromoted": "Propagace akce",
+    "promotedOn": "Akci jste propagovali {{date}}. Podruhé to nejde.",
+    "reached": "lidí dostalo pozvánku na vaši akci",
+    "remaining_few": "Do {{date}} vám zbývají {{count}} propagace z {{limit}}.",
+    "remaining_one": "Do {{date}} vám zbývá {{count}} propagace z {{limit}}.",
+    "remaining_other": "Do {{date}} vám zbývá {{count}} propagací z {{limit}}.",
+    "retry": "Zkusit znovu",
+    "soon": "Akce začíná brzy. E-mail nemusí dorazit včas, ve zvonečku bude pozvánka hned.",
+    "submit": "Propagovat akci",
+    "title": "Propagace akce",
+    "usage": {
+      "empty": "Zatím jste tento měsíc žádnou akci nepropagovali. Propagovat ji můžete v jejím detailu.",
+      "invited": "{{number}} pozvaných",
+      "invitedFew": "méně než 5 pozvaných",
+      "loadError": "Využití propagací se nepodařilo načíst.",
+      "loading": "Načítáme propagace",
+      "title": "Propagace akcí"
+    },
+    "violations": {
+      "ALREADY_PROMOTED": "Akce už byla propagovaná, podruhé to nejde.",
+      "EVENT_FULL": "Akce je plná, pozvaní by se neměli kam přihlásit.",
+      "EVENT_HIDDEN": "Akci skryl správce, propagovat ji teď nejde.",
+      "EVENT_NOT_PUBLIC": "Propagovat jde jen veřejnou akci.",
+      "EVENT_NOT_PUBLISHED": "Propagovat jde jen zveřejněnou akci.",
+      "EVENT_STARTED": "Akce už začala, propagovat ji nejde.",
+      "LIMIT_REACHED": "Všechny propagace z tohoto předplaceného měsíce jste využili. Další budete mít {{date}} s novým zaplaceným měsícem.",
+      "NO_RECIPIENTS": "Teď není koho oslovit: nikdo další v okolí tuhle aktivitu nemá mezi oblíbenými, nebo už dostal dost pozvánek. Propagaci jsme vám neodečetli."
+    },
+    "willReach": "lidí pozveme na vaši akci"
+  },
   "events": {
+    "addressVisibility": {
+      "afterApproval": "Až schválení účastníci",
+      "public": "Všichni hned"
+    },
+    "addressVisibilityHint": {
+      "afterApproval": "Ostatní uvidí jen čtvrť a město, ne ulici ani bod na mapě. Hodí se pro byt nebo klubovnu.",
+      "public": "Ulici, název místa i bod na mapě uvidí každý, kdo akci uvidí. Hodí se pro sportoviště nebo park."
+    },
     "approvalMode": {
       "AUTOMATIC": "Automaticky",
       "MANUAL": "Ručně"
@@ -208,6 +654,12 @@
       "equipment": "Vybavení",
       "groupOnly": "Jen pro členy skupiny",
       "hasAccount": "Už máš účet?",
+      "hidden": {
+        "badge": "Skrytá správcem",
+        "seats": "Dokud je akce skrytá, nikdo nový se nepřihlásí a žádosti počkají.",
+        "text": "Správce akci skryl, takže ji kromě organizátorů nikdo nevidí. Důvod: {{reason}}"
+      },
+      "hiddenContacts": "Kontakt na organizátora a odkaz na chat, pokud je vyplnil, uvidíš po potvrzení účasti.",
       "hiddenInfo": "Přesnou adresu a kontakt na organizátora uvidíš po potvrzení účasti.",
       "join": "Obsadit místo",
       "linkLabel": "Odkaz",
@@ -216,10 +668,26 @@
       "missingToMin": "chybí {{count}} do minima",
       "organizedByGroup": "Pořádá skupina",
       "organizer": "Pořádá <profile>{{name}}</profile>",
+      "promoted": "Propagovaná akce",
+      "rating": {
+        "participantsPrompt_few": "Účastníky můžeš ohodnotit do {{deadline}}. Zbývají {{count}} z {{total}}.",
+        "participantsPrompt_one": "Účastníky můžeš ohodnotit do {{deadline}}. Zbývá {{count}} z {{total}}.",
+        "participantsPrompt_other": "Účastníky můžeš ohodnotit do {{deadline}}. Zbývá {{count}} z {{total}}.",
+        "participantsRated": "Účastníky máš ohodnocené.",
+        "prompt": "Organizátora můžeš ohodnotit do {{deadline}}.",
+        "rate": "Ohodnotit organizátora",
+        "rateParticipants": "Ohodnotit účastníky",
+        "rated": "Organizátora už máš ohodnoceného.",
+        "show": "Zobrazit hodnocení",
+        "title": "Hodnocení akce"
+      },
       "requestToJoin": "Požádat o účast",
       "roster": "Soupiska",
       "seats": "{{taken}} z {{total}} míst",
       "signIn": "Přihlásit se",
+      "similar": {
+        "title": "Podobné akce"
+      },
       "state": {
         "cancelled": "Zrušeno",
         "cancelledText": "Akce byla zrušena, o účast už se nedá žádat.",
@@ -245,6 +713,7 @@
       },
       "title": "Detail akce",
       "where": {
+        "approximate": "Na mapě je jen přibližná oblast. Akce se koná někde uvnitř.",
         "loadError": "Místo a kontakty se nepodařilo načíst",
         "loading": "Načítáme místo a kontakty…",
         "mapLabel": "Mapa s místem akce",
@@ -252,6 +721,10 @@
         "noAddress": "Organizátor zatím nevyplnil adresu.",
         "title": "Kde se sejdeme"
       }
+    },
+    "duration": {
+      "custom": "Upřesnit",
+      "hours": "{{count}} h"
     },
     "edit": {
       "back": "Zpět na detail akce",
@@ -261,6 +734,7 @@
     "fields": {
       "activity": "Aktivita",
       "addressSearch": "Najít adresu",
+      "addressVisibility": "Kdo uvidí přesnou adresu",
       "approvalMode": "Schvalování účasti",
       "city": "Město",
       "contact": "Kontakt na organizátora (nepovinné)",
@@ -268,8 +742,9 @@
       "contributionNote": "Poznámka k příspěvku (nepovinné)",
       "country": "Země",
       "description": "Popis akce",
-      "endDate": "Datum konce",
-      "endTime": "Čas do",
+      "duration": "Délka trvání",
+      "durationHours": "Hodiny",
+      "durationMinutes": "Minuty",
       "equipment": "Vybavení (nepovinné)",
       "externalChatUrl": "Odkaz na skupinový chat (nepovinné)",
       "externalOccupiedSpots": "Už obsazeno mimo aplikaci",
@@ -280,8 +755,7 @@
       "startDate": "Datum",
       "startTime": "Čas od",
       "street": "Ulice a číslo",
-      "title": "Název",
-      "venueType": "Typ místa"
+      "title": "Název"
     },
     "form": {
       "activityEmpty": "Zatím tu nejsou žádné aktivity",
@@ -291,6 +765,7 @@
       "address": "Místo",
       "addressHint": "Vyberte adresu z nabídky, ať se akce ukáže na mapě. Pole níže se vyplní samy.",
       "addressLocated": "Poloha adresy je uložená, akce se ukáže na mapě.",
+      "addressStreetPicked": "Ulice je vyplněná. Dopište číslo domu, nebo vyberte celou adresu, ať se akce ukáže na mapě.",
       "cancel": "Zrušit",
       "contactsHint": "Chat a kontakt uvidí jen lidé s potvrzenou účastí a vy.",
       "continue": "Pokračovat",
@@ -319,6 +794,28 @@
       "title": "Nová akce",
       "updateFailed": "Změny se nepodařilo uložit. Zkuste to prosím znovu."
     },
+    "friends": {
+      "and": "a",
+      "less": "Zobrazit méně",
+      "more_few": "a {{count}} další",
+      "more_one": "a {{count}} další",
+      "more_other": "a {{count}} dalších",
+      "past_few": "Akce se zúčastnili vaši přátelé",
+      "past_one": "Akce se z vašich přátel zúčastnil(a)",
+      "past_other": "Akce se zúčastnili vaši přátelé",
+      "upcoming_few": "Jdou vaši přátelé",
+      "upcoming_one": "Z vašich přátel jde",
+      "upcoming_other": "Jdou vaši přátelé"
+    },
+    "friendsEvents": {
+      "all": "Všechny akce přátel",
+      "empty": "Vaši přátelé zatím nikam nejdou. Uvidíte tu akce přátel, kteří je s přáteli sdílejí.",
+      "list": "Akce přátel",
+      "loadMore": "Načíst další",
+      "loadMoreError": "Další akce se nepodařilo načíst. Zkuste to znovu.",
+      "loading": "Načítáme akce přátel…",
+      "previewTitle": "Kam jdou přátelé"
+    },
     "list": {
       "count_few": "{{count}} akce",
       "count_one": "{{count}} akce",
@@ -330,13 +827,35 @@
         "title": "Nic nenalezeno"
       },
       "filters": {
+        "capacity": {
+          "from": "Kapacita od {{value}}",
+          "range": "Kapacita {{from}}–{{to}}",
+          "to": "Kapacita do {{value}}"
+        },
         "dateFrom": "od {{date}}",
         "dateRange": "{{from}} – {{to}}",
         "dateTo": "do {{date}}",
+        "duration": {
+          "from": "od {{value}} h",
+          "range": "{{from}}–{{to}} h",
+          "to": "do {{value}} h"
+        },
+        "freeSpots": "Volná místa",
+        "lastMinute": "Last minute",
         "open": "Filtry",
+        "place": "{{place}}, do {{radius}} km",
+        "price": {
+          "from": "od {{value}}",
+          "range": "{{from}}–{{to}}",
+          "to": "do {{value}}"
+        },
         "selected": "Vybrané filtry",
-        "unknownActivity": "Neznámá aktivita"
+        "unknownActivity": "Neznámá aktivita",
+        "withoutLocation_few": "Skryty {{count}} akce bez určené polohy.",
+        "withoutLocation_one": "Skryta {{count}} akce bez určené polohy.",
+        "withoutLocation_other": "Skryto {{count}} akcí bez určené polohy."
       },
+      "free": "Zdarma",
       "inMapArea": "Akce z oblasti na mapě",
       "loadError": "Akce se nepodařilo načíst",
       "loadMore": "Načíst další",
@@ -346,6 +865,7 @@
         "label": "Nejblíž mně",
         "unavailable": "Polohu se nepodařilo zjistit. Zkus to prosím znovu."
       },
+      "organizedBy": "Pořádá {{name}}",
       "reload": "Načíst znovu",
       "searchPlaceholder": "Název, místo nebo aktivita",
       "seoTitle": "Akce",
@@ -357,6 +877,7 @@
       "edit": "Upravit akci"
     },
     "map": {
+      "approximateArea": "Přibližné místo akce",
       "closePreview": "Zavřít náhled",
       "cluster_few": "{{count}} akce",
       "cluster_one": "{{count}} akce",
@@ -372,6 +893,24 @@
       "you": "Tvoje poloha"
     },
     "online": "Online",
+    "personEvents": {
+      "empty": {
+        "past": "Zatím žádné proběhlé akce.",
+        "upcoming": "Žádné nadcházející akce."
+      },
+      "loadMore": "Načíst další",
+      "loadMoreError": "Další akce se nepodařilo načíst. Zkuste to znovu.",
+      "only": {
+        "past": "Proběhlé akce",
+        "upcoming": "Nadcházející akce"
+      },
+      "periods": {
+        "past": "Proběhlé",
+        "upcoming": "Nadcházející"
+      },
+      "periodsLabel": "Nadcházející a proběhlé akce",
+      "title": "Akce"
+    },
     "placeholders": {
       "addressSearch": "Začněte psát ulici a město",
       "city": "Např. Praha 8",
@@ -408,7 +947,7 @@
       "countryRequired": "Zadejte zemi",
       "dateRequired": "Zadejte datum",
       "descriptionRequired": "Napište pár vět o akci",
-      "endBeforeStart": "Konec musí být po začátku",
+      "durationTooShort": "Akce musí trvat alespoň {{count}} minut",
       "maxBelowMin": "Maximum musí být alespoň jako minimum",
       "maxBelowOccupied": "Maximum nemůže být menší než obsazená místa ({{count}})",
       "occupiedAboveMax": "Obsazených míst nemůže být víc než maximum",
@@ -423,16 +962,123 @@
       "tooLong_few": "Maximálně {{count}} znaky",
       "tooLong_one": "Maximálně {{count}} znak",
       "tooLong_other": "Maximálně {{count}} znaků"
-    },
-    "venueType": {
-      "PRIVATE_VENUE": "Soukromé prostory",
-      "PUBLIC_VENUE": "Veřejné místo"
     }
   },
   "footer": {
+    "about": "O HobbyHubu",
     "copyright": "© {{year}} HobbyHub",
+    "discover": "Objevit",
     "label": "Patička",
-    "tagline": "Sport a hry ve vašem okolí. Doplňte chybějící hráče dřív, než se akce zruší."
+    "language": "Jazyk",
+    "madeIn": "Vyrobeno v Česku",
+    "settings": "Nastavení",
+    "tagline": "Najdi sport nebo aktivitu, která tě baví. Přidej se k akci, kde hledají někoho do party."
+  },
+  "friends": {
+    "action": {
+      "error": "Žádost se nepodařilo odeslat. Zkuste to prosím znovu.",
+      "received": "Tento uživatel vás žádá o přátelství.",
+      "restricted": "Váš účet je omezený, o přátelství teď žádat nemůžete.",
+      "send": "Požádat o přátelství",
+      "sendShort": "Spřátelit",
+      "sendShortLabel": "Spřátelit: {{name}}",
+      "sending": "Odesíláme žádost…",
+      "sendingShort": "Odesíláme…",
+      "sent": "Žádost odeslána"
+    },
+    "empty": {
+      "findPeople": "Vyhledat uživatele",
+      "friends": "Zatím tu nikoho nemáte. Až vám někdo přijme žádost o přátelství, uvidíte ho tady.",
+      "requests": "Zatím tu nic není. Žádosti o přátelství, které vám lidé pošlou, uvidíte tady."
+    },
+    "list": {
+      "count_few": "{{count}} přátelé",
+      "count_one": "{{count}} přítel",
+      "count_other": "{{count}} přátel",
+      "error": "Přátele se nepodařilo načíst.",
+      "label": "Vaši přátelé",
+      "loadMore": "Načíst další",
+      "loadMoreError": "Další přátele se nepodařilo načíst. Zkuste to znovu.",
+      "loading": "Načítáme přátele…",
+      "loadingMore": "Načítáme…",
+      "retry": "Zkusit znovu",
+      "since": "Přátelé od {{date}}",
+      "sort": {
+        "name_asc": "A–Z",
+        "name_desc": "Z–A",
+        "newest": "Nejnovější",
+        "oldest": "Nejstarší"
+      },
+      "sortLabel": "Řazení přátel",
+      "title": "Seznam vašich přátel"
+    },
+    "relation": {
+      "friends": "Přítel",
+      "request_received": "Chce se spřátelit",
+      "request_sent": "Žádost odeslána"
+    },
+    "remove": {
+      "button": "Odebrat z přátel",
+      "buttonLabel": "Odebrat z přátel: {{name}}",
+      "confirm": "Odebrat z přátel",
+      "error": "Přítele se nepodařilo odebrat. Zkuste to prosím znovu.",
+      "keep": "Ponechat",
+      "text": "{{name}} se to nedozví. Přestanete navzájem vidět své akce. O přátelství můžete požádat znovu.",
+      "title": "Odebrat z přátel?"
+    },
+    "requests": {
+      "accept": "Přijmout",
+      "acceptLabel": "Přijmout žádost o přátelství od {{name}}",
+      "accepting": "Přijímáme…",
+      "decideError": "Žádost se nepodařilo vyřídit. Zkuste to prosím znovu.",
+      "error": "Žádosti se nepodařilo načíst.",
+      "list": "Žádosti o přátelství",
+      "loadMore": "Načíst další",
+      "loadMoreError": "Další žádosti se nepodařilo načíst. Zkuste to znovu.",
+      "loading": "Načítáme žádosti…",
+      "loadingMore": "Načítáme…",
+      "reject": "Zamítnout",
+      "rejectLabel": "Zamítnout žádost o přátelství od {{name}}",
+      "rejecting": "Zamítáme…",
+      "retry": "Zkusit znovu",
+      "stale": "Žádost už není aktuální.",
+      "unavailable": "Tento účet už není dostupný, žádost nejde vyřídit.",
+      "waiting_few": "{{count}} nevyřízené žádosti",
+      "waiting_one": "{{count}} nevyřízená žádost",
+      "waiting_other": "{{count}} nevyřízených žádostí"
+    },
+    "search": {
+      "capped": "Takových lidí je víc, než můžeme ukázat. Upřesněte přezdívku.",
+      "error": "Vyhledávání se nepovedlo.",
+      "hint_few": "Napište aspoň {{count}} znaky přezdívky.",
+      "hint_one": "Napište aspoň {{count}} znak přezdívky.",
+      "hint_other": "Napište aspoň {{count}} znaků přezdívky.",
+      "label": "Hledat lidi podle přezdívky",
+      "loadMore": "Načíst další",
+      "loadMoreError": "Další lidi se nepodařilo načíst. Zkuste to znovu.",
+      "loading": "Hledáme lidi…",
+      "loadingMore": "Načítáme…",
+      "noResults": "Nikoho takového jsme nenašli. Zkuste jen část přezdívky.",
+      "placeholder": "Přezdívka",
+      "results": "Nalezení lidé",
+      "retry": "Zkusit znovu"
+    },
+    "tabs": {
+      "events": "Akce přátel",
+      "friends": "Přátelé",
+      "label": "Části sekce Přátelé",
+      "requests": "Žádosti",
+      "search": "Vyhledat uživatele"
+    },
+    "title": "Přátelé",
+    "withdraw": {
+      "button": "Zrušit žádost",
+      "confirm": "Zrušit žádost",
+      "error": "Žádost se nepodařilo zrušit. Zkuste to prosím znovu.",
+      "keep": "Ponechat",
+      "text": "Žádost o přátelství zmizí. Požádat můžete znovu kdykoli.",
+      "title": "Zrušit žádost o přátelství?"
+    }
   },
   "geo": {
     "address": {
@@ -446,8 +1092,14 @@
     }
   },
   "groups": {
+    "active": "Aktivní",
+    "approval": {
+      "APPROVAL": "Na schválení",
+      "OPEN": "Otevřená, bez schvalování"
+    },
     "back": "Zpět",
     "detail": {
+      "about": "O skupině",
       "backToEvents": "Zpět na akce",
       "events": {
         "cancelled": "Zrušeno",
@@ -464,6 +1116,12 @@
           "upcoming": "Skupina teď nemá žádné nadcházející akce."
         },
         "groupOnly": "Jen pro skupinu",
+        "hiddenUpcoming_few": "Po schválení členství vás čekají {{count}} nadcházející akce",
+        "hiddenUpcoming_one": "Po schválení členství vás čeká 1 nadcházející akce",
+        "hiddenUpcoming_other": "Po schválení členství vás čeká {{count}} nadcházejících akcí",
+        "hidden_few": "Další {{count}} akce jsou jen pro členy skupiny",
+        "hidden_one": "Další akce je jen pro členy skupiny",
+        "hidden_other": "Dalších {{count}} akcí je jen pro členy skupiny",
         "loadMore": "Načíst další",
         "loadMoreFailed": "Další akce se nepodařilo načíst. Zkuste to prosím znovu.",
         "loading": "Načítáme akce skupiny…",
@@ -473,6 +1131,20 @@
         },
         "periodsLabel": "Nadcházející a minulé akce",
         "title": "Akce skupiny"
+      },
+      "facts": {
+        "everyWeek": "Každý týden: {{days}}",
+        "title": "Kde a kdy se schází",
+        "when": "Kdy",
+        "whenNone": "Termín skupina neuvedla.",
+        "where": "Kde se schází",
+        "whereNone": "Místo skupina neuvedla."
+      },
+      "join": {
+        "cta": "Připojit se ke skupině",
+        "failed": "Do skupiny se nepodařilo vstoupit. Zkuste to prosím znovu.",
+        "note": "Skupina je otevřená. Připojte se hned a uvidíte všechny akce.",
+        "title": "Hrajte s námi"
       },
       "loadError": "Skupinu se nepodařilo načíst",
       "loading": "Načítáme skupinu…",
@@ -501,14 +1173,24 @@
         "title": "Členství",
         "withdraw": "Zrušit žádost"
       },
+      "stats": {
+        "average": "hráčů v průměru",
+        "meets": "schází se",
+        "members": "členů",
+        "none": "—",
+        "played": "akcí"
+      },
       "title": "Detail skupiny",
       "visibilityPublic": "Veřejná skupina"
     },
     "fields": {
       "activity": "Aktivita",
+      "approvalMode": "Přijímání členů",
       "description": "Popis",
-      "location": "Lokalita (nepovinné)",
+      "location": "Místo setkání",
+      "meetingDays": "Dny, kdy se scházíte (nepovinné)",
       "name": "Název skupiny",
+      "tagline": "Krátký popisek (nepovinné)",
       "usualSchedule": "Obvyklý termín (nepovinné)"
     },
     "form": {
@@ -516,16 +1198,32 @@
       "activityError": "Aktivity se nepodařilo načíst.",
       "activityLoading": "Načítáme aktivity…",
       "activityPlaceholder": "Vyberte aktivitu",
+      "approvalApproval": "Členy schvaluje správce.",
+      "approvalOpen": "Kdokoli se připojí hned.",
       "createFailed": "Skupinu se nepodařilo založit. Zkuste to prosím znovu.",
       "created": "Skupina je založená.",
+      "editTitle": "Upravit skupinu",
+      "place": "Vyberte adresu místa setkání",
+      "placeClear": "Odebrat místo",
+      "placeHint": "Na mapě se ukáže jen přibližná poloha místa.",
       "retry": "Zkusit znovu",
+      "save": "Uložit změny",
+      "saveFailed": "Změny se nepodařilo uložit. Zkuste to prosím znovu.",
+      "saved": "Změny jsou uložené",
       "submit": "Vytvořit skupinu",
+      "taglineHint": "Jedna věta pod názvem, emoji vítány.",
       "title": "Nová skupina"
     },
     "list": {
       "create": "Nová skupina",
       "discoverEmpty": "Tady uvidíte veřejné skupiny, ve kterých ještě nejste. Zatím žádná není.",
       "discoverEmptyVisitor": "Zatím tu není žádná veřejná skupina.",
+      "emptyFiltered": {
+        "clear": "Vymazat filtry",
+        "description": "Pro tenhle výběr zatím žádná skupina není. Zkuste jiné hledání, lokalitu nebo aktivitu.",
+        "title": "Nic nenalezeno"
+      },
+      "intro": "Skupina je parta, která se pravidelně schází. Najděte tu svou, nebo založte novou.",
       "loadError": "Skupiny se nepodařilo načíst",
       "loadMore": "Načíst další",
       "loadMoreError": "Další skupiny se nepodařilo načíst. Zkuste to prosím znovu.",
@@ -540,6 +1238,8 @@
         "MEMBER": "Člen",
         "OWNER": "Organizátor"
       },
+      "searchLabel": "Hledat skupiny",
+      "searchPlaceholder": "Název, místo nebo aktivita",
       "tabs": {
         "discover": "Objevit",
         "mine": "Moje skupiny",
@@ -602,12 +1302,14 @@
         "messageLabel": "Zpráva pro žadatele (nepovinné)",
         "messageTooLong": "Zpráva může mít nejvýš {{count}} znaků."
       },
+      "editLink": "Upravit skupinu",
       "loadError": "Nepodařilo se načíst",
       "loading": "Načítáme…",
       "membersEmpty": "Skupina zatím nemá žádné členy.",
       "membersLink": "Zobrazit všechny členy",
       "membersMore": "+{{count}}",
       "membersTitle": "Členové ({{count}})",
+      "openGroup": "Zobrazit skupinu",
       "outcome_few": "Po schválení budou {{count}} členové.",
       "outcome_one": "Po schválení bude {{count}} člen.",
       "outcome_other": "Po schválení bude {{count}} členů.",
@@ -627,12 +1329,20 @@
       "requestsEmpty": "Žádné žádosti o členství nečekají na vyřízení.",
       "requestsLink": "Žádosti o členství ({{count}})",
       "retry": "Zkusit znovu",
+      "summary": "O skupině",
       "tabs": {
         "members": "Členové {{count}}",
         "requests": "Žádosti {{count}}"
       },
       "tabsLabel": "Členové a žádosti",
       "title": "Správa členů"
+    },
+    "map": {
+      "cluster": "{{count}} skupin, přiblížit",
+      "label": "Mapa skupin",
+      "loading": "Načítáme mapu…",
+      "pin": "{{name}}, {{count}} členů",
+      "unavailable": "Mapa teď není dostupná."
     },
     "membershipRequest": {
       "form": {
@@ -648,6 +1358,7 @@
       },
       "refused": {
         "ALREADY_REQUESTED": "O členství v této skupině už jste požádali.",
+        "BLOCKED_ADMIN": "Vlastníka nebo správce této skupiny máte zablokovaného, o členství proto žádat nemůžete.",
         "IS_MEMBER": "Už jste členem této skupiny.",
         "REJECTED_BEFORE": "Organizátor vaši žádost zamítl. Do této skupiny už novou žádost poslat nejde."
       },
@@ -691,15 +1402,23 @@
         "WITHDRAWN": "Staženo"
       }
     },
+    "nextEvent": {
+      "freeSeats": "Volná místa",
+      "full": "Obsazeno",
+      "label": "Příští akce {{when}}",
+      "none": "Zatím bez naplánované akce"
+    },
     "placeholders": {
       "description": "Např. Hrajeme každý čtvrtek v hale ZŠ Kobylisy, nováčci vítáni.",
       "location": "Např. Praha 8",
       "name": "Např. Čtvrteční florbalisté",
+      "tagline": "🏐 Pravidelný volejbal pro každého",
       "usualSchedule": "Např. čtvrtky 19:00"
     },
     "validation": {
       "activityRequired": "Vyberte aktivitu",
       "descriptionRequired": "Napište pár vět o skupině",
+      "locationRequired": "Vyberte místo setkání",
       "nameRequired": "Zadejte název skupiny",
       "nameTooShort_few": "Alespoň {{count}} znaky",
       "nameTooShort_one": "Alespoň {{count}} znak",
@@ -707,13 +1426,33 @@
       "tooLong_few": "Maximálně {{count}} znaky",
       "tooLong_one": "Maximálně {{count}} znak",
       "tooLong_other": "Maximálně {{count}} znaků"
+    },
+    "weekdays": {
+      "1": "Po",
+      "2": "Út",
+      "3": "St",
+      "4": "Čt",
+      "5": "Pá",
+      "6": "So",
+      "7": "Ne"
+    },
+    "weekdaysEvery": {
+      "1": "Každé pondělí",
+      "2": "Každé úterý",
+      "3": "Každou středu",
+      "4": "Každý čtvrtek",
+      "5": "Každý pátek",
+      "6": "Každou sobotu",
+      "7": "Každou neděli"
     }
   },
   "header": {
     "language": {
       "label": "Jazyk"
     },
+    "premium": "Premium",
     "profile": "Můj profil",
+    "settings": "Nastavení",
     "signIn": "Přihlásit se",
     "signOut": "Odhlásit se",
     "theme": {
@@ -726,29 +1465,133 @@
   },
   "hobbyhub": {
     "activities": {
+      "airsoft": "Airsoft",
+      "bachata": "Bachata",
       "badminton": "Badminton",
+      "baseball": "Baseball a softbal",
       "basketbal": "Basketbal",
+      "beach-volejbal": "Beach volejbal",
       "beh": "Běh",
+      "bezky": "Běžky",
+      "bowling": "Bowling",
+      "box": "Box",
+      "bridz": "Bridž",
+      "brusleni": "Bruslení",
+      "crossfit": "CrossFit",
+      "curling": "Curling",
       "cviceni": "Cvičení",
       "cyklistika": "Cyklistika",
       "deskove-hry": "Deskové hry",
+      "discgolf": "Discgolf",
       "florbal": "Florbal",
       "fotbal": "Fotbal",
+      "futsal": "Futsal",
+      "geocaching": "Geocaching",
+      "go": "Go",
+      "golf": "Golf",
+      "hazena": "Házená",
+      "horolezectvi": "Horolezectví",
+      "horska-kola": "Horská kola",
+      "inline-brusleni": "Inline bruslení",
+      "jiu-jitsu": "Brazilské jiu-jitsu",
+      "joga": "Jóga",
+      "judo": "Judo",
+      "kalistenika": "Kalistenika",
+      "karate": "Karate",
+      "karetni-hry": "Karetní hry",
+      "kempovani": "Kempování",
+      "konzolove-hry": "Konzolové hry",
+      "krasobrusleni": "Krasobruslení",
+      "krav-maga": "Krav maga",
+      "kruhovy-trenink": "Kruhový trénink",
+      "kulecnik": "Kulečník",
+      "kuzelky": "Kuželky",
       "lan-party": "LAN party",
+      "larp": "LARP",
+      "laser-game": "Laser game",
+      "ledni-hokej": "Lední hokej",
+      "lezeni": "Lezení a bouldering",
+      "lidove-tance": "Lidové tance",
+      "lukostrelba": "Lukostřelba",
+      "lyzovani": "Lyžování",
+      "marias": "Mariáš",
+      "nohejbal": "Nohejbal",
+      "nordic-walking": "Nordic walking",
+      "orientacni-beh": "Orientační běh",
       "ostatni": "Ostatní",
+      "paddleboard": "Paddleboard",
+      "padel": "Padel",
+      "paintball": "Paintball",
+      "petanque": "Pétanque",
+      "pickleball": "Pickleball",
+      "pilates": "Pilates",
       "plavani": "Plavání",
+      "posilovna": "Posilovna",
+      "potapeni": "Potápění",
+      "pub-kviz": "Pub kvíz",
+      "ragby": "Ragby",
+      "retro-hrani": "Retro hraní",
       "sachy": "Šachy",
+      "salsa": "Salsa",
+      "serm": "Šerm",
+      "sifrovacky": "Šifrovačky",
+      "sipky": "Šipky",
+      "skialpinismus": "Skialpinismus",
+      "snowboarding": "Snowboarding",
+      "speedminton": "Speedminton",
+      "sportovni-strelba": "Sportovní střelba",
+      "squash": "Squash",
+      "standardni-tance": "Standardní a latinské tance",
+      "stolni-rpg": "Stolní RPG",
       "stolni-tenis": "Stolní tenis",
+      "strategie": "Strategie",
+      "street-dance": "Street dance a hip hop",
+      "swing": "Swing",
       "tenis": "Tenis",
+      "thajsky-box": "Thajský box",
+      "triatlon": "Triatlon",
       "turistika": "Turistika",
-      "volejbal": "Volejbal"
+      "tymove-esporty": "Týmové e-sporty",
+      "ultimate-frisbee": "Ultimate frisbee",
+      "unikove-hry": "Únikové hry",
+      "veslovani": "Veslování",
+      "vodactvi": "Vodáctví a kanoe",
+      "vodni-polo": "Vodní pólo",
+      "volejbal": "Volejbal",
+      "vr-hry": "VR hry",
+      "wakeboard": "Wakeboard a surf",
+      "wargaming": "Wargaming",
+      "zavodni-simulatory": "Závodní simulátory",
+      "zumba": "Zumba"
+    },
+    "activityCategories": {
+      "beh-a-kolo": "Běh a kolo",
+      "bojove-sporty": "Bojové sporty",
+      "deskove-a-karetni-hry": "Deskové a karetní hry",
+      "fitness": "Fitness a cvičení",
+      "kvizy-a-terenni-hry": "Kvízy a hry v terénu",
+      "micove-sporty": "Míčové sporty",
+      "ostatni": "Ostatní",
+      "outdoor": "Outdoor a příroda",
+      "presnost": "Přesnost a míření",
+      "raketove-sporty": "Raketové sporty",
+      "tanec": "Tanec",
+      "videohry": "Videohry a e-sport",
+      "vodni-sporty": "Vodní sporty",
+      "zimni-sporty": "Zimní a ledové sporty"
     },
     "activityCombobox": {
+      "andMore": "{{first}} + {{more}}",
+      "back": "Zpět na kategorie",
+      "categories": "Kategorie",
+      "chosenCount_few": "{{count}} vybrané",
+      "chosenCount_one": "{{count}} vybraná",
+      "chosenCount_other": "{{count}} vybraných",
+      "description": "Vyberte kategorii a v ní aktivitu, nebo aktivitu vyhledejte.",
+      "done": "Hotovo",
       "noMatch": "Žádná aktivita neodpovídá",
       "search": "Hledat aktivitu…",
-      "selected_few": "{{count}} aktivity",
-      "selected_one": "{{count}} aktivita",
-      "selected_other": "{{count}} aktivit",
+      "selectAll": "Vybrat všechny ({{total}})",
       "unknown": "Neznámá aktivita"
     },
     "avatars": {
@@ -766,8 +1609,15 @@
       "volejbalistka": "Volejbalistka"
     },
     "capacity": {
+      "freeLast": "Chybíš už jenom ty",
+      "freeNone": "Plno",
+      "freePlenty": "Volno",
+      "free_few": "{{count}} volná místa",
+      "free_one": "{{count}} volné místo",
+      "free_other": "{{count}} volných míst",
       "full": "minimum splněno",
       "missing": "chybí {{count}}",
+      "moreSeats": "…",
       "summaryFull": "Obsazeno {{taken}} z {{total}}, minimum splněno",
       "summaryMissing": "Obsazeno {{taken}} z {{total}}, chybí {{count}}"
     },
@@ -777,6 +1627,12 @@
       "copyFailed": "Zprávu se nepodařilo zkopírovat",
       "link": "odkaz na akci",
       "share": "Sdílet"
+    },
+    "countdown": {
+      "hours": "{{hours}} h {{minutes}} min {{seconds}} s",
+      "label": "Začíná za",
+      "minutes": "{{minutes}} min {{seconds}} s",
+      "now": "Právě začíná"
     },
     "counter": {
       "less": "{{label}}: méně",
@@ -788,27 +1644,85 @@
       "until": "do {{time}}"
     },
     "filters": {
+      "activeCount_few": "{{count}} aktivní filtry",
+      "activeCount_one": "{{count}} aktivní filtr",
+      "activeCount_other": "{{count}} aktivních filtrů",
       "activitiesEmpty": "Zatím tu nejsou žádné aktivity.",
       "activitiesError": "Aktivity se nepodařilo načíst",
       "activitiesLoading": "Načítáme aktivity…",
       "activitiesRetry": "Zkusit znovu",
       "activity": "Aktivita",
       "activityPlaceholder": "Všechny aktivity",
+      "apply": "Použít",
+      "approval": "Přijímání členů",
+      "approvalAll": "Všechny",
+      "capacity": "Kolik lidí se vejde (počet míst)",
+      "chosenActivities": "Vybrané aktivity",
       "clear": "Vymazat",
       "dateFrom": "Od data",
       "dateRangeReversed": "Konec rozsahu nemůže být před začátkem.",
       "dateTo": "Do data",
+      "duration": "Jak dlouho akce trvá (hodiny)",
+      "freeSpots": "Jen s volnými místy",
+      "lastMinute": "Last minute (do 4 hodin)",
       "location": "Lokalita",
       "locationPlaceholder": "Praha 8",
+      "panelHide": "Skrýt filtry",
+      "panelShow": "Zobrazit filtry",
+      "place": "Místo",
+      "placeClear": "Zrušit výběr místa",
+      "placePlaceholder": "Adresa, ulice nebo město",
+      "preset": {
+        "capacity": {
+          "from13": "13 a více",
+          "from7To12": "7–12 lidí",
+          "upTo6": "Do 6 lidí"
+        },
+        "custom": "Vlastní",
+        "duration": {
+          "from1To2": "1–2 h",
+          "from2To4": "2–4 h",
+          "from4": "4 h a více",
+          "upTo1": "Do 1 h"
+        },
+        "price": {
+          "free": "Zdarma",
+          "from300": "300 Kč a více",
+          "upTo100": "Do 100 Kč",
+          "upTo300": "Do 300 Kč"
+        }
+      },
+      "price": "Cena za místo (Kč)",
+      "radius": "Okruh",
+      "radiusOption": "{{km}} km",
+      "rangeFrom": "Od",
+      "rangeInvalid": "Zadejte číslo v povoleném rozsahu (kapacita celé číslo do {{capacity}}, délka do {{hours}} h).",
+      "rangeReversed": "Hodnota „Od“ nesmí být větší než „Do“.",
+      "rangeTo": "Do",
       "results_few": "Zobrazit {{count}} akce",
       "results_one": "Zobrazit {{count}} akci",
       "results_other": "Zobrazit {{count}} akcí",
       "showResults": "Zobrazit výsledky",
+      "sort": "Řazení",
+      "sortBy": {
+        "members": "Nejvíc členů",
+        "nearest": "Nejbližší",
+        "newest": "Nejnovější"
+      },
       "sortNote": "Výsledky řadíme podle nejbližšího termínu.",
       "title": "Filtry",
+      "unapplied": "Změny se projeví po stisku Použít.",
+      "upcomingEvent": "Mají nadcházející akci",
       "week": "Tento týden",
       "weekend": "Víkend",
       "when": "Kdy"
+    },
+    "friendsGoing": {
+      "many_few": "{{first}} a {{count}} další jdou",
+      "many_one": "{{first}} a {{count}} další jdou",
+      "many_other": "{{first}} a {{count}} dalších jde",
+      "one": "{{name}} jde",
+      "two": "{{first}} a {{second}} jdou"
     },
     "joinRequest": {
       "approve": "Schválit",
@@ -832,12 +1746,12 @@
       "selected": "Vybraná akce, chybí {{count}}"
     },
     "nav": {
-      "add": "Přidat",
-      "discover": "Objevovat",
+      "add": "Přidat akci",
+      "discover": "Akce",
+      "friends": "Přátelé",
       "groups": "Skupiny",
       "label": "Hlavní navigace",
       "myEvents": "Moje akce",
-      "profile": "Profil",
       "skipToContent": "Přeskočit na obsah",
       "withNewRequests": "{{label}}, nové žádosti"
     },
@@ -847,6 +1761,9 @@
       "hint": "nebo vyberte ilustraci aktivity",
       "label": "Fotka nebo ilustrace (nepovinné)",
       "upload": "Nahrát fotku"
+    },
+    "premiumButton": {
+      "hint": "(funkce Premium)"
     },
     "profileCover": {
       "auto": "Podle prvního sportu",
@@ -902,6 +1819,7 @@
       "sheetTitle": "Vyberte si obrázek",
       "upload": "Nahrát vlastní fotku"
     },
+    "promotedMark": "Propagovaná akce",
     "roster": {
       "free": "Volné místo",
       "missingToMinimum": "Chybí do minima"
@@ -940,94 +1858,182 @@
       "list": "Seznam",
       "map": "Mapa"
     },
+    "viewerState": {
+      "joined": "✓ Jdeš",
+      "pending": "Žádost odeslána",
+      "waiting": "Čeká na schválení"
+    },
     "yourSeat": {
       "title": "Tvoje místo?"
     }
   },
+  "interest": {
+    "removeError": "Akci se nepodařilo odebrat ze seznamu. Zkuste to prosím znovu.",
+    "removed": "Odebráno ze seznamu",
+    "save": "Zajímá mě",
+    "saveError": "Akci se nepodařilo uložit. Zkuste to prosím znovu.",
+    "saved": "Uloženo",
+    "undo": "Vrátit",
+    "watch": {
+      "active": "Hlídám volné místo",
+      "nowFree": "Na akci se mezitím uvolnilo místo. Můžete se rovnou přihlásit.",
+      "offText": "Akce je plná. Zapněte hlídání a dáme vám vědět, jakmile se uvolní místo.",
+      "onText": "Jakmile se uvolní místo, pošleme vám upozornění. Místo vám nedržíme: dostane ho, kdo se přihlásí první.",
+      "start": "Hlídat volné místo",
+      "startError": "Hlídání se nepodařilo zapnout. Zkuste to prosím znovu.",
+      "stopError": "Hlídání se nepodařilo vypnout. Zkuste to prosím znovu."
+    }
+  },
   "landing": {
     "actions": {
-      "create": "Vypsat akci",
+      "create": "Přidat akci",
       "find": "Najít akci"
     },
     "groups": {
       "browse": "Prohlédnout skupiny",
-      "seatTitle": "Vaše místo v partě",
-      "text": "Skupina je parta lidí kolem jedné aktivity. Má své místo, obvyklý termín a členy, kteří se znají. Nováček vidí, do čeho jde, ještě než požádá o členství, a akce skupiny se nevypisují od nuly.",
-      "title": "Skupiny: parta, která se schází pravidelně"
+      "seatTitle": "Tvoje místo v partě",
+      "text": "Skupina je parta kolem jedné aktivity: má svoje místo, obvyklý termín a lidi, kteří se znají. Přidej se a o akcích skupiny se dozvíš mezi prvními.",
+      "title": "Hraješ pravidelně? Najdi si skupinu"
     },
     "hero": {
-      "join": "Najít volné místo",
-      "kicker": "Sport a hry ve vašem okolí",
-      "text": "Organizátoři ukážou, kolik lidí jim chybí do minima. Jedno z volných míst může být vaše. A parta, která vám sedne, se může scházet dál jako skupina.",
-      "title": "Doplňte chybějící hráče dřív, než se akce zruší"
+      "textCount_few": "Fotbal, deskovky, výlety: právě jsou vypsané <count>{{count}}</count> akce s volným místem. Přidej se, zahraj si! – a s lidmi, se kterými ti to sedlo, hraj i příště.",
+      "textCount_one": "Fotbal, deskovky, výlety: právě je vypsaná <count>{{count}}</count> akce s volným místem. Přidej se, zahraj si! – a s lidmi, se kterými ti to sedlo, hraj i příště.",
+      "textCount_other": "Fotbal, deskovky, výlety: právě je vypsaných <count>{{count}}</count> akcí s volným místem. Přidej se, zahraj si! – a s lidmi, se kterými ti to sedlo, hraj i příště.",
+      "textPlain": "Fotbal, deskovky, výlety: najdi akci s volným místem. Přidej se, zahraj si! – a s lidmi, se kterými ti to sedlo, hraj i příště.",
+      "titleFirst": "Chybí ti hráč?",
+      "titleSecond": "Nebo hledáš, kde si zahrát?"
     },
     "how": {
-      "preview": {
-        "scheduleSubtitle": "Hala ZŠ Dolní · Praha 8 · pokročilí",
-        "scheduleTime": "čt 19:00",
-        "scheduleTitle": "Čtvrteční florbalisté",
-        "take": "Obsadit místo",
-        "yourSeatText": "Čtvrteční florbal · dnes 19:00",
-        "yourSeatTitle": "Tvoje místo"
+      "crew": {
+        "badge": "Skupina",
+        "text": "S lidmi, se kterými si vzájemně sednete, se můžete setkat i příště. Z akce často vznikne skupina.",
+        "title": "Zahraj si a najdi partu"
       },
-      "step1": {
-        "p1": "Organizátor řekne, kolik lidí mu chybí do minima, a všichni to vidí hned: v seznamu, na mapě i na kartě akce. Nehledáte „jestli“, hledáte „kde se hodí ještě jeden“.",
-        "p2": "Když vhodná akce není, vypíšete ji za minutu: aktivita, místo, termín a kolik vás musí být, aby se hrálo.",
-        "short": "Najděte nebo vypište akci",
-        "subtitle": "Kde chybí hráči do minima.",
-        "title": "Najděte akci, kde chybí hráči. Nebo ji vypište."
+      "find": {
+        "text": "Fotbal dnes večer, deskovky o víkendu. Volná místa vidíš hned.",
+        "title": "Najdi akci"
       },
-      "step2": {
-        "p1": "Volná místa vidíte jako židle u stolu, v seznamu i na mapě. Jedním klepnutím požádáte o účast a můžete připsat pár slov organizátorovi.",
-        "p2": "Bez registrace si všechno prohlédnete. Účet si založíte, až budete chtít sednout na místo.",
-        "short": "Požádejte o místo",
-        "subtitle": "Jedno klepnutí, organizátor dostane zprávu.",
-        "title": "Požádejte o volné místo"
+      "intro": "Najdeš akci, kde je volné místo, přidáš se a zahraješ si. Parta pak přijde sama.",
+      "join": {
+        "text": "Jedno klepnutí. Organizátor potvrdí a místo je tvoje.",
+        "title": "Přidej se"
       },
-      "step3": {
-        "p1": "Organizátor vidí, kdo se hlásí, a schválí, koho chce. Jakmile je minimum splněné, akce se uskuteční a nikdo nejede zbytečně.",
-        "p2": "Schválení účastníci dostanou přesnou adresu a praktické pokyny a vidí, s kým jdou.",
-        "short": "Schválení a hraje se",
-        "subtitle": "Minimum splněno, akce se uskuteční.",
-        "title": "Organizátor schválí a hraje se"
-      },
-      "step4": {
-        "p1": "Lidé, kteří si sedli, zůstanou spolu jako skupina. Má své místo, obvyklý termín a členy, kteří se znají.",
-        "p2": "Příští akci už nikdo nevypisuje od nuly a nováček vidí, do čeho jde, ještě než požádá o členství.",
-        "short": "Z party je skupina",
-        "subtitle": "Příště už nikdo nevypisuje od nuly.",
-        "title": "Z party je skupina"
-      },
-      "stepLabel": "Krok {{number}}",
       "title": "Jak to funguje"
+    },
+    "rows": {
+      "empty": "Zatím tu žádné akce s volným místem nejsou. Přidej vlastní akci: jakmile se objeví, najdeš ji tady.",
+      "friends": {
+        "text": "Kam míří lidé, se kterými se znáš",
+        "title": "Kam se chystají tvoji přátelé"
+      },
+      "groupsForYou": {
+        "all": "Všechny skupiny",
+        "text": "Parta kolem tvých aktivit, kde ještě nejsi",
+        "title": "Skupiny pro tebe"
+      },
+      "lastMinute": {
+        "all": "Všechny last minute",
+        "text": "Začíná do 4 hodin",
+        "title": "Last minute"
+      },
+      "liked": {
+        "all": "Akce mých aktivit",
+        "text": "Podle tvých aktivit, skupin a akcí, které máš za sebou",
+        "title": "Tvoje oblíbené aktivity"
+      },
+      "loadError": "Akce se nepodařilo načíst",
+      "loading": "Načítáme akce…",
+      "near": {
+        "all": "Akce v okolí",
+        "city": "Ve městě {{city}}",
+        "cityLabel": "Akce ve městě",
+        "cityOption_few": "{{city}} · {{count}} akce",
+        "cityOption_one": "{{city}} · {{count}} akce",
+        "cityOption_other": "{{city}} · {{count}} akcí",
+        "radius": "Do {{radiusKm}} km od domova",
+        "title": "Ve tvém okolí"
+      },
+      "rowError": "Tuhle řadu se nepodařilo načíst.",
+      "today": {
+        "all": "Všechny dnešní akce",
+        "text": "Ještě dnes",
+        "title": "Dnes"
+      },
+      "top": {
+        "text": "Plno lidí a skvěle hodnocený organizátor",
+        "title": "Top akce"
+      },
+      "trendingGroups": {
+        "all": "Všechny skupiny",
+        "recent_few": "+{{count}} noví členové za měsíc",
+        "recent_one": "+{{count}} nový člen za měsíc",
+        "recent_other": "+{{count}} nových členů za měsíc",
+        "text": "Nejvíc nových členů za 30 dní",
+        "title": "Trendy skupiny"
+      },
+      "weekend": {
+        "all": "Celý víkend",
+        "title": "Tento víkend"
+      }
     },
     "search": {
       "label": "Hledat akce",
       "placeholder": "Název, místo nebo aktivita"
     },
-    "seoTitle": "Úvodní stránka",
+    "seoDescription": "Najdi akci s volným místem kousek od tebe: fotbal, deskovky, výlety a další. Přidej se, zahraj si a najdi partu.",
+    "seoTitle": "Najdi akci, parta přijde sama",
     "upcoming": {
-      "empty": "Zatím tu žádné nadcházející akce nejsou. Vypište akci sami — až se objeví, najdete ji tady.",
-      "title": "Nejbližší akce"
+      "empty": "Zatím tu žádné nadcházející akce nejsou. Vypište akci sami, až se objeví, najdete ji tady."
     }
+  },
+  "language": {
+    "label": "Jazyk",
+    "saveFailed": "Jazyk se nepodařilo uložit. Zkuste to prosím znovu."
   },
   "myEvents": {
     "actions": {
+      "hostedLabel": "Možnosti akce: {{title}}",
       "label": "Možnosti přihlášky: {{title}}"
     },
     "applications": {
       "empty": "Zatím nemáte žádnou přihlášku na akci."
     },
+    "awaitingRating": "K hodnocení",
     "empty": {
       "description": "Až se přihlásíte na akci nebo nějakou vypíšete, najdete ji tady.",
       "find": "Najít akci",
       "title": "Zatím tu nic není"
     },
+    "hidden": "Skrytá správcem",
     "hosted": {
       "empty": "Zatím nepořádáte žádnou akci."
     },
+    "interested": {
+      "actionsLabel": "Možnosti uložené akce: {{title}}",
+      "empty": {
+        "description": "Narazíte na akci, o které se ještě nechcete rozhodnout? Na jejím detailu klepněte na „Zajímá mě“ a najdete ji tady, i s tím, jestli se na ni ještě dá přihlásit. Uložením nic nerezervujete.",
+        "find": "Procházet akce",
+        "title": "Zatím nemáte nic uloženého"
+      },
+      "freeSpots_few": "{{count}} volná místa",
+      "freeSpots_one": "{{count}} volné místo",
+      "freeSpots_other": "{{count}} volných míst",
+      "full": "Plno",
+      "pastHeading": "Proběhlé a zrušené",
+      "remove": "Odebrat ze seznamu",
+      "state": {
+        "CANCELLED": "Zrušena",
+        "PAST": "Proběhla",
+        "STARTED": "Probíhá"
+      },
+      "unwatch": "Přestat hlídat volné místo",
+      "watch": "Hlídat volné místo",
+      "watching": "Hlídám místo"
+    },
     "loadMore": "Načíst další",
     "loading": "Načítáme vaše akce",
+    "rate": "Ohodnotit organizátora",
+    "rateParticipants": "Ohodnotit účastníky",
     "sortNote": "Nejdřív akce, které vás teprve čekají, od nejbližší. Pak proběhlé, zamítnuté a zrušené, od nejnovější.",
     "status": {
       "APPROVED": "Schváleno",
@@ -1041,9 +2047,23 @@
       "applicationsWithCount": "Přihlášky ({{count}})",
       "hosted": "Pořádám",
       "hostedWithCount": "Pořádám ({{count}})",
+      "interested": "Zajímá mě",
+      "interestedWithCount": "Zajímá mě ({{count}})",
       "label": "Moje akce"
     },
     "title": "Moje akce"
+  },
+  "nickname": {
+    "available": "Přezdívka je volná.",
+    "changeTooSoon": "Přezdívku jde změnit jen jednou za 30 dní.",
+    "checking": "Zjišťujeme, jestli je přezdívka volná…",
+    "hint": "3–30 znaků: písmena bez diakritiky, číslice, _ a tečka. Musí být jen vaše.",
+    "invalid": "Použijte jen písmena bez diakritiky, číslice, _ a tečku",
+    "required": "Zadejte přezdívku",
+    "reserved": "Přezdívka nesmí obsahovat slova jako admin, moderator nebo hobbyhub",
+    "taken": "Tuhle přezdívku už někdo má. Zkuste jinou.",
+    "tooLong": "Přezdívka může mít nejvýše {{max}} znaků",
+    "tooShort": "Přezdívka musí mít alespoň {{min}} znaky"
   },
   "notifications": {
     "badgeOverflow": "{{max}}+",
@@ -1054,6 +2074,10 @@
     "bellUnread_one": "Notifikace, {{count}} nepřečtená",
     "bellUnread_other": "Notifikace, {{count}} nepřečtených",
     "deletedTarget": "smazaná akce",
+    "friendRequest": {
+      "ACCEPTED": "Přijato",
+      "REJECTED": "Zamítnuto"
+    },
     "justNow": "právě teď",
     "kinds": {
       "all": "Vše",
@@ -1072,6 +2096,7 @@
     "more_few": "Načíst další ({{count}})",
     "more_one": "Načíst další ({{count}})",
     "more_other": "Načíst další ({{count}})",
+    "reason": "Důvod: {{reason}}",
     "retry": "Zkusit znovu",
     "sections": {
       "new": {
@@ -1090,6 +2115,7 @@
     },
     "showAll": "Zobrazit vše",
     "someone": "Někdo",
+    "startsWhen": "{{day}} v {{time}}",
     "text": {
       "EVENT_CANCELLED": "Akce {{title}} byla zrušena",
       "EVENT_CHANGED": {
@@ -1097,11 +2123,39 @@
         "PLACE": "Akce {{title}} má nové místo",
         "TIME": "Akce {{title}} má nový čas"
       },
+      "EVENT_HIDDEN": {
+        "organizer": "Správce skryl tvoji akci {{title}}",
+        "participant": "Akce {{title}} byla odstraněna správcem"
+      },
+      "EVENT_PROMOTED": "Propagovaná akce: {{title}} by tě mohla zajímat",
+      "EVENT_REMINDER": {
+        "started": "Akce {{title}} začala {{when}}",
+        "upcoming": "Akce {{title}} začíná {{when}}"
+      },
+      "EVENT_RESTORED": "Akce {{title}} je zpět",
+      "FRIEND_REQUEST": "{{name}} vás žádá o přátelství",
+      "FRIEND_REQUEST_ACCEPTED": "{{name}} přijal(a) vaši žádost o přátelství",
+      "HOSTED_EVENT_REMINDER": {
+        "belowMinimum_few": "Tvoje akce {{title}} začíná {{when}}, obsazeno {{occupied}} z {{capacity}}, do minima chybí {{count}} účastníci",
+        "belowMinimum_one": "Tvoje akce {{title}} začíná {{when}}, obsazeno {{occupied}} z {{capacity}}, do minima chybí {{count}} účastník",
+        "belowMinimum_other": "Tvoje akce {{title}} začíná {{when}}, obsazeno {{occupied}} z {{capacity}}, do minima chybí {{count}} účastníků",
+        "started": "Tvoje akce {{title}} začala {{when}}",
+        "upcoming": "Tvoje akce {{title}} začíná {{when}}, obsazeno {{occupied}} z {{capacity}}"
+      },
+      "HOSTED_RATING_PROMPT": {
+        "FIRST": "Ohodnoť účastníky své akce {{title}}, můžeš do {{until}}",
+        "LAST_CALL": "Poslední den na ohodnocení účastníků akce {{title}}, můžeš do {{until}}"
+      },
       "NEW_REQUESTS": {
         "event": "{{name}} žádá o účast na akci {{title}}",
         "group": "{{name}} žádá o členství ve skupině {{title}}"
       },
       "PARTICIPANT_CANCELLED": "{{name}} zrušil(a) svoji účast na akci {{title}}",
+      "RATING_PROMPT": {
+        "FIRST": "Jak se ti líbila akce {{title}}? Ohodnoť organizátora, můžeš do {{until}}",
+        "LAST_CALL": "Poslední den na ohodnocení organizátora akce {{title}}, můžeš do {{until}}"
+      },
+      "REPORT_RESOLVED": "Tvoje nahlášení jsme vyřídili. Děkujeme, že pomáháš udržet HobbyHub bezpečný.",
       "REQUEST_DECIDED": {
         "event": {
           "APPROVED": "Tvoje žádost o účast na akci {{title}} byla schválena",
@@ -1112,6 +2166,7 @@
           "REJECTED": "Tvoje žádost o členství ve skupině {{title}} byla zamítnuta"
         }
       },
+      "SPOT_AVAILABLE": "Na akci {{title}} se uvolnilo místo",
       "other": "Novinka k {{title}}"
     },
     "title": "Notifikace",
@@ -1127,8 +2182,10 @@
       "empty": "Zatím nejsou k dispozici žádné aktivity.",
       "levelPlaceholder": "Přidat úroveň",
       "loadError": "Aktivity se nepodařilo načíst.",
+      "loadMore": "Načíst další ({{more}})",
       "loading": "Načítáme aktivity",
       "pickedTitle": "Vaše aktivity",
+      "quickPickTitle": "Rychlý výběr",
       "remove": "Odebrat {{activity}}",
       "title": "Co rádi hrajete?",
       "validation": {
@@ -1341,6 +2398,7 @@
       "rejected": "Žádost zamítnuta",
       "requests": "Čekající",
       "retry": "Zkusit znovu",
+      "summary": "Souhrn akce",
       "tabs": {
         "participants": "Účastníci",
         "participantsCount": "Účastníci {{count}}",
@@ -1362,6 +2420,7 @@
     },
     "refused": {
       "ALREADY_REQUESTED": "O účast na této akci už žádáš.",
+      "BLOCKED_ORGANIZER": "Jednoho z organizátorů máš zablokovaného, o účast proto žádat nemůžeš.",
       "EVENT_CANCELLED": "Akce byla zrušena, o účast už se nedá žádat.",
       "EVENT_FINISHED": "Akce už proběhla, o účast se nedá žádat.",
       "EVENT_FULL": "Akce je plná, o účast se nedá žádat.",
@@ -1396,6 +2455,110 @@
       "title": "Zrušit žádost o účast?"
     }
   },
+  "premium": {
+    "active": {
+      "cancel": "Zrušit předplatné",
+      "description": "Premium máte do {{date}}. Pak se samo obnoví a strhne se {{price}}."
+    },
+    "back": "Zpět do nastavení",
+    "benefits": {
+      "channels": "Pozvánka přijde e-mailem i do zvonečku.",
+      "people": "Oslovíte až 50 lidí z okolí, kteří mají stejnou aktivitu mezi oblíbenými.",
+      "promotions": "Každý měsíc můžete propagovat 3 své akce.",
+      "title": "Co premium odemyká"
+    },
+    "cancelSheet": {
+      "confirm": "Zrušit předplatné",
+      "description": "Peníze se nevracejí. Premium vám zůstane do {{date}} a další měsíc se už nestrhne. Do té doby můžete zrušení vzít zpět.",
+      "failed": "Předplatné se nepodařilo zrušit. Zkuste to prosím znovu.",
+      "title": "Zrušit předplatné?"
+    },
+    "cancelled": {
+      "description": "Předplatné je zrušené. Premium vám zůstane do {{date}}, další měsíc se už nestrhne.",
+      "resume": "Obnovit předplatné",
+      "resumeFailed": "Předplatné se nepodařilo obnovit. Zkuste to prosím znovu."
+    },
+    "card": {
+      "change": "Změnit kartu",
+      "current": "Platíte kartou končící {{last4}}.",
+      "startFailed": "Změnu karty se nepodařilo zahájit. Zkuste to prosím znovu."
+    },
+    "gateway": {
+      "backToPremium": "Zpět na Premium",
+      "behaviour": {
+        "DECLINED": "Banka platbu zamítne",
+        "RENEWALS_FAIL": "Projde, ale obnova za měsíc selže",
+        "SUCCEEDS": "Platba vždy projde"
+      },
+      "cancel": "Zrušit platbu",
+      "card": "Testovací karta",
+      "failed": "Platbu se nepodařilo provést. Zkuste to prosím znovu.",
+      "loading": "Načítáme platbu",
+      "notFound": "Platba neexistuje, nebo jí vypršel čas. Začněte prosím znovu.",
+      "pay": "Zaplatit {{amount}}",
+      "processing": "Ověřujeme platbu u banky…",
+      "purpose": {
+        "subscription": "HobbyHub Premium – předplatné na 1 měsíc",
+        "verification": "HobbyHub Premium – ověření karty"
+      },
+      "testDescription": "Tahle brána placení jen předvádí. Vyberte testovací kartu a zaplaťte, nebo platbu zrušte.",
+      "testTitle": "Nic se nestrhává",
+      "title": "Testovací platební brána",
+      "verification": "Ověřovací platba: částka se vám hned vrátí."
+    },
+    "loadError": "Předplatné se nepodařilo načíst.",
+    "loading": "Načítáme předplatné",
+    "offer": {
+      "anytime": "Zrušíte kdykoli",
+      "buy": "Předplatit za {{price}} měsíčně",
+      "ended": "Vaše premium skončilo {{date}}.",
+      "price": "{{price}} měsíčně",
+      "startFailed": "Platbu se nepodařilo zahájit. Zkuste to prosím znovu.",
+      "terms": "Platí se kartou na měsíc dopředu a předplatné se samo obnovuje. Zrušit ho můžete kdykoli: premium vám zůstane do konce zaplaceného měsíce, peníze se nevracejí."
+    },
+    "outcome": {
+      "cancelled": "Platbu jste zrušili, nic se nestrhlo.",
+      "cardCancelled": "Změnu karty jste zrušili. Platíte dál původní kartou.",
+      "cardChanged": "Karta je změněná, další měsíc se strhne z karty končící {{last4}}. Ověřovací platbu jsme vám hned vrátili.",
+      "cardFailed": "Kartu se nepodařilo ověřit. Platíte dál původní kartou.",
+      "error": "Platbu se nepodařilo dokončit. Zkuste to prosím znovu.",
+      "failed": "Platba byla zamítnuta a nic se nestrhlo. Zkuste to prosím jinou kartou.",
+      "finishing": "Dokončujeme platbu…",
+      "refunded": "Premium už máte zaplacené z jiné platby, třeba z druhé záložky. Tuto platbu vám vracíme.",
+      "succeeded": "Zaplaceno. Premium máte do {{date}}."
+    },
+    "payments": {
+      "empty": "Zatím jste za premium nic neplatili. Každá platba se objeví tady.",
+      "failed": "Zamítnuto",
+      "loadError": "Platby se nepodařilo načíst.",
+      "loading": "Načítáme platby",
+      "paid": "Zaplaceno",
+      "period": "{{from}} – {{to}}",
+      "title": "Platby",
+      "type": {
+        "INITIAL": "Předplatné na měsíc",
+        "RENEWAL": "Obnovení předplatného"
+      }
+    },
+    "renewalFailed": {
+      "buy": "Předplatit znovu za {{price}} měsíčně",
+      "description": "Platba za další měsíc se nezdařila. Premium vám zůstane do {{date}}, pak skončí."
+    },
+    "retry": "Zkusit znovu",
+    "settings": {
+      "description": "Měsíční předplatné: stav, platby a zrušení.",
+      "manage": "Spravovat předplatné",
+      "title": "HobbyHub Premium"
+    },
+    "state": {
+      "active": "Aktivní",
+      "cancelled": "Zrušeno",
+      "none": "Zatím bez premia",
+      "renewalFailed": "Neobnoví se"
+    },
+    "title": "HobbyHub Premium",
+    "validUntil": "Platí do {{date}}"
+  },
   "profile": {
     "cancel": "Zrušit",
     "changePassword": {
@@ -1407,6 +2570,14 @@
     },
     "edit": {
       "title": "Upravit profil"
+    },
+    "friendVisibility": {
+      "description": "Přátelé uvidí akce, kde máte schválenou účast, a akce, které pořádáte. Čekající přihlášky, místa náhradníka a zrušené akce neuvidí.",
+      "history": "Přátelé vidí moji historii akcí",
+      "historyHint": "Proběhlé akce na vašem profilu.",
+      "title": "Co uvidí přátelé",
+      "upcoming": "Přátelé vidí moje budoucí akce",
+      "upcomingHint": "Nadcházející akce na vašem profilu a vaše jméno v detailu akce."
     },
     "interests": {
       "description": "Sporty a aktivity, které vás baví, a jak dobře je hrajete. Ostatním je ukážeme na profilu.",
@@ -1436,20 +2607,46 @@
       "notice": "Nikdo další tyto údaje neuvidí.",
       "title": "Soukromé údaje"
     },
+    "privateRefused": "Soukromé údaje jsme neuložili: opravte zvýrazněné pole. Nastavení pro přátele se ukládá spolu s nimi, proto se zatím také neuložilo.",
     "public": {
       "bioTooLong": "Bio může mít nejvýše {{max}} znaků.",
       "mediaHint": "Úvodní grafika je vaše vizitka: ilustrace, nebo vlastní fotka. Obrázek přes její okraj je váš profilový obrázek.",
       "name": "Přezdívka",
-      "nameRequired": "Zadejte přezdívku",
-      "nameTooLong": "Přezdívka může mít nejvýše {{max}} znaků.",
+      "nicknameChangeHint": "Přezdívku jde změnit jednou za 30 dní.",
+      "nicknameLocked": "Přezdívku jste nedávno změnili. Znovu ji můžete změnit od {{date}}.",
       "photoProblem": {
         "tooLarge": "Fotka je i po zmenšení větší než 2 MB. Vyberte jinou.",
         "unreadable": "Fotku se nepodařilo zpracovat. Zkuste jinou."
       }
     },
+    "ratings": {
+      "asOrganizer": "Jako organizátor",
+      "asParticipant": "Jako účastník",
+      "ownBelowMinimum_few": "Máš {{count}} hodnocení, ostatním se ukáže od {{min}}.",
+      "ownBelowMinimum_one": "Máš {{count}} hodnocení, ostatním se ukáže od {{min}}.",
+      "ownBelowMinimum_other": "Máš {{count}} hodnocení, ostatním se ukáže od {{min}}.",
+      "ownBelowMinimum_zero": "Ostatním se hodnocení ukáže od {{min}} hodnocení.",
+      "showMine": "Zobrazit moje hodnocení",
+      "title": "Hodnocení"
+    },
     "save": "Uložit",
     "saveError": "Změny se nepodařilo uložit. Zkuste to prosím znovu.",
+    "settings": {
+      "action": "Otevřít nastavení",
+      "description": "Jazyk a vzhled aplikace.",
+      "title": "Nastavení aplikace"
+    },
     "title": "Můj profil",
+    "upcoming": {
+      "all": "Všechny moje akce",
+      "empty": "Zatím nikam nejdete a nic nepořádáte.",
+      "find": "Najít akci",
+      "hosting": "Pořádáte",
+      "loadError": "Akce se nepodařilo načíst.",
+      "loading": "Načítám akce…",
+      "retry": "Zkusit znovu",
+      "title": "Moje nadcházející akce"
+    },
     "userProfile": {
       "interests": "Co hraje",
       "notFound": "Profil nenalezen.",
@@ -1460,6 +2657,11 @@
       "addBio": "Napsat pár slov",
       "birthYear": "Rok narození {{year}}",
       "edit": "Upravit profil",
+      "friendVisibilityHint": "Změnit to můžete v <edit>úpravě profilu</edit>.",
+      "friendsDontSeeHistory": "Přátelé nevidí vaši historii akcí",
+      "friendsDontSeeUpcoming": "Přátelé nevidí vaše budoucí akce",
+      "friendsSeeHistory": "Přátelé vidí vaši historii akcí",
+      "friendsSeeUpcoming": "Přátelé vidí vaše budoucí akce",
       "memberSince": "Členem od {{date}}",
       "noActivities": "Zatím žádné aktivity.",
       "noAddress": "Adresu jste zatím nezadali",
@@ -1469,8 +2671,205 @@
       "privateTitle": "Jen pro vás"
     }
   },
+  "rating": {
+    "form": {
+      "commentHint": "Komentář uvidí jen hodnocený, a to až po konci lhůty.",
+      "commentLabel": "Komentář (nepovinný)",
+      "commentLeft_few": "Zbývají {{count}} znaky",
+      "commentLeft_one": "Zbývá {{count}} znak",
+      "commentLeft_other": "Zbývá {{count}} znaků",
+      "commentOver_few": "O {{count}} znaky víc, než se vejde",
+      "commentOver_one": "O {{count}} znak víc, než se vejde",
+      "commentOver_other": "O {{count}} znaků víc, než se vejde",
+      "commentPlaceholder": "Např. co se povedlo a co by šlo příště líp",
+      "commentTooLong": "Komentář může mít nejvýš {{max}} znaků.",
+      "failed": "Hodnocení se nepodařilo odeslat. Zkus to znovu.",
+      "finalNote": "Odeslané hodnocení už nepůjde změnit ani smazat.",
+      "starsRequired": "Vyber 1 až 5 hvězdiček.",
+      "submit": "Odeslat hodnocení",
+      "submitting": "Odesílám…"
+    },
+    "mine": {
+      "back": "Zpět na profil",
+      "deletedAuthor": "Smazaný uživatel",
+      "distribution": "Kolikrát padla která známka",
+      "empty": {
+        "asOrganizer": "Jako organizátor tu zatím žádné hodnocení nemáš.",
+        "asParticipant": "Jako účastník tu zatím žádné hodnocení nemáš.",
+        "given": "Zatím tu není žádné odeslané hodnocení."
+      },
+      "given": {
+        "hidden": "Odkryje se po konci lhůty",
+        "revealed": "Odkryté",
+        "toOrganizer": "Hodnocení organizátora",
+        "toParticipant": "Hodnocení účastníka"
+      },
+      "loadMore": "Načíst další",
+      "receivedNote": "Hodnocení od ostatních se tu ukáže až po konci lhůty na hodnocení akce.",
+      "tabs": {
+        "asOrganizer": "Jako organizátor",
+        "asParticipant": "Jako účastník",
+        "given": "Odeslaná",
+        "label": "Části přehledu hodnocení"
+      },
+      "title": "Moje hodnocení"
+    },
+    "notEnough": "Zatím málo hodnocení",
+    "page": {
+      "back": "Zpět na akci",
+      "empty": "Na této akci nemáš koho hodnotit.",
+      "eyebrow": "Hodnocení po akci",
+      "loadError": "Hodnocení se nepodařilo načíst",
+      "loading": "Načítám hodnocení",
+      "notRated": "Zatím neohodnoceno",
+      "organizer": "Organizátor",
+      "organizerStarsLabel": "Jak hodnotíš organizátora?",
+      "participants": "Účastníci",
+      "phase": {
+        "closed": "Hodnocení skončilo {{deadline}}.",
+        "notYet": "Hodnotit půjde po skončení akce.",
+        "open": "Hodnotit můžeš do {{deadline}}.",
+        "unavailable": "Tuto akci hodnotit nejde."
+      },
+      "retry": "Zkusit znovu",
+      "revealNote": "Kdo hodnotil koho, se ukáže až po konci lhůty, všem najednou.",
+      "sent": "Hodnocení máš odeslané. Organizátor ho uvidí až po konci lhůty.",
+      "yourComment": "Tvůj komentář"
+    },
+    "participants": {
+      "addComment": "Komentář",
+      "backToEdit": "Zpět k úpravám",
+      "commentWithoutStars": "Bez hvězdiček se komentář neodešle. Vyber hvězdičky, nebo komentář smaž.",
+      "done": "Hotovo, všechny účastníky máš ohodnocené. Hodnocení se jim odkryjí po {{deadline}}, všem najednou.",
+      "groupCount": "{{count}}×",
+      "leftForLater_few": "{{count}} účastníci zůstanou neohodnocení. Vrátit se k nim můžeš do {{deadline}}.",
+      "leftForLater_one": "{{count}} účastník zůstane neohodnocený. Vrátit se k němu můžeš do {{deadline}}.",
+      "leftForLater_other": "{{count}} účastníků zůstane neohodnocených. Vrátit se k nim můžeš do {{deadline}}.",
+      "nothingChosen": "Vyber hvězdičky aspoň u jednoho účastníka.",
+      "prefill": "Předvyplnit zbývajícím 5★",
+      "prefilled": "Předvyplněno",
+      "progress": "Ohodnoceno {{rated}} z {{total}}",
+      "review": "Zkontrolovat a odeslat ({{count}})",
+      "reviewFinal": "Odeslaná hodnocení už nepůjde změnit ani smazat. Účastníci je uvidí po {{deadline}}.",
+      "reviewTitle": "Zkontrolovat hodnocení",
+      "send_few": "Odeslat {{count}} hodnocení",
+      "send_one": "Odeslat {{count}} hodnocení",
+      "send_other": "Odeslat {{count}} hodnocení",
+      "starsLabel": "Hodnocení účastníka {{name}}",
+      "undoPrefill": "Zrušit předvyplnění",
+      "until": "hodnotit můžeš do {{deadline}}",
+      "whyPlaceholder": "Napiš proč, pomůže to dalším organizátorům…"
+    },
+    "refused": {
+      "ALREADY_RATED": "Toto hodnocení už máš odeslané.",
+      "EVENT_CANCELLED": "Akce byla zrušena, hodnotit ji nejde.",
+      "EVENT_HIDDEN": "Tuto akci teď hodnotit nejde.",
+      "EVENT_NOT_HELD": "Akce se neuskutečnila, hodnotit ji nejde.",
+      "EVENT_NOT_OVER": "Akce ještě neskončila, hodnotit půjde až po ní.",
+      "IS_ORGANIZER": "Vlastní akci hodnotit nejde.",
+      "NOT_MAIN_ORGANIZER": "Účastníky hodnotí jen hlavní organizátor.",
+      "NO_SEAT": "Hodnotit může jen ten, kdo měl na akci schválené místo.",
+      "PARTICIPANT_IS_ORGANIZER": "Organizátoři akce se jako účastníci nehodnotí.",
+      "RATING_CLOSED": "Lhůta na hodnocení už vypršela."
+    },
+    "scoreLabel": "Hodnocení {{value}} z {{max}}",
+    "scoreWithCountLabel_few": "Hodnocení {{value}} z {{max}}, {{count}} hodnocení",
+    "scoreWithCountLabel_one": "Hodnocení {{value}} z {{max}}, {{count}} hodnocení",
+    "scoreWithCountLabel_other": "Hodnocení {{value}} z {{max}}, {{count}} hodnocení",
+    "starsOf_few": "{{count}} hvězdičky z {{max}}",
+    "starsOf_one": "{{count}} hvězdička z {{max}}",
+    "starsOf_other": "{{count}} hvězdiček z {{max}}"
+  },
+  "reports": {
+    "done": "Děkujeme, nahlášení jsme předali správcům. Dáme ti vědět, až ho vyřídí.",
+    "errors": {
+      "alreadyReported": "Tohle už máš nahlášené. Dáme ti vědět, až to správci vyřídí.",
+      "failed": "Nahlášení se nepodařilo odeslat. Zkus to prosím znovu.",
+      "notAllowed": "Tohle nahlásit nemůžeš.",
+      "notFound": "Tohle už v HobbyHubu není.",
+      "unknownReason": "Vybraný důvod už neexistuje. Vyber prosím jiný."
+    },
+    "event": {
+      "action": "Nahlásit akci",
+      "description": "Nahlašuješ akci {{name}}. Nahlášení uvidí jen správci HobbyHubu, organizátor se o něm nedozví.",
+      "textPlaceholder": "Např. popis slibuje vstup zdarma, ale organizátor chce platbu předem na účet.",
+      "title": "Nahlásit akci"
+    },
+    "form": {
+      "back": "Zpět",
+      "reason": "Důvod",
+      "reasonPlaceholder": "Vyber důvod",
+      "reasonRequired": "Vyber důvod nahlášení.",
+      "reasonsFailed": "Důvody se nepodařilo načíst.",
+      "reasonsRetry": "Zkusit znovu",
+      "submit": "Odeslat nahlášení",
+      "text": "Co se stalo",
+      "textTooLong_few": "Maximálně {{count}} znaky",
+      "textTooLong_one": "Maximálně {{count}} znak",
+      "textTooLong_other": "Maximálně {{count}} znaků",
+      "textTooShort_few": "Napiš aspoň {{count}} znaky.",
+      "textTooShort_one": "Napiš aspoň {{count}} znak.",
+      "textTooShort_other": "Napiš aspoň {{count}} znaků."
+    },
+    "user": {
+      "action": "Nahlásit uživatele",
+      "description": "Nahlašuješ uživatele {{name}}. Nahlášení je zároveň žádost o blokaci: správci posoudí, jestli vás zablokují, abyste se navzájem neviděli. Nahlášený se o nahlášení ani o blokaci nedozví.",
+      "textPlaceholder": "Např. opakované zprávy po akci, i přes prosbu, ať toho nechá.",
+      "title": "Nahlásit uživatele"
+    }
+  },
+  "settings": {
+    "back": "Zpět na profil",
+    "description": "Jak s vámi aplikace mluví a jak vypadá.",
+    "language": {
+      "description": "Platí na všech zařízeních, kde jste přihlášeni.",
+      "label": "Jazyk"
+    },
+    "loading": "Načítáme nastavení",
+    "save": "Uložit",
+    "saveFailed": "Nastavení se nepodařilo uložit. Zkuste to prosím znovu.",
+    "saved": "Nastavení je uložené.",
+    "theme": {
+      "dark": "Tmavý",
+      "description": "Platí jen na tomto zařízení.",
+      "label": "Vzhled",
+      "light": "Světlý",
+      "system": "Podle systému"
+    },
+    "title": "Nastavení"
+  },
   "terms": {
     "placeholder": "Znění podmínek připravujeme. Provozovatel HobbyHubu ho doplní před spuštěním.",
     "title": "Podmínky používání"
+  },
+  "userBlocks": {
+    "block": "Zablokovat",
+    "blockFailed": "Uživatele se nepodařilo zablokovat. Zkuste to prosím znovu.",
+    "blocked": "{{name}} je zablokovaný(á)",
+    "confirm": {
+      "back": "Zpět",
+      "hidden": "Přestane vidět váš profil, akce, které pořádáte, a skupiny, které vedete. Nebude vás moct žádat o účast, o členství ani o přátelství a nebudou vám od něj chodit upozornění.",
+      "secret": "Nikdo mu neřekne, že jste ho zablokovali.",
+      "submit": "Zablokovat",
+      "ties": "Čekající žádosti mezi vámi se uzavřou a jeho místa na vašich akcích a členství ve vašich skupinách skončí, stejně jako vaše místa a členství u něj. Po odblokování se nic z toho neobnoví.",
+      "title": "Zablokovat uživatele {{name}}?"
+    },
+    "manageLink": "Správa zablokovaných uživatelů je v Nastavení.",
+    "profile": {
+      "blocked": "Uživatele {{name}} máte zablokovaného. Nevidí váš profil ani to, co pořádáte, a nemůže vás o nic žádat."
+    },
+    "settings": {
+      "blockedAt": "Zablokováno {{date}}",
+      "description": "Nevidí vás ani to, co pořádáte, a nemohou vás o nic žádat. Vidíte je jen vy.",
+      "empty": "Nikoho nemáte zablokovaného.",
+      "loadError": "Zablokované uživatele se nepodařilo načíst.",
+      "loading": "Načítáme zablokované uživatele",
+      "retry": "Zkusit znovu",
+      "title": "Zablokovaní uživatelé",
+      "unblockLabel": "Odblokovat uživatele {{name}}"
+    },
+    "unblock": "Odblokovat",
+    "unblockFailed": "Blokaci se nepodařilo zrušit. Zkuste to prosím znovu.",
+    "unblocked": "{{name}} už není zablokovaný(á)"
   }
 }

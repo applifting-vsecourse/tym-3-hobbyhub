@@ -1,14 +1,15 @@
-import { useMemo } from "react"
+import { useMemo, type ReactNode } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Link } from "@tanstack/react-router"
 import type { TFunction } from "i18next"
 import { Loader2 } from "lucide-react"
-import { useForm, type DefaultValues } from "react-hook-form"
+import { useForm, useWatch, type DefaultValues } from "react-hook-form"
 import { Trans, useTranslation } from "react-i18next"
 import { z } from "zod"
 
 import { ROUTES } from "@/app/routes"
 import { AppForm } from "@/components/form/AppForm"
+import { NicknameAvailabilityHint } from "@/components/hobbyhub/NicknameAvailabilityHint"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -28,9 +29,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { useNicknameAvailability } from "@/hooks/useNicknameAvailability"
 import { useRevalidateOnLanguageChange } from "@/hooks/useRevalidateOnLanguageChange"
+import { languageOf, toAccountLanguage } from "@/i18n/resources"
 import { BIRTH_YEAR_MESSAGES, birthYearProblem } from "@/lib/birthYear"
+import {
+  NICKNAME_LIMITS,
+  NICKNAME_MAX_LENGTH,
+  NICKNAME_MESSAGES,
+  nicknameProblem,
+} from "@/lib/nickname"
 
+import { OrDivider, type GoogleRegistration } from "@/features/auth/components/GoogleButton"
 import { PasswordInput } from "@/features/auth/components/PasswordInput"
 
 const GENDERS = ["MALE", "FEMALE"] as const
@@ -41,17 +51,35 @@ const GENDER_LABELS = {
 } as const
 
 // Built per render so validation messages follow the current language.
-const createSchema = (t: TFunction) =>
+// Signing up with Google has no e-mail or password: those fields are not
+// shown, so they are not checked either.
+const createSchema = (t: TFunction, isGoogleOnly: boolean) =>
   z
     .object({
-      name: z.string().trim().min(1, t("auth.validation.nameRequired")),
-      email: z
+      // #212: whether someone else has it is asked while typing, see below.
+      username: z
         .string()
         .trim()
-        .min(1, t("auth.validation.emailRequired"))
-        .pipe(z.email(t("auth.validation.emailInvalid"))),
-      password: z.string().min(8, t("auth.validation.passwordMin")),
-      confirmPassword: z.string().min(1, t("auth.validation.confirmPasswordRequired")),
+        .superRefine((value, context) => {
+          const problem = nicknameProblem(value)
+          if (problem) {
+            context.addIssue({
+              code: "custom",
+              message: t(NICKNAME_MESSAGES[problem], NICKNAME_LIMITS),
+            })
+          }
+        }),
+      email: isGoogleOnly
+        ? z.string()
+        : z
+            .string()
+            .trim()
+            .min(1, t("auth.validation.emailRequired"))
+            .pipe(z.email(t("auth.validation.emailInvalid"))),
+      password: isGoogleOnly ? z.string() : z.string().min(8, t("auth.validation.passwordMin")),
+      confirmPassword: isGoogleOnly
+        ? z.string()
+        : z.string().min(1, t("auth.validation.confirmPasswordRequired")),
       gender: z.enum(GENDERS, { message: t("auth.validation.genderRequired") }),
       // #174: only the year, never the full date.
       birthYear: z.string().superRefine((value, context) => {
@@ -78,7 +106,7 @@ export type SignUpFormValues = Omit<FormValues, "birthYear"> & { birthYear: numb
 
 // Gender has no default: the user picks one.
 const defaultValues: DefaultValues<FormValues> = {
-  name: "",
+  username: "",
   email: "",
   password: "",
   confirmPassword: "",
@@ -90,12 +118,29 @@ const defaultValues: DefaultValues<FormValues> = {
 type SignUpFormProps = {
   readonly isLoading: boolean
   readonly errorMessage?: string | null
+  /**
+   * The visitor signed in with Google and has no account yet: no e-mail or
+   * password, only the personal fields and consents, and the submit button
+   * finishes the registration.
+   */
+  readonly isGoogleOnly?: boolean
   readonly onSubmit: (values: SignUpFormValues) => void | Promise<void>
+  /**
+   * Sign-up with Google needs the same personal fields and consents as the
+   * form, but no e-mail or password: this hands over a way to check just those.
+   */
+  readonly renderGoogle?: (getRegistration: () => Promise<GoogleRegistration | null>) => ReactNode
 }
 
-export function SignUpForm({ isLoading, errorMessage, onSubmit }: SignUpFormProps) {
-  const { t } = useTranslation()
-  const schema = useMemo(() => createSchema(t), [t])
+export function SignUpForm({
+  isLoading,
+  errorMessage,
+  isGoogleOnly = false,
+  onSubmit,
+  renderGoogle,
+}: SignUpFormProps) {
+  const { t, i18n } = useTranslation()
+  const schema = useMemo(() => createSchema(t, isGoogleOnly), [t, isGoogleOnly])
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues,
@@ -103,11 +148,47 @@ export function SignUpForm({ isLoading, errorMessage, onSubmit }: SignUpFormProp
     mode: "onChange",
   })
   useRevalidateOnLanguageChange(form)
+  const nickname = useWatch({ control: form.control, name: "username" })
+  const availability = useNicknameAvailability(nickname)
+
+  const submit = (values: FormValues) => {
+    // The hint under the field already says so; the server would refuse it.
+    if (availability === "taken") {
+      form.setFocus("username")
+      return
+    }
+    return onSubmit({ ...values, birthYear: Number(values.birthYear.trim()) })
+  }
+
+  const getGoogleRegistration = async (): Promise<GoogleRegistration | null> => {
+    const isValid = await form.trigger([
+      "username",
+      "gender",
+      "birthYear",
+      "adulthoodConfirmed",
+      "termsAccepted",
+    ])
+    if (!isValid) return null
+    // The hint under the field already says so; the server would refuse it.
+    if (availability === "taken") {
+      form.setFocus("username")
+      return null
+    }
+    const { username, gender, birthYear } = form.getValues()
+    return {
+      username: username.trim(),
+      gender,
+      birthYear: Number(birthYear.trim()),
+      preferredLanguage: toAccountLanguage(languageOf(i18n.resolvedLanguage)),
+      adulthoodConfirmed: true,
+      termsAccepted: true,
+    }
+  }
 
   return (
     <AppForm
       form={form}
-      onSubmit={(values) => onSubmit({ ...values, birthYear: Number(values.birthYear.trim()) })}
+      onSubmit={submit}
       // Nothing is lost by leaving a sign-up half-way.
       isGuarded={false}
       className="flex flex-col gap-4"
@@ -120,74 +201,83 @@ export function SignUpForm({ isLoading, errorMessage, onSubmit }: SignUpFormProp
 
       <FormField
         control={form.control}
-        name="name"
+        name="username"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>{t("auth.fields.name")}</FormLabel>
+            <FormLabel>{t("auth.fields.nickname")}</FormLabel>
             <FormControl>
               <Input
                 autoComplete="nickname"
+                autoCapitalize="none"
+                spellCheck={false}
+                maxLength={NICKNAME_MAX_LENGTH}
                 {...field}
               />
             </FormControl>
+            <FormDescription>{t("nickname.hint")}</FormDescription>
             <FormMessage />
+            <NicknameAvailabilityHint availability={availability} />
           </FormItem>
         )}
       />
 
-      <FormField
-        control={form.control}
-        name="email"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>{t("auth.fields.email")}</FormLabel>
-            <FormControl>
-              <Input
-                type="email"
-                placeholder={t("auth.placeholders.email")}
-                autoComplete="email"
-                {...field}
-              />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
+      {isGoogleOnly ? null : (
+        <>
+          <FormField
+            control={form.control}
+            name="email"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t("auth.fields.email")}</FormLabel>
+                <FormControl>
+                  <Input
+                    type="email"
+                    placeholder={t("auth.placeholders.email")}
+                    autoComplete="email"
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
-      <FormField
-        control={form.control}
-        name="password"
-        rules={{ deps: "confirmPassword" }}
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>{t("auth.fields.password")}</FormLabel>
-            <FormControl>
-              <PasswordInput
-                autoComplete="new-password"
-                {...field}
-              />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
+          <FormField
+            control={form.control}
+            name="password"
+            rules={{ deps: "confirmPassword" }}
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t("auth.fields.password")}</FormLabel>
+                <FormControl>
+                  <PasswordInput
+                    autoComplete="new-password"
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
-      <FormField
-        control={form.control}
-        name="confirmPassword"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>{t("auth.fields.confirmPassword")}</FormLabel>
-            <FormControl>
-              <PasswordInput
-                autoComplete="new-password"
-                {...field}
-              />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
+          <FormField
+            control={form.control}
+            name="confirmPassword"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t("auth.fields.confirmPassword")}</FormLabel>
+                <FormControl>
+                  <PasswordInput
+                    autoComplete="new-password"
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </>
+      )}
 
       <FormField
         control={form.control}
@@ -310,8 +400,15 @@ export function SignUpForm({ isLoading, errorMessage, onSubmit }: SignUpFormProp
         disabled={isLoading}
       >
         {isLoading ? <Loader2 className="size-4 animate-spin" /> : null}
-        {t("auth.signUp.submit")}
+        {t(isGoogleOnly ? "auth.signUp.finishGoogle" : "auth.signUp.submit")}
       </Button>
+
+      {renderGoogle && !isGoogleOnly ? (
+        <>
+          <OrDivider />
+          {renderGoogle(getGoogleRegistration)}
+        </>
+      ) : null}
     </AppForm>
   )
 }

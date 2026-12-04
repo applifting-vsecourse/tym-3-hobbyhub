@@ -10,10 +10,18 @@ import {
 // the login, can be forwarded and nobody can take it back. So it names no
 // person and no event or group, not even a public one: the e-mail cannot
 // know whether it stays public. The detail is behind the button, where the
-// matrix applies. Czech only for now.
+// matrix applies. Czech only for now. The one exception is EVENT_PROMOTED
+// (#300, ADR-0034): a paid invitation to a public event names the event, its
+// activity, time and city, and says that it is paid for.
 
 export type NotificationForEmail = Notification & {
-  recipient: { email: string; emailVerified: boolean };
+  recipient: {
+    email: string;
+    emailVerified: boolean;
+    // F-04.3: the types the recipient switched off for e-mail. The bell
+    // shows them all the same (ADR-0015).
+    disabledNotifications: readonly NotificationType[];
+  };
 };
 
 export type NotificationEmailContent = {
@@ -24,13 +32,22 @@ export type NotificationEmailContent = {
   // Where the button leads in the frontend, the same page as the bell's link.
   path: string;
   critical: boolean;
+  // #300: an invitation is worth nothing once the event has started.
+  validUntil?: Date;
 };
 
 // Someone who goes would come for nothing without these, so they go first
-// and may use the reserve of the daily budget.
+// and may use the reserve of the daily budget. A reminder (#233) is worth
+// nothing once it is late, so it goes first too (ADR-0021). So does a free
+// seat (#232): it goes to whoever signs up first, so a late e-mail is a seat
+// already taken (ADR-0030, dodatek).
 export const CRITICAL_NOTIFICATION_TYPES: readonly NotificationType[] = [
   'EVENT_CHANGED',
   'EVENT_CANCELLED',
+  'EVENT_HIDDEN',
+  'EVENT_REMINDER',
+  'HOSTED_EVENT_REMINDER',
+  'SPOT_AVAILABLE',
 ];
 
 const changedHeading = (changes: EventChange[]): string => {
@@ -53,11 +70,46 @@ const changedBody = (changes: EventChange[]): string => {
 
 type Draft = Omit<NotificationEmailContent, 'subject' | 'critical'>;
 
+// The e-mails are in Czech and the events are read in Prague time.
+const startFormat = new Intl.DateTimeFormat('cs-CZ', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  hour: 'numeric',
+  minute: '2-digit',
+  timeZone: 'Europe/Prague',
+});
+
+// #300, ADR-0034: the paid invitation. Neither the organizer's name nor more
+// of the address than the city; "Propagovaná akce" is the label the matrix
+// asks for. The title is one line, as the subject must be.
+const promotionDraft = (
+  notification: Notification,
+  event: { id: string; title: string },
+): Draft | null => {
+  const { promotion, startsAt } = notification.payload;
+  if (!promotion || !startsAt) return null;
+  const start = new Date(startsAt);
+  const facts = [
+    promotion.activity,
+    startFormat.format(start),
+    promotion.city ?? 'online',
+  ].join(' · ');
+  return {
+    heading: `Propagovaná akce: ${event.title.replace(/\s+/g, ' ').trim()}`,
+    body: `${facts}. Pozvánku dostáváš, protože máš tuhle aktivitu mezi oblíbenými. Organizátor za propagaci platí.`,
+    buttonLabel: 'Zobrazit akci',
+    path: `/events/${event.id}`,
+    validUntil: start,
+  };
+};
+
 const eventDraft = (
   notification: Notification,
-  eventId: string,
+  event: { id: string; title: string },
 ): Draft | null => {
   const { type, payload } = notification;
+  const eventId = event.id;
   const eventPath = `/events/${eventId}`;
   switch (type) {
     case 'NEW_REQUESTS':
@@ -90,10 +142,83 @@ const eventDraft = (
         path: eventPath,
       };
     }
+    // #233: no title, time or place; they are behind the button. Nor "zítra"
+    // or "za 2 hodiny": a late reminder may go after an outage, and the
+    // e-mail may be read later still (ADR-0021).
+    case 'EVENT_REMINDER':
+      return {
+        heading: 'Akce, na kterou jdeš, se blíží',
+        body: 'Kdy a kde se akce koná, najdeš v jejím detailu.',
+        buttonLabel: 'Zobrazit akci',
+        path: eventPath,
+      };
+    // #233: the organizers; how full it is stays in the app, like the names.
+    case 'HOSTED_EVENT_REMINDER':
+      return {
+        heading: 'Tvoje akce se blíží',
+        body: 'Kolik lidí přijde, najdeš v přehledu účastníků akce.',
+        buttonLabel: 'Zobrazit účastníky',
+        path: `${eventPath}/participants?tab=participants`,
+      };
+    // #236, ADR-0027: no title and no date; the deadline is behind the
+    // button, and the e-mail may be read later than it went out.
+    case 'RATING_PROMPT':
+      return payload.prompt === 'LAST_CALL'
+        ? {
+            heading: 'Poslední den na ohodnocení organizátora',
+            body: 'Zítra už hodnotit nepůjde. Organizátor tvoje hodnocení uvidí, až lhůta skončí.',
+            buttonLabel: 'Ohodnotit',
+            path: `${eventPath}/ratings`,
+          }
+        : {
+            heading: 'Jak se ti akce líbila? Ohodnoť organizátora',
+            body: 'Hodnotit můžeš týden od konce akce. Organizátor tvoje hodnocení uvidí, až lhůta skončí.',
+            buttonLabel: 'Ohodnotit',
+            path: `${eventPath}/ratings`,
+          };
+    case 'HOSTED_RATING_PROMPT':
+      return payload.prompt === 'LAST_CALL'
+        ? {
+            heading: 'Poslední den na ohodnocení účastníků tvé akce',
+            body: 'Zítra už hodnotit nepůjde. Účastníci tvoje hodnocení uvidí, až lhůta skončí.',
+            buttonLabel: 'Ohodnotit účastníky',
+            path: `${eventPath}/ratings`,
+          }
+        : {
+            heading: 'Jací byli spoluhráči? Ohodnoť účastníky své akce',
+            body: 'Hodnotit můžeš týden od konce akce, i ty, kdo nepřišli. Účastníci tvoje hodnocení uvidí, až lhůta skončí.',
+            buttonLabel: 'Ohodnotit účastníky',
+            path: `${eventPath}/ratings`,
+          };
     case 'EVENT_CANCELLED':
       return {
         heading: 'Akce, na kterou jdeš, byla zrušena',
         body: 'Organizátor akci zrušil. Podrobnosti najdeš v detailu akce.',
+        buttonLabel: 'Zobrazit akci',
+        path: eventPath,
+      };
+    // #239, ADR-0022: the organizers' copy carries the reason (not in the
+    // e-mail, only behind the button); the others' copy does not, and their
+    // button leads to their own events, since the event does not exist for
+    // them any more.
+    case 'EVENT_HIDDEN':
+      return payload.reason !== undefined
+        ? {
+            heading: 'Tvoji akci skryl správce',
+            body: 'Akci teď nikdo jiný nevidí. Důvod najdeš v detailu akce.',
+            buttonLabel: 'Zobrazit akci',
+            path: eventPath,
+          }
+        : {
+            heading: 'Akce, kterou máš v přehledu, byla odstraněna',
+            body: 'Akci odstranil správce HobbyHubu. Přehled svých akcí najdeš v aplikaci.',
+            buttonLabel: 'Moje akce',
+            path: '/my-events',
+          };
+    case 'EVENT_RESTORED':
+      return {
+        heading: 'Akce, kterou máš v přehledu, je zpět',
+        body: 'Správce akci znovu zveřejnil. Podrobnosti najdeš v detailu akce.',
         buttonLabel: 'Zobrazit akci',
         path: eventPath,
       };
@@ -107,6 +232,17 @@ const eventDraft = (
         buttonLabel: 'Zobrazit akci',
         path: eventPath,
       };
+    // #232: to the people watching the full event. No title and no count of
+    // seats; whether one is still free is behind the button.
+    case 'SPOT_AVAILABLE':
+      return {
+        heading: 'Na akci, kterou hlídáš, se uvolnilo místo',
+        body: 'Místo ti nedržíme: dostane ho, kdo se přihlásí první. Přihlásit se můžeš v detailu akce.',
+        buttonLabel: 'Zobrazit akci',
+        path: eventPath,
+      };
+    case 'EVENT_PROMOTED':
+      return promotionDraft(notification, event);
     default:
       return null;
   }
@@ -145,18 +281,48 @@ const groupDraft = (
   }
 };
 
+// #228: a friend request. Like every e-mail it does not say who asks; the
+// name is behind the button. Its acceptance has no e-mail, only the bell.
+const friendRequestDraft = (notification: Notification): Draft | null =>
+  notification.type === 'FRIEND_REQUEST'
+    ? {
+        heading: 'Máš novou žádost o přátelství',
+        body: 'Kdo tě žádá, uvidíš v aplikaci. Žádost můžeš přijmout nebo zamítnout v sekci Přátelé.',
+        buttonLabel: 'Zobrazit žádosti',
+        path: '/friends?tab=requests',
+      }
+    : null;
+
 /**
  * The e-mail of a notification, or null when it has none: a type nothing
  * creates yet (F-05.8, F-05.9 …), or the event or group is gone.
  */
+// #240, ADR-0023: about neither an event nor a group. Only that the report was
+// dealt with: not what it was about, nor how.
+const standaloneDraft = (notification: Notification): Draft | null => {
+  switch (notification.type) {
+    case 'REPORT_RESOLVED':
+      return {
+        heading: 'Tvoje nahlášení jsme vyřídili',
+        body: 'Děkujeme, že pomáháš udržet HobbyHub bezpečný. Správce tvoje nahlášení prošel a vyřídil.',
+        buttonLabel: 'Zobrazit upozornění',
+        path: '/notifications',
+      };
+    default:
+      return null;
+  }
+};
+
 export const notificationEmailOf = (
   notification: Notification,
 ): NotificationEmailContent | null => {
-  const draft = notification.event
-    ? eventDraft(notification, notification.event.id)
-    : notification.group
-      ? groupDraft(notification, notification.group.id)
-      : null;
+  const draft = notification.friendRequest
+    ? friendRequestDraft(notification)
+    : notification.event
+      ? eventDraft(notification, notification.event)
+      : notification.group
+        ? groupDraft(notification, notification.group.id)
+        : standaloneDraft(notification);
   if (!draft) return null;
   return {
     ...draft,

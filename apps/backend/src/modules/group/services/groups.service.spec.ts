@@ -1,12 +1,16 @@
 import { ActivitiesService } from '@/modules/activity/services/activities.service';
+import { FriendRelation } from '@/modules/friendship/domain/friendship';
+import { FriendshipService } from '@/modules/friendship/services/friendship.service';
 import {
   DISCOVER_PAGE_SIZE,
   Group,
+  GroupMember,
   GroupRole,
   NEARBY_GROUPS_LIMIT,
 } from '@/modules/group/domain/group';
 import { GroupRepository } from '@/modules/group/repositories/group.repository';
 import { Identity } from '@/shared/auth/domain/identity';
+import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
 import {
   BadRequestException,
   ForbiddenException,
@@ -15,12 +19,21 @@ import {
 import { mock, MockProxy } from 'jest-mock-extended';
 import { GroupsService } from './groups.service';
 
+// #239: nobody is blocked here; blocks have tests of their own.
+const noBlocks = (): MockProxy<UserBlockVisibility> => {
+  const blocks = mock<UserBlockVisibility>();
+  blocks.hiddenFor.mockResolvedValue([]);
+  blocks.hiddenFrom.mockResolvedValue([]);
+  return blocks;
+};
+
 const aGroup = (overrides: Partial<Group> = {}): Group => ({
   id: 'g1',
   name: 'Čtvrteční florbalisté',
   description: 'Hrajeme každý čtvrtek.',
   locationName: 'Praha 8',
   usualSchedule: 'Čtvrtky 19:00',
+  tagline: null,
   visibility: 'PUBLIC',
   status: 'ACTIVE',
   createdAt: new Date('2026-01-01T12:00:00Z'),
@@ -32,6 +45,12 @@ const aGroup = (overrides: Partial<Group> = {}): Group => ({
     defaultMaxParticipants: 12,
   },
   memberCount: 1,
+  isActive: false,
+  approvalMode: 'APPROVAL',
+  meetingDays: [],
+  latitude: null,
+  longitude: null,
+  nextEvent: null,
   ...overrides,
 });
 
@@ -39,6 +58,9 @@ const input = {
   name: 'Čtvrteční florbalisté',
   activityId: 'a1',
   description: 'Hrajeme každý čtvrtek.',
+  locationName: 'Praha 8',
+  latitude: 50.1297,
+  longitude: 14.4421,
 };
 
 describe('GroupsService', () => {
@@ -48,9 +70,25 @@ describe('GroupsService', () => {
     const repository = mock<GroupRepository>();
     const activities = mock<ActivitiesService>();
     activities.isAvailable.mockResolvedValue(isActivityAvailable);
+    const friendship = mock<FriendshipService>();
+    friendship.relationsWith.mockImplementation((_viewerId, ids) =>
+      Promise.resolve(
+        new Map(
+          ids.map((id): [string, FriendRelation] => [
+            id,
+            id === 'friend' ? 'friends' : 'none',
+          ]),
+        ),
+      ),
+    );
     return {
       repository,
-      service: new GroupsService(repository, activities),
+      service: new GroupsService(
+        repository,
+        activities,
+        friendship,
+        noBlocks(),
+      ),
     };
   };
 
@@ -123,6 +161,27 @@ describe('GroupsService', () => {
     await expect(service.getPublicGroup('g1')).resolves.toBe(group);
   });
 
+  // #239: a group's next event is not shown when the one who runs it is
+  // blocked from the viewer, so the repository is told who to leave out.
+  it('leaves the events of blocked people out of the group it shows', async () => {
+    const repository = mock<GroupRepository>();
+    repository.getGroupById.mockResolvedValue(aGroup());
+    repository.getMemberRole.mockResolvedValue(null);
+    repository.listAdminIds.mockResolvedValue([]);
+    const blocks = mock<UserBlockVisibility>();
+    blocks.hiddenFor.mockResolvedValue(['blocker']);
+    const service = new GroupsService(
+      repository,
+      mock<ActivitiesService>(),
+      mock<FriendshipService>(),
+      blocks,
+    );
+
+    await service.getPublicGroup('g1', { id: 'u1' } as Identity);
+
+    expect(repository.getGroupById).toHaveBeenCalledWith('g1', ['blocker']);
+  });
+
   it.each([
     ['private', { visibility: 'PRIVATE' as const }],
     ['cancelled', { status: 'CANCELLED' as const }],
@@ -141,6 +200,93 @@ describe('GroupsService', () => {
 
     await expect(service.getMemberRole('g1', 'u1')).resolves.toBe('MEMBER');
     expect(repository.getMemberRole).toHaveBeenCalledWith('g1', 'u1');
+  });
+
+  describe('changing a group (ADR-0028)', () => {
+    it('lets an admin change it, and nobody else', async () => {
+      const { repository, service } = setup();
+      repository.getGroupAccess.mockResolvedValue(aGroup());
+      repository.updateGroup.mockResolvedValue(
+        aGroup({ approvalMode: 'OPEN' }),
+      );
+      repository.getMemberRole.mockResolvedValue('ADMIN');
+      const admin = { id: 'u1' } as Identity;
+
+      await service.updateGroup('g1', admin, { approvalMode: 'OPEN' });
+      expect(repository.updateGroup).toHaveBeenCalledWith('g1', {
+        approvalMode: 'OPEN',
+      });
+
+      repository.getMemberRole.mockResolvedValue('MEMBER');
+      await expect(
+        service.updateGroup('g1', admin, { approvalMode: 'APPROVAL' }),
+      ).rejects.toBeInstanceOf(NotFoundException);
+    });
+
+    // ADR-0028: the pin must not disagree with the name of the place.
+    it.each([
+      [{ locationName: 'Brno' }],
+      [{ latitude: 49.2 }],
+      [{ locationName: 'Brno', latitude: 49.2 }],
+    ])('refuses a place without all of its parts: %j', async (place) => {
+      const { repository, service } = setup();
+      repository.getGroupAccess.mockResolvedValue(aGroup());
+      repository.getMemberRole.mockResolvedValue('OWNER');
+
+      await expect(
+        service.updateGroup('g1', { id: 'u1' } as Identity, place),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(repository.updateGroup).not.toHaveBeenCalled();
+    });
+
+    // `PartialType` lets null through; only the tagline and the schedule can go.
+    it.each([
+      [{ locationName: null, latitude: null, longitude: null }],
+      [{ name: null }],
+      [{ approvalMode: null }],
+    ])('refuses to take away what a group needs: %j', async (change) => {
+      const { repository, service } = setup();
+      repository.getGroupAccess.mockResolvedValue(aGroup());
+      repository.getMemberRole.mockResolvedValue('OWNER');
+
+      await expect(
+        service.updateGroup(
+          'g1',
+          { id: 'u1' } as Identity,
+          change as unknown as Parameters<typeof service.updateGroup>[2],
+        ),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(repository.updateGroup).not.toHaveBeenCalled();
+    });
+
+    it('lets the tagline and the schedule be taken away', async () => {
+      const { repository, service } = setup();
+      repository.getGroupAccess.mockResolvedValue(aGroup());
+      repository.getMemberRole.mockResolvedValue('OWNER');
+      repository.updateGroup.mockResolvedValue(aGroup());
+
+      await service.updateGroup('g1', { id: 'u1' } as Identity, {
+        tagline: null,
+        usualSchedule: null,
+      });
+
+      expect(repository.updateGroup).toHaveBeenCalledWith('g1', {
+        tagline: null,
+        usualSchedule: null,
+      });
+    });
+
+    it('takes a whole place', async () => {
+      const { repository, service } = setup();
+      repository.getGroupAccess.mockResolvedValue(aGroup());
+      repository.getMemberRole.mockResolvedValue('OWNER');
+      repository.updateGroup.mockResolvedValue(aGroup());
+      const place = { locationName: 'Brno', latitude: 49.2, longitude: 16.6 };
+
+      await service.updateGroup('g1', { id: 'u1' } as Identity, place);
+
+      expect(repository.updateGroup).toHaveBeenCalledWith('g1', place);
+    });
   });
 
   describe('managing a group (F-07.3)', () => {
@@ -183,6 +329,27 @@ describe('GroupsService', () => {
       repository.getMemberRole.mockResolvedValue('MEMBER');
       repository.listMembers.mockResolvedValue([]);
       await expect(service.listMembers('g1', user)).resolves.toEqual([]);
+    });
+
+    // #225: the list says where the viewer stands with each member.
+    it("gives each member the viewer's friendship to them", async () => {
+      const { repository, service } = setup();
+      repository.getMemberRole.mockResolvedValue('MEMBER');
+      const member = (userId: string): GroupMember => ({
+        userId,
+        name: userId,
+        image: null,
+        role: 'MEMBER',
+        joinedAt: new Date('2026-11-01T10:00:00Z'),
+      });
+      repository.listMembers.mockResolvedValue([
+        member('friend'),
+        member('stranger'),
+      ]);
+      await expect(service.listMembers('g1', user)).resolves.toEqual([
+        expect.objectContaining({ userId: 'friend', relation: 'friends' }),
+        expect.objectContaining({ userId: 'stranger', relation: 'none' }),
+      ]);
     });
   });
 
@@ -388,6 +555,7 @@ describe('GroupsService', () => {
         'u1',
         'Praha',
         NEARBY_GROUPS_LIMIT,
+        [],
       );
     });
 
@@ -421,6 +589,8 @@ describe('GroupsService', () => {
       'u1',
       DISCOVER_PAGE_SIZE,
       'g0',
+      { activityIds: [] },
+      [],
     );
   });
 
@@ -436,6 +606,51 @@ describe('GroupsService', () => {
       undefined,
       DISCOVER_PAGE_SIZE,
       undefined,
+      { activityIds: [] },
+      [],
     );
+  });
+
+  it('passes the filter of the discover list on', async () => {
+    const { repository, service } = setup();
+    repository.listDiscoverableGroups.mockResolvedValue({
+      items: [],
+      nextCursor: null,
+    });
+    const filter = { activityIds: ['a1'], search: 'volej', location: 'Praha' };
+
+    await service.discoverGroups(undefined, undefined, filter);
+    expect(repository.listDiscoverableGroups).toHaveBeenCalledWith(
+      undefined,
+      DISCOVER_PAGE_SIZE,
+      undefined,
+      filter,
+      [],
+    );
+  });
+
+  // #238: private and cancelled groups too.
+  describe('getGroupForAdministration', () => {
+    it('returns a private group with its members', async () => {
+      const { repository, service } = setup();
+      const group = aGroup({ visibility: 'PRIVATE', status: 'CANCELLED' });
+      repository.getGroupById.mockResolvedValue(group);
+      repository.listMembers.mockResolvedValue([]);
+
+      await expect(service.getGroupForAdministration('g1')).resolves.toEqual({
+        group,
+        members: [],
+      });
+    });
+
+    it('is not found for an unknown group', async () => {
+      const { repository, service } = setup();
+      repository.getGroupById.mockResolvedValue(null);
+
+      await expect(
+        service.getGroupForAdministration('missing'),
+      ).rejects.toBeInstanceOf(NotFoundException);
+      expect(repository.listMembers).not.toHaveBeenCalled();
+    });
   });
 });

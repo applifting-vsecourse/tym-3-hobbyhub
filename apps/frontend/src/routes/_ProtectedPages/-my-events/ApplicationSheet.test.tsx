@@ -41,22 +41,28 @@ const event = (overrides: Partial<EventListItem> = {}): EventListItem => ({
   imageUrl: null,
   startAt: new Date(2026, 9, 22, 19, 0),
   endAt: new Date(2026, 9, 22, 21, 0),
-  venueType: "PUBLIC_VENUE",
+  venueType: "PLACE",
+  isAddressPublic: true,
   placeName: "ZŠ Kobylisy",
   district: "Praha 8",
   city: "Praha",
   level: "Pokročilí",
   latitude: null,
   longitude: null,
+  approximateRadiusM: null,
   distanceKm: null,
   activity: { id: "a1", name: "Florbal", icon: "florbal" },
   minParticipants: 8,
   maxParticipants: 10,
   takenCount: 7,
+  organizerName: "Jana Nováková",
+  group: null,
+  contributionAmount: null,
+  isPromoted: false,
   ...overrides,
 })
 
-const waiting: MyApplication = { status: "PENDING", event: event() }
+const waiting: MyApplication = { status: "PENDING", canRateOrganizer: false, event: event() }
 
 const OPEN: ApplicationSheetState = { eventId: "e1", step: "withdraw" }
 

@@ -18,11 +18,13 @@ export class EmailDeliveryRepository {
         critical: email.critical,
         status: email.skipReason ? 'SKIPPED' : 'PENDING',
         skipReason: email.skipReason ?? null,
-        recipientId: email.recipientId,
+        recipientId: email.recipientId ?? null,
+        administratorId: email.administratorId ?? null,
         toAddress: email.to,
         subject: email.subject,
         html: email.html,
         notificationId: email.notificationId ?? null,
+        validUntil: email.validUntil ?? null,
         createdAt: now,
         nextAttemptAt: now,
       })),
@@ -51,6 +53,7 @@ export class EmailDeliveryRepository {
         subject: true,
         html: true,
         attempts: true,
+        validUntil: true,
       },
     });
     return rows.map(({ toAddress, ...row }) => ({ ...row, to: toAddress }));
@@ -132,6 +135,18 @@ export class EmailDeliveryRepository {
     await this.prisma.emailDelivery.update({
       where: { id },
       data: { status: 'FAILED', attempts, lastError: error, html: '' },
+    });
+  }
+
+  // #300: only what still waits; the HTML goes as with any finished e-mail.
+  async withdrawPending(notificationIds: readonly string[]): Promise<void> {
+    if (notificationIds.length === 0) return;
+    await this.prisma.emailDelivery.updateMany({
+      where: {
+        notificationId: { in: [...notificationIds] },
+        status: 'PENDING',
+      },
+      data: { status: 'SKIPPED', skipReason: 'WITHDRAWN', html: '' },
     });
   }
 

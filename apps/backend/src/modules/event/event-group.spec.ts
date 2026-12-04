@@ -14,6 +14,13 @@ import {
 } from '@/generated/prisma/client';
 import { EventRepository } from './repositories/event.repository';
 
+// ADR-0022: hidden means since when and why (CHECK event_hidden_all_or_nothing).
+const HIDDEN = {
+  isHidden: true,
+  hiddenAt: new Date('2030-01-01T00:00:00Z'),
+  hiddenReason: 'Skryto správcem v testu.',
+} as const;
+
 const describeDb = process.env.DB_TESTS ? describe : describe.skip;
 
 type GroupFixture = {
@@ -73,7 +80,11 @@ describeDb('EventRepository: group events', () => {
   const aGroup = async (): Promise<GroupFixture> => {
     const organizerId = await aUser();
     const category = await prisma.activityCategory.create({
-      data: { name: `cat-${random()}` },
+      data: {
+        name: `cat-${random()}`,
+        icon: `cat-${random()}`,
+        order: Math.floor(Math.random() * 2_000_000_000),
+      },
     });
     created.categoryIds.push(category.id);
     const activity = await prisma.activity.create({
@@ -108,7 +119,7 @@ describeDb('EventRepository: group events', () => {
         description: 'Test',
         status: EventStatus.PUBLISHED,
         approvalMode: ApprovalMode.MANUAL,
-        venueType: VenueType.PUBLIC_VENUE,
+        venueType: VenueType.PLACE,
         startAt: start,
         endAt: new Date(start.getTime() + 2 * 3600 * 1000),
         minParticipants: 2,
@@ -161,7 +172,7 @@ describeDb('EventRepository: group events', () => {
     await anEvent(group, 13, { visibility: EventVisibility.GROUP_ONLY });
     await anEvent(group, 14, { status: EventStatus.DRAFT });
     await anEvent(group, 15, { visibility: EventVisibility.PRIVATE });
-    await anEvent(group, 16, { isHidden: true });
+    await anEvent(group, 16, HIDDEN);
     const other = await aGroup();
     await anEvent(other, 12);
 

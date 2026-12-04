@@ -1,10 +1,19 @@
 import { Notification } from '@/modules/notification/domain/notification';
 import { NotificationRepository } from '@/modules/notification/repositories/notification.repository';
 import { Identity } from '@/shared/auth/domain/identity';
+import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
 import { Logger, NotFoundException } from '@nestjs/common';
 import { mock, MockProxy } from 'jest-mock-extended';
 import { NotificationEmailsService } from './notification-emails.service';
 import { NotificationsService } from './notifications.service';
+
+// #239: nobody is blocked here; blocks have tests of their own.
+const noBlocks = (): MockProxy<UserBlockVisibility> => {
+  const blocks = mock<UserBlockVisibility>();
+  blocks.mutedFor.mockResolvedValue([]);
+  blocks.notHearingFrom.mockResolvedValue([]);
+  return blocks;
+};
 
 const user = { id: 'u1' } as Identity;
 const now = new Date('2030-01-01T12:00:00Z');
@@ -21,6 +30,7 @@ const aNotification = (
   actor: { id: 'u2', name: 'Honza' },
   event: { id: 'e1', title: 'Čtvrteční florbal' },
   group: null,
+  friendRequest: null,
   ...overrides,
 });
 
@@ -37,9 +47,67 @@ describe('NotificationsService', () => {
     return {
       repository,
       emails,
-      service: new NotificationsService(repository, emails),
+      service: new NotificationsService(repository, emails, noBlocks()),
     };
   };
+
+  describe('the promotion of an event (#300)', () => {
+    it('invites the people picked, by the organizer', async () => {
+      const { repository, service } = setup();
+
+      await service.notifyEventPromoted({
+        event: { id: 'e1', startAt: now },
+        activity: 'Florbal',
+        city: 'Praha',
+        recipientIds: ['u1', 'u2'],
+        promotedBy: { id: 'organizer' },
+      });
+
+      expect(repository.createForRecipients).toHaveBeenCalledWith({
+        type: 'EVENT_PROMOTED',
+        recipientIds: ['u1', 'u2'],
+        actorId: 'organizer',
+        eventId: 'e1',
+        payload: {
+          startsAt: now.toISOString(),
+          promotion: { activity: 'Florbal', city: 'Praha' },
+        },
+      });
+    });
+
+    it('takes back the waiting e-mails and keeps the bell', async () => {
+      const { repository, emails, service } = setup();
+      repository.findIdsOfEvent.mockResolvedValue(['n1', 'n2']);
+
+      await service.withdrawEventPromotion({ id: 'e1' });
+
+      expect(emails.withdrawFor).toHaveBeenCalledWith(['n1', 'n2']);
+      expect(repository.deleteByIds).not.toHaveBeenCalled();
+    });
+
+    it('takes the bell too once the event is gone for the invited', async () => {
+      const { repository, emails, service } = setup();
+      repository.findIdsOfEvent.mockResolvedValue(['n1']);
+
+      await service.withdrawEventPromotion({ id: 'e1' }, { isEventGone: true });
+
+      expect(emails.withdrawFor).toHaveBeenCalledWith(['n1']);
+      expect(repository.deleteByIds).toHaveBeenCalledWith(['n1']);
+    });
+
+    it('never fails the change of the event', async () => {
+      const { repository, service } = setup();
+      const error = jest
+        .spyOn(Logger.prototype, 'error')
+        .mockImplementation(() => undefined);
+      repository.findIdsOfEvent.mockRejectedValue(new Error('down'));
+
+      await expect(
+        service.withdrawEventPromotion({ id: 'e1' }),
+      ).resolves.toBeUndefined();
+      error.mockRestore();
+    });
+  });
 
   describe('the recipient', () => {
     it('reads their own notifications, a page at a time', async () => {
@@ -54,6 +122,7 @@ describe('NotificationsService', () => {
         'u1',
         { limit: 20, offset: 0 },
         {},
+        [],
       );
     });
 
@@ -71,6 +140,7 @@ describe('NotificationsService', () => {
         'u1',
         { limit: 10, offset: 10 },
         { read: false, kind: 'events' },
+        [],
       );
     });
 
@@ -238,6 +308,56 @@ describe('NotificationsService', () => {
     });
   });
 
+  describe('an event an administrator hid or brought back (#239)', () => {
+    const people = {
+      event: { id: 'e1' },
+      organizerIds: ['organizer', 'co-organizer'],
+      participantIds: ['p1', 'organizer'],
+      applicantIds: ['a1'],
+      waitlistedIds: ['w1', 'p1'],
+    };
+
+    it('tells the organizers why, the others only that it is gone', async () => {
+      const { repository, service } = setup();
+
+      await service.notifyEventHidden({ ...people, reason: 'Spam a reklama.' });
+
+      expect(repository.createForRecipients).toHaveBeenCalledWith({
+        type: 'EVENT_HIDDEN',
+        recipientIds: ['organizer', 'co-organizer'],
+        actorId: null,
+        eventId: 'e1',
+        payload: { reason: 'Spam a reklama.' },
+      });
+      expect(repository.createForRecipients).toHaveBeenCalledWith({
+        type: 'EVENT_HIDDEN',
+        recipientIds: ['p1', 'a1', 'w1'],
+        actorId: null,
+        eventId: 'e1',
+      });
+    });
+
+    it('tells the same people it is back, with no reason', async () => {
+      const { repository, service } = setup();
+
+      await service.notifyEventRestored(people);
+
+      expect(repository.createForRecipients).toHaveBeenCalledWith({
+        type: 'EVENT_RESTORED',
+        recipientIds: ['organizer', 'co-organizer'],
+        actorId: null,
+        eventId: 'e1',
+        payload: {},
+      });
+      expect(repository.createForRecipients).toHaveBeenCalledWith({
+        type: 'EVENT_RESTORED',
+        recipientIds: ['p1', 'a1', 'w1'],
+        actorId: null,
+        eventId: 'e1',
+      });
+    });
+  });
+
   describe('a cancelled event', () => {
     it('tells the participants and the people still waiting', async () => {
       const { repository, service } = setup();
@@ -265,6 +385,166 @@ describe('NotificationsService', () => {
         participantIds: [],
         applicantIds: [],
         cancelledBy: { id: 'organizer' },
+      });
+
+      expect(repository.createForRecipients).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('a reminder before the start (#233)', () => {
+    const occupancy = {
+      occupiedSpots: 7,
+      maxParticipants: 12,
+      missingToMinimum: 1,
+    };
+    const startAt = new Date('2030-01-02T17:00:00Z');
+
+    it('tells the organizers how full it is and the participants when it starts', async () => {
+      const { repository, service } = setup();
+
+      await service.notifyEventReminder({
+        event: { id: 'e1' },
+        reminder: 'DAY',
+        startAt,
+        organizerIds: ['organizer', 'co-organizer'],
+        participantIds: ['p1', 'organizer', 'p2'],
+        occupancy,
+      });
+
+      expect(repository.createForRecipients).toHaveBeenCalledWith({
+        type: 'HOSTED_EVENT_REMINDER',
+        recipientIds: ['organizer', 'co-organizer'],
+        actorId: null,
+        eventId: 'e1',
+        payload: {
+          reminder: 'DAY',
+          startsAt: '2030-01-02T17:00:00.000Z',
+          occupancy,
+        },
+      });
+      // The organizer with a seat gets only their own version.
+      expect(repository.createForRecipients).toHaveBeenCalledWith({
+        type: 'EVENT_REMINDER',
+        recipientIds: ['p1', 'p2'],
+        actorId: null,
+        eventId: 'e1',
+        payload: { reminder: 'DAY', startsAt: '2030-01-02T17:00:00.000Z' },
+      });
+    });
+
+    it('writes no participant reminder for an event nobody joined', async () => {
+      const { repository, service } = setup();
+
+      await service.notifyEventReminder({
+        event: { id: 'e1' },
+        reminder: 'TWO_HOURS',
+        startAt,
+        organizerIds: ['organizer'],
+        participantIds: [],
+        occupancy,
+      });
+
+      expect(repository.createForRecipients).toHaveBeenCalledTimes(1);
+      expect(repository.createForRecipients).toHaveBeenCalledWith(
+        expect.objectContaining({ type: 'HOSTED_EVENT_REMINDER' }),
+      );
+    });
+  });
+
+  // #236, ADR-0027: the calls to rate an event.
+  describe('notifyRatingPrompt', () => {
+    const deadline = new Date('2030-01-09T19:00:00Z');
+
+    it('writes one call to the organizer and one to each participant', async () => {
+      const { repository, service } = setup();
+
+      await service.notifyRatingPrompt({
+        event: { id: 'e1' },
+        prompt: 'FIRST',
+        deadline,
+        organizerId: 'organizer',
+        participantIds: ['p1', 'p2'],
+      });
+
+      const payload = {
+        prompt: 'FIRST',
+        deadline: '2030-01-09T19:00:00.000Z',
+      };
+      expect(repository.createForRecipients).toHaveBeenCalledWith({
+        type: 'HOSTED_RATING_PROMPT',
+        recipientIds: ['organizer'],
+        actorId: null,
+        eventId: 'e1',
+        payload,
+      });
+      expect(repository.createForRecipients).toHaveBeenCalledWith({
+        type: 'RATING_PROMPT',
+        recipientIds: ['p1', 'p2'],
+        actorId: null,
+        eventId: 'e1',
+        payload,
+      });
+    });
+
+    it('writes nothing to an organizer with nobody left to rate', async () => {
+      const { repository, service } = setup();
+
+      await service.notifyRatingPrompt({
+        event: { id: 'e1' },
+        prompt: 'LAST_CALL',
+        deadline,
+        organizerId: null,
+        participantIds: ['p1'],
+      });
+
+      expect(repository.createForRecipients).toHaveBeenCalledTimes(1);
+      expect(repository.createForRecipients).toHaveBeenCalledWith(
+        expect.objectContaining({ type: 'RATING_PROMPT' }),
+      );
+    });
+  });
+
+  // #232: a seat freed up on a full event.
+  describe('notifySpotAvailable', () => {
+    it('tells every watcher once, without naming who freed the seat', async () => {
+      const { repository, emails, service } = setup();
+
+      await service.notifySpotAvailable({
+        event: { id: 'e1' },
+        watcherIds: ['w1', 'w2', 'w1'],
+        freedBy: { id: 'leaver' },
+      });
+
+      expect(repository.createForRecipients).toHaveBeenCalledWith({
+        type: 'SPOT_AVAILABLE',
+        recipientIds: ['w1', 'w2'],
+        actorId: null,
+        eventId: 'e1',
+      });
+      expect(emails.queueFor).toHaveBeenCalledWith(['n1']);
+    });
+
+    it('leaves out whoever freed the seat', async () => {
+      const { repository, service } = setup();
+
+      await service.notifySpotAvailable({
+        event: { id: 'e1' },
+        watcherIds: ['leaver', 'w1'],
+        freedBy: { id: 'leaver' },
+      });
+
+      expect(repository.createForRecipients).toHaveBeenCalledWith(
+        expect.objectContaining({ recipientIds: ['w1'] }),
+      );
+    });
+
+    it('writes nothing when nobody watches', async () => {
+      const { repository, service } = setup();
+
+      await service.notifySpotAvailable({
+        event: { id: 'e1' },
+        watcherIds: [],
+        freedBy: null,
       });
 
       expect(repository.createForRecipients).not.toHaveBeenCalled();
@@ -306,6 +586,84 @@ describe('NotificationsService', () => {
         groupId: 'g1',
         payload: { decision: 'APPROVED' },
       });
+    });
+  });
+
+  describe('a friend request (#228)', () => {
+    it('tells the recipient, linked to the request', async () => {
+      const { repository, emails, service } = setup();
+
+      await service.notifyFriendRequest({
+        request: { id: 'fr1' },
+        sender: { id: 'sender' },
+        recipientId: 'recipient',
+      });
+
+      expect(repository.createForRecipients).toHaveBeenCalledWith({
+        type: 'FRIEND_REQUEST',
+        recipientIds: ['recipient'],
+        actorId: 'sender',
+        friendRequestId: 'fr1',
+      });
+      expect(emails.queueFor).toHaveBeenCalledWith(['n1']);
+    });
+
+    it('tells the sender the request was accepted', async () => {
+      const { repository, service } = setup();
+
+      await service.notifyFriendRequestAccepted({
+        request: { id: 'fr1' },
+        senderId: 'sender',
+        acceptedBy: { id: 'recipient' },
+      });
+
+      expect(repository.createForRecipients).toHaveBeenCalledWith({
+        type: 'FRIEND_REQUEST_ACCEPTED',
+        recipientIds: ['sender'],
+        actorId: 'recipient',
+        friendRequestId: 'fr1',
+      });
+    });
+
+    it('removes the notifications of a withdrawn request', async () => {
+      const { repository, service } = setup();
+      repository.deleteOfFriendRequest.mockResolvedValue(1);
+
+      await service.removeFriendRequestNotifications({ id: 'fr1' });
+
+      expect(repository.deleteOfFriendRequest).toHaveBeenCalledWith('fr1');
+    });
+
+    it('marks the notification of a decided request read', async () => {
+      const { repository, service } = setup();
+      repository.markReadOfFriendRequest.mockResolvedValue(1);
+
+      await service.markFriendRequestNotificationRead(
+        { id: 'recipient' },
+        { id: 'fr1' },
+        now,
+      );
+
+      expect(repository.markReadOfFriendRequest).toHaveBeenCalledWith(
+        'recipient',
+        'fr1',
+        now,
+      );
+    });
+
+    it('logs a failed removal instead of failing the withdrawal', async () => {
+      const { repository, service } = setup();
+      repository.deleteOfFriendRequest.mockRejectedValue(new Error('db down'));
+      const error = jest
+        .spyOn(Logger.prototype, 'error')
+        .mockImplementation(() => undefined);
+
+      await expect(
+        service.removeFriendRequestNotifications({ id: 'fr1' }),
+      ).resolves.toBeUndefined();
+
+      expect(error).toHaveBeenCalled();
+      error.mockRestore();
     });
   });
 

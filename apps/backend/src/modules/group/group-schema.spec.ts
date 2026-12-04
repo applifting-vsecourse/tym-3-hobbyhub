@@ -52,7 +52,11 @@ describeDb('group schema constraints', () => {
     data: Partial<Prisma.GroupUncheckedCreateInput> = {},
   ): Promise<Group> => {
     const category = await tx.activityCategory.create({
-      data: { name: `cat-${unique()}` },
+      data: {
+        name: `cat-${unique()}`,
+        icon: `cat-${unique()}`,
+        order: Math.floor(Math.random() * 2_000_000_000),
+      },
     });
     const activity = await tx.activity.create({
       data: {
@@ -102,6 +106,46 @@ describeDb('group schema constraints', () => {
   it('rejects a name shorter than 3 characters', async () => {
     await expect(
       inRolledBackTransaction((tx) => createGroup(tx, { name: '  ab ' })),
+    ).rejects.toThrow();
+  });
+
+  it('rejects a meeting day outside Monday to Sunday', async () => {
+    await expect(
+      inRolledBackTransaction((tx) => createGroup(tx, { meetingDays: [0] })),
+    ).rejects.toThrow();
+    await expect(
+      inRolledBackTransaction((tx) => createGroup(tx, { meetingDays: [8] })),
+    ).rejects.toThrow();
+    await expect(
+      inRolledBackTransaction((tx) =>
+        createGroup(tx, { meetingDays: [1, 4, 7] }),
+      ),
+    ).resolves.toBeUndefined();
+  });
+
+  it('wants both coordinates of the place or neither', async () => {
+    await expect(
+      inRolledBackTransaction((tx) =>
+        createGroup(tx, { locationLatitude: 50.1 }),
+      ),
+    ).rejects.toThrow();
+    await expect(
+      inRolledBackTransaction((tx) =>
+        createGroup(tx, { locationLatitude: 50.1, locationLongitude: 14.4 }),
+      ),
+    ).resolves.toBeUndefined();
+  });
+
+  it('counts the tagline in characters, not UTF-16 units', async () => {
+    await expect(
+      inRolledBackTransaction((tx) =>
+        createGroup(tx, { tagline: '🏐'.repeat(120) }),
+      ),
+    ).resolves.toBeUndefined();
+    await expect(
+      inRolledBackTransaction((tx) =>
+        createGroup(tx, { tagline: '🏐'.repeat(121) }),
+      ),
     ).rejects.toThrow();
   });
 

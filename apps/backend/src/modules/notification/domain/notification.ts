@@ -20,6 +20,16 @@ export const NOTIFICATION_TYPES = [
   'MONTHLY_RECOMMENDATION',
   'EVENT_CHANGED',
   'EVENT_CANCELLED',
+  'EVENT_HIDDEN',
+  'EVENT_RESTORED',
+  'REPORT_RESOLVED',
+  'EVENT_REMINDER',
+  'HOSTED_EVENT_REMINDER',
+  'RATING_PROMPT',
+  'HOSTED_RATING_PROMPT',
+  'FRIEND_REQUEST',
+  'FRIEND_REQUEST_ACCEPTED',
+  'EVENT_PROMOTED',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
@@ -40,10 +50,25 @@ export const NOTIFICATION_TYPES_BY_KIND = {
     'PARTICIPANT_CANCELLED',
     'CONFIRMATION_PROMPT',
     'SPOT_AVAILABLE',
+    // #228: a friend request and its acceptance are requests too.
+    'FRIEND_REQUEST',
+    'FRIEND_REQUEST_ACCEPTED',
   ],
-  events: ['EVENT_CHANGED', 'EVENT_CANCELLED', 'EVENT_BOARD'],
+  events: [
+    'EVENT_CHANGED',
+    'EVENT_CANCELLED',
+    'EVENT_HIDDEN',
+    'EVENT_RESTORED',
+    'EVENT_BOARD',
+    'EVENT_REMINDER',
+    'HOSTED_EVENT_REMINDER',
+    'RATING_PROMPT',
+    'HOSTED_RATING_PROMPT',
+    // #300: a paid invitation to an event the person may like.
+    'EVENT_PROMOTED',
+  ],
   groups: ['GROUP_INVITATION'],
-  other: ['ONBOARDING_SERIES', 'MONTHLY_RECOMMENDATION'],
+  other: ['ONBOARDING_SERIES', 'MONTHLY_RECOMMENDATION', 'REPORT_RESOLVED'],
 } as const satisfies Record<NotificationKind, readonly NotificationType[]>;
 
 export const notificationTypesOf = (
@@ -64,6 +89,24 @@ export type Decision = (typeof DECISIONS)[number];
 export const EVENT_CHANGES = ['TIME', 'PLACE'] as const;
 export type EventChange = (typeof EVENT_CHANGES)[number];
 
+// #233, ADR-0021: which reminder before the start: 24 hours, or 2 hours. The
+// same values as the `event_reminder_kind` enum.
+export const EVENT_REMINDERS = ['DAY', 'TWO_HOURS'] as const;
+export type EventReminderKind = (typeof EVENT_REMINDERS)[number];
+
+// HOSTED_EVENT_REMINDER: how full the event was when the reminder went out.
+export type ReminderOccupancy = {
+  occupiedSpots: number;
+  maxParticipants: number;
+  missingToMinimum: number;
+};
+
+// #236, ADR-0027: which call to rate an event: FIRST two hours after its end,
+// LAST_CALL on the last day of the rating period. The same values as the
+// `rating_prompt_kind` enum.
+export const RATING_PROMPTS = ['FIRST', 'LAST_CALL'] as const;
+export type RatingPromptKind = (typeof RATING_PROMPTS)[number];
+
 // What the text needs besides the linked rows. Every field is optional; which
 // ones a type carries is written next to each `notify…` method of the service.
 export type NotificationPayload = {
@@ -74,11 +117,45 @@ export type NotificationPayload = {
   message?: string;
   // EVENT_CHANGED
   changes?: EventChange[];
+  // EVENT_HIDDEN, to the organizers only: why the administrator hid it
+  // (ADR-0022). Everyone else learns only that it is gone.
+  reason?: string;
+  // EVENT_REMINDER, HOSTED_EVENT_REMINDER
+  reminder?: EventReminderKind;
+  // EVENT_REMINDER, HOSTED_EVENT_REMINDER: the start the reminder was for, an
+  // ISO date (JSON has no dates). EVENT_PROMOTED: the start the invitation
+  // was for.
+  startsAt?: string;
+  // HOSTED_EVENT_REMINDER
+  occupancy?: ReminderOccupancy;
+  // RATING_PROMPT, HOSTED_RATING_PROMPT
+  prompt?: RatingPromptKind;
+  // RATING_PROMPT, HOSTED_RATING_PROMPT: the last moment to rate, an ISO date.
+  deadline?: string;
+  // EVENT_PROMOTED, for its e-mail only: what is played and in which city;
+  // null for an online event. Never more of the address (ADR-0034).
+  promotion?: { activity: string; city: string | null };
 };
 
 export type NotificationPerson = { id: string; name: string };
 export type NotificationEvent = { id: string; title: string };
 export type NotificationGroup = { id: string; name: string };
+
+// #228: the states of a friend request, as the friendship module has them
+// (ADR-0026). This module imports no other one, so it keeps its own copy.
+export const FRIEND_REQUEST_STATUSES = [
+  'PENDING',
+  'ACCEPTED',
+  'REJECTED',
+  'WITHDRAWN',
+] as const;
+export type FriendRequestStatus = (typeof FRIEND_REQUEST_STATUSES)[number];
+// FRIEND_REQUEST: the request it is about and where it stands now, so the
+// bell shows the buttons only while it waits.
+export type NotificationFriendRequest = {
+  id: string;
+  status: FriendRequestStatus;
+};
 
 export type Notification = {
   id: string;
@@ -92,6 +169,7 @@ export type Notification = {
   actor: NotificationPerson | null;
   event: NotificationEvent | null;
   group: NotificationGroup | null;
+  friendRequest: NotificationFriendRequest | null;
 };
 
 export type NotificationPage = { items: Notification[]; total: number };
@@ -105,6 +183,7 @@ export type NewNotification = {
   actorId: string | null;
   eventId?: string;
   groupId?: string;
+  friendRequestId?: string;
   payload?: NotificationPayload;
 };
 

@@ -14,6 +14,7 @@ const THIS_YEAR = 2026;
 const aBody = (
   overrides: Record<string, unknown> = {},
 ): Record<string, unknown> => ({
+  username: 'CaffeinatedDuck',
   gender: 'FEMALE',
   birthYear: 1995,
   termsAccepted: true,
@@ -71,9 +72,18 @@ describe('validateRegistration', () => {
   it('accepts an adult who agreed to the terms and confirmed being 18+', () => {
     expect(validateRegistration(aBody(), TODAY)).toEqual({
       ok: true,
+      username: 'CaffeinatedDuck',
       gender: 'FEMALE',
       birthYear: 1995,
+      preferredLanguage: 'CS',
     });
+  });
+
+  // #262: a new account keeps the language its sign-up was filled in.
+  it('keeps the language the sign-up was filled in', () => {
+    expect(
+      validateRegistration(aBody({ preferredLanguage: 'EN' }), TODAY),
+    ).toMatchObject({ ok: true, preferredLanguage: 'EN' });
   });
 
   it('accepts someone who turns 18 this year', () => {
@@ -83,6 +93,10 @@ describe('validateRegistration', () => {
   });
 
   it.each([
+    ['no nickname', { username: undefined }, 'NICKNAME_INVALID'],
+    ['a short nickname', { username: 'ab' }, 'NICKNAME_TOO_SHORT'],
+    ['a nickname with a space', { username: 'Jan Novak' }, 'NICKNAME_INVALID'],
+    ['a reserved nickname', { username: 'HobbyHubTeam' }, 'NICKNAME_RESERVED'],
     ['no gender', { gender: undefined }, 'INVALID_GENDER'],
     ['an unknown gender', { gender: 'OTHER' }, 'INVALID_GENDER'],
     ['no birth year', { birthYear: undefined }, 'INVALID_BIRTH_YEAR'],
@@ -105,6 +119,12 @@ describe('validateRegistration', () => {
       'a refused confirmation of adulthood',
       { adulthoodConfirmed: false },
       'ADULTHOOD_NOT_CONFIRMED',
+    ],
+    ['an unknown language', { preferredLanguage: 'DE' }, 'INVALID_LANGUAGE'],
+    [
+      'a language in lower case',
+      { preferredLanguage: 'en' },
+      'INVALID_LANGUAGE',
     ],
   ])('rejects %s', (_, overrides, code) => {
     expect(validateRegistration(aBody(overrides), TODAY)).toEqual({

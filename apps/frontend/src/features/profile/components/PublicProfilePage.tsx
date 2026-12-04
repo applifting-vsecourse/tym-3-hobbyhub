@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Navigate } from "@tanstack/react-router"
 import { HTTPError } from "ky"
@@ -11,6 +12,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 
 import { publicProfileQueryOptions } from "@/features/profile/api/profileQueryOptions"
+import type { PublicProfile } from "@/features/profile/api/profileSchemas"
 import { PublicProfileView } from "@/features/profile/components/PublicProfileView"
 
 /**
@@ -21,12 +23,40 @@ export function PublicProfilePage({
   userId,
   ownUserId,
   activityLabel,
+  renderFriendAction,
+  renderEvents,
+  reportAction,
+  blockAction,
 }: {
   userId: string
   /** The signed-in person; their own id leads to Můj profil. */
   ownUserId?: string
   /** Display name of an activity; the activity feature owns the translation. */
   activityLabel: (activity: { name: string; icon: string }) => string
+  /**
+   * #225: what I can do about friendship with the person; the friendship
+   * feature owns it. `reload` fetches the profile again after a change.
+   */
+  renderFriendAction?: (props: {
+    userId: string
+    userName: string
+    relation: PublicProfile["relation"]
+    reload: () => Promise<unknown>
+  }) => ReactNode
+  /**
+   * #226: a friend's events, from the first pages the profile brought; the
+   * event feature owns them. `loadedAt` says how fresh they are.
+   */
+  renderEvents?: (profile: {
+    id: string
+    upcomingEvents: unknown
+    pastEvents: unknown
+    loadedAt: number
+  }) => ReactNode
+  /** "Nahlásit uživatele" (#240) for the loaded profile; the report feature owns it. */
+  reportAction?: (profile: { id: string; name: string }) => ReactNode
+  /** "Zablokovat" or "Odblokovat" (#65) for the loaded profile; the user-block feature owns it. */
+  blockAction?: (profile: { id: string; name: string; isBlockedByMe: boolean }) => ReactNode
 }) {
   const { t } = useTranslation()
   const isOwn = ownUserId === userId
@@ -46,7 +76,7 @@ export function PublicProfilePage({
   return (
     <>
       <Seo title={profile.data?.name ?? t("profile.userProfile.title")} />
-      <section className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-6 md:py-12">
+      <section className="mx-auto flex w-full max-w-column-2xl flex-col gap-6 px-page py-6 md:py-12">
         {profile.isPending ? (
           <div className="flex justify-center py-8">
             <Loader
@@ -75,10 +105,30 @@ export function PublicProfilePage({
             </AlertDescription>
           </Alert>
         ) : (
-          <PublicProfileView
-            profile={profile.data}
-            activityLabel={activityLabel}
-          />
+          <>
+            <PublicProfileView
+              profile={profile.data}
+              activityLabel={activityLabel}
+              friendAction={renderFriendAction?.({
+                userId: profile.data.id,
+                userName: profile.data.name,
+                relation: profile.data.relation,
+                reload: () => profile.refetch(),
+              })}
+              events={renderEvents?.({
+                id: profile.data.id,
+                upcomingEvents: profile.data.upcomingEvents,
+                pastEvents: profile.data.pastEvents,
+                loadedAt: profile.dataUpdatedAt,
+              })}
+            />
+            {reportAction || blockAction ? (
+              <div className="flex flex-col gap-2 border-t border-border pt-4">
+                {blockAction?.(profile.data)}
+                {reportAction?.(profile.data)}
+              </div>
+            ) : null}
+          </>
         )}
       </section>
     </>

@@ -6,8 +6,15 @@
 import 'dotenv/config';
 import { PrismaService } from '@/core/prisma/prisma.service';
 import { EventStatus, Prisma, VenueType } from '@/generated/prisma/client';
-import { EventListPage } from './domain/event';
+import { EventListPage, EventListRanges } from './domain/event';
 import { EventRepository } from './repositories/event.repository';
+
+// ADR-0022: hidden means since when and why (CHECK event_hidden_all_or_nothing).
+const HIDDEN = {
+  isHidden: true,
+  hiddenAt: new Date('2030-01-01T00:00:00Z'),
+  hiddenReason: 'Skryto správcem v testu.',
+} as const;
 
 const describeDb = process.env.DB_TESTS ? describe : describe.skip;
 
@@ -53,7 +60,11 @@ describeDb('public event list search', () => {
           },
         });
         const category = await tx.activityCategory.create({
-          data: { name: `cat-${suffix}` },
+          data: {
+            name: `cat-${suffix}`,
+            icon: `cat-${suffix}`,
+            order: Math.floor(Math.random() * 2_000_000_000),
+          },
         });
         const activityIds: string[] = [];
         for (const [index, name] of ['Šachy', 'Tenis', 'Florbal'].entries()) {
@@ -76,7 +87,8 @@ describeDb('public event list search', () => {
               title: `${MARK} akce ${index}`,
               description: 'Test',
               status: EventStatus.PUBLISHED,
-              venueType: VenueType.PUBLIC_VENUE,
+              venueType: VenueType.PLACE,
+              isAddressPublic: true,
               startAt: start,
               endAt: new Date(start.getTime() + 2 * 3600 * 1000),
               minParticipants: 4,
@@ -107,7 +119,7 @@ describeDb('public event list search', () => {
 
   const search = (
     repository: EventRepository,
-    filter: {
+    filter: EventListRanges & {
       search?: string;
       location?: string;
       activityIds?: string[];
@@ -153,6 +165,58 @@ describeDb('public event list search', () => {
         expect(
           mine(await search(repository, { dateTo: '2030-01-04' })),
         ).toEqual([early]);
+      },
+    );
+  });
+
+  it('narrows by price, duration, capacity and free seats (#214)', async () => {
+    const start = (day: number): Date => new Date(`2030-01-0${day}T18:00:00Z`);
+    const hours = (day: number, h: number): Date =>
+      new Date(start(day).getTime() + h * 3600 * 1000);
+    await withEvents(
+      [
+        // free, 2 hours, holds 8, has room
+        { startAt: start(1), endAt: hours(1, 2) },
+        // 150 CZK, 4 hours, holds 12, full through people outside the app
+        {
+          startAt: start(2),
+          endAt: hours(2, 4),
+          contributionAmount: 150,
+          maxParticipants: 12,
+          externalOccupiedSpots: 12,
+        },
+        // 500 CZK, 1 hour, holds 4
+        {
+          startAt: start(3),
+          endAt: hours(3, 1),
+          contributionAmount: 500,
+          minParticipants: 2,
+          maxParticipants: 4,
+        },
+      ],
+      async (repository, [free, full, small]) => {
+        const found = async (filter: EventListRanges): Promise<string[]> =>
+          (await search(repository, { search: MARK, ...filter })).sort();
+        const ids = (...list: string[]): string[] => list.sort();
+        expect(await found({ priceTo: 0 })).toEqual(ids(free));
+        expect(await found({ priceFrom: 100, priceTo: 200 })).toEqual(
+          ids(full),
+        );
+        expect(await found({ priceFrom: 150 })).toEqual(ids(full, small));
+        expect(
+          await found({ durationHoursFrom: 2, durationHoursTo: 4 }),
+        ).toEqual(ids(free, full));
+        expect(await found({ durationHoursTo: 1 })).toEqual(ids(small));
+        expect(await found({ capacityFrom: 8, capacityTo: 12 })).toEqual(
+          ids(free, full),
+        );
+        expect(await found({ onlyWithFreeSpots: true })).toEqual(
+          ids(free, small),
+        );
+        expect(await found({ onlyWithFreeSpots: false })).toEqual(
+          ids(free, full, small),
+        );
+        expect(await found({ priceFrom: 1000 })).toEqual([]);
       },
     );
   });
@@ -206,11 +270,11 @@ describeDb('public event list search', () => {
     );
   });
 
-  it('never finds a private venue by its name', async () => {
+  it('never finds a place by its name when its address is hidden', async () => {
     await withEvents(
       [
         {
-          venueType: VenueType.PRIVATE_VENUE,
+          isAddressPublic: false,
           locationPlaceName: `${MARK} U Nováků doma`,
         },
         { locationPlaceName: `${MARK} Sokolovna` },
@@ -230,7 +294,7 @@ describeDb('public event list search', () => {
     await withEvents(
       [
         {},
-        { isHidden: true },
+        HIDDEN,
         { status: EventStatus.DRAFT },
         {
           startAt: new Date('2020-01-01T18:00:00Z'),
@@ -317,7 +381,7 @@ describeDb('public event list search', () => {
         title: `${MARK} nová akce`,
         activityId: seed.activityId,
         description: 'Test',
-        venueType: 'PUBLIC_VENUE',
+        isAddressPublic: true,
         startAt: new Date('2030-02-01T18:00:00Z'),
         endAt: new Date('2030-02-01T20:00:00Z'),
         location: {
@@ -383,6 +447,72 @@ describeDb('public event list search', () => {
     });
   });
 
+  // #261: only events within the radius of a picked place; online events and
+  // events without a position are left out, the second kind counted.
+  describe('within a radius', () => {
+    const around = { latitude: 50.0875, longitude: 14.4213, radiusKm: 10 };
+    const inRadius = (
+      repository: EventRepository,
+      radiusKm: number,
+    ): Promise<EventListPage> =>
+      repository.getUpcomingPublicEvents(
+        NOW,
+        { limit: 50, offset: 0 },
+        { activityIds: [], search: MARK, around: { ...around, radiusKm } },
+      );
+
+    it('keeps the events inside the radius, nearest first', async () => {
+      await withEvents(
+        [
+          // Brno, about 185 km away.
+          { locationLatitude: 49.1951, locationLongitude: 16.6068 },
+          // Vinohrady, about 2 km away.
+          { locationLatitude: 50.0755, locationLongitude: 14.4378 },
+        ],
+        async (repository, [brno, vinohrady]) => {
+          const small = await inRadius(repository, 10);
+          expect(small.items.map((item) => item.id)).toEqual([vinohrady]);
+          expect(small.total).toBe(1);
+          const large = await inRadius(repository, 200);
+          expect(large.items.map((item) => item.id)).toEqual([vinohrady, brno]);
+        },
+      );
+    });
+
+    it('leaves out events without a position and says how many', async () => {
+      await withEvents(
+        [
+          {},
+          { locationLatitude: 50.0755, locationLongitude: 14.4378 },
+          {
+            // ADR-0033: a hidden address counts by its approximate position.
+            isAddressPublic: false,
+            locationLatitude: 50.0875,
+            locationLongitude: 14.4213,
+          },
+        ],
+        async (repository, [, vinohrady, hidden]) => {
+          const page = await inRadius(repository, 10);
+          expect(page.items.map((item) => item.id).sort()).toEqual(
+            [vinohrady, hidden].sort(),
+          );
+          expect(page.withoutLocationCount).toBe(1);
+        },
+      );
+    });
+
+    it('has no count without a radius', async () => {
+      await withEvents([{}], async (repository) => {
+        const page = await repository.getUpcomingPublicEvents(
+          NOW,
+          { limit: 50, offset: 0 },
+          { activityIds: [], search: MARK },
+        );
+        expect(page.withoutLocationCount).toBeUndefined();
+      });
+    });
+  });
+
   describe('sorted by distance', () => {
     // Staroměstské náměstí in Prague.
     const near = { latitude: 50.0875, longitude: 14.4213 };
@@ -423,29 +553,39 @@ describeDb('public event list search', () => {
       );
     });
 
-    it('puts events without coordinates and private venues last, with no distance', async () => {
+    it('puts events without coordinates last, with no distance', async () => {
       await withEvents(
-        [
-          {},
-          {
-            venueType: VenueType.PRIVATE_VENUE,
-            locationLatitude: 50.0875,
-            locationLongitude: 14.4213,
-          },
-          { locationLatitude: 49.1951, locationLongitude: 16.6068 },
-        ],
-        async (repository, [noCoordinates, privateVenue, brno]) => {
+        [{}, { locationLatitude: 49.1951, locationLongitude: 16.6068 }],
+        async (repository, [noCoordinates, brno]) => {
           const page = await nearest(repository);
           expect(page.items.map((item) => item.id)).toEqual([
             brno,
             noCoordinates,
-            privateVenue,
           ]);
           expect(page.items[1].distanceKm).toBeNull();
-          expect(page.items[2].distanceKm).toBeNull();
-          // A private venue is not put on a map either.
-          expect(page.items[2].latitude).toBeNull();
-          expect(page.items[2].longitude).toBeNull();
+        },
+      );
+    });
+
+    // ADR-0033: the distance to a hidden address is the distance to the middle
+    // of its grid cell, the point the map shows; never to the exact place.
+    it('measures a hidden address from its approximate position', async () => {
+      await withEvents(
+        [
+          {
+            isAddressPublic: false,
+            locationLatitude: near.latitude,
+            locationLongitude: near.longitude,
+          },
+        ],
+        async (repository) => {
+          const [item] = (await nearest(repository)).items;
+          expect(item.latitude).toBeCloseTo(50.085, 6);
+          expect(item.longitude).toBeCloseTo(14.414063, 6);
+          expect(item.approximateRadiusM).toBe(800);
+          // From Staroměstské náměstí to the middle of its cell, not zero.
+          expect(item.distanceKm).toBeGreaterThan(0.5);
+          expect(item.distanceKm).toBeLessThan(0.7);
         },
       );
     });

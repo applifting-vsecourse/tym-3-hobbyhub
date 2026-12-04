@@ -1,15 +1,27 @@
 import { PrismaService } from '@/core/prisma/prisma.service';
+import { createAdministrator } from '@/shared/admin-auth/create-administrator';
+import { AdminAuth } from '@/shared/admin-auth/providers/admin-auth.provider';
 import { BetterAuth } from '@/shared/auth/providers/better-auth.provider';
 import { Config } from '@/shared/config/config.service';
 import { createUser } from './create-user';
+import { seedEventInterests } from './seed-event-interests';
 import { seedEvents, seedLookups } from './seed-events';
 import { seedGroups } from './seed-groups';
 import { seedMembershipRequests } from './seed-membership-requests';
+import {
+  isSeededPlayer,
+  resetExamplePromotions,
+  seedPlayers,
+} from './seed-players';
+import { seedRatings } from './seed-ratings';
+import { seedReports } from './seed-reports';
+import { seedSubscriptions } from './seed-subscriptions';
 
 export const seedDatabase = async (
   prisma: PrismaService,
   config: Config,
   betterAuth: BetterAuth,
+  adminAuth: AdminAuth,
 ): Promise<void> => {
   const auth = betterAuth;
 
@@ -21,74 +33,69 @@ export const seedDatabase = async (
       `Database already has ${existingUsers} user(s) — not touching users. ` +
         'Run `pnpm backend db:reset` to wipe and start over.',
     );
+    await seedAdministrator(adminAuth, config);
     // Lookups, example events and groups are additive, so an existing database
     // gets them too (they skip themselves when already there).
     await seedLookups(prisma);
-    // Administrators run the platform, they do not take part in events.
-    const users = await prisma.user.findMany({
-      where: { role: 'user' },
+    // Databases seeded before #238 still have the old admin as a `User`
+    // ("Admin (Delete in Prod)"); it does not take part in example events.
+    const allUsers = await prisma.user.findMany({
+      where: { email: { not: config.superadminEmail } },
       orderBy: { createdAt: 'asc' },
     });
+    // #300: the players are there to be invited, not to fill the examples.
+    const users = allUsers.filter((user) => !isSeededPlayer(user));
     await seedEvents(prisma, users);
     await seedGroups(prisma, users);
     await seedMembershipRequests(prisma, users);
+    await seedReports(prisma, users);
+    await seedRatings(prisma, users);
+    await seedEventInterests(prisma, users);
+    await seedSubscriptions(prisma, users);
+    await seedPlayers(prisma, auth);
+    await resetExamplePromotions(prisma);
     return;
   }
 
   // Drop existing database data from all tables
   try {
     await prisma.$executeRawUnsafe(
-      'TRUNCATE TABLE "group_membership", "group", "participation", "event", "activity", "activity_category", "level", "cancellation_reason", "session", "account", "verification", "user" RESTART IDENTITY CASCADE;',
+      'TRUNCATE TABLE "group_membership", "group", "participation", "event", "activity", "activity_category", "level", "cancellation_reason", "session", "account", "verification", "user", "admin_session", "admin_account", "admin_verification", "administrator" RESTART IDENTITY CASCADE;',
     );
   } catch (error) {
     console.error('Error truncating tables:', error);
   }
-
-  console.log('Creating superadmin user');
-
-  // Create a superadmin user. This should be delete in prod app
-  await createUser(prisma, auth, {
-    email: config.superadminEmail,
-    password: config.superadminPassword,
-    name: 'Admin (Delete in Prod)',
-    username: 'superadmin',
-    role: 'admin',
-  });
+  await seedAdministrator(adminAuth, config);
 
   console.log('Creating example users');
 
   const caffeinatedDuck = await createUser(prisma, auth, {
     email: 'caffeinatedduck@example.com',
     password: 'password1',
-    name: 'Caffeinated Duck',
     username: 'CaffeinatedDuck',
   });
 
   const deepDuckThoughts = await createUser(prisma, auth, {
     email: 'deepduckthoughts@example.com',
     password: 'password2',
-    name: 'Deep Duck Thoughts',
     username: 'DeepDuckThoughts',
   });
 
   const breadCritic = await createUser(prisma, auth, {
     email: 'breadcritic@example.com',
     password: 'password3',
-    name: 'The Bread Critic',
     username: 'BreadCritic',
   });
 
   const migrationSeason = await createUser(prisma, auth, {
     email: 'migrationseason@example.com',
     password: 'password4',
-    name: 'Migration Season',
     username: 'MigrationSeason',
   });
 
   const pondAdmin = await createUser(prisma, auth, {
     email: 'pondadmin@example.com',
     password: 'password5',
-    name: 'Pond Admin',
     username: 'PondAdmin',
   });
 
@@ -97,14 +104,12 @@ export const seedDatabase = async (
   const freshDuckling = await createUser(prisma, auth, {
     email: 'freshduckling@example.com',
     password: 'password6',
-    name: 'Fresh Duckling',
     username: 'FreshDuckling',
   });
 
   const lostGosling = await createUser(prisma, auth, {
     email: 'lostgosling@example.com',
     password: 'password7',
-    name: 'Lost Gosling',
     username: 'LostGosling',
   });
 
@@ -128,4 +133,30 @@ export const seedDatabase = async (
     freshDuckling,
     lostGosling,
   ]);
+  await seedReports(prisma, exampleUsers);
+  await seedRatings(prisma, exampleUsers);
+  await seedEventInterests(prisma, exampleUsers);
+  await seedSubscriptions(prisma, exampleUsers);
+
+  console.log('Creating players to promote events to');
+
+  await seedPlayers(prisma, auth);
+};
+
+// ADR-0010, #238: the administrator is its own account, not a `User`.
+// Skips itself when the address is already there.
+const seedAdministrator = async (
+  adminAuth: AdminAuth,
+  config: Config,
+): Promise<void> => {
+  const { created } = await createAdministrator(adminAuth, {
+    email: config.superadminEmail,
+    password: config.superadminPassword,
+    name: 'Správce',
+  });
+  console.log(
+    created
+      ? `Created administrator ${config.superadminEmail}`
+      : `Administrator ${config.superadminEmail} already exists`,
+  );
 };

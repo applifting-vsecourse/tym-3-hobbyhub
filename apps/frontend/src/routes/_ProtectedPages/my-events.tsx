@@ -11,23 +11,33 @@ import { useTranslation } from "react-i18next"
 import { z } from "zod"
 
 import { Seo } from "@/components/Seo"
+import { useFiltersPanel } from "@/hooks/useFiltersPanel"
+import { useSearchText } from "@/hooks/useSearchText"
 
 import { activityName } from "@/features/activity/activityName"
 import { useActivityOptions } from "@/features/activity/hooks/useActivityOptions"
 import { authSessionQueryOptions } from "@/features/auth/api/authSessionQueryOptions"
+import { useRemoveFromInterestList } from "@/features/event-interest/hooks/useRemoveFromInterestList"
+import { useToggleFreeSpotWatch } from "@/features/event-interest/hooks/useToggleFreeSpotWatch"
 import {
   myApplicationsQueryOptions,
   myHostedEventsQueryOptions,
+  myInterestedEventsQueryOptions,
 } from "@/features/event/api/myEventsQueryOptions"
 import { EventFiltersBar } from "@/features/event/components/EventFiltersBar"
+import {
+  EventFiltersPanel,
+  isPanelOpen,
+  panelFiltersButton,
+} from "@/features/event/components/EventFiltersPanel"
 import { MyEventsOverview, type MyEventsList } from "@/features/event/components/MyEventsOverview"
-import { useSearchText } from "@/features/event/hooks/useSearchText"
 import {
   eventsSearchSchema,
   filtersFromSearch,
   hasFilters,
   nonEmpty,
   searchWithFilters,
+  type EventFilterChange,
 } from "@/features/event/lib/eventsSearch"
 
 import { ApplicationSheet, type ApplicationSheetState } from "./-my-events/ApplicationSheet"
@@ -35,7 +45,7 @@ import { ApplicationSheet, type ApplicationSheetState } from "./-my-events/Appli
 // The filters of the event list, and the tab: "Přihlášky" is the default and
 // has no param; anything unknown falls back to it.
 const myEventsSearchSchema = eventsSearchSchema.extend({
-  tab: z.enum(["hosted"]).optional().catch(undefined),
+  tab: z.enum(["hosted", "interested"]).optional().catch(undefined),
 })
 
 export const Route = createFileRoute("/_ProtectedPages/my-events")({
@@ -69,7 +79,8 @@ function toList<T>(query: UseInfiniteQueryResult<Pages<T>, Error>): MyEventsList
 
 // F-06.3 (#41): applications with their state and the events the person
 // organizes; #177 adds history (what is over goes last), the tab in the URL
-// and the search and filters of the event list, shared by both tabs. The
+// and the search and filters of the event list, shared by every tab; #231 the
+// events saved to "Zajímá mě". The
 // layout around the page sends visitors without a session to the sign-in, so
 // there is one.
 function MyEventsPage() {
@@ -88,7 +99,18 @@ function MyEventsPage() {
     ...myHostedEventsQueryOptions(userId, filters),
     placeholderData: keepPreviousData,
   })
+  const interested = useInfiniteQuery({
+    ...myInterestedEventsQueryOptions(userId, filters),
+    placeholderData: keepPreviousData,
+  })
+  // #231: a removed row leaves at once; the toast offers it back.
+  const interestRemoval = useRemoveFromInterestList()
+  // #232: the row switches the watching at once; a failure reloads the list.
+  const toggleWatch = useToggleFreeSpotWatch(userId)
   const activityOptions = useActivityOptions()
+  const filtersPanel = useFiltersPanel()
+  const onFiltersChange = (next: EventFilterChange) =>
+    void navigate({ search: (previous) => searchWithFilters(previous, next) })
   const [searchText, setSearchText] = useSearchText(
     filters.search,
     (next) =>
@@ -103,6 +125,10 @@ function MyEventsPage() {
     void navigate({ search: (previous) => ({ tab: previous.tab }) })
   }
   const applicationList = toList(applications)
+  const interestedList = toList(interested)
+  const remainingInterested = interestedList.items.filter(
+    (event) => !interestRemoval.hiddenIds.has(event.id),
+  )
   // #171: the row's menu opens the same dialog as the event detail. The event
   // stays chosen after the sheet closes, so it animates out with its content.
   const [sheet, setSheet] = useState<ApplicationSheetState>({ eventId: null, step: null })
@@ -110,12 +136,34 @@ function MyEventsPage() {
   return (
     <>
       <Seo title={t("myEvents.title")} />
-      <section className="mx-auto w-full max-w-4xl px-4 py-6 md:py-12">
+      <section className="mx-auto w-full max-w-page px-page py-6 md:py-12">
         <h1 className="typo-h1 text-foreground">{t("myEvents.title")}</h1>
-        <div className="mt-6">
+        {/* On a large screen the filters are open beside both tabs (#224). */}
+        <div className="mt-6 xl:grid xl:grid-cols-[auto_minmax(0,1fr)] xl:items-start xl:gap-8">
+          <EventFiltersPanel
+            filters={filters}
+            onFiltersChange={onFiltersChange}
+            panel={filtersPanel}
+            activityOptions={activityOptions.options}
+            activitiesState={activityOptions.state}
+            sortNote={t("myEvents.sortNote")}
+            className="xl:sticky xl:top-20 xl:max-h-[calc(100svh-6rem)] xl:overflow-y-auto"
+          />
           <MyEventsOverview
             applications={applicationList}
             hosted={toList(hosted)}
+            interested={{
+              ...interestedList,
+              items: remainingInterested,
+              total: Math.max(
+                0,
+                interestedList.total - (interestedList.items.length - remainingInterested.length),
+              ),
+            }}
+            onRemoveInterest={(event) => interestRemoval.remove(event.id)}
+            onToggleWatch={(event, shouldWatch) =>
+              toggleWatch.mutate({ eventId: event.id, shouldWatch })
+            }
             tab={search.tab ?? "applications"}
             isFiltered={hasFilters(filters)}
             onClearFilters={clearFilters}
@@ -128,9 +176,9 @@ function MyEventsPage() {
                 activityOptions={activityOptions.options}
                 activitiesState={activityOptions.state}
                 sortNote={t("myEvents.sortNote")}
-                onFiltersChange={(next) =>
-                  void navigate({ search: (previous) => searchWithFilters(previous, next) })
-                }
+                onFiltersChange={onFiltersChange}
+                onOpenFilters={panelFiltersButton(filtersPanel)}
+                shouldShowChips={!isPanelOpen(filtersPanel)}
               />
             }
             activityLabel={(activity) => activityName(t, activity)}

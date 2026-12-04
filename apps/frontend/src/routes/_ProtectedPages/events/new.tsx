@@ -13,7 +13,7 @@ import { EmailNotVerifiedError } from "@/lib/emailNotVerified"
 import { activityName } from "@/features/activity/activityName"
 import { activitiesQueryOptions } from "@/features/activity/api/activitiesQueryOptions"
 import { VerifyEmailSheet } from "@/features/auth/components/VerifyEmailSheet"
-import type { CreateEventInput } from "@/features/event/api/eventSchemas"
+import type { UpdateEventInput } from "@/features/event/api/eventSchemas"
 import { EventForm } from "@/features/event/components/EventForm"
 import { useCreateEvent } from "@/features/event/hooks/useCreateEvent"
 
@@ -33,6 +33,7 @@ function NewEventPage() {
         id: activity.id,
         label: activityName(t, activity),
         icon: activity.icon,
+        category: activity.category,
         defaultMinParticipants: activity.defaultMinParticipants,
         defaultMaxParticipants: activity.defaultMaxParticipants,
       })),
@@ -41,10 +42,12 @@ function NewEventPage() {
 
   // A failed save throws on purpose: the form then keeps guarding the typed
   // values, and the message comes from the mutation state below.
-  const handleSubmit = async (values: CreateEventInput) => {
+  // #218: the form also says the kind of venue, for an edit; a new event is
+  // always at a place, and the API refuses the field.
+  const handleSubmit = async ({ venueType: _venueType, ...input }: UpdateEventInput) => {
     let event
     try {
-      event = await createEvent.mutateAsync(values)
+      event = await createEvent.mutateAsync(input)
     } catch (error) {
       // F-03.2: not an error of the form but a missing step, which the sheet explains.
       if (error instanceof EmailNotVerifiedError) setIsVerifySheetOpen(true)
@@ -57,7 +60,7 @@ function NewEventPage() {
   return (
     <>
       <Seo title={t("events.form.title")} />
-      <section className="mx-auto w-full max-w-4xl px-4 py-6 md:py-12">
+      <section className="mx-auto w-full max-w-column-4xl px-page py-6 md:py-12">
         <VerifyEmailSheet
           isOpen={isVerifySheetOpen}
           onOpenChange={setIsVerifySheetOpen}

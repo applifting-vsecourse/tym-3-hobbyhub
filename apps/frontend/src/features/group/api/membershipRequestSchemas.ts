@@ -19,6 +19,8 @@ export const membershipRuleViolationSchema = z.enum([
   "IS_MEMBER",
   "ALREADY_REQUESTED",
   "REJECTED_BEFORE",
+  // #65: I blocked the owner or an admin, who would never see my request.
+  "BLOCKED_ADMIN",
 ])
 
 // Why an admin cannot decide a request now.
@@ -63,6 +65,14 @@ export const groupMemberSchema = z.object({
   image: z.string().nullable(),
   role: groupRoleSchema,
   joinedAt: z.coerce.date(),
+})
+
+/**
+ * #225: a member in the list of members, with my friendship to them (`none`
+ * for me); the same values as the friendship feature's.
+ */
+export const groupMemberListItemSchema = groupMemberSchema.extend({
+  relation: z.enum(["none", "request_sent", "request_received", "friends"]),
 })
 
 // F-07.7: the applicant's own view of a request. GROUP_CANCELLED is a waiting
@@ -110,4 +120,5 @@ export type MyMembershipRequestState = z.infer<typeof myMembershipRequestStateSc
 export type ApplicantProfile = z.infer<typeof applicantSchema>
 export type PendingMembershipRequest = z.infer<typeof pendingMembershipRequestSchema>
 export type GroupMember = z.infer<typeof groupMemberSchema>
+export type GroupMemberListItem = z.infer<typeof groupMemberListItemSchema>
 export type MyMembershipRequest = z.infer<typeof myMembershipRequestSchema>

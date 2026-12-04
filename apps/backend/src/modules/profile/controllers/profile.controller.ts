@@ -1,3 +1,4 @@
+import { PersonEventPageResponseDto } from '@/modules/event/controllers/dto/friend-events.response.dto';
 import { SaveActivitiesDto } from '@/modules/onboarding/controllers/dto/save-onboarding.dto';
 import { ProfileService } from '@/modules/profile/services/profile.service';
 import { User } from '@/shared/auth/decorators/user.decorator';
@@ -8,9 +9,12 @@ import {
   Controller,
   Delete,
   Get,
+  HttpCode,
+  HttpStatus,
   Param,
   Patch,
   Put,
+  Query,
   UseGuards,
   UsePipes,
 } from '@nestjs/common';
@@ -21,9 +25,14 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import {
+  FriendEventsPageQuery,
+  FriendEventsParams,
+} from './dto/friend-events.params';
+import {
   ProfileResponseDto,
   PublicProfileResponseDto,
 } from './dto/profile.response.dto';
+import { UpdateLanguageDto } from './dto/update-language.dto';
 import { UpdateProfileLocationDto } from './dto/update-profile-location.dto';
 import {
   UpdatePrivateDetailsDto,
@@ -59,10 +68,39 @@ export class ProfileController {
   @ApiResponse({ status: 401, description: 'Not signed in' })
   @ApiResponse({ status: 404, description: 'No such user' })
   async getPublic(
+    @User() user: Identity,
     @Param('userId') userId: string,
   ): Promise<PublicProfileResponseDto> {
     return PublicProfileResponseDto.fromDomain(
-      await this.profileService.getPublicProfile(userId),
+      await this.profileService.getPublicProfile(userId, user),
+    );
+  }
+
+  // #226: further pages of a friend's events; the first comes with the profile.
+  @Get(':userId/events/:period')
+  @ApiOperation({
+    summary:
+      "A page of a friend's upcoming or past events, when they let friends see them",
+  })
+  @ApiResponse({ status: 200, type: PersonEventPageResponseDto })
+  @ApiResponse({ status: 400, description: 'Invalid period or offset' })
+  @ApiResponse({ status: 401, description: 'Not signed in' })
+  @ApiResponse({
+    status: 404,
+    description: 'Not a friend, or they do not let friends see these events',
+  })
+  async getFriendEvents(
+    @User() user: Identity,
+    @Param() params: FriendEventsParams,
+    @Query() query: FriendEventsPageQuery,
+  ): Promise<PersonEventPageResponseDto> {
+    return PersonEventPageResponseDto.fromDomain(
+      await this.profileService.getFriendEvents(
+        params.userId,
+        user,
+        params.period,
+        query.offset,
+      ),
     );
   }
 
@@ -80,15 +118,33 @@ export class ProfileController {
   }
 
   @Put('private')
-  @ApiOperation({ summary: 'Correct the private gender and year of birth' })
+  @ApiOperation({
+    summary:
+      'Correct the private gender and year of birth, and choose what my friends see of my events',
+  })
   @ApiResponse({ status: 200, type: ProfileResponseDto })
-  @ApiResponse({ status: 400, description: 'Invalid input or under 18' })
+  @ApiResponse({
+    status: 400,
+    description: 'Invalid input, half of a pair, or under 18',
+  })
   async updatePrivate(
     @User() user: Identity,
     @Body() body: UpdatePrivateDetailsDto,
   ): Promise<ProfileResponseDto> {
     return ProfileResponseDto.fromDomain(
-      await this.profileService.updatePrivate(user, body),
+      await this.profileService.updatePrivate(user, {
+        ...(body.gender !== undefined &&
+          body.birthYear !== undefined && {
+            details: { gender: body.gender, birthYear: body.birthYear },
+          }),
+        ...(body.friendsSeeEventHistory !== undefined &&
+          body.friendsSeeUpcomingEvents !== undefined && {
+            friendVisibility: {
+              friendsSeeEventHistory: body.friendsSeeEventHistory,
+              friendsSeeUpcomingEvents: body.friendsSeeUpcomingEvents,
+            },
+          }),
+      }),
     );
   }
 
@@ -122,6 +178,21 @@ export class ProfileController {
     return ProfileResponseDto.fromDomain(
       await this.profileService.updateLocation(user, { ...body }),
     );
+  }
+
+  // #262. Not part of the profile response: the app reads the language from
+  // the session, which it loads on every page anyway.
+  @Put('language')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Change the language the app speaks to me' })
+  @ApiResponse({ status: 204, description: 'Saved' })
+  @ApiResponse({ status: 400, description: 'Not CS or EN' })
+  @ApiResponse({ status: 401, description: 'Not signed in' })
+  async updateLanguage(
+    @User() user: Identity,
+    @Body() body: UpdateLanguageDto,
+  ): Promise<void> {
+    await this.profileService.updateLanguage(user, body.language);
   }
 
   @Delete('location')

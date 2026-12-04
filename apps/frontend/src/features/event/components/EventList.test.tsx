@@ -33,18 +33,24 @@ const event = (overrides: Partial<EventListItem> = {}): EventListItem => ({
   imageUrl: null,
   startAt: new Date(2026, 9, 22, 19, 0),
   endAt: new Date(2026, 9, 22, 21, 0),
-  venueType: "PUBLIC_VENUE",
+  venueType: "PLACE",
+  isAddressPublic: true,
   placeName: "ZŠ Kobylisy",
   district: "Praha 8",
   city: "Praha",
   level: "Pokročilí",
   latitude: 50.1297,
   longitude: 14.4421,
+  approximateRadiusM: null,
   distanceKm: null,
   activity: { id: "a1", name: "Florbal", icon: "florbal" },
   minParticipants: 8,
   maxParticipants: 10,
   takenCount: 7,
+  organizerName: "Jana Nováková",
+  group: null,
+  contributionAmount: null,
+  isPromoted: false,
   ...overrides,
 })
 
@@ -59,13 +65,53 @@ describe("EventList", () => {
       />,
     )
 
-    expect(screen.getByRole("heading", { name: "Dnes" })).toBeInTheDocument()
+    expect(screen.queryByRole("heading", { name: "Dnes" })).not.toBeInTheDocument()
+    expect(screen.getByText("Dnes")).toBeInTheDocument()
     expect(screen.getByRole("heading", { name: "Čtvrteční florbal" })).toBeInTheDocument()
     expect(screen.getByText("19:00")).toBeInTheDocument()
     expect(screen.getByText("Florbal · ZŠ Kobylisy, Praha 8 · Pokročilí")).toBeInTheDocument()
     expect(screen.getByText("1 akce")).toBeInTheDocument()
     // Missing counts towards the minimum (8), not the capacity (10).
     expect(screen.getByText("chybí 1")).toBeInTheDocument()
+  })
+
+  // #224: on a large screen the row also says who runs the event and what it costs.
+  it("says who runs the event and what a seat costs", () => {
+    render(
+      <EventList
+        activityLabel={(activity) => activity.name}
+        events={[
+          event(),
+          event({
+            id: "e2",
+            group: { id: "g1", name: "Florbal Kobylisy" },
+            contributionAmount: 80,
+          }),
+        ]}
+        total={2}
+        now={NOW}
+      />,
+    )
+
+    expect(screen.getByText("Pořádá Jana Nováková · Zdarma")).toBeInTheDocument()
+    expect(screen.getByText("Pořádá Florbal Kobylisy · 80 Kč")).toBeInTheDocument()
+  })
+
+  // #300: paid promotion is labelled wherever the event is listed (visibility matrix).
+  it("marks a promoted event with a crown after its title, and only that one", () => {
+    render(
+      <EventList
+        activityLabel={(activity) => activity.name}
+        events={[event({ isPromoted: true }), event({ id: "e2", title: "Volejbal" })]}
+        total={2}
+        now={NOW}
+      />,
+    )
+
+    expect(
+      screen.getByRole("heading", { name: "Čtvrteční florbal Propagovaná akce" }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: "Volejbal" })).toBeInTheDocument()
   })
 
   it("lists events nearest first with their distance and day, without day headings", () => {
@@ -90,8 +136,10 @@ describe("EventList", () => {
     expect(
       screen.getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent),
     ).toEqual(["Blízká akce", "Daleká akce"])
-    expect(screen.getByText(/^Dnes · .* · 2,3 km$/)).toBeInTheDocument()
-    expect(screen.getByText(/^Zítra · .* · 186 km$/)).toBeInTheDocument()
+    expect(screen.getByText("2,3 km")).toBeInTheDocument()
+    expect(screen.getByText("186 km")).toBeInTheDocument()
+    expect(screen.getByText("Dnes")).toBeInTheDocument()
+    expect(screen.getByText("Zítra")).toBeInTheDocument()
     expect(screen.getByText("19:00")).toBeInTheDocument()
     expect(screen.getByText("18:00")).toBeInTheDocument()
   })

@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
 import { Link } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
@@ -12,10 +12,21 @@ import { useCancelEvent } from "@/features/event/hooks/useUpdateEvent"
 
 type OrganizerActionsProps = {
   readonly event: Pick<EventDetail, "id">
+  /** False while an administrator keeps the event hidden: it can only be cancelled (#239). */
+  readonly canEdit?: boolean
+  /** On the dark roster surface of the detail (#224) the outlines turn light. */
+  readonly surface?: "default" | "dark"
+  /** #300: "Propagovat akci", on a row of its own; the page decides who gets it. */
+  readonly promoteAction?: ReactNode
 }
 
 /** Edit and cancel of an event that has not started; the page decides when to show it. */
-export function OrganizerActions({ event }: OrganizerActionsProps) {
+export function OrganizerActions({
+  event,
+  canEdit = true,
+  surface = "default",
+  promoteAction,
+}: OrganizerActionsProps) {
   const { t } = useTranslation()
   const [isCancelOpen, setIsCancelOpen] = useState(false)
   const reasonsQuery = useCancellationReasons(isCancelOpen)
@@ -27,22 +38,31 @@ export function OrganizerActions({ event }: OrganizerActionsProps) {
     toast.success(t("events.cancel.done"))
   }
 
+  const onSurface =
+    surface === "dark"
+      ? "flex-1 border-signal-soft/40 text-signal-foreground hover:bg-signal-soft/15 hover:text-signal-foreground"
+      : undefined
+
   return (
     <div className="flex flex-wrap gap-2">
-      <Button
-        asChild
-        variant="outline"
-      >
-        <Link
-          to="/events/$eventId/edit"
-          params={{ eventId: event.id }}
+      {canEdit ? (
+        <Button
+          asChild
+          variant="outline"
+          className={onSurface}
         >
-          {t("events.manage.edit")}
-        </Link>
-      </Button>
+          <Link
+            to="/events/$eventId/edit"
+            params={{ eventId: event.id }}
+          >
+            {t("events.manage.edit")}
+          </Link>
+        </Button>
+      ) : null}
       <Button
         type="button"
         variant="outline"
+        className={onSurface}
         onClick={() => {
           cancelEvent.reset()
           setIsCancelOpen(true)
@@ -50,6 +70,7 @@ export function OrganizerActions({ event }: OrganizerActionsProps) {
       >
         {t("events.manage.cancel")}
       </Button>
+      {promoteAction}
       <CancelEventDialog
         isOpen={isCancelOpen}
         onOpenChange={setIsCancelOpen}

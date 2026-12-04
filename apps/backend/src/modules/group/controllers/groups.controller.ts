@@ -25,15 +25,20 @@ import {
 } from '@nestjs/swagger';
 import { CreateGroupDto } from './dto/create-group.dto';
 import { DiscoverGroupsQueryDto } from './dto/discover-groups.query.dto';
-import { GroupMemberResponseDto } from './dto/group-member.response.dto';
+import {
+  GroupMemberListItemResponseDto,
+  GroupMemberResponseDto,
+} from './dto/group-member.response.dto';
 import { GroupPageResponseDto } from './dto/group-page.response.dto';
 import {
   GroupMembershipResponseDto,
   GroupResponseDto,
+  GroupStatsResponseDto,
 } from './dto/group.response.dto';
 import { MyGroupResponseDto } from './dto/my-group.response.dto';
 import { NearbyGroupsResponseDto } from './dto/nearby-groups.response.dto';
 import { TransferOwnershipDto } from './dto/transfer-ownership.dto';
+import { UpdateGroupDto } from './dto/update-group.dto';
 import { UpdateMemberRoleDto } from './dto/update-member-role.dto';
 import { groupsValidationPipe } from './groups-validation.pipe';
 
@@ -59,8 +64,13 @@ export class GroupsController {
       name: body.name,
       activityId: body.activityId,
       description: body.description,
+      tagline: body.tagline,
       locationName: body.locationName,
       usualSchedule: body.usualSchedule,
+      approvalMode: body.approvalMode,
+      meetingDays: body.meetingDays,
+      latitude: body.latitude,
+      longitude: body.longitude,
     });
     return GroupResponseDto.fromDomain(group);
   }
@@ -103,19 +113,66 @@ export class GroupsController {
     @Query() query: DiscoverGroupsQueryDto,
   ): Promise<GroupPageResponseDto> {
     return GroupPageResponseDto.fromDomain(
-      await this.groupsService.discoverGroups(user, query.cursor),
+      await this.groupsService.discoverGroups(user, query.cursor, {
+        activityIds: query.activityIds,
+        search: query.search,
+        location: query.location,
+        approvalMode: query.approvalMode,
+        onlyWithUpcomingEvent: query.onlyWithUpcomingEvent,
+        near:
+          query.lat !== undefined && query.lng !== undefined
+            ? {
+                latitude: query.lat,
+                longitude: query.lng,
+                radiusKm: query.radiusKm ?? 15,
+              }
+            : undefined,
+        sort: query.sort,
+      }),
     );
   }
 
   // Public detail (F-02.5): a visitor needs no account. It shows the member
   // count, never the members.
   @Get(':id')
+  @UseGuards(OptionalUserGuard)
   @ApiOperation({ summary: 'Get a public group' })
   @ApiResponse({ status: 200, type: GroupResponseDto })
   @ApiResponse({ status: 404, description: 'Group not found or not public' })
-  async detail(@Param('id') id: string): Promise<GroupResponseDto> {
-    const group = await this.groupsService.getPublicGroup(id);
+  async detail(
+    @OptionalUser() user: Identity | undefined,
+    @Param('id') id: string,
+  ): Promise<GroupResponseDto> {
+    const group = await this.groupsService.getPublicGroup(id, user);
     return GroupResponseDto.fromDomain(group);
+  }
+
+  @Get(':id/stats')
+  @UseGuards(OptionalUserGuard)
+  @ApiOperation({ summary: "A public group's played events and average size" })
+  @ApiResponse({ status: 200, type: GroupStatsResponseDto })
+  @ApiResponse({ status: 404, description: 'Group not found or not public' })
+  async stats(
+    @OptionalUser() user: Identity | undefined,
+    @Param('id') id: string,
+  ): Promise<GroupStatsResponseDto> {
+    return this.groupsService.getStats(id, user);
+  }
+
+  @Patch(':id')
+  @UseGuards(AuthenticatedUserGuard)
+  @ApiOperation({ summary: 'Change a group (its owner and admins)' })
+  @ApiResponse({ status: 200, type: GroupResponseDto })
+  @ApiResponse({ status: 400, description: 'Invalid input or activity' })
+  @ApiResponse({ status: 404, description: 'Not a group you manage' })
+  async update(
+    @User() user: Identity,
+    @Param('id') id: string,
+    @Body() body: UpdateGroupDto,
+  ): Promise<GroupResponseDto> {
+    return GroupResponseDto.fromDomain(
+      await this.groupsService.updateGroup(id, user, body),
+    );
   }
 
   @Get(':id/membership')
@@ -134,7 +191,7 @@ export class GroupsController {
   @Get(':id/members')
   @UseGuards(AuthenticatedUserGuard)
   @ApiOperation({ summary: 'List the members of a group (its members only)' })
-  @ApiResponse({ status: 200, type: [GroupMemberResponseDto] })
+  @ApiResponse({ status: 200, type: [GroupMemberListItemResponseDto] })
   @ApiResponse({ status: 401, description: 'Not signed in' })
   @ApiResponse({
     status: 404,
@@ -143,9 +200,11 @@ export class GroupsController {
   async members(
     @User() user: Identity,
     @Param('id') id: string,
-  ): Promise<GroupMemberResponseDto[]> {
+  ): Promise<GroupMemberListItemResponseDto[]> {
     const members = await this.groupsService.listMembers(id, user);
-    return members.map((member) => GroupMemberResponseDto.fromDomain(member));
+    return members.map((member) =>
+      GroupMemberListItemResponseDto.fromListItem(member),
+    );
   }
 
   // F-07.3b member management. ADR-0007 decides who may do what to whom;

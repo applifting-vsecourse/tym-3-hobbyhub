@@ -1,17 +1,22 @@
 import {
   Decision,
   EventChange,
+  EventReminderKind,
   NewNotification,
   Notification,
   NotificationFilter,
   NotificationKind,
   NotificationPage,
+  NotificationPayload,
   Page,
+  RatingPromptKind,
   recipientsExcept,
+  ReminderOccupancy,
 } from '@/modules/notification/domain/notification';
 import { NotificationRepository } from '@/modules/notification/repositories/notification.repository';
 import { NotificationEmailsService } from '@/modules/notification/services/notification-emails.service';
 import { Identity } from '@/shared/auth/domain/identity';
+import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 
 // What the places where something happens know, and hand over (ADR-0015):
@@ -22,6 +27,7 @@ type Who = Pick<Identity, 'id'>;
 type AnEvent = { id: string };
 type AGroup = { id: string };
 type ARequest = { userId: string; decisionMessage: string | null };
+type AFriendRequest = { id: string };
 
 @Injectable()
 export class NotificationsService {
@@ -30,22 +36,33 @@ export class NotificationsService {
   constructor(
     private readonly repository: NotificationRepository,
     private readonly emails: NotificationEmailsService,
+    private readonly blocks: UserBlockVisibility,
   ) {}
 
   // -------------------------------------------------------------------------
   // The recipient's side: the bell and the page (#152).
   // -------------------------------------------------------------------------
 
-  listMine(
+  // #239: without what people blocked from the user caused. #65: nor what
+  // the people the user blocked caused.
+  async listMine(
     user: Identity,
     page: Page,
     filter: NotificationFilter = {},
   ): Promise<NotificationPage> {
-    return this.repository.listOf(user.id, page, filter);
+    return this.repository.listOf(
+      user.id,
+      page,
+      filter,
+      await this.blocks.mutedFor(user.id),
+    );
   }
 
-  countUnread(user: Identity): Promise<number> {
-    return this.repository.countUnread(user.id);
+  async countUnread(user: Identity): Promise<number> {
+    return this.repository.countUnread(
+      user.id,
+      await this.blocks.mutedFor(user.id),
+    );
   }
 
   // Someone else's notification does not exist for the user: 404, never 403.
@@ -172,6 +189,216 @@ export class NotificationsService {
     });
   }
 
+  // #239, ADR-0022: an administrator hid the event, or brought it back. The
+  // organizers hear why it was hidden; the participants, the people waiting
+  // for a decision and the waitlist only that it is gone or back. Nobody is
+  // the actor: an administrator is not a user.
+  async notifyEventHidden(input: {
+    event: AnEvent;
+    organizerIds: readonly string[];
+    participantIds: readonly string[];
+    applicantIds: readonly string[];
+    waitlistedIds: readonly string[];
+    reason: string;
+  }): Promise<void> {
+    await this.notifyModeration('EVENT_HIDDEN', input, {
+      reason: input.reason,
+    });
+  }
+
+  async notifyEventRestored(input: {
+    event: AnEvent;
+    organizerIds: readonly string[];
+    participantIds: readonly string[];
+    applicantIds: readonly string[];
+    waitlistedIds: readonly string[];
+  }): Promise<void> {
+    await this.notifyModeration('EVENT_RESTORED', input, {});
+  }
+
+  private async notifyModeration(
+    type: 'EVENT_HIDDEN' | 'EVENT_RESTORED',
+    input: {
+      event: AnEvent;
+      organizerIds: readonly string[];
+      participantIds: readonly string[];
+      applicantIds: readonly string[];
+      waitlistedIds: readonly string[];
+    },
+    organizerPayload: NotificationPayload,
+  ): Promise<void> {
+    const organizerIds = recipientsExcept(input.organizerIds, null);
+    await this.record({
+      type,
+      recipientIds: organizerIds,
+      actorId: null,
+      eventId: input.event.id,
+      payload: organizerPayload,
+    });
+    await this.record({
+      type,
+      recipientIds: recipientsExcept(
+        [
+          ...input.participantIds,
+          ...input.applicantIds,
+          ...input.waitlistedIds,
+        ],
+        null,
+      ).filter((id) => !organizerIds.includes(id)),
+      actorId: null,
+      eventId: input.event.id,
+    });
+  }
+
+  // #232: a seat freed up on a full event; everyone watching it, all at once.
+  // The caller knows who watches, who may still see the event and who has no
+  // seat; whoever freed the seat is left out here too. Nobody is the actor:
+  // the watchers must not learn who left, nor the others who watches.
+  notifySpotAvailable(input: {
+    event: AnEvent;
+    watcherIds: readonly string[];
+    freedBy: Who | null;
+  }): Promise<void> {
+    return this.record({
+      type: 'SPOT_AVAILABLE',
+      recipientIds: recipientsExcept(
+        input.watcherIds,
+        input.freedBy?.id ?? null,
+      ),
+      actorId: null,
+      eventId: input.event.id,
+    });
+  }
+
+  // #300, ADR-0034: an organizer with premium promotes a public event; the
+  // caller picked the people. The organizer is the actor, so nobody blocked
+  // from them hears of it, now or later. The activity and the city are for the
+  // e-mail.
+  notifyEventPromoted(input: {
+    event: AnEvent & { startAt: Date };
+    activity: string;
+    city: string | null;
+    recipientIds: readonly string[];
+    promotedBy: Who;
+  }): Promise<void> {
+    return this.record({
+      type: 'EVENT_PROMOTED',
+      recipientIds: recipientsExcept(input.recipientIds, input.promotedBy.id),
+      actorId: input.promotedBy.id,
+      eventId: input.event.id,
+      payload: {
+        startsAt: input.event.startAt.toISOString(),
+        promotion: { activity: input.activity, city: input.city },
+      },
+    });
+  }
+
+  // #300, ADR-0034: the event was called off, hidden or moved, so the
+  // invitations still waiting in the e-mail queue do not go. When there is
+  // nothing left to come to (called off, hidden) the bell loses them too; who
+  // signed up hears of that on their own. Never throws, like the rest.
+  async withdrawEventPromotion(
+    event: AnEvent,
+    { isEventGone = false }: { isEventGone?: boolean } = {},
+  ): Promise<void> {
+    try {
+      const ids = await this.repository.findIdsOfEvent(
+        event.id,
+        'EVENT_PROMOTED',
+      );
+      if (ids.length === 0) return;
+      // First the e-mails: they are found by the notifications.
+      await this.emails.withdrawFor(ids);
+      if (isEventGone) await this.repository.deleteByIds(ids);
+    } catch (error) {
+      this.logger.error(
+        `Could not withdraw the promotion of event ${event.id}`,
+        error instanceof Error ? error.stack : String(error),
+      );
+    }
+  }
+
+  // #240, ADR-0023: a report the user filed was dealt with. It names neither
+  // the target nor the outcome, so it gives away no block between two people
+  // and nothing of what the administrator did. Nobody is the actor.
+  notifyReportResolved(input: { reporterId: string }): Promise<void> {
+    return this.record({
+      type: 'REPORT_RESOLVED',
+      recipientIds: [input.reporterId],
+      actorId: null,
+    });
+  }
+
+  // #233, ADR-0021: the event starts in a day or in 2 hours. The organizers
+  // (co-organizers included) get their own version, with how full the event
+  // is; someone who organizes and has a seat gets only that one. Nobody
+  // caused it, so there is no actor.
+  async notifyEventReminder(input: {
+    event: AnEvent;
+    reminder: EventReminderKind;
+    startAt: Date;
+    organizerIds: readonly string[];
+    participantIds: readonly string[];
+    occupancy: ReminderOccupancy;
+  }): Promise<void> {
+    const organizerIds = recipientsExcept(input.organizerIds, null);
+    const startsAt = input.startAt.toISOString();
+    await this.record({
+      type: 'HOSTED_EVENT_REMINDER',
+      recipientIds: organizerIds,
+      actorId: null,
+      eventId: input.event.id,
+      payload: {
+        reminder: input.reminder,
+        startsAt,
+        occupancy: input.occupancy,
+      },
+    });
+    await this.record({
+      type: 'EVENT_REMINDER',
+      recipientIds: recipientsExcept(input.participantIds, null).filter(
+        (id) => !organizerIds.includes(id),
+      ),
+      actorId: null,
+      eventId: input.event.id,
+      payload: { reminder: input.reminder, startsAt },
+    });
+  }
+
+  // #236, ADR-0027: the rating period of an event is on. The main organizer
+  // gets one call for the whole event, each participant one to rate the
+  // organizer; the caller decides who still has someone to rate. Nobody
+  // caused it, so nobody is left out for a block here: the caller already
+  // left out the participants blocked from the organizer.
+  async notifyRatingPrompt(input: {
+    event: AnEvent;
+    prompt: RatingPromptKind;
+    deadline: Date;
+    organizerId: string | null;
+    participantIds: readonly string[];
+  }): Promise<void> {
+    const payload = {
+      prompt: input.prompt,
+      deadline: input.deadline.toISOString(),
+    };
+    if (input.organizerId) {
+      await this.record({
+        type: 'HOSTED_RATING_PROMPT',
+        recipientIds: [input.organizerId],
+        actorId: null,
+        eventId: input.event.id,
+        payload,
+      });
+    }
+    await this.record({
+      type: 'RATING_PROMPT',
+      recipientIds: recipientsExcept(input.participantIds, input.organizerId),
+      actorId: null,
+      eventId: input.event.id,
+      payload,
+    });
+  }
+
   // F-07.3: the group's founder and admins (ADR-0007).
   notifyNewMembershipRequest(input: {
     group: AGroup;
@@ -209,11 +436,88 @@ export class NotificationsService {
     });
   }
 
+  // #228: the recipient of a friend request, unless the sender is over the
+  // limit of notified requests (the friendship module decides, ADR-0026).
+  notifyFriendRequest(input: {
+    request: AFriendRequest;
+    sender: Who;
+    recipientId: string;
+  }): Promise<void> {
+    return this.record({
+      type: 'FRIEND_REQUEST',
+      recipientIds: recipientsExcept([input.recipientId], input.sender.id),
+      actorId: input.sender.id,
+      friendRequestId: input.request.id,
+    });
+  }
+
+  // #228: the sender, once the recipient accepts. A rejection tells nobody.
+  notifyFriendRequestAccepted(input: {
+    request: AFriendRequest;
+    senderId: string;
+    acceptedBy: Who;
+  }): Promise<void> {
+    return this.record({
+      type: 'FRIEND_REQUEST_ACCEPTED',
+      recipientIds: recipientsExcept([input.senderId], input.acceptedBy.id),
+      actorId: input.acceptedBy.id,
+      friendRequestId: input.request.id,
+    });
+  }
+
+  // #228: a withdrawn request takes its notification away (ADR-0026). An
+  // e-mail already queued stays: it names nobody and leads to the tab.
+  async removeFriendRequestNotifications(
+    request: AFriendRequest,
+  ): Promise<void> {
+    try {
+      await this.repository.deleteOfFriendRequest(request.id);
+    } catch (error) {
+      this.logger.error(
+        `Could not remove the notifications of friend request ${request.id}`,
+        error instanceof Error ? error.stack : String(error),
+      );
+    }
+  }
+
+  // #228: the recipient decided the request, wherever: its notification is
+  // seen. Like the rest, it never fails the decision.
+  async markFriendRequestNotificationRead(
+    recipient: Who,
+    request: AFriendRequest,
+    now: Date = new Date(),
+  ): Promise<void> {
+    try {
+      await this.repository.markReadOfFriendRequest(
+        recipient.id,
+        request.id,
+        now,
+      );
+    } catch (error) {
+      this.logger.error(
+        `Could not mark the notification of friend request ${request.id} read`,
+        error instanceof Error ? error.stack : String(error),
+      );
+    }
+  }
+
   private async record(data: NewNotification): Promise<void> {
     if (data.recipientIds.length === 0) return;
     let ids: string[];
     try {
-      ids = await this.repository.createForRecipients(data);
+      // #239: nobody hears from someone blocked from them. #65: nor from
+      // someone they blocked.
+      const hidden = data.actorId
+        ? await this.blocks.notHearingFrom(data.actorId)
+        : [];
+      const recipientIds = data.recipientIds.filter(
+        (id) => !hidden.includes(id),
+      );
+      if (recipientIds.length === 0) return;
+      ids = await this.repository.createForRecipients({
+        ...data,
+        recipientIds,
+      });
     } catch (error) {
       // The change that caused the notification is saved already; failing
       // the request now would tell the user it did not happen.

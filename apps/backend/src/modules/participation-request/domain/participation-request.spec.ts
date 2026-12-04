@@ -21,6 +21,7 @@ const anEvent = (overrides: Partial<EventSeatFacts> = {}): EventSeatFacts => ({
   approvalMode: 'MANUAL',
   organizerIds: ['organizer', 'co-organizer'],
   freeSpots: 3,
+  isHidden: false,
   hasSeat: false,
   ...overrides,
 });
@@ -92,6 +93,22 @@ describe('joinRuleViolations', () => {
       ).toEqual([]);
     },
   );
+
+  // #65, ADR-0031: the blocked organizer would never see the request.
+  it.each(['organizer', 'co-organizer'])(
+    'refuses someone who blocked the %s',
+    (blockedId) => {
+      expect(joinRuleViolations(anEvent(), 'u1', [], now, [blockedId])).toEqual(
+        ['BLOCKED_ORGANIZER'],
+      );
+    },
+  );
+
+  it('lets someone ask who blocked only people outside the event', () => {
+    expect(joinRuleViolations(anEvent(), 'u1', [], now, ['stranger'])).toEqual(
+      [],
+    );
+  });
 });
 
 describe('currentRequestOf', () => {
@@ -168,6 +185,11 @@ describe('decisionRuleViolations', () => {
     ['an event that has started', { startAt: now }, 'EVENT_STARTED'],
     ['an event that is over', { status: 'FINISHED' }, 'EVENT_FINISHED'],
     ['an event that did not happen', { status: 'NOT_HELD' }, 'EVENT_NOT_HELD'],
+    [
+      'an event an administrator hid (#239)',
+      { isHidden: true },
+      'EVENT_HIDDEN',
+    ],
   ] as const)('refuses both decisions on %s', (_, override, violation) => {
     for (const decision of ['APPROVE', 'REJECT'] as const) {
       expect(

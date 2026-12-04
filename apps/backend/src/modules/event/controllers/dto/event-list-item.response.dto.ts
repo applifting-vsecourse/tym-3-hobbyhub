@@ -1,11 +1,24 @@
 import { ActivityResponseDto } from '@/modules/activity/controllers/dto/activity.response.dto';
 import {
   EventDetail,
+  EventDetailWithFriends,
+  EventFriend,
   EventListItem,
   EventListPage,
   ParticipantStats,
+  VENUE_TYPES,
 } from '@/modules/event/domain/event';
-import { ApiProperty } from '@nestjs/swagger';
+import { RatingScoreResponseDto } from '@/modules/rating/controllers/dto/rating.response.dto';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { EventLocationResponseDto } from './event.response.dto';
+
+class EventGroupResponseDto {
+  @ApiProperty()
+  id!: string;
+
+  @ApiProperty()
+  name!: string;
+}
 
 export class EventListItemResponseDto {
   @ApiProperty()
@@ -23,13 +36,19 @@ export class EventListItemResponseDto {
   @ApiProperty({ type: String, format: 'date-time' })
   endAt!: Date;
 
-  @ApiProperty({ enum: ['PUBLIC_VENUE', 'PRIVATE_VENUE', 'ONLINE'] })
+  @ApiProperty({ enum: VENUE_TYPES })
   venueType!: EventListItem['venueType'];
+
+  @ApiProperty({
+    description:
+      'Whether the organizer made the exact address public (#218); otherwise the place is not named and has no position',
+  })
+  isAddressPublic!: boolean;
 
   @ApiProperty({
     type: String,
     nullable: true,
-    description: 'Only for public venues; private ones are not named',
+    description: 'Only for a public address; a hidden one is not named',
   })
   placeName!: string | null;
 
@@ -46,12 +65,21 @@ export class EventListItemResponseDto {
     type: Number,
     nullable: true,
     description:
-      'Only for public venues that have coordinates; private ones are not located',
+      'Exact for a public address; for a hidden one the middle of a grid cell (see approximateRadiusM). Null without coordinates',
   })
   latitude!: number | null;
 
   @ApiProperty({ type: Number, nullable: true })
   longitude!: number | null;
+
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    example: 800,
+    description:
+      'Radius in metres of the area holding the place when latitude and longitude are only approximate (hidden address); null when they are exact or missing',
+  })
+  approximateRadiusM!: number | null;
 
   @ApiProperty({
     type: Number,
@@ -74,6 +102,29 @@ export class EventListItemResponseDto {
   })
   takenCount!: number;
 
+  @ApiProperty()
+  organizerName!: string;
+
+  @ApiProperty({
+    type: EventGroupResponseDto,
+    nullable: true,
+    description: 'The public group that organizes the event, if any',
+  })
+  group!: EventGroupResponseDto | null;
+
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    description: 'Contribution per seat in CZK, information only',
+  })
+  contributionAmount!: number | null;
+
+  @ApiProperty({
+    description:
+      'The organizer paid to have the event sent to people (#300); every page that shows it says so',
+  })
+  isPromoted!: boolean;
+
   static fromDomain(event: EventListItem): EventListItemResponseDto {
     return {
       id: event.id,
@@ -82,17 +133,23 @@ export class EventListItemResponseDto {
       startAt: event.startAt,
       endAt: event.endAt,
       venueType: event.venueType,
+      isAddressPublic: event.isAddressPublic,
       placeName: event.placeName,
       district: event.district,
       city: event.city,
       level: event.level,
       latitude: event.latitude,
       longitude: event.longitude,
+      approximateRadiusM: event.approximateRadiusM,
       distanceKm: event.distanceKm,
       activity: ActivityResponseDto.fromDomain(event.activity),
       minParticipants: event.minParticipants,
       maxParticipants: event.maxParticipants,
       takenCount: event.takenCount,
+      organizerName: event.organizerName,
+      group: event.group,
+      contributionAmount: event.contributionAmount,
+      isPromoted: event.isPromoted,
     };
   }
 }
@@ -106,11 +163,27 @@ export class EventListResponseDto {
   })
   total!: number;
 
+  @ApiPropertyOptional({
+    description:
+      'Only with a radius filter: events that fit every other filter but have no position, so they are left out',
+  })
+  withoutLocationCount?: number;
+
   static fromDomain(page: EventListPage): EventListResponseDto {
     return {
       items: page.items.map(EventListItemResponseDto.fromDomain),
       total: page.total,
+      withoutLocationCount: page.withoutLocationCount,
     };
+  }
+}
+
+export class SimilarEventsResponseDto {
+  @ApiProperty({ type: [EventListItemResponseDto] })
+  items!: EventListItemResponseDto[];
+
+  static fromDomain(items: EventListItem[]): SimilarEventsResponseDto {
+    return { items: items.map(EventListItemResponseDto.fromDomain) };
   }
 }
 
@@ -150,27 +223,12 @@ export class ParticipantStatsResponseDto {
   }
 }
 
-class EventGroupResponseDto {
-  @ApiProperty()
-  id!: string;
-
-  @ApiProperty()
-  name!: string;
-}
-
 export class EventDetailResponseDto extends EventListItemResponseDto {
   @ApiProperty()
   description!: string;
 
   @ApiProperty({ type: String, nullable: true })
   equipment!: string | null;
-
-  @ApiProperty({
-    type: Number,
-    nullable: true,
-    description: 'Contribution per seat in CZK, information only',
-  })
-  contributionAmount!: number | null;
 
   @ApiProperty({ type: String, nullable: true })
   contributionNote!: string | null;
@@ -180,9 +238,6 @@ export class EventDetailResponseDto extends EventListItemResponseDto {
 
   @ApiProperty({ enum: ['MANUAL', 'AUTOMATIC'] })
   approvalMode!: EventDetail['approvalMode'];
-
-  @ApiProperty()
-  organizerName!: string;
 
   @ApiProperty({
     description: 'Lets the client offer editing to the organizer',
@@ -194,13 +249,6 @@ export class EventDetailResponseDto extends EventListItemResponseDto {
 
   @ApiProperty({ type: String, nullable: true })
   cancellationNote!: string | null;
-
-  @ApiProperty({
-    type: EventGroupResponseDto,
-    nullable: true,
-    description: 'The public group that organizes the event, if any',
-  })
-  group!: EventGroupResponseDto | null;
 
   @ApiProperty({
     enum: ['PUBLIC', 'GROUP_ONLY'],
@@ -220,25 +268,79 @@ export class EventDetailResponseDto extends EventListItemResponseDto {
   })
   statsMinParticipants!: number;
 
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description:
+      'Why an administrator hid the event (#239). Only its organizers ever get a hidden event; null for everyone else',
+  })
+  hiddenReason!: string | null;
+
+  @ApiProperty({
+    type: RatingScoreResponseDto,
+    description:
+      "The participants' revealed ratings of the event (#236); both null below 3 ratings",
+  })
+  rating!: RatingScoreResponseDto;
+
+  @ApiProperty({
+    type: EventLocationResponseDto,
+    nullable: true,
+    description:
+      'The exact address, when the organizer made it public (#218); null otherwise, when only the people with a seat get it from /participant-info',
+  })
+  location!: EventLocationResponseDto | null;
+
+  // #226: declared inline, as the friends' DTOs import this file.
+  @ApiPropertyOptional({
+    description:
+      'My friends who go to or organize the event and let friends see it (by name). Only for a signed-in viewer; a friend who did not allow it is never here nor counted',
+    type: 'array',
+    items: {
+      type: 'object',
+      properties: {
+        id: { type: 'string' },
+        name: { type: 'string' },
+        image: { type: 'string', nullable: true },
+      },
+    },
+  })
+  friends?: EventFriend[];
+
+  // #226: the detail with my friends on it; a visitor gets no `friends` at all.
+  static fromDomainWithFriends({
+    event,
+    friends,
+  }: EventDetailWithFriends): EventDetailResponseDto {
+    return {
+      ...EventDetailResponseDto.fromDomainDetail(event),
+      ...(friends && {
+        friends: friends.map(({ id, name, image }) => ({ id, name, image })),
+      }),
+    };
+  }
+
   static fromDomainDetail(event: EventDetail): EventDetailResponseDto {
     return {
       ...EventListItemResponseDto.fromDomain(event),
       description: event.description,
       equipment: event.equipment,
-      contributionAmount: event.contributionAmount,
       contributionNote: event.contributionNote,
       status: event.status,
       approvalMode: event.approvalMode,
-      organizerName: event.organizerName,
       organizerId: event.organizerId,
       cancellationReason: event.cancellationReason,
       cancellationNote: event.cancellationNote,
-      group: event.group,
       visibility: event.visibility,
       stats: event.stats
         ? ParticipantStatsResponseDto.fromDomain(event.stats)
         : null,
       statsMinParticipants: event.statsMinParticipants,
+      hiddenReason: event.hiddenReason,
+      rating: RatingScoreResponseDto.fromDomain(event.rating),
+      location: event.location
+        ? EventLocationResponseDto.fromDomain(event.location)
+        : null,
     };
   }
 }

@@ -2,13 +2,73 @@ import {
   Decision,
   DECISIONS,
   EVENT_CHANGES,
+  EVENT_REMINDERS,
   EventChange,
+  EventReminderKind,
+  FRIEND_REQUEST_STATUSES,
+  FriendRequestStatus,
   Notification,
   NOTIFICATION_TYPES,
   NotificationPage,
   NotificationType,
+  RATING_PROMPTS,
+  RatingPromptKind,
 } from '@/modules/notification/domain/notification';
 import { ApiProperty } from '@nestjs/swagger';
+
+class NotificationOccupancyDto {
+  @ApiProperty({
+    description: 'Seats taken, the ones outside the app included',
+  })
+  occupiedSpots!: number;
+
+  @ApiProperty()
+  maxParticipants!: number;
+
+  @ApiProperty({
+    description: 'How many are missing to the minimum; 0 once it is reached',
+  })
+  missingToMinimum!: number;
+}
+
+class NotificationReminderDto {
+  @ApiProperty({
+    enum: EVENT_REMINDERS,
+    description: 'DAY: 24 h before, TWO_HOURS: 2 h before',
+  })
+  kind!: EventReminderKind;
+
+  @ApiProperty({
+    type: String,
+    format: 'date-time',
+    description: 'The start the reminder was for',
+  })
+  startsAt!: string;
+
+  @ApiProperty({
+    type: NotificationOccupancyDto,
+    nullable: true,
+    description:
+      'HOSTED_EVENT_REMINDER: how full the event was when it went out',
+  })
+  occupancy!: NotificationOccupancyDto | null;
+}
+
+class NotificationRatingPromptDto {
+  @ApiProperty({
+    enum: RATING_PROMPTS,
+    description:
+      'FIRST: 2 h after the end of the event; LAST_CALL: the last day of the rating period',
+  })
+  kind!: RatingPromptKind;
+
+  @ApiProperty({
+    type: String,
+    format: 'date-time',
+    description: 'The last moment to rate',
+  })
+  deadline!: string;
+}
 
 class NotificationPersonDto {
   @ApiProperty()
@@ -32,6 +92,17 @@ class NotificationGroupDto {
 
   @ApiProperty()
   name!: string;
+}
+
+class NotificationFriendRequestDto {
+  @ApiProperty()
+  id!: string;
+
+  @ApiProperty({
+    enum: FRIEND_REQUEST_STATUSES,
+    description: 'Where the request stands now; the buttons only while PENDING',
+  })
+  status!: FriendRequestStatus;
 }
 
 // The type and the data; the client writes the sentence (ADR-0015). The
@@ -69,6 +140,13 @@ export class NotificationResponseDto {
   group!: NotificationGroupDto | null;
 
   @ApiProperty({
+    type: NotificationFriendRequestDto,
+    nullable: true,
+    description: 'FRIEND_REQUEST: the request it is about',
+  })
+  friendRequest!: NotificationFriendRequestDto | null;
+
+  @ApiProperty({
     enum: DECISIONS,
     nullable: true,
     description: 'REQUEST_DECIDED: how the request ended',
@@ -89,7 +167,33 @@ export class NotificationResponseDto {
   })
   changes!: EventChange[];
 
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description:
+      'EVENT_HIDDEN: why an administrator hid the event; only the organizers’ copy carries it (#239)',
+  })
+  reason!: string | null;
+
+  @ApiProperty({
+    type: NotificationReminderDto,
+    nullable: true,
+    description:
+      'EVENT_REMINDER, HOSTED_EVENT_REMINDER: which reminder and for which start',
+  })
+  reminder!: NotificationReminderDto | null;
+
+  @ApiProperty({
+    type: NotificationRatingPromptDto,
+    nullable: true,
+    description:
+      'RATING_PROMPT, HOSTED_RATING_PROMPT: which call and until when to rate (#236)',
+  })
+  ratingPrompt!: NotificationRatingPromptDto | null;
+
   static fromDomain(notification: Notification): NotificationResponseDto {
+    const { reminder, startsAt, occupancy, prompt, deadline } =
+      notification.payload;
     return {
       id: notification.id,
       type: notification.type,
@@ -98,9 +202,16 @@ export class NotificationResponseDto {
       actor: notification.actor,
       event: notification.event,
       group: notification.group,
+      friendRequest: notification.friendRequest,
       decision: notification.payload.decision ?? null,
       message: notification.payload.message ?? null,
       changes: notification.payload.changes ?? [],
+      reason: notification.payload.reason ?? null,
+      reminder:
+        reminder && startsAt
+          ? { kind: reminder, startsAt, occupancy: occupancy ?? null }
+          : null,
+      ratingPrompt: prompt && deadline ? { kind: prompt, deadline } : null,
     };
   }
 }

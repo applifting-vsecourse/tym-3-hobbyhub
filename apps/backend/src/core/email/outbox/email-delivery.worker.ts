@@ -13,6 +13,7 @@ import {
   EmailBudget,
   errorMessageOf,
   HOUR_MS,
+  isExpired,
   isPermanentFailure,
   MAX_ATTEMPTS,
   nextAttemptAt,
@@ -102,6 +103,10 @@ export class EmailDeliveryWorker
       if (stillAllowed === 'CRITICAL_ONLY' && !email.critical) continue;
 
       if (!(await this.repository.claim(email.id))) continue;
+      if (isExpired(email, now)) {
+        await this.repository.markSkipped(email.id, 'EXPIRED');
+        continue;
+      }
       if (await this.overRecipientCap(email, now)) {
         await this.repository.markSkipped(email.id, 'RECIPIENT_CAP');
         continue;
@@ -113,7 +118,8 @@ export class EmailDeliveryWorker
   // Abuse protection: someone who requests and withdraws over and over must
   // not flood the organizer's inbox. Over the cap the bell still has it.
   private async overRecipientCap(email: DueEmail, now: Date): Promise<boolean> {
-    if (email.critical) return false;
+    // An administrator's e-mails are all critical; the cap counts users only.
+    if (email.critical || email.recipientId === null) return false;
     const sentLastHour = await this.repository.countNonCriticalSentToSince(
       email.recipientId,
       new Date(now.getTime() - HOUR_MS),

@@ -5,42 +5,73 @@ import {
   Prisma,
   Activity as PrismaActivity,
   Event as PrismaEvent,
+  Group as PrismaGroup,
   Level as PrismaLevel,
   RequestStatus,
 } from '@/generated/prisma/client';
 import {
+  APPROXIMATE_LAT_CELLS_PER_DEGREE,
+  APPROXIMATE_LNG_CELLS_PER_DEGREE,
+  approximatePosition,
+} from '@/modules/event/domain/approximate-position';
+import {
+  ADMIN_USER_EVENTS_LIMIT,
+  AdminEventDetail,
+  AdminEventListItem,
+  AdminUserEvents,
   CancelEventData,
   CreateEventData,
   Event,
+  EventAttendee,
   EventAudience,
   EventChangeResult,
   EventDetail,
   EventFacts,
   EventFilter,
+  EventFriend,
   EventListFilter,
   EventListItem,
   EventListPage,
   EventLocation,
+  EventPeriod,
   EventSeatFacts,
+  EventSeatsChangeResult,
+  EventViewerScope,
+  FRIEND_SEAT_STATUSES,
   GeoPoint,
   GroupEventListItem,
   GroupEventPage,
   GroupEventsPeriod,
+  HiddenEventAudience,
   INVOLVED_PARTICIPATION_STATUSES,
+  LandingCity,
+  LandingEventSelection,
   MIN_STATS_PARTICIPANTS,
   NO_EVENT_FILTER,
   occupancyOf,
   Page,
   ParticipantEventInfo,
+  SIMILAR_EVENTS_LIMIT,
+  SIMILAR_EVENTS_WINDOW_DAYS,
   UpdateEventData,
+  ViewerEventState,
 } from '@/modules/event/domain/event';
 import { computeParticipantStats } from '@/modules/event/domain/participant-stats';
 import { isPubliclyVisible } from '@/modules/group/domain/group';
+import {
+  ADMIN_PAGE_SIZE,
+  AdminListQuery,
+  AdminPage,
+} from '@/shared/admin-auth/domain/administration';
+import { recordAuditLogEntry } from '@/shared/audit-log/audit-log';
 import { Injectable } from '@nestjs/common';
 import {
   aheadFirstOrder,
   allOf,
   eventFilterConditions,
+  eventListRangeConditions,
+  LIST_TAKEN_STATUSES,
+  notOrganizedBy,
 } from './event-list.sql';
 
 // Approved participations are the only ones that take a seat (ADR-0009).
@@ -60,35 +91,156 @@ type PrismaEventWithRelations = PrismaEvent & {
   _count: { participations: number };
 };
 
-// The list also needs the level and counts the people who actually take a seat
-// (approved, or already attended an event that is over).
-const LIST_TAKEN_STATUSES: ParticipationStatus[] = [
-  ParticipationStatus.APPROVED,
-  ParticipationStatus.ATTENDED,
-];
+// #238: an event row as the administration lists it.
+const adminListSelect = {
+  id: true,
+  title: true,
+  status: true,
+  visibility: true,
+  isHidden: true,
+  startAt: true,
+  createdAt: true,
+  activity: { select: { name: true } },
+  organizer: { select: { id: true, name: true } },
+  group: { select: { id: true, name: true } },
+} as const satisfies Prisma.EventSelect;
 
-// Great-circle distance in km (haversine) from `near` to the event, with the
-// alias `e`. Null for a private venue, which is never located, and for an event
-// without coordinates; those sort last.
+const mapAdminListItem = (
+  row: Prisma.EventGetPayload<{ select: typeof adminListSelect }>,
+): AdminEventListItem => ({
+  id: row.id,
+  title: row.title,
+  status: row.status,
+  visibility: row.visibility,
+  isHidden: row.isHidden,
+  startAt: row.startAt,
+  createdAt: row.createdAt,
+  activityName: row.activity.name,
+  organizer: row.organizer,
+  group: row.group,
+});
+
+// The position of the event as `mapPosition` gives it, in SQL with the alias
+// `e`: exact for a public address, the middle of the grid cell for a hidden one
+// (ADR-0033), so a distance never says more than the map does.
+const positionSql = (
+  column: '"locationLatitude"' | '"locationLongitude"',
+  cellsPerDegree: number,
+): Prisma.Sql => {
+  const exact = Prisma.sql`e.${Prisma.raw(column)}::float8`;
+  return Prisma.sql`(CASE WHEN e."isAddressPublic" THEN ${exact}
+    ELSE (floor(${exact} * ${cellsPerDegree}::float8) + 0.5) / ${cellsPerDegree}::float8 END)`;
+};
+const LATITUDE_SQL = positionSql(
+  '"locationLatitude"',
+  APPROXIMATE_LAT_CELLS_PER_DEGREE,
+);
+const LONGITUDE_SQL = positionSql(
+  '"locationLongitude"',
+  APPROXIMATE_LNG_CELLS_PER_DEGREE,
+);
+
+// Great-circle distance in km (haversine) from `near` to the event's position
+// above, with the alias `e`. Null for an event without coordinates; those sort
+// last.
 const distanceKmSql = ({ latitude, longitude }: GeoPoint): Prisma.Sql =>
-  Prisma.sql`CASE WHEN e."venueType" = 'PUBLIC_VENUE'
-      AND e."locationLatitude" IS NOT NULL AND e."locationLongitude" IS NOT NULL
-    THEN 2 * 6371 * asin(sqrt(least(1, 
-      power(sin(radians(e."locationLatitude"::float8 - ${latitude}::float8) / 2), 2)
-      + cos(radians(${latitude}::float8)) * cos(radians(e."locationLatitude"::float8))
-        * power(sin(radians(e."locationLongitude"::float8 - ${longitude}::float8) / 2), 2))))
+  Prisma.sql`CASE WHEN e."locationLatitude" IS NOT NULL AND e."locationLongitude" IS NOT NULL
+    THEN 2 * 6371 * asin(sqrt(least(1,
+      power(sin(radians(${LATITUDE_SQL} - ${latitude}::float8) / 2), 2)
+      + cos(radians(${latitude}::float8)) * cos(radians(${LATITUDE_SQL}))
+        * power(sin(radians(${LONGITUDE_SQL} - ${longitude}::float8) / 2), 2))))
     END`;
 
 // The condition of the public event list, with the alias `e` for the event and
 // `a` for its activity: what is public and not over, narrowed by the filter.
-const listCondition = (now: Date, filter: EventListFilter): Prisma.Sql =>
+const listCondition = (
+  now: Date,
+  filter: EventListFilter,
+  withRadius = true,
+): Prisma.Sql =>
   allOf([
     Prisma.sql`e."status" = 'PUBLISHED'`,
     Prisma.sql`e."visibility" = 'PUBLIC'`,
     Prisma.sql`NOT e."isHidden"`,
     Prisma.sql`e."endAt" > ${now}`,
     ...eventFilterConditions(filter),
+    ...eventListRangeConditions(filter),
+    // #215 "Last minute": not started yet, and starting soon.
+    ...(filter.startsWithinHours !== undefined
+      ? [
+          Prisma.sql`e."startAt" > ${now}`,
+          Prisma.sql`e."startAt" <= ${new Date(now.getTime() + filter.startsWithinHours * 3600 * 1000)}`,
+        ]
+      : []),
+    // #261: no position gives a NULL distance, which is never within a radius.
+    ...(withRadius && filter.around
+      ? [
+          Prisma.sql`${distanceKmSql(filter.around)} <= ${filter.around.radiusKm}`,
+        ]
+      : []),
   ]);
+
+// #215: what every landing row starts from: the public list, not started yet,
+// a free seat left, and never what the viewer organizes.
+const landingBaseCondition = (
+  now: Date,
+  selection: LandingEventSelection,
+  hiddenOrganizerIds: string[],
+  viewerId: string | undefined,
+): Prisma.Sql[] => [
+  listCondition(now, {
+    activityIds: [],
+    hiddenOrganizerIds,
+    onlyWithFreeSpots: true,
+    dateFrom: selection.dateFrom,
+    dateTo: selection.dateTo,
+    around: selection.around,
+  }),
+  Prisma.sql`e."startAt" > ${now}`,
+  ...(viewerId ? [notOrganizedBy([viewerId])] : []),
+];
+
+// #215 "Tvoje oblíbené aktivity": an activity of the person's profile, one of
+// their groups, or the activity or the organizer of an event they played.
+const likedByCondition = (userId: string, now: Date): Prisma.Sql =>
+  Prisma.sql`(
+    e."activityId" IN (SELECT ua."activityId" FROM "user_activity" ua WHERE ua."userId" = ${userId})
+    OR e."groupId" IN (SELECT m."groupId" FROM "group_membership" m WHERE m."userId" = ${userId})
+    OR EXISTS (
+      SELECT 1 FROM "participation" p
+      JOIN "event" played ON played."id" = p."eventId"
+      WHERE p."userId" = ${userId}
+        AND p."status" IN (${Prisma.join(LIST_TAKEN_STATUSES)})
+        AND played."endAt" <= ${now}
+        AND (played."activityId" = e."activityId" OR played."organizerId" = e."organizerId")
+    )
+  )`;
+
+// #215 "Jdou tvoji přátelé": one of the people organizes the event or holds
+// an approved seat on it. Who may be counted is the caller's business.
+const attendedByCondition = (userIds: string[]): Prisma.Sql =>
+  Prisma.sql`(
+    e."organizerId" IN (${Prisma.join(userIds)})
+    OR EXISTS (SELECT 1 FROM "_EventCoOrganizers" c WHERE c."A" = e."id" AND c."B" IN (${Prisma.join(userIds)}))
+    OR EXISTS (
+      SELECT 1 FROM "participation" p
+      WHERE p."eventId" = e."id" AND p."status" = 'APPROVED' AND p."userId" IN (${Prisma.join(userIds)})
+    )
+  )`;
+
+// #215 "Top akce": how full the event is and how the organizer is rated, with
+// the same weight. A rating counts from the public average only (three
+// revealed ratings, ADR-0027); below that it adds nothing.
+const topScoreSql = Prisma.sql`(
+  (e."externalOccupiedSpots" + (
+    SELECT count(*) FROM "participation" p
+    WHERE p."eventId" = e."id" AND p."status" IN (${Prisma.join(LIST_TAKEN_STATUSES)})
+  ))::float8 / greatest(e."maxParticipants", 1)
+  + coalesce((
+    SELECT s."publicAverage" FROM "user_rating_score" s
+    WHERE s."userId" = e."organizerId" AND s."direction" = 'TO_ORGANIZER'
+  ), 0) / 5
+)`;
 
 // F-07.2: what may be shown to someone, depending on who they are: public or
 // group-only, never a draft, a private event or one hidden by a moderator.
@@ -99,6 +251,73 @@ const SHOWABLE_EVENT = {
   visibility: { in: ['PUBLIC', 'GROUP_ONLY'] },
   isHidden: false,
 } as const satisfies Prisma.EventWhereInput;
+
+// #226, ADR-0026: an event the viewer may see through a friend, the same as
+// `canSeeEvent` decides for its detail: public, or group-only for the group's
+// members and those involved. Never a draft, a private event, one hidden by a
+// moderator or one organized by someone whose events do not exist for the
+// viewer (#239). A cancelled event and one that did not take place are not
+// where anyone goes, so they never count either.
+const visibleThroughFriend = (
+  viewer: EventViewerScope,
+  period: EventPeriod,
+  now: Date,
+): Prisma.EventWhereInput => ({
+  status:
+    period === 'upcoming' ? 'PUBLISHED' : { in: ['PUBLISHED', 'FINISHED'] },
+  isHidden: false,
+  endAt: period === 'upcoming' ? { gt: now } : { lte: now },
+  OR: [
+    { visibility: 'PUBLIC' },
+    {
+      visibility: 'GROUP_ONLY',
+      OR: [
+        ...(viewer.groupIds.length > 0
+          ? [{ groupId: { in: viewer.groupIds } }]
+          : []),
+        { organizerId: viewer.userId },
+        { coOrganizers: { some: { id: viewer.userId } } },
+        {
+          participations: {
+            some: {
+              userId: viewer.userId,
+              status: { in: [...INVOLVED_PARTICIPATION_STATUSES] },
+            },
+          },
+        },
+        {
+          participationRequests: {
+            some: { userId: viewer.userId, status: RequestStatus.PENDING },
+          },
+        },
+      ],
+    },
+  ],
+  ...(viewer.hiddenOrganizerIds.length > 0
+    ? {
+        organizerId: { notIn: viewer.hiddenOrganizerIds },
+        coOrganizers: { none: { id: { in: viewer.hiddenOrganizerIds } } },
+      }
+    : {}),
+});
+
+// #226: an event one of these people organizes, co-organizes or holds a seat on.
+const withAnyOf = (peopleIds: string[]): Prisma.EventWhereInput => ({
+  OR: [
+    { organizerId: { in: peopleIds } },
+    { coOrganizers: { some: { id: { in: peopleIds } } } },
+    {
+      participations: {
+        some: {
+          userId: { in: peopleIds },
+          status: { in: [...FRIEND_SEAT_STATUSES] },
+        },
+      },
+    },
+  ],
+});
+
+const friendSelect = { id: true, name: true, image: true } as const;
 
 // What the rules about seats read of an event (`EventFacts`). The approved
 // people come along, so a caller can find one of them without a second query.
@@ -114,6 +333,7 @@ const eventFactsSelect = {
   maxParticipants: true,
   externalOccupiedSpots: true,
   organizerId: true,
+  isHidden: true,
   coOrganizers: { select: { id: true } },
   participations: {
     where: { status: ParticipationStatus.APPROVED },
@@ -145,12 +365,17 @@ const mapEventFacts = (event: EventFactsRow): EventFacts => {
       ...event.coOrganizers.map((coOrganizer) => coOrganizer.id),
     ],
     freeSpots,
+    isHidden: event.isHidden,
   };
 };
 
 const listInclude = {
   activity: true,
   level: true,
+  organizer: { select: { name: true } },
+  // #300: whether it is promoted; nothing else of the promotion.
+  promotion: { select: { id: true } },
+  group: { select: { id: true, name: true, visibility: true, status: true } },
   _count: {
     select: {
       participations: { where: { status: { in: LIST_TAKEN_STATUSES } } },
@@ -158,10 +383,37 @@ const listInclude = {
   },
 };
 
+// Where the event goes on a map (ADR-0033): a public address where it is, a
+// hidden one only in the middle of its grid cell.
+const mapPosition = (
+  event: Pick<
+    PrismaEvent,
+    'isAddressPublic' | 'locationLatitude' | 'locationLongitude'
+  >,
+): Pick<EventListItem, 'latitude' | 'longitude' | 'approximateRadiusM'> => {
+  if (event.locationLatitude == null || event.locationLongitude == null) {
+    return { latitude: null, longitude: null, approximateRadiusM: null };
+  }
+  const latitude = event.locationLatitude.toNumber();
+  const longitude = event.locationLongitude.toNumber();
+  if (event.isAddressPublic) {
+    return { latitude, longitude, approximateRadiusM: null };
+  }
+  const area = approximatePosition(latitude, longitude);
+  return {
+    latitude: area.latitude,
+    longitude: area.longitude,
+    approximateRadiusM: area.radiusM,
+  };
+};
+
 export const mapPrismaEventToListItem = (
   event: PrismaEvent & {
     activity: PrismaActivity;
     level: PrismaLevel | null;
+    organizer: { name: string };
+    group: Pick<PrismaGroup, 'id' | 'name' | 'visibility' | 'status'> | null;
+    promotion: { id: string } | null;
     _count: { participations: number };
   },
   distanceKm: number | null = null,
@@ -172,20 +424,14 @@ export const mapPrismaEventToListItem = (
   startAt: event.startAt,
   endAt: event.endAt,
   venueType: event.venueType,
-  placeName:
-    event.venueType === 'PUBLIC_VENUE' ? event.locationPlaceName : null,
+  isAddressPublic: event.isAddressPublic,
+  // #218: a hidden address may be someone's home: neither the name of the
+  // place nor its exact position leaves the server.
+  placeName: event.isAddressPublic ? event.locationPlaceName : null,
   district: event.locationDistrict,
   city: event.locationCity,
   level: event.level?.name ?? null,
-  // A private venue is someone's home: it is never put on a map.
-  latitude:
-    event.venueType === 'PUBLIC_VENUE'
-      ? (event.locationLatitude?.toNumber() ?? null)
-      : null,
-  longitude:
-    event.venueType === 'PUBLIC_VENUE'
-      ? (event.locationLongitude?.toNumber() ?? null)
-      : null,
+  ...mapPosition(event),
   distanceKm,
   activity: {
     id: event.activity.id,
@@ -197,6 +443,17 @@ export const mapPrismaEventToListItem = (
   minParticipants: event.minParticipants,
   maxParticipants: event.maxParticipants,
   takenCount: event._count.participations + event.externalOccupiedSpots,
+  organizerName: event.organizer.name,
+  // A private or cancelled group has no public page to link to.
+  group:
+    event.group && isPubliclyVisible(event.group)
+      ? { id: event.group.id, name: event.group.name }
+      : null,
+  contributionAmount:
+    event.contributionAmount === null ? null : Number(event.contributionAmount),
+  isHidden: event.isHidden,
+  // #300, ADR-0034: paid promotion is labelled for everyone who sees it.
+  isPromoted: event.promotion !== null,
 });
 
 // The address is all-or-nothing (CHECK in the migration), so one column
@@ -225,6 +482,7 @@ const mapPrismaEventToDomain = (event: PrismaEventWithRelations): Event => ({
   status: event.status,
   visibility: event.visibility,
   venueType: event.venueType,
+  isAddressPublic: event.isAddressPublic,
   startAt: event.startAt,
   endAt: event.endAt,
   publishedAt: event.publishedAt,
@@ -247,6 +505,8 @@ const mapPrismaEventToDomain = (event: PrismaEventWithRelations): Event => ({
   organizerId: event.organizerId,
   cancellationReason: event.cancellationReason?.name ?? null,
   cancellationNote: event.cancellationNote,
+  isHidden: event.isHidden,
+  hiddenReason: event.hiddenReason,
   ...occupancyOf({
     minParticipants: event.minParticipants,
     maxParticipants: event.maxParticipants,
@@ -254,6 +514,23 @@ const mapPrismaEventToDomain = (event: PrismaEventWithRelations): Event => ({
     approvedCount: event._count.participations,
   }),
 });
+
+// #232: the free seats of the event locked by the caller, before it writes.
+const freeSpotsOfLocked = async (
+  tx: Prisma.TransactionClient,
+  id: string,
+  approvedCount: number,
+): Promise<number> => {
+  const event = await tx.event.findUniqueOrThrow({
+    where: { id },
+    select: {
+      minParticipants: true,
+      maxParticipants: true,
+      externalOccupiedSpots: true,
+    },
+  });
+  return occupancyOf({ ...event, approvedCount }).freeSpots;
+};
 
 @Injectable()
 export class EventRepository {
@@ -270,7 +547,8 @@ export class EventRepository {
         equipment: data.equipment ?? null,
         status: EventStatus.PUBLISHED,
         publishedAt: data.publishedAt,
-        venueType: data.venueType,
+        venueType: 'PLACE',
+        isAddressPublic: data.isAddressPublic,
         approvalMode: data.approvalMode,
         startAt: data.startAt,
         endAt: data.endAt,
@@ -305,7 +583,7 @@ export class EventRepository {
     id: string,
     data: UpdateEventData,
     now: Date,
-  ): Promise<EventChangeResult> {
+  ): Promise<EventSeatsChangeResult> {
     return this.prisma.$transaction(async (tx) => {
       // Lock first, as createApproved does, so a request cannot be approved
       // between counting the seats and writing the new maximum.
@@ -313,6 +591,7 @@ export class EventRepository {
       const approved = await tx.participation.count({
         where: { eventId: id, status: ParticipationStatus.APPROVED },
       });
+      const freeSpotsBefore = await freeSpotsOfLocked(tx, id, approved);
       if (data.maxParticipants < data.externalOccupiedSpots + approved) {
         return { ok: false, violation: 'MAX_BELOW_OCCUPIED' } as const;
       }
@@ -327,6 +606,7 @@ export class EventRepository {
           description: data.description,
           equipment: data.equipment ?? null,
           venueType: data.venueType,
+          isAddressPublic: data.isAddressPublic,
           approvalMode: data.approvalMode,
           startAt: data.startAt,
           endAt: data.endAt,
@@ -354,7 +634,11 @@ export class EventRepository {
         where: { id },
         include,
       });
-      return { ok: true, event: mapPrismaEventToDomain(event) } as const;
+      return {
+        ok: true,
+        event: mapPrismaEventToDomain(event),
+        freeSpotsBefore,
+      } as const;
     });
   }
 
@@ -364,12 +648,13 @@ export class EventRepository {
     id: string,
     externalOccupiedSpots: number,
     now: Date,
-  ): Promise<EventChangeResult> {
+  ): Promise<EventSeatsChangeResult> {
     return this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT "id" FROM "event" WHERE "id" = ${id} FOR UPDATE`;
       const approved = await tx.participation.count({
         where: { eventId: id, status: ParticipationStatus.APPROVED },
       });
+      const freeSpotsBefore = await freeSpotsOfLocked(tx, id, approved);
       const event = await tx.event.findUniqueOrThrow({
         where: { id },
         select: { maxParticipants: true },
@@ -392,7 +677,11 @@ export class EventRepository {
         where: { id },
         include,
       });
-      return { ok: true, event: mapPrismaEventToDomain(updated) } as const;
+      return {
+        ok: true,
+        event: mapPrismaEventToDomain(updated),
+        freeSpotsBefore,
+      } as const;
     });
   }
 
@@ -447,6 +736,103 @@ export class EventRepository {
     };
   }
 
+  // #239: who hiding the event concerns, the waitlist and organizers too.
+  async getHiddenEventAudience(eventId: string): Promise<HiddenEventAudience> {
+    const [audience, waitlisted, event] = await Promise.all([
+      this.getEventAudience(eventId),
+      this.prisma.participation.findMany({
+        where: { eventId, status: ParticipationStatus.WAITLISTED },
+        select: { userId: true },
+      }),
+      this.prisma.event.findUniqueOrThrow({
+        where: { id: eventId },
+        select: { organizerId: true, coOrganizers: { select: { id: true } } },
+      }),
+    ]);
+    return {
+      ...audience,
+      waitlistedIds: waitlisted.map((row) => row.userId),
+      organizerIds: [
+        event.organizerId,
+        ...event.coOrganizers.map((coOrganizer) => coOrganizer.id),
+      ],
+    };
+  }
+
+  // #232: who watches the event for a free seat and could still ask for it:
+  // no seat, and no request waiting or rejected (ADR-0013: a rejection is
+  // final). Asking switches the watching off already; this is the safety net.
+  // The rows are the "Zajímá mě" list's (ADR-0030); reading their ids here
+  // spares the event module a dependency on that module, which depends on this
+  // one. Who of them may still see the event is the service's to decide.
+  async getFreeSpotWatcherIds(eventId: string): Promise<string[]> {
+    const rows = await this.prisma.eventInterest.findMany({
+      where: {
+        eventId,
+        watchesFreeSpot: true,
+        user: {
+          participations: {
+            none: { eventId, status: ParticipationStatus.APPROVED },
+          },
+          participationRequests: {
+            none: {
+              eventId,
+              status: { in: [RequestStatus.PENDING, RequestStatus.REJECTED] },
+            },
+          },
+        },
+      },
+      select: { userId: true },
+    });
+    return rows.map((row) => row.userId);
+  }
+
+  // #239, ADR-0022: an administrator hides an event, or brings it back, and
+  // the audit log records it in the same transaction. Matches only an event
+  // in the expected state, so two administrators at once cannot both act.
+  async setHidden(
+    id: string,
+    change:
+      | { kind: 'HIDE'; adminId: string; reason: string; at: Date }
+      | { kind: 'RESTORE'; adminId: string },
+  ): Promise<Event | null> {
+    return this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.event.updateMany({
+        where:
+          change.kind === 'HIDE'
+            ? { id, isHidden: false, status: { not: EventStatus.DRAFT } }
+            : { id, isHidden: true },
+        data:
+          change.kind === 'HIDE'
+            ? {
+                isHidden: true,
+                hiddenAt: change.at,
+                hiddenReason: change.reason,
+                hiddenById: change.adminId,
+              }
+            : {
+                isHidden: false,
+                hiddenAt: null,
+                hiddenReason: null,
+                hiddenById: null,
+              },
+      });
+      if (count === 0) return null;
+      await recordAuditLogEntry(tx, {
+        adminId: change.adminId,
+        action: change.kind === 'HIDE' ? 'EVENT_HIDDEN' : 'EVENT_RESTORED',
+        targetType: 'EVENT',
+        targetId: id,
+        description: change.kind === 'HIDE' ? change.reason : undefined,
+      });
+      const event = await tx.event.findUniqueOrThrow({
+        where: { id },
+        include,
+      });
+      return mapPrismaEventToDomain(event);
+    });
+  }
+
   async getEventById(id: string): Promise<Event | null> {
     const event = await this.prisma.event.findUnique({
       where: { id },
@@ -468,12 +854,16 @@ export class EventRepository {
     filter: EventListFilter = { activityIds: [] },
   ): Promise<EventListPage> {
     const where = listCondition(now, filter);
-    const distance = filter.near
-      ? distanceKmSql(filter.near)
-      : Prisma.sql`NULL::float8`;
-    const orderBy = filter.near
+    // Sorting by distance and the radius both measure from a point; the radius
+    // wins when both are sent, so the list is nearest first around the place.
+    const origin = filter.around ?? filter.near;
+    const distance = origin ? distanceKmSql(origin) : Prisma.sql`NULL::float8`;
+    const orderBy = origin
       ? Prisma.sql`"distanceKm" ASC NULLS LAST, e."startAt" ASC, e."id" ASC`
       : Prisma.sql`e."startAt" ASC, e."id" ASC`;
+    // With a radius the total and the events it cannot place come from one
+    // query over the filter without the radius (#261).
+    const { around } = filter;
     const [pageRows, totalRows] = await Promise.all([
       this.prisma.$queryRaw<{ id: string; distanceKm: number | null }[]>`
         SELECT e."id", ${distance} AS "distanceKm" FROM "event" e
@@ -481,10 +871,20 @@ export class EventRepository {
         WHERE ${where}
         ORDER BY ${orderBy}
         LIMIT ${limit} OFFSET ${offset}`,
-      this.prisma.$queryRaw<{ total: bigint }[]>`
-        SELECT count(*) AS "total" FROM "event" e
-        JOIN "activity" a ON a."id" = e."activityId"
-        WHERE ${where}`,
+      around
+        ? this.prisma.$queryRaw<{ total: bigint; withoutLocation: bigint }[]>`
+            SELECT
+              count(*) FILTER (WHERE ${distanceKmSql(around)} <= ${around.radiusKm}) AS "total",
+              count(*) FILTER (
+                WHERE e."venueType" <> 'ONLINE' AND ${distanceKmSql(around)} IS NULL
+              ) AS "withoutLocation"
+            FROM "event" e
+            JOIN "activity" a ON a."id" = e."activityId"
+            WHERE ${listCondition(now, filter, false)}`
+        : this.prisma.$queryRaw<{ total: bigint; withoutLocation?: bigint }[]>`
+            SELECT count(*) AS "total" FROM "event" e
+            JOIN "activity" a ON a."id" = e."activityId"
+            WHERE ${where}`,
     ]);
     const distances = new Map(pageRows.map((row) => [row.id, row.distanceKm]));
     return {
@@ -493,7 +893,48 @@ export class EventRepository {
         distances,
       ),
       total: Number(totalRows[0]?.total ?? 0),
+      ...(around
+        ? { withoutLocationCount: Number(totalRows[0]?.withoutLocation ?? 0) }
+        : {}),
     };
+  }
+
+  // Events like the given one, for the detail page: upcoming, public, with a
+  // free seat, never the event itself. Those with the same activity, in the
+  // same city (any place for an online source) and starting within the window
+  // come first, nearest in time first; the rest of the same activity fills up
+  // to the limit, also nearest in time first.
+  async getSimilarEvents(
+    eventId: string,
+    now: Date,
+    hiddenOrganizerIds: string[] = [],
+  ): Promise<EventListItem[]> {
+    const where = allOf([
+      Prisma.sql`e."id" <> s."id"`,
+      Prisma.sql`e."activityId" = s."activityId"`,
+      Prisma.sql`e."status" = 'PUBLISHED'`,
+      Prisma.sql`e."visibility" = 'PUBLIC'`,
+      Prisma.sql`NOT e."isHidden"`,
+      Prisma.sql`e."endAt" > ${now}`,
+      ...eventListRangeConditions({ onlyWithFreeSpots: true }),
+      ...(hiddenOrganizerIds.length > 0
+        ? [notOrganizedBy(hiddenOrganizerIds)]
+        : []),
+    ]);
+    const sameCity = Prisma.sql`(s."venueType" = 'ONLINE' OR (
+      s."locationCity" IS NOT NULL
+      AND lower(e."locationCity") = lower(s."locationCity")))`;
+    const closeInTime = Prisma.sql`abs(extract(epoch FROM (e."startAt" - s."startAt"))) <= ${SIMILAR_EVENTS_WINDOW_DAYS * 86400}`;
+    const rows = await this.prisma.$queryRaw<{ id: string }[]>`
+      SELECT e."id" FROM "event" e
+      JOIN "event" s ON s."id" = ${eventId}
+      WHERE ${where}
+      ORDER BY
+        CASE WHEN ${sameCity} AND ${closeInTime} THEN 0 ELSE 1 END ASC,
+        abs(extract(epoch FROM (e."startAt" - s."startAt"))) ASC,
+        e."id" ASC
+      LIMIT ${SIMILAR_EVENTS_LIMIT}`;
+    return this.listItemsInOrder(rows.map((row) => row.id));
   }
 
   // The list cards of the ids in the order given; an id that is gone by now
@@ -535,10 +976,10 @@ export class EventRepository {
     { limit, offset }: Page,
     filter: EventFilter = NO_EVENT_FILTER,
   ): Promise<EventListPage> {
+    // A hidden event stays on the organizer's own list (ADR-0022).
     const where = allOf([
       Prisma.sql`e."status" IN ('PUBLISHED', 'FINISHED')`,
       Prisma.sql`e."visibility" = 'PUBLIC'`,
-      Prisma.sql`NOT e."isHidden"`,
       Prisma.sql`(e."organizerId" = ${userId} OR EXISTS (
         SELECT 1 FROM "_EventCoOrganizers" c
         WHERE c."A" = e."id" AND c."B" = ${userId}))`,
@@ -567,8 +1008,24 @@ export class EventRepository {
   // event that was cancelled or is over stays reachable, so a shared link
   // still explains what happened.
   async getShowableEventById(id: string): Promise<EventDetail | null> {
+    return this.getDetailWhere({ id, ...SHOWABLE_EVENT });
+  }
+
+  // #239, ADR-0022: the same detail of an event an administrator hid, with the
+  // reason. Only for its organizers; the service checks who asks.
+  async getHiddenEventDetail(id: string): Promise<EventDetail | null> {
+    return this.getDetailWhere({
+      id,
+      ...SHOWABLE_EVENT,
+      isHidden: true,
+    });
+  }
+
+  private async getDetailWhere(
+    where: Prisma.EventWhereInput,
+  ): Promise<EventDetail | null> {
     const event = await this.prisma.event.findFirst({
-      where: { id, ...SHOWABLE_EVENT },
+      where,
       include: {
         activity: true,
         level: true,
@@ -581,6 +1038,7 @@ export class EventRepository {
           where: { status: { in: LIST_TAKEN_STATUSES } },
           select: { user: { select: { birthYear: true, gender: true } } },
         },
+        promotion: { select: { id: true } },
       },
     });
     if (!event) return null;
@@ -595,22 +1053,12 @@ export class EventRepository {
       ...listItem,
       description: event.description,
       equipment: event.equipment,
-      contributionAmount:
-        event.contributionAmount === null
-          ? null
-          : Number(event.contributionAmount),
       contributionNote: event.contributionNote,
       status: event.status as EventDetail['status'],
       approvalMode: event.approvalMode,
       organizerId: event.organizer.id,
-      organizerName: event.organizer.name,
       cancellationReason: event.cancellationReason?.name ?? null,
       cancellationNote: event.cancellationNote,
-      // A private or cancelled group has no public page to link to.
-      group:
-        event.group && isPubliclyVisible(event.group)
-          ? { id: event.group.id, name: event.group.name }
-          : null,
       visibility: event.visibility as EventDetail['visibility'],
       stats: computeParticipantStats(
         participants,
@@ -618,7 +1066,30 @@ export class EventRepository {
         listItem.takenCount,
       ),
       statsMinParticipants: MIN_STATS_PARTICIPANTS,
+      hiddenReason: event.isHidden ? event.hiddenReason : null,
+      rating: await this.getPublicRatingScore(event.id),
+      // #218: the exact address only when the organizer made it public.
+      location: event.isAddressPublic ? mapLocation(event) : null,
     };
+  }
+
+  // #236, ADR-0027: the event's score from the view `event_rating_score`,
+  // which counts only revealed ratings. Others see it from three ratings on
+  // (`publicAverage`); below that neither number, so none cannot be told from
+  // two.
+  private async getPublicRatingScore(
+    eventId: string,
+  ): Promise<EventDetail['rating']> {
+    const rows = await this.prisma.$queryRaw<
+      { count: number; publicAverage: number | null }[]
+    >`
+      SELECT "count", "publicAverage"
+      FROM "event_rating_score"
+      WHERE "eventId" = ${eventId}`;
+    const row = rows[0];
+    return row?.publicAverage != null
+      ? { count: row.count, average: row.publicAverage }
+      : { count: null, average: null };
   }
 
   // F-06.5: what the organizers and approved participants see on top of the
@@ -678,26 +1149,42 @@ export class EventRepository {
   // first. Past: over, newest first. Cancelled ones stay, drafts, private and
   // hidden ones never show; which visibilities the viewer gets is the
   // service's to decide.
+  async countGroupEvents(
+    groupId: string,
+    filter: {
+      period: GroupEventsPeriod;
+      visibilities: GroupEventListItem['visibility'][];
+      now: Date;
+      hiddenOrganizerIds?: string[];
+    },
+  ): Promise<number> {
+    return this.prisma.event.count({
+      where: groupEventsWhere(groupId, filter),
+    });
+  }
+
   async getGroupEvents(
     groupId: string,
     {
       period,
       visibilities,
       now,
+      hiddenOrganizerIds = [],
     }: {
       period: GroupEventsPeriod;
       visibilities: GroupEventListItem['visibility'][];
       now: Date;
+      // #239: people whose events do not exist for the one asking.
+      hiddenOrganizerIds?: string[];
     },
     { limit, offset }: Page,
   ): Promise<GroupEventPage> {
-    const where: Prisma.EventWhereInput = {
-      groupId,
-      status: { not: EventStatus.DRAFT },
-      isHidden: false,
-      visibility: { in: visibilities },
-      endAt: period === 'upcoming' ? { gt: now } : { lte: now },
-    };
+    const where = groupEventsWhere(groupId, {
+      period,
+      visibilities,
+      now,
+      hiddenOrganizerIds,
+    });
     const direction = period === 'upcoming' ? 'asc' : 'desc';
     const [events, total] = await Promise.all([
       this.prisma.event.findMany({
@@ -729,4 +1216,374 @@ export class EventRepository {
     });
     return event ? mapEventFacts(event) : null;
   }
+
+  // #238: the newest events a person organizes or holds a seat on.
+  async getUserEventsForAdministration(
+    userId: string,
+  ): Promise<AdminUserEvents> {
+    const [organized, participations] = await Promise.all([
+      this.prisma.event.findMany({
+        where: {
+          OR: [
+            { organizerId: userId },
+            { coOrganizers: { some: { id: userId } } },
+          ],
+        },
+        select: adminListSelect,
+        orderBy: [{ startAt: 'desc' }, { id: 'asc' }],
+        take: ADMIN_USER_EVENTS_LIMIT,
+      }),
+      this.prisma.participation.findMany({
+        where: { userId },
+        select: { status: true, event: { select: adminListSelect } },
+        orderBy: [{ event: { startAt: 'desc' } }, { id: 'asc' }],
+        take: ADMIN_USER_EVENTS_LIMIT,
+      }),
+    ]);
+    return {
+      organized: organized.map(mapAdminListItem),
+      participations: participations.map((row) => ({
+        ...mapAdminListItem(row.event),
+        participationStatus: row.status,
+      })),
+    };
+  }
+
+  // #238: every event for the administration, newest first, by title.
+  async listForAdministration(
+    query: AdminListQuery,
+  ): Promise<AdminPage<AdminEventListItem>> {
+    const where: Prisma.EventWhereInput = query.search
+      ? { title: { contains: query.search, mode: 'insensitive' } }
+      : {};
+    const [rows, total] = await Promise.all([
+      this.prisma.event.findMany({
+        where,
+        orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+        skip: query.offset,
+        take: ADMIN_PAGE_SIZE,
+        select: adminListSelect,
+      }),
+      this.prisma.event.count({ where }),
+    ]);
+    return { total, items: rows.map(mapAdminListItem) };
+  }
+
+  // #238: the whole event with who runs it and who is on it, for the
+  // administration. Hidden and draft events too.
+  async getAdministrationDetail(id: string): Promise<AdminEventDetail | null> {
+    const row = await this.prisma.event.findUnique({
+      where: { id },
+      include: {
+        ...include,
+        organizer: { select: { id: true, name: true, email: true } },
+        group: { select: { id: true, name: true } },
+        hiddenBy: { select: { id: true, name: true } },
+        participations: {
+          select: {
+            userId: true,
+            status: true,
+            waitlistPosition: true,
+            user: { select: { name: true } },
+          },
+          orderBy: [
+            { status: 'asc' },
+            { waitlistPosition: 'asc' },
+            { id: 'asc' },
+          ],
+        },
+      },
+    });
+    if (!row) return null;
+    return {
+      event: mapPrismaEventToDomain(row),
+      isHidden: row.isHidden,
+      hiddenAt: row.hiddenAt,
+      hiddenBy: row.hiddenBy,
+      organizer: row.organizer,
+      group: row.group,
+      participants: row.participations.map((participation) => ({
+        userId: participation.userId,
+        name: participation.user.name,
+        status: participation.status,
+        waitlistPosition: participation.waitlistPosition,
+      })),
+    };
+  }
+  // #215: the ids of one row of the landing page, in the row's order.
+  async getLandingEventIds(
+    now: Date,
+    selection: LandingEventSelection,
+    hiddenOrganizerIds: string[],
+    viewerId?: string,
+  ): Promise<string[]> {
+    if (selection.attendedByAnyOf?.length === 0) return [];
+    const where = allOf([
+      ...landingBaseCondition(now, selection, hiddenOrganizerIds, viewerId),
+      ...(selection.startsBefore
+        ? [Prisma.sql`e."startAt" <= ${selection.startsBefore}`]
+        : []),
+      ...(selection.city
+        ? [
+            Prisma.sql`lower(trim(e."locationCity")) = lower(trim(${selection.city}))`,
+          ]
+        : []),
+      ...(selection.likedBy ? [likedByCondition(selection.likedBy, now)] : []),
+      ...(selection.attendedByAnyOf
+        ? [attendedByCondition(selection.attendedByAnyOf)]
+        : []),
+    ]);
+    const orderBy =
+      selection.order === 'top'
+        ? Prisma.sql`${topScoreSql} DESC, e."startAt" ASC, e."id" ASC`
+        : selection.order === 'nearest' && selection.around
+          ? Prisma.sql`${distanceKmSql(selection.around)} ASC NULLS LAST, e."startAt" ASC, e."id" ASC`
+          : Prisma.sql`e."startAt" ASC, e."id" ASC`;
+    const rows = await this.prisma.$queryRaw<{ id: string }[]>`
+      SELECT e."id" FROM "event" e
+      JOIN "activity" a ON a."id" = e."activityId"
+      WHERE ${where}
+      ORDER BY ${orderBy}
+      LIMIT ${selection.limit}`;
+    return rows.map((row) => row.id);
+  }
+
+  // #215: the cities with upcoming events a landing row could show, most
+  // events first. Spelled as most of their events spell them.
+  async getLandingCities(
+    now: Date,
+    hiddenOrganizerIds: string[],
+    limit: number,
+  ): Promise<LandingCity[]> {
+    const where = allOf([
+      ...landingBaseCondition(
+        now,
+        { order: 'soonest', limit },
+        hiddenOrganizerIds,
+        undefined,
+      ),
+      Prisma.sql`trim(coalesce(e."locationCity", '')) <> ''`,
+    ]);
+    const rows = await this.prisma.$queryRaw<
+      { city: string; eventCount: number }[]
+    >`
+      SELECT mode() WITHIN GROUP (ORDER BY trim(e."locationCity")) AS "city",
+        count(*)::int AS "eventCount"
+      FROM "event" e
+      JOIN "activity" a ON a."id" = e."activityId"
+      WHERE ${where}
+      GROUP BY lower(trim(e."locationCity"))
+      ORDER BY "eventCount" DESC, "city" ASC
+      LIMIT ${limit}`;
+    return rows;
+  }
+
+  // #215: what the person already is on these events: an approved seat, or a
+  // request waiting for the organizer. The seat wins.
+  async getViewerStates(
+    eventIds: string[],
+    userId: string,
+  ): Promise<Map<string, ViewerEventState>> {
+    if (eventIds.length === 0) return new Map();
+    const [participations, requests] = await Promise.all([
+      this.prisma.participation.findMany({
+        where: {
+          eventId: { in: eventIds },
+          userId,
+          status: ParticipationStatus.APPROVED,
+        },
+        select: { eventId: true },
+      }),
+      this.prisma.participationRequest.findMany({
+        where: {
+          eventId: { in: eventIds },
+          userId,
+          status: RequestStatus.PENDING,
+        },
+        select: { eventId: true },
+      }),
+    ]);
+    return new Map<string, ViewerEventState>([
+      ...requests.map(
+        ({ eventId }) => [eventId, 'PENDING'] as [string, ViewerEventState],
+      ),
+      ...participations.map(
+        ({ eventId }) => [eventId, 'JOINED'] as [string, ViewerEventState],
+      ),
+    ]);
+  }
+
+  // #215: which of the people organize these events or hold an approved seat.
+  async getAttendees(
+    eventIds: string[],
+    userIds: string[],
+  ): Promise<EventAttendee[]> {
+    if (eventIds.length === 0 || userIds.length === 0) return [];
+    const [events, participations] = await Promise.all([
+      this.prisma.event.findMany({
+        where: { id: { in: eventIds } },
+        select: {
+          id: true,
+          organizerId: true,
+          coOrganizers: {
+            where: { id: { in: userIds } },
+            select: { id: true },
+          },
+        },
+      }),
+      this.prisma.participation.findMany({
+        where: {
+          eventId: { in: eventIds },
+          userId: { in: userIds },
+          status: ParticipationStatus.APPROVED,
+        },
+        select: { eventId: true, userId: true },
+      }),
+    ]);
+    const attendees = [
+      ...events.flatMap((event) => [
+        ...(userIds.includes(event.organizerId)
+          ? [{ eventId: event.id, userId: event.organizerId }]
+          : []),
+        ...event.coOrganizers.map((coOrganizer) => ({
+          eventId: event.id,
+          userId: coOrganizer.id,
+        })),
+      ]),
+      ...participations,
+    ];
+    // Someone both organizing and holding a seat counts once.
+    const seen = new Set<string>();
+    return attendees.filter(({ eventId, userId }) => {
+      const key = `${eventId}:${userId}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }
+
+  // #215: the main organizer of each of the events.
+  async getOrganizerIds(eventIds: string[]): Promise<Map<string, string>> {
+    if (eventIds.length === 0) return new Map();
+    const events = await this.prisma.event.findMany({
+      where: { id: { in: eventIds } },
+      select: { id: true, organizerId: true },
+    });
+    return new Map(events.map((event) => [event.id, event.organizerId]));
+  }
+
+  /**
+   * #226: a page of the events any of `peopleIds` goes to or organizes, as
+   * the viewer may see them, and how many there are. Upcoming soonest first,
+   * past newest first. Which people may be shown is the caller's to decide.
+   */
+  async getEventsWithPeople(
+    peopleIds: string[],
+    {
+      period,
+      now,
+      viewer,
+    }: { period: EventPeriod; now: Date; viewer: EventViewerScope },
+    { limit, offset }: Page,
+  ): Promise<EventListPage> {
+    if (peopleIds.length === 0) return { items: [], total: 0 };
+    const where: Prisma.EventWhereInput = {
+      AND: [visibleThroughFriend(viewer, period, now), withAnyOf(peopleIds)],
+    };
+    const direction = period === 'upcoming' ? 'asc' : 'desc';
+    const [events, total] = await Promise.all([
+      this.prisma.event.findMany({
+        where,
+        include: listInclude,
+        orderBy: [{ startAt: direction }, { id: direction }],
+        skip: offset,
+        take: limit,
+      }),
+      this.prisma.event.count({ where }),
+    ]);
+    return {
+      items: events.map((event) => mapPrismaEventToListItem(event)),
+      total,
+    };
+  }
+
+  /**
+   * #226: which of `peopleIds` go to or organize each of the events, each
+   * person once per event, by name. An event without any of them is absent.
+   */
+  async getPeopleOnEvents(
+    eventIds: string[],
+    peopleIds: string[],
+  ): Promise<Map<string, EventFriend[]>> {
+    const found = new Map<string, EventFriend[]>();
+    if (eventIds.length === 0 || peopleIds.length === 0) return found;
+    const events = await this.prisma.event.findMany({
+      where: { id: { in: eventIds } },
+      select: {
+        id: true,
+        organizerId: true,
+        organizer: { select: friendSelect },
+        coOrganizers: {
+          where: { id: { in: peopleIds } },
+          select: friendSelect,
+        },
+        participations: {
+          where: {
+            userId: { in: peopleIds },
+            status: { in: [...FRIEND_SEAT_STATUSES] },
+          },
+          select: { user: { select: friendSelect } },
+        },
+      },
+    });
+    for (const event of events) {
+      const people = new Map<string, EventFriend>();
+      const add = (person: EventFriend): void => {
+        people.set(person.id, person);
+      };
+      if (peopleIds.includes(event.organizerId)) add(event.organizer);
+      event.coOrganizers.forEach(add);
+      event.participations.forEach((participation) => add(participation.user));
+      if (people.size > 0) {
+        found.set(
+          event.id,
+          [...people.values()].sort(
+            (one, other) =>
+              one.name.localeCompare(other.name, 'cs') ||
+              one.id.localeCompare(other.id),
+          ),
+        );
+      }
+    }
+    return found;
+  }
+}
+
+function groupEventsWhere(
+  groupId: string,
+  {
+    period,
+    visibilities,
+    now,
+    hiddenOrganizerIds = [],
+  }: {
+    period: GroupEventsPeriod;
+    visibilities: GroupEventListItem['visibility'][];
+    now: Date;
+    hiddenOrganizerIds?: string[];
+  },
+): Prisma.EventWhereInput {
+  return {
+    groupId,
+    status: { not: EventStatus.DRAFT },
+    isHidden: false,
+    visibility: { in: visibilities },
+    endAt: period === 'upcoming' ? { gt: now } : { lte: now },
+    ...(hiddenOrganizerIds.length > 0
+      ? {
+          organizerId: { notIn: hiddenOrganizerIds },
+          coOrganizers: { none: { id: { in: hiddenOrganizerIds } } },
+        }
+      : {}),
+  };
 }

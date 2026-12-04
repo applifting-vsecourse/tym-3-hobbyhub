@@ -6,19 +6,32 @@ export const EMAIL_KINDS = [
   'VERIFY_EMAIL',
   'RESET_PASSWORD',
   'NOTIFICATION',
+  // ADR-0024: a new administrator sets their password.
+  'ADMIN_INVITATION',
 ] as const;
 export type EmailKind = (typeof EMAIL_KINDS)[number];
 
-export const EMAIL_SKIP_REASONS = ['UNVERIFIED', 'RECIPIENT_CAP'] as const;
+export const EMAIL_SKIP_REASONS = [
+  'UNVERIFIED',
+  'RECIPIENT_CAP',
+  // #300, ADR-0034: `validUntil` passed while it waited.
+  'EXPIRED',
+  // #300, ADR-0034: taken back while it waited.
+  'WITHDRAWN',
+] as const;
 export type EmailSkipReason = (typeof EMAIL_SKIP_REASONS)[number];
+
+// Whose e-mail it is: a user's, or an administrator's (ADR-0024), never both.
+export type EmailRecipient =
+  | { recipientId: string; administratorId?: never }
+  | { administratorId: string; recipientId?: never };
 
 // What the places that send an e-mail hand to the outbox: rendered already,
 // so a retry sends exactly what was meant.
-export type OutgoingEmail = {
+export type OutgoingEmail = EmailRecipient & {
   kind: EmailKind;
   // Goes first, and may use the reserve of the daily budget.
   critical: boolean;
-  recipientId: string;
   to: string;
   subject: string;
   html: string;
@@ -27,18 +40,30 @@ export type OutgoingEmail = {
   notificationId?: string;
   // Recorded, never sent.
   skipReason?: EmailSkipReason;
+  // #300: worth nothing from this moment on; still waiting then, it is
+  // skipped instead of sent.
+  validUntil?: Date;
 };
 
 // A row of the outbox the poller is about to send.
 export type DueEmail = {
   id: string;
   critical: boolean;
-  recipientId: string;
+  // Null for an administrator's e-mail, which the per-recipient cap skips.
+  recipientId: string | null;
   to: string;
   subject: string;
   html: string;
   attempts: number;
+  validUntil: Date | null;
 };
+
+/** #300: too late to be of use, whatever it waited for. */
+export const isExpired = (
+  email: Pick<DueEmail, 'validUntil'>,
+  now: Date,
+): boolean =>
+  email.validUntil !== null && email.validUntil.getTime() <= now.getTime();
 
 // One send and four more tries; the CHECK on `attempts` in the migration
 // keeps the same bound.

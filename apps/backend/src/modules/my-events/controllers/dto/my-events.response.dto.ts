@@ -1,10 +1,17 @@
+import {
+  INTERESTED_EVENT_STATES,
+  InterestedEventState,
+} from '@/modules/event-interest/domain/event-interest';
 import { EventListItemResponseDto } from '@/modules/event/controllers/dto/event-list-item.response.dto';
-import { EventListPage } from '@/modules/event/domain/event';
 import {
   APPLICATION_STATUSES,
   ApplicationStatus,
   MyApplication,
   MyApplicationPage,
+  MyHostedEvent,
+  MyHostedEventPage,
+  MyInterestedEvent,
+  MyInterestedEventPage,
 } from '@/modules/my-events/domain/my-events';
 import { ApiProperty } from '@nestjs/swagger';
 
@@ -15,10 +22,17 @@ export class MyApplicationResponseDto {
   @ApiProperty({ type: EventListItemResponseDto })
   event!: EventListItemResponseDto;
 
+  @ApiProperty({
+    description:
+      'The event is over and the signed-in person may still rate its organizer (#234): they had a seat, the rating period is on and they have not rated yet',
+  })
+  canRateOrganizer!: boolean;
+
   static fromDomain(application: MyApplication): MyApplicationResponseDto {
     return {
       status: application.status,
       event: EventListItemResponseDto.fromDomain(application.event),
+      canRateOrganizer: application.canRateOrganizer,
     };
   }
 }
@@ -49,9 +63,29 @@ export class MyApplicationPageResponseDto {
   }
 }
 
+// #239: the organizer's own list also holds what an administrator hid.
+export class HostedEventResponseDto extends EventListItemResponseDto {
+  @ApiProperty({ description: 'Hidden by an administrator (#239)' })
+  isHidden!: boolean;
+
+  @ApiProperty({
+    description:
+      'How many participants the signed-in main organizer may still rate (#235): the event is over and its rating period is on; 0 otherwise',
+  })
+  participantsToRate!: number;
+
+  static fromHosted(event: MyHostedEvent): HostedEventResponseDto {
+    return {
+      ...EventListItemResponseDto.fromDomain(event),
+      isHidden: event.isHidden,
+      participantsToRate: event.participantsToRate,
+    };
+  }
+}
+
 export class MyHostedEventsResponseDto {
-  @ApiProperty({ type: [EventListItemResponseDto] })
-  items!: EventListItemResponseDto[];
+  @ApiProperty({ type: [HostedEventResponseDto] })
+  items!: HostedEventResponseDto[];
 
   @ApiProperty({
     description:
@@ -59,9 +93,73 @@ export class MyHostedEventsResponseDto {
   })
   total!: number;
 
-  static fromDomain(page: EventListPage): MyHostedEventsResponseDto {
+  static fromDomain(page: MyHostedEventPage): MyHostedEventsResponseDto {
     return {
-      items: page.items.map(EventListItemResponseDto.fromDomain),
+      items: page.items.map((event) =>
+        HostedEventResponseDto.fromHosted(event),
+      ),
+      total: page.total,
+    };
+  }
+}
+
+// #231: an event on the "Zajímá mě" list. Nothing about who else saved it.
+export class InterestedEventResponseDto extends EventListItemResponseDto {
+  @ApiProperty({
+    enum: INTERESTED_EVENT_STATES,
+    description:
+      'UPCOMING while the event is on; PAST once it is over; CANCELLED when called off',
+  })
+  state!: InterestedEventState;
+
+  @ApiProperty({
+    description:
+      'The signed-in user watches the event for a free seat (#232); only they ever see it',
+  })
+  watchesFreeSpot!: boolean;
+
+  @ApiProperty({
+    description:
+      'The user may start watching the event now: it is full, has not started, and nothing else keeps them from asking to join',
+  })
+  canWatchFreeSpot!: boolean;
+
+  @ApiProperty({
+    enum: APPLICATION_STATUSES,
+    nullable: true,
+    description:
+      "Where the signed-in user's own application to the event stands, as under their applications; null when they never applied",
+  })
+  applicationStatus!: ApplicationStatus | null;
+
+  static fromInterested(event: MyInterestedEvent): InterestedEventResponseDto {
+    return {
+      ...EventListItemResponseDto.fromDomain(event),
+      state: event.state,
+      watchesFreeSpot: event.watchesFreeSpot,
+      canWatchFreeSpot: event.canWatchFreeSpot,
+      applicationStatus: event.applicationStatus,
+    };
+  }
+}
+
+export class MyInterestedEventsResponseDto {
+  @ApiProperty({ type: [InterestedEventResponseDto] })
+  items!: InterestedEventResponseDto[];
+
+  @ApiProperty({
+    description:
+      'All saved events the user may still see that match the filter, not just this page',
+  })
+  total!: number;
+
+  static fromDomain(
+    page: MyInterestedEventPage,
+  ): MyInterestedEventsResponseDto {
+    return {
+      items: page.items.map((event) =>
+        InterestedEventResponseDto.fromInterested(event),
+      ),
       total: page.total,
     };
   }

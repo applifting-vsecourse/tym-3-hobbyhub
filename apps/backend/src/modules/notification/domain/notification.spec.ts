@@ -17,6 +17,8 @@ describe('notificationTypesOf', () => {
     ['EVENT_CHANGED', 'events'],
     ['EVENT_CANCELLED', 'events'],
     ['EVENT_BOARD', 'events'],
+    ['EVENT_REMINDER', 'events'],
+    ['HOSTED_EVENT_REMINDER', 'events'],
     ['GROUP_INVITATION', 'groups'],
     ['ONBOARDING_SERIES', 'other'],
     ['MONTHLY_RECOMMENDATION', 'other'],
@@ -49,7 +51,7 @@ describe('eventChangesOf', () => {
   const before = (): EventWhenAndWhere => ({
     startAt: new Date('2030-01-01T18:00:00Z'),
     endAt: new Date('2030-01-01T20:00:00Z'),
-    venueType: 'PUBLIC_VENUE',
+    venueType: 'PLACE',
     location: {
       street: 'Chabařovická 4',
       city: 'Praha 8',

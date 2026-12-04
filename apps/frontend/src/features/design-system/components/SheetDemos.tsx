@@ -2,7 +2,11 @@ import { useState, type ReactNode } from "react"
 import type { TFunction } from "i18next"
 import { useTranslation } from "react-i18next"
 
+import { FiltersPanel } from "@/components/hobbyhub/FiltersPanel"
 import { EMPTY_FILTERS, FiltersSheet, type EventFilters } from "@/components/hobbyhub/FiltersSheet"
+import { PremiumAllowance } from "@/components/hobbyhub/PremiumAllowance"
+import { PremiumButton } from "@/components/hobbyhub/PremiumButton"
+import { ResponsiveSheet } from "@/components/hobbyhub/ResponsiveSheet"
 import { SearchField } from "@/components/hobbyhub/SearchField"
 import { ShareEventSheet } from "@/components/hobbyhub/ShareEventSheet"
 import { Button } from "@/components/ui/button"
@@ -58,6 +62,28 @@ export function SearchWithFilters() {
   )
 }
 
+/** The same filters open beside the results on a large screen, folded into a strip on demand. */
+export function FiltersPanelDemo() {
+  const { t } = useTranslation()
+  const [filters, setFilters] = useState<EventFilters>(EMPTY_FILTERS)
+  const [isExpanded, setIsExpanded] = useState(true)
+
+  return (
+    <div className="flex w-full flex-col gap-2">
+      <FiltersPanel
+        value={filters}
+        onApply={setFilters}
+        isExpanded={isExpanded}
+        onExpandedChange={setIsExpanded}
+        activeCount={filters.activities.length + (filters.location ? 1 : 0)}
+      />
+      <p className="typo-small text-muted-foreground">
+        Použité filtry: {describeFilters(filters, t)}
+      </p>
+    </div>
+  )
+}
+
 /** Share panel behind any trigger, e.g. the "Sdílet do chatu" button of a free seat. */
 export function ShareEventDemo({ trigger }: { trigger: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false)
@@ -72,6 +98,35 @@ export function ShareEventDemo({ trigger }: { trigger: ReactNode }) {
   )
 }
 
+/** The sheet of a premium feature: the gold header and the uses left. */
+function PremiumSheetDemo() {
+  const [isOpen, setIsOpen] = useState(false)
+
+  return (
+    <ResponsiveSheet
+      isOpen={isOpen}
+      onOpenChange={setIsOpen}
+      trigger={<PremiumButton>Propagovat akci</PremiumButton>}
+      title="Propagace akce"
+      premium={{ figure: "7", text: "lidí pozveme na vaši akci" }}
+      footer={
+        <Button
+          className="w-full"
+          onClick={() => setIsOpen(false)}
+        >
+          Propagovat akci
+        </Button>
+      }
+    >
+      <PremiumAllowance
+        remaining={2}
+        limit={3}
+        label="Do 23. prosince vám zbývají 2 propagace z 3."
+      />
+    </ResponsiveSheet>
+  )
+}
+
 export function SheetSection() {
   return (
     <ShowcaseSection
@@ -82,8 +137,14 @@ export function SheetSection() {
       <Example label="Filtry — otevře tlačítko filtrů ve vyhledávání">
         <SearchWithFilters />
       </Example>
+      <Example label="Filtry v bočním panelu — od šířky xl místo dialogu, lze sbalit">
+        <FiltersPanelDemo />
+      </Example>
       <Example label="Sdílet do chatu">
         <ShareEventDemo trigger={<Button variant="outline">Sdílet akci</Button>} />
+      </Example>
+      <Example label="Prémiová funkce (premium): zlatá hlavička a zbývající použití (PremiumAllowance)">
+        <PremiumSheetDemo />
       </Example>
     </ShowcaseSection>
   )

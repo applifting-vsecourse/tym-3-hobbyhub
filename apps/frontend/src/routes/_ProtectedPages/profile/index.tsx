@@ -8,10 +8,16 @@ import { Loader } from "@/components/hobbyhub/Loader"
 import { Seo } from "@/components/Seo"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import { useMediaQuery, WIDE_QUERY } from "@/hooks/useMediaQuery"
 
 import { activityName } from "@/features/activity/activityName"
+import { AppSettingsSection } from "@/features/auth/components/AppSettingsSection"
 import { ChangePassword } from "@/features/auth/components/ChangePassword"
+import { VerifyEmailPrompt } from "@/features/auth/components/VerifyEmailPrompt"
+import { useSession } from "@/features/auth/hooks/useSession"
+import { MyUpcomingEvents } from "@/features/event/components/MyUpcomingEvents"
 import { ProfilePrompt } from "@/features/onboarding/components/ProfilePrompt"
+import { PremiumSettingsLink } from "@/features/premium/components/PremiumSettingsLink"
 import { profileQueryOptions } from "@/features/profile/api/profileQueryOptions"
 import { ProfileView } from "@/features/profile/components/ProfileView"
 
@@ -22,6 +28,9 @@ export const Route = createFileRoute("/_ProtectedPages/profile/")({
 function ProfilePage() {
   const { t } = useTranslation()
   const profile = useQuery(profileQueryOptions())
+  const { user } = useSession()
+  // The side panel and its requests only where there is room for it (#224).
+  const isWide = useMediaQuery(WIDE_QUERY)
   // A stable function, so the list is not rebuilt on every render.
   const activityLabel = useCallback(
     (activity: { name: string; icon: string }) => activityName(t, activity),
@@ -31,7 +40,10 @@ function ProfilePage() {
   return (
     <>
       <Seo title={t("profile.title")} />
-      <section className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-6 md:py-12">
+      {/* On a large screen the person's own upcoming events sit beside the
+          profile (#224). Only here: nobody else sees them (visibility matrix). */}
+      <section className="mx-auto flex w-full max-w-column-2xl flex-col gap-6 px-page py-6 md:py-12 lg:max-w-column-5xl">
+        <VerifyEmailPrompt />
         <div className="empty:hidden">
           <ProfilePrompt />
         </div>
@@ -64,8 +76,19 @@ function ProfilePage() {
             <ProfileView
               profile={profile.data}
               activityLabel={activityLabel}
-            />
-            <ChangePassword />
+              aside={
+                isWide && user ? (
+                  <MyUpcomingEvents
+                    userId={user.id}
+                    className="lg:sticky lg:top-24"
+                  />
+                ) : null
+              }
+            >
+              <ChangePassword />
+              <AppSettingsSection />
+              <PremiumSettingsLink className="pt-6" />
+            </ProfileView>
           </>
         )}
       </section>

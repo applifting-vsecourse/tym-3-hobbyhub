@@ -1,5 +1,7 @@
 import { z } from "zod"
 
+import { ratingScoreSchema } from "@/lib/ratingScore"
+
 // Mirrors the server-side DTO, so the form can tell the user before sending.
 export const EVENT_LIMITS = {
   titleMin: 3,
@@ -23,9 +25,10 @@ export const EVENT_LIMITS = {
 export const APPROVAL_MODES = ["MANUAL", "AUTOMATIC"] as const
 export type ApprovalMode = (typeof APPROVAL_MODES)[number]
 
-// F-05.1 creates events at a place; ONLINE waits for a PO decision (ADR-0006).
-export const CREATABLE_VENUE_TYPES = ["PUBLIC_VENUE", "PRIVATE_VENUE"] as const
-export type CreatableVenueType = (typeof CREATABLE_VENUE_TYPES)[number]
+// #218, ADR-0029: a place or online. Whether the exact address of a place is
+// public is `isAddressPublic`. A new event is always at a place: ONLINE waits
+// for a PO decision (ADR-0006).
+export const VENUE_TYPES = ["PLACE", "ONLINE"] as const
 
 export const eventLocationSchema = z.object({
   street: z.string(),
@@ -44,7 +47,9 @@ export const eventSchema = z.object({
   equipment: z.string().nullable(),
   status: z.enum(["DRAFT", "PUBLISHED", "CANCELLED", "FINISHED", "NOT_HELD"]),
   visibility: z.enum(["PUBLIC", "GROUP_ONLY", "PRIVATE"]),
-  venueType: z.enum(["PUBLIC_VENUE", "PRIVATE_VENUE", "ONLINE"]),
+  venueType: z.enum(VENUE_TYPES),
+  /** #218: everyone who sees the event sees its exact address. */
+  isAddressPublic: z.boolean(),
   approvalMode: z.enum(APPROVAL_MODES),
   startAt: z.coerce.date(),
   endAt: z.coerce.date(),
@@ -88,8 +93,8 @@ export type CreateEventInput = {
   activityId: string
   description: string
   equipment?: string
-  /** An online event cannot be created yet, but one that exists can be edited. */
-  venueType: Event["venueType"]
+  /** #218: everyone sees the exact address, or only the people with a seat. */
+  isAddressPublic: boolean
   approvalMode: ApprovalMode
   /** ISO date-time strings. */
   startAt: string
@@ -115,21 +120,34 @@ export type CreateEventInput = {
   contact?: string
 }
 
+/**
+ * #218: an edit also says the kind of venue: an online event cannot be
+ * created yet, but one that exists can be edited, and keeps its kind. A new
+ * event is always at a place, so the API refuses the field there.
+ */
+export type UpdateEventInput = CreateEventInput & { venueType: Event["venueType"] }
+
 export const eventListItemSchema = z.object({
   id: z.string(),
   title: z.string(),
   imageUrl: z.string().nullable(),
   startAt: z.coerce.date(),
   endAt: z.coerce.date(),
-  venueType: z.enum(["PUBLIC_VENUE", "PRIVATE_VENUE", "ONLINE"]),
-  // Only approximate: the API sends no street, and no name for private venues.
+  venueType: z.enum(VENUE_TYPES),
+  /** #218: whether the organizer made the exact address public. */
+  isAddressPublic: z.boolean(),
+  // Only approximate: the API sends no street here, and no name unless the
+  // address is public.
   placeName: z.string().nullable(),
   district: z.string().nullable(),
   city: z.string().nullable(),
   level: z.string().nullable(),
-  // Public venues with a known position only; private venues are never located.
+  // Where the event goes on a map: exact for a public address, the middle of an
+  // area for a hidden one (ADR-0033); null without a known position.
   latitude: z.number().nullable(),
   longitude: z.number().nullable(),
+  /** Set when the position is only approximate: the radius in metres of the area holding the place. */
+  approximateRadiusM: z.number().nullable(),
   /** Straight-line km from the visitor; only when the list was asked for by position. */
   distanceKm: z.number().nullable(),
   // Key of the icon in `ACTIVITIES`; unknown keys are possible.
@@ -138,12 +156,24 @@ export const eventListItemSchema = z.object({
   minParticipants: z.number(),
   maxParticipants: z.number(),
   takenCount: z.number(),
+  organizerName: z.string(),
+  /** The public group that organizes the event, if any. */
+  group: z.object({ id: z.string(), name: z.string() }).nullable(),
+  /** Per seat in CZK, information only. */
+  contributionAmount: z.number().nullable(),
+  /**
+   * #300: its organizer paid to have it sent to people; every page that shows
+   * it says so (visibility matrix).
+   */
+  isPromoted: z.boolean(),
 })
 
 export const eventListSchema = z.object({
   items: z.array(eventListItemSchema),
   /** All upcoming public events, not just this page. */
   total: z.number(),
+  /** With a radius filter: events left out because they have no known position (#261). */
+  withoutLocationCount: z.number().optional(),
 })
 
 export type EventListItem = z.infer<typeof eventListItemSchema>
@@ -158,19 +188,23 @@ export const participantStatsSchema = z.object({
   gender: z.object({ male: z.number(), female: z.number(), unknown: z.number() }).nullable(),
 })
 
+/** #226: a friend on an event, with only what their public profile shows. */
+export const eventFriendSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  image: z.string().nullable(),
+})
+
+export type EventFriend = z.infer<typeof eventFriendSchema>
+
 export const eventDetailSchema = eventListItemSchema.extend({
   description: z.string(),
   equipment: z.string().nullable(),
-  /** In CZK, information only. */
-  contributionAmount: z.number().nullable(),
   contributionNote: z.string().nullable(),
   status: z.enum(["PUBLISHED", "CANCELLED", "FINISHED", "NOT_HELD"]),
   approvalMode: z.enum(APPROVAL_MODES),
   /** Lets the page offer editing to the organizer. */
   organizerId: z.string(),
-  organizerName: z.string(),
-  /** The public group that organizes the event, if any. */
-  group: z.object({ id: z.string(), name: z.string() }).nullable(),
   /** GROUP_ONLY (F-07.2): only its group's members and those holding a seat see it. */
   visibility: z.enum(["PUBLIC", "GROUP_ONLY"]),
   cancellationReason: z.string().nullable(),
@@ -179,6 +213,24 @@ export const eventDetailSchema = eventListItemSchema.extend({
   stats: participantStatsSchema.nullable(),
   /** Included participants needed before the server shows stats. */
   statsMinParticipants: z.number(),
+  /**
+   * #239: why an administrator hid the event. Only its organizers ever get a
+   * hidden event, so anyone else always sees null.
+   */
+  hiddenReason: z.string().nullable(),
+  /** #236: the participants' revealed ratings; both null below three. */
+  rating: ratingScoreSchema,
+  /**
+   * #218: the exact address, when the organizer made it public; null when
+   * only the people with a seat get it, from the participant info.
+   */
+  location: eventLocationSchema.nullable(),
+  /**
+   * #226: my friends who go to the event or organize it (after its end: who
+   * were there), by name. Only for a signed-in viewer, and only friends who
+   * let friends see it; absent for a visitor.
+   */
+  friends: z.array(eventFriendSchema).optional(),
 })
 
 export type EventDetail = z.infer<typeof eventDetailSchema>
@@ -193,6 +245,8 @@ export const groupEventPageSchema = z.object({
   items: z.array(groupEventSchema),
   /** All the events of the period, not just this page. */
   total: z.number(),
+  /** A non-member's past: how many group-only events there were, nothing else (#269). */
+  hiddenCount: z.number().optional(),
 })
 
 export type GroupEvent = z.infer<typeof groupEventSchema>
@@ -206,7 +260,7 @@ export type GroupEventPeriod = (typeof GROUP_EVENT_PERIODS)[number]
  * address and the ways to reach the organizer. Not part of the public detail.
  */
 export const participantInfoSchema = z.object({
-  venueType: z.enum(["PUBLIC_VENUE", "PRIVATE_VENUE", "ONLINE"]),
+  venueType: z.enum(VENUE_TYPES),
   location: eventLocationSchema.nullable(),
   organizerName: z.string(),
   // Rendered as a link: only web addresses, whatever an old row may hold.
@@ -218,3 +272,28 @@ export const participantInfoSchema = z.object({
 })
 
 export type ParticipantInfo = z.infer<typeof participantInfoSchema>
+
+/** #226: a page of one friend's events on their profile. */
+export const personEventPageSchema = z.object({
+  items: z.array(eventListItemSchema),
+  /** All the events of the period, not just this page. */
+  total: z.number().int(),
+  /** Where the next page starts; null on the last one. */
+  nextOffset: z.number().int().nullable(),
+})
+
+export type PersonEventPage = z.infer<typeof personEventPageSchema>
+
+/** #226: an upcoming event of my friends, with which of them go or organize it. */
+export const friendsEventSchema = z.object({
+  event: eventListItemSchema,
+  friends: z.array(eventFriendSchema),
+})
+
+export type FriendsEvent = z.infer<typeof friendsEventSchema>
+
+export const friendsEventPageSchema = z.object({
+  items: z.array(friendsEventSchema),
+  total: z.number().int(),
+  nextOffset: z.number().int().nullable(),
+})
