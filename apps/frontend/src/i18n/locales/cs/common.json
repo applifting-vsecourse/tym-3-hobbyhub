@@ -1243,6 +1243,9 @@
         "title": "Členství",
         "withdraw": "Zrušit žádost"
       },
+      "similar": {
+        "title": "Podobné skupiny"
+      },
       "stats": {
         "average": "hráčů v průměru",
         "meets": "schází se",
