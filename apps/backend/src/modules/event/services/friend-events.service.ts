@@ -95,15 +95,23 @@ export class FriendEventsService {
    * The detail with the checks of `EventsService.getEventDetail`, and for a
    * signed-in viewer the friends who go to or organize it and allowed it:
    * by „budoucí akce“ until it ends, by „historie akcí“ after. A cancelled
-   * event, or one that did not take place, has none.
+   * event, or one that did not take place, has none; nor does a private one,
+   * which is never shown through a friend (#301, ADR-0035).
    */
   async getEventDetail(
     id: string,
     viewer: Identity | undefined,
     now: Date = new Date(),
+    invite?: string,
   ): Promise<EventDetailWithFriends> {
-    const event = await this.eventsService.getEventDetail(id, viewer);
+    const event = await this.eventsService.getEventDetail(
+      id,
+      viewer,
+      invite,
+      now,
+    );
     if (!viewer) return { event };
+    if (event.visibility === 'PRIVATE') return { event, friends: [] };
     const period = friendPeriodOf(event, now);
     if (!period) return { event, friends: [] };
     const friendIds = await this.friendshipService.friendIdsShowingEvents(

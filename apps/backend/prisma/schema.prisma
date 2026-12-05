@@ -76,6 +76,9 @@ enum NotificationType {
   // #228, ADR-0026: someone asks to be friends; the request was accepted.
   FRIEND_REQUEST
   FRIEND_REQUEST_ACCEPTED
+  // #300, ADR-0034: an organizer with premium promotes their event to people
+  // who like its activity and live within reach of it.
+  EVENT_PROMOTED
 
   @@map("notification_type")
 }
@@ -387,7 +390,8 @@ model Event {
   contributionAmount            Decimal? @db.Decimal(10, 2)
   contributionNote              String?  @db.VarChar(200)
 
-  // F-05.2 / F-05.4 private event via an invitation link.
+  // #301, ADR-0035: the secret of a private event's invite link; null when the
+  // link is off. Only for PRIVATE, which has no group (CHECKs in the migration).
   inviteToken     String?        @unique @db.VarChar(100)
   // F-06.5 link to an external group chat.
   externalChatUrl String?        @db.Text
@@ -449,6 +453,8 @@ model Event {
   ratingPrompts         RatingPrompt[]
   // #231, ADR-0030: who saved it to their "Zajímá mě" list; private to each.
   interests             EventInterest[]
+  // #300, ADR-0034: its paid promotion, at most one ever.
+  promotion             EventPromotion?
 
   @@index([organizerId])
   @@index([activityId])
@@ -513,6 +519,40 @@ model EventInterest {
   @@unique([userId, eventId])
   @@index([eventId])
   @@map("event_interest")
+}
+
+// #300, ADR-0034: the promotion of an event, sent once to people it may
+// interest. At most one per event (the unique `eventId`). How many promotions
+// an organizer has left is counted from `createdAt` within their paid period.
+// That an event is promoted, everyone who sees it may know; who it reached,
+// nobody.
+model EventPromotion {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  event      Event                     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  eventId    String                    @unique
+  // The main organizer who used one of their promotions for it.
+  promoter   User                      @relation("EventPromotionPromoter", fields: [promoterId], references: [id], onDelete: Cascade)
+  promoterId String
+  recipients EventPromotionRecipient[]
+
+  @@index([promoterId, createdAt])
+  @@map("event_promotion")
+}
+
+// #300, ADR-0034: one person a promotion reached. The cap of promotions a
+// person gets in 7 days is counted from these, not from the notifications.
+model EventPromotionRecipient {
+  promotion   EventPromotion @relation(fields: [promotionId], references: [id], onDelete: Cascade)
+  promotionId String
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId      String
+  createdAt   DateTime       @default(now())
+
+  @@id([promotionId, userId])
+  @@index([userId, createdAt])
+  @@map("event_promotion_recipient")
 }
 
 // #233, ADR-0021: a reminder that went out for an event. The poller inserts
@@ -788,6 +828,10 @@ enum EmailSkipReason {
   UNVERIFIED
   // The recipient had too many non-critical e-mails in the last hour.
   RECIPIENT_CAP
+  // #300, ADR-0034: it was still waiting when `validUntil` passed.
+  EXPIRED
+  // #300, ADR-0034: taken back while waiting; what it says no longer holds.
+  WITHDRAWN
 }
 
 model EmailDelivery {
@@ -817,6 +861,9 @@ model EmailDelivery {
 
   attempts          Int              @default(0)
   nextAttemptAt     DateTime         @default(now())
+  // #300: worth nothing from this moment on, so not sent any more. Null: sent
+  // whenever its turn comes.
+  validUntil        DateTime?
   lastError         String?          @db.Text
   skipReason        EmailSkipReason?
   // The provider's id of the sent message, to look it up there.
@@ -1072,31 +1119,35 @@ model User {
   blocks    UserBlock[] @relation("UserBlockBlocker")
   blockedBy UserBlock[] @relation("UserBlockBlocked")
 
-  organizedEvents        Event[]                @relation("EventOrganizer")
-  coOrganizedEvents      Event[]                @relation("EventCoOrganizers")
-  participations         Participation[]
-  participationRequests  ParticipationRequest[]
+  organizedEvents         Event[]                   @relation("EventOrganizer")
+  coOrganizedEvents       Event[]                   @relation("EventCoOrganizers")
+  participations          Participation[]
+  participationRequests   ParticipationRequest[]
   // #231, ADR-0030: the events on the user's own "Zajímá mě" list.
-  eventInterests         EventInterest[]
-  groupMemberships       GroupMembership[]
-  membershipRequests     MembershipRequest[]
-  notifications          Notification[]         @relation("NotificationRecipient")
-  causedNotifications    Notification[]         @relation("NotificationActor")
-  emailDeliveries        EmailDelivery[]
+  eventInterests          EventInterest[]
+  groupMemberships        GroupMembership[]
+  membershipRequests      MembershipRequest[]
+  notifications           Notification[]            @relation("NotificationRecipient")
+  causedNotifications     Notification[]            @relation("NotificationActor")
+  emailDeliveries         EmailDelivery[]
   // ADR-0023: reports this user filed, and reports about them; the latter
   // are never shown to them.
-  filedReports           Report[]               @relation("ReportReporter")
-  reportsAbout           Report[]               @relation("ReportTargetUser")
-  sentFriendRequests     FriendRequest[]        @relation("FriendRequestSender")
-  receivedFriendRequests FriendRequest[]        @relation("FriendRequestRecipient")
-  friendshipsAsA         Friendship[]           @relation("FriendshipUserA")
-  friendshipsAsB         Friendship[]           @relation("FriendshipUserB")
+  filedReports            Report[]                  @relation("ReportReporter")
+  reportsAbout            Report[]                  @relation("ReportTargetUser")
+  sentFriendRequests      FriendRequest[]           @relation("FriendRequestSender")
+  receivedFriendRequests  FriendRequest[]           @relation("FriendRequestRecipient")
+  friendshipsAsA          Friendship[]              @relation("FriendshipUserA")
+  friendshipsAsB          Friendship[]              @relation("FriendshipUserB")
   // #236, ADR-0027: ratings this user gave, and ratings about them.
-  givenRatings           Rating[]               @relation("RatingAuthor")
-  receivedRatings        Rating[]               @relation("RatingRatedUser")
+  givenRatings            Rating[]                  @relation("RatingAuthor")
+  receivedRatings         Rating[]                  @relation("RatingRatedUser")
   // #297, ADR-0032: HobbyHub Premium and what the user paid for it.
-  subscription           Subscription?
-  payments               Payment[]
+  subscription            Subscription?
+  payments                Payment[]
+  // #300, ADR-0034: promotions this user paid for with premium, and the ones
+  // that reached them.
+  eventPromotions         EventPromotion[]          @relation("EventPromotionPromoter")
+  receivedEventPromotions EventPromotionRecipient[]
 
   @@unique([email])
   @@unique([username])
@@ -1112,20 +1163,20 @@ model User {
 model UserBlock {
   id String @id @default(cuid())
 
-  blocker     User           @relation("UserBlockBlocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocker     User            @relation("UserBlockBlocker", fields: [blockerId], references: [id], onDelete: Cascade)
   blockerId   String
-  blocked     User           @relation("UserBlockBlocked", fields: [blockedId], references: [id], onDelete: Cascade)
+  blocked     User            @relation("UserBlockBlocked", fields: [blockedId], references: [id], onDelete: Cascade)
   blockedId   String
-  createdBy   Administrator? @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  createdBy   Administrator?  @relation(fields: [createdById], references: [id], onDelete: Restrict)
   createdById String?
   // Seen by the administration only; 10–500 characters, set exactly when an
   // administrator made the block (CHECK in the migration).
-  reason      String?        @db.VarChar(500)
+  reason      String?         @db.VarChar(500)
   // #65, ADR-0031: who made the block. ADMINISTRATOR exactly when
   // `createdBy` is set (CHECK user_block_source in the migration), so a user
   // and an administrator may each block the same pair.
   source      UserBlockSource
-  createdAt   DateTime       @default(now())
+  createdAt   DateTime        @default(now())
 
   @@unique([blockerId, blockedId, source])
   @@index([blockedId])

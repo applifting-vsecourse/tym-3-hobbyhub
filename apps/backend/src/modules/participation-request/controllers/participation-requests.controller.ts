@@ -3,6 +3,10 @@ import { User } from '@/shared/auth/decorators/user.decorator';
 import { Identity } from '@/shared/auth/domain/identity';
 import { AuthenticatedUserGuard } from '@/shared/auth/guards/authenticated-user.guard';
 import {
+  ApiEventInvite,
+  EventInvite,
+} from '@/shared/event-invite/event-invite.decorator';
+import {
   Body,
   Controller,
   Delete,
@@ -62,15 +66,19 @@ export class ParticipationRequestsController {
     description:
       'Invalid message, or the event refuses the request; `violations` says why',
   })
+  @ApiEventInvite()
   async create(
     @User() user: Identity,
     @Param('eventId') eventId: string,
     @Body() body: CreateParticipationRequestDto,
+    @EventInvite() invite: string | undefined,
   ): Promise<ParticipationRequestResponseDto> {
     const request = await this.service.requestToJoin(
       user,
       eventId,
       body.message,
+      undefined,
+      invite,
     );
     return ParticipationRequestResponseDto.fromDomain(request);
   }
@@ -120,11 +128,18 @@ export class ParticipationRequestsController {
       "The signed-in user's request on the event and whether they may ask",
   })
   @ApiResponse({ status: 200, type: MyRequestStateResponseDto })
+  @ApiEventInvite()
   async mine(
     @User() user: Identity,
     @Param('eventId') eventId: string,
+    @EventInvite() invite: string | undefined,
   ): Promise<MyRequestStateResponseDto> {
-    const state = await this.service.getMyRequestState(user, eventId);
+    const state = await this.service.getMyRequestState(
+      user,
+      eventId,
+      undefined,
+      invite,
+    );
     return MyRequestStateResponseDto.fromDomain(state);
   }
 

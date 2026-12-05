@@ -160,5 +160,10 @@ export type DecidedRequest = z.infer<typeof decidedRequestSchema>
 export type Participant = z.infer<typeof participantSchema>
 export type ParticipationRequest = z.infer<typeof participationRequestSchema>
 export type MyRequestState = z.infer<typeof myRequestStateSchema>
-export type RequestToJoinInput = { eventId: string; message?: string }
+export type RequestToJoinInput = {
+  eventId: string
+  message?: string
+  /** The invite link of a private event (#301). */
+  invite?: string
+}
 export type ApprovalMode = "MANUAL" | "AUTOMATIC"

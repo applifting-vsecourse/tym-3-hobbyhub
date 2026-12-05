@@ -48,6 +48,7 @@ const anEvent = (id: string, title: string) => ({
   organizerName: "Hostitel",
   group: null,
   contributionAmount: null,
+  isPromoted: false,
 })
 
 const libor = { id: "f1", name: "Libor", image: null }

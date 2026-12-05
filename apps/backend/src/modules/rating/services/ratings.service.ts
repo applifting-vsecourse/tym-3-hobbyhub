@@ -33,6 +33,7 @@ const VIOLATION_MESSAGES: Record<RatingViolation, string> = {
   EVENT_CANCELLED: 'The event was cancelled',
   EVENT_NOT_HELD: 'The event did not take place',
   EVENT_HIDDEN: 'The event was hidden by an administrator',
+  EVENT_PRIVATE: 'A private event is not rated',
   IS_ORGANIZER: 'Organizers do not rate their own event',
   NOT_MAIN_ORGANIZER: 'Only the main organizer rates the participants',
   PARTICIPANT_IS_ORGANIZER:

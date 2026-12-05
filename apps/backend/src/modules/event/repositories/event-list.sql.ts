@@ -45,16 +45,19 @@ export const notOrganizedBy = (userIds: string[]): Prisma.Sql =>
     WHERE c."A" = e."id" AND c."B" IN (${Prisma.join(userIds)})))`;
 
 // F-07.2: `canSeeEvent` as SQL, for a list of one person's own that may hold
-// a group-only event (#231): a public event, or a group-only one of a group
-// they are in, that they organize, or that they hold or await a seat on
-// (`INVOLVED_PARTICIPATION_STATUSES`, a pending request). Kept in step with
-// `canSeeEvent` and `EventsService.canSee` by hand. Drafts, private and
-// hidden events are the caller's to leave out.
+// a group-only (#231) or a private event (#301): a public event, a group-only
+// one of a group they are in, or any they organize, or hold or await a seat on
+// (`INVOLVED_PARTICIPATION_STATUSES`, a pending request). An invite link opens
+// the detail only, never a list. Kept in step with `canSeeEvent` and
+// `EventsService.canSee` by hand. Drafts and hidden events are the caller's to
+// leave out.
 export const visibleTo = (userId: string): Prisma.Sql =>
-  Prisma.sql`(e."visibility" = 'PUBLIC' OR (e."visibility" = 'GROUP_ONLY' AND (
-    EXISTS (SELECT 1 FROM "group_membership" gm
-      WHERE gm."groupId" = e."groupId" AND gm."userId" = ${userId})
-    OR e."organizerId" = ${userId}
+  Prisma.sql`(e."visibility" = 'PUBLIC'
+    OR (e."visibility" = 'GROUP_ONLY' AND EXISTS (
+      SELECT 1 FROM "group_membership" gm
+      WHERE gm."groupId" = e."groupId" AND gm."userId" = ${userId}))
+    OR (e."visibility" IN ('GROUP_ONLY', 'PRIVATE') AND (
+    e."organizerId" = ${userId}
     OR EXISTS (SELECT 1 FROM "_EventCoOrganizers" c
       WHERE c."A" = e."id" AND c."B" = ${userId})
     OR EXISTS (SELECT 1 FROM "participation" p

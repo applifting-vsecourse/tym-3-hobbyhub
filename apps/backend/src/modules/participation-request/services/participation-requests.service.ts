@@ -115,8 +115,9 @@ export class ParticipationRequestsService {
     user: Identity,
     eventId: string,
     now: Date = new Date(),
+    invite?: string,
   ): Promise<MyRequestState> {
-    const event = await this.getEvent(eventId, user);
+    const event = await this.getEvent(eventId, user, invite);
     const [requests, seat, applicant, blockedIds] = await Promise.all([
       this.repository.getRequestsOf(eventId, user.id),
       this.repository.getSeatStatus(eventId, user.id),
@@ -134,14 +135,16 @@ export class ParticipationRequestsService {
 
   // F-06.1. With manual approval a new request waits for the organizer
   // (F-05.7); with automatic approval (F-05.5) it is approved at once and takes
-  // the seat. The waitlist (F-05.9) comes later.
+  // the seat. The waitlist (F-05.9) comes later. #301: to a private event only
+  // with its invite link.
   async requestToJoin(
     user: Identity,
     eventId: string,
     message?: string,
     now: Date = new Date(),
+    invite?: string,
   ): Promise<ParticipationRequest> {
-    const event = await this.getEvent(eventId, user);
+    const event = await this.getEvent(eventId, user, invite);
     // F-03.2 (#13): asking to join deliberately needs no verified e-mail, to
     // keep the friction for participants low; the organizer sees the status.
     const [requests, blockedIds] = await Promise.all([
@@ -360,10 +363,12 @@ export class ParticipationRequestsService {
   private async getEvent(
     eventId: string,
     user: Identity,
+    invite?: string,
   ): Promise<EventSeatFacts> {
     const event = await this.eventsService.getVisibleEventSeatFacts(
       eventId,
       user.id,
+      invite,
     );
     if (!event) throw new NotFoundException('Event not found');
     return event;

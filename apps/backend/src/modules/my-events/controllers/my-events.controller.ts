@@ -10,7 +10,10 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { MyEventsPageQuery } from './dto/my-events-page.query';
+import {
+  MyEventsPageQuery,
+  MyHostedEventsQuery,
+} from './dto/my-events-page.query';
 import {
   MyApplicationPageResponseDto,
   MyHostedEventsResponseDto,
@@ -51,18 +54,18 @@ export class MyEventsController {
   @Get('hosted')
   @ApiOperation({
     summary:
-      'Public events the user organizes: the ones still on first, soonest first; then the ones that are over, latest first',
+      'Events the user organizes, private ones too (#301): the ones still on first, soonest first; then the ones that are over, latest first',
   })
   @ApiResponse({ status: 200, type: MyHostedEventsResponseDto })
   async hosted(
     @User() user: Identity,
-    @Query() query: MyEventsPageQuery,
+    @Query() query: MyHostedEventsQuery,
   ): Promise<MyHostedEventsResponseDto> {
     return MyHostedEventsResponseDto.fromDomain(
       await this.service.getHosted(
         user,
         { limit: query.limit, offset: query.offset },
-        eventFilterOf(query),
+        { ...eventFilterOf(query), onlyPrivate: query.onlyPrivate },
       ),
     );
   }

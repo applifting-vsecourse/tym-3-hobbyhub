@@ -10,10 +10,17 @@ const hour = 60 * 60 * 1000;
 
 const event = (
   override: Partial<
-    Pick<EventFacts, 'status' | 'startAt' | 'endAt' | 'organizerIds'>
+    Pick<
+      EventFacts,
+      'status' | 'visibility' | 'startAt' | 'endAt' | 'organizerIds'
+    >
   > = {},
-): Pick<EventFacts, 'status' | 'startAt' | 'endAt' | 'organizerIds'> => ({
+): Pick<
+  EventFacts,
+  'status' | 'visibility' | 'startAt' | 'endAt' | 'organizerIds'
+> => ({
   status: 'PUBLISHED',
+  visibility: 'PUBLIC',
   startAt: new Date(now.getTime() + 24 * hour),
   endAt: new Date(now.getTime() + 26 * hour),
   organizerIds: ['organizer', 'co-organizer'],
@@ -34,6 +41,13 @@ describe('interestRuleViolations', () => {
       ]);
     },
   );
+
+  // #301, ADR-0035: the app does not remember who opened an invite link.
+  it('refuses a private event', () => {
+    expect(
+      interestRuleViolations(event({ visibility: 'PRIVATE' }), 'u1', now),
+    ).toEqual(['EVENT_PRIVATE']);
+  });
 
   it('refuses an event that has started', () => {
     expect(

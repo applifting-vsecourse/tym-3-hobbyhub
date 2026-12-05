@@ -433,6 +433,8 @@ describeDb('public event list search', () => {
     ): Promise<string> => {
       const event = await repository.createPublishedEvent({
         title: `${MARK} nová akce`,
+        visibility: 'PUBLIC',
+        inviteToken: null,
         activityId: seed.activityId,
         description: 'Test',
         isAddressPublic: true,

@@ -10,6 +10,7 @@ import { EventRepository } from '@/modules/event/repositories/event.repository';
 import { GroupsService } from '@/modules/group/services/groups.service';
 import { NotificationsService } from '@/modules/notification/services/notifications.service';
 import { Identity } from '@/shared/auth/domain/identity';
+import { PremiumStatus } from '@/shared/premium/premium-status';
 import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { mock, MockProxy } from 'jest-mock-extended';
@@ -71,6 +72,7 @@ describe('EventsService – moderation (#239)', () => {
         notifications,
         mock<GroupsService>(),
         noBlocks(),
+        mock<PremiumStatus>(),
       ),
     };
   };
@@ -99,6 +101,11 @@ describe('EventsService – moderation (#239)', () => {
       ...audience,
       reason: REASON,
     });
+    // #300: for the people invited to it the event is gone, bell included.
+    expect(notifications.withdrawEventPromotion).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'e1' }),
+      { isEventGone: true },
+    );
   });
 
   it('brings a hidden event back and tells the same people', async () => {

@@ -51,6 +51,7 @@ const item = (id: string, title: string) => ({
   group: null,
   contributionAmount: null,
   hiddenReason: null,
+  isPromoted: false,
 })
 
 const respondWith = (items: unknown[]) =>
@@ -80,7 +81,7 @@ describe("SimilarEvents", () => {
       "/events/e2",
     )
     expect(screen.getByRole("link", { name: /Páteční florbal/ })).toBeInTheDocument()
-    expect(api.get).toHaveBeenCalledWith("events/e1/similar")
+    expect(api.get).toHaveBeenCalledWith("events/e1/similar", {})
   })
 
   it("shows nothing when there are no similar events", async () => {

@@ -36,6 +36,14 @@ describe('UpdateEventDto', () => {
     expect(dto.startAt).toEqual(new Date(validBody.startAt));
   });
 
+  // #301: who may see an event never changes.
+  it('refuses a visibility', async () => {
+    await expect(
+      validate({ ...validBody, visibility: 'PRIVATE' }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    await expect(validate(validBody)).resolves.not.toHaveProperty('visibility');
+  });
+
   it('takes the position of the address', async () => {
     const dto = await validate({
       ...validBody,

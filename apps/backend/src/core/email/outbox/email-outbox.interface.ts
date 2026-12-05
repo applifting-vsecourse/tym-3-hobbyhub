@@ -8,6 +8,11 @@ import { OutgoingEmail } from './email-delivery';
  */
 export interface EmailOutbox {
   enqueue(emails: readonly OutgoingEmail[]): Promise<void>;
+  /**
+   * #300, ADR-0034: takes back the e-mails of these notifications that still
+   * wait in the queue. One already sent, or being sent, stays.
+   */
+  withdraw(notificationIds: readonly string[]): Promise<void>;
 }
 
 export const EMAIL_OUTBOX = 'EmailOutbox';
