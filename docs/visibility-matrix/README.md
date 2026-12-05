@@ -93,6 +93,7 @@ Blokovaný nemůže podat žádost o účast ani o členství ([#65][65]), v tab
 | Odkaz na online akci                                                             | ❌                              | ✅                       | ✅                       | ✅            | ❌          | [ADR-0006](../adr/adr-0006.md), [PO][po]    |
 | Praktické pokyny                                                                 | ❌                              | ✅                       | ✅                       | ✅            | ❌          | [#43][43]                                   |
 | Odkaz na externí chat                                                            | ❌                              | ✅                       | ✅                       | ✅            | ❌          | [#43][43]                                   |
+| Poznámka, jak se dostat dovnitř (i u veřejné adresy)                             | ❌                              | ✅                       | ✅                       | ✅            | ❌          | [#318][318]                                 |
 | Kontakt, který organizátor sám vyplnil pro účastníky                             | ❌                              | ✅                       | ✅                       | ✅            | ❌          | [#43][43], [PO][po]                         |
 | Jmenný seznam schválených účastníků: jména a profily                             | ❌                              | ✅                       | ✅                       | ✅            | ❌          | [#31][31], [#90][90], [PO][po]              |
 | Složení účastníků: věk v rozpětí desetiletí, pohlaví slovní kategorií, od 5 lidí | ✅                              | ❌                       | ❌                       | ✅            | ❌          | [#45][45], [PO][po]                         |
@@ -330,3 +331,4 @@ Uživatel nahlásí akci nebo jiného uživatele a správce nahlášení vyřizu
 [300]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/300
 [301]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/301
 [305]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/305
+[318]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/318

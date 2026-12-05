@@ -397,6 +397,9 @@ model Event {
   externalChatUrl String?        @db.Text
   // F-06.5 how to reach the organizer, shown to APPROVED participants only.
   contact         String?        @db.VarChar(200)
+  // #318: how to get in (a code, a door, a floor), shown to APPROVED participants
+  // and the organizers only, whatever the address visibility is.
+  accessNote      String?        @db.VarChar(500)
   // Shown to APPROVED participants only.
   onlineUrl       String?        @db.Text
   // F-11.3, #239 hidden by an administrator (ADR-0022): when and why go
