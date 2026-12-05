@@ -54,11 +54,18 @@ export type OwnedGroup = {
   otherMemberCount: number;
 };
 
+/**
+ * A payment the gateway has not settled: a checkout still open (`PENDING`) or
+ * a refund it refused and we retry (`REFUND_PENDING`). Deleting now would lose
+ * the record that the money is owed to, or from, the person (#307, ADR-0036).
+ */
+export type OpenPayment = { id: string };
+
 /** What stops the deletion: the person has to hand it over or cancel it first. */
 export type DeletionBlocker = {
-  kind: 'EVENT' | 'GROUP';
+  kind: 'EVENT' | 'GROUP' | 'PAYMENT';
   id: string;
-  /** The event's title or the group's name. */
+  /** The event's title or the group's name; `Premium` for a payment. */
   name: string;
   /** When the event starts; null for a group. */
   startAt: Date | null;
@@ -79,13 +86,15 @@ const isRunning = (event: OrganizedEvent, now: Date): boolean =>
   event.status === 'PUBLISHED' && event.endAt > now;
 
 /**
- * What the person is the only organizer of, among what is still running:
- * the account stays until each one is handed over or cancelled.
+ * What the person is the only organizer of, among what is still running, and
+ * the payments not settled yet: the account stays until each one is handed
+ * over, cancelled or settled.
  */
 export const deletionBlockersOf = (
   events: OrganizedEvent[],
   groups: OwnedGroup[],
   now: Date,
+  openPayments: OpenPayment[] = [],
 ): DeletionBlocker[] => [
   ...events
     .filter(
@@ -111,6 +120,12 @@ export const deletionBlockersOf = (
       name: group.name,
       startAt: null,
     })),
+  ...openPayments.map((payment) => ({
+    kind: 'PAYMENT' as const,
+    id: payment.id,
+    name: 'Premium',
+    startAt: null,
+  })),
 ];
 
 /**

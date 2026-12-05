@@ -14,8 +14,14 @@ describe('toCsv', () => {
   });
 
   it('keeps a would-be formula as text', () => {
-    expect(toCsv(['text'], [['=HYPERLINK("x")'], ['-1'], ['@SUM']])).toBe(
-      `${BOM}text\r\n"'=HYPERLINK(""x"")"\r\n'-1\r\n'@SUM\r\n`,
+    expect(toCsv(['text'], [['=HYPERLINK("x")'], ['-1+1'], ['@SUM']])).toBe(
+      `${BOM}text\r\n"'=HYPERLINK(""x"")"\r\n'-1+1\r\n'@SUM\r\n`,
+    );
+  });
+
+  it('leaves a negative number a number, such as a longitude west of Greenwich', () => {
+    expect(toCsv(['n'], [['-0.1278'], [-3], ['-12']])).toBe(
+      `${BOM}n\r\n-0.1278\r\n-3\r\n-12\r\n`,
     );
   });
 
@@ -41,6 +47,15 @@ describe('accountExportFiles', () => {
       },
     ],
     events: [],
+    ratings: [
+      {
+        event: 'Florbal',
+        stars: 4,
+        comment: null,
+        date: new Date('2030-01-02T00:00:00Z'),
+      },
+    ],
+    subscription: [],
     texts: [{ kind: 'BIO', about: null, date: null, text: 'Hraju rád.' }],
   };
 
@@ -49,6 +64,8 @@ describe('accountExportFiles', () => {
       'events.csv',
       'groups.csv',
       'profile.csv',
+      'ratings.csv',
+      'subscription.csv',
       'texts.csv',
     ]);
   });
@@ -61,6 +78,9 @@ describe('accountExportFiles', () => {
     );
     expect(files['events.csv']).toBe(
       `${BOM}event,event_start,kind,state,date\r\n`,
+    );
+    expect(files['ratings.csv']).toBe(
+      `${BOM}event,stars,comment,date\r\nFlorbal,4,,2030-01-02T00:00:00.000Z\r\n`,
     );
     expect(files['texts.csv']).toBe(
       `${BOM}kind,about,date,text\r\nBIO,,,Hraju rád.\r\n`,

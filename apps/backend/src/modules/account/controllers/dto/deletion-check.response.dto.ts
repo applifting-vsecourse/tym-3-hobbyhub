@@ -4,13 +4,16 @@ import { ApiProperty } from '@nestjs/swagger';
 
 // #307: something the person must hand over or cancel before the deletion.
 export class DeletionBlockerResponseDto {
-  @ApiProperty({ enum: ['EVENT', 'GROUP'] })
-  kind!: 'EVENT' | 'GROUP';
+  @ApiProperty({ enum: ['EVENT', 'GROUP', 'PAYMENT'] })
+  kind!: 'EVENT' | 'GROUP' | 'PAYMENT';
 
   @ApiProperty()
   id!: string;
 
-  @ApiProperty({ description: 'The title of the event or the group name' })
+  @ApiProperty({
+    description:
+      'The title of the event, the group name, or `Premium` for a payment not settled',
+  })
   name!: string;
 
   @ApiProperty({ type: Date, nullable: true, description: 'Events only' })

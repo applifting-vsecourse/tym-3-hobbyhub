@@ -11,7 +11,7 @@ import {
   ParticipationStatus,
   VenueType,
 } from '@/generated/prisma/client';
-import { deletionPlanOf } from './domain/account';
+import { deletionBlockersOf, deletionPlanOf } from './domain/account';
 import { AccountRepository } from './repositories/account.repository';
 
 const describeDb = process.env.DB_TESTS ? describe : describe.skip;
@@ -140,11 +140,18 @@ describeDb('deleting an account in the database (#307)', () => {
   };
 
   const deleteAccount = async (userId: string): Promise<void> => {
-    const [events, groups] = await Promise.all([
-      repository.organizedEvents(userId),
-      repository.ownedGroups(userId),
-    ]);
-    await repository.deleteAccount(userId, deletionPlanOf(events, groups));
+    const blockers = await repository.deleteAccount(userId, (facts) => {
+      const found = deletionBlockersOf(
+        facts.events,
+        facts.groups,
+        now,
+        facts.openPayments,
+      );
+      return found.length > 0
+        ? { blockers: found }
+        : { plan: deletionPlanOf(facts.events, facts.groups) };
+    });
+    expect(blockers).toEqual([]);
   };
 
   it('deletes the user with the sessions, ratings and own past events', async () => {
@@ -277,6 +284,62 @@ describeDb('deleting an account in the database (#307)', () => {
         where: { OR: [{ reporterId: jana }, { targetUserId: jana }] },
       }),
     ).resolves.toBe(0);
+  });
+
+  // ADR-0036: the records of payments are accounting documents and stay, with
+  // no user; the subscription goes (no renewal is charged any more); a payment
+  // the gateway has not settled keeps the account.
+  it('keeps the settled payments without a user, drops the subscription, and waits for an open payment', async () => {
+    const jana = await aUser();
+    const paidAt = new Date('2030-01-01T10:00:00Z');
+    const paid = await prisma.payment.create({
+      data: {
+        userId: jana,
+        type: 'INITIAL',
+        status: 'SUCCEEDED',
+        amount: 9900,
+        currency: 'CZK',
+        periodStart: paidAt,
+        periodEnd: new Date('2030-02-01T10:00:00Z'),
+        decidedAt: paidAt,
+      },
+    });
+    await prisma.subscription.create({
+      data: {
+        userId: jana,
+        status: 'ACTIVE',
+        currentPeriodStart: paidAt,
+        currentPeriodEnd: new Date('2030-02-01T10:00:00Z'),
+      },
+    });
+    const open = await prisma.payment.create({
+      data: {
+        userId: jana,
+        type: 'RENEWAL',
+        status: 'PENDING',
+        amount: 9900,
+        currency: 'CZK',
+      },
+    });
+
+    await expect(repository.openPayments(jana)).resolves.toEqual([
+      { id: open.id },
+    ]);
+    await prisma.payment.update({
+      where: { id: open.id },
+      data: { status: 'FAILED', decidedAt: now },
+    });
+    await deleteAccount(jana);
+
+    await expect(
+      prisma.payment.findUniqueOrThrow({ where: { id: paid.id } }),
+    ).resolves.toMatchObject({ userId: null, amount: 9900 });
+    await expect(
+      prisma.subscription.count({ where: { userId: jana } }),
+    ).resolves.toBe(0);
+    await prisma.payment.deleteMany({
+      where: { id: { in: [paid.id, open.id] } },
+    });
   });
 
   it('exports the own rows and no one else’s name', async () => {

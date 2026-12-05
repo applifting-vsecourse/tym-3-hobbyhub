@@ -76,7 +76,7 @@ enum NotificationType {
   // #228, ADR-0026: someone asks to be friends; the request was accepted.
   FRIEND_REQUEST
   FRIEND_REQUEST_ACCEPTED
-  // #300, ADR-0036: an organizer with premium promotes their event to people
+  // #300, ADR-0034: an organizer with premium promotes their event to people
   // who like its activity and live within reach of it.
   EVENT_PROMOTED
 
@@ -397,6 +397,9 @@ model Event {
   externalChatUrl String?        @db.Text
   // F-06.5 how to reach the organizer, shown to APPROVED participants only.
   contact         String?        @db.VarChar(200)
+  // #318: how to get in (a code, a door, a floor), shown to APPROVED participants
+  // and the organizers only, whatever the address visibility is.
+  accessNote      String?        @db.VarChar(500)
   // Shown to APPROVED participants only.
   onlineUrl       String?        @db.Text
   // F-11.3, #239 hidden by an administrator (ADR-0022): when and why go
@@ -453,7 +456,7 @@ model Event {
   ratingPrompts         RatingPrompt[]
   // #231, ADR-0030: who saved it to their "Zajímá mě" list; private to each.
   interests             EventInterest[]
-  // #300, ADR-0036: its paid promotion, at most one ever.
+  // #300, ADR-0034: its paid promotion, at most one ever.
   promotion             EventPromotion?
 
   @@index([organizerId])
@@ -521,7 +524,7 @@ model EventInterest {
   @@map("event_interest")
 }
 
-// #300, ADR-0036: the promotion of an event, sent once to people it may
+// #300, ADR-0034: the promotion of an event, sent once to people it may
 // interest. At most one per event (the unique `eventId`). How many promotions
 // an organizer has left is counted from `createdAt` within their paid period.
 // That an event is promoted, everyone who sees it may know; who it reached,
@@ -541,7 +544,7 @@ model EventPromotion {
   @@map("event_promotion")
 }
 
-// #300, ADR-0036: one person a promotion reached. The cap of promotions a
+// #300, ADR-0034: one person a promotion reached. The cap of promotions a
 // person gets in 7 days is counted from these, not from the notifications.
 model EventPromotionRecipient {
   promotion   EventPromotion @relation(fields: [promotionId], references: [id], onDelete: Cascade)
@@ -829,9 +832,9 @@ enum EmailSkipReason {
   UNVERIFIED
   // The recipient had too many non-critical e-mails in the last hour.
   RECIPIENT_CAP
-  // #300, ADR-0036: it was still waiting when `validUntil` passed.
+  // #300, ADR-0034: it was still waiting when `validUntil` passed.
   EXPIRED
-  // #300, ADR-0036: taken back while waiting; what it says no longer holds.
+  // #300, ADR-0034: taken back while waiting; what it says no longer holds.
   WITHDRAWN
 }
 
@@ -1145,7 +1148,7 @@ model User {
   // #297, ADR-0032: HobbyHub Premium and what the user paid for it.
   subscription            Subscription?
   payments                Payment[]
-  // #300, ADR-0036: promotions this user paid for with premium, and the ones
+  // #300, ADR-0034: promotions this user paid for with premium, and the ones
   // that reached them.
   eventPromotions         EventPromotion[]          @relation("EventPromotionPromoter")
   receivedEventPromotions EventPromotionRecipient[]
@@ -1217,8 +1220,10 @@ model Subscription {
 model Payment {
   id String @id @default(cuid())
 
-  user              User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId            String
+  // #307, ADR-0036: a payment is an accounting record that outlives the
+  // account; deleting the user leaves it with no user.
+  user              User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userId            String?
   type              PaymentType
   status            PaymentStatus
   amount            Int

@@ -183,7 +183,11 @@ function DeletionBlockers({
             key={`${blocker.kind}-${blocker.id}`}
             className="flex flex-col gap-0.5 py-3"
           >
-            {blocker.kind === "EVENT" ? (
+            {blocker.kind === "PAYMENT" ? (
+              <span className="typo-body font-medium text-foreground">
+                {t("account.delete.blockerPayment")}
+              </span>
+            ) : blocker.kind === "EVENT" ? (
               <Link
                 to="/events/$eventId"
                 params={{ eventId: blocker.id }}
@@ -201,9 +205,11 @@ function DeletionBlockers({
               </Link>
             )}
             <span className="typo-small text-muted-foreground">
-              {blocker.kind === "EVENT" && blocker.startAt
-                ? t("account.delete.blockerEvent", { date: date.format(blocker.startAt) })
-                : t("account.delete.blockerGroup")}
+              {blocker.kind === "PAYMENT"
+                ? t("account.delete.blockerPaymentHint")
+                : blocker.kind === "EVENT" && blocker.startAt
+                  ? t("account.delete.blockerEvent", { date: date.format(blocker.startAt) })
+                  : t("account.delete.blockerGroup")}
             </span>
           </li>
         ))}

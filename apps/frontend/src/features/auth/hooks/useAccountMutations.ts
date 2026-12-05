@@ -18,7 +18,9 @@ const saveFile = (blob: Blob, name: string) => {
   document.body.append(link)
   link.click()
   link.remove()
-  URL.revokeObjectURL(url)
+  // Not at once: Safari and iOS WebKit read the file after the click, and a
+  // blob revoked by then is saved empty or not at all.
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
 /** #307: downloads the person's own data as `hobbyhub-data-<date>.zip`. */

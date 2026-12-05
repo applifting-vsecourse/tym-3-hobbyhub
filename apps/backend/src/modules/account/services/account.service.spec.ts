@@ -1,4 +1,10 @@
-import { OrganizedEvent, OwnedGroup } from '@/modules/account/domain/account';
+import {
+  DeletionBlocker,
+  DeletionPlan,
+  OpenPayment,
+  OrganizedEvent,
+  OwnedGroup,
+} from '@/modules/account/domain/account';
 import { AccountExport } from '@/modules/account/domain/account-export';
 import { AccountRepository } from '@/modules/account/repositories/account.repository';
 import { Identity } from '@/shared/auth/domain/identity';
@@ -8,6 +14,7 @@ import {
   ConflictException,
   HttpException,
 } from '@nestjs/common';
+import { APIError } from 'better-auth/api';
 import { strFromU8, unzipSync } from 'fflate';
 import { mock, MockProxy } from 'jest-mock-extended';
 import { AccountService } from './account.service';
@@ -47,9 +54,12 @@ describe('AccountService', () => {
     hasPassword = true,
     events = [] as OrganizedEvent[],
     groups = [] as OwnedGroup[],
+    openPayments = [] as OpenPayment[],
     passwordOk = true,
+    passwordError = undefined as Error | undefined,
   } = {}): {
     repository: MockProxy<AccountRepository>;
+    decided: { plan?: DeletionPlan; blockers?: DeletionBlocker[] };
     verifyPassword: jest.Mock;
     service: AccountService;
   } => {
@@ -57,14 +67,34 @@ describe('AccountService', () => {
     repository.hasPassword.mockResolvedValue(hasPassword);
     repository.organizedEvents.mockResolvedValue(events);
     repository.ownedGroups.mockResolvedValue(groups);
+    repository.openPayments.mockResolvedValue(openPayments);
+    // The repository decides inside its transaction; the mock plays it with
+    // the facts above and remembers what the service decided.
+    const decided: { plan?: DeletionPlan; blockers?: DeletionBlocker[] } = {};
+    repository.deleteAccount.mockImplementation((_userId, decide) => {
+      const decision = decide({ events, groups, openPayments });
+      if ('blockers' in decision) {
+        decided.blockers = decision.blockers;
+        return Promise.resolve(decision.blockers);
+      }
+      decided.plan = decision.plan;
+      return Promise.resolve([]);
+    });
     const verifyPassword = jest.fn(() =>
       passwordOk
         ? Promise.resolve({ status: true })
-        : Promise.reject(new Error('INVALID_PASSWORD')),
+        : Promise.reject(
+            passwordError ??
+              APIError.from('BAD_REQUEST', {
+                code: 'INVALID_PASSWORD',
+                message: 'Invalid password',
+              }),
+          ),
     );
     const betterAuth = { api: { verifyPassword } } as unknown as BetterAuth;
     return {
       repository,
+      decided,
       verifyPassword,
       service: new AccountService(repository, betterAuth),
     };
@@ -77,6 +107,8 @@ describe('AccountService', () => {
         profile: [{ field: 'nickname', value: 'jana' }],
         groups: [],
         events: [],
+        ratings: [],
+        subscription: [],
         texts: [{ kind: 'BIO', about: null, date: null, text: 'Hraju rád.' }],
       };
       repository.exportOf.mockResolvedValue(data);
@@ -88,6 +120,8 @@ describe('AccountService', () => {
         'events.csv',
         'groups.csv',
         'profile.csv',
+        'ratings.csv',
+        'subscription.csv',
         'texts.csv',
       ]);
       expect(strFromU8(files['texts.csv'])).toContain('Hraju rád.');
@@ -120,7 +154,7 @@ describe('AccountService', () => {
 
   describe('deleteAccount', () => {
     it('deletes the account after the right password, with the plan', async () => {
-      const { repository, verifyPassword, service } = setup({
+      const { decided, repository, verifyPassword, service } = setup({
         events: [past],
         groups: [sharedGroup],
       });
@@ -135,7 +169,11 @@ describe('AccountService', () => {
       expect(verifyPassword).toHaveBeenCalledWith(
         expect.objectContaining({ body: { password: 'tajne-heslo' } }),
       );
-      expect(repository.deleteAccount).toHaveBeenCalledWith('u1', {
+      expect(repository.deleteAccount).toHaveBeenCalledWith(
+        'u1',
+        expect.any(Function),
+      );
+      expect(decided.plan).toEqual({
         eventHandovers: [],
         eventIdsToDelete: ['e0'],
         groupHandovers: [{ groupId: 'g1', newOwnerId: 'u4' }],
@@ -152,6 +190,18 @@ describe('AccountService', () => {
         response: expect.objectContaining({ violations: ['WRONG_PASSWORD'] }),
       });
       expect(repository.deleteAccount).not.toHaveBeenCalled();
+    });
+
+    it('does not count a failed check as a wrong try, and passes the error on', async () => {
+      const { service } = setup({
+        passwordOk: false,
+        passwordError: new Error('database is down'),
+      });
+      for (let i = 0; i < 6; i++) {
+        await expect(
+          service.deleteAccount(user, { password: 'spravne' }, headers, NOW),
+        ).rejects.toThrow('database is down');
+      }
     });
 
     it('refuses an account with a password that sends none', async () => {
@@ -221,7 +271,20 @@ describe('AccountService', () => {
       expect((error as ConflictException).getResponse()).toMatchObject({
         blockers: [{ kind: 'EVENT', id: 'e1', name: 'Florbal' }],
       });
-      expect(repository.deleteAccount).not.toHaveBeenCalled();
+      expect(repository.deleteAccount).toHaveBeenCalled();
+    });
+
+    it('refuses with the payment while one is not settled at the gateway', async () => {
+      const { service } = setup({ openPayments: [{ id: 'pay1' }] });
+
+      const error = await service
+        .deleteAccount(user, { password: 'tajne-heslo' }, headers, NOW)
+        .catch((e: unknown) => e);
+
+      expect(error).toBeInstanceOf(ConflictException);
+      expect((error as ConflictException).getResponse()).toMatchObject({
+        blockers: [{ kind: 'PAYMENT', id: 'pay1', name: 'Premium' }],
+      });
     });
   });
 });

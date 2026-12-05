@@ -25,4 +25,15 @@ describe('PasswordAttempts', () => {
       false,
     );
   });
+
+  it('counts a reserved try at once, and gives it back when the password was right', () => {
+    const attempts = new PasswordAttempts();
+    const reservations: number[] = [];
+    for (let i = 0; i < PASSWORD_ATTEMPTS_MAX; i++) {
+      reservations.push(attempts.reserve('u1', 1000 + i));
+    }
+    expect(attempts.isLocked('u1', 1000)).toBe(true);
+    attempts.release('u1', reservations[0]);
+    expect(attempts.isLocked('u1', 1000)).toBe(false);
+  });
 });

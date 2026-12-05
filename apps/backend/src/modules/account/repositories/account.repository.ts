@@ -1,6 +1,9 @@
 import { PrismaService } from '@/core/prisma/prisma.service';
+import { Prisma } from '@/generated/prisma/client';
 import {
+  DeletionBlocker,
   DeletionPlan,
+  OpenPayment,
   OrganizedEvent,
   OwnedGroup,
 } from '@/modules/account/domain/account';
@@ -10,6 +13,19 @@ import { Injectable } from '@nestjs/common';
 // #307, ADR-0036: the export reads, and the deletion removes, rows of nearly
 // every table that points at a user. It lives in one repository because the
 // deletion is one transaction: either the whole account goes, or none of it.
+type Db = PrismaService | Prisma.TransactionClient;
+
+/** What the deletion decides on, read together. */
+export type DeletionFacts = {
+  events: OrganizedEvent[];
+  groups: OwnedGroup[];
+  openPayments: OpenPayment[];
+};
+
+/** Either what stops the deletion, or what it does to what the person organizes. */
+export type DeletionDecision =
+  { blockers: DeletionBlocker[] } | { plan: DeletionPlan };
+
 @Injectable()
 export class AccountRepository {
   constructor(private readonly prisma: PrismaService) {}
@@ -23,8 +39,11 @@ export class AccountRepository {
     return account !== null;
   }
 
-  async organizedEvents(userId: string): Promise<OrganizedEvent[]> {
-    const rows = await this.prisma.event.findMany({
+  async organizedEvents(
+    userId: string,
+    db: Db = this.prisma,
+  ): Promise<OrganizedEvent[]> {
+    const rows = await db.event.findMany({
       where: { organizerId: userId },
       select: {
         id: true,
@@ -46,8 +65,11 @@ export class AccountRepository {
     }));
   }
 
-  async ownedGroups(userId: string): Promise<OwnedGroup[]> {
-    const rows = await this.prisma.group.findMany({
+  async ownedGroups(
+    userId: string,
+    db: Db = this.prisma,
+  ): Promise<OwnedGroup[]> {
+    const rows = await db.group.findMany({
       where: { memberships: { some: { userId, role: 'OWNER' } } },
       select: {
         id: true,
@@ -70,6 +92,19 @@ export class AccountRepository {
         .map((membership) => membership.userId),
       otherMemberCount: row.memberships.length,
     }));
+  }
+
+  /** The payments the gateway has not settled: a checkout open, a refund to retry. */
+  async openPayments(
+    userId: string,
+    db: Db = this.prisma,
+  ): Promise<OpenPayment[]> {
+    const rows = await db.payment.findMany({
+      where: { userId, status: { in: ['PENDING', 'REFUND_PENDING'] } },
+      select: { id: true },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    });
+    return rows;
   }
 
   /**
@@ -154,6 +189,19 @@ export class AccountRepository {
             comment: true,
             createdAt: true,
             participation: { select: { event: { select: { title: true } } } },
+          },
+          orderBy: { createdAt: 'asc' },
+        },
+        subscription: true,
+        payments: {
+          select: {
+            type: true,
+            status: true,
+            amount: true,
+            currency: true,
+            periodStart: true,
+            periodEnd: true,
+            createdAt: true,
           },
           orderBy: { createdAt: 'asc' },
         },
@@ -288,6 +336,42 @@ export class AccountRepository {
       })),
     ];
 
+    const ratings: AccountExport['ratings'] = user.givenRatings.map(
+      (rating) => ({
+        event: rating.participation.event.title,
+        stars: rating.stars,
+        comment: rating.comment,
+        date: rating.createdAt,
+      }),
+    );
+
+    const subscription: AccountExport['subscription'] = [
+      ...(user.subscription
+        ? [
+            {
+              kind: 'SUBSCRIPTION' as const,
+              type: null,
+              status: user.subscription.status,
+              amount: null,
+              currency: null,
+              periodStart: user.subscription.currentPeriodStart,
+              periodEnd: user.subscription.currentPeriodEnd,
+              date: user.subscription.createdAt,
+            },
+          ]
+        : []),
+      ...user.payments.map((payment) => ({
+        kind: 'PAYMENT' as const,
+        type: payment.type,
+        status: payment.status,
+        amount: payment.amount,
+        currency: payment.currency,
+        periodStart: payment.periodStart,
+        periodEnd: payment.periodEnd,
+        date: payment.createdAt,
+      })),
+    ];
+
     type Text = AccountExport['texts'][number];
     const text = (
       kind: Text['kind'],
@@ -365,7 +449,7 @@ export class AccountRepository {
       ),
     ];
 
-    return { profile, groups, events, texts };
+    return { profile, groups, events, ratings, subscription, texts };
   }
 
   /**
@@ -373,11 +457,44 @@ export class AccountRepository {
    * What it organizes goes as the plan says; the rows that would outlive the
    * user (ratings, reports, notifications it caused) are deleted first, the
    * rest goes with the user row by ON DELETE CASCADE: sessions, sign-in
-   * accounts, memberships, seats, requests, friendships, blocks.
+   * accounts, memberships, seats, requests, friendships, blocks, the
+   * subscription (no renewal is charged any more). The records of payments
+   * stay, without a user.
+   *
+   * What the person organizes is read inside the transaction, which is
+   * serializable, so what `decide` sees is what is deleted: a draft published
+   * or a co-organizer who left in between cannot slip past it. Returns what
+   * blocks the deletion, in which case nothing is deleted.
    */
-  async deleteAccount(userId: string, plan: DeletionPlan): Promise<void> {
+  async deleteAccount(
+    userId: string,
+    decide: (facts: DeletionFacts) => DeletionDecision,
+  ): Promise<DeletionBlocker[]> {
+    return this.prisma.$transaction(
+      async (tx) => {
+        const decision = decide({
+          events: await this.organizedEvents(userId, tx),
+          groups: await this.ownedGroups(userId, tx),
+          openPayments: await this.openPayments(userId, tx),
+        });
+        if ('blockers' in decision) {
+          if (decision.blockers.length > 0) return decision.blockers;
+          return [];
+        }
+        await this.deleteWithPlan(tx, userId, decision.plan);
+        return [];
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+    );
+  }
+
+  private async deleteWithPlan(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    plan: DeletionPlan,
+  ): Promise<void> {
     const deletedEventIds = plan.eventIdsToDelete;
-    await this.prisma.$transaction(async (tx) => {
+    {
       // Restrict on both: a rating and a report would keep the user (and the
       // participations of a deleted event) alive.
       await tx.rating.deleteMany({
@@ -408,6 +525,9 @@ export class AccountRepository {
           where: { id: eventId },
           data: {
             organizerId: newOrganizerId,
+            // The old organizer's phone or e-mail must not stay on the event
+            // as the new organizer's; they add their own.
+            contact: null,
             coOrganizers: { disconnect: { id: newOrganizerId } },
           },
         });
@@ -428,6 +548,6 @@ export class AccountRepository {
       });
 
       await tx.user.delete({ where: { id: userId } });
-    });
+    }
   }
 }

@@ -23,6 +23,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { APIError } from 'better-auth/api';
 import { fromNodeHeaders } from 'better-auth/node';
 import { strToU8, zipSync } from 'fflate';
 
@@ -70,14 +71,15 @@ export class AccountService {
     user: Identity,
     now = new Date(),
   ): Promise<DeletionCheck> {
-    const [hasPassword, events, groups] = await Promise.all([
+    const [hasPassword, events, groups, openPayments] = await Promise.all([
       this.repository.hasPassword(user.id),
       this.repository.organizedEvents(user.id),
       this.repository.ownedGroups(user.id),
+      this.repository.openPayments(user.id),
     ]);
     return {
       method: hasPassword ? 'PASSWORD' : 'CONFIRMATION_WORD',
-      blockers: deletionBlockersOf(events, groups, now),
+      blockers: deletionBlockersOf(events, groups, now, openPayments),
     };
   }
 
@@ -102,23 +104,29 @@ export class AccountService {
       await this.verifyPassword(user.id, confirmation.password ?? '', headers);
     }
 
-    const [events, groups] = await Promise.all([
-      this.repository.organizedEvents(user.id),
-      this.repository.ownedGroups(user.id),
-    ]);
-    const blockers = deletionBlockersOf(events, groups, now);
+    // What blocks the deletion is read again inside its transaction, so it is
+    // the state that is deleted that decides (a draft published meanwhile,
+    // a co-organizer gone).
+    const blockers = await this.repository.deleteAccount(user.id, (facts) => {
+      const found = deletionBlockersOf(
+        facts.events,
+        facts.groups,
+        now,
+        facts.openPayments,
+      );
+      return found.length > 0
+        ? { blockers: found }
+        : { plan: deletionPlanOf(facts.events, facts.groups) };
+    });
     if (blockers.length > 0) {
       throw new ConflictException({
         statusCode: 409,
         error: 'Conflict',
-        message: 'The only organizer of something still running',
+        message:
+          'The only organizer of something still running, or a payment not settled',
         blockers,
       });
     }
-    await this.repository.deleteAccount(
-      user.id,
-      deletionPlanOf(events, groups),
-    );
   }
 
   // BetterAuth checks the password against the session's own account.
@@ -137,14 +145,23 @@ export class AccountService {
         HttpStatus.TOO_MANY_REQUESTS,
       );
     }
+    // The try is counted before it is checked, so tries sent at once cannot all
+    // get past the lock; a right password gives it back.
+    const reservation = this.passwordAttempts.reserve(userId);
     try {
       await this.betterAuth.api.verifyPassword({
         body: { password },
         headers: fromNodeHeaders(headers),
       });
-    } catch {
-      this.passwordAttempts.recordFailure(userId);
-      throw badRequest(['WRONG_PASSWORD']);
+      this.passwordAttempts.release(userId, reservation);
+    } catch (error) {
+      // Only a wrong password is the person's try; a database that is down or
+      // a session that has expired is not, and must not lock them out.
+      if (error instanceof APIError && error.statusCode === 400) {
+        throw badRequest(['WRONG_PASSWORD']);
+      }
+      this.passwordAttempts.release(userId, reservation);
+      throw error;
     }
   }
 }

@@ -2,7 +2,7 @@ import { z } from "zod"
 
 /** #307: what the person must hand over or cancel before deleting the account. */
 export const deletionBlockerSchema = z.object({
-  kind: z.enum(["EVENT", "GROUP"]),
+  kind: z.enum(["EVENT", "GROUP", "PAYMENT"]),
   id: z.string(),
   name: z.string(),
   startAt: z.coerce.date().nullable(),

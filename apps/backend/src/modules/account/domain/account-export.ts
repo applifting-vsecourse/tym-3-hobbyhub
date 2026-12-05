@@ -26,6 +26,25 @@ export type AccountExport = {
     state: string | null;
     date: Date;
   }[];
+  /** Every rating the person gave, with or without a comment. */
+  ratings: {
+    event: string;
+    stars: number;
+    comment: string | null;
+    date: Date;
+  }[];
+  /** The subscription (one row) and the payments, as the person paid them. */
+  subscription: {
+    kind: 'SUBSCRIPTION' | 'PAYMENT';
+    /** The payment's type; empty for the subscription. */
+    type: string | null;
+    status: string;
+    amount: number | null;
+    currency: string | null;
+    periodStart: Date | null;
+    periodEnd: Date | null;
+    date: Date;
+  }[];
   texts: {
     kind:
       | 'BIO'
@@ -51,7 +70,9 @@ const cell = (value: CsvValue): string => {
   if (value === null || value === undefined) return '';
   const text = value instanceof Date ? value.toISOString() : String(value);
   // A cell a spreadsheet would run as a formula is kept as text.
-  const safe = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
+  // A plain number (a west longitude, a negative amount) is no formula.
+  const isNumber = typeof value === 'number' || /^-?\d+(\.\d+)?$/.test(text);
+  const safe = !isNumber && /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
   return /[",\r\n;]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
 };
 
@@ -82,6 +103,32 @@ export const accountExportFiles = (
       row.eventStartAt,
       row.kind,
       row.state,
+      row.date,
+    ]),
+  ),
+  'ratings.csv': toCsv(
+    ['event', 'stars', 'comment', 'date'],
+    data.ratings.map((row) => [row.event, row.stars, row.comment, row.date]),
+  ),
+  'subscription.csv': toCsv(
+    [
+      'kind',
+      'type',
+      'status',
+      'amount_heller',
+      'currency',
+      'period_start',
+      'period_end',
+      'date',
+    ],
+    data.subscription.map((row) => [
+      row.kind,
+      row.type,
+      row.status,
+      row.amount,
+      row.currency,
+      row.periodStart,
+      row.periodEnd,
       row.date,
     ]),
   ),

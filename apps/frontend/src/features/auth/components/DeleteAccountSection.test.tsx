@@ -129,6 +129,20 @@ describe("DeleteAccountSection", () => {
     expect(screen.queryByLabelText("Pro potvrzení zadejte své heslo")).not.toBeInTheDocument()
   })
 
+  it("tells the person to wait while a payment is not settled", async () => {
+    const user = userEvent.setup()
+    server({
+      method: "PASSWORD",
+      blockers: [{ kind: "PAYMENT", id: "pay1", name: "Premium", startAt: null }],
+    })
+    await renderSection()
+    await open(user)
+
+    expect(await screen.findByText("Probíhající platba za Premium")).toBeInTheDocument()
+    expect(screen.getByText(/Platbu ještě nedořešila platební brána/)).toBeInTheDocument()
+    expect(screen.queryByLabelText("Pro potvrzení zadejte své heslo")).not.toBeInTheDocument()
+  })
+
   it("shows the list when something got in the way meanwhile", async () => {
     const user = userEvent.setup()
     server({ method: "PASSWORD", blockers: [] }, () =>

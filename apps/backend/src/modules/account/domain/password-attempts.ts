@@ -18,6 +18,27 @@ export class PasswordAttempts {
     this.failures.set(userId, [...this.recent(userId, now), now]);
   }
 
+  /**
+   * Counts a try before it is checked, so tries sent at once cannot all pass
+   * `isLocked` while the first is still being checked. Returns what to give
+   * back to `release` when the password turns out to be right.
+   */
+  reserve(userId: string, now: number = Date.now()): number {
+    this.recordFailure(userId, now);
+    return now;
+  }
+
+  /** Takes a reserved try back: the password was right, or the check itself failed. */
+  release(userId: string, reservation: number): void {
+    const tries = this.failures.get(userId) ?? [];
+    const index = tries.indexOf(reservation);
+    if (index === -1) return;
+    this.failures.set(userId, [
+      ...tries.slice(0, index),
+      ...tries.slice(index + 1),
+    ]);
+  }
+
   private recent(userId: string, now: number): number[] {
     const recent = (this.failures.get(userId) ?? []).filter(
       (at) => now - at < PASSWORD_ATTEMPTS_WINDOW_MS,

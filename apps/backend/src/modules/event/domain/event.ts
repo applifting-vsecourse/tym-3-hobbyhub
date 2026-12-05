@@ -14,6 +14,8 @@ export const EVENT_HIDDEN_REASON_MIN_LENGTH = 10;
 export const EVENT_HIDDEN_REASON_MAX_LENGTH = 500;
 export const EVENT_CHAT_URL_MAX_LENGTH = 500;
 export const EVENT_CONTACT_MAX_LENGTH = 200;
+// #318: how to get in, shown to the approved participants and the organizers.
+export const EVENT_ACCESS_NOTE_MAX_LENGTH = 500;
 // Decimal(10, 2)
 export const EVENT_CONTRIBUTION_MAX_AMOUNT = 99_999_999.99;
 export const EVENT_STREET_MAX_LENGTH = 200;
@@ -141,6 +143,7 @@ export type Event = Occupancy & {
   // `ParticipantEventInfo`. Never in the public detail.
   contact: string | null;
   externalChatUrl: string | null;
+  accessNote: string | null;
   location: EventLocation | null;
   activity: Activity;
   organizerId: string;
@@ -278,6 +281,7 @@ export type CreateEventData = {
   contributionNote?: string;
   contact?: string;
   externalChatUrl?: string;
+  accessNote?: string;
 };
 
 export type EventRuleViolation =
@@ -797,6 +801,7 @@ export type ParticipantEventInfo = {
   organizerName: string;
   contact: string | null;
   externalChatUrl: string | null;
+  accessNote: string | null;
 };
 
 export type EventDetail = EventListItem & {
