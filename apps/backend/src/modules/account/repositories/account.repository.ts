@@ -1,0 +1,553 @@
+import { PrismaService } from '@/core/prisma/prisma.service';
+import { Prisma } from '@/generated/prisma/client';
+import {
+  DeletionBlocker,
+  DeletionPlan,
+  OpenPayment,
+  OrganizedEvent,
+  OwnedGroup,
+} from '@/modules/account/domain/account';
+import { AccountExport } from '@/modules/account/domain/account-export';
+import { Injectable } from '@nestjs/common';
+
+// #307, ADR-0036: the export reads, and the deletion removes, rows of nearly
+// every table that points at a user. It lives in one repository because the
+// deletion is one transaction: either the whole account goes, or none of it.
+type Db = PrismaService | Prisma.TransactionClient;
+
+/** What the deletion decides on, read together. */
+export type DeletionFacts = {
+  events: OrganizedEvent[];
+  groups: OwnedGroup[];
+  openPayments: OpenPayment[];
+};
+
+/** Either what stops the deletion, or what it does to what the person organizes. */
+export type DeletionDecision =
+  { blockers: DeletionBlocker[] } | { plan: DeletionPlan };
+
+@Injectable()
+export class AccountRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
+  /** Whether the account can sign in with a password (not only with Google). */
+  async hasPassword(userId: string): Promise<boolean> {
+    const account = await this.prisma.account.findFirst({
+      where: { userId, providerId: 'credential', password: { not: null } },
+      select: { id: true },
+    });
+    return account !== null;
+  }
+
+  async organizedEvents(
+    userId: string,
+    db: Db = this.prisma,
+  ): Promise<OrganizedEvent[]> {
+    const rows = await db.event.findMany({
+      where: { organizerId: userId },
+      select: {
+        id: true,
+        title: true,
+        status: true,
+        startAt: true,
+        endAt: true,
+        coOrganizers: { select: { id: true }, orderBy: { id: 'asc' } },
+      },
+      orderBy: [{ startAt: 'asc' }, { id: 'asc' }],
+    });
+    return rows.map((row) => ({
+      id: row.id,
+      title: row.title,
+      status: row.status,
+      startAt: row.startAt,
+      endAt: row.endAt,
+      coOrganizerIds: row.coOrganizers.map((user) => user.id),
+    }));
+  }
+
+  async ownedGroups(
+    userId: string,
+    db: Db = this.prisma,
+  ): Promise<OwnedGroup[]> {
+    const rows = await db.group.findMany({
+      where: { memberships: { some: { userId, role: 'OWNER' } } },
+      select: {
+        id: true,
+        name: true,
+        status: true,
+        memberships: {
+          where: { userId: { not: userId } },
+          select: { userId: true, role: true },
+          orderBy: [{ joinedAt: 'asc' }, { id: 'asc' }],
+        },
+      },
+      orderBy: [{ name: 'asc' }, { id: 'asc' }],
+    });
+    return rows.map((row) => ({
+      id: row.id,
+      name: row.name,
+      status: row.status,
+      adminIds: row.memberships
+        .filter((membership) => membership.role === 'ADMIN')
+        .map((membership) => membership.userId),
+      otherMemberCount: row.memberships.length,
+    }));
+  }
+
+  /** The payments the gateway has not settled: a checkout open, a refund to retry. */
+  async openPayments(
+    userId: string,
+    db: Db = this.prisma,
+  ): Promise<OpenPayment[]> {
+    const rows = await db.payment.findMany({
+      where: { userId, status: { in: ['PENDING', 'REFUND_PENDING'] } },
+      select: { id: true },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    });
+    return rows;
+  }
+
+  /**
+   * Everything that is the person's own, for the download. The other people
+   * in it are left out: a rating says which event, not about whom.
+   */
+  async exportOf(userId: string): Promise<AccountExport | null> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      include: {
+        interests: {
+          select: {
+            activity: { select: { name: true } },
+            level: { select: { name: true } },
+          },
+          orderBy: { activity: { name: 'asc' } },
+        },
+        groupMemberships: {
+          select: {
+            role: true,
+            joinedAt: true,
+            group: { select: { name: true } },
+          },
+          orderBy: { joinedAt: 'asc' },
+        },
+        membershipRequests: {
+          select: {
+            status: true,
+            message: true,
+            requestedAt: true,
+            group: { select: { name: true } },
+          },
+          orderBy: { requestedAt: 'asc' },
+        },
+        organizedEvents: {
+          select: {
+            title: true,
+            startAt: true,
+            createdAt: true,
+            status: true,
+            description: true,
+            equipment: true,
+            notes: true,
+            cancellationNote: true,
+            cancelledAt: true,
+          },
+          orderBy: { startAt: 'asc' },
+        },
+        coOrganizedEvents: {
+          select: { title: true, startAt: true, createdAt: true, status: true },
+          orderBy: { startAt: 'asc' },
+        },
+        participations: {
+          select: {
+            status: true,
+            createdAt: true,
+            cancelledAt: true,
+            cancellationMessage: true,
+            event: { select: { title: true, startAt: true } },
+          },
+          orderBy: { createdAt: 'asc' },
+        },
+        participationRequests: {
+          select: {
+            status: true,
+            message: true,
+            requestedAt: true,
+            event: { select: { title: true, startAt: true } },
+          },
+          orderBy: { requestedAt: 'asc' },
+        },
+        eventInterests: {
+          select: {
+            createdAt: true,
+            event: { select: { title: true, startAt: true } },
+          },
+          orderBy: { createdAt: 'asc' },
+        },
+        givenRatings: {
+          select: {
+            stars: true,
+            comment: true,
+            createdAt: true,
+            participation: { select: { event: { select: { title: true } } } },
+          },
+          orderBy: { createdAt: 'asc' },
+        },
+        subscription: true,
+        payments: {
+          select: {
+            type: true,
+            status: true,
+            amount: true,
+            currency: true,
+            periodStart: true,
+            periodEnd: true,
+            createdAt: true,
+          },
+          orderBy: { createdAt: 'asc' },
+        },
+        filedReports: {
+          select: { text: true, createdAt: true },
+          orderBy: { createdAt: 'asc' },
+        },
+      },
+    });
+    if (!user) return null;
+
+    const ownedGroups = await this.prisma.group.findMany({
+      where: { memberships: { some: { userId, role: 'OWNER' } } },
+      select: { name: true, description: true, tagline: true, createdAt: true },
+      orderBy: { createdAt: 'asc' },
+    });
+
+    const profile: AccountExport['profile'] = [
+      { field: 'id', value: user.id },
+      { field: 'nickname', value: user.displayUsername ?? user.name },
+      { field: 'email', value: user.email },
+      { field: 'email_verified', value: user.emailVerified },
+      { field: 'created_at', value: user.createdAt },
+      { field: 'image', value: user.image },
+      { field: 'profile_cover', value: user.profileCover },
+      { field: 'bio', value: user.bio },
+      { field: 'birth_year', value: user.birthYear },
+      { field: 'gender', value: user.gender },
+      { field: 'phone', value: user.phone },
+      { field: 'preferred_language', value: user.preferredLanguage },
+      { field: 'prefers_online_events', value: user.prefersOnlineEvents },
+      { field: 'travel_radius_km', value: user.travelRadiusKm },
+      { field: 'home_street', value: user.homeStreet },
+      { field: 'home_city', value: user.homeCity },
+      { field: 'home_postal_code', value: user.homePostalCode },
+      { field: 'home_country', value: user.homeCountry },
+      { field: 'home_district', value: user.homeDistrict },
+      { field: 'home_place_name', value: user.homePlaceName },
+      { field: 'home_latitude', value: user.homeLatitude?.toString() },
+      { field: 'home_longitude', value: user.homeLongitude?.toString() },
+      { field: 'temporary_street', value: user.temporaryStreet },
+      { field: 'temporary_city', value: user.temporaryCity },
+      { field: 'temporary_postal_code', value: user.temporaryPostalCode },
+      { field: 'temporary_country', value: user.temporaryCountry },
+      { field: 'temporary_district', value: user.temporaryDistrict },
+      { field: 'temporary_place_name', value: user.temporaryPlaceName },
+      {
+        field: 'temporary_latitude',
+        value: user.temporaryLatitude?.toString(),
+      },
+      {
+        field: 'temporary_longitude',
+        value: user.temporaryLongitude?.toString(),
+      },
+      {
+        field: 'temporary_location_valid_until',
+        value: user.temporaryLocationValidUntil,
+      },
+      {
+        field: 'friends_see_event_history',
+        value: user.friendsSeeEventHistory,
+      },
+      {
+        field: 'friends_see_upcoming_events',
+        value: user.friendsSeeUpcomingEvents,
+      },
+      {
+        field: 'disabled_notifications',
+        value: user.disabledNotifications.join(' '),
+      },
+      { field: 'terms_accepted_at', value: user.termsAcceptedAt },
+      { field: 'terms_version', value: user.termsVersion },
+      { field: 'adulthood_confirmed_at', value: user.adulthoodConfirmedAt },
+      ...user.interests.map((interest) => ({
+        field: 'activity',
+        value: interest.level
+          ? `${interest.activity.name} (${interest.level.name})`
+          : interest.activity.name,
+      })),
+    ];
+
+    const groups: AccountExport['groups'] = [
+      ...user.groupMemberships.map((membership) => ({
+        group: membership.group.name,
+        kind: 'MEMBERSHIP' as const,
+        state: membership.role,
+        date: membership.joinedAt,
+      })),
+      ...user.membershipRequests.map((request) => ({
+        group: request.group.name,
+        kind: 'MEMBERSHIP_REQUEST' as const,
+        state: request.status,
+        date: request.requestedAt,
+      })),
+    ];
+
+    const events: AccountExport['events'] = [
+      ...user.organizedEvents.map((event) => ({
+        event: event.title,
+        eventStartAt: event.startAt,
+        kind: 'ORGANIZER' as const,
+        state: event.status,
+        date: event.createdAt,
+      })),
+      ...user.coOrganizedEvents.map((event) => ({
+        event: event.title,
+        eventStartAt: event.startAt,
+        kind: 'CO_ORGANIZER' as const,
+        state: event.status,
+        date: event.createdAt,
+      })),
+      ...user.participations.map((participation) => ({
+        event: participation.event.title,
+        eventStartAt: participation.event.startAt,
+        kind: 'PARTICIPATION' as const,
+        state: participation.status,
+        date: participation.createdAt,
+      })),
+      ...user.participationRequests.map((request) => ({
+        event: request.event.title,
+        eventStartAt: request.event.startAt,
+        kind: 'PARTICIPATION_REQUEST' as const,
+        state: request.status,
+        date: request.requestedAt,
+      })),
+      ...user.eventInterests.map((interest) => ({
+        event: interest.event.title,
+        eventStartAt: interest.event.startAt,
+        kind: 'INTEREST' as const,
+        state: null,
+        date: interest.createdAt,
+      })),
+    ];
+
+    const ratings: AccountExport['ratings'] = user.givenRatings.map(
+      (rating) => ({
+        event: rating.participation.event.title,
+        stars: rating.stars,
+        comment: rating.comment,
+        date: rating.createdAt,
+      }),
+    );
+
+    const subscription: AccountExport['subscription'] = [
+      ...(user.subscription
+        ? [
+            {
+              kind: 'SUBSCRIPTION' as const,
+              type: null,
+              status: user.subscription.status,
+              amount: null,
+              currency: null,
+              periodStart: user.subscription.currentPeriodStart,
+              periodEnd: user.subscription.currentPeriodEnd,
+              date: user.subscription.createdAt,
+            },
+          ]
+        : []),
+      ...user.payments.map((payment) => ({
+        kind: 'PAYMENT' as const,
+        type: payment.type,
+        status: payment.status,
+        amount: payment.amount,
+        currency: payment.currency,
+        periodStart: payment.periodStart,
+        periodEnd: payment.periodEnd,
+        date: payment.createdAt,
+      })),
+    ];
+
+    type Text = AccountExport['texts'][number];
+    const text = (
+      kind: Text['kind'],
+      about: string | null,
+      date: Date | null,
+      value: string | null,
+    ): Text[] => (value ? [{ kind, about, date, text: value }] : []);
+
+    const texts: AccountExport['texts'] = [
+      ...text('BIO', null, null, user.bio),
+      ...user.organizedEvents.flatMap((event) => [
+        ...text(
+          'EVENT_DESCRIPTION',
+          event.title,
+          event.createdAt,
+          event.description,
+        ),
+        ...text(
+          'EVENT_EQUIPMENT',
+          event.title,
+          event.createdAt,
+          event.equipment,
+        ),
+        ...text('EVENT_NOTES', event.title, event.createdAt, event.notes),
+        ...text(
+          'EVENT_CANCELLATION_NOTE',
+          event.title,
+          event.cancelledAt,
+          event.cancellationNote,
+        ),
+      ]),
+      ...ownedGroups.flatMap((group) => [
+        ...text(
+          'GROUP_DESCRIPTION',
+          group.name,
+          group.createdAt,
+          group.description,
+        ),
+        ...text('GROUP_TAGLINE', group.name, group.createdAt, group.tagline),
+      ]),
+      ...user.participationRequests.flatMap((request) =>
+        text(
+          'PARTICIPATION_REQUEST_MESSAGE',
+          request.event.title,
+          request.requestedAt,
+          request.message,
+        ),
+      ),
+      ...user.participations.flatMap((participation) =>
+        text(
+          'PARTICIPATION_CANCELLATION_MESSAGE',
+          participation.event.title,
+          participation.cancelledAt,
+          participation.cancellationMessage,
+        ),
+      ),
+      ...user.membershipRequests.flatMap((request) =>
+        text(
+          'MEMBERSHIP_REQUEST_MESSAGE',
+          request.group.name,
+          request.requestedAt,
+          request.message,
+        ),
+      ),
+      ...user.givenRatings.flatMap((rating) =>
+        text(
+          'RATING_COMMENT',
+          rating.participation.event.title,
+          rating.createdAt,
+          rating.comment ? `${rating.stars}/5: ${rating.comment}` : null,
+        ),
+      ),
+      ...user.filedReports.flatMap((report) =>
+        text('REPORT', null, report.createdAt, report.text),
+      ),
+    ];
+
+    return { profile, groups, events, ratings, subscription, texts };
+  }
+
+  /**
+   * Deletes the account and everything of it, in one transaction (ADR-0036).
+   * What it organizes goes as the plan says; the rows that would outlive the
+   * user (ratings, reports, notifications it caused) are deleted first, the
+   * rest goes with the user row by ON DELETE CASCADE: sessions, sign-in
+   * accounts, memberships, seats, requests, friendships, blocks, the
+   * subscription (no renewal is charged any more). The records of payments
+   * stay, without a user.
+   *
+   * What the person organizes is read inside the transaction, which is
+   * serializable, so what `decide` sees is what is deleted: a draft published
+   * or a co-organizer who left in between cannot slip past it. Returns what
+   * blocks the deletion, in which case nothing is deleted.
+   */
+  async deleteAccount(
+    userId: string,
+    decide: (facts: DeletionFacts) => DeletionDecision,
+  ): Promise<DeletionBlocker[]> {
+    return this.prisma.$transaction(
+      async (tx) => {
+        const decision = decide({
+          events: await this.organizedEvents(userId, tx),
+          groups: await this.ownedGroups(userId, tx),
+          openPayments: await this.openPayments(userId, tx),
+        });
+        if ('blockers' in decision) {
+          if (decision.blockers.length > 0) return decision.blockers;
+          return [];
+        }
+        await this.deleteWithPlan(tx, userId, decision.plan);
+        return [];
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+    );
+  }
+
+  private async deleteWithPlan(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    plan: DeletionPlan,
+  ): Promise<void> {
+    const deletedEventIds = plan.eventIdsToDelete;
+    {
+      // Restrict on both: a rating and a report would keep the user (and the
+      // participations of a deleted event) alive.
+      await tx.rating.deleteMany({
+        where: {
+          OR: [
+            { authorId: userId },
+            { ratedUserId: userId },
+            { participantId: userId },
+            { eventId: { in: deletedEventIds } },
+          ],
+        },
+      });
+      await tx.report.deleteMany({
+        where: {
+          OR: [
+            { reporterId: userId },
+            { targetUserId: userId },
+            { targetEventId: { in: deletedEventIds } },
+          ],
+        },
+      });
+      // ON DELETE SET NULL would leave the others a notification about
+      // nobody; it goes instead.
+      await tx.notification.deleteMany({ where: { actorId: userId } });
+
+      for (const { eventId, newOrganizerId } of plan.eventHandovers) {
+        await tx.event.update({
+          where: { id: eventId },
+          data: {
+            organizerId: newOrganizerId,
+            // The old organizer's phone or e-mail must not stay on the event
+            // as the new organizer's; they add their own.
+            contact: null,
+            coOrganizers: { disconnect: { id: newOrganizerId } },
+          },
+        });
+      }
+      await tx.event.deleteMany({ where: { id: { in: deletedEventIds } } });
+
+      // One OWNER per group (a partial unique index): the old owner's
+      // membership goes before the new one is made owner.
+      for (const { groupId, newOwnerId } of plan.groupHandovers) {
+        await tx.groupMembership.deleteMany({ where: { groupId, userId } });
+        await tx.groupMembership.update({
+          where: { groupId_userId: { groupId, userId: newOwnerId } },
+          data: { role: 'OWNER' },
+        });
+      }
+      await tx.group.deleteMany({
+        where: { id: { in: plan.groupIdsToDelete } },
+      });
+
+      await tx.user.delete({ where: { id: userId } });
+    }
+  }
+}
