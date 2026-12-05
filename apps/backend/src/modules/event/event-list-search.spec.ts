@@ -5,7 +5,13 @@
 // Every case runs in a transaction that is rolled back.
 import 'dotenv/config';
 import { PrismaService } from '@/core/prisma/prisma.service';
-import { EventStatus, Prisma, VenueType } from '@/generated/prisma/client';
+import {
+  EventStatus,
+  GroupStatus,
+  GroupVisibility,
+  Prisma,
+  VenueType,
+} from '@/generated/prisma/client';
 import { EventListPage, EventListRanges } from './domain/event';
 import { EventRepository } from './repositories/event.repository';
 
@@ -34,9 +40,11 @@ describeDb('public event list search', () => {
   // Creates events from `overrides` in a transaction, runs `check` with a
   // repository on that transaction, then rolls everything back.
   // `activity` picks one of the three activities created for the case; it is
-  // also handed to `check`, to filter by.
+  // also handed to `check`, to filter by. `inGroup` puts the event in the
+  // group created for the case; `setup` names the organizer and that group.
   type EventOverride = Partial<Prisma.EventUncheckedCreateInput> & {
     activity?: 0 | 1 | 2;
+    inGroup?: boolean;
   };
   const withEvents = async (
     overrides: EventOverride[],
@@ -45,6 +53,12 @@ describeDb('public event list search', () => {
       ids: string[],
       activityIds: string[],
     ) => Promise<void>,
+    setup: {
+      organizerName?: string;
+      groupName?: string;
+      groupVisibility?: GroupVisibility;
+      groupStatus?: GroupStatus;
+    } = {},
   ): Promise<void> => {
     try {
       await prisma.$transaction(async (tx) => {
@@ -52,7 +66,7 @@ describeDb('public event list search', () => {
         const user = await tx.user.create({
           data: {
             id: `test-${suffix}`,
-            name: 'Test User',
+            name: setup.organizerName ?? 'Test User',
             email: `test-${suffix}@example.com`,
             emailVerified: true,
             createdAt: NOW,
@@ -79,8 +93,20 @@ describeDb('public event list search', () => {
           });
           activityIds.push(activity.id);
         }
+        const group = await tx.group.create({
+          data: {
+            name: setup.groupName ?? `Skupina ${suffix}`,
+            description: 'Test',
+            activityId: activityIds[0],
+            visibility: setup.groupVisibility,
+            status: setup.groupStatus,
+          },
+        });
         const ids: string[] = [];
-        for (const [index, { activity, ...override }] of overrides.entries()) {
+        for (const [
+          index,
+          { activity, inGroup, ...override },
+        ] of overrides.entries()) {
           const start = new Date(`2030-01-0${index + 1}T18:00:00Z`);
           const event = await tx.event.create({
             data: {
@@ -100,6 +126,7 @@ describeDb('public event list search', () => {
               locationCountry: 'Česko',
               activityId: activityIds[activity ?? 0],
               organizerId: user.id,
+              groupId: inGroup ? group.id : null,
               ...override,
             },
           });
@@ -252,6 +279,64 @@ describeDb('public event list search', () => {
       },
     );
   });
+
+  it('finds the events of an organizer by a part of the name (#306)', async () => {
+    await withEvents(
+      [
+        {},
+        { visibility: 'PRIVATE' },
+        { visibility: 'GROUP_ONLY', inGroup: true },
+      ],
+      async (repository, [open, privateEvent, groupOnly]) => {
+        for (const text of ['pepa novak', 'novák', 'PEPA', 'Novák']) {
+          const found = await search(repository, { search: text });
+          expect(found).toContain(open);
+          // The search never shows what the list would not.
+          expect(found).not.toContain(privateEvent);
+          expect(found).not.toContain(groupOnly);
+        }
+        expect(await search(repository, { search: `${MARK} pepa` })).toEqual([
+          open,
+        ]);
+      },
+      { organizerName: 'Pepa Novák' },
+    );
+  });
+
+  it('finds the events of a group by its name, with the titles that match (#306)', async () => {
+    await withEvents(
+      [{ inGroup: true }, { title: `${MARK} Volejbal v parku` }, {}],
+      async (repository, [ofGroup, byTitle, other]) => {
+        const found = await search(repository, {
+          search: `${MARK} volejbal`,
+        });
+        expect(found.sort()).toEqual([ofGroup, byTitle].sort());
+        expect(found).not.toContain(other);
+        expect(
+          await search(repository, { search: `${MARK} STREDECNI` }),
+        ).toEqual([ofGroup]);
+      },
+      { groupName: 'Středeční volejbal' },
+    );
+  });
+
+  it.each([
+    ['private', { groupVisibility: GroupVisibility.PRIVATE }],
+    ['cancelled', { groupStatus: GroupStatus.CANCELLED }],
+  ])(
+    'does not find a public event by the name of its %s group (#306)',
+    async (_label, group) => {
+      await withEvents(
+        [{ inGroup: true }],
+        async (repository, [ofGroup]) => {
+          expect(
+            await search(repository, { search: `${MARK} STREDECNI` }),
+          ).not.toContain(ofGroup);
+        },
+        { groupName: 'Středeční volejbal', ...group },
+      );
+    },
+  );
 
   it('finds the activity by its name', async () => {
     await withEvents([{}], async (repository, [id]) => {
