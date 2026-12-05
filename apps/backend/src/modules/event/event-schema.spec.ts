@@ -9,6 +9,7 @@
 // DATABASE_URL has to come from .env here. Variables already set (CI) win.
 import 'dotenv/config';
 import { PrismaService } from '@/core/prisma/prisma.service';
+import { EVENT_IMAGE_MAX_LENGTH } from './domain/event';
 import {
   EventStatus,
   ParticipationStatus,
@@ -212,6 +213,25 @@ describeDb('event schema constraints', () => {
         data: { ...data, locationLatitude: 50.08, locationLongitude: 14.43 },
       });
     });
+  });
+
+  // #319: the photo of an event is an id or a WebP data URL of at most 2 MB;
+  // the column keeps the same limit as the API (`EVENT_IMAGE_MAX_LENGTH`).
+  it('takes a photo of exactly the longest length and refuses one character more', async () => {
+    await inRolledBackTransaction(async (tx) => {
+      const { data } = await baseEvent(tx);
+      await tx.event.create({
+        data: { ...data, imageUrl: 'a'.repeat(EVENT_IMAGE_MAX_LENGTH) },
+      });
+    });
+    await expect(
+      inRolledBackTransaction(async (tx) => {
+        const { data } = await baseEvent(tx);
+        await tx.event.create({
+          data: { ...data, imageUrl: 'a'.repeat(EVENT_IMAGE_MAX_LENGTH + 1) },
+        });
+      }),
+    ).rejects.toThrow(/event_image_url_length/);
   });
 
   it('accepts a contribution with a note', async () => {
