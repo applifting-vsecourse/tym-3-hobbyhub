@@ -28,6 +28,18 @@ const PLACE_COLUMNS = [
   Prisma.sql`e."locationDistrict"`,
 ];
 
+// #306: the organizer's name (the nickname the event shows, `name` is always
+// a copy of `displayUsername`) and the name of the event's group. The search
+// only narrows the list it is given, so it never finds an event the list
+// itself would leave out. Co-organizers are not searched yet.
+const PEOPLE_COLUMNS = [
+  Prisma.sql`(SELECT u."name" FROM "user" u WHERE u."id" = e."organizerId")`,
+  // `isPubliclyVisible` of the group as SQL, kept in step by hand: the list card
+  // hides a private or cancelled group, so the search must not reveal it (#306).
+  Prisma.sql`(SELECT g."name" FROM "group" g
+    WHERE g."id" = e."groupId" AND g."visibility" = 'PUBLIC' AND g."status" = 'ACTIVE')`,
+];
+
 // #239, ADR-0022: nobody of these organizes the event, neither as its
 // organizer nor as a co-organizer.
 export const notOrganizedBy = (userIds: string[]): Prisma.Sql =>
@@ -89,7 +101,12 @@ export const eventFilterConditions = ({
   ...searchWords(search).map(
     (word) =>
       Prisma.sql`(${containsInAny(
-        [Prisma.sql`e."title"`, ...PLACE_COLUMNS, Prisma.sql`a."name"`],
+        [
+          Prisma.sql`e."title"`,
+          ...PLACE_COLUMNS,
+          Prisma.sql`a."name"`,
+          ...PEOPLE_COLUMNS,
+        ],
         word,
       )})`,
   ),
