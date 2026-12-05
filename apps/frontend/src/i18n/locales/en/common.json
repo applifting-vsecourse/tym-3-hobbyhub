@@ -631,6 +631,9 @@
       "country": "Czechia"
     },
     "detail": {
+      "accessNote": {
+        "title": "How to get in"
+      },
       "address": {
         "online": "Link after approval",
         "private": "Exact address after approval"
@@ -726,6 +729,7 @@
       "lockedTitle": "This event can no longer be edited"
     },
     "fields": {
+      "accessNote": "How to get in (optional)",
       "activity": "Activity",
       "addressSearch": "Find the address",
       "addressVisibility": "Who sees the exact address",
@@ -753,6 +757,7 @@
       "visibility": "Who can see the event"
     },
     "form": {
+      "accessNoteHint": "Only approved participants and the organizers see this.",
       "activityEmpty": "There are no activities yet",
       "activityError": "Could not load activities.",
       "activityLoading": "Loading activities…",
@@ -940,6 +945,7 @@
       "title": "Events"
     },
     "placeholders": {
+      "accessNote": "E.g. Ring Novak, door code 1234, 2nd floor.",
       "addressSearch": "Start typing a street and town",
       "city": "E.g. Prague 8",
       "contact": "E-mail or phone",

@@ -238,6 +238,24 @@ describe('CreateEventDto', () => {
       });
     });
 
+    it('takes a note on how to get in, trimmed, and none when blank', async () => {
+      await expect(
+        validate({ ...validBody, accessNote: ' Kód 1234,\n2. patro ' }),
+      ).resolves.toMatchObject({ accessNote: 'Kód 1234,\n2. patro' });
+      await expect(
+        validate({ ...validBody, accessNote: '   ' }),
+      ).resolves.toMatchObject({ accessNote: undefined });
+    });
+
+    it('refuses a note over 500 characters', async () => {
+      await expect(
+        validate({ ...validBody, accessNote: 'a'.repeat(501) }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      await expect(
+        validate({ ...validBody, accessNote: 'a'.repeat(500) }),
+      ).resolves.toMatchObject({ accessNote: 'a'.repeat(500) });
+    });
+
     it.each([
       [
         'a chat link that is not http(s)',
