@@ -70,6 +70,7 @@ const info = (overrides: Partial<ParticipantInfoData> = {}): ParticipantInfoData
   organizerName: "Jana Nováková",
   externalChatUrl: "https://chat.whatsapp.com/abc",
   contact: "+420 777 123 456",
+  accessNote: null,
   ...overrides,
 })
 
@@ -97,6 +98,31 @@ describe("ParticipantInfo", () => {
     )
     expect(navigate).toHaveAttribute("target", "_blank")
     expect(navigate).toHaveAttribute("rel", "noopener noreferrer")
+  })
+
+  it("shows how to get in, with its line breaks, when the organizer wrote it", () => {
+    render(
+      <ParticipantInfo
+        info={info({ accessNote: "Kód 1234\n2. patro" })}
+        pin={pin}
+      />,
+    )
+
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Jak se dostat dovnitř" }),
+    ).toBeInTheDocument()
+    expect(screen.getByText(/Kód 1234/)).toHaveTextContent("Kód 1234 2. patro")
+  })
+
+  it("leaves the how-to-get-in part out without a note", () => {
+    render(
+      <ParticipantInfo
+        info={info()}
+        pin={pin}
+      />,
+    )
+
+    expect(screen.queryByRole("heading", { name: "Jak se dostat dovnitř" })).not.toBeInTheDocument()
   })
 
   it("shows both the chat and the contact, each linking to its app", () => {

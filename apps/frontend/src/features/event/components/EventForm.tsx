@@ -10,7 +10,7 @@ import { AppForm } from "@/components/form/AppForm"
 import { ActivityCombobox } from "@/components/hobbyhub/ActivityCombobox"
 import { AddressSearch } from "@/components/hobbyhub/AddressSearch"
 import { Counter } from "@/components/hobbyhub/Counter"
-import { eventPhotoOf, isSendableEventPhoto } from "@/components/hobbyhub/eventPhotoSource"
+import { eventPhotoOf, eventPhotoSrc, isSendableEventPhoto } from "@/components/hobbyhub/eventPhotoSource"
 import { ProfileCoverPicker } from "@/components/hobbyhub/ProfileCoverPicker"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -124,6 +124,7 @@ const createSchema = (t: TFunction, now: () => Date, approvedCount: number, isOn
         postalCode: address(EVENT_LIMITS.postalCodeMax, t("events.validation.postalCodeRequired")),
         country: address(EVENT_LIMITS.countryMax, t("events.validation.countryRequired")),
         placeName: text(EVENT_LIMITS.placeNameMax),
+        accessNote: text(EVENT_LIMITS.accessNoteMax),
         // The position of the address picked from the suggestions; `addressKey`
         // says which address it belongs to, so a hand-edited one drops it.
         latitude: z.number().nullable(),
@@ -235,6 +236,7 @@ const defaultValues = (t: TFunction): FormValues => ({
   postalCode: "",
   country: t("events.defaults.country"),
   placeName: "",
+  accessNote: "",
   latitude: null,
   longitude: null,
   positionOf: "",
@@ -274,6 +276,7 @@ const valuesOfEvent = (event: Event): FormValues => {
     postalCode: event.location?.postalCode ?? "",
     country: event.location?.country ?? "",
     placeName: event.location?.placeName ?? "",
+    accessNote: event.accessNote ?? "",
     latitude: event.location?.latitude ?? null,
     longitude: event.location?.longitude ?? null,
     positionOf:
@@ -360,6 +363,7 @@ const toInput = (values: FormValues): EventFormInput => {
     ...(values.imageUrl === null || isSendableEventPhoto(values.imageUrl)
       ? { imageUrl: values.imageUrl }
       : {}),
+    accessNote: values.venueType === "ONLINE" ? undefined : values.accessNote.trim() || undefined,
     contact: values.contact.trim() || undefined,
   }
 }
@@ -382,6 +386,7 @@ const STEP_FIELDS: Record<Step, (keyof FormValues)[]> = {
     "postalCode",
     "country",
     "placeName",
+    "accessNote",
     "addressVisibility",
   ],
   who: [
@@ -839,6 +844,25 @@ function WhatFields({
             label={t("events.fields.placeName")}
             placeholder={t("events.placeholders.placeName")}
           />
+          {/* #318: how to get in, for the approved only, whatever the address visibility. */}
+          <FormField
+            control={form.control}
+            name="accessNote"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t("events.fields.accessNote")}</FormLabel>
+                <FormControl>
+                  <Textarea
+                    rows={3}
+                    placeholder={t("events.placeholders.accessNote")}
+                    {...field}
+                  />
+                </FormControl>
+                <FormDescription>{t("events.form.accessNoteHint")}</FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
           {/* #218: instead of a type of place, who sees the exact address. */}
           <ChipChoiceField
             name="addressVisibility"
@@ -1032,6 +1056,7 @@ function DetailsFields({ activities }: { readonly activities: ActivityOption[] }
             firstActivityIcon={activityIcon}
             onChange={(value) => form.setValue("imageUrl", value, { shouldDirty: true })}
             isNoneBlank
+            resolveSrc={eventPhotoSrc}
             texts={{
               label: t("events.fields.photo"),
               change: t("events.form.photoChange"),

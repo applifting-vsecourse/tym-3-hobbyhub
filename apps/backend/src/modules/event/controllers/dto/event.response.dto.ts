@@ -129,6 +129,9 @@ export class EventResponseDto {
   externalChatUrl!: string | null;
 
   @ApiProperty({ type: String, nullable: true })
+  accessNote!: string | null;
+
+  @ApiProperty({ type: String, nullable: true })
   contact!: string | null;
 
   @ApiProperty({ type: EventLocationResponseDto, nullable: true })
@@ -176,6 +179,7 @@ export class EventResponseDto {
       contributionNote: event.contributionNote,
       contact: event.contact,
       externalChatUrl: event.externalChatUrl,
+      accessNote: event.accessNote,
       location: event.location
         ? EventLocationResponseDto.fromDomain(event.location)
         : null,
@@ -203,6 +207,9 @@ export class ParticipantEventInfoResponseDto {
   externalChatUrl!: string | null;
 
   @ApiProperty({ type: String, nullable: true })
+  accessNote!: string | null;
+
+  @ApiProperty({ type: String, nullable: true })
   contact!: string | null;
 
   static fromDomain(
@@ -216,6 +223,7 @@ export class ParticipantEventInfoResponseDto {
       organizerName: info.organizerName,
       contact: info.contact,
       externalChatUrl: info.externalChatUrl,
+      accessNote: info.accessNote,
     };
   }
 }

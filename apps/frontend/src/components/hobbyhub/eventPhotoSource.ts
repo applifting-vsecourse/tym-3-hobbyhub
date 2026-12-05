@@ -7,7 +7,10 @@ import { COVERS, isCoverId } from "@/components/hobbyhub/profileCovers"
  */
 export const eventPhotoSrc = (imageUrl: string | null | undefined): string | undefined => {
   if (!imageUrl) return undefined
-  return isCoverId(imageUrl) ? COVERS[imageUrl] : imageUrl
+  if (isCoverId(imageUrl)) return COVERS[imageUrl]
+  // Anything else the server would take as an id (`foo`) is no picture: the
+  // browser would load it as a relative address and draw a broken image.
+  return /^(data:image\/|https?:\/\/)/.test(imageUrl) ? imageUrl : undefined
 }
 
 /** The photo as the event card takes it, or `undefined` for the icon band. */

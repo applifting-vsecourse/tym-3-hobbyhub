@@ -635,6 +635,9 @@
       "country": "Česko"
     },
     "detail": {
+      "accessNote": {
+        "title": "Jak se dostat dovnitř"
+      },
       "address": {
         "online": "Odkaz po schválení",
         "private": "Přesná adresa po schválení"
@@ -732,6 +735,7 @@
       "lockedTitle": "Akci už nejde upravit"
     },
     "fields": {
+      "accessNote": "Jak se dostat dovnitř (nepovinné)",
       "activity": "Aktivita",
       "addressSearch": "Najít adresu",
       "addressVisibility": "Kdo uvidí přesnou adresu",
@@ -760,6 +764,7 @@
       "visibility": "Kdo akci uvidí"
     },
     "form": {
+      "accessNoteHint": "Uvidí to jen schválení účastníci a organizátoři.",
       "activityEmpty": "Zatím tu nejsou žádné aktivity",
       "activityError": "Aktivity se nepodařilo načíst.",
       "activityLoading": "Načítáme aktivity…",
@@ -958,6 +963,7 @@
       "title": "Akce"
     },
     "placeholders": {
+      "accessNote": "Např. Zvoňte na Novák, kód od vrátnice 1234, 2. patro.",
       "addressSearch": "Začněte psát ulici a město",
       "city": "Např. Praha 8",
       "contact": "E-mail nebo telefon",
@@ -1241,6 +1247,9 @@
         "signIn": "Přihlásit se",
         "title": "Členství",
         "withdraw": "Zrušit žádost"
+      },
+      "similar": {
+        "title": "Podobné skupiny"
       },
       "stats": {
         "average": "hráčů v průměru",

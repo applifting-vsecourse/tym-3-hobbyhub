@@ -38,6 +38,12 @@ type ProfileCoverPickerProps = {
    */
   texts?: Partial<Record<"label" | "change" | "sheetTitle" | "sheetDescription" | "auto", string>>
   isNoneBlank?: boolean
+  /**
+   * What to draw for a value that is neither a cover's id nor an own picture,
+   * such as the address of an older, seeded photo of an event. It is shown as
+   * the current choice; `undefined` draws the default as for any unknown value.
+   */
+  resolveSrc?: (value: string) => string | undefined
 }
 
 /**
@@ -53,6 +59,7 @@ export function ProfileCoverPicker({
   className,
   texts,
   isNoneBlank = false,
+  resolveSrc,
 }: ProfileCoverPickerProps) {
   const { t } = useTranslation()
   const label = {
@@ -63,8 +70,17 @@ export function ProfileCoverPicker({
     auto: texts?.auto ?? t("hobbyhub.profileCover.auto"),
   }
   const isBlank = isNoneBlank && value === null
+  // The current choice when it is a picture of its own: uploaded, or an older address.
+  const ownSrc =
+    value && !isCoverId(value) ? (resolveSrc?.(value) ?? (isOwnCover(value) ? value : undefined)) : undefined
   const preview = (previewClassName?: string) =>
-    isBlank ? (
+    ownSrc ? (
+      <img
+        src={ownSrc}
+        alt=""
+        className={cn("h-28 w-full rounded-xl bg-accent object-cover md:h-36", previewClassName)}
+      />
+    ) : isBlank ? (
       <div
         className={cn(
           "flex h-28 w-full items-center justify-center rounded-xl bg-muted typo-small text-muted-foreground md:h-36",
@@ -166,10 +182,10 @@ export function ProfileCoverPicker({
       }
     >
       <ul className="grid grid-cols-2 gap-3 pb-2 md:grid-cols-3">
-        {isOwnCover(value) ? (
+        {ownSrc && value ? (
           <li>
             <CoverTile
-              src={value}
+              src={ownSrc}
               name={t("hobbyhub.profileCover.own")}
               isSelected
               onSelect={() => choose(value)}

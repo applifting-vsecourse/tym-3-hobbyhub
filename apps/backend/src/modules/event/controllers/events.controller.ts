@@ -154,6 +154,7 @@ export class EventsController {
       contact: body.contact,
       externalChatUrl: body.externalChatUrl,
       imageUrl: body.imageUrl,
+      accessNote: body.accessNote,
     });
     return EventResponseDto.fromDomain(event);
   }
@@ -316,6 +317,7 @@ export class EventsController {
       contact: body.contact,
       externalChatUrl: body.externalChatUrl,
       imageUrl: body.imageUrl,
+      accessNote: body.accessNote,
     });
     return EventResponseDto.fromDomain(event);
   }

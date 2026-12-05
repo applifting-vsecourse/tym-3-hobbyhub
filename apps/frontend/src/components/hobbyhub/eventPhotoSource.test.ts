@@ -17,6 +17,11 @@ describe("eventPhotoSrc", () => {
     expect(eventPhotoSrc("https://example.com/a.jpg")).toBe("https://example.com/a.jpg")
   })
 
+  it("is nothing for a slug that is no cover, so no broken image is drawn", () => {
+    expect(eventPhotoSrc("foo")).toBeUndefined()
+    expect(eventPhotoOf("foo")).toBeUndefined()
+  })
+
   it("is nothing without a photo", () => {
     expect(eventPhotoSrc(null)).toBeUndefined()
     expect(eventPhotoOf(null)).toBeUndefined()

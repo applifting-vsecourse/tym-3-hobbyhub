@@ -36,6 +36,7 @@ Platí pro všechny tabulky, ať se řádek týká akce, skupiny nebo profilu.
 - **Vyhledávání a detail jsou dvě cesty k témuž záznamu.** Ohlídat jen výpis nestačí: záznam, který se nemá zobrazit, se nesmí vydat ani na přímý odkaz.
 - **Nepřihlášený, který přijde na přímý odkaz, vidí přesně to, co by viděl ve výpisu.** Ne víc. Výjimkou je zvací odkaz soukromé akce, která ve výpisu není ([ADR-0035](../adr/adr-0035.md)).
 - **Podobné akce pod detailem ukazují jen to, co by viděl výpis akcí** (#230): veřejné, budoucí, s volným místem, bez akcí lidí, kteří mě zablokovali. Dostane je jen ten, kdo smí otevřít detail; jinak je to stejné 404 jako u detailu. Nic navíc oproti kartě ve výpisu nepřináší.
+- **Podobné skupiny pod detailem skupiny ukazují jen to, co by viděl výpis skupin** ([#305][305]): veřejné, aktivní, stejné kategorie aktivity, bez skupin, kde už jsem členem, a bez skupin vedených lidmi, kteří mě zablokovali. Dostane je jen ten, kdo smí otevřít detail skupiny; jinak je to stejné 404 jako u detailu. Řadí se podle vzdálenosti od mé aktuální polohy (domov / dočasná poloha), ta ale v odpovědi nikdy není a ani vzdálenost ke skupině se nevrací. Nic navíc oproti kartě ve výpisu nepřináší.
 - **Agregát nesmí prozradit to, co skrývá jednotlivý údaj.** Údaj, který nikdo nemá vidět, nesmí jít dopočítat z údaje, který vidět smí. Proto komu se zobrazuje jmenný seznam účastníků, tomu se nezobrazuje složení účastníků. Totéž platí pro každé další souhrnné číslo, které v aplikaci vznikne.
 - **Přítel, který to nepovolil, se nikde nezobrazuje ani nezapočítává** ([#227][227], [#226][226]). Do počtu přátel na akci, v seznamu ani v žádném jiném čísle se nepočítá a neexistuje hláška „X skrytých přátel“ ani „uživatel skryl své akce“: počet by prozradil, kdo na akci jde.
 - **Nedostupný obsah se chová, jako by neexistoval**, ne jako by byl zamčený. Hláška „nemáte přístup“ prozrazuje, že tam něco je, a kdo to tam dal.
@@ -92,6 +93,7 @@ Blokovaný nemůže podat žádost o účast ani o členství ([#65][65]), v tab
 | Odkaz na online akci                                                             | ❌                              | ✅                       | ✅                       | ✅            | ❌          | [ADR-0006](../adr/adr-0006.md), [PO][po]    |
 | Praktické pokyny                                                                 | ❌                              | ✅                       | ✅                       | ✅            | ❌          | [#43][43]                                   |
 | Odkaz na externí chat                                                            | ❌                              | ✅                       | ✅                       | ✅            | ❌          | [#43][43]                                   |
+| Poznámka, jak se dostat dovnitř (i u veřejné adresy)                             | ❌                              | ✅                       | ✅                       | ✅            | ❌          | [#318][318]                                 |
 | Kontakt, který organizátor sám vyplnil pro účastníky                             | ❌                              | ✅                       | ✅                       | ✅            | ❌          | [#43][43], [PO][po]                         |
 | Jmenný seznam schválených účastníků: jména a profily                             | ❌                              | ✅                       | ✅                       | ✅            | ❌          | [#31][31], [#90][90], [PO][po]              |
 | Složení účastníků: věk v rozpětí desetiletí, pohlaví slovní kategorií, od 5 lidí | ✅                              | ❌                       | ❌                       | ✅            | ❌          | [#45][45], [PO][po]                         |
@@ -329,3 +331,5 @@ Uživatel nahlásí akci nebo jiného uživatele a správce nahlášení vyřizu
 [300]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/300
 [301]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/301
 [319]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/319
+[305]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/305
+[318]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/318

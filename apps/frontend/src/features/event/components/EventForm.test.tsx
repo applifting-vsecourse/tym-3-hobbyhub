@@ -512,6 +512,7 @@ const EXISTING: Event = {
   description: "Přátelský zápas.",
   equipment: null,
   imageUrl: null,
+  accessNote: null,
   status: "PUBLISHED",
   visibility: "PUBLIC",
   venueType: "PLACE",
@@ -611,6 +612,20 @@ describe("EventForm editing an event", () => {
     expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ imageUrl: null }))
   })
 
+  it("shows an older photo that is an address as the chosen one in the picker", async () => {
+    const { user } = await renderForm({
+      event: { ...EXISTING, imageUrl: "https://example.com/photo.jpg" },
+    })
+
+    await continueToNextStep(user)
+    await continueToNextStep(user)
+    expect(document.querySelector('img[src="https://example.com/photo.jpg"]')).not.toBeNull()
+    await user.click(screen.getByRole("button", { name: "Změnit fotku" }))
+
+    const tile = await screen.findByRole("button", { name: /Váš obrázek/ })
+    expect(tile).toHaveAttribute("aria-pressed", "true")
+  })
+
   it("does not send an older photo that is an address, so the event keeps it", async () => {
     const { onSubmit, user } = await renderForm({
       event: { ...EXISTING, imageUrl: "https://example.com/photo.jpg" },
@@ -623,6 +638,25 @@ describe("EventForm editing an event", () => {
     expect(onSubmit).toHaveBeenCalledWith(
       expect.not.objectContaining({ imageUrl: expect.anything() as unknown }),
     )
+  })
+
+  it("saves the note on how to get in, trimmed, and refuses one over 500 characters", async () => {
+    const { onSubmit, user } = await renderForm({ event: EXISTING })
+
+    const note = screen.getByLabelText(/Jak se dostat dovnitř/)
+    await user.click(note)
+    await user.paste("a".repeat(501))
+    await continueToNextStep(user)
+    expect(await screen.findByText("Maximálně 500 znaků")).toBeInTheDocument()
+    expect(onSubmit).not.toHaveBeenCalled()
+
+    await user.clear(screen.getByLabelText(/Jak se dostat dovnitř/))
+    await user.type(screen.getByLabelText(/Jak se dostat dovnitř/), "  Kód 1234  ")
+    await continueToNextStep(user)
+    await continueToNextStep(user)
+    await user.click(screen.getByRole("button", { name: "Uložit změny" }))
+
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ accessNote: "Kód 1234" }))
   })
 
   it("saves the chat link and the contact, and refuses what does not fit them", async () => {

@@ -495,6 +495,7 @@ const mapPrismaEventToDomain = (event: PrismaEventWithRelations): Event => ({
   contributionNote: event.contributionNote,
   contact: event.contact,
   externalChatUrl: event.externalChatUrl,
+  accessNote: event.accessNote,
   location: mapLocation(event),
   activity: {
     id: event.activity.id,
@@ -569,6 +570,7 @@ export class EventRepository {
         contact: data.contact ?? null,
         externalChatUrl: data.externalChatUrl ?? null,
         imageUrl: data.imageUrl ?? null,
+        accessNote: data.accessNote ?? null,
         locationStreet: data.location.street,
         locationCity: data.location.city,
         locationPostalCode: data.location.postalCode,
@@ -629,6 +631,7 @@ export class EventRepository {
           externalChatUrl: data.externalChatUrl ?? null,
           // Left out: the event keeps its photo; null takes it away.
           imageUrl: data.imageUrl,
+          accessNote: data.accessNote ?? null,
           locationStreet: data.location?.street ?? null,
           locationCity: data.location?.city ?? null,
           locationPostalCode: data.location?.postalCode ?? null,
@@ -1118,6 +1121,7 @@ export class EventRepository {
       organizerName: event.organizer.name,
       contact: event.contact,
       externalChatUrl: event.externalChatUrl,
+      accessNote: event.accessNote,
     };
   }
 

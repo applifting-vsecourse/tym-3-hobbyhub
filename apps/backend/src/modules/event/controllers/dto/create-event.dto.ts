@@ -3,6 +3,7 @@ import {
   APPROVAL_MODES,
   ApprovalMode,
   contactKindOf,
+  EVENT_ACCESS_NOTE_MAX_LENGTH,
   EVENT_CHAT_URL_MAX_LENGTH,
   EVENT_CITY_MAX_LENGTH,
   EVENT_CONTACT_MAX_LENGTH,
@@ -292,6 +293,18 @@ export class CreateEventDto {
   @MaxLength(EVENT_IMAGE_MAX_LENGTH)
   @Matches(EVENT_IMAGE_PATTERN)
   imageUrl?: string | null;
+
+  @ApiPropertyOptional({
+    example: 'Zvoňte na Novák, kód od vrátnice 1234, 2. patro.',
+    maxLength: EVENT_ACCESS_NOTE_MAX_LENGTH,
+    description:
+      'How to get in, shown to approved participants and the organizers only',
+  })
+  @Transform(trimToUndefined)
+  @IsOptional()
+  @IsString()
+  @CharLength(0, EVENT_ACCESS_NOTE_MAX_LENGTH)
+  accessNote?: string;
 
   @ApiPropertyOptional({
     example: '+420 777 123 456',

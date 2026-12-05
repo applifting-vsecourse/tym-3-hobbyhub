@@ -25,6 +25,8 @@ export const EVENT_IMAGE_MAX_LENGTH =
 export const EVENT_IMAGE_PATTERN =
   /^(?:[a-z0-9-]{1,40}|data:image\/webp;base64,[A-Za-z0-9+/]+={0,2})$/;
 export const EVENT_CONTACT_MAX_LENGTH = 200;
+// #318: how to get in, shown to the approved participants and the organizers.
+export const EVENT_ACCESS_NOTE_MAX_LENGTH = 500;
 // Decimal(10, 2)
 export const EVENT_CONTRIBUTION_MAX_AMOUNT = 99_999_999.99;
 export const EVENT_STREET_MAX_LENGTH = 200;
@@ -154,6 +156,7 @@ export type Event = Occupancy & {
   // `ParticipantEventInfo`. Never in the public detail.
   contact: string | null;
   externalChatUrl: string | null;
+  accessNote: string | null;
   location: EventLocation | null;
   activity: Activity;
   organizerId: string;
@@ -294,6 +297,7 @@ export type CreateEventData = {
   // The id of an app's cover or an own picture; null (an edit) removes it, and
   // an edit that leaves it out keeps the one the event has.
   imageUrl?: string | null;
+  accessNote?: string;
 };
 
 export type EventRuleViolation =
@@ -813,6 +817,7 @@ export type ParticipantEventInfo = {
   organizerName: string;
   contact: string | null;
   externalChatUrl: string | null;
+  accessNote: string | null;
 };
 
 export type EventDetail = EventListItem & {

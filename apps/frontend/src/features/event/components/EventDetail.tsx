@@ -128,6 +128,7 @@ export function EventDetail({
   const locale = i18n.language
   const state = eventState(event, now)
   const isHidden = event.hiddenReason !== null
+  const photoSrc = eventPhotoSrc(event.imageUrl)
   const missing = missingCount({ taken: event.takenCount, min: event.minParticipants })
   const { stats } = event
   const day = eventDay(t, event.startAt, now, locale)
@@ -278,10 +279,10 @@ export function EventDetail({
 
       {/* One column from `lg`; on a phone its two parts take their own places. */}
       <div className="contents lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:flex lg:flex-col lg:gap-4">
-        {eventPhotoSrc(event.imageUrl) ? (
+        {photoSrc ? (
           // Decorative: the title says what the event is.
           <EventPhoto
-            src={eventPhotoSrc(event.imageUrl) ?? ""}
+            src={photoSrc}
             alt=""
             rounding="xl"
             className="h-48 max-lg:order-first md:h-72 lg:aspect-video lg:h-auto"
