@@ -14,4 +14,9 @@ export class ImmediateEmailOutbox implements EmailOutbox {
       await this.emailService.sendEmail(email.to, email.subject, email.html);
     }
   }
+
+  // Nothing ever waits here.
+  withdraw(): Promise<void> {
+    return Promise.resolve();
+  }
 }

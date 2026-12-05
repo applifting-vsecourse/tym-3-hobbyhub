@@ -32,9 +32,17 @@ type EventDetailProps = {
   joinAction: ReactNode
   /** Edit and cancel, for the organizer of an event that has not started. */
   organizerActions?: ReactNode
+  /**
+   * #301: the invite link of a private event, among the organizer's tools,
+   * when the page does not put it beside the promotion inside `organizerActions`.
+   */
+  inviteLink?: ReactNode
   /** Names the organizer as a link to their profile: only signed-in people can open it. */
   isOrganizerLinked?: boolean
-  /** Copy the public link; shown to everyone while the event can still be joined (not once it is full). */
+  /**
+   * Copy the public link; shown to everyone while the event can still be joined
+   * (not once it is full). A private event has `inviteLink` instead.
+   */
   shareAction?: ReactNode
   /**
    * "Zajímá mě" (#231): save the event to one's list, or take it off. The page
@@ -103,6 +111,7 @@ export function EventDetail({
   activityLabel,
   joinAction,
   organizerActions,
+  inviteLink,
   isOrganizerLinked = false,
   shareAction,
   interestAction,
@@ -182,6 +191,14 @@ export function EventDetail({
             {/* F-07.2: says why someone outside the group cannot find it. */}
             {event.visibility === "GROUP_ONLY" ? (
               <StatusBadge status="neutral">{t("events.detail.groupOnly")}</StatusBadge>
+            ) : null}
+            {/* #300: paid promotion is labelled for everyone (visibility matrix). */}
+            {event.isPromoted ? (
+              <StatusBadge status="neutral">{t("events.detail.promoted")}</StatusBadge>
+            ) : null}
+            {/* #301: only the people on it and those with the invite link get here. */}
+            {event.visibility === "PRIVATE" ? (
+              <StatusBadge status="neutral">{t("events.visibility.PRIVATE")}</StatusBadge>
             ) : null}
             {isHidden ? (
               <StatusBadge status="neutral">{t("events.detail.hidden.badge")}</StatusBadge>
@@ -345,6 +362,7 @@ export function EventDetail({
               </p>
             ) : null}
             {organizerActions}
+            {isHidden ? null : inviteLink}
           </div>
         </aside>
       </div>

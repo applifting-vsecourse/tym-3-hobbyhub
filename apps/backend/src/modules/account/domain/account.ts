@@ -1,4 +1,4 @@
-// #307, ADR-0034: the person's own data, downloaded, and the account deleted
+// #307, ADR-0036: the person's own data, downloaded, and the account deleted
 // by its owner. Plain rules, no Nest or Prisma.
 
 /** What an account without a password types to confirm the deletion. */

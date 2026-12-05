@@ -7,7 +7,7 @@ import {
 import { AccountExport } from '@/modules/account/domain/account-export';
 import { Injectable } from '@nestjs/common';
 
-// #307, ADR-0034: the export reads, and the deletion removes, rows of nearly
+// #307, ADR-0036: the export reads, and the deletion removes, rows of nearly
 // every table that points at a user. It lives in one repository because the
 // deletion is one transaction: either the whole account goes, or none of it.
 @Injectable()
@@ -369,7 +369,7 @@ export class AccountRepository {
   }
 
   /**
-   * Deletes the account and everything of it, in one transaction (ADR-0034).
+   * Deletes the account and everything of it, in one transaction (ADR-0036).
    * What it organizes goes as the plan says; the rows that would outlive the
    * user (ratings, reports, notifications it caused) are deleted first, the
    * rest goes with the user row by ON DELETE CASCADE: sessions, sign-in

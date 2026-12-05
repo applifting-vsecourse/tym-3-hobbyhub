@@ -1,4 +1,4 @@
-// #307, ADR-0034: the person's own data as CSV files, one per area. Only what
+// #307, ADR-0036: the person's own data as CSV files, one per area. Only what
 // is theirs: no other person's name, e-mail or words, only the titles of the
 // events and groups their rows are about.
 

@@ -409,6 +409,8 @@ type Example = {
   // exist to check that the listing leaves them out.
   status?: EventStatus;
   visibility?: EventVisibility;
+  // #301: opens the private example at /events/<id>?invite=<token>.
+  inviteToken?: string;
   isHidden?: boolean;
   seats?: Seat[];
 };
@@ -774,6 +776,28 @@ export async function seedEvents(
       },
     },
     {
+      title: 'Soukromý florbal party',
+      description: 'Jen pro lidi, kterým organizátor poslal zvací odkaz.',
+      activity: 'Florbal',
+      level: 'Pokročilí',
+      startAt: at(4, 20),
+      min: 6,
+      max: 10,
+      visibility: EventVisibility.PRIVATE,
+      inviteToken: 'ukazkova-pozvanka',
+      isAddressPublic: false,
+      contact: '+420 777 123 456',
+      place: {
+        ...prague8,
+        street: 'Chabařovická 1',
+        postalCode: '18200',
+        placeName: 'ZŠ Kobylisy',
+        latitude: 50.1297,
+        longitude: 14.4421,
+      },
+      seats: approved(2),
+    },
+    {
       title: 'Koncept: cyklovýlet',
       description: 'Rozpracovaná akce, ještě není zveřejněná.',
       activity: 'Cyklistika',
@@ -971,6 +995,7 @@ export async function seedEvents(
         equipment: example.equipment,
         status,
         visibility: example.visibility ?? EventVisibility.PUBLIC,
+        inviteToken: example.inviteToken,
         isHidden: example.isHidden ?? false,
         // ADR-0022: hidden means since when and why (CHECK in the migration).
         // The seed hides it without an administrator, like events hidden

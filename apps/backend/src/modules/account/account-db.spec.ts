@@ -1,4 +1,4 @@
-// #307, ADR-0034: the deletion of an account against a real PostgreSQL:
+// #307, ADR-0036: the deletion of an account against a real PostgreSQL:
 // nothing of the person is left, what others share goes to them, and the
 // export holds the person's own rows. On request:
 //   DB_TESTS=1 pnpm backend test account-db

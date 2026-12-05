@@ -28,6 +28,7 @@ const VIOLATION_MESSAGES: Record<InterestRuleViolation, string> = {
   EVENT_FINISHED: 'The event is over',
   EVENT_STARTED: 'The event has already started',
   IS_ORGANIZER: 'The organizer cannot save their own event',
+  EVENT_PRIVATE: 'A private event cannot be saved',
 };
 
 const WATCH_VIOLATION_MESSAGES: Record<WatchRuleViolation, string> = {
@@ -41,6 +42,7 @@ const WATCH_VIOLATION_MESSAGES: Record<WatchRuleViolation, string> = {
   ALREADY_REQUESTED: 'You have already asked to join this event',
   REJECTED_BEFORE: 'Your request to join this event was rejected',
   BLOCKED_ORGANIZER: 'You blocked an organizer of this event',
+  EVENT_PRIVATE: 'A private event cannot be watched',
 };
 
 // Messages plus the codes, so the client can say why in its language.
@@ -78,7 +80,7 @@ export class EventInterestsService {
     const event = await this.getVisibleEvent(user, eventId);
     const [row, watchViolations] = await Promise.all([
       this.repository.getRow(user.id, eventId),
-      this.getWatchViolations(user, eventId, now),
+      this.getWatchViolationsOf(user, event, now),
     ]);
     return {
       ...row,
@@ -118,7 +120,7 @@ export class EventInterestsService {
     now: Date = new Date(),
   ): Promise<EventInterestState> {
     const event = await this.getVisibleEvent(user, eventId);
-    const watchViolations = await this.getWatchViolations(user, eventId, now);
+    const watchViolations = await this.getWatchViolationsOf(user, event, now);
     if (watchViolations.length > 0) {
       throw violationsError(watchViolations, WATCH_VIOLATION_MESSAGES);
     }
@@ -166,6 +168,18 @@ export class EventInterestsService {
       // #239: an event of someone blocked from them is not on the list.
       hiddenOrganizerIds: await this.blocks.hiddenFor(user.id),
     });
+  }
+
+  // #301: a private event is never saved, so there is nothing to watch; the
+  // events already on the list are never private.
+  private getWatchViolationsOf(
+    user: Identity,
+    event: EventSeatFacts,
+    now: Date,
+  ): Promise<WatchRuleViolation[]> {
+    return event.visibility === 'PRIVATE'
+      ? Promise.resolve(['EVENT_PRIVATE'])
+      : this.getWatchViolations(user, event.id, now);
   }
 
   // The rules of joining decide (`watchRuleViolations`); an event the person

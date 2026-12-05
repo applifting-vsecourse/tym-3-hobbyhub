@@ -119,6 +119,12 @@ export class EventListItemResponseDto {
   })
   contributionAmount!: number | null;
 
+  @ApiProperty({
+    description:
+      'The organizer paid to have the event sent to people (#300); every page that shows it says so',
+  })
+  isPromoted!: boolean;
+
   static fromDomain(event: EventListItem): EventListItemResponseDto {
     return {
       id: event.id,
@@ -143,6 +149,7 @@ export class EventListItemResponseDto {
       organizerName: event.organizerName,
       group: event.group,
       contributionAmount: event.contributionAmount,
+      isPromoted: event.isPromoted,
     };
   }
 }
@@ -244,8 +251,9 @@ export class EventDetailResponseDto extends EventListItemResponseDto {
   cancellationNote!: string | null;
 
   @ApiProperty({
-    enum: ['PUBLIC', 'GROUP_ONLY'],
-    description: 'GROUP_ONLY: shown to the members of its group only',
+    enum: ['PUBLIC', 'GROUP_ONLY', 'PRIVATE'],
+    description:
+      'GROUP_ONLY: shown to the members of its group only; PRIVATE: to the people on it and whoever has the invite link',
   })
   visibility!: EventDetail['visibility'];
 

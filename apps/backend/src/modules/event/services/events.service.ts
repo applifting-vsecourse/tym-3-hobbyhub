@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { ActivitiesService } from '@/modules/activity/services/activities.service';
 import { CancellationReasonsService } from '@/modules/cancellation-reason/services/cancellation-reasons.service';
 import {
@@ -13,7 +14,6 @@ import {
   eventChangeViolations,
   EventDetail,
   EventFacts,
-  EventFilter,
   EventListFilter,
   eventListFilterViolations,
   EventListItem,
@@ -28,10 +28,14 @@ import {
   GROUP_EVENTS_PAGE_SIZE,
   GroupEventPage,
   GroupEventsPeriod,
+  InviteLinkViolation,
+  inviteLinkViolations,
+  isInviteValid,
   isOrganizerOf,
   LandingCity,
   LandingEventSelection,
   moderationConcernsPeople,
+  OrganizedEventFilter,
   Page,
   ParticipantEventInfo,
   spotBecameFree,
@@ -49,6 +53,8 @@ import {
 } from '@/shared/admin-auth/domain/administration';
 import { Identity } from '@/shared/auth/domain/identity';
 import { emailNotVerifiedException } from '@/shared/auth/errors/email-not-verified.exception';
+import { premiumRequiredException } from '@/shared/premium/premium-required.exception';
+import { PremiumStatus } from '@/shared/premium/premium-status';
 import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
 import {
   BadRequestException,
@@ -84,6 +90,26 @@ const MODERATION_VIOLATION_MESSAGES: Record<EventModerationViolation, string> =
     EVENT_ALREADY_HIDDEN: 'The event is already hidden',
     EVENT_NOT_HIDDEN: 'The event is not hidden',
   };
+
+const INVITE_LINK_VIOLATION_MESSAGES: Record<InviteLinkViolation, string> = {
+  EVENT_NOT_PRIVATE: 'Only a private event has an invite link',
+  EVENT_OVER: 'The event is over and its invite link no longer works',
+};
+
+const inviteLinkViolationsError = (
+  violations: InviteLinkViolation[],
+): BadRequestException =>
+  new BadRequestException({
+    statusCode: 400,
+    error: 'Bad Request',
+    message: violations.map(
+      (violation) => INVITE_LINK_VIOLATION_MESSAGES[violation],
+    ),
+    violations,
+  });
+
+// #301, ADR-0035: 192 random bits, 32 characters that are safe in a URL.
+const newInviteToken = (): string => randomBytes(24).toString('base64url');
 
 const moderationViolationsError = (
   violations: EventModerationViolation[],
@@ -121,6 +147,7 @@ export class EventsService {
     private readonly notificationsService: NotificationsService,
     private readonly groupsService: GroupsService,
     private readonly blocks: UserBlockVisibility,
+    private readonly premium: PremiumStatus,
   ) {}
 
   // F-06.3: the cards of events another module already picked.
@@ -135,7 +162,7 @@ export class EventsService {
   getOrganizedEvents(
     user: Identity,
     page: Page,
-    filter: EventFilter,
+    filter: OrganizedEventFilter,
     now: Date = new Date(),
   ): Promise<EventListPage> {
     return this.eventRepository.getOrganizedBy(user.id, now, page, filter);
@@ -147,6 +174,11 @@ export class EventsService {
       throw emailNotVerifiedException('publishing an event');
     }
     const now = new Date();
+    // #301: a private event is a premium feature; only creating one is.
+    const isPrivate = data.visibility === 'PRIVATE';
+    if (isPrivate && !(await this.premium.isPremium(user.id, now))) {
+      throw premiumRequiredException('creating a private event');
+    }
     const violations = eventRuleViolations(data, now);
     if (violations.length > 0) {
       // Same shape as class-validator's errors, so the client reads both alike.
@@ -164,7 +196,63 @@ export class EventsService {
       // F-05.1: the organizer is whoever is signed in, never the request body.
       organizerId: user.id,
       publishedAt: now,
+      inviteToken: isPrivate ? newInviteToken() : null,
     });
+  }
+
+  // #301, ADR-0035: the invite link of a private event, for its organizers;
+  // to anyone else the event does not exist. Null when the link is off.
+  async getInviteToken(
+    user: Identity,
+    id: string,
+    now: Date = new Date(),
+  ): Promise<string | null> {
+    return (await this.getEventWithInviteLink(user, id, now)).inviteToken;
+  }
+
+  // #301: a new invite link; the old one stops working at once. Whoever has a
+  // seat or a pending request keeps it.
+  async renewInviteToken(
+    user: Identity,
+    id: string,
+    now: Date = new Date(),
+  ): Promise<string> {
+    await this.getEventWithInviteLink(user, id, now);
+    const token = newInviteToken();
+    await this.saveInviteToken(id, token, now);
+    return token;
+  }
+
+  // #301: nobody new gets in until the organizers make a new link.
+  async disableInviteToken(
+    user: Identity,
+    id: string,
+    now: Date = new Date(),
+  ): Promise<void> {
+    await this.getEventWithInviteLink(user, id, now);
+    await this.saveInviteToken(id, null, now);
+  }
+
+  private async getEventWithInviteLink(
+    user: Identity,
+    id: string,
+    now: Date,
+  ): Promise<EventFacts> {
+    const event = await this.getOrganizedEvent(id, user);
+    const violations = inviteLinkViolations(event, now);
+    if (violations.length > 0) throw inviteLinkViolationsError(violations);
+    return event;
+  }
+
+  private async saveInviteToken(
+    id: string,
+    token: string | null,
+    now: Date,
+  ): Promise<void> {
+    // The write repeats the check: the event may have ended meanwhile.
+    if (!(await this.eventRepository.setInviteToken(id, token, now))) {
+      throw inviteLinkViolationsError(['EVENT_OVER']);
+    }
   }
 
   // F-05.10: only the organizer changes an event, and only until it starts.
@@ -212,6 +300,8 @@ export class EventsService {
     // change is saved (ADR-0015). Other edits are theirs to discover.
     const changes = eventChangesOf(event, result.event);
     if (changes.length > 0) {
+      // #300: the invitations still waiting name the old time and city.
+      await this.notificationsService.withdrawEventPromotion(result.event);
       const { participantIds } =
         await this.eventRepository.getEventAudience(id);
       await this.notificationsService.notifyEventChanged({
@@ -259,6 +349,10 @@ export class EventsService {
         CHANGE_VIOLATION_MESSAGES[result.violation],
       );
     }
+    // #300: nobody is invited to a cancelled event any more.
+    await this.notificationsService.withdrawEventPromotion(result.event, {
+      isEventGone: true,
+    });
     // F-09.3: the participants and the people still waiting came for nothing.
     const audience = await this.eventRepository.getEventAudience(id);
     await this.notificationsService.notifyEventCancelled({
@@ -472,8 +566,9 @@ export class EventsService {
     id: string,
     viewer?: Identity,
     now: Date = new Date(),
+    invite?: string,
   ): Promise<EventListItem[]> {
-    await this.loadVisibleEvent(id, viewer);
+    await this.loadVisibleEvent(id, viewer, invite, now);
     return this.eventRepository.getSimilarEvents(
       id,
       now,
@@ -505,11 +600,17 @@ export class EventsService {
   }
 
   // The detail: what a visitor may see, nothing of the organizer's private
-  // data. A group-only event (F-07.2) only for those `canSeeEvent` lets in;
-  // to anyone else it does not exist. One an administrator hid exists only
-  // for its organizers, who also see why (ADR-0022).
-  async getEventDetail(id: string, viewer?: Identity): Promise<EventDetail> {
-    return (await this.loadVisibleEvent(id, viewer)).event;
+  // data. A group-only (F-07.2) or a private event (#301, also with its
+  // `invite`) only for those `canSeeEvent` lets in; to anyone else it does not
+  // exist. One an administrator hid exists only for its organizers, who also
+  // see why (ADR-0022).
+  async getEventDetail(
+    id: string,
+    viewer?: Identity,
+    invite?: string,
+    now: Date = new Date(),
+  ): Promise<EventDetail> {
+    return (await this.loadVisibleEvent(id, viewer, invite, now)).event;
   }
 
   // #240, ADR-0023: who organizes an event the viewer may report, which is
@@ -518,8 +619,9 @@ export class EventsService {
   async getVisibleEventOrganizerIds(
     id: string,
     viewer: Identity,
+    invite?: string,
   ): Promise<readonly string[]> {
-    const { loadFacts } = await this.loadVisibleEvent(id, viewer);
+    const { loadFacts } = await this.loadVisibleEvent(id, viewer, invite);
     const facts = await loadFacts();
     if (!facts) throw new NotFoundException('Event not found');
     return facts.organizerIds;
@@ -531,6 +633,8 @@ export class EventsService {
   private async loadVisibleEvent(
     id: string,
     viewer?: Identity,
+    invite?: string,
+    now: Date = new Date(),
   ): Promise<{
     event: EventDetail;
     loadFacts: () => Promise<EventFacts | null>;
@@ -561,17 +665,20 @@ export class EventsService {
     }
     if (event.visibility !== 'PUBLIC') {
       const current = await loadFacts();
-      if (!current || !(await this.canSee(current, viewer?.id))) {
+      if (!current || !(await this.canSee(current, viewer?.id, invite, now))) {
         throw notFound();
       }
     }
     return { event, loadFacts };
   }
 
-  // F-06.1: null when there is no such event this person may see.
+  // F-06.1: null when there is no such event this person may see, also with
+  // the invite link they came with (#301).
   async getVisibleEventSeatFacts(
     id: string,
     userId: string,
+    invite?: string,
+    now: Date = new Date(),
   ): Promise<EventSeatFacts | null> {
     const facts = await this.eventRepository.getShowableEventSeatFacts(
       id,
@@ -585,7 +692,7 @@ export class EventsService {
     ) {
       return null;
     }
-    return (await this.canSee(facts, userId)) ? facts : null;
+    return (await this.canSee(facts, userId, invite, now)) ? facts : null;
   }
 
   // F-07.2: the events of a group on its page. Everyone who may see the group
@@ -655,14 +762,24 @@ export class EventsService {
     );
   }
 
-  // `canSeeEvent` with the facts it needs: a public event needs no lookup; a
-  // group-only one asks the group module about membership.
+  // `canSeeEvent` with the facts it needs: a public event and a working invite
+  // link need no lookup; a group-only one asks the group module about
+  // membership.
   private async canSee(
-    facts: Pick<EventFacts, 'id' | 'visibility' | 'groupId' | 'organizerIds'>,
+    facts: EventFacts,
     userId: string | undefined,
+    invite?: string,
+    now: Date = new Date(),
   ): Promise<boolean> {
     if (facts.visibility === 'PUBLIC') return true;
-    if (!userId) return false;
+    const hasInvite = isInviteValid(facts, invite, now);
+    if (!userId || hasInvite) {
+      return canSeeEvent(facts.visibility, {
+        isGroupMember: false,
+        isInvolved: false,
+        hasInvite,
+      });
+    }
     const [role, isInvolved] = await Promise.all([
       facts.groupId
         ? this.groupsService.getMemberRole(facts.groupId, userId)
@@ -673,6 +790,7 @@ export class EventsService {
     return canSeeEvent(facts.visibility, {
       isGroupMember: role !== null,
       isInvolved,
+      hasInvite,
     });
   }
 
@@ -736,6 +854,12 @@ export class EventsService {
           ? ['EVENT_ALREADY_HIDDEN']
           : ['EVENT_NOT_HIDDEN'],
       );
+    }
+    // #300: for the people invited to it, the event does not exist any more.
+    if (moderation.kind === 'HIDE') {
+      await this.notificationsService.withdrawEventPromotion(changed, {
+        isEventGone: true,
+      });
     }
     if (moderationConcernsPeople(changed, now)) {
       const audience = await this.eventRepository.getHiddenEventAudience(id);

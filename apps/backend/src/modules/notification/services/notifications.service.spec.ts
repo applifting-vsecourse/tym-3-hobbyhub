@@ -51,6 +51,64 @@ describe('NotificationsService', () => {
     };
   };
 
+  describe('the promotion of an event (#300)', () => {
+    it('invites the people picked, by the organizer', async () => {
+      const { repository, service } = setup();
+
+      await service.notifyEventPromoted({
+        event: { id: 'e1', startAt: now },
+        activity: 'Florbal',
+        city: 'Praha',
+        recipientIds: ['u1', 'u2'],
+        promotedBy: { id: 'organizer' },
+      });
+
+      expect(repository.createForRecipients).toHaveBeenCalledWith({
+        type: 'EVENT_PROMOTED',
+        recipientIds: ['u1', 'u2'],
+        actorId: 'organizer',
+        eventId: 'e1',
+        payload: {
+          startsAt: now.toISOString(),
+          promotion: { activity: 'Florbal', city: 'Praha' },
+        },
+      });
+    });
+
+    it('takes back the waiting e-mails and keeps the bell', async () => {
+      const { repository, emails, service } = setup();
+      repository.findIdsOfEvent.mockResolvedValue(['n1', 'n2']);
+
+      await service.withdrawEventPromotion({ id: 'e1' });
+
+      expect(emails.withdrawFor).toHaveBeenCalledWith(['n1', 'n2']);
+      expect(repository.deleteByIds).not.toHaveBeenCalled();
+    });
+
+    it('takes the bell too once the event is gone for the invited', async () => {
+      const { repository, emails, service } = setup();
+      repository.findIdsOfEvent.mockResolvedValue(['n1']);
+
+      await service.withdrawEventPromotion({ id: 'e1' }, { isEventGone: true });
+
+      expect(emails.withdrawFor).toHaveBeenCalledWith(['n1']);
+      expect(repository.deleteByIds).toHaveBeenCalledWith(['n1']);
+    });
+
+    it('never fails the change of the event', async () => {
+      const { repository, service } = setup();
+      const error = jest
+        .spyOn(Logger.prototype, 'error')
+        .mockImplementation(() => undefined);
+      repository.findIdsOfEvent.mockRejectedValue(new Error('down'));
+
+      await expect(
+        service.withdrawEventPromotion({ id: 'e1' }),
+      ).resolves.toBeUndefined();
+      error.mockRestore();
+    });
+  });
+
   describe('the recipient', () => {
     it('reads their own notifications, a page at a time', async () => {
       const { repository, service } = setup();

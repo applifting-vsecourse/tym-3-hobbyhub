@@ -12,7 +12,7 @@ import {
   type DeletionBlocker,
 } from "@/features/auth/api/accountSchemas"
 
-// #307, ADR-0034: always the session's own account.
+// #307, ADR-0036: always the session's own account.
 
 /** The ZIP with the person's own data, one CSV per area. */
 export const downloadAccountData = async () => api.get("account/export").blob()

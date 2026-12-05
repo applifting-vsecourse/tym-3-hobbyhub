@@ -16,6 +16,7 @@ const anEvent = (overrides: Partial<EventSeatFacts> = {}): EventSeatFacts => ({
   status: 'PUBLISHED',
   visibility: 'PUBLIC',
   groupId: null,
+  inviteToken: null,
   startAt: new Date('2030-01-01T18:00:00Z'),
   endAt: new Date('2030-01-01T20:00:00Z'),
   approvalMode: 'MANUAL',
