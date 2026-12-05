@@ -37,6 +37,7 @@ const event = (id: string, title: string, day: number) => ({
   organizerName: "Jana Nováková",
   group: null,
   contributionAmount: null,
+  isPromoted: false,
 })
 
 const respond = (applications: unknown[], hosted: unknown[]) =>
@@ -72,7 +73,15 @@ describe("MyUpcomingEvents", () => {
         { status: "APPROVED", canRateOrganizer: false, event: event("e4", "Už proběhlo", 2) },
       ],
       // The hosted list says whether an administrator hid the event (#239).
-      [{ ...event("e1", "Můj florbal", 11), isHidden: false, participantsToRate: 0 }],
+      [
+        {
+          ...event("e1", "Můj florbal", 11),
+          isHidden: false,
+          visibility: "PUBLIC",
+          participantsToRate: 0,
+          isPromoted: true,
+        },
+      ],
     )
     await renderPanel()
 
@@ -82,6 +91,9 @@ describe("MyUpcomingEvents", () => {
       expect.stringContaining("Volejbal"),
     ])
     expect(items[0]).toHaveTextContent("Pořádáte")
+    // #300: the crown says it in words to a screen reader.
+    expect(items[0]).toHaveTextContent("Propagovaná akce")
+    expect(items[1]).not.toHaveTextContent("Propagovaná akce")
     expect(screen.getByRole("link", { name: "Všechny moje akce" })).toHaveAttribute(
       "href",
       "/my-events",

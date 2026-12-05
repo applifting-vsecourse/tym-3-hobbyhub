@@ -17,10 +17,12 @@ type ShareEventSheetProps = {
   onOpenChange: (open: boolean) => void
   /** Chat message without the link, e.g. "Čtvrtek florbal, chybí 1. Potvrď, jestli jdeš:" */
   message: string
-  /** Public event page; anyone can view it without an account. */
+  /** Event page; anyone with the link can view it without an account. */
   url: string
   /** Why to share, e.g. "Chybí 1 člověk do minima. Pošli zprávu do skupiny…" */
   description?: string
+  /** What the link opens; by default the public page of the event. */
+  note?: string
   trigger?: ReactNode
 }
 
@@ -44,6 +46,7 @@ export function ShareEventSheet({
   message,
   url,
   description,
+  note,
   trigger,
 }: ShareEventSheetProps) {
   const { t } = useTranslation()
@@ -133,7 +136,7 @@ export function ShareEventSheet({
             </li>
           ))}
         </ul>
-        <p className="typo-small text-muted-foreground">{t("hobbyhub.shareSheet.note")}</p>
+        <p className="typo-small text-muted-foreground">{note ?? t("hobbyhub.shareSheet.note")}</p>
       </div>
     </ResponsiveSheet>
   )

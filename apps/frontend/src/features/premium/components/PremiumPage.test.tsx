@@ -84,6 +84,8 @@ const renderPage = (
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
     >
       <PremiumPage
+        name="CaffeinatedDuck"
+        usage={<p>Využití v měsíci</p>}
         checkoutResult={props.checkoutResult}
         onCheckoutHandled={props.onCheckoutHandled ?? (() => undefined)}
       />
@@ -102,7 +104,13 @@ describe("PremiumPage", () => {
     })
     await renderPage()
 
-    await user.click(await screen.findByRole("button", { name: /Předplatit za 99\sKč měsíčně/ }))
+    // #300: the same card as for a member, then what premium unlocks.
+    expect(await screen.findByText("Zatím bez premia")).toBeInTheDocument()
+    expect(screen.getByRole("heading", { level: 1, name: "HobbyHub Premium" })).toBeInTheDocument()
+    expect(screen.getByText("CaffeinatedDuck")).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: "Co premium odemyká" })).toBeInTheDocument()
+    expect(screen.queryByText("Využití v měsíci")).not.toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: /Předplatit za 99\sKč měsíčně/ }))
 
     await waitFor(() => expect(goTo).toHaveBeenCalledWith("http://gateway.test/pay"))
     expect(sent).toContainEqual(
@@ -123,6 +131,9 @@ describe("PremiumPage", () => {
     await renderPage()
 
     expect(await screen.findByText("Aktivní")).toBeInTheDocument()
+    expect(screen.getByText("Platí do 15. února 2030")).toBeInTheDocument()
+    expect(screen.getByText("Využití v měsíci")).toBeInTheDocument()
+    expect(screen.queryByText("Co premium odemyká")).not.toBeInTheDocument()
     expect(await screen.findByText("Zaplaceno")).toBeInTheDocument()
     await user.click(screen.getByRole("button", { name: "Zrušit předplatné" }))
     // The sheet's own button; the open sheet hides the one that opened it.

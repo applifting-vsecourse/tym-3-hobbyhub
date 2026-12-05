@@ -19,6 +19,8 @@ import {
   EVENT_STREET_MAX_LENGTH,
   EVENT_TITLE_MAX_LENGTH,
   EVENT_TITLE_MIN_LENGTH,
+  NEW_EVENT_VISIBILITIES,
+  NewEventVisibility,
 } from '@/modules/event/domain/event';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
@@ -145,6 +147,16 @@ export class CreateEventLocationDto {
 }
 
 export class CreateEventDto {
+  // #301, ADR-0035. Only for a new event: an edit does not take it.
+  @ApiPropertyOptional({
+    enum: NEW_EVENT_VISIBILITIES,
+    default: 'PUBLIC',
+    description:
+      'PRIVATE: only its organizers, people with a seat and whoever has the invite link see it; needs HobbyHub Premium',
+  })
+  @IsIn(NEW_EVENT_VISIBILITIES)
+  visibility: NewEventVisibility = 'PUBLIC';
+
   @ApiProperty({
     example: 'Čtvrteční florbal',
     minLength: EVENT_TITLE_MIN_LENGTH,

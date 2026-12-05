@@ -30,6 +30,7 @@ const event: EventListItem = {
   organizerName: "Jana Nováková",
   group: null,
   contributionAmount: null,
+  isPromoted: false,
 }
 
 const NOW = new Date(2026, 9, 22, 12, 0)
@@ -52,6 +53,22 @@ describe("SelectedEventCard", () => {
     expect(screen.getByText("Florbal · ZŠ Kobylisy, Praha 8 · Pokročilí")).toBeInTheDocument()
     expect(screen.getByText("Dnes 19:00")).toBeInTheDocument()
     expect(screen.getByText("chybí 1")).toBeInTheDocument()
+  })
+
+  // #300: the map's card says it too, not only the list.
+  it("marks a promoted event with a crown after its title", async () => {
+    await renderWithRouter(
+      <SelectedEventCard
+        event={{ ...event, isPromoted: true }}
+        activityLabel="Florbal"
+        onClose={vi.fn()}
+        now={NOW}
+      />,
+    )
+
+    expect(
+      screen.getByRole("heading", { name: /Čtvrteční florbal\s*Propagovaná akce/ }),
+    ).toBeInTheDocument()
   })
 
   it("closes without opening the detail", async () => {

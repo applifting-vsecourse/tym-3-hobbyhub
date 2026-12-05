@@ -279,7 +279,8 @@ function MyEventsTabs({
     <PageTabs label={t("myEvents.tabs.label")}>
       <PageTab
         to="/my-events"
-        search={(previous) => ({ ...previous, tab: undefined })}
+        // The private-only filter belongs to "Pořádám" (#301).
+        search={(previous) => ({ ...previous, tab: undefined, private: undefined })}
         isActive={active === "applications"}
       >
         {labels.applications}
@@ -293,7 +294,7 @@ function MyEventsTabs({
       </PageTab>
       <PageTab
         to="/my-events"
-        search={(previous) => ({ ...previous, tab: "interested" as const })}
+        search={(previous) => ({ ...previous, tab: "interested" as const, private: undefined })}
         isActive={active === "interested"}
       >
         {labels.interested}
@@ -484,6 +485,7 @@ function InterestedEvents({
           day={eventDate(t, event.startAt, now, i18n.language)}
           time={eventClock(t, event.startAt, now, i18n.language)}
           title={event.title}
+          isPromoted={event.isPromoted}
           subtitle={eventMeta(t, event, activityLabel(event.activity))}
           taken={event.takenCount}
           min={event.minParticipants}
@@ -599,7 +601,8 @@ export function MyEventsOverview({
   const hasHostedMenu = hosted.items.some((event) => (event.participantsToRate ?? 0) > 0)
 
   const row = (
-    event: EventListItem & Partial<Pick<HostedEvent, "isHidden" | "participantsToRate">>,
+    event: EventListItem &
+      Partial<Pick<HostedEvent, "isHidden" | "participantsToRate" | "visibility">>,
     application?: MyApplication,
   ) => {
     const status = application?.status
@@ -637,6 +640,8 @@ export function MyEventsOverview({
             day={eventDate(t, event.startAt, now, i18n.language)}
             time={eventClock(t, event.startAt, now, i18n.language)}
             title={event.title}
+            isPromoted={event.isPromoted}
+            isPrivate={event.visibility === "PRIVATE"}
             subtitle={eventMeta(t, event, activityLabel(event.activity))}
             taken={event.takenCount}
             min={event.minParticipants}

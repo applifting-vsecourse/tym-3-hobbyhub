@@ -12,4 +12,8 @@ export class DatabaseEmailOutbox implements EmailOutbox {
   enqueue(emails: readonly OutgoingEmail[], now = new Date()): Promise<void> {
     return this.repository.createMany(emails, now);
   }
+
+  withdraw(notificationIds: readonly string[]): Promise<void> {
+    return this.repository.withdrawPending(notificationIds);
+  }
 }

@@ -5,8 +5,13 @@ import { Identity } from '@/shared/auth/domain/identity';
 import { AuthenticatedUserGuard } from '@/shared/auth/guards/authenticated-user.guard';
 import { OptionalUserGuard } from '@/shared/auth/guards/optional-user.guard';
 import {
+  ApiEventInvite,
+  EventInvite,
+} from '@/shared/event-invite/event-invite.decorator';
+import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
@@ -35,10 +40,14 @@ import {
   EventResponseDto,
   ParticipantEventInfoResponseDto,
 } from './dto/event.response.dto';
+import { InviteLinkResponseDto } from './dto/invite-link.response.dto';
 import { ListEventsQuery } from './dto/list-events.query';
 import { UpdateEventDto } from './dto/update-event.dto';
 import { UpdateExternalSpotsDto } from './dto/update-external-spots.dto';
 import { eventsValidationPipe } from './events-validation.pipe';
+
+const INVITE_LINK_REFUSED =
+  'No invite link to manage; `violations` says why: EVENT_NOT_PRIVATE, EVENT_OVER';
 
 @ApiTags('events')
 @Controller('events')
@@ -109,7 +118,8 @@ export class EventsController {
   @ApiResponse({ status: 201, type: EventResponseDto })
   @ApiResponse({
     status: 400,
-    description: 'Invalid input, broken rule between fields, or activity',
+    description:
+      'Invalid input, broken rule between fields, or activity; `violations` says PREMIUM_REQUIRED for a private event without premium (#301)',
   })
   @ApiResponse({ status: 401, description: 'Not signed in' })
   async create(
@@ -117,6 +127,7 @@ export class EventsController {
     @Body() body: CreateEventDto,
   ): Promise<EventResponseDto> {
     const event = await this.eventsService.createEvent(user, {
+      visibility: body.visibility,
       title: body.title,
       activityId: body.activityId,
       description: body.description,
@@ -165,6 +176,66 @@ export class EventsController {
   ): Promise<EventResponseDto> {
     const event = await this.eventsService.getManagedEvent(user, id);
     return EventResponseDto.fromDomain(event);
+  }
+
+  // #301, ADR-0035: the invite link of a private event. Only here does the
+  // token ever leave the server, and only to the organizers.
+  @Get(':id/invite-link')
+  @UseGuards(AuthenticatedUserGuard)
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Invite link of a private event, organizers only' })
+  @ApiResponse({ status: 200, type: InviteLinkResponseDto })
+  @ApiResponse({ status: 400, description: INVITE_LINK_REFUSED })
+  @ApiResponse({ status: 401, description: 'Not signed in' })
+  @ApiResponse({
+    status: 404,
+    description: 'Event not found, or not one of its organizers',
+  })
+  async inviteLink(
+    @User() user: Identity,
+    @Param('id') id: string,
+  ): Promise<InviteLinkResponseDto> {
+    return { token: await this.eventsService.getInviteToken(user, id) };
+  }
+
+  @Post(':id/invite-link')
+  @UseGuards(AuthenticatedUserGuard)
+  @ApiCookieAuth()
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Make a new invite link; the old one stops working at once',
+  })
+  @ApiResponse({ status: 200, type: InviteLinkResponseDto })
+  @ApiResponse({ status: 400, description: INVITE_LINK_REFUSED })
+  @ApiResponse({ status: 401, description: 'Not signed in' })
+  @ApiResponse({
+    status: 404,
+    description: 'Event not found, or not one of its organizers',
+  })
+  async renewInviteLink(
+    @User() user: Identity,
+    @Param('id') id: string,
+  ): Promise<InviteLinkResponseDto> {
+    return { token: await this.eventsService.renewInviteToken(user, id) };
+  }
+
+  @Delete(':id/invite-link')
+  @UseGuards(AuthenticatedUserGuard)
+  @ApiCookieAuth()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Turn the invite link off' })
+  @ApiResponse({ status: 204, description: 'The link no longer works' })
+  @ApiResponse({ status: 400, description: INVITE_LINK_REFUSED })
+  @ApiResponse({ status: 401, description: 'Not signed in' })
+  @ApiResponse({
+    status: 404,
+    description: 'Event not found, or not one of its organizers',
+  })
+  async disableInviteLink(
+    @User() user: Identity,
+    @Param('id') id: string,
+  ): Promise<void> {
+    await this.eventsService.disableInviteToken(user, id);
   }
 
   @Patch(':id/external-occupied-spots')
@@ -306,11 +377,18 @@ export class EventsController {
     status: 404,
     description: 'Event not found, or not visible to the viewer',
   })
+  @ApiEventInvite()
   async similar(
     @OptionalUser() user: Identity | undefined,
     @Param('id') id: string,
+    @EventInvite() invite: string | undefined,
   ): Promise<SimilarEventsResponseDto> {
-    const items = await this.eventsService.getSimilarEvents(id, user);
+    const items = await this.eventsService.getSimilarEvents(
+      id,
+      user,
+      undefined,
+      invite,
+    );
     return SimilarEventsResponseDto.fromDomain(items);
   }
 
@@ -318,7 +396,8 @@ export class EventsController {
   // when the organizer made it public (#218, ADR-0029); otherwise it stays,
   // like the online link and the contacts, with the organizers and the people
   // with a seat (F-10.4, participant-info). Open to visitors; a group-only
-  // event (F-07.2) only to its group's members and those holding a seat.
+  // event (F-07.2) only to its group's members and those holding a seat, a
+  // private one (#301) to those and to whoever has its invite link.
   @Get(':id')
   @UseGuards(OptionalUserGuard)
   @ApiOperation({ summary: 'Get an event the viewer may see' })
@@ -327,13 +406,20 @@ export class EventsController {
     status: 404,
     description: 'Event not found, or not visible to the viewer',
   })
+  @ApiEventInvite()
   async detail(
     @OptionalUser() user: Identity | undefined,
     @Param('id') id: string,
+    @EventInvite() invite: string | undefined,
   ): Promise<EventDetailResponseDto> {
     // #226: with my friends on it, for a signed-in viewer.
     return EventDetailResponseDto.fromDomainWithFriends(
-      await this.friendEventsService.getEventDetail(id, user),
+      await this.friendEventsService.getEventDetail(
+        id,
+        user,
+        undefined,
+        invite,
+      ),
     );
   }
 }

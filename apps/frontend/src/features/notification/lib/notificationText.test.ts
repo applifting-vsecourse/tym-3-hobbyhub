@@ -55,6 +55,11 @@ describe("notificationText", () => {
       "Akce Čtvrteční florbal má nový čas i místo",
     ],
     [
+      "a promoted event",
+      aNotification({ type: "EVENT_PROMOTED" }),
+      "Propagovaná akce: Čtvrteční florbal by tě mohla zajímat",
+    ],
+    [
       "a cancelled event",
       aNotification({ type: "EVENT_CANCELLED" }),
       "Akce Čtvrteční florbal byla zrušena",

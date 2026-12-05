@@ -13,6 +13,7 @@ import {
   EmailBudget,
   errorMessageOf,
   HOUR_MS,
+  isExpired,
   isPermanentFailure,
   MAX_ATTEMPTS,
   nextAttemptAt,
@@ -102,6 +103,10 @@ export class EmailDeliveryWorker
       if (stillAllowed === 'CRITICAL_ONLY' && !email.critical) continue;
 
       if (!(await this.repository.claim(email.id))) continue;
+      if (isExpired(email, now)) {
+        await this.repository.markSkipped(email.id, 'EXPIRED');
+        continue;
+      }
       if (await this.overRecipientCap(email, now)) {
         await this.repository.markSkipped(email.id, 'RECIPIENT_CAP');
         continue;

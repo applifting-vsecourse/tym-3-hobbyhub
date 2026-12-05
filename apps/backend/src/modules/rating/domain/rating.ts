@@ -105,6 +105,8 @@ export type RatingEventFacts = {
   status: 'DRAFT' | 'PUBLISHED' | 'CANCELLED' | 'FINISHED' | 'NOT_HELD';
   endAt: Date;
   isHidden: boolean;
+  // #301, ADR-0035: ratings of a private event would lift public scores.
+  isPrivate: boolean;
   organizerId: string;
   organizerName: string;
   coOrganizerIds: string[];
@@ -122,7 +124,8 @@ export type RatingEventViolation =
   | 'RATING_CLOSED'
   | 'EVENT_CANCELLED'
   | 'EVENT_NOT_HELD'
-  | 'EVENT_HIDDEN';
+  | 'EVENT_HIDDEN'
+  | 'EVENT_PRIVATE';
 
 export type RatingViolation =
   | RatingEventViolation
@@ -134,12 +137,14 @@ export type RatingViolation =
 
 /**
  * Whether the event can be rated now: it took place, is over, and the rating
- * period is still on. A draft has never taken place, so it is "not over".
+ * period is still on. A draft has never taken place, so it is "not over". A
+ * private event is never rated (#301).
  */
 export function ratingEventViolations(
   event: RatingEventFacts,
   now: Date,
 ): RatingEventViolation[] {
+  if (event.isPrivate) return ['EVENT_PRIVATE'];
   if (event.status === 'CANCELLED') return ['EVENT_CANCELLED'];
   if (event.status === 'NOT_HELD') return ['EVENT_NOT_HELD'];
   if (event.isHidden) return ['EVENT_HIDDEN'];

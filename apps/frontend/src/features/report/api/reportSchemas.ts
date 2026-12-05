@@ -24,6 +24,8 @@ export type FileReportInput = {
   target: ReportTarget
   reasonId: string
   text: string
+  /** The invite link a private event was opened with (#301). */
+  invite?: string
 }
 
 // Why the server refuses a report (ReportViolation on the server).
