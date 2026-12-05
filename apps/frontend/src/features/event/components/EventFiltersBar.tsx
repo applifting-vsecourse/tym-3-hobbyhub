@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react"
 import type { TFunction } from "i18next"
-import { CalendarDays, MapPin, X } from "lucide-react"
+import { CalendarDays, Lock, MapPin, X } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import type { ActivityComboboxOption } from "@/components/hobbyhub/ActivityCombobox"
@@ -75,6 +75,7 @@ export const toPanelFilters = (filters: EventFilterValues): EventFilters => ({
   approvalMode: filters.approvalMode,
   hasUpcomingEvent: filters.hasUpcomingEvent,
   groupSort: filters.groupSort,
+  onlyPrivate: filters.onlyPrivate,
 })
 
 /** What the panel applied, as a change of the address; a filter the page does not offer stays as it is. */
@@ -101,6 +102,7 @@ export const fromPanelFilters = (
   ...(fields.includes("approval") && { approvalMode: applied.approvalMode }),
   ...(fields.includes("upcomingEvent") && { hasUpcomingEvent: applied.hasUpcomingEvent }),
   ...(fields.includes("groupSort") && { groupSort: applied.groupSort }),
+  ...(fields.includes("private") && { onlyPrivate: applied.onlyPrivate }),
 })
 
 type EventFiltersBarProps = {
@@ -201,6 +203,7 @@ export function EventFiltersBar({
       filters.lastMinute ||
       filters.approvalMode !== "" ||
       filters.hasUpcomingEvent ||
+      filters.onlyPrivate ||
       rangeChips.some(({ label }) => label !== ""))
 
   return (
@@ -344,6 +347,22 @@ export function EventFiltersBar({
                   onPressedChange={() => onFiltersChange({ hasUpcomingEvent: false })}
                 >
                   {t("hobbyhub.filters.upcomingEvent")}
+                  <X
+                    aria-hidden
+                    className="size-4 text-muted-foreground"
+                  />
+                </FilterChip>
+              ) : null}
+              {filters.onlyPrivate ? (
+                <FilterChip
+                  pressed
+                  onPressedChange={() => onFiltersChange({ onlyPrivate: false })}
+                >
+                  <Lock
+                    aria-hidden
+                    className="size-4"
+                  />
+                  {t("hobbyhub.filters.privateOnly")}
                   <X
                     aria-hidden
                     className="size-4 text-muted-foreground"

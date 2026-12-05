@@ -3,6 +3,7 @@ import {
   APPROVAL_MODES,
   ApprovalMode,
   contactKindOf,
+  EVENT_ACCESS_NOTE_MAX_LENGTH,
   EVENT_CHAT_URL_MAX_LENGTH,
   EVENT_CITY_MAX_LENGTH,
   EVENT_CONTACT_MAX_LENGTH,
@@ -17,6 +18,8 @@ import {
   EVENT_STREET_MAX_LENGTH,
   EVENT_TITLE_MAX_LENGTH,
   EVENT_TITLE_MIN_LENGTH,
+  NEW_EVENT_VISIBILITIES,
+  NewEventVisibility,
 } from '@/modules/event/domain/event';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
@@ -140,6 +143,16 @@ export class CreateEventLocationDto {
 }
 
 export class CreateEventDto {
+  // #301, ADR-0035. Only for a new event: an edit does not take it.
+  @ApiPropertyOptional({
+    enum: NEW_EVENT_VISIBILITIES,
+    default: 'PUBLIC',
+    description:
+      'PRIVATE: only its organizers, people with a seat and whoever has the invite link see it; needs HobbyHub Premium',
+  })
+  @IsIn(NEW_EVENT_VISIBILITIES)
+  visibility: NewEventVisibility = 'PUBLIC';
+
   @ApiProperty({
     example: 'Čtvrteční florbal',
     minLength: EVENT_TITLE_MIN_LENGTH,
@@ -263,6 +276,18 @@ export class CreateEventDto {
   @CharLength(0, EVENT_CHAT_URL_MAX_LENGTH)
   @IsUrl({ protocols: ['http', 'https'], require_protocol: true })
   externalChatUrl?: string;
+
+  @ApiPropertyOptional({
+    example: 'Zvoňte na Novák, kód od vrátnice 1234, 2. patro.',
+    maxLength: EVENT_ACCESS_NOTE_MAX_LENGTH,
+    description:
+      'How to get in, shown to approved participants and the organizers only',
+  })
+  @Transform(trimToUndefined)
+  @IsOptional()
+  @IsString()
+  @CharLength(0, EVENT_ACCESS_NOTE_MAX_LENGTH)
+  accessNote?: string;
 
   @ApiPropertyOptional({
     example: '+420 777 123 456',

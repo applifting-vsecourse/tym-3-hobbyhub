@@ -37,6 +37,7 @@ const eventFactsSelect = {
   status: true,
   endAt: true,
   isHidden: true,
+  visibility: true,
   organizer: { select: { id: true, name: true } },
   coOrganizers: { select: { id: true } },
 } as const satisfies Prisma.EventSelect;
@@ -49,6 +50,7 @@ const toEventFacts = (
   status: event.status,
   endAt: event.endAt,
   isHidden: event.isHidden,
+  isPrivate: event.visibility === 'PRIVATE',
   organizerId: event.organizer.id,
   organizerName: event.organizer.name,
   coOrganizerIds: event.coOrganizers.map(({ id }) => id),

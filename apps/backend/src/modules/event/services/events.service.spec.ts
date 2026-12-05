@@ -13,6 +13,7 @@ import { EventRepository } from '@/modules/event/repositories/event.repository';
 import { GroupsService } from '@/modules/group/services/groups.service';
 import { NotificationsService } from '@/modules/notification/services/notifications.service';
 import { Identity } from '@/shared/auth/domain/identity';
+import { PremiumStatus } from '@/shared/premium/premium-status';
 import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
 import {
   BadRequestException,
@@ -56,6 +57,7 @@ const anEvent = (overrides: Partial<Event> = {}): Event => ({
   contributionNote: null,
   contact: null,
   externalChatUrl: null,
+  accessNote: null,
   isHidden: false,
   hiddenReason: null,
   location: {
@@ -88,6 +90,7 @@ const anEvent = (overrides: Partial<Event> = {}): Event => ({
 
 // A new event and an edit of one: the edit also says the kind of venue.
 const input = (): CreateEventData & UpdateEventData => ({
+  visibility: 'PUBLIC',
   title: 'Čtvrteční florbal',
   activityId: 'a1',
   description: 'Rekreační hra pro mírně pokročilé.',
@@ -115,6 +118,7 @@ describe('EventsService', () => {
     repository: MockProxy<EventRepository>;
     notifications: MockProxy<NotificationsService>;
     groups: MockProxy<GroupsService>;
+    premium: MockProxy<PremiumStatus>;
     service: EventsService;
   } => {
     const repository = mock<EventRepository>();
@@ -129,10 +133,12 @@ describe('EventsService', () => {
     const notifications = mock<NotificationsService>();
     const groups = mock<GroupsService>();
     groups.getMemberRole.mockResolvedValue(null);
+    const premium = mock<PremiumStatus>();
     return {
       repository,
       notifications,
       groups,
+      premium,
       service: new EventsService(
         repository,
         activities,
@@ -140,6 +146,7 @@ describe('EventsService', () => {
         notifications,
         groups,
         noBlocks(),
+        premium,
       ),
     };
   };
@@ -173,6 +180,7 @@ describe('EventsService', () => {
     expect(repository.createPublishedEvent).toHaveBeenCalledWith({
       ...data,
       organizerId: 'u1',
+      inviteToken: null,
       publishedAt: expect.any(Date),
     });
   });
@@ -309,6 +317,218 @@ describe('EventsService', () => {
     );
   });
 
+  describe('a private event (#301, ADR-0035)', () => {
+    const detail = { visibility: 'PRIVATE' } as EventDetail;
+    const facts: EventFacts = {
+      id: 'e1',
+      status: 'PUBLISHED',
+      visibility: 'PRIVATE',
+      groupId: null,
+      inviteToken: 'secret',
+      startAt: inAnHour(),
+      endAt: new Date(inAnHour().getTime() + 3600 * 1000),
+      approvalMode: 'AUTOMATIC',
+      organizerIds: ['organizer', 'co-organizer'],
+      freeSpots: 3,
+      isHidden: false,
+    };
+    const organizer = { id: 'organizer', emailVerified: true } as Identity;
+    const stranger = { id: 'stranger' } as Identity;
+    const violationsOf = async (
+      promise: Promise<unknown>,
+    ): Promise<unknown> => {
+      const error = await promise.catch((caught: unknown) => caught);
+      expect(error).toBeInstanceOf(BadRequestException);
+      return (
+        (error as BadRequestException).getResponse() as { violations: unknown }
+      ).violations;
+    };
+    const withEvent = (
+      overrides: Partial<EventFacts> = {},
+    ): ReturnType<typeof setup> => {
+      const context = setup();
+      const current = { ...facts, ...overrides };
+      context.repository.getShowableEventById.mockResolvedValue(detail);
+      context.repository.getEventFacts.mockResolvedValue(current);
+      context.repository.getShowableEventSeatFacts.mockResolvedValue({
+        ...current,
+        hasSeat: false,
+      });
+      context.repository.isInvolvedIn.mockResolvedValue(false);
+      context.repository.setInviteToken.mockResolvedValue(true);
+      return context;
+    };
+
+    it('is created with premium, with an unguessable invite link', async () => {
+      const { repository, premium, service } = setup();
+      premium.isPremium.mockResolvedValue(true);
+
+      await service.createEvent(organizer, {
+        ...input(),
+        visibility: 'PRIVATE',
+      });
+
+      const created = repository.createPublishedEvent.mock.calls[0]![0];
+      expect(created.visibility).toBe('PRIVATE');
+      expect(created.inviteToken).toMatch(/^[\w-]{32}$/);
+    });
+
+    it('is refused without premium and nothing is saved', async () => {
+      const { repository, premium, service } = setup();
+      premium.isPremium.mockResolvedValue(false);
+
+      expect(
+        await violationsOf(
+          service.createEvent(organizer, { ...input(), visibility: 'PRIVATE' }),
+        ),
+      ).toEqual(['PREMIUM_REQUIRED']);
+      expect(repository.createPublishedEvent).not.toHaveBeenCalled();
+    });
+
+    it('never asks for premium, nor makes a link, for a public event', async () => {
+      const { repository, premium, service } = setup();
+
+      await service.createEvent(organizer, input());
+
+      expect(premium.isPremium).not.toHaveBeenCalled();
+      expect(repository.createPublishedEvent).toHaveBeenCalledWith(
+        expect.objectContaining({ visibility: 'PUBLIC', inviteToken: null }),
+      );
+    });
+
+    it.each([
+      ['a visitor', undefined],
+      ['a signed-in stranger', stranger],
+    ])('opens to %s with the invite link only', async (_name, viewer) => {
+      const { service } = withEvent();
+
+      await expect(
+        service.getEventDetail('e1', viewer, 'secret'),
+      ).resolves.toBe(detail);
+      for (const invite of [undefined, 'old']) {
+        await expect(
+          service.getEventDetail('e1', viewer, invite),
+        ).rejects.toBeInstanceOf(NotFoundException);
+      }
+    });
+
+    it('opens to its organizers and the people on it without the link', async () => {
+      const { repository, service } = withEvent({ inviteToken: null });
+      await expect(service.getEventDetail('e1', organizer)).resolves.toBe(
+        detail,
+      );
+      repository.isInvolvedIn.mockResolvedValue(true);
+      await expect(service.getEventDetail('e1', stranger)).resolves.toBe(
+        detail,
+      );
+    });
+
+    it('stops opening with the link once it is over', async () => {
+      const { service } = withEvent();
+
+      await expect(
+        service.getEventDetail('e1', stranger, 'secret', facts.endAt),
+      ).rejects.toBeInstanceOf(NotFoundException);
+    });
+
+    it('lets the holder of the link join, report and see similar ones', async () => {
+      const { service } = withEvent();
+
+      await expect(
+        service.getVisibleEventSeatFacts('e1', 'stranger', 'secret'),
+      ).resolves.toMatchObject({ id: 'e1' });
+      await expect(
+        service.getVisibleEventSeatFacts('e1', 'stranger'),
+      ).resolves.toBeNull();
+      await expect(
+        service.getVisibleEventOrganizerIds('e1', stranger, 'secret'),
+      ).resolves.toEqual(facts.organizerIds);
+      await expect(
+        service.getVisibleEventOrganizerIds('e1', stranger),
+      ).rejects.toBeInstanceOf(NotFoundException);
+      await expect(
+        service.getSimilarEvents('e1', stranger),
+      ).rejects.toBeInstanceOf(NotFoundException);
+    });
+
+    it('does not open to someone blocked from an organizer, link or not', async () => {
+      const { repository } = withEvent();
+      const blocks = mock<UserBlockVisibility>();
+      blocks.hiddenFor.mockResolvedValue(['co-organizer']);
+      const service = new EventsService(
+        repository,
+        mock<ActivitiesService>(),
+        mock<CancellationReasonsService>(),
+        mock<NotificationsService>(),
+        mock<GroupsService>(),
+        blocks,
+        mock<PremiumStatus>(),
+      );
+
+      await expect(
+        service.getEventDetail('e1', stranger, 'secret'),
+      ).rejects.toBeInstanceOf(NotFoundException);
+      await expect(
+        service.getVisibleEventSeatFacts('e1', 'stranger', 'secret'),
+      ).resolves.toBeNull();
+    });
+
+    it.each(['organizer', 'co-organizer'])(
+      'lets its %s read, renew and turn off the link, without premium',
+      async (id) => {
+        const { repository, premium, service } = withEvent();
+        const user = { id } as Identity;
+
+        await expect(service.getInviteToken(user, 'e1')).resolves.toBe(
+          'secret',
+        );
+        const renewed = await service.renewInviteToken(user, 'e1');
+        expect(renewed).not.toBe('secret');
+        expect(repository.setInviteToken).toHaveBeenCalledWith(
+          'e1',
+          renewed,
+          expect.any(Date),
+        );
+        await service.disableInviteToken(user, 'e1');
+        expect(repository.setInviteToken).toHaveBeenLastCalledWith(
+          'e1',
+          null,
+          expect.any(Date),
+        );
+        expect(premium.isPremium).not.toHaveBeenCalled();
+      },
+    );
+
+    it('hides the link from everyone else, even with a seat', async () => {
+      const { repository, service } = withEvent();
+      repository.isInvolvedIn.mockResolvedValue(true);
+
+      for (const attempt of [
+        service.getInviteToken(stranger, 'e1'),
+        service.renewInviteToken(stranger, 'e1'),
+        service.disableInviteToken(stranger, 'e1'),
+      ]) {
+        await expect(attempt).rejects.toBeInstanceOf(NotFoundException);
+      }
+      expect(repository.setInviteToken).not.toHaveBeenCalled();
+    });
+
+    it('refuses a link on a public event and on one that ended meanwhile', async () => {
+      const publicEvent = withEvent({ visibility: 'PUBLIC' });
+      expect(
+        await violationsOf(
+          publicEvent.service.renewInviteToken(organizer, 'e1'),
+        ),
+      ).toEqual(['EVENT_NOT_PRIVATE']);
+
+      const ended = withEvent();
+      ended.repository.setInviteToken.mockResolvedValue(false);
+      expect(
+        await violationsOf(ended.service.renewInviteToken(organizer, 'e1')),
+      ).toEqual(['EVENT_OVER']);
+    });
+  });
+
   describe('a group-only event (F-07.2)', () => {
     const groupOnly = { visibility: 'GROUP_ONLY' } as EventDetail;
     const groupFacts: EventFacts = {
@@ -316,6 +536,7 @@ describe('EventsService', () => {
       status: 'PUBLISHED',
       visibility: 'GROUP_ONLY',
       groupId: 'g1',
+      inviteToken: null,
       startAt: inAnHour(),
       endAt: inAnHour(),
       approvalMode: 'MANUAL',
@@ -526,6 +747,7 @@ describe('EventsService', () => {
       status: 'PUBLISHED',
       visibility: 'PUBLIC',
       groupId: null,
+      inviteToken: null,
       startAt: inAnHour(),
       endAt: new Date(inAnHour().getTime() + 3600 * 1000),
       approvalMode: 'MANUAL',
@@ -633,6 +855,7 @@ describe('EventsService', () => {
         notifications,
         mock<GroupsService>(),
         blocks,
+        mock<PremiumStatus>(),
       );
 
       await service.notifyIfSpotFreed('e1', freed, null);
@@ -757,6 +980,7 @@ describe('EventsService', () => {
         status: 'PUBLISHED',
         visibility: 'PUBLIC',
         groupId: null,
+        inviteToken: null,
         startAt: larger.startAt,
         endAt: larger.endAt,
         approvalMode: 'MANUAL',
@@ -1052,6 +1276,7 @@ describe('EventsService', () => {
       status: 'PUBLISHED',
       visibility: 'PUBLIC',
       groupId: null,
+      inviteToken: null,
       startAt: inAnHour(),
       endAt: new Date(inAnHour().getTime() + 3600 * 1000),
       approvalMode: 'MANUAL',
@@ -1101,6 +1326,7 @@ describe('EventsService', () => {
       status: 'PUBLISHED',
       visibility: 'PUBLIC',
       groupId: null,
+      inviteToken: null,
       startAt: inAnHour(),
       endAt: inAnHour(),
       approvalMode: 'MANUAL',
@@ -1116,6 +1342,7 @@ describe('EventsService', () => {
       organizerName: 'Jana',
       externalChatUrl: 'https://chat.whatsapp.com/abc',
       contact: '+420 777 123 456',
+      accessNote: 'Kód od vrátnice 1234.',
     };
 
     it('gives the contacts to a person holding a seat', async () => {
@@ -1184,6 +1411,7 @@ describe('EventsService', () => {
       status: 'PUBLISHED',
       visibility: 'PUBLIC',
       groupId: null,
+      inviteToken: null,
       startAt: inAnHour(),
       endAt: new Date(inAnHour().getTime() + 3600 * 1000),
       approvalMode: 'MANUAL',
@@ -1221,6 +1449,7 @@ describe('EventsService', () => {
       status: 'PUBLISHED',
       visibility: 'PUBLIC',
       groupId: null,
+      inviteToken: null,
       startAt: inAnHour(),
       endAt: new Date(inAnHour().getTime() + 3600 * 1000),
       approvalMode: 'MANUAL',

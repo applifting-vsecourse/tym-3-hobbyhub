@@ -9,6 +9,8 @@ type SimilarEventsProps = {
   eventId: string
   /** Who is signed in, or null: the answer depends on it. */
   viewerId: string | null
+  /** The invite link a private event was opened with (#301). */
+  invite?: string
   /** Display name of an event's activity; the activity feature owns the translation. */
   activityLabel: (activity: EventListItem["activity"]) => string
 }
@@ -17,9 +19,9 @@ type SimilarEventsProps = {
  * Events like the one in the detail, under it. Quiet while loading, when it
  * fails and when there are none: the page is complete without it.
  */
-export function SimilarEvents({ eventId, viewerId, activityLabel }: SimilarEventsProps) {
+export function SimilarEvents({ eventId, viewerId, invite, activityLabel }: SimilarEventsProps) {
   const { t } = useTranslation()
-  const { data: events } = useQuery(similarEventsQueryOptions(eventId, viewerId))
+  const { data: events } = useQuery(similarEventsQueryOptions(eventId, viewerId, invite))
 
   if (!events || events.length === 0) return null
 

@@ -135,6 +135,25 @@ describe('FriendEventsService (#226)', () => {
   });
 
   describe('getEventDetail', () => {
+    // #301, ADR-0035: never through a friend, not even on its own detail.
+    it('shows no friends on a private event, and passes the invite on', async () => {
+      const { eventsService, friendship, service } = setup();
+      eventsService.getEventDetail.mockResolvedValue(
+        aDetail({ visibility: 'PRIVATE' }),
+      );
+
+      await expect(
+        service.getEventDetail('e1', viewer, now, 'secret'),
+      ).resolves.toMatchObject({ friends: [] });
+      expect(eventsService.getEventDetail).toHaveBeenCalledWith(
+        'e1',
+        viewer,
+        'secret',
+        now,
+      );
+      expect(friendship.friendIdsShowingEvents).not.toHaveBeenCalled();
+    });
+
     it('gives a visitor no friends at all', async () => {
       const { eventsService, friendship, service } = setup();
       eventsService.getEventDetail.mockResolvedValue(aDetail());

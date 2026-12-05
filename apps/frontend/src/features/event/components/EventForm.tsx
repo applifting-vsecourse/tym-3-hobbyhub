@@ -37,11 +37,14 @@ import { cn } from "@/lib/utils"
 import {
   APPROVAL_MODES,
   EVENT_LIMITS,
+  NEW_EVENT_VISIBILITIES,
   VENUE_TYPES,
   type Event,
-  type UpdateEventInput,
+  type EventFormInput,
+  type NewEventVisibility,
 } from "@/features/event/api/eventSchemas"
 import { EventPreview } from "@/features/event/components/EventPreview"
+import { EventVisibilityField } from "@/features/event/components/EventVisibilityField"
 import { contactKind } from "@/features/event/lib/contact"
 import { combineDateTime, splitDateTime } from "@/features/event/lib/eventDateTime"
 
@@ -119,6 +122,7 @@ const createSchema = (t: TFunction, now: () => Date, approvedCount: number, isOn
         postalCode: address(EVENT_LIMITS.postalCodeMax, t("events.validation.postalCodeRequired")),
         country: address(EVENT_LIMITS.countryMax, t("events.validation.countryRequired")),
         placeName: text(EVENT_LIMITS.placeNameMax),
+        accessNote: text(EVENT_LIMITS.accessNoteMax),
         // The position of the address picked from the suggestions; `addressKey`
         // says which address it belongs to, so a hand-edited one drops it.
         latitude: z.number().nullable(),
@@ -150,6 +154,7 @@ const createSchema = (t: TFunction, now: () => Date, approvedCount: number, isOn
         ),
         venueType: z.enum(VENUE_TYPES),
         addressVisibility: z.enum(ADDRESS_VISIBILITIES),
+        visibility: z.enum(NEW_EVENT_VISIBILITIES),
         approvalMode: z.enum(APPROVAL_MODES),
       })
       // Rules between fields. Each lands on the field the organizer has to change.
@@ -226,6 +231,7 @@ const defaultValues = (t: TFunction): FormValues => ({
   postalCode: "",
   country: t("events.defaults.country"),
   placeName: "",
+  accessNote: "",
   latitude: null,
   longitude: null,
   positionOf: "",
@@ -241,6 +247,7 @@ const defaultValues = (t: TFunction): FormValues => ({
   venueType: "PLACE",
   // #218: safer by default; the organizer makes an address public on purpose.
   addressVisibility: "afterApproval",
+  visibility: "PUBLIC",
   approvalMode: "MANUAL",
 })
 
@@ -263,6 +270,7 @@ const valuesOfEvent = (event: Event): FormValues => {
     postalCode: event.location?.postalCode ?? "",
     country: event.location?.country ?? "",
     placeName: event.location?.placeName ?? "",
+    accessNote: event.accessNote ?? "",
     latitude: event.location?.latitude ?? null,
     longitude: event.location?.longitude ?? null,
     positionOf:
@@ -284,6 +292,8 @@ const valuesOfEvent = (event: Event): FormValues => {
     contact: event.contact ?? "",
     venueType: event.venueType,
     addressVisibility: event.isAddressPublic ? "public" : "afterApproval",
+    // Never sent for an edit (#301): the form only says what the event is.
+    visibility: event.visibility === "PRIVATE" ? "PRIVATE" : "PUBLIC",
     approvalMode: event.approvalMode,
   }
 }
@@ -298,7 +308,7 @@ const withPosition = async (values: FormValues, language: string): Promise<FormV
 }
 
 // Optional fields left empty are not sent at all. Dates are validated by then.
-const toInput = (values: FormValues): UpdateEventInput => {
+const toInput = (values: FormValues): EventFormInput => {
   const start = combineDateTime(values.startDate, values.startTime)
   const minutes =
     values.durationChoice === CUSTOM_DURATION
@@ -308,6 +318,7 @@ const toInput = (values: FormValues): UpdateEventInput => {
   const end = new Date(start.getTime() + minutes * 60_000)
 
   return {
+    visibility: values.visibility,
     title: values.title.trim(),
     activityId: values.activityId,
     description: values.description.trim(),
@@ -342,6 +353,7 @@ const toInput = (values: FormValues): UpdateEventInput => {
         : Number(values.contributionAmount.trim().replace(",", ".")),
     contributionNote: values.contributionNote.trim() || undefined,
     externalChatUrl: values.externalChatUrl.trim() || undefined,
+    accessNote: values.venueType === "ONLINE" ? undefined : values.accessNote.trim() || undefined,
     contact: values.contact.trim() || undefined,
   }
 }
@@ -364,12 +376,14 @@ const STEP_FIELDS: Record<Step, (keyof FormValues)[]> = {
     "postalCode",
     "country",
     "placeName",
+    "accessNote",
     "addressVisibility",
   ],
   who: [
     "minParticipants",
     "maxParticipants",
     "externalOccupiedSpots",
+    "visibility",
     "approvalMode",
     "contributionAmount",
     "contributionNote",
@@ -394,7 +408,9 @@ type EventFormProps = {
   readonly onRetryActivities: () => void
   readonly isSubmitting: boolean
   readonly errorMessage?: string | null
-  readonly onSubmit: (values: UpdateEventInput) => void | Promise<void>
+  readonly onSubmit: (values: EventFormInput) => void | Promise<void>
+  /** #301: offers a private event; only with premium, the server decides again. */
+  readonly canBePrivate?: boolean
   /** The event being edited (F-05.10); without it the form creates a new one. */
   readonly event?: Event
   /** Round back button of the first phone step (a link to the previous page). */
@@ -415,6 +431,7 @@ export function EventForm({
   isSubmitting,
   errorMessage,
   onSubmit,
+  canBePrivate = false,
   event,
   backLink,
   cancelAction,
@@ -465,6 +482,7 @@ export function EventForm({
     isActivitiesError,
     onRetryActivities,
   }
+  const whoProps = { editedVisibility: event?.visibility, canBePrivate }
 
   const error = errorMessage ? (
     <Alert variant="destructive">
@@ -506,6 +524,7 @@ export function EventForm({
                     <StepFields
                       step={section}
                       {...activityProps}
+                      {...whoProps}
                     />
                   </div>
                 </section>
@@ -572,6 +591,7 @@ export function EventForm({
             <StepFields
               step={step}
               {...activityProps}
+              {...whoProps}
             />
             {step === "who" ? <MissingToMinimum /> : null}
             {step === "details" ? <PreviewFromForm activities={activities} /> : null}
@@ -621,12 +641,28 @@ type ActivityFieldProps = {
   readonly onRetryActivities: () => void
 }
 
-function StepFields({ step, ...activityProps }: ActivityFieldProps & { readonly step: Step }) {
+type WhoFieldsProps = {
+  /** Who may see the event being edited; undefined for a new one. */
+  readonly editedVisibility?: Event["visibility"]
+  readonly canBePrivate: boolean
+}
+
+function StepFields({
+  step,
+  editedVisibility,
+  canBePrivate,
+  ...activityProps
+}: ActivityFieldProps & WhoFieldsProps & { readonly step: Step }) {
   switch (step) {
     case "what":
       return <WhatFields {...activityProps} />
     case "who":
-      return <WhoFields />
+      return (
+        <WhoFields
+          editedVisibility={editedVisibility}
+          canBePrivate={canBePrivate}
+        />
+      )
     case "details":
       return <DetailsFields />
   }
@@ -798,6 +834,25 @@ function WhatFields({
             label={t("events.fields.placeName")}
             placeholder={t("events.placeholders.placeName")}
           />
+          {/* #318: how to get in, for the approved only, whatever the address visibility. */}
+          <FormField
+            control={form.control}
+            name="accessNote"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t("events.fields.accessNote")}</FormLabel>
+                <FormControl>
+                  <Textarea
+                    rows={3}
+                    placeholder={t("events.placeholders.accessNote")}
+                    {...field}
+                  />
+                </FormControl>
+                <FormDescription>{t("events.form.accessNoteHint")}</FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
           {/* #218: instead of a type of place, who sees the exact address. */}
           <ChipChoiceField
             name="addressVisibility"
@@ -897,13 +952,22 @@ function AddressPicker() {
   )
 }
 
-function WhoFields() {
+function WhoFields({ editedVisibility, canBePrivate }: WhoFieldsProps) {
   const { t } = useTranslation()
   const form = useFormContext<FormValues>()
-  const [maxParticipants, approvalMode] = useWatch({
+  const [maxParticipants, visibility, approvalMode] = useWatch({
     control: form.control,
-    name: ["maxParticipants", "approvalMode"],
+    name: ["maxParticipants", "visibility", "approvalMode"],
   })
+
+  // #301: whoever gets the invite link was invited, so a private event starts
+  // with automatic approval; the organizer can still change it right below.
+  const chooseVisibility = (value: NewEventVisibility) => {
+    form.setValue("visibility", value, { shouldDirty: true })
+    form.setValue("approvalMode", value === "PRIVATE" ? "AUTOMATIC" : "MANUAL", {
+      shouldDirty: true,
+    })
+  }
 
   return (
     <>
@@ -925,6 +989,19 @@ function WhoFields() {
         max={Math.max(maxParticipants, 0)}
         description={t("events.form.externalHint")}
       />
+      {editedVisibility ? (
+        <div className="flex flex-col gap-2">
+          <p className="typo-label-lg text-foreground">{t("events.fields.visibility")}</p>
+          <p className="typo-body text-foreground">{t(`events.visibility.${editedVisibility}`)}</p>
+          <p className="typo-small text-muted-foreground">{t("events.form.visibilityFixed")}</p>
+        </div>
+      ) : // A chosen PRIVATE stays in sight even if premium runs out meanwhile.
+      canBePrivate || visibility === "PRIVATE" ? (
+        <EventVisibilityField
+          value={visibility}
+          onValueChange={chooseVisibility}
+        />
+      ) : null}
       <ChipChoiceField
         name="approvalMode"
         label={t("events.fields.approvalMode")}

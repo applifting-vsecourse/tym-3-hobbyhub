@@ -22,6 +22,7 @@ const anEvent = (
   status: 'PUBLISHED',
   endAt,
   isHidden: false,
+  isPrivate: false,
   organizerId: 'org',
   organizerName: 'Tomáš',
   coOrganizerIds: ['co'],
@@ -82,6 +83,13 @@ describe('ratingEventViolations', () => {
     expect(
       ratingEventViolations(anEvent({ isHidden: true }), after(day)),
     ).toEqual(['EVENT_HIDDEN']);
+  });
+
+  // #301, ADR-0035
+  it('never lets a private event be rated', () => {
+    expect(
+      ratingEventViolations(anEvent({ isPrivate: true }), after(1)),
+    ).toEqual(['EVENT_PRIVATE']);
   });
 });
 

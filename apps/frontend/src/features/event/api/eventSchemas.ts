@@ -17,6 +17,7 @@ export const EVENT_LIMITS = {
   placeNameMax: 200,
   chatUrlMax: 500,
   contactMax: 200,
+  accessNoteMax: 500,
   participantsLimit: 500,
 } as const
 
@@ -29,6 +30,11 @@ export type ApprovalMode = (typeof APPROVAL_MODES)[number]
 // public is `isAddressPublic`. A new event is always at a place: ONLINE waits
 // for a PO decision (ADR-0006).
 export const VENUE_TYPES = ["PLACE", "ONLINE"] as const
+
+// #301, ADR-0035: what the organizer of a new event picks. GROUP_ONLY does not
+// come from the form.
+export const NEW_EVENT_VISIBILITIES = ["PUBLIC", "PRIVATE"] as const
+export type NewEventVisibility = (typeof NEW_EVENT_VISIBILITIES)[number]
 
 export const eventLocationSchema = z.object({
   street: z.string(),
@@ -66,6 +72,7 @@ export const eventSchema = z.object({
   contributionAmount: z.number().nullable(),
   contributionNote: z.string().nullable(),
   externalChatUrl: z.string().nullable(),
+  accessNote: z.string().nullable(),
   contact: z.string().nullable(),
   location: eventLocationSchema.nullable(),
   activity: z.object({ id: z.string(), name: z.string(), icon: z.string() }),
@@ -89,6 +96,8 @@ export type Event = z.infer<typeof eventSchema>
 export type EventLocation = z.infer<typeof eventLocationSchema>
 
 export type CreateEventInput = {
+  /** #301: PRIVATE needs premium; who may see an event never changes later. */
+  visibility: NewEventVisibility
   title: string
   activityId: string
   description: string
@@ -117,6 +126,8 @@ export type CreateEventInput = {
   contributionNote?: string
   /** Shown to approved participants only. */
   externalChatUrl?: string
+  /** How to get in: only the organizers and the approved participants see it. */
+  accessNote?: string
   contact?: string
 }
 
@@ -125,7 +136,12 @@ export type CreateEventInput = {
  * created yet, but one that exists can be edited, and keeps its kind. A new
  * event is always at a place, so the API refuses the field there.
  */
-export type UpdateEventInput = CreateEventInput & { venueType: Event["venueType"] }
+export type UpdateEventInput = Omit<CreateEventInput, "visibility"> & {
+  venueType: Event["venueType"]
+}
+
+/** What the form hands over: each page sends the part its endpoint takes. */
+export type EventFormInput = CreateEventInput & UpdateEventInput
 
 export const eventListItemSchema = z.object({
   id: z.string(),
@@ -205,8 +221,11 @@ export const eventDetailSchema = eventListItemSchema.extend({
   approvalMode: z.enum(APPROVAL_MODES),
   /** Lets the page offer editing to the organizer. */
   organizerId: z.string(),
-  /** GROUP_ONLY (F-07.2): only its group's members and those holding a seat see it. */
-  visibility: z.enum(["PUBLIC", "GROUP_ONLY"]),
+  /**
+   * GROUP_ONLY (F-07.2): only its group's members and those holding a seat see
+   * it. PRIVATE (#301): those on it and whoever has the invite link.
+   */
+  visibility: z.enum(["PUBLIC", "GROUP_ONLY", "PRIVATE"]),
   cancellationReason: z.string().nullable(),
   cancellationNote: z.string().nullable(),
   /** Hidden by the server until enough participants are included. */
@@ -269,6 +288,7 @@ export const participantInfoSchema = z.object({
     .refine((url) => /^https?:\/\//i.test(url))
     .nullable(),
   contact: z.string().nullable(),
+  accessNote: z.string().nullable(),
 })
 
 export type ParticipantInfo = z.infer<typeof participantInfoSchema>

@@ -6,6 +6,8 @@ import {
   eventRuleViolations,
   externalSpotsViolations,
   foldForSearch,
+  inviteLinkViolations,
+  isInviteValid,
   isOrganizerOf,
   moderationConcernsPeople,
   occupancyOf,
@@ -66,28 +68,64 @@ describe('occupancyOf', () => {
 });
 
 describe('canSeeEvent', () => {
-  const nobody = { isGroupMember: false, isInvolved: false };
+  const nobody = { isGroupMember: false, isInvolved: false, hasInvite: false };
 
   it('shows a public event to everyone', () => {
     expect(canSeeEvent('PUBLIC', nobody)).toBe(true);
   });
 
   it.each([
-    ['a member of its group', { isGroupMember: true, isInvolved: false }, true],
-    [
-      'someone holding a seat',
-      { isGroupMember: false, isInvolved: true },
-      true,
-    ],
+    ['a member of its group', { ...nobody, isGroupMember: true }, true],
+    ['someone holding a seat', { ...nobody, isInvolved: true }, true],
     ['anyone else', nobody, false],
   ])('shows a group-only event to %s: %s', (_name, viewer, expected) => {
     expect(canSeeEvent('GROUP_ONLY', viewer)).toBe(expected);
   });
 
-  it('never shows a private event this way, not even to a member', () => {
+  it.each([
+    ['someone on it', { ...nobody, isInvolved: true }, true],
+    ['someone with the invite link', { ...nobody, hasInvite: true }, true],
+    ['a member of some group', { ...nobody, isGroupMember: true }, false],
+    ['anyone else', nobody, false],
+  ])('shows a private event (#301) to %s: %s', (_name, viewer, expected) => {
+    expect(canSeeEvent('PRIVATE', viewer)).toBe(expected);
+  });
+});
+
+describe('the invite link of a private event (#301)', () => {
+  const now = new Date('2030-01-01T12:00:00Z');
+  const event = {
+    visibility: 'PRIVATE' as const,
+    inviteToken: 'secret',
+    endAt: new Date('2030-01-01T13:00:00Z'),
+  };
+
+  it('opens the event with the right token until its end', () => {
+    expect(isInviteValid(event, 'secret', now)).toBe(true);
+  });
+
+  it.each([
+    ['with another token', event, 'old'],
+    ['without a token', event, undefined],
+    ['when the link is off', { ...event, inviteToken: null }, 'secret'],
+    ['once the event is over', { ...event, endAt: now }, 'secret'],
+    [
+      'when the event is not private',
+      { ...event, visibility: 'GROUP_ONLY' as const },
+      'secret',
+    ],
+  ])('does not open it %s', (_name, facts, invite) => {
+    expect(isInviteValid(facts, invite, now)).toBe(false);
+  });
+
+  it('is managed only on a private event that is not over', () => {
+    expect(inviteLinkViolations(event, now)).toEqual([]);
     expect(
-      canSeeEvent('PRIVATE', { isGroupMember: true, isInvolved: true }),
-    ).toBe(false);
+      inviteLinkViolations({ ...event, visibility: 'PUBLIC' }, now),
+    ).toEqual(['EVENT_NOT_PRIVATE']);
+    expect(inviteLinkViolations({ ...event, endAt: now }, now)).toEqual([
+      'EVENT_OVER',
+    ]);
   });
 });
 

@@ -30,6 +30,7 @@ const anEvent = (overrides: Partial<EventSeatFacts> = {}): EventSeatFacts => ({
   status: 'PUBLISHED',
   visibility: 'PUBLIC',
   groupId: null,
+  inviteToken: null,
   startAt: new Date('2030-01-01T18:00:00Z'),
   endAt: new Date('2030-01-01T20:00:00Z'),
   approvalMode: 'MANUAL',
@@ -112,6 +113,20 @@ describe('ParticipationRequestsService', () => {
   };
 
   describe('requestToJoin', () => {
+    // #301: the event module decides with the invite link the person came with.
+    it('passes the invite link of a private event on', async () => {
+      const { repository, events, service } = setup();
+      repository.createPending.mockResolvedValue(aRequest());
+
+      await service.requestToJoin(user, 'e1', undefined, now, 'secret');
+      await service.getMyRequestState(user, 'e1', now, 'secret');
+
+      expect(events.getVisibleEventSeatFacts.mock.calls).toEqual([
+        ['e1', 'u1', 'secret'],
+        ['e1', 'u1', 'secret'],
+      ]);
+    });
+
     it('creates a pending request of the signed-in user', async () => {
       const { repository, service } = setup();
       const created = aRequest({ message: 'Ahoj' });

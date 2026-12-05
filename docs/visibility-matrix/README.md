@@ -34,8 +34,9 @@ Je to živý dokument: popisuje cílový stav, i pro pole a role, které v aplik
 Platí pro všechny tabulky, ať se řádek týká akce, skupiny nebo profilu.
 
 - **Vyhledávání a detail jsou dvě cesty k témuž záznamu.** Ohlídat jen výpis nestačí: záznam, který se nemá zobrazit, se nesmí vydat ani na přímý odkaz.
-- **Nepřihlášený, který přijde na přímý odkaz, vidí přesně to, co by viděl ve výpisu.** Ne víc.
+- **Nepřihlášený, který přijde na přímý odkaz, vidí přesně to, co by viděl ve výpisu.** Ne víc. Výjimkou je zvací odkaz soukromé akce, která ve výpisu není ([ADR-0035](../adr/adr-0035.md)).
 - **Podobné akce pod detailem ukazují jen to, co by viděl výpis akcí** (#230): veřejné, budoucí, s volným místem, bez akcí lidí, kteří mě zablokovali. Dostane je jen ten, kdo smí otevřít detail; jinak je to stejné 404 jako u detailu. Nic navíc oproti kartě ve výpisu nepřináší.
+- **Podobné skupiny pod detailem skupiny ukazují jen to, co by viděl výpis skupin** ([#305][305]): veřejné, aktivní, stejné kategorie aktivity, bez skupin, kde už jsem členem, a bez skupin vedených lidmi, kteří mě zablokovali. Dostane je jen ten, kdo smí otevřít detail skupiny; jinak je to stejné 404 jako u detailu. Řadí se podle vzdálenosti od mé aktuální polohy (domov / dočasná poloha), ta ale v odpovědi nikdy není a ani vzdálenost ke skupině se nevrací. Nic navíc oproti kartě ve výpisu nepřináší.
 - **Agregát nesmí prozradit to, co skrývá jednotlivý údaj.** Údaj, který nikdo nemá vidět, nesmí jít dopočítat z údaje, který vidět smí. Proto komu se zobrazuje jmenný seznam účastníků, tomu se nezobrazuje složení účastníků. Totéž platí pro každé další souhrnné číslo, které v aplikaci vznikne.
 - **Přítel, který to nepovolil, se nikde nezobrazuje ani nezapočítává** ([#227][227], [#226][226]). Do počtu přátel na akci, v seznamu ani v žádném jiném čísle se nepočítá a neexistuje hláška „X skrytých přátel“ ani „uživatel skryl své akce“: počet by prozradil, kdo na akci jde.
 - **Nedostupný obsah se chová, jako by neexistoval**, ne jako by byl zamčený. Hláška „nemáte přístup“ prozrazuje, že tam něco je, a kdo to tam dal.
@@ -71,6 +72,7 @@ Blokovaný nemůže podat žádost o účast ani o členství ([#65][65]), v tab
 - **Přihlášený:** nemá k této akci vztah. Patří sem i organizátor jiné akce a člověk, který se odhlásil, žádost stáhl nebo byl zamítnut.
 - **Žadatel:** má na akci čekající žádost, nebo je v čekací listině jako náhradník ([#34][34]).
 - **Účastník:** má na akci schválenou účast.
+- **Držitel odkazu:** návštěvník nebo přihlášený, který otevřel platný zvací odkaz soukromé akce ([ADR-0035](../adr/adr-0035.md)). Není to samostatný sloupec: vidí totéž co první sloupec, bez odkazu nevidí nic, viz poznámka pod tabulkou.
 - **Přítel účastníka:** přihlášený nebo žadatel, který je přítelem někoho, kdo má na akci schválenou účast nebo ji pořádá. Není to samostatný sloupec: liší se jen v řádku o přátelích, viz poznámka pod tabulkou.
 - **Organizátor:** hlavní organizátor a spoluorganizátoři ([ADR-0005](../adr/adr-0005.md)).
 - **Superadmin** a **Zablokovaný:** viz výše.
@@ -91,6 +93,7 @@ Blokovaný nemůže podat žádost o účast ani o členství ([#65][65]), v tab
 | Odkaz na online akci                                                             | ❌                              | ✅                       | ✅                       | ✅            | ❌          | [ADR-0006](../adr/adr-0006.md), [PO][po]    |
 | Praktické pokyny                                                                 | ❌                              | ✅                       | ✅                       | ✅            | ❌          | [#43][43]                                   |
 | Odkaz na externí chat                                                            | ❌                              | ✅                       | ✅                       | ✅            | ❌          | [#43][43]                                   |
+| Poznámka, jak se dostat dovnitř (i u veřejné adresy)                             | ❌                              | ✅                       | ✅                       | ✅            | ❌          | [#318][318]                                 |
 | Kontakt, který organizátor sám vyplnil pro účastníky                             | ❌                              | ✅                       | ✅                       | ✅            | ❌          | [#43][43], [PO][po]                         |
 | Jmenný seznam schválených účastníků: jména a profily                             | ❌                              | ✅                       | ✅                       | ✅            | ❌          | [#31][31], [#90][90], [PO][po]              |
 | Složení účastníků: věk v rozpětí desetiletí, pohlaví slovní kategorií, od 5 lidí | ✅                              | ❌                       | ❌                       | ✅            | ❌          | [#45][45], [PO][po]                         |
@@ -102,6 +105,8 @@ Blokovaný nemůže podat žádost o účast ani o členství ([#65][65]), v tab
 | Kolik lidí propagace akce osloví nebo oslovila, od 5                             | ❌                              | ❌                       | hlavní                   | ❌            | ❌          | [#300][300], [ADR-0034](../adr/adr-0034.md) |
 | Koho propagace akce oslovila                                                     | jen že mě                       | jen že mě                | ❌                       | ❌            | ❌          | [#300][300], [ADR-0034](../adr/adr-0034.md) |
 | Že je akce zablokovaná správcem, a důvod                                         | ❌                              | ❌                       | ✅                       | ✅            | ❌          | [#72][72], [PO][po]                         |
+| Soukromá akce: že existuje a všechno z řádků výše podle role                     | jen s odkazem                   | ✅                       | ✅                       | ✅            | ❌          | [#301][301], [ADR-0035](../adr/adr-0035.md) |
+| Zvací odkaz soukromé akce                                                        | ❌                              | ❌                       | ✅                       | ❌            | ❌          | [#301][301], [ADR-0035](../adr/adr-0035.md) |
 | Koncept akce                                                                     | ❌                              | ❌                       | ✅                       | ✅            | ❌          | [#8][8], [PO][po]                           |
 | Že na akci jde nebo ji pořádá můj přítel (po konci: že tam byl): jméno a profil  | jen přítel, když povolil        | jen přítel, když povolil | jen přítel, když povolil | ✅            | ❌          | [#226][226], [#227][227]                    |
 | Že si akci uložil na seznam „Zajímá mě“, a kolik lidí si ji uložilo              | jen své                         | jen své                  | ❌                       | ❌            | ❌          | [#231][231], [ADR-0030](../adr/adr-0030.md) |
@@ -114,6 +119,10 @@ Blokovaný nemůže podat žádost o účast ani o členství ([#65][65]), v tab
 - **Placená propagace musí být viditelně označená.** Neoznačená placená propagace klame člověka, který si v aplikaci hledá partu.
 - **Propagace akce lidem z okolí** ([#300][300], [ADR-0034](../adr/adr-0034.md)): označená je pro každého, kdo ji vidí: v detailu akce, korunkou u názvu v seznamech akcí (Moje akce, profil), ve zvonečku i v e-mailu. Hlavní organizátor s premiem vidí jen počet oslovených, a to od 5; pod tím jen „méně než 5“, aby z malého čísla nešlo poznat, kdo v okolí bydlí a co má rád. Kdo to byl, se nedozví nikdo, ani spoluorganizátor a superadmin. Kolik propagací organizátorovi zbývá a které akce v zaplaceném měsíci propagoval, vidí jen on, v okně propagace a na stránce Premium; i tam je počet pozvaných přesný až od 5. Koho propagace neosloví: lidi, mezi kterými a kterýmkoli organizátorem je blokace, ať ji udělal kdokoli z nich. U skryté adresy se vzdálenost počítá ze středu čtverce ([ADR-0033](../adr/adr-0033.md)), takže pozvánka o místě neřekne víc než mapa.
 - **Akce zablokovaná správcem** se pro všechny kromě organizátora a superadmina chová, jako by neexistovala ([#239][239], [ADR-0022](../adr/adr-0022.md)). Organizátor ji dál vidí v detailu a v Moje akce i s důvodem.
+- **Soukromá akce** ([#301][301], [ADR-0035](../adr/adr-0035.md)) není v žádném výpisu, počtu, na mapě ani přes přátele. Bez odkazu ji vidí jen organizátoři a lidé s místem nebo čekající žádostí; pro ostatní neexistuje, i když znají její adresu.
+  - **Držitel platného odkazu**, i nepřihlášený, vidí totéž co návštěvník u veřejné akce: bez jmen účastníků, kontaktu a skryté adresy. Odkaz platí do plánovaného konce akce, nebo dokud ho organizátor nevymění či nevypne. Blokace a skrytí správcem mají před odkazem přednost.
+  - **Zvací odkaz** vidí v aplikaci jen hlavní organizátor a spoluorganizátoři. Účastníkovi ani superadminovi nepřijde v žádné odpovědi API.
+  - Řádek přátel u soukromé akce není, nejde ji uložit do „Zajímá mě“ ani u ní hlídat volné místo a nehodnotí se.
 - **Upozornění na skrytí a odkrytí akce** dostanou organizátoři, schválení účastníci, žadatelé a náhradníci. Důvod nese jen upozornění organizátorů. Ostatní vidí v aplikaci jen název akce, kterou znali, a že ji správce odstranil, bez odkazu na ni; e-mail podle pravidla výše nenese ani název.
 - **Přítel účastníka** ([#226][226], [#227][227]) vidí u akce jméno přítele, **jen když to přítel povolil**: do konce akce přepínačem „Přátelé vidí moje budoucí akce“, po konci přepínačem „Přátelé vidí moji historii akcí“. Jinak se přítel nezobrazí ani nezapočítá. Návštěvník přátele nemá. Řádek s přáteli vidí každý přihlášený, i účastník a organizátor, a i jim ukazuje jen přátele, kteří to povolili; v jmenném seznamu účastníků přepínač nic neskrývá. U zrušené a neuskutečněné akce řádek není. Platí jen pro akce, které člověk sám vidět smí.
 - **Úvodní stránka** ([#215][215]) ukazuje jen veřejné akce, které by člověk našel i v seznamu akcí, a nic nového o lidech:
@@ -320,3 +329,6 @@ Uživatel nahlásí akci nebo jiného uživatele a správce nahlášení vyřizu
 [215]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/215
 [297]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/297
 [300]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/300
+[301]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/301
+[305]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/305
+[318]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/318

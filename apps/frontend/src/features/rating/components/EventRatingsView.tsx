@@ -41,7 +41,7 @@ const phaseOf = (state: EventRatingState): Phase => {
   if (violations.includes("EVENT_NOT_OVER")) return "notYet"
   if (
     violations.some((violation) =>
-      ["EVENT_CANCELLED", "EVENT_NOT_HELD", "EVENT_HIDDEN"].includes(violation),
+      ["EVENT_CANCELLED", "EVENT_NOT_HELD", "EVENT_HIDDEN", "EVENT_PRIVATE"].includes(violation),
     )
   ) {
     return "unavailable"
