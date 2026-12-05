@@ -494,6 +494,7 @@ const mapPrismaEventToDomain = (event: PrismaEventWithRelations): Event => ({
   contributionNote: event.contributionNote,
   contact: event.contact,
   externalChatUrl: event.externalChatUrl,
+  accessNote: event.accessNote,
   location: mapLocation(event),
   activity: {
     id: event.activity.id,
@@ -567,6 +568,7 @@ export class EventRepository {
         contributionNote: data.contributionNote ?? null,
         contact: data.contact ?? null,
         externalChatUrl: data.externalChatUrl ?? null,
+        accessNote: data.accessNote ?? null,
         locationStreet: data.location.street,
         locationCity: data.location.city,
         locationPostalCode: data.location.postalCode,
@@ -625,6 +627,7 @@ export class EventRepository {
           contributionNote: data.contributionNote ?? null,
           contact: data.contact ?? null,
           externalChatUrl: data.externalChatUrl ?? null,
+          accessNote: data.accessNote ?? null,
           locationStreet: data.location?.street ?? null,
           locationCity: data.location?.city ?? null,
           locationPostalCode: data.location?.postalCode ?? null,
@@ -1114,6 +1117,7 @@ export class EventRepository {
       organizerName: event.organizer.name,
       contact: event.contact,
       externalChatUrl: event.externalChatUrl,
+      accessNote: event.accessNote,
     };
   }
 

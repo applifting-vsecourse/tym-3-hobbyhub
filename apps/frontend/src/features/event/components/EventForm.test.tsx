@@ -541,6 +541,7 @@ const EXISTING: Event = {
   title: "Čtvrteční florbal",
   description: "Přátelský zápas.",
   equipment: null,
+  accessNote: null,
   status: "PUBLISHED",
   visibility: "PUBLIC",
   venueType: "PLACE",
@@ -612,6 +613,25 @@ describe("EventForm editing an event", () => {
     expect(onSubmit).toHaveBeenCalledWith(
       expect.objectContaining({ title: "Páteční florbal", activityId: "a-florbal" }),
     )
+  })
+
+  it("saves the note on how to get in, trimmed, and refuses one over 500 characters", async () => {
+    const { onSubmit, user } = await renderForm({ event: EXISTING })
+
+    const note = screen.getByLabelText(/Jak se dostat dovnitř/)
+    await user.click(note)
+    await user.paste("a".repeat(501))
+    await continueToNextStep(user)
+    expect(await screen.findByText("Maximálně 500 znaků")).toBeInTheDocument()
+    expect(onSubmit).not.toHaveBeenCalled()
+
+    await user.clear(screen.getByLabelText(/Jak se dostat dovnitř/))
+    await user.type(screen.getByLabelText(/Jak se dostat dovnitř/), "  Kód 1234  ")
+    await continueToNextStep(user)
+    await continueToNextStep(user)
+    await user.click(screen.getByRole("button", { name: "Uložit změny" }))
+
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ accessNote: "Kód 1234" }))
   })
 
   it("saves the chat link and the contact, and refuses what does not fit them", async () => {
