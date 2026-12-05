@@ -3,6 +3,10 @@ import { User } from '@/shared/auth/decorators/user.decorator';
 import { Identity } from '@/shared/auth/domain/identity';
 import { AuthenticatedUserGuard } from '@/shared/auth/guards/authenticated-user.guard';
 import {
+  ApiEventInvite,
+  EventInvite,
+} from '@/shared/event-invite/event-invite.decorator';
+import {
   Body,
   Controller,
   HttpCode,
@@ -54,15 +58,21 @@ export class ReportsController {
     status: 409,
     description: 'You have an open report about this already',
   })
+  @ApiEventInvite()
   async create(
     @User() user: Identity,
     @Body() body: CreateReportDto,
+    @EventInvite() invite: string | undefined,
   ): Promise<ReportResponseDto> {
-    const report = await this.reportsService.report(user, {
-      target: { type: body.targetType, id: body.targetId },
-      reasonId: body.reasonId,
-      text: body.text,
-    });
+    const report = await this.reportsService.report(
+      user,
+      {
+        target: { type: body.targetType, id: body.targetId },
+        reasonId: body.reasonId,
+        text: body.text,
+      },
+      invite,
+    );
     return ReportResponseDto.fromDomain(report);
   }
 }

@@ -14,7 +14,7 @@ import { HTTPError } from "@/lib/api-client"
 
 import { activityName } from "@/features/activity/activityName"
 import { activitiesQueryOptions } from "@/features/activity/api/activitiesQueryOptions"
-import type { Event, UpdateEventInput } from "@/features/event/api/eventSchemas"
+import type { Event, EventFormInput, UpdateEventInput } from "@/features/event/api/eventSchemas"
 import { manageEventQueryOptions } from "@/features/event/api/manageEventQueryOptions"
 import { ChangeWarningDialog } from "@/features/event/components/ChangeWarningDialog"
 import { EventForm } from "@/features/event/components/EventForm"
@@ -78,7 +78,8 @@ function EditEventPage() {
 
   // A failed save throws on purpose: the form then keeps guarding the typed
   // values, and the message comes from the mutation state below.
-  const handleSubmit = (values: UpdateEventInput) => {
+  // #301: who may see the event never changes, so the API refuses the field.
+  const handleSubmit = ({ visibility: _visibility, ...values }: EventFormInput) => {
     const event = eventQuery.data
     if (!event || event.approvedCount === 0 || !changesWhenOrWhere(event, values)) {
       return save(values)

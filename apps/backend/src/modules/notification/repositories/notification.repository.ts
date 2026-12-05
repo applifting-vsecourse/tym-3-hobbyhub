@@ -7,6 +7,7 @@ import {
   NotificationKind,
   NotificationPage,
   NotificationPayload,
+  NotificationType,
   notificationTypesOf,
   Page,
 } from '@/modules/notification/domain/notification';
@@ -159,6 +160,24 @@ export class NotificationRepository {
       include,
     });
     return row ? mapToDomain(row) : null;
+  }
+
+  // #300: the notifications of one type about an event, whoever got them.
+  async findIdsOfEvent(
+    eventId: string,
+    type: NotificationType,
+  ): Promise<string[]> {
+    const rows = await this.prisma.notification.findMany({
+      where: { eventId, type },
+      select: { id: true },
+    });
+    return rows.map((row) => row.id);
+  }
+
+  async deleteByIds(ids: readonly string[]): Promise<void> {
+    await this.prisma.notification.deleteMany({
+      where: { id: { in: [...ids] } },
+    });
   }
 
   // #228: a withdrawn friend request takes its notifications away, read or

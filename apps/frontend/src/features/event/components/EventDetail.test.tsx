@@ -43,6 +43,7 @@ const event = (overrides: Partial<EventDetailData> = {}): EventDetailData => ({
   stats: { included: 4, total: 5, medianAge: 36, gender: { male: 3, female: 1, unknown: 1 } },
   statsMinParticipants: 3,
   hiddenReason: null,
+  isPromoted: false,
   rating: { count: null, average: null },
   location: null,
   ...overrides,
@@ -61,6 +62,16 @@ const renderDetail = (overrides: Partial<EventDetailData> = {}, isOrganizerLinke
   )
 
 describe("EventDetail", () => {
+  // #300: paid promotion must be visibly labelled for everyone (visibility matrix).
+  it("says that the event is promoted, and only then", async () => {
+    const { unmount } = await renderDetail({ isPromoted: true })
+    expect(screen.getByText("Propagovaná akce")).toBeInTheDocument()
+    unmount()
+
+    await renderDetail()
+    expect(screen.queryByText("Propagovaná akce")).not.toBeInTheDocument()
+  })
+
   // #240: the page decides who may report; the detail only places it.
   it("shows the report action when the page hands one in", async () => {
     await renderWithRouter(
@@ -227,8 +238,25 @@ describe("EventDetail", () => {
     expect(screen.getByText("Jen pro členy skupiny")).toBeVisible()
   })
 
+  it("labels a private event and places its invite link (#301)", async () => {
+    await renderWithRouter(
+      <EventDetail
+        event={event({ visibility: "PRIVATE" })}
+        activityLabel="Florbal"
+        joinAction={null}
+        inviteLink={<button type="button">Kopírovat odkaz</button>}
+        now={NOW}
+      />,
+    )
+
+    expect(screen.getByText("Soukromá")).toBeVisible()
+    expect(screen.getByRole("button", { name: "Kopírovat odkaz" })).toBeVisible()
+  })
+
   it("does not label a public event", async () => {
     await renderDetail()
+
+    expect(screen.queryByText("Soukromá")).not.toBeInTheDocument()
 
     expect(screen.queryByText("Jen pro členy skupiny")).not.toBeInTheDocument()
   })

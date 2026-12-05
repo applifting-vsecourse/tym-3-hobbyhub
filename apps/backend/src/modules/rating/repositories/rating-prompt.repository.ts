@@ -24,6 +24,8 @@ export class RatingPromptRepository {
       where: {
         status: { in: ['PUBLISHED', 'FINISHED'] },
         isHidden: false,
+        // #301: a private event is not rated.
+        visibility: { not: 'PRIVATE' },
         endAt: { gt: endedAfter, lte: endedBefore },
         // Nothing is left to send once the last call went out.
         ratingPrompts: { none: { kind: 'LAST_CALL' } },

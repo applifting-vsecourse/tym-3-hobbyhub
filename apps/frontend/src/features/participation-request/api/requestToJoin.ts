@@ -1,4 +1,5 @@
 import { api, HTTPError } from "@/lib/api-client"
+import { withInvite } from "@/lib/eventInvite"
 
 import {
   participationRequestSchema,
@@ -19,9 +20,12 @@ export class JoinRefusedError extends Error {
 export async function requestToJoin({
   eventId,
   message,
+  invite,
 }: RequestToJoinInput): Promise<ParticipationRequest> {
   try {
-    const json = await api.post(`events/${eventId}/requests`, { json: { message } }).json()
+    const json = await api
+      .post(`events/${eventId}/requests`, { json: { message }, ...withInvite(invite) })
+      .json()
     return participationRequestSchema.parse(json)
   } catch (error) {
     // ky has already read the body into `error.data`; the response itself can

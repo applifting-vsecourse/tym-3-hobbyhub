@@ -94,6 +94,24 @@ describe('NotificationEmailsService', () => {
     });
   });
 
+  it('gives an invitation the moment it expires (#300)', async () => {
+    const { service, queued } = setup([
+      aNotification({
+        type: 'EVENT_PROMOTED',
+        payload: {
+          startsAt: '2030-01-10T17:00:00.000Z',
+          promotion: { activity: 'Florbal', city: 'Praha' },
+        },
+      }),
+    ]);
+
+    await service.queueFor(['n1']);
+
+    expect(queued()[0].validUntil).toEqual(
+      new Date('2030-01-10T17:00:00.000Z'),
+    );
+  });
+
   it('records, but never sends, an e-mail to an unverified address', async () => {
     const { service, queued } = setup([
       aNotification({

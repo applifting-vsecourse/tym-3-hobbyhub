@@ -10,7 +10,9 @@ import {
 // the login, can be forwarded and nobody can take it back. So it names no
 // person and no event or group, not even a public one: the e-mail cannot
 // know whether it stays public. The detail is behind the button, where the
-// matrix applies. Czech only for now.
+// matrix applies. Czech only for now. The one exception is EVENT_PROMOTED
+// (#300, ADR-0034): a paid invitation to a public event names the event, its
+// activity, time and city, and says that it is paid for.
 
 export type NotificationForEmail = Notification & {
   recipient: {
@@ -30,6 +32,8 @@ export type NotificationEmailContent = {
   // Where the button leads in the frontend, the same page as the bell's link.
   path: string;
   critical: boolean;
+  // #300: an invitation is worth nothing once the event has started.
+  validUntil?: Date;
 };
 
 // Someone who goes would come for nothing without these, so they go first
@@ -66,11 +70,46 @@ const changedBody = (changes: EventChange[]): string => {
 
 type Draft = Omit<NotificationEmailContent, 'subject' | 'critical'>;
 
+// The e-mails are in Czech and the events are read in Prague time.
+const startFormat = new Intl.DateTimeFormat('cs-CZ', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  hour: 'numeric',
+  minute: '2-digit',
+  timeZone: 'Europe/Prague',
+});
+
+// #300, ADR-0034: the paid invitation. Neither the organizer's name nor more
+// of the address than the city; "Propagovaná akce" is the label the matrix
+// asks for. The title is one line, as the subject must be.
+const promotionDraft = (
+  notification: Notification,
+  event: { id: string; title: string },
+): Draft | null => {
+  const { promotion, startsAt } = notification.payload;
+  if (!promotion || !startsAt) return null;
+  const start = new Date(startsAt);
+  const facts = [
+    promotion.activity,
+    startFormat.format(start),
+    promotion.city ?? 'online',
+  ].join(' · ');
+  return {
+    heading: `Propagovaná akce: ${event.title.replace(/\s+/g, ' ').trim()}`,
+    body: `${facts}. Pozvánku dostáváš, protože máš tuhle aktivitu mezi oblíbenými. Organizátor za propagaci platí.`,
+    buttonLabel: 'Zobrazit akci',
+    path: `/events/${event.id}`,
+    validUntil: start,
+  };
+};
+
 const eventDraft = (
   notification: Notification,
-  eventId: string,
+  event: { id: string; title: string },
 ): Draft | null => {
   const { type, payload } = notification;
+  const eventId = event.id;
   const eventPath = `/events/${eventId}`;
   switch (type) {
     case 'NEW_REQUESTS':
@@ -202,6 +241,8 @@ const eventDraft = (
         buttonLabel: 'Zobrazit akci',
         path: eventPath,
       };
+    case 'EVENT_PROMOTED':
+      return promotionDraft(notification, event);
     default:
       return null;
   }
@@ -278,7 +319,7 @@ export const notificationEmailOf = (
   const draft = notification.friendRequest
     ? friendRequestDraft(notification)
     : notification.event
-      ? eventDraft(notification, notification.event.id)
+      ? eventDraft(notification, notification.event)
       : notification.group
         ? groupDraft(notification, notification.group.id)
         : standaloneDraft(notification);

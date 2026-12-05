@@ -1,6 +1,6 @@
 import { myEventsValidationPipe } from '@/modules/my-events/controllers/my-events-validation.pipe';
 import { ArgumentMetadata, BadRequestException } from '@nestjs/common';
-import { MyEventsPageQuery } from './my-events-page.query';
+import { MyEventsPageQuery, MyHostedEventsQuery } from './my-events-page.query';
 
 // Through the endpoints' own pipe, so the spec checks what they do.
 const metadata: ArgumentMetadata = {
@@ -73,4 +73,37 @@ describe('MyEventsPageQuery', () => {
       await expect(parse(input)).rejects.toBeInstanceOf(BadRequestException);
     },
   );
+});
+
+// #301: "Pořádám" alone can be narrowed to the private events.
+describe('MyHostedEventsQuery', () => {
+  const parseHosted = (input: Record<string, unknown>): Promise<unknown> =>
+    myEventsValidationPipe.transform(input, {
+      type: 'query',
+      metatype: MyHostedEventsQuery,
+    });
+
+  it.each([
+    [{ onlyPrivate: 'true' }, true],
+    [{ onlyPrivate: '1' }, true],
+    [{ onlyPrivate: 'false' }, false],
+  ])('reads %j', async (input, onlyPrivate) => {
+    await expect(parseHosted(input)).resolves.toMatchObject({ onlyPrivate });
+  });
+
+  it('lists every event without it', async () => {
+    await expect(parseHosted({})).resolves.not.toHaveProperty('onlyPrivate');
+  });
+
+  it('refuses anything else', async () => {
+    await expect(parseHosted({ onlyPrivate: 'yes' })).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+  });
+
+  it('is not taken by the other lists', async () => {
+    await expect(parse({ onlyPrivate: 'true' })).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+  });
 });

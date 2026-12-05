@@ -48,6 +48,28 @@ describe("requestToJoin", () => {
     })
   })
 
+  // #301: a header, never the address, so the secret stays out of logs.
+  it("sends the invite link of a private event in a header", async () => {
+    respond(201, {
+      id: "r1",
+      eventId: "e1",
+      status: "APPROVED",
+      message: null,
+      requestedAt: "2030-01-01T10:00:00.000Z",
+      decisionMessage: null,
+    })
+
+    await requestToJoin({ eventId: "e1", invite: "secret" })
+    await requestToJoin({ eventId: "e1" })
+
+    const [invited, plain] = vi
+      .mocked(fetch)
+      .mock.calls.map(([request]) => request as unknown as Request)
+    expect(invited?.headers.get("X-Event-Invite")).toBe("secret")
+    expect(invited?.url).not.toContain("secret")
+    expect(plain?.headers.has("X-Event-Invite")).toBe(false)
+  })
+
   it("says why the server refused the request", async () => {
     respond(400, {
       statusCode: 400,

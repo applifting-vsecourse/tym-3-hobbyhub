@@ -28,6 +28,43 @@ const aboutGroup = {
 };
 
 describe('notificationEmailOf', () => {
+  // #300, ADR-0034: the one e-mail that names the event, and says it is paid.
+  describe('a paid invitation', () => {
+    const promoted = (city: string | null): Notification =>
+      aNotification({
+        type: 'EVENT_PROMOTED',
+        event: { id: 'e1', title: 'Čtvrteční\nflorbal' },
+        payload: {
+          startsAt: '2030-01-10T17:00:00.000Z',
+          promotion: { activity: 'Florbal', city },
+        },
+      });
+
+    it('names the event, its activity, time and city, and expires with the start', () => {
+      const email = notificationEmailOf(promoted('Praha'));
+
+      expect(email).toMatchObject({
+        subject: 'Propagovaná akce: Čtvrteční florbal',
+        path: '/events/e1',
+        critical: false,
+        validUntil: new Date('2030-01-10T17:00:00.000Z'),
+      });
+      expect(email?.body).toContain('Florbal · čtvrtek 10. ledna');
+      expect(email?.body).toContain('18:00 · Praha.');
+      expect(email?.body).toContain('Organizátor za propagaci platí.');
+    });
+
+    it('says online instead of a city', () => {
+      expect(notificationEmailOf(promoted(null))?.body).toContain('· online.');
+    });
+
+    it('never names the organizer', () => {
+      expect(
+        JSON.stringify(notificationEmailOf(promoted('Praha'))),
+      ).not.toContain(APPLICANT);
+    });
+  });
+
   it('tells an organizer there is a request and leads to the requests', () => {
     expect(notificationEmailOf(aNotification())).toEqual(
       expect.objectContaining({
