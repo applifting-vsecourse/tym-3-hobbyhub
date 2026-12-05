@@ -5,7 +5,13 @@
 // Every case runs in a transaction that is rolled back.
 import 'dotenv/config';
 import { PrismaService } from '@/core/prisma/prisma.service';
-import { EventStatus, Prisma, VenueType } from '@/generated/prisma/client';
+import {
+  EventStatus,
+  GroupStatus,
+  GroupVisibility,
+  Prisma,
+  VenueType,
+} from '@/generated/prisma/client';
 import { EventListPage, EventListRanges } from './domain/event';
 import { EventRepository } from './repositories/event.repository';
 
@@ -47,7 +53,12 @@ describeDb('public event list search', () => {
       ids: string[],
       activityIds: string[],
     ) => Promise<void>,
-    setup: { organizerName?: string; groupName?: string } = {},
+    setup: {
+      organizerName?: string;
+      groupName?: string;
+      groupVisibility?: GroupVisibility;
+      groupStatus?: GroupStatus;
+    } = {},
   ): Promise<void> => {
     try {
       await prisma.$transaction(async (tx) => {
@@ -87,6 +98,8 @@ describeDb('public event list search', () => {
             name: setup.groupName ?? `Skupina ${suffix}`,
             description: 'Test',
             activityId: activityIds[0],
+            visibility: setup.groupVisibility,
+            status: setup.groupStatus,
           },
         });
         const ids: string[] = [];
@@ -306,6 +319,24 @@ describeDb('public event list search', () => {
       { groupName: 'Středeční volejbal' },
     );
   });
+
+  it.each([
+    ['private', { groupVisibility: GroupVisibility.PRIVATE }],
+    ['cancelled', { groupStatus: GroupStatus.CANCELLED }],
+  ])(
+    'does not find a public event by the name of its %s group (#306)',
+    async (_label, group) => {
+      await withEvents(
+        [{ inGroup: true }],
+        async (repository, [ofGroup]) => {
+          expect(
+            await search(repository, { search: `${MARK} STREDECNI` }),
+          ).not.toContain(ofGroup);
+        },
+        { groupName: 'Středeční volejbal', ...group },
+      );
+    },
+  );
 
   it('finds the activity by its name', async () => {
     await withEvents([{}], async (repository, [id]) => {

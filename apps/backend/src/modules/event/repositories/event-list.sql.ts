@@ -34,7 +34,10 @@ const PLACE_COLUMNS = [
 // itself would leave out. Co-organizers are not searched yet.
 const PEOPLE_COLUMNS = [
   Prisma.sql`(SELECT u."name" FROM "user" u WHERE u."id" = e."organizerId")`,
-  Prisma.sql`(SELECT g."name" FROM "group" g WHERE g."id" = e."groupId")`,
+  // `isPubliclyVisible` of the group as SQL, kept in step by hand: the list card
+  // hides a private or cancelled group, so the search must not reveal it (#306).
+  Prisma.sql`(SELECT g."name" FROM "group" g
+    WHERE g."id" = e."groupId" AND g."visibility" = 'PUBLIC' AND g."status" = 'ACTIVE')`,
 ];
 
 // #239, ADR-0022: nobody of these organizes the event, neither as its
