@@ -20,22 +20,24 @@ vi.mock("@/config/env", () => ({
 // The map needs WebGL; a stand-in with a button that moves the pin is enough here.
 vi.mock("@/features/event/components/EventLocationPicker", () => ({
   EventLocationPicker: ({
-    latitude,
-    longitude,
+    position,
+    center,
     onChange,
   }: {
-    latitude: number
-    longitude: number
+    position: { latitude: number; longitude: number } | null
+    center: { latitude: number; longitude: number }
     onChange: (position: { latitude: number; longitude: number }) => void
   }) => (
     <button
       type="button"
       onClick={() => onChange({ latitude: 50.5, longitude: 14.5 })}
     >
-      Pin {latitude} {longitude}
+      {position ? `Pin ${position.latitude} ${position.longitude}` : `Map ${center.latitude} ${center.longitude}`}
     </button>
   ),
 }))
+
+const urlOf = (input: RequestInfo | URL) => (typeof input === "string" ? input : input instanceof URL ? input.href : input.url)
 
 const GEOCODER_ANSWER = {
   features: [
@@ -411,15 +413,136 @@ describe("EventForm address suggestions", () => {
     expect(screen.getByText("Poloha adresy je uložená, akce se ukáže na mapě.")).toBeInTheDocument()
   })
 
-  it("moves only the position when the pin is dragged, the address stays", async () => {
+  // What the geocoder answers where the pin is put down; the rest is its usual answer.
+  const answerReverse = (answer: () => Response) =>
+    vi.mocked(fetch).mockImplementation((input) =>
+      Promise.resolve(urlOf(input).includes("/reverse") ? answer() : Response.json(GEOCODER_ANSWER)),
+    )
+  const CELETNA = {
+    features: [
+      {
+        properties: {
+          name: "Celetná 10",
+          full_address: "Celetná 10, 110 00 Praha, Česko",
+          context: {
+            address: { name: "Celetná 10" },
+            postcode: { name: "110 00" },
+            place: { name: "Praha" },
+            country: { name: "Česko" },
+          },
+          coordinates: { latitude: 50.087, longitude: 14.424 },
+        },
+      },
+    ],
+  }
+
+  it("changes the address to the one found where the pin is dragged", async () => {
+    answerReverse(() => Response.json(CELETNA))
     const { user } = await renderForm()
     await pickSuggestedAddress(user)
 
     await user.click(screen.getByRole("button", { name: /^Pin 50\.1297 14\.4421$/ }))
 
-    expect(screen.getByRole("button", { name: "Pin 50.5 14.5" })).toBeInTheDocument()
-    expect(screen.getByLabelText("Ulice a číslo")).toHaveValue("Chabařovická 4")
+    expect(await screen.findByRole("button", { name: "Pin 50.5 14.5" })).toBeInTheDocument()
+    await waitFor(() => expect(screen.getByLabelText("Ulice a číslo")).toHaveValue("Celetná 10"))
+    expect(screen.getByLabelText("PSČ")).toHaveValue("110 00")
+    expect(screen.getByRole("combobox", { name: "Najít adresu" })).toHaveTextContent(
+      "Celetná 10, 110 00 Praha, Česko",
+    )
     expect(screen.getByText("Poloha adresy je uložená, akce se ukáže na mapě.")).toBeInTheDocument()
+  })
+
+  it("sends the moved pin together with the address found there", async () => {
+    answerReverse(() => Response.json(CELETNA))
+    const { onSubmit, user } = await renderForm()
+    await pickSuggestedAddress(user)
+    await user.click(screen.getByRole("combobox", { name: "Aktivita" }))
+    await user.click(await screen.findByRole("option", { name: "Florbal" }))
+    await user.type(screen.getByLabelText("Název"), "Čtvrteční florbal")
+    setValue("Datum", "2030-01-15")
+    setValue("Čas od", "19:00")
+    await user.click(screen.getByRole("button", { name: /^Pin 50\.1297 14\.4421$/ }))
+    await waitFor(() => expect(screen.getByLabelText("Ulice a číslo")).toHaveValue("Celetná 10"))
+    await continueToNextStep(user)
+    await screen.findByText("Krok 2 ze 3 · Kdo a kolik")
+    await continueToNextStep(user)
+    await screen.findByText("Krok 3 ze 3 · Detaily a zveřejnění")
+    await user.type(screen.getByLabelText("Popis akce"), "Rekreační hra.")
+    await user.click(screen.getByRole("button", { name: "Zveřejnit akci" }))
+
+    await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        location: expect.objectContaining({
+          street: "Celetná 10",
+          city: "Praha",
+          postalCode: "110 00",
+          latitude: 50.5,
+          longitude: 14.5,
+        }) as unknown,
+      }),
+    )
+  })
+
+  it("keeps the address and says so when no address is found where the pin is put", async () => {
+    answerReverse(() => Response.json({ features: [] }))
+    const { user } = await renderForm()
+    await pickSuggestedAddress(user)
+
+    await user.click(screen.getByRole("button", { name: /^Pin 50\.1297 14\.4421$/ }))
+
+    expect(await screen.findByText(/K tomuto místu jsme adresu nenašli/)).toBeInTheDocument()
+    expect(screen.getByLabelText("Ulice a číslo")).toHaveValue("Chabařovická 4")
+    expect(screen.getByRole("button", { name: "Pin 50.5 14.5" })).toBeInTheDocument()
+  })
+
+  it("shows the map after a street is picked, and saves the position only once the pin is put down", async () => {
+    const street = {
+      properties: {
+        feature_type: "street",
+        name: "Staroměstské náměstí",
+        full_address: "Staroměstské náměstí, 110 00 Praha, Česko",
+        context: {
+          street: { name: "Staroměstské náměstí" },
+          postcode: { name: "110 00" },
+          place: { name: "Praha" },
+          country: { name: "Česko" },
+        },
+        coordinates: { latitude: 50.0875, longitude: 14.4213 },
+      },
+    }
+    vi.mocked(fetch).mockImplementation((input) =>
+      Promise.resolve(
+        Response.json(urlOf(input).includes("/reverse") ? CELETNA : { features: [street] }),
+      ),
+    )
+    const { user } = await renderForm()
+    await user.click(screen.getByRole("combobox", { name: "Najít adresu" }))
+    await user.type(screen.getByPlaceholderText("Ulice a číslo, město"), "Staromě")
+    await user.click(await screen.findByRole("option", { name: /Staroměstské náměstí, 110 00/ }))
+
+    const map = await screen.findByRole("button", { name: "Map 50.0875 14.4213" })
+    expect(
+      screen.queryByText("Poloha adresy je uložená, akce se ukáže na mapě."),
+    ).not.toBeInTheDocument()
+
+    await user.click(map)
+
+    expect(await screen.findByRole("button", { name: "Pin 50.5 14.5" })).toBeInTheDocument()
+    expect(screen.getByText("Poloha adresy je uložená, akce se ukáže na mapě.")).toBeInTheDocument()
+    await waitFor(() => expect(screen.getByLabelText("Ulice a číslo")).toHaveValue("Celetná 10"))
+  })
+
+  it("shows the map on the town of an event saved without a position", async () => {
+    const { user } = await renderForm({
+      event: {
+        ...EXISTING,
+        location: { ...EXISTING.location!, latitude: null, longitude: null },
+      },
+    })
+
+    expect(await screen.findByRole("button", { name: "Map 50.1297 14.4421" })).toBeInTheDocument()
+    await continueToNextStep(user)
   })
 
   it("asks the geocoder for Czech addresses of what was typed", async () => {

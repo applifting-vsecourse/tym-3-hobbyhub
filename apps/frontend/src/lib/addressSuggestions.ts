@@ -65,7 +65,11 @@ export function toSuggestion({ properties }: Feature): AddressSuggestionItem {
     address: {
       label: properties.full_address ?? [properties.name, properties.place_formatted].join(", "),
       street,
-      city: context.place?.name ?? context.locality?.name ?? "",
+      city:
+        context.place?.name ??
+        context.locality?.name ??
+        // A town found itself has its name as its own, not in its context.
+        (["place", "locality"].includes(properties.feature_type ?? "") ? properties.name : ""),
       postalCode: context.postcode?.name ?? "",
       country: context.country?.name ?? "",
       latitude: properties.coordinates.latitude,
@@ -178,6 +182,73 @@ export async function geocodeAddress(
       : null
   } catch {
     // No answer is the same as an address typed by hand without a map.
+    return null
+  }
+}
+
+const REVERSE_URL = "https://api.mapbox.com/search/geocode/v6/reverse"
+
+/**
+ * The address of a place on the map: the nearest house, else the street, else
+ * the town (then `street` is empty and the organiser fills it in). Null when
+ * there is no map, no answer, or nothing near.
+ */
+export async function reverseGeocode(
+  { latitude, longitude }: { latitude: number; longitude: number },
+  language: string,
+): Promise<AddressSuggestion | null> {
+  if (!hasAddressSuggestions()) return null
+  const ask = async (types: string) => {
+    const params = new URLSearchParams({
+      latitude: String(latitude),
+      longitude: String(longitude),
+      types,
+      language: bareLanguageOf(language),
+      limit: "1",
+      access_token: env.VITE_MAPBOX_TOKEN ?? "",
+    })
+    const response = await fetch(`${REVERSE_URL}?${params}`, {
+      signal: AbortSignal.timeout(GEOCODE_TIMEOUT_MS),
+    })
+    if (!response.ok) throw new Error(`Reverse geocoding failed: ${response.status}`)
+    return responseSchema.parse(await response.json()).features[0]
+  }
+  try {
+    const house = await ask("address,street")
+    if (house) return toSuggestion(house).address
+    const town = await ask("place,locality")
+    // A town is no street: the street stays empty, to be filled in by hand.
+    return town ? { ...toSuggestion(town).address, street: "" } : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Where a street or a town of a half-typed address is, to centre the map on it
+ * while the address has no position of its own. Null for no answer or another town.
+ */
+export async function approximatePosition(
+  { street, city, postalCode }: TypedAddress,
+  language: string,
+  signal?: AbortSignal,
+): Promise<{ latitude: number; longitude: number } | null> {
+  if (!hasAddressSuggestions() || city.trim() === "") return null
+  try {
+    const [hit] = await askGeocoder(
+      `${street}, ${postalCode} ${city}`.replace(/^,\s*/, "").trim(),
+      language,
+      "address,street,place,locality",
+      1,
+      signal,
+    )
+    if (!hit) return null
+    const wantedCity = plain(city)
+    const foundCity = plain(hit.address.city)
+    const isSameCity =
+      foundCity !== "" && (foundCity.includes(wantedCity) || wantedCity.includes(foundCity))
+    return isSameCity ? { latitude: hit.address.latitude, longitude: hit.address.longitude } : null
+  } catch {
     return null
   }
 }
