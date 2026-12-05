@@ -22,17 +22,7 @@ const OAUTH_CALLBACK_PREFIX = '/callback/';
 /** Code on the return address when a Google account still has to sign up. */
 export const GOOGLE_SIGNUP_REQUIRED = 'GOOGLE_SIGNUP_REQUIRED';
 
-// The nickname is changed only through the profile (PATCH /api/profile),
-// which keeps the three columns together and waits 30 days between changes.
-// #262: the language too, through PUT /api/profile/language.
-const PROFILE_ONLY_FIELDS = [
-  'name',
-  'username',
-  'displayUsername',
-  'gender',
-  'birthYear',
-  'preferredLanguage',
-];
+const UPDATE_USER_PATH = '/update-user';
 
 export const REGISTRATION_MESSAGES: Record<RegistrationErrorCode, string> = {
   NICKNAME_TOO_SHORT: 'The nickname must be at least 3 characters long',
@@ -136,17 +126,17 @@ export const registrationBeforeHook = createAuthMiddleware(async (ctx) => {
     });
   }
 
-  // Gender and year of birth feed the participant statistics (F-06.7); they
-  // and the nickname are changed through the profile, which runs the same
-  // rules, never through BetterAuth's generic update.
-  if (
-    ctx.path === '/update-user' &&
-    PROFILE_ONLY_FIELDS.some((field) => field in (ctx.body ?? {}))
-  ) {
+  // #193: everything BetterAuth's generic update takes has its own route in
+  // the app, which runs the app's rules: the nickname (30 days between
+  // changes, the three columns together), the photo (a WebP data URL up to
+  // 2 MB, never a link to someone else's server), gender and year of birth
+  // (F-06.7) through PATCH /api/profile, the language through
+  // PUT /api/profile/language (#262). So the generic update is refused
+  // whole: a field added later cannot slip past the rules either.
+  if (ctx.path === UPDATE_USER_PATH) {
     throw APIError.from('BAD_REQUEST', {
       code: 'FIELD_NOT_ALLOWED',
-      message:
-        'The nickname, gender, birth year and language cannot be changed here',
+      message: 'The profile is changed through /api/profile',
     });
   }
 });
