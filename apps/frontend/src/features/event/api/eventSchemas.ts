@@ -17,6 +17,7 @@ export const EVENT_LIMITS = {
   placeNameMax: 200,
   chatUrlMax: 500,
   contactMax: 200,
+  accessNoteMax: 500,
   participantsLimit: 500,
 } as const
 
@@ -71,6 +72,7 @@ export const eventSchema = z.object({
   contributionAmount: z.number().nullable(),
   contributionNote: z.string().nullable(),
   externalChatUrl: z.string().nullable(),
+  accessNote: z.string().nullable(),
   contact: z.string().nullable(),
   location: eventLocationSchema.nullable(),
   activity: z.object({ id: z.string(), name: z.string(), icon: z.string() }),
@@ -124,6 +126,8 @@ export type CreateEventInput = {
   contributionNote?: string
   /** Shown to approved participants only. */
   externalChatUrl?: string
+  /** How to get in: only the organizers and the approved participants see it. */
+  accessNote?: string
   contact?: string
 }
 
@@ -284,6 +288,7 @@ export const participantInfoSchema = z.object({
     .refine((url) => /^https?:\/\//i.test(url))
     .nullable(),
   contact: z.string().nullable(),
+  accessNote: z.string().nullable(),
 })
 
 export type ParticipantInfo = z.infer<typeof participantInfoSchema>
