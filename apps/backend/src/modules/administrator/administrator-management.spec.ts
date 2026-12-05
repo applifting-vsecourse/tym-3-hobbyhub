@@ -36,6 +36,7 @@ describeDb('administrator management', () => {
       sent.push(...emails);
       return Promise.resolve();
     },
+    withdraw: () => Promise.resolve(),
   };
   const adminAuth = createAdminAuth(prisma, config, outbox);
   const service = new AdministratorsService(

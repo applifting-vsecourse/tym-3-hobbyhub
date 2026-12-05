@@ -21,6 +21,9 @@ const MY_EVENTS_STALE_TIME = 60_000
 // The overview is sorted by the server (what is still on first), never by distance.
 type MyEventsFilters = Omit<EventListFilters, "near">
 
+/** #301: the organizer's own events can be narrowed to the private ones. */
+type MyHostedEventsFilters = MyEventsFilters & { onlyPrivate?: boolean }
+
 // Offset paging, like the event list, and the same filter (#177). The
 // applications page says where the next one starts, because the server may
 // skip a row it cannot show; the hosted list drops nothing, so its next page
@@ -41,18 +44,20 @@ export const myApplicationsQueryOptions = (userId: string, filters: MyEventsFilt
     getNextPageParam: (lastPage) => lastPage.nextOffset ?? undefined,
   })
 
-export const myHostedEventsQueryOptions = (userId: string, filters: MyEventsFilters = NO_FILTERS) =>
+export const myHostedEventsQueryOptions = (
+  userId: string,
+  filters: MyHostedEventsFilters = NO_FILTERS,
+) =>
   infiniteQueryOptions({
     queryKey: myEventsKeys.hosted(userId, filters),
     staleTime: MY_EVENTS_STALE_TIME,
-    queryFn: async ({ pageParam }) =>
-      hostedEventsPageSchema.parse(
-        await api
-          .get("my-events/hosted", {
-            searchParams: filterSearchParams(filters, MY_EVENTS_PAGE_SIZE, pageParam),
-          })
-          .json(),
-      ),
+    queryFn: async ({ pageParam }) => {
+      const searchParams = filterSearchParams(filters, MY_EVENTS_PAGE_SIZE, pageParam)
+      if (filters.onlyPrivate) searchParams.set("onlyPrivate", "true")
+      return hostedEventsPageSchema.parse(
+        await api.get("my-events/hosted", { searchParams }).json(),
+      )
+    },
     initialPageParam: 0,
     getNextPageParam: (lastPage, _pages, lastPageParam) => {
       const next = lastPageParam + lastPage.items.length

@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next"
 
 import { ROUTES } from "@/app/routes"
 import { Loader } from "@/components/hobbyhub/Loader"
+import { PromotedMark } from "@/components/hobbyhub/PromotedMark"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -124,7 +125,10 @@ export function MyUpcomingEvents({ userId, className, now = new Date() }: MyUpco
                       .filter(Boolean)
                       .join(" · ")}
                   </span>
-                  <span className="typo-label-lg break-words text-foreground">{event.title}</span>
+                  <span className="typo-label-lg break-words text-foreground">
+                    {event.title}
+                    {event.isPromoted ? <PromotedMark /> : null}
+                  </span>
                 </Link>
               </li>
             ))}

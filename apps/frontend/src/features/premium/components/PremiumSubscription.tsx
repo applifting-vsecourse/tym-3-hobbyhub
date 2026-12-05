@@ -1,16 +1,17 @@
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Loader2, RefreshCw } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import { Loader } from "@/components/hobbyhub/Loader"
+import { PremiumCard } from "@/components/hobbyhub/PremiumCard"
 import { ResponsiveSheet } from "@/components/hobbyhub/ResponsiveSheet"
-import { StatusBadge } from "@/components/hobbyhub/StatusBadge"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 
 import { subscriptionQueryOptions } from "@/features/premium/api/premiumRequests"
 import type { Subscription } from "@/features/premium/api/premiumSchemas"
+import { PremiumBenefits } from "@/features/premium/components/PremiumBenefits"
 import {
   useCancelSubscription,
   useResumeSubscription,
@@ -19,46 +20,74 @@ import {
 } from "@/features/premium/hooks/usePremium"
 import { formatMoney } from "@/features/premium/lib/formatMoney"
 
+type PremiumSubscriptionProps = { name: string; usage?: ReactNode }
+
 /**
  * #297, ADR-0032: the user's premium and the one thing to do with it: buy,
  * cancel or take the cancellation back. Premium runs to the end of the paid
- * period whatever happens to the renewals.
+ * period whatever happens to the renewals. #300: the gold card on top, then
+ * what was used of it this month, or what it would unlock.
  */
-export function PremiumSubscription() {
+export function PremiumSubscription({ name, usage }: PremiumSubscriptionProps) {
   const { t } = useTranslation()
   const query = useQuery(subscriptionQueryOptions())
 
   if (query.isPending) {
     return (
-      <Loader
-        variant="dice"
-        label={t("premium.loading")}
-      />
+      <>
+        <PremiumCard title={t("premium.title")} />
+        <Loader
+          variant="dice"
+          label={t("premium.loading")}
+        />
+      </>
     )
   }
   if (query.isError) {
     return (
-      <Alert variant="destructive">
-        <AlertDescription className="flex items-center justify-between gap-3">
-          <span>{t("premium.loadError")}</span>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="max-md:h-11"
-            onClick={() => void query.refetch()}
-          >
-            <RefreshCw className="size-4" />
-            {t("premium.retry")}
-          </Button>
-        </AlertDescription>
-      </Alert>
+      <>
+        <PremiumCard title={t("premium.title")} />
+        <Alert variant="destructive">
+          <AlertDescription className="flex items-center justify-between gap-3">
+            <span>{t("premium.loadError")}</span>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="max-md:h-11"
+              onClick={() => void query.refetch()}
+            >
+              <RefreshCw className="size-4" />
+              {t("premium.retry")}
+            </Button>
+          </AlertDescription>
+        </Alert>
+      </>
     )
   }
-  return <SubscriptionState subscription={query.data} />
+  return (
+    <SubscriptionState
+      subscription={query.data}
+      name={name}
+      usage={usage}
+    />
+  )
 }
 
-function SubscriptionState({ subscription }: { subscription: Subscription }) {
+type MembershipState = "none" | "active" | "cancelled" | "renewalFailed"
+
+const membershipOf = (subscription: Subscription): MembershipState => {
+  if (!subscription.isPremium) return "none"
+  // Premium still runs, but nothing renews it: the renewal failed.
+  if (subscription.status === "EXPIRED") return "renewalFailed"
+  return subscription.cancelAtPeriodEnd ? "cancelled" : "active"
+}
+
+function SubscriptionState({
+  subscription,
+  name,
+  usage,
+}: PremiumSubscriptionProps & { subscription: Subscription }) {
   const { t, i18n } = useTranslation()
   const price = formatMoney(
     subscription.price.amount,
@@ -70,57 +99,54 @@ function SubscriptionState({ subscription }: { subscription: Subscription }) {
         subscription.currentPeriodEnd,
       )
     : ""
+  const membership = membershipOf(subscription)
+  const card = (
+    <PremiumCard
+      title={t("premium.title")}
+      state={t(`premium.state.${membership}`)}
+      name={name}
+      detail={
+        membership !== "none"
+          ? t("premium.validUntil", { date: end })
+          : subscription.status === "EXPIRED" && end
+            ? t("premium.offer.ended", { date: end })
+            : t("premium.offer.anytime")
+      }
+      price={t("premium.offer.price", { price })}
+    />
+  )
 
-  if (!subscription.isPremium) {
+  if (membership === "none") {
     return (
-      <div className="flex flex-col items-start gap-4">
-        <p className="typo-h2 text-foreground">{t("premium.offer.price", { price })}</p>
-        {subscription.status === "EXPIRED" && end ? (
-          <p className="typo-body text-muted-foreground">
-            {t("premium.offer.ended", { date: end })}
-          </p>
-        ) : null}
-        <p className="typo-body text-muted-foreground">{t("premium.offer.terms")}</p>
-        <BuyButton label={t("premium.offer.buy", { price })} />
-      </div>
-    )
-  }
-
-  if (subscription.status === "EXPIRED") {
-    // Premium still runs, but nothing renews it: the renewal failed.
-    return (
-      <div className="flex flex-col items-start gap-4">
-        <StatusBadge status="rejected">{t("premium.state.renewalFailed")}</StatusBadge>
-        <p className="typo-body text-foreground">
-          {t("premium.renewalFailed.description", { date: end })}
-        </p>
-        <BuyButton label={t("premium.renewalFailed.buy", { price })} />
-      </div>
-    )
-  }
-
-  if (subscription.cancelAtPeriodEnd) {
-    return (
-      <div className="flex flex-col items-start gap-4">
-        <StatusBadge status="cancelled">{t("premium.state.cancelled")}</StatusBadge>
-        <p className="typo-body text-foreground">
-          {t("premium.cancelled.description", { date: end })}
-        </p>
-        <ResumeButton />
-        <CardOnFile last4={subscription.cardLast4} />
-      </div>
+      <>
+        {card}
+        <PremiumBenefits />
+        <div className="flex flex-col items-start gap-4 border-t border-border pt-8">
+          <BuyButton label={t("premium.offer.buy", { price })} />
+          <p className="typo-small text-muted-foreground">{t("premium.offer.terms")}</p>
+        </div>
+      </>
     )
   }
 
   return (
-    <div className="flex flex-col items-start gap-4">
-      <StatusBadge status="approved">{t("premium.state.active")}</StatusBadge>
-      <p className="typo-body text-foreground">
-        {t("premium.active.description", { date: end, price })}
-      </p>
-      <CancelAction end={end} />
-      <CardOnFile last4={subscription.cardLast4} />
-    </div>
+    <>
+      {card}
+      {usage}
+      <div className="flex flex-col items-start gap-4 border-t border-border pt-8">
+        <p className="typo-body text-foreground">
+          {t(`premium.${membership}.description`, { date: end, price })}
+        </p>
+        {membership === "renewalFailed" ? (
+          <BuyButton label={t("premium.renewalFailed.buy", { price })} />
+        ) : (
+          <>
+            {membership === "cancelled" ? <ResumeButton /> : <CancelAction end={end} />}
+            <CardOnFile last4={subscription.cardLast4} />
+          </>
+        )}
+      </div>
+    </>
   )
 }
 

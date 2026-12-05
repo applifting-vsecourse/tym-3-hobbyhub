@@ -80,10 +80,12 @@ export class ReportsService {
   // -------------------------------------------------------------------------
 
   // Only what the reporter may see can be reported: anything else is the
-  // same 404 the detail gives (visibility matrix).
+  // same 404 the detail gives (visibility matrix). #301: a private event also
+  // by whoever came with its invite link.
   async report(
     user: Identity,
     input: Omit<NewReport, 'reporterId'>,
+    invite?: string,
   ): Promise<FiledReport> {
     const report: NewReport = {
       ...input,
@@ -97,6 +99,7 @@ export class ReportsService {
       const organizerIds = await this.events.getVisibleEventOrganizerIds(
         report.target.id,
         user,
+        invite,
       );
       const violations = reportRuleViolations({ ...report, organizerIds });
       if (violations.length > 0) throw refused(violations);

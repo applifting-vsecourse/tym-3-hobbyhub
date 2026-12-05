@@ -16,6 +16,8 @@ export const INTEREST_RULE_VIOLATIONS = [
   'EVENT_FINISHED',
   'EVENT_STARTED',
   'IS_ORGANIZER',
+  // #301, ADR-0035: the app does not remember who opened an invite link.
+  'EVENT_PRIVATE',
 ] as const;
 export type InterestRuleViolation = (typeof INTEREST_RULE_VIOLATIONS)[number];
 
@@ -24,7 +26,10 @@ export type InterestRuleViolation = (typeof INTEREST_RULE_VIOLATIONS)[number];
 // no longer worth coming back to. Whether the person may see the event at all
 // is the service's to decide (the same 404 as the detail).
 export const interestRuleViolations = (
-  event: Pick<EventFacts, 'status' | 'startAt' | 'endAt' | 'organizerIds'>,
+  event: Pick<
+    EventFacts,
+    'status' | 'visibility' | 'startAt' | 'endAt' | 'organizerIds'
+  >,
   userId: string,
   now: Date,
 ): InterestRuleViolation[] => {
@@ -44,6 +49,9 @@ export const interestRuleViolations = (
   if (isOrganizerOf(event, userId)) {
     violations.push('IS_ORGANIZER');
   }
+  if (event.visibility === 'PRIVATE') {
+    violations.push('EVENT_PRIVATE');
+  }
   return violations;
 };
 
@@ -62,8 +70,10 @@ export const WATCH_RULE_VIOLATIONS = [
   'REJECTED_BEFORE',
   // #65: the person blocked an organizer, who would never see the request.
   'BLOCKED_ORGANIZER',
+  // #301: a private event is never saved, so never watched either.
+  'EVENT_PRIVATE',
 ] as const satisfies readonly (
-  Exclude<JoinRuleViolation, 'EVENT_FULL'> | 'EVENT_NOT_FULL'
+  Exclude<JoinRuleViolation, 'EVENT_FULL'> | 'EVENT_NOT_FULL' | 'EVENT_PRIVATE'
 )[];
 export type WatchRuleViolation = (typeof WATCH_RULE_VIOLATIONS)[number];
 

@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 
 import { ROUTES } from "@/app/routes"
-import { Button } from "@/components/ui/button"
+import { PremiumButton } from "@/components/hobbyhub/PremiumButton"
 import { cn } from "@/lib/utils"
 
 /** #297: the way to the user's premium from Nastavení and from the profile. */
@@ -25,13 +25,12 @@ export function PremiumSettingsLink({ className }: { className?: string }) {
         </h2>
         <p className="typo-small text-muted-foreground">{t("premium.settings.description")}</p>
       </div>
-      <Button
+      <PremiumButton
         asChild
-        variant="outline"
-        className="max-md:h-11"
+        hasHint={false}
       >
         <Link to={ROUTES.premium}>{t("premium.settings.manage")}</Link>
-      </Button>
+      </PremiumButton>
     </section>
   )
 }
