@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 
 import { EventCard } from "@/components/hobbyhub/EventCard"
+import { eventPhotoOf } from "@/components/hobbyhub/eventPhotoSource"
 import { Loader } from "@/components/hobbyhub/Loader"
 import { cn } from "@/lib/utils"
 
@@ -87,7 +88,7 @@ export function UpcomingEvents({
               min={event.minParticipants}
               max={event.maxParticipants}
               // The title next to it says what the photo shows.
-              photo={event.imageUrl ? { src: event.imageUrl, alt: "" } : undefined}
+              photo={eventPhotoOf(event.imageUrl)}
               activity={event.activity.icon}
             />
           </Link>

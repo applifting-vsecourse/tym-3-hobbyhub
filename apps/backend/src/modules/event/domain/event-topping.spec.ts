@@ -78,14 +78,20 @@ describe('toppingViolations', () => {
 
 describe('isToppedAt', () => {
   const startAt = new Date('2030-01-20T18:00:00Z');
+  const topped = { status: 'PUBLISHED' as const, startAt, toppedAt: NOW };
 
   it('puts the event first until it starts', () => {
-    expect(isToppedAt({ startAt, toppedAt: NOW }, NOW)).toBe(true);
-    expect(isToppedAt({ startAt, toppedAt: NOW }, startAt)).toBe(false);
+    expect(isToppedAt(topped, NOW)).toBe(true);
+    expect(isToppedAt(topped, startAt)).toBe(false);
   });
 
   it('is false for an event never topped', () => {
-    expect(isToppedAt({ startAt, toppedAt: null }, NOW)).toBe(false);
+    expect(isToppedAt({ ...topped, toppedAt: null }, NOW)).toBe(false);
+  });
+
+  // Review of #337: the topping stays spent, but the mark goes.
+  it('is false once the event is cancelled', () => {
+    expect(isToppedAt({ ...topped, status: 'CANCELLED' }, NOW)).toBe(false);
   });
 });
 

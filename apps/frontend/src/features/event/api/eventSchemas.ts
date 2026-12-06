@@ -17,6 +17,7 @@ export const EVENT_LIMITS = {
   placeNameMax: 200,
   chatUrlMax: 500,
   contactMax: 200,
+  accessNoteMax: 500,
   participantsLimit: 500,
 } as const
 
@@ -50,6 +51,7 @@ export const eventSchema = z.object({
   title: z.string(),
   description: z.string(),
   equipment: z.string().nullable(),
+  imageUrl: z.string().nullable(),
   status: z.enum(["DRAFT", "PUBLISHED", "CANCELLED", "FINISHED", "NOT_HELD"]),
   visibility: z.enum(["PUBLIC", "GROUP_ONLY", "PRIVATE"]),
   venueType: z.enum(VENUE_TYPES),
@@ -71,6 +73,7 @@ export const eventSchema = z.object({
   contributionAmount: z.number().nullable(),
   contributionNote: z.string().nullable(),
   externalChatUrl: z.string().nullable(),
+  accessNote: z.string().nullable(),
   contact: z.string().nullable(),
   location: eventLocationSchema.nullable(),
   activity: z.object({ id: z.string(), name: z.string(), icon: z.string() }),
@@ -124,7 +127,11 @@ export type CreateEventInput = {
   contributionNote?: string
   /** Shown to approved participants only. */
   externalChatUrl?: string
+  /** How to get in: only the organizers and the approved participants see it. */
+  accessNote?: string
   contact?: string
+  /** An id of the app's covers or an own WebP data URL; null (an edit) removes the photo, left out keeps it. */
+  imageUrl?: string | null
 }
 
 /**
@@ -286,6 +293,7 @@ export const participantInfoSchema = z.object({
     .refine((url) => /^https?:\/\//i.test(url))
     .nullable(),
   contact: z.string().nullable(),
+  accessNote: z.string().nullable(),
 })
 
 export type ParticipantInfo = z.infer<typeof participantInfoSchema>

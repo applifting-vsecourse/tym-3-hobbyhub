@@ -17,6 +17,31 @@ vi.mock("@/config/env", () => ({
   },
 }))
 
+// The map needs WebGL; a stand-in with a button that moves the pin is enough here.
+vi.mock("@/features/event/components/EventLocationPicker", () => ({
+  EventLocationPicker: ({
+    position,
+    center,
+    onChange,
+  }: {
+    position: { latitude: number; longitude: number } | null
+    center: { latitude: number; longitude: number }
+    onChange: (position: { latitude: number; longitude: number }) => void
+  }) => (
+    <button
+      type="button"
+      onClick={() => onChange({ latitude: 50.5, longitude: 14.5 })}
+    >
+      {position
+        ? `Pin ${position.latitude} ${position.longitude}`
+        : `Map ${center.latitude} ${center.longitude}`}
+    </button>
+  ),
+}))
+
+const urlOf = (input: RequestInfo | URL) =>
+  typeof input === "string" ? input : input instanceof URL ? input.href : input.url
+
 const GEOCODER_ANSWER = {
   features: [
     {
@@ -359,6 +384,7 @@ describe("EventForm on a phone", () => {
       externalOccupiedSpots: 4,
       contributionAmount: 80,
       contributionNote: "na místě",
+      imageUrl: null,
     })
   })
 
@@ -389,6 +415,237 @@ describe("EventForm address suggestions", () => {
     expect(screen.getByLabelText("PSČ")).toHaveValue("182 00")
     expect(screen.getByLabelText("Země")).toHaveValue("Česko")
     expect(screen.getByText("Poloha adresy je uložená, akce se ukáže na mapě.")).toBeInTheDocument()
+  })
+
+  // What the geocoder answers where the pin is put down; the rest is its usual answer.
+  const answerReverse = (answer: () => Response) =>
+    vi
+      .mocked(fetch)
+      .mockImplementation((input) =>
+        Promise.resolve(
+          urlOf(input).includes("/reverse") ? answer() : Response.json(GEOCODER_ANSWER),
+        ),
+      )
+  const CELETNA = {
+    features: [
+      {
+        properties: {
+          name: "Celetná 10",
+          full_address: "Celetná 10, 110 00 Praha, Česko",
+          context: {
+            address: { name: "Celetná 10" },
+            postcode: { name: "110 00" },
+            place: { name: "Praha" },
+            country: { name: "Česko" },
+          },
+          coordinates: { latitude: 50.087, longitude: 14.424 },
+        },
+      },
+    ],
+  }
+
+  it("changes the address to the one found where the pin is dragged", async () => {
+    answerReverse(() => Response.json(CELETNA))
+    const { user } = await renderForm()
+    await pickSuggestedAddress(user)
+
+    await user.click(screen.getByRole("button", { name: /^Pin 50\.1297 14\.4421$/ }))
+
+    expect(await screen.findByRole("button", { name: "Pin 50.5 14.5" })).toBeInTheDocument()
+    await waitFor(() => expect(screen.getByLabelText("Ulice a číslo")).toHaveValue("Celetná 10"))
+    expect(screen.getByLabelText("PSČ")).toHaveValue("110 00")
+    expect(screen.getByRole("combobox", { name: "Najít adresu" })).toHaveTextContent(
+      "Celetná 10, 110 00 Praha, Česko",
+    )
+    expect(screen.getByText("Poloha adresy je uložená, akce se ukáže na mapě.")).toBeInTheDocument()
+  })
+
+  it("sends the moved pin together with the address found there", async () => {
+    answerReverse(() => Response.json(CELETNA))
+    const { onSubmit, user } = await renderForm()
+    await pickSuggestedAddress(user)
+    await user.click(screen.getByRole("combobox", { name: "Aktivita" }))
+    await user.click(await screen.findByRole("option", { name: "Florbal" }))
+    await user.type(screen.getByLabelText("Název"), "Čtvrteční florbal")
+    setValue("Datum", "2030-01-15")
+    setValue("Čas od", "19:00")
+    await user.click(screen.getByRole("button", { name: /^Pin 50\.1297 14\.4421$/ }))
+    await waitFor(() => expect(screen.getByLabelText("Ulice a číslo")).toHaveValue("Celetná 10"))
+    await continueToNextStep(user)
+    await screen.findByText("Krok 2 ze 3 · Kdo a kolik")
+    await continueToNextStep(user)
+    await screen.findByText("Krok 3 ze 3 · Detaily a zveřejnění")
+    await user.type(screen.getByLabelText("Popis akce"), "Rekreační hra.")
+    await user.click(screen.getByRole("button", { name: "Zveřejnit akci" }))
+
+    await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        location: expect.objectContaining({
+          street: "Celetná 10",
+          city: "Praha",
+          postalCode: "110 00",
+          latitude: 50.5,
+          longitude: 14.5,
+        }) as unknown,
+      }),
+    )
+  })
+
+  it("keeps the address and says so when no address is found where the pin is put", async () => {
+    answerReverse(() => Response.json({ features: [] }))
+    const { user } = await renderForm()
+    await pickSuggestedAddress(user)
+
+    await user.click(screen.getByRole("button", { name: /^Pin 50\.1297 14\.4421$/ }))
+
+    expect(await screen.findByText(/K tomuto místu jsme adresu nenašli/)).toBeInTheDocument()
+    expect(screen.getByLabelText("Ulice a číslo")).toHaveValue("Chabařovická 4")
+    expect(screen.getByRole("button", { name: "Pin 50.5 14.5" })).toBeInTheDocument()
+  })
+
+  it("keeps the street and the postcode when only a town is found, and the pin stays after they are edited", async () => {
+    const town = {
+      features: [
+        {
+          properties: {
+            feature_type: "place",
+            name: "Praha",
+            full_address: "Praha, Česko",
+            context: { place: { name: "Praha" }, country: { name: "Česko" } },
+            coordinates: { latitude: 50.1, longitude: 14.45 },
+          },
+        },
+      ],
+    }
+    vi.mocked(fetch).mockImplementation((input) => {
+      const url = urlOf(input)
+      if (!url.includes("/reverse")) return Promise.resolve(Response.json(GEOCODER_ANSWER))
+      return Promise.resolve(Response.json(url.includes("types=address") ? { features: [] } : town))
+    })
+    const { user } = await renderForm()
+    await pickSuggestedAddress(user)
+
+    await user.click(screen.getByRole("button", { name: /^Pin 50\.1297 14\.4421$/ }))
+
+    expect(await screen.findByText(/K tomuto místu jsme adresu nenašli/)).toBeInTheDocument()
+    expect(screen.getByLabelText("Ulice a číslo")).toHaveValue("Chabařovická 4")
+    expect(screen.getByLabelText("PSČ")).toHaveValue("182 00")
+    await user.type(screen.getByLabelText("Ulice a číslo"), "a")
+    expect(screen.getByLabelText("Ulice a číslo")).toHaveValue("Chabařovická 4a")
+    expect(screen.getByRole("button", { name: "Pin 50.5 14.5" })).toBeInTheDocument()
+  })
+
+  it("takes the town found at the pin when it is another one, and drops the street and postcode", async () => {
+    const kolin = {
+      features: [
+        {
+          properties: {
+            feature_type: "place",
+            name: "Kolín",
+            full_address: "Kolín, Česko",
+            context: { place: { name: "Kolín" }, country: { name: "Česko" } },
+            coordinates: { latitude: 50.03, longitude: 15.2 },
+          },
+        },
+      ],
+    }
+    vi.mocked(fetch).mockImplementation((input) => {
+      const url = urlOf(input)
+      if (!url.includes("/reverse")) return Promise.resolve(Response.json(GEOCODER_ANSWER))
+      return Promise.resolve(
+        Response.json(url.includes("types=address") ? { features: [] } : kolin),
+      )
+    })
+    const { user } = await renderForm()
+    await pickSuggestedAddress(user)
+
+    await user.click(screen.getByRole("button", { name: /^Pin 50\.1297 14\.4421$/ }))
+
+    await waitFor(() => expect(screen.getByLabelText("Město")).toHaveValue("Kolín"))
+    expect(screen.getByLabelText("Ulice a číslo")).toHaveValue("")
+    expect(screen.getByLabelText("PSČ")).toHaveValue("")
+    expect(screen.getByRole("button", { name: "Pin 50.5 14.5" })).toBeInTheDocument()
+  })
+
+  it("drops the pin put where no address is found once the town is changed", async () => {
+    answerReverse(() => Response.json({ features: [] }))
+    const { user } = await renderForm()
+    await pickSuggestedAddress(user)
+    await user.click(screen.getByRole("button", { name: /^Pin 50\.1297 14\.4421$/ }))
+    expect(await screen.findByText(/K tomuto místu jsme adresu nenašli/)).toBeInTheDocument()
+
+    await user.clear(screen.getByLabelText("Město"))
+    await user.type(screen.getByLabelText("Město"), "Ostrava")
+
+    expect(screen.queryByRole("button", { name: "Pin 50.5 14.5" })).not.toBeInTheDocument()
+    expect(screen.queryByText(/K tomuto místu jsme adresu nenašli/)).not.toBeInTheDocument()
+  })
+
+  it("keeps the address as it is when the geocoder cannot be reached", async () => {
+    vi.mocked(fetch).mockImplementation((input) =>
+      urlOf(input).includes("/reverse")
+        ? Promise.reject(new Error("offline"))
+        : Promise.resolve(Response.json(GEOCODER_ANSWER)),
+    )
+    const { user } = await renderForm()
+    await pickSuggestedAddress(user)
+
+    await user.click(screen.getByRole("button", { name: /^Pin 50\.1297 14\.4421$/ }))
+
+    expect(await screen.findByRole("button", { name: "Pin 50.5 14.5" })).toBeInTheDocument()
+    expect(screen.getByLabelText("Ulice a číslo")).toHaveValue("Chabařovická 4")
+    expect(screen.queryByText(/K tomuto místu jsme adresu nenašli/)).not.toBeInTheDocument()
+  })
+
+  it("shows the map after a street is picked, and saves the position only once the pin is put down", async () => {
+    const street = {
+      properties: {
+        feature_type: "street",
+        name: "Staroměstské náměstí",
+        full_address: "Staroměstské náměstí, 110 00 Praha, Česko",
+        context: {
+          street: { name: "Staroměstské náměstí" },
+          postcode: { name: "110 00" },
+          place: { name: "Praha" },
+          country: { name: "Česko" },
+        },
+        coordinates: { latitude: 50.0875, longitude: 14.4213 },
+      },
+    }
+    vi.mocked(fetch).mockImplementation((input) =>
+      Promise.resolve(
+        Response.json(urlOf(input).includes("/reverse") ? CELETNA : { features: [street] }),
+      ),
+    )
+    const { user } = await renderForm()
+    await user.click(screen.getByRole("combobox", { name: "Najít adresu" }))
+    await user.type(screen.getByPlaceholderText("Ulice a číslo, město"), "Staromě")
+    await user.click(await screen.findByRole("option", { name: /Staroměstské náměstí, 110 00/ }))
+
+    const map = await screen.findByRole("button", { name: "Map 50.0875 14.4213" })
+    expect(
+      screen.queryByText("Poloha adresy je uložená, akce se ukáže na mapě."),
+    ).not.toBeInTheDocument()
+
+    await user.click(map)
+
+    expect(await screen.findByRole("button", { name: "Pin 50.5 14.5" })).toBeInTheDocument()
+    expect(screen.getByText("Poloha adresy je uložená, akce se ukáže na mapě.")).toBeInTheDocument()
+    await waitFor(() => expect(screen.getByLabelText("Ulice a číslo")).toHaveValue("Celetná 10"))
+  })
+
+  it("shows the map on the town of an event saved without a position", async () => {
+    const { user } = await renderForm({
+      event: {
+        ...EXISTING,
+        location: { ...EXISTING.location!, latitude: null, longitude: null },
+      },
+    })
+
+    expect(await screen.findByRole("button", { name: "Map 50.1297 14.4421" })).toBeInTheDocument()
+    await continueToNextStep(user)
+    expect(await screen.findByText("Krok 2 ze 3 · Kdo a kolik")).toBeInTheDocument()
   })
 
   it("asks the geocoder for Czech addresses of what was typed", async () => {
@@ -510,6 +767,8 @@ const EXISTING: Event = {
   title: "Čtvrteční florbal",
   description: "Přátelský zápas.",
   equipment: null,
+  imageUrl: null,
+  accessNote: null,
   status: "PUBLISHED",
   visibility: "PUBLIC",
   venueType: "PLACE",
@@ -581,6 +840,79 @@ describe("EventForm editing an event", () => {
     expect(onSubmit).toHaveBeenCalledWith(
       expect.objectContaining({ title: "Páteční florbal", activityId: "a-florbal" }),
     )
+  })
+
+  it("saves the photo picked from the app's pictures", async () => {
+    const { onSubmit, user } = await renderForm({ event: EXISTING })
+
+    await continueToNextStep(user)
+    await continueToNextStep(user)
+    await user.click(screen.getByRole("button", { name: "Změnit fotku" }))
+    await user.click(await screen.findByRole("button", { name: "Volejbal" }))
+    await user.click(screen.getByRole("button", { name: "Uložit změny" }))
+
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ imageUrl: "volejbal" }))
+  })
+
+  it("takes the photo away when none is chosen", async () => {
+    const { onSubmit, user } = await renderForm({
+      event: { ...EXISTING, imageUrl: "florbal" },
+    })
+
+    await continueToNextStep(user)
+    await continueToNextStep(user)
+    await user.click(screen.getByRole("button", { name: "Změnit fotku" }))
+    await user.click(await screen.findByRole("button", { name: /Bez fotky/ }))
+    await user.click(screen.getByRole("button", { name: "Uložit změny" }))
+
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ imageUrl: null }))
+  })
+
+  it("shows an older photo that is an address as the chosen one in the picker", async () => {
+    const { user } = await renderForm({
+      event: { ...EXISTING, imageUrl: "https://example.com/photo.jpg" },
+    })
+
+    await continueToNextStep(user)
+    await continueToNextStep(user)
+    expect(document.querySelector('img[src="https://example.com/photo.jpg"]')).not.toBeNull()
+    await user.click(screen.getByRole("button", { name: "Změnit fotku" }))
+
+    const tile = await screen.findByRole("button", { name: /Váš obrázek/ })
+    expect(tile).toHaveAttribute("aria-pressed", "true")
+  })
+
+  it("does not send an older photo that is an address, so the event keeps it", async () => {
+    const { onSubmit, user } = await renderForm({
+      event: { ...EXISTING, imageUrl: "https://example.com/photo.jpg" },
+    })
+
+    await continueToNextStep(user)
+    await continueToNextStep(user)
+    await user.click(screen.getByRole("button", { name: "Uložit změny" }))
+
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.not.objectContaining({ imageUrl: expect.anything() as unknown }),
+    )
+  })
+
+  it("saves the note on how to get in, trimmed, and refuses one over 500 characters", async () => {
+    const { onSubmit, user } = await renderForm({ event: EXISTING })
+
+    const note = screen.getByLabelText(/Jak se dostat dovnitř/)
+    await user.click(note)
+    await user.paste("a".repeat(501))
+    await continueToNextStep(user)
+    expect(await screen.findByText("Maximálně 500 znaků")).toBeInTheDocument()
+    expect(onSubmit).not.toHaveBeenCalled()
+
+    await user.clear(screen.getByLabelText(/Jak se dostat dovnitř/))
+    await user.type(screen.getByLabelText(/Jak se dostat dovnitř/), "  Kód 1234  ")
+    await continueToNextStep(user)
+    await continueToNextStep(user)
+    await user.click(screen.getByRole("button", { name: "Uložit změny" }))
+
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ accessNote: "Kód 1234" }))
   })
 
   it("saves the chat link and the contact, and refuses what does not fit them", async () => {

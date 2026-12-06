@@ -54,7 +54,9 @@ export type Subscription = {
 
 export type Payment = {
   id: string;
-  userId: string;
+  // Null once the owner has deleted the account (#307, ADR-0036): the record
+  // stays as an accounting document.
+  userId: string | null;
   type: PaymentType;
   status: PaymentStatus;
   amount: number;

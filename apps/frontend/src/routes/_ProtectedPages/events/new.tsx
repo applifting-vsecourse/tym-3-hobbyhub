@@ -59,11 +59,14 @@ function NewEventPage() {
       throw error
     }
     toast.success(t("events.form.created"))
-    // #298: offer topping the new event right away.
+    // #298: offer topping the new event right away, if it can be topped: the
+    // detail shows the offer only for a published public event, and nothing
+    // else would take the flag out of the address.
+    const isToppable = event.status === "PUBLISHED" && event.visibility === "PUBLIC"
     await navigate({
       to: "/events/$eventId",
       params: { eventId: event.id },
-      search: { top: true },
+      search: isToppable ? { top: true } : {},
     })
   }
 

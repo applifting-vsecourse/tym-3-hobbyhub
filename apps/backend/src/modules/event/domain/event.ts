@@ -13,7 +13,20 @@ export const EVENT_CANCELLATION_NOTE_MAX_LENGTH = 500;
 export const EVENT_HIDDEN_REASON_MIN_LENGTH = 10;
 export const EVENT_HIDDEN_REASON_MAX_LENGTH = 500;
 export const EVENT_CHAT_URL_MAX_LENGTH = 500;
+
+// #319: the photo of an event, the same as a profile cover: the id of one of the
+// app's covers, or the organizer's own picture, converted to WebP in the browser
+// and kept as a data URL. The limit counts the picture, not its base64 text.
+export const EVENT_IMAGE_MAX_BYTES = 2 * 1024 * 1024;
+export const EVENT_IMAGE_DATA_PREFIX = 'data:image/webp;base64,';
+// The longest data URL of a picture of that size (base64 is 4 characters for 3 bytes).
+export const EVENT_IMAGE_MAX_LENGTH =
+  EVENT_IMAGE_DATA_PREFIX.length + Math.ceil(EVENT_IMAGE_MAX_BYTES / 3) * 4;
+export const EVENT_IMAGE_PATTERN =
+  /^(?:[a-z0-9-]{1,40}|data:image\/webp;base64,[A-Za-z0-9+/]+={0,2})$/;
 export const EVENT_CONTACT_MAX_LENGTH = 200;
+// #318: how to get in, shown to the approved participants and the organizers.
+export const EVENT_ACCESS_NOTE_MAX_LENGTH = 500;
 // Decimal(10, 2)
 export const EVENT_CONTRIBUTION_MAX_AMOUNT = 99_999_999.99;
 export const EVENT_STREET_MAX_LENGTH = 200;
@@ -122,6 +135,8 @@ export type Event = Occupancy & {
   title: string;
   description: string;
   equipment: string | null;
+  // #319: the photo of the event, see EVENT_IMAGE_PATTERN.
+  imageUrl: string | null;
   status: EventStatus;
   visibility: EventVisibility;
   venueType: VenueType;
@@ -141,6 +156,7 @@ export type Event = Occupancy & {
   // `ParticipantEventInfo`. Never in the public detail.
   contact: string | null;
   externalChatUrl: string | null;
+  accessNote: string | null;
   location: EventLocation | null;
   activity: Activity;
   organizerId: string;
@@ -278,6 +294,10 @@ export type CreateEventData = {
   contributionNote?: string;
   contact?: string;
   externalChatUrl?: string;
+  // The id of an app's cover or an own picture; null (an edit) removes it, and
+  // an edit that leaves it out keeps the one the event has.
+  imageUrl?: string | null;
+  accessNote?: string;
 };
 
 export type EventRuleViolation =
@@ -800,6 +820,7 @@ export type ParticipantEventInfo = {
   organizerName: string;
   contact: string | null;
   externalChatUrl: string | null;
+  accessNote: string | null;
 };
 
 export type EventDetail = EventListItem & {
@@ -886,7 +907,7 @@ export type AdminEventDetail = {
   organizer: { id: string; name: string; email: string };
   group: { id: string; name: string } | null;
   // #298, ADR-0037: whether, when and by whom the event was topped; `isActive`
-  // while it still puts the event first (until the start).
+  // while it still puts the event first (published, until the start).
   topping: {
     toppedAt: Date;
     toppedBy: { id: string; name: string };

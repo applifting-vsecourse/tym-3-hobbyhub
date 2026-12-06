@@ -12,7 +12,9 @@ import {
 import {
   AssignableGroupRole,
   CreateGroupData,
+  currentPositionOf,
   GroupRole as DomainGroupRole,
+  GeoPoint,
   Group,
   GroupAccess,
   GroupDiscoverFilter,
@@ -614,6 +616,96 @@ export class GroupRepository {
       user.temporaryLocationValidUntil > now &&
       Boolean(user.temporaryCity?.trim());
     return isTemporaryValid ? user.temporaryCity : user.homeCity;
+  }
+
+  // #305: where the person is now, for ordering by distance (the temporary
+  // place while valid, else home). Private: only used inside the query.
+  async getUserPosition(userId: string, now: Date): Promise<GeoPoint | null> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        homeLatitude: true,
+        homeLongitude: true,
+        temporaryLatitude: true,
+        temporaryLongitude: true,
+        temporaryLocationValidUntil: true,
+      },
+    });
+    if (!user) return null;
+    const point = (
+      latitude: Prisma.Decimal | null,
+      longitude: Prisma.Decimal | null,
+    ): GeoPoint | null =>
+      latitude !== null && longitude !== null
+        ? { latitude: latitude.toNumber(), longitude: longitude.toNumber() }
+        : null;
+    return currentPositionOf(
+      {
+        home: point(user.homeLatitude, user.homeLongitude),
+        temporary: point(user.temporaryLatitude, user.temporaryLongitude),
+        temporaryValidUntil: user.temporaryLocationValidUntil,
+      },
+      now,
+    );
+  }
+
+  // #305 "Podobné skupiny": discoverable groups whose activity is in the same
+  // category as this group's, never the group itself. Nearest to `from` first
+  // (groups without a place after those with one), then the biggest; without
+  // `from` the biggest first. SQL picks and orders the ids; Prisma loads the
+  // rows and applies the visibility rules again, as in the discover list.
+  async listSimilarGroups(
+    groupId: string,
+    userId: string | undefined,
+    from: GeoPoint | null,
+    limit: number,
+    hiddenManagerIds: string[] = [],
+  ): Promise<Group[]> {
+    const notMemberOf = userId
+      ? Prisma.sql`AND NOT EXISTS (
+          SELECT 1 FROM "group_membership" mine
+          WHERE mine."groupId" = g."id" AND mine."userId" = ${userId})`
+      : Prisma.empty;
+    const notRunBy =
+      hiddenManagerIds.length > 0
+        ? Prisma.sql`AND NOT EXISTS (
+            SELECT 1 FROM "group_membership" runs
+            WHERE runs."groupId" = g."id"
+              AND runs."role" IN ('OWNER', 'ADMIN')
+              AND runs."userId" IN (${Prisma.join(hiddenManagerIds)}))`
+        : Prisma.empty;
+    const members = Prisma.sql`(SELECT count(*) FROM "group_membership" c WHERE c."groupId" = g."id")`;
+    const order = from
+      ? Prisma.sql`(6371 * 2 * asin(sqrt(
+          power(sin(radians(g."locationLatitude"::float8 - ${from.latitude}) / 2), 2)
+          + cos(radians(${from.latitude})) * cos(radians(g."locationLatitude"::float8))
+          * power(sin(radians(g."locationLongitude"::float8 - ${from.longitude}) / 2), 2)))) ASC NULLS LAST,
+          ${members} DESC, g."id" ASC`
+      : Prisma.sql`${members} DESC, g."id" ASC`;
+    const rows = await this.prisma.$queryRaw<{ id: string }[]>`
+      SELECT g."id" FROM "group" g
+      JOIN "activity" a ON a."id" = g."activityId"
+      WHERE g."visibility" = 'PUBLIC' AND g."status" = 'ACTIVE'
+        AND g."id" <> ${groupId}
+        AND a."categoryId" = (
+          SELECT va."categoryId" FROM "group" v
+          JOIN "activity" va ON va."id" = v."activityId"
+          WHERE v."id" = ${groupId})
+        ${notMemberOf}
+        ${notRunBy}
+      ORDER BY ${order}
+      LIMIT ${limit}`;
+    const ids = rows.map((row) => row.id);
+    if (ids.length === 0) return [];
+    const groups = await this.prisma.group.findMany({
+      where: { ...discoverableBy(userId, hiddenManagerIds), id: { in: ids } },
+      include: groupInclude(hiddenManagerIds),
+    });
+    const byId = new Map(groups.map((group) => [group.id, group]));
+    return ids.flatMap((id) => {
+      const group = byId.get(id);
+      return group ? [mapPrismaGroupToDomain(group)] : [];
+    });
   }
 
   // #238: every group for the administration, newest first, by name.
