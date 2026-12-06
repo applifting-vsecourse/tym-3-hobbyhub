@@ -199,7 +199,7 @@ Co ostatní vidí o jednom konkrétním člověku („dotyčném“). Záleží 
 - **Akce přátel** ([#226][226]): nadcházející akce, na které jdou nebo které pořádají přátelé s povoleným přepínačem „Přátelé vidí moje budoucí akce“, každá jednou a se jmény těch přátel. Jen akce, které vlastník sám vidět smí.
 - **Export vlastních dat** ([#307][307], [ADR-0036](../adr/adr-0036.md)) dostane jen vlastník účtu, nikdy nikdo jiný ani superadmin: ZIP s CSV za profil, členství ve skupinách, akce (pořádané, účasti, žádosti, „Zajímá mě“), texty, které sám napsal, jeho hodnocení (`ratings.csv`) a předplatné s platbami (`subscription.csv`: částky, stavy, období). Jen jeho data: u řádků je název akce nebo skupiny, ale ne jména, e-maily ani slova jiných lidí; u jeho slovního hodnocení není, koho hodnotil.
 - **Smazaný účet neexistuje** ([#307][307], [ADR-0036](../adr/adr-0036.md)). Smaže se okamžitě a celý, včetně slovních hodnocení, která dal i dostal, a nahlášení, která podal nebo která se ho týkají. Nikde nezůstane jako „smazaný uživatel“; akce a skupiny, které spolupořádal, přejdou na dalšího organizátora nebo správce.
-- **Lokalitu, dojezd, rok narození, věk a pohlaví nevidí nikdo** kromě vlastníka účtu. Ani přítel, ani organizátor akce, na kterou je člověk přihlášený. Věk a pohlaví se ostatním ukazují jen souhrnně ve složení účastníků akce, v rozpětí a jen tomu, kdo nevidí jmenný seznam ([#45][45]).
+- **Lokalitu, dojezd, rok narození, věk a pohlaví nevidí nikdo** kromě vlastníka účtu. Ani přítel, ani organizátor akce, na kterou je člověk přihlášený. Věk a pohlaví se ostatním ukazují jen souhrnně ve složení účastníků akce, v rozpětí a jen tomu, kdo nevidí jmenný seznam ([#45][45]). Pohlaví ukáže Najdi parťáka, jen když ho tam člověk sám ukazuje; lokalitu jen jako pásmo vzdálenosti ([#302][302]).
 - **Přesné datum narození aplikace nezná.** Drží jen rok, věk ve složení účastníků je proto přesný na rok ([#174][174], [ADR-0016](../adr/adr-0016.md)).
 - **E-mailovou adresu nevidí nikdo**, ani organizátor u svého účastníka.
 - **Historie akcí**, kde člověk byl a co pořádal, je až pro přátele. To je hlavní věc, kterou přátelství přináší. Jméno organizátora je i tak veřejné přes detail akce ([#8][8]).
@@ -214,6 +214,29 @@ Co ostatní vidí o jednom konkrétním člověku („dotyčném“). Záleží 
 - **„Od 3“:** pod třemi odkrytými hodnoceními nevidí ostatní ani průměr, ani počet. Vlastník svá čísla vidí vždy ve vlastním profilu a v přehledu „Moje hodnocení“; svůj veřejný profil vidí stejně jako ostatní.
 - **Že můžu organizátora ještě ohodnotit** ([#234][234]) se dozvím jen já sám: v přehledu svých přihlášek a v detailu akce, na které jsem měl schválené místo, dokud běží lhůta a hodnocení jsem neodeslal. Nikdo jiný, ani organizátor, nevidí, kdo ještě hodnotit může a kdo už hodnotil; organizátor se to dozví až po konci lhůty z odkrytých hodnocení. Přehled „Moje hodnocení“ je dostupný jen z vlastního profilu a ukazuje výhradně řádky „Hodnocení, která obdržel“ a „Hodnocení, která sám dal“ z tabulky výše.
 - **Kolik účastníků můžu ještě ohodnotit** ([#235][235]) vidí jen hlavní organizátor sám: v přehledu akcí, které pořádá, a v detailu akce, dokud běží lhůta. Spoluorganizátoři ani účastníci to nevidí a účastník se nedozví, jestli už ho organizátor ohodnotil. Rozpracované hodnocení (vybrané, ale neodeslané hvězdičky) zůstává jen na otevřené stránce organizátora a nikam se neukládá. V seznamu k hodnocení nejsou spoluorganizátoři, lidé zablokovaní s organizátorem ani smazané účty.
+
+## Najdi parťáka
+
+Karta člověka v balíčku Najdi parťáka ([#302][302], [ADR-0038](../adr/adr-0038.md)). V balíčku je jen ten, kdo funkci sám zapnul, a vidí ho jen hledající, který ji má také zapnutou, sdílí s ním aspoň jednu aktivitu a má ho v okruhu svého dojezdu.
+
+- **Hledající:** přihlášený se zapnutým Najdi parťáka.
+- **Ostatní:** kdokoli jiný, i přítel; balíček ani karta pro něj neexistují.
+
+| Pole                                                           | Hledající       | Ostatní | Superadmin | Zablokovaný | Zdroj                                       |
+| -------------------------------------------------------------- | --------------- | ------- | ---------- | ----------- | ------------------------------------------- |
+| Přezdívka, fotka, obrázek v záhlaví, bio                       | ✅              | ❌      | ❌         | ❌          | [#302][302], [ADR-0038](../adr/adr-0038.md) |
+| Společné aktivity a jeho úroveň v nich                         | ✅              | ❌      | ❌         | ❌          | [#302][302], [ADR-0038](../adr/adr-0038.md) |
+| Vzdálenost v pásmu: do 5, 5–15, 15–30, přes 30 km              | ✅              | ❌      | ❌         | ❌          | [#302][302], [ADR-0038](../adr/adr-0038.md) |
+| Společné aktivní skupiny                                       | ✅              | ❌      | ❌         | ❌          | [#302][302], [ADR-0038](../adr/adr-0038.md) |
+| Počet odehraných akcí                                          | ✅              | ❌      | ❌         | ❌          | [#302][302], [ADR-0038](../adr/adr-0038.md) |
+| Pohlaví                                                        | když ho ukazuje | ❌      | ❌         | ❌          | [#302][302], [ADR-0038](../adr/adr-0038.md) |
+| Moje „Chci hrát spolu“ a „Přeskočit“, kolik mi jich dnes zbývá | jen své         | ❌      | ❌         | ❌          | [#302][302], [ADR-0038](../adr/adr-0038.md) |
+| Komu se líbím                                                  | ❌              | ❌      | ❌         | ❌          | [#302][302], [ADR-0038](../adr/adr-0038.md) |
+
+- **Nikdy na kartě:** věk, rok narození, adresa, přesná poloha ani přesná vzdálenost. Pásmo vzdálenosti počítá server z domovských adres obou a posílá jen pásmo.
+- **Pohlaví** je na kartě jen u toho, kdo zapnul „Ukázat moje pohlaví“. Filtrovat podle pohlaví smí jen ten, kdo své pohlaví ukazuje, a filtr najde jen lidi, kteří ho ukazují také. Jinde v aplikaci pohlaví dál nevidí nikdo.
+- **Odpovědi jsou tiché:** nikdo nepozná, že ho někdo přeskočil nebo že se mu líbí. Teprve když oba zvolí „Chci hrát spolu“, stanou se přáteli a oba dostanou upozornění v aplikaci se jménem toho druhého (bez e-mailu). Od té chvíle platí řádky pro přítele v tabulce Profil uživatele.
+- **Zablokovaní** jedním či druhým směrem se v balíčku nepotkají. Koho jsem nahlásil, už mi balíček neukáže.
 
 ## Skupina
 
@@ -340,3 +363,4 @@ Uživatel nahlásí akci nebo jiného uživatele a správce nahlášení vyřizu
 [305]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/305
 [318]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/318
 [307]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/307
+[302]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/302
