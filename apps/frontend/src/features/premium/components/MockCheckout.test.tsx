@@ -29,6 +29,7 @@ const CHECKOUT = {
   currency: "CZK",
   description: "HobbyHub Premium – 1 month",
   isVerification: false,
+  eventPurpose: null,
   testCards: [
     { number: "4242424242424242", behaviour: "SUCCEEDS" },
     { number: "4000000000000002", behaviour: "DECLINED" },
@@ -133,5 +134,14 @@ describe("MockCheckout", () => {
     expect(
       await screen.findByText("Ověřovací platba: částka se vám hned vrátí."),
     ).toBeInTheDocument()
+  })
+
+  // #334: a payment for an event says what it is for, in the user's language.
+  it("says the payment is for promoting an event", async () => {
+    server(json(200, { ...CHECKOUT, amount: 2900, eventPurpose: "EVENT_PROMOTION" }))
+    await renderCheckout()
+
+    expect(await screen.findByText("HobbyHub – propagace akce")).toBeInTheDocument()
+    expect(screen.queryByText(/předplatné/)).not.toBeInTheDocument()
   })
 })

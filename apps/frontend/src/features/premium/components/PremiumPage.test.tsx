@@ -342,4 +342,27 @@ describe("PremiumPage", () => {
     ).toHaveAttribute("href", "/events/e1")
     expect(screen.getByText("29 Kč")).toBeInTheDocument()
   })
+
+  it("lists a promotion over the monthly limit among the payments, linked to its event", async () => {
+    server({
+      "GET subscription": () => json(200, ACTIVE),
+      "GET subscription/payments": () =>
+        json(200, [
+          {
+            ...PAID,
+            id: "pay3",
+            type: "EVENT_PROMOTION",
+            amount: 2900,
+            periodStart: null,
+            periodEnd: null,
+            event: { id: "e2", title: "Nohejbal na Ladronce" },
+          },
+        ]),
+    })
+    await renderPage()
+
+    expect(
+      await screen.findByRole("link", { name: "Propagace akce Nohejbal na Ladronce" }),
+    ).toHaveAttribute("href", "/events/e2")
+  })
 })

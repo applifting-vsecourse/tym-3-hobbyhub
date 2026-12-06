@@ -146,9 +146,11 @@ function CheckoutForm({
         {/* The shop's description comes in one language; the page says it in the user's. */}
         <span className="typo-body text-muted-foreground">
           {t(
-            checkout.isVerification
-              ? "premium.gateway.purpose.verification"
-              : "premium.gateway.purpose.subscription",
+            checkout.eventPurpose
+              ? `premium.gateway.purpose.${checkout.eventPurpose}`
+              : checkout.isVerification
+                ? "premium.gateway.purpose.verification"
+                : "premium.gateway.purpose.subscription",
           )}
         </span>
         <span className="typo-h2 text-foreground">{amount}</span>

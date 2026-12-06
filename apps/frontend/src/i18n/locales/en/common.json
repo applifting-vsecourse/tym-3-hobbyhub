@@ -558,6 +558,47 @@
     "once": "Each event can be promoted only once. If you cancel it afterwards, the promotion is not returned.",
     "open": "Promote event",
     "openPromoted": "Event promotion",
+    "paid": {
+      "allSpent": "This month you have used all promotions, those included and those paid for. You will have more on {{date}} with the next paid month.",
+      "back": "Back",
+      "continue": "Continue to payment",
+      "failed": "The payment could not be started. Please try again.",
+      "outcome": {
+        "CANCELLED": "You cancelled the payment. The event is not promoted and you paid nothing.",
+        "FAILED": "The payment did not go through, the event is not promoted. Try again, perhaps with another card.",
+        "REFUNDED": "The payment went through, but the event could no longer be promoted: it started, filled up, was cancelled or hidden, is promoted already, or there is nobody to reach. We are returning the money.",
+        "SUCCEEDED": "Paid. The event is promoted and the invitations are on their way.",
+        "error": "The payment result could not be verified. You will see how it ended in the payment history on the Premium page.",
+        "finishing": "Finishing the payment…",
+        "succeededCounted_few": "Paid. The event is promoted and invitations go to {{count}} people.",
+        "succeededCounted_one": "Paid. The event is promoted and the invitation goes to {{count}} person.",
+        "succeededCounted_other": "Paid. The event is promoted and invitations go to {{count}} people.",
+        "succeededFew": "Paid. The event is promoted and invitations go to fewer than 5 people."
+      },
+      "summary": {
+        "cap_few": "At most {{limit}} events a month can be promoted for a price; you have {{count}} left this month.",
+        "cap_one": "At most {{limit}} events a month can be promoted for a price; you have {{count}} left this month.",
+        "cap_other": "At most {{limit}} events a month can be promoted for a price; you have {{count}} left this month.",
+        "event": "Event",
+        "figureText": "once, by card at the payment gateway",
+        "label": "The event gets",
+        "labelValue": "the label “Promoted event”",
+        "reach": "Invitation goes to",
+        "reachCounted_few": "{{count}} people nearby",
+        "reachCounted_one": "{{count}} person nearby",
+        "reachCounted_other": "{{count}} people nearby",
+        "reachFew": "fewer than 5 people nearby",
+        "refund": "If you cancel the event or change its time or place, the money is not returned. Should it become impossible to promote while you pay, we return it.",
+        "submit": "Pay {{price}}",
+        "title": "Payment summary"
+      },
+      "teaserText": "You can promote this event right away for {{price}}.",
+      "teaserTitle": "Don’t want to wait?",
+      "tooFew": "A promotion would now reach fewer than 5 people, so it is not offered for a price: it would not be worth it. You will have included promotions again on {{date}}.",
+      "used": "The promotions included in premium are used for this month. You will have more on {{date}}.",
+      "wait": "I’ll wait for the next month",
+      "willReach": "people would be invited to your event"
+    },
     "promotedOn": "You promoted the event on {{date}}. It cannot be promoted again.",
     "reached": "people were invited to your event",
     "remaining_few": "You have {{count}} of {{limit}} promotions left until {{date}}.",
@@ -573,6 +614,7 @@
       "invitedFew": "fewer than 5 invited",
       "loadError": "The use of promotions could not be loaded.",
       "loading": "Loading promotions",
+      "paid": "Paid",
       "title": "Event promotions"
     },
     "violations": {
@@ -2574,6 +2616,8 @@
       "pay": "Pay {{amount}}",
       "processing": "Checking the payment with the bank…",
       "purpose": {
+        "EVENT_PROMOTION": "HobbyHub – event promotion",
+        "EVENT_TOPPING": "HobbyHub – event topping",
         "subscription": "HobbyHub Premium – 1-month subscription",
         "verification": "HobbyHub Premium – card verification"
       },
@@ -2610,9 +2654,11 @@
       "loading": "Loading payments",
       "paid": "Paid",
       "period": "{{from}} – {{to}}",
+      "promotionOf": "Promotion of {{title}}",
       "title": "Payments",
       "toppingOf": "Topping of {{title}}",
       "type": {
+        "EVENT_PROMOTION": "Event promotion",
         "EVENT_TOPPING": "Event topping",
         "INITIAL": "One-month subscription",
         "RENEWAL": "Subscription renewal"

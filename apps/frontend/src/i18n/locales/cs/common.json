@@ -561,6 +561,47 @@
     "once": "Každou akci jde propagovat jen jednou. Když ji pak zrušíte, propagace se nevrací.",
     "open": "Propagovat akci",
     "openPromoted": "Propagace akce",
+    "paid": {
+      "allSpent": "Tento měsíc jste využili všechny propagace v ceně i ty za příplatek. Další budete mít {{date}} s novým zaplaceným měsícem.",
+      "back": "Zpět",
+      "continue": "Pokračovat k platbě",
+      "failed": "Platbu se nepodařilo zahájit. Zkuste to prosím znovu.",
+      "outcome": {
+        "CANCELLED": "Platbu jste zrušili. Akce není propagovaná a nic jste nezaplatili.",
+        "FAILED": "Platba neprošla, akce není propagovaná. Zkuste to znovu, třeba s jinou kartou.",
+        "REFUNDED": "Platba prošla, ale akci už nešlo propagovat: mezitím začala, zaplnila se, byla zrušena nebo skryta, už je propagovaná, nebo není koho oslovit. Peníze vám vracíme.",
+        "SUCCEEDED": "Zaplaceno. Akce je propagovaná a pozvánky jsou na cestě.",
+        "error": "Výsledek platby se nepodařilo ověřit. Jak dopadla, uvidíte v historii plateb na stránce Premium.",
+        "finishing": "Dokončujeme platbu…",
+        "succeededCounted_few": "Zaplaceno. Akce je propagovaná a pozvánky jdou {{count}} lidem.",
+        "succeededCounted_one": "Zaplaceno. Akce je propagovaná a pozvánka jde {{count}} člověku.",
+        "succeededCounted_other": "Zaplaceno. Akce je propagovaná a pozvánky jdou {{count}} lidem.",
+        "succeededFew": "Zaplaceno. Akce je propagovaná a pozvánky jdou méně než 5 lidem."
+      },
+      "summary": {
+        "cap_few": "Za příplatek jde propagovat nejvýš {{limit}} akce za měsíc, tento měsíc vám zbývají {{count}}.",
+        "cap_one": "Za příplatek jde propagovat nejvýš {{limit}} akce za měsíc, tento měsíc vám zbývá {{count}}.",
+        "cap_other": "Za příplatek jde propagovat nejvýš {{limit}} akce za měsíc, tento měsíc vám zbývá {{count}}.",
+        "event": "Akce",
+        "figureText": "jednorázově, kartou na platební bráně",
+        "label": "Akce získá",
+        "labelValue": "označení „Propagovaná akce“",
+        "reach": "Pozvánku dostane",
+        "reachCounted_few": "{{count}} lidé z okolí",
+        "reachCounted_one": "{{count}} člověk z okolí",
+        "reachCounted_other": "{{count}} lidí z okolí",
+        "reachFew": "méně než 5 lidí z okolí",
+        "refund": "Když akci zrušíte nebo změníte termín či místo, peníze se nevracejí. Kdyby ji během placení už nešlo propagovat, vrátíme je.",
+        "submit": "Zaplatit {{price}}",
+        "title": "Shrnutí platby"
+      },
+      "teaserText": "Tuto akci můžete propagovat hned za {{price}}.",
+      "teaserTitle": "Nechcete čekat?",
+      "tooFew": "Tuto akci by propagace teď poslala méně než 5 lidem. Za příplatek ji proto nenabízíme, nestála by vám za to. Propagace v ceně budete mít znovu {{date}}.",
+      "used": "Propagace v ceně jsou na tento měsíc využité. Další budete mít {{date}}.",
+      "wait": "Počkám na nový měsíc",
+      "willReach": "lidí by dostalo pozvánku na vaši akci"
+    },
     "promotedOn": "Akci jste propagovali {{date}}. Podruhé to nejde.",
     "reached": "lidí dostalo pozvánku na vaši akci",
     "remaining_few": "Do {{date}} vám zbývají {{count}} propagace z {{limit}}.",
@@ -576,6 +617,7 @@
       "invitedFew": "méně než 5 pozvaných",
       "loadError": "Využití propagací se nepodařilo načíst.",
       "loading": "Načítáme propagace",
+      "paid": "Zaplacená",
       "title": "Propagace akcí"
     },
     "violations": {
@@ -2624,6 +2666,8 @@
       "pay": "Zaplatit {{amount}}",
       "processing": "Ověřujeme platbu u banky…",
       "purpose": {
+        "EVENT_PROMOTION": "HobbyHub – propagace akce",
+        "EVENT_TOPPING": "HobbyHub – topování akce",
         "subscription": "HobbyHub Premium – předplatné na 1 měsíc",
         "verification": "HobbyHub Premium – ověření karty"
       },
@@ -2660,9 +2704,11 @@
       "loading": "Načítáme platby",
       "paid": "Zaplaceno",
       "period": "{{from}} – {{to}}",
+      "promotionOf": "Propagace akce {{title}}",
       "title": "Platby",
       "toppingOf": "Topování akce {{title}}",
       "type": {
+        "EVENT_PROMOTION": "Propagace akce",
         "EVENT_TOPPING": "Topování akce",
         "INITIAL": "Předplatné na měsíc",
         "RENEWAL": "Obnovení předplatného"

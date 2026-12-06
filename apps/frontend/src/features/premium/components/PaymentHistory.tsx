@@ -15,7 +15,7 @@ import type { Payment } from "@/features/premium/api/premiumSchemas"
 
 /**
  * #297, ADR-0032: the user's paid and failed payments, newest first: for
- * premium, and #299 for toppings over the monthly limit.
+ * premium, and #299 for toppings, #334 for promotions over the monthly limit.
  */
 export function PaymentHistory() {
   const { t } = useTranslation()
@@ -86,7 +86,12 @@ function PaymentRow({ payment }: { payment: Payment }) {
             params={{ eventId: payment.event.id }}
             className="truncate typo-label-lg text-foreground underline-offset-4 hover:underline"
           >
-            {t("premium.payments.toppingOf", { title: payment.event.title })}
+            {t(
+              payment.type === "EVENT_PROMOTION"
+                ? "premium.payments.promotionOf"
+                : "premium.payments.toppingOf",
+              { title: payment.event.title },
+            )}
           </Link>
         ) : (
           <span className="typo-label-lg text-foreground">

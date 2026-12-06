@@ -15,6 +15,7 @@ import type { PromotionUsage } from "@/features/event-promotion/api/eventPromoti
 /**
  * #300: the promotions of the paid month on the page of premium: how many are
  * left, and which events the others went to. For someone with premium only.
+ * #334: one paid for over the monthly limit says so.
  */
 export function EventPromotionUsage({ userId }: { userId: string }) {
   const { t } = useTranslation()
@@ -79,7 +80,7 @@ function Usage({ usage }: { usage: PromotionUsage }) {
         <p className="typo-body text-muted-foreground">{t("eventPromotion.usage.empty")}</p>
       ) : (
         <ul className="flex flex-col divide-y divide-border">
-          {usage.promotions.map(({ eventId, eventTitle, promotedAt, recipients }) => (
+          {usage.promotions.map(({ eventId, eventTitle, promotedAt, recipients, isPaid }) => (
             <li key={eventId}>
               <Link
                 to="/events/$eventId"
@@ -94,6 +95,8 @@ function Usage({ usage }: { usage: PromotionUsage }) {
                       recipients.size === "COUNTED"
                         ? t("eventPromotion.usage.invited", { number: recipients.count })
                         : t("eventPromotion.usage.invitedFew"),
+                      // #334: bought over the monthly limit.
+                      ...(isPaid ? [t("eventPromotion.usage.paid")] : []),
                     ].join(" · ")}
                   </span>
                 </span>

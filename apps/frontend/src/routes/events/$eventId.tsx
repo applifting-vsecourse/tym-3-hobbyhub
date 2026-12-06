@@ -26,6 +26,7 @@ import { InterestAction } from "@/features/event-interest/components/InterestAct
 import { useToggleEventInterest } from "@/features/event-interest/hooks/useToggleEventInterest"
 import { useToggleFreeSpotWatch } from "@/features/event-interest/hooks/useToggleFreeSpotWatch"
 import { PromoteEventAction } from "@/features/event-promotion/components/PromoteEventAction"
+import { PromotionCheckoutOutcome } from "@/features/event-promotion/components/PromotionCheckoutOutcome"
 import { TopEventAction } from "@/features/event-topping/components/TopEventAction"
 import { ToppingCheckoutOutcome } from "@/features/event-topping/components/ToppingCheckoutOutcome"
 import { eventDetailQueryOptions } from "@/features/event/api/eventDetailQueryOptions"
@@ -59,10 +60,12 @@ import { ReportAction } from "@/features/report/components/ReportAction"
 
 // #301: the invite link of a private event; #298: `top` offers topping right
 // after the event was created; #299: `checkout` is the signed result the
-// payment gateway sends the user back with after paying for a topping.
+// payment gateway sends the user back with after paying for a topping;
+// #334: `pay=promotion` says it paid for a promotion instead.
 const eventDetailSearchSchema = inviteSearchSchema.extend({
   top: z.boolean().optional(),
   checkout: z.string().optional(),
+  pay: z.enum(["promotion"]).optional(),
 })
 
 export const Route = createFileRoute("/events/$eventId")({
@@ -84,7 +87,7 @@ const pinOf = (event: EventDetailData) => ({
 // a signed-in user asks to join right on the page (F-06.1).
 function EventDetailPage() {
   const { eventId } = Route.useParams()
-  const { invite, top: isToppingOffered = false, checkout } = Route.useSearch()
+  const { invite, top: isToppingOffered = false, checkout, pay } = Route.useSearch()
   const navigate = useNavigate()
   const navigateHere = Route.useNavigate()
   // The offer is shown once; the invite link, if any, stays in the address.
@@ -94,9 +97,20 @@ function EventDetailPage() {
   )
   const dropCheckout = useCallback(
     () =>
-      void navigateHere({ search: (prev) => ({ ...prev, checkout: undefined }), replace: true }),
+      void navigateHere({
+        search: (prev) => ({ ...prev, checkout: undefined, pay: undefined }),
+        replace: true,
+      }),
     [navigateHere],
   )
+  // The page keeps the result the gateway brought: dropping it from the
+  // address must not drop what came of it with it (review of #299).
+  const [paidResult, setPaidResult] = useState<{ result: string; isPromotion: boolean } | null>(
+    null,
+  )
+  if (checkout && paidResult?.result !== checkout) {
+    setPaidResult({ result: checkout, isPromotion: pay === "promotion" })
+  }
   const { t, i18n } = useTranslation()
   const location = useLocation()
   const { user, isPending: isSessionPending } = useSession()
@@ -319,12 +333,19 @@ function EventDetailPage() {
           to={ROUTES.events}
           label={t("events.detail.back")}
         />
-        {checkout && user ? (
+        {paidResult && user ? (
           <div className="mb-6">
-            <ToppingCheckoutOutcome
-              result={checkout}
-              onHandled={dropCheckout}
-            />
+            {paidResult.isPromotion ? (
+              <PromotionCheckoutOutcome
+                result={paidResult.result}
+                onHandled={dropCheckout}
+              />
+            ) : (
+              <ToppingCheckoutOutcome
+                result={paidResult.result}
+                onHandled={dropCheckout}
+              />
+            )}
           </div>
         ) : null}
         {eventQuery.isPending ? (
