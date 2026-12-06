@@ -1,6 +1,6 @@
 import type { Event, EventListItem } from './event';
 
-// #298, ADR-0036: topping an event ("topování"). The main organizer with
+// #298, ADR-0037: topping an event ("topování"). The main organizer with
 // premium spends one of the toppings of their paid month on an event; until
 // the event starts it comes first in the lists that sort by time and in "Top
 // akce", and it says "Propagováno" wherever it is shown. A topping is spent
@@ -10,7 +10,7 @@ import type { Event, EventListItem } from './event';
 // How many toppings one paid month of premium gives.
 export const TOPPINGS_PER_MONTH = 3;
 
-// #299, ADR-0037: one more topping, once those of the month are spent, costs
+// #299, ADR-0038: one more topping, once those of the month are spent, costs
 // 29 Kč (in haléře), paid at the gateway for one event.
 export const PAID_TOPPING_PRICE = 2900;
 export const PAID_TOPPING_CURRENCY = 'CZK';
@@ -73,7 +73,7 @@ export const toppingViolations = (
 };
 
 /**
- * #299, ADR-0037: paying for a topping. The same event rules as topping with
+ * #299, ADR-0038: paying for a topping. The same event rules as topping with
  * one the month includes; sold only to premium, and only once the month's are
  * spent.
  */
@@ -93,7 +93,7 @@ export const paidToppingViolations = (
 };
 
 /**
- * #299, ADR-0037: whether a topping paid for still tops the event once the
+ * #299, ADR-0038: whether a topping paid for still tops the event once the
  * gateway says it is paid; if not, the money is returned. The month's
  * toppings no longer matter then: one that came free meanwhile stays unspent.
  */
@@ -112,7 +112,7 @@ export const isToppedAt = (
 ): boolean =>
   event.toppedAt !== null && event.startAt.getTime() > now.getTime();
 
-// #299, ADR-0037: an event the person tops now, and whether the topping was
+// #299, ADR-0038: an event the person tops now, and whether the topping was
 // paid for or one the month included.
 export type ToppedEvent = EventListItem & { isPaidTopping: boolean };
 
@@ -127,7 +127,8 @@ export type ToppingPaymentStatus =
 
 export type ToppingPayment = {
   id: string;
-  userId: string;
+  // Null once the payer deleted their account (#307, ADR-0036).
+  userId: string | null;
   // Null once the event is gone with its organizer's account.
   eventId: string | null;
   status: ToppingPaymentStatus;

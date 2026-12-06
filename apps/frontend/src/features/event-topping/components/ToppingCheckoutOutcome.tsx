@@ -19,7 +19,7 @@ type ToppingCheckoutOutcomeProps = {
 }
 
 /**
- * #299, ADR-0037: what came of paying for a topping, on the event the user
+ * #299, ADR-0038: what came of paying for a topping, on the event the user
  * paid for. The result is handed over as the page opens and then dropped from
  * the address, so a reload does not send it again; what came of it stays.
  */

@@ -39,18 +39,18 @@ const paymentSelect = {
 // The history shows what was decided: a payment the user gave up on or never
 // finished at the gateway is no part of it.
 // A card verification is no payment for anything either; a topping over the
-// monthly limit is (#299, ADR-0037).
+// monthly limit is (#299, ADR-0038).
 const HISTORY_STATUSES: PaymentStatus[] = ['SUCCEEDED', 'FAILED'];
 const HISTORY_TYPES: PaymentType[] = [
   'INITIAL',
   'RENEWAL',
   'EVENT_TOPPING',
-  // #334, ADR-0038: and so is a promotion over the monthly limit.
+  // #334, ADR-0039: and so is a promotion over the monthly limit.
   'EVENT_PROMOTION',
 ];
 
 // What this module decides itself: a payment for an event is decided with
-// what it pays for, by the module that does it (ADR-0037, ADR-0038).
+// what it pays for, by the module that does it (ADR-0038, ADR-0039).
 const OWN_TYPES: PaymentType[] = ['INITIAL', 'RENEWAL', 'CARD_VERIFICATION'];
 const HISTORY_LIMIT = 100;
 

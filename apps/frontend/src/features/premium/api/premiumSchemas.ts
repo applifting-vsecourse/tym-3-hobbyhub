@@ -21,8 +21,8 @@ export type Subscription = z.infer<typeof subscriptionSchema>
 
 export const paymentSchema = z.object({
   id: z.string(),
-  // #299, ADR-0037: EVENT_TOPPING is one topping over the monthly limit.
-  // #334, ADR-0038: EVENT_PROMOTION is one promotion over the monthly limit.
+  // #299, ADR-0038: EVENT_TOPPING is one topping over the monthly limit.
+  // #334, ADR-0039: EVENT_PROMOTION is one promotion over the monthly limit.
   type: z.enum(["INITIAL", "RENEWAL", "EVENT_TOPPING", "EVENT_PROMOTION"]),
   status: z.enum(["PENDING", "SUCCEEDED", "FAILED", "CANCELLED"]),
   amount: z.number().int(),

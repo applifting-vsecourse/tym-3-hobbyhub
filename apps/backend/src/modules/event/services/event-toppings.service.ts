@@ -44,8 +44,8 @@ const toppingViolationsError = (
     violations,
   });
 
-// #298, ADR-0036: what the person may still top this month, and what they top.
-// #299, ADR-0037: and what one more topping costs once those are spent.
+// #298, ADR-0037: what the person may still top this month, and what they top.
+// #299, ADR-0038: and what one more topping costs once those are spent.
 export type ToppingOverview = {
   allowance: ToppingAllowance | null;
   events: ToppedEvent[];
@@ -53,7 +53,7 @@ export type ToppingOverview = {
 };
 
 /**
- * #299, ADR-0037: how paying for a topping ended: as the gateway decided
+ * #299, ADR-0038: how paying for a topping ended: as the gateway decided
  * (SUCCEEDED means topped), or REFUNDED when it was paid but the event could
  * no longer be topped, so the money is returned.
  */
@@ -80,9 +80,9 @@ const outcomeOfStatus = (
 const checkoutDescription = (title: string): string =>
   `HobbyHub – topování akce ${title}`;
 
-// #298, ADR-0036: topping an event. Only its main organizer tops it, with a
+// #298, ADR-0037: topping an event. Only its main organizer tops it, with a
 // topping of their paid premium month; the topping lasts until the start.
-// #299, ADR-0037: once those are spent, with one paid for at the gateway.
+// #299, ADR-0038: once those are spent, with one paid for at the gateway.
 @Injectable()
 export class EventToppingsService {
   private readonly logger = new Logger(EventToppingsService.name);
@@ -143,7 +143,7 @@ export class EventToppingsService {
   }
 
   /**
-   * #299, ADR-0037: starts paying for one more topping of the event; the
+   * #299, ADR-0038: starts paying for one more topping of the event; the
    * user pays on the gateway's page, which sends them back to the event.
    */
   async startCheckout(
@@ -187,7 +187,7 @@ export class EventToppingsService {
   }
 
   /**
-   * #299, ADR-0037: decides the payment from the result the gateway sent
+   * #299, ADR-0038: decides the payment from the result the gateway sent
    * back with the user, and tops the event with it. Bringing the same result
    * again changes nothing and says what was decided. Paid for an event that
    * can no longer be topped, the money is returned.

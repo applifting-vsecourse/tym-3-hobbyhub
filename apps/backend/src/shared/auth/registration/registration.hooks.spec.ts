@@ -209,3 +209,34 @@ describe('registrationBeforeHook (sign-in with Google)', () => {
     });
   });
 });
+
+// #193: the generic update would skip the profile's rules, e.g. set the photo
+// to a link to someone else's server (a tracking pixel for every viewer).
+describe('registrationBeforeHook (update-user)', () => {
+  const run = registrationBeforeHook as unknown as (
+    ctx: unknown,
+  ) => Promise<unknown>;
+
+  it.each([
+    ['the photo', { image: 'https://tracker.example/pixel.png' }],
+    ['the name', { name: 'x'.repeat(10_000) }],
+    ['the gender', { gender: 'MALE' }],
+    ['the language', { preferredLanguage: 'EN' }],
+    ['a field added later', { somethingNew: true }],
+    ['an empty update', {}],
+  ])('refuses changing %s', async (_name, body) => {
+    await expect(
+      run({ path: '/update-user', body, ...adapter(false) }),
+    ).rejects.toMatchObject({ body: { code: 'FIELD_NOT_ALLOWED' } });
+  });
+
+  it('leaves the other account routes alone', async () => {
+    await expect(
+      run({
+        path: '/change-password',
+        body: { currentPassword: 'a', newPassword: 'b' },
+        ...adapter(false),
+      }),
+    ).resolves.toBeUndefined();
+  });
+});

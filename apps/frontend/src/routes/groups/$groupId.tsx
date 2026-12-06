@@ -32,6 +32,7 @@ import {
   MembershipRequestSheet,
   type MembershipSheetStep,
 } from "@/features/group/components/MembershipRequestSheet"
+import { SimilarGroups } from "@/features/group/components/SimilarGroups"
 import { useGroupMembershipState } from "@/features/group/hooks/useGroupMembershipState"
 
 const groupSearchSchema = z.object({
@@ -180,6 +181,13 @@ function GroupDetailPage() {
             }
           />
         )}
+        {groupQuery.data ? (
+          <SimilarGroups
+            groupId={groupId}
+            viewerId={user?.id ?? null}
+            activityLabel={(activity) => activityName(t, activity)}
+          />
+        ) : null}
         {user ? (
           <MembershipRequestSheet
             groupId={groupId}

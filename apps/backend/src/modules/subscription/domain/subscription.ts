@@ -23,9 +23,9 @@ export const PAYMENT_TYPES = [
   'INITIAL',
   'RENEWAL',
   'CARD_VERIFICATION',
-  // #299, ADR-0037: one topping of one event over the monthly limit.
+  // #299, ADR-0038: one topping of one event over the monthly limit.
   'EVENT_TOPPING',
-  // #334, ADR-0038: one promotion of one event over the monthly limit.
+  // #334, ADR-0039: one promotion of one event over the monthly limit.
   'EVENT_PROMOTION',
 ] as const;
 export type PaymentType = (typeof PAYMENT_TYPES)[number];
@@ -56,7 +56,9 @@ export type Subscription = {
 
 export type Payment = {
   id: string;
-  userId: string;
+  // Null once the owner has deleted the account (#307, ADR-0036): the record
+  // stays as an accounting document.
+  userId: string | null;
   type: PaymentType;
   status: PaymentStatus;
   amount: number;
@@ -65,7 +67,7 @@ export type Payment = {
   periodEnd: Date | null;
   createdAt: Date;
   decidedAt: Date | null;
-  // #299, ADR-0037: the event an EVENT_TOPPING (#334: or an EVENT_PROMOTION)
+  // #299, ADR-0038: the event an EVENT_TOPPING (#334: or an EVENT_PROMOTION)
   // paid for; null otherwise, or
   // once the event is gone.
   event: { id: string; title: string } | null;

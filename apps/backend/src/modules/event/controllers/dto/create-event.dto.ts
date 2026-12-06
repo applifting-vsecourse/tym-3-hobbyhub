@@ -3,6 +3,7 @@ import {
   APPROVAL_MODES,
   ApprovalMode,
   contactKindOf,
+  EVENT_ACCESS_NOTE_MAX_LENGTH,
   EVENT_CHAT_URL_MAX_LENGTH,
   EVENT_CITY_MAX_LENGTH,
   EVENT_CONTACT_MAX_LENGTH,
@@ -11,6 +12,8 @@ import {
   EVENT_COUNTRY_MAX_LENGTH,
   EVENT_DESCRIPTION_MAX_LENGTH,
   EVENT_EQUIPMENT_MAX_LENGTH,
+  EVENT_IMAGE_MAX_LENGTH,
+  EVENT_IMAGE_PATTERN,
   EVENT_PARTICIPANTS_LIMIT,
   EVENT_PLACE_NAME_MAX_LENGTH,
   EVENT_POSTAL_CODE_MAX_LENGTH,
@@ -36,9 +39,12 @@ import {
   IsOptional,
   IsString,
   IsUrl,
+  Matches,
   Max,
+  MaxLength,
   Min,
   Validate,
+  ValidateIf,
   ValidateNested,
   ValidatorConstraint,
   ValidatorConstraintInterface,
@@ -275,6 +281,30 @@ export class CreateEventDto {
   @CharLength(0, EVENT_CHAT_URL_MAX_LENGTH)
   @IsUrl({ protocols: ['http', 'https'], require_protocol: true })
   externalChatUrl?: string;
+
+  @ApiPropertyOptional({
+    nullable: true,
+    maxLength: EVENT_IMAGE_MAX_LENGTH,
+    description:
+      "The photo of the event: an id of one of the app's covers or a WebP data URL (data:image/webp;base64,…), at most 2 MB; null (an edit) removes it, leaving it out keeps it",
+  })
+  @ValidateIf((_object, value) => value !== undefined && value !== null)
+  @IsString()
+  @MaxLength(EVENT_IMAGE_MAX_LENGTH)
+  @Matches(EVENT_IMAGE_PATTERN)
+  imageUrl?: string | null;
+
+  @ApiPropertyOptional({
+    example: 'Zvoňte na Novák, kód od vrátnice 1234, 2. patro.',
+    maxLength: EVENT_ACCESS_NOTE_MAX_LENGTH,
+    description:
+      'How to get in, shown to approved participants and the organizers only',
+  })
+  @Transform(trimToUndefined)
+  @IsOptional()
+  @IsString()
+  @CharLength(0, EVENT_ACCESS_NOTE_MAX_LENGTH)
+  accessNote?: string;
 
   @ApiPropertyOptional({
     example: '+420 777 123 456',

@@ -7,7 +7,7 @@ import { renderWithRouter } from "@/test/renderWithRouter"
 
 import { ToppingCheckoutOutcome } from "@/features/event-topping/components/ToppingCheckoutOutcome"
 
-// #299, ADR-0037: back from the gateway on the event paid for.
+// #299, ADR-0038: back from the gateway on the event paid for.
 
 afterEach(() => {
   vi.unstubAllGlobals()

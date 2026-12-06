@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router"
 import { Loader2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
+import { eventPhotoOf } from "@/components/hobbyhub/eventPhotoSource"
 import { ScheduleRow } from "@/components/hobbyhub/ScheduleRow"
 import { Button } from "@/components/ui/button"
 import { toggleVariants } from "@/components/ui/toggle"
@@ -158,7 +159,7 @@ function PersonEventList({
                 min={event.minParticipants}
                 max={event.maxParticipants}
                 // The title next to it says what the photo shows.
-                photo={event.imageUrl ? { src: event.imageUrl, alt: "" } : undefined}
+                photo={eventPhotoOf(event.imageUrl)}
                 activity={event.activity.icon}
               />
             </Link>

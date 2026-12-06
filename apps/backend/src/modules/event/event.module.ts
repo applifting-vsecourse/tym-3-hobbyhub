@@ -41,7 +41,7 @@ import { FriendEventsService } from './services/friend-events.service';
     FriendshipModule,
     // #301: who may create a private event; #298: topping is part of premium.
     PremiumModule,
-    // #299, ADR-0037: a topping over the monthly limit is paid at the gateway
+    // #299, ADR-0038: a topping over the monthly limit is paid at the gateway
     // and refunded like a payment for premium.
     PaymentGatewayModule,
     SubscriptionModule,
@@ -63,7 +63,7 @@ import { FriendEventsService } from './services/friend-events.service';
     EventReminderRepository,
     // #226: events seen through friends.
     FriendEventsService,
-    // #298, ADR-0036: topping an event.
+    // #298, ADR-0037: topping an event.
     EventToppingsService,
   ],
   exports: [EventsService, FriendEventsService],

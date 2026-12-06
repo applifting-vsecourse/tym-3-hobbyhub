@@ -48,7 +48,7 @@ export class MyEventPromotionsController {
     );
   }
 
-  // #334, ADR-0038: the gateway sent the user back to the event after paying
+  // #334, ADR-0039: the gateway sent the user back to the event after paying
   // for one more promotion.
   @Post('checkout/complete')
   @HttpCode(HttpStatus.OK)

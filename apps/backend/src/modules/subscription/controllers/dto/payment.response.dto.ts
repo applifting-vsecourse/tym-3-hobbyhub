@@ -7,7 +7,7 @@ import {
 } from '@/modules/subscription/domain/subscription';
 import { ApiProperty } from '@nestjs/swagger';
 
-// #299, ADR-0037: the event a topping over the monthly limit paid for.
+// #299, ADR-0038: the event a topping over the monthly limit paid for.
 export class PaymentEventResponseDto {
   @ApiProperty()
   id!: string;

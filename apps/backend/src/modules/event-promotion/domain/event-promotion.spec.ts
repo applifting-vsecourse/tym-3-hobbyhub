@@ -72,7 +72,7 @@ it.each([
   expect(shownRecipientCount(count)).toEqual(shown);
 });
 
-// #334, ADR-0038: one more promotion for a price once the month's are used.
+// #334, ADR-0039: one more promotion for a price once the month's are used.
 describe('paidPromotionViolations', () => {
   const paidFacts = {
     isPromoted: false,

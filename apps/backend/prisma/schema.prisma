@@ -397,6 +397,9 @@ model Event {
   externalChatUrl String?        @db.Text
   // F-06.5 how to reach the organizer, shown to APPROVED participants only.
   contact         String?        @db.VarChar(200)
+  // #318: how to get in (a code, a door, a floor), shown to APPROVED participants
+  // and the organizers only, whatever the address visibility is.
+  accessNote      String?        @db.VarChar(500)
   // Shown to APPROVED participants only.
   onlineUrl       String?        @db.Text
   // F-11.3, #239 hidden by an administrator (ADR-0022): when and why go
@@ -426,9 +429,9 @@ model Event {
   activityId            String
   level                 Level?                 @relation(fields: [levelId], references: [id])
   levelId               String?
-  // ON DELETE RESTRICT (default): a user who organized an event cannot be
-  // hard-deleted. Account deletion is soft (`UserStatus.DELETED`); participations
-  // and co-organizing cascade, organizing does not.
+  // ON DELETE RESTRICT (default): the account deletion (#307, ADR-0036) first
+  // hands the event to a co-organizer or deletes it; participations and
+  // co-organizing cascade with the user.
   organizer             User                   @relation("EventOrganizer", fields: [organizerId], references: [id])
   organizerId           String
   coOrganizers          User[]                 @relation("EventCoOrganizers")
@@ -455,9 +458,9 @@ model Event {
   interests             EventInterest[]
   // #300, ADR-0034: its paid promotion, at most one ever.
   promotion             EventPromotion?
-  // #298, ADR-0036: topped by its organizer; first in the lists until it starts.
+  // #298, ADR-0037: topped by its organizer; first in the lists until it starts.
   topping               EventTopping?
-  // #299, ADR-0037: payments for topping this event over the monthly limit.
+  // #299, ADR-0038: payments for topping this event over the monthly limit.
   toppingPayments       Payment[]
 
   @@index([organizerId])
@@ -540,7 +543,7 @@ model EventPromotion {
   promoter   User                      @relation("EventPromotionPromoter", fields: [promoterId], references: [id], onDelete: Cascade)
   promoterId String
   recipients EventPromotionRecipient[]
-  // #334, ADR-0038: the payment for a promotion over the monthly limit; null
+  // #334, ADR-0039: the payment for a promotion over the monthly limit; null
   // for one of the promotions premium includes, which alone count to it.
   payment    Payment?                  @relation(fields: [paymentId], references: [id], onDelete: SetNull)
   paymentId  String?                   @unique
@@ -652,7 +655,8 @@ enum RatingDirection {
 // (`endAt` + 7 days): the views `rating_revealed`, `user_rating_score` and
 // `event_rating_score` in the migration hold that rule, and the scores are
 // read from them. Every relation is Restrict: a rating outlives nothing it is
-// about, and accounts are only ever deleted softly.
+// about. The account deletion (#307, ADR-0036) deletes the ratings by and
+// about the person first.
 model Rating {
   id String @id @default(cuid())
 
@@ -700,9 +704,9 @@ enum PaymentType {
   RENEWAL
   // 1 Kč charged to check a new card and refunded at once; not in the history.
   CARD_VERIFICATION
-  // #299, ADR-0037: one topping of one event over the monthly limit.
+  // #299, ADR-0038: one topping of one event over the monthly limit.
   EVENT_TOPPING
-  // #334, ADR-0038: one promotion of one event over the monthly limit.
+  // #334, ADR-0039: one promotion of one event over the monthly limit.
   EVENT_PROMOTION
 }
 
@@ -1160,7 +1164,7 @@ model User {
   // that reached them.
   eventPromotions         EventPromotion[]          @relation("EventPromotionPromoter")
   receivedEventPromotions EventPromotionRecipient[]
-  // #298, ADR-0036: events this user topped with premium.
+  // #298, ADR-0037: events this user topped with premium.
   eventToppings           EventTopping[]
 
   @@unique([email])
@@ -1230,8 +1234,10 @@ model Subscription {
 model Payment {
   id String @id @default(cuid())
 
-  user              User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId            String
+  // #307, ADR-0036: a payment is an accounting record that outlives the
+  // account; deleting the user leaves it with no user.
+  user              User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userId            String?
   type              PaymentType
   status            PaymentStatus
   amount            Int
@@ -1242,21 +1248,21 @@ model Payment {
   gatewayPaymentId  String?       @db.VarChar(100)
   createdAt         DateTime      @default(now())
   decidedAt         DateTime?
-  // #299, ADR-0037: the event an EVENT_TOPPING pays for, #334, ADR-0038: or
+  // #299, ADR-0038: the event an EVENT_TOPPING pays for, #334, ADR-0039: or
   // an EVENT_PROMOTION, and only there (CHECK payment_event_when_for_event).
   // Kept as history if the event goes.
   event             Event?        @relation(fields: [eventId], references: [id], onDelete: SetNull)
   eventId           String?
   // The topping it paid for, once decided.
   topping           EventTopping?
-  // #334, ADR-0038: the promotion it paid for, once decided.
+  // #334, ADR-0039: the promotion it paid for, once decided.
   promotion         EventPromotion?
 
   @@index([userId, createdAt])
   @@map("payment")
 }
 
-// #298, ADR-0036: the organizer topped the event with one of the toppings
+// #298, ADR-0037: the organizer topped the event with one of the toppings
 // their paid premium period gives them. At most one per event; it lasts until
 // the event starts and is never handed back. `createdAt` says which period it
 // counts against.
@@ -1269,7 +1275,7 @@ model EventTopping {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId    String
   createdAt DateTime @default(now())
-  // #299, ADR-0037: the payment for a topping over the monthly limit; null
+  // #299, ADR-0038: the payment for a topping over the monthly limit; null
   // for one of the toppings premium includes, which alone count to it.
   payment   Payment? @relation(fields: [paymentId], references: [id], onDelete: SetNull)
   paymentId String?  @unique

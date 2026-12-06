@@ -7,6 +7,7 @@ import {
   GroupMember,
   GroupRole,
   NEARBY_GROUPS_LIMIT,
+  SIMILAR_GROUPS_LIMIT,
 } from '@/modules/group/domain/group';
 import { GroupRepository } from '@/modules/group/repositories/group.repository';
 import { Identity } from '@/shared/auth/domain/identity';
@@ -534,6 +535,63 @@ describe('GroupsService', () => {
       NotFoundException,
     );
     expect(repository.removeMember).not.toHaveBeenCalled();
+  });
+
+  describe('similar groups (#305)', () => {
+    const user = { id: 'u1', emailVerified: true } as Identity;
+    const now = new Date('2030-01-10T12:00:00Z');
+
+    it('orders by where the signed-in user is now', async () => {
+      const { repository, service } = setup();
+      const similar = [aGroup({ id: 'g2' })];
+      const position = { latitude: 50.08, longitude: 14.42 };
+      repository.getGroupAccess.mockResolvedValue(aGroup());
+      repository.getUserPosition.mockResolvedValue(position);
+      repository.listSimilarGroups.mockResolvedValue(similar);
+
+      await expect(service.listSimilarGroups('g1', user, now)).resolves.toBe(
+        similar,
+      );
+      expect(repository.getUserPosition).toHaveBeenCalledWith('u1', now);
+      expect(repository.listSimilarGroups).toHaveBeenCalledWith(
+        'g1',
+        'u1',
+        position,
+        SIMILAR_GROUPS_LIMIT,
+        [],
+      );
+    });
+
+    it('has no place to order by for a visitor', async () => {
+      const { repository, service } = setup();
+      repository.getGroupAccess.mockResolvedValue(aGroup());
+      repository.listSimilarGroups.mockResolvedValue([]);
+
+      await expect(
+        service.listSimilarGroups('g1', undefined, now),
+      ).resolves.toEqual([]);
+      expect(repository.getUserPosition).not.toHaveBeenCalled();
+      expect(repository.listSimilarGroups).toHaveBeenCalledWith(
+        'g1',
+        undefined,
+        null,
+        SIMILAR_GROUPS_LIMIT,
+        [],
+      );
+    });
+
+    it.each([
+      ['missing', null],
+      ['cancelled', aGroup({ status: 'CANCELLED' })],
+    ])('is not found for a %s group', async (_, group) => {
+      const { repository, service } = setup();
+      repository.getGroupAccess.mockResolvedValue(group);
+
+      await expect(
+        service.listSimilarGroups('g1', user, now),
+      ).rejects.toBeInstanceOf(NotFoundException);
+      expect(repository.listSimilarGroups).not.toHaveBeenCalled();
+    });
   });
 
   describe('nearby groups', () => {

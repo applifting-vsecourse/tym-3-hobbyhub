@@ -42,6 +42,7 @@ const anEvent = (overrides: Partial<Event> = {}): Event => ({
   title: 'Čtvrteční florbal',
   description: 'Rekreační hra pro mírně pokročilé.',
   equipment: null,
+  imageUrl: null,
   status: 'PUBLISHED',
   visibility: 'PUBLIC',
   venueType: 'PLACE',
@@ -57,6 +58,7 @@ const anEvent = (overrides: Partial<Event> = {}): Event => ({
   contributionNote: null,
   contact: null,
   externalChatUrl: null,
+  accessNote: null,
   isHidden: false,
   hiddenReason: null,
   location: {
@@ -1341,6 +1343,7 @@ describe('EventsService', () => {
       organizerName: 'Jana',
       externalChatUrl: 'https://chat.whatsapp.com/abc',
       contact: '+420 777 123 456',
+      accessNote: 'Kód od vrátnice 1234.',
     };
 
     it('gives the contacts to a person holding a seat', async () => {

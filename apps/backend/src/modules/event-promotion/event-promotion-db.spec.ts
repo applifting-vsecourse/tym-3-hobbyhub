@@ -351,7 +351,7 @@ describeDb('event promotions in the database (#300)', () => {
     });
   });
 
-  // #334, ADR-0038: one more promotion paid for once the month's are used.
+  // #334, ADR-0039: one more promotion paid for once the month's are used.
   describe('paid over the monthly limit (#334)', () => {
     const withPremium = async (userId: string): Promise<void> => {
       await prisma.subscription.create({

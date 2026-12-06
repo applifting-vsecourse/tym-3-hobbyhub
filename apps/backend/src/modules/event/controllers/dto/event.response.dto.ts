@@ -56,6 +56,13 @@ export class EventResponseDto {
   equipment!: string | null;
 
   @ApiProperty({
+    type: String,
+    nullable: true,
+    description: "An id of one of the app's covers or an own WebP data URL",
+  })
+  imageUrl!: string | null;
+
+  @ApiProperty({
     enum: ['DRAFT', 'PUBLISHED', 'CANCELLED', 'FINISHED', 'NOT_HELD'],
   })
   status!: Event['status'];
@@ -122,6 +129,9 @@ export class EventResponseDto {
   externalChatUrl!: string | null;
 
   @ApiProperty({ type: String, nullable: true })
+  accessNote!: string | null;
+
+  @ApiProperty({ type: String, nullable: true })
   contact!: string | null;
 
   @ApiProperty({ type: EventLocationResponseDto, nullable: true })
@@ -148,6 +158,7 @@ export class EventResponseDto {
       title: event.title,
       description: event.description,
       equipment: event.equipment,
+      imageUrl: event.imageUrl,
       status: event.status,
       visibility: event.visibility,
       venueType: event.venueType,
@@ -168,6 +179,7 @@ export class EventResponseDto {
       contributionNote: event.contributionNote,
       contact: event.contact,
       externalChatUrl: event.externalChatUrl,
+      accessNote: event.accessNote,
       location: event.location
         ? EventLocationResponseDto.fromDomain(event.location)
         : null,
@@ -195,6 +207,9 @@ export class ParticipantEventInfoResponseDto {
   externalChatUrl!: string | null;
 
   @ApiProperty({ type: String, nullable: true })
+  accessNote!: string | null;
+
+  @ApiProperty({ type: String, nullable: true })
   contact!: string | null;
 
   static fromDomain(
@@ -208,6 +223,7 @@ export class ParticipantEventInfoResponseDto {
       organizerName: info.organizerName,
       contact: info.contact,
       externalChatUrl: info.externalChatUrl,
+      accessNote: info.accessNote,
     };
   }
 }

@@ -42,10 +42,10 @@ const FACTS: { icon: LucideIcon; key: "first" | "until" | "label" }[] = [
 ]
 
 /**
- * #298, ADR-0036: "Topovat akci" among the organizer's tools, and the premium
+ * #298, ADR-0037: "Topovat akci" among the organizer's tools, and the premium
  * sheet behind it. The gold header says until when the event goes first; the
  * body what topping does and how many toppings the paid month has left.
- * Without premium it says why and leads to it. #299, ADR-0037: with the
+ * Without premium it says why and leads to it. #299, ADR-0038: with the
  * month's spent, it offers one more for a price, paid at the gateway.
  */
 export function TopEventAction({
@@ -251,7 +251,7 @@ function ToppingState({
     />
   )
 
-  // #299, ADR-0037: the month's are spent; one more is paid for.
+  // #299, ADR-0038: the month's are spent; one more is paid for.
   if (allowance.remaining <= 0) {
     return (
       <>

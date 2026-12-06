@@ -25,7 +25,7 @@ import { EventPromotionsService } from './services/event-promotions.service';
     UserBlockVisibilityModule,
     EventModule,
     NotificationModule,
-    // #334, ADR-0038: a promotion over the monthly limit is paid at the
+    // #334, ADR-0039: a promotion over the monthly limit is paid at the
     // gateway and refunded like a payment for premium.
     PaymentGatewayModule,
     SubscriptionModule,

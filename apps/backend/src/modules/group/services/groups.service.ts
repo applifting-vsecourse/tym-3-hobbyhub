@@ -22,6 +22,7 @@ import {
   MyGroup,
   NEARBY_GROUPS_LIMIT,
   NearbyGroups,
+  SIMILAR_GROUPS_LIMIT,
   TrendingGroup,
   UpdateGroupData,
 } from '@/modules/group/domain/group';
@@ -343,6 +344,28 @@ export class GroupsService {
       await this.blocks.hiddenFor(user.id),
     );
     return { city, groups };
+  }
+
+  // #305 "Podobné skupiny": public groups of the same activity category,
+  // without this one and those the viewer is in. Nearest to where the viewer
+  // is now; without a place (or for a visitor) the biggest first. Whoever may
+  // not see the group gets the same 404 as the detail.
+  async listSimilarGroups(
+    groupId: string,
+    viewer?: Identity,
+    now = new Date(),
+  ): Promise<Group[]> {
+    await this.assertPublicGroup(groupId, viewer);
+    const from = viewer
+      ? await this.groupRepository.getUserPosition(viewer.id, now)
+      : null;
+    return this.groupRepository.listSimilarGroups(
+      groupId,
+      viewer?.id,
+      from,
+      SIMILAR_GROUPS_LIMIT,
+      await this.blocks.hiddenFor(viewer?.id),
+    );
   }
 
   // #215 "Skupiny pro tebe": groups of the person's activities they are not in.
