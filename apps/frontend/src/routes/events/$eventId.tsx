@@ -163,6 +163,13 @@ function EventDetailPage() {
   // not see it. Asked only for them.
   const hasPremium = useIsPremium({ isEnabled: isMainOrganizer })
   const canPromote = isMainOrganizer && hasPremium
+  // #334: what premium did for the event, for its main organizer, instead of
+  // the badge everyone else sees. The count of people reached needs premium.
+  const isCareBandShown =
+    isMainOrganizer &&
+    event !== undefined &&
+    !isHidden &&
+    (event.isTopped || (event.isPromoted && hasPremium))
   // F-05.10: edit and cancel only for the organizer, and only until the start.
   const hasOrganizerActions =
     isMainOrganizer && event?.status === "PUBLISHED" && event.startAt > new Date()
@@ -381,9 +388,10 @@ function EventDetailPage() {
             inviteLink={hasOrganizerActions ? undefined : inviteAction}
             interestAction={interestAction}
             freeSpotWatch={freeSpotWatch}
+            isPromotedBadgeShown={!isCareBandShown}
             careBand={
               // #334: the main organizer sees what premium did for the event.
-              isMainOrganizer && user && !isHidden ? (
+              isCareBandShown && user ? (
                 <EventCareBand
                   event={eventQuery.data}
                   userId={user.id}

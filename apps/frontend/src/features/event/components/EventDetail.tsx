@@ -83,6 +83,11 @@ type EventDetailProps = {
    * organizer only; under the time and the place.
    */
   careBand?: ReactNode
+  /**
+   * The "Propagovaná akce" badge, for everyone who sees a promoted or topped
+   * event (#300, #298); false for the main organizer, whom `careBand` tells.
+   */
+  isPromotedBadgeShown?: boolean
   /** Injectable so "today" and "over" are stable in tests. */
   now?: Date
 }
@@ -128,6 +133,7 @@ export function EventDetail({
   reportAction,
   ratingPrompt,
   careBand,
+  isPromotedBadgeShown = true,
   now = new Date(),
 }: EventDetailProps) {
   const { t, i18n } = useTranslation()
@@ -201,7 +207,7 @@ export function EventDetail({
               <StatusBadge status="neutral">{t("events.detail.groupOnly")}</StatusBadge>
             ) : null}
             {/* #300, #298: paid promotion is labelled for everyone (visibility matrix). */}
-            {event.isPromoted || event.isTopped ? (
+            {isPromotedBadgeShown && (event.isPromoted || event.isTopped) ? (
               <StatusBadge status="neutral">{t("events.detail.promoted")}</StatusBadge>
             ) : null}
             {/* #301: only the people on it and those with the invite link get here. */}
