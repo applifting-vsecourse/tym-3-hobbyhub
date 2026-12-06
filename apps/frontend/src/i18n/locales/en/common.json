@@ -2391,6 +2391,23 @@
         "group": "{{name}} asks to join the group {{title}}"
       },
       "PARTICIPANT_CANCELLED": "{{name}} cancelled their place at {{title}}",
+      "PREMIUM_CARD_CHANGED": "The card for HobbyHub Premium payments changed.",
+      "PREMIUM_ENDING": {
+        "dated": "Your HobbyHub Premium ends on {{date}}. Until then you can take the cancellation back.",
+        "undated": "Your HobbyHub Premium ends soon. Until then you can take the cancellation back."
+      },
+      "PREMIUM_PAID": {
+        "dated": "Paid. You have HobbyHub Premium until {{date}}.",
+        "undated": "Paid. Your HobbyHub Premium is active."
+      },
+      "PREMIUM_RENEWAL_FAILED": {
+        "dated": "The payment for another month of HobbyHub Premium failed. You keep Premium until {{date}}.",
+        "undated": "The payment for another month of HobbyHub Premium failed. You keep Premium until the end of the paid period."
+      },
+      "PREMIUM_RENEWED": {
+        "dated": "Your subscription renewed; you have HobbyHub Premium until {{date}}.",
+        "undated": "Your HobbyHub Premium subscription renewed."
+      },
       "RATING_PROMPT": {
         "FIRST": "How was {{title}}? Rate the organizer by {{until}}",
         "LAST_CALL": "Last day to rate the organizer of {{title}}, by {{until}}"

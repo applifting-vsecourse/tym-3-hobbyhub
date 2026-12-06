@@ -2435,6 +2435,23 @@
         "group": "{{name}} žádá o členství ve skupině {{title}}"
       },
       "PARTICIPANT_CANCELLED": "{{name}} zrušil(a) svoji účast na akci {{title}}",
+      "PREMIUM_CARD_CHANGED": "Karta pro platby za HobbyHub Premium se změnila.",
+      "PREMIUM_ENDING": {
+        "dated": "HobbyHub Premium ti skončí {{date}}. Zrušení můžeš do té doby vzít zpět.",
+        "undated": "HobbyHub Premium ti brzy skončí. Zrušení můžeš do té doby vzít zpět."
+      },
+      "PREMIUM_PAID": {
+        "dated": "Zaplaceno. HobbyHub Premium máš do {{date}}.",
+        "undated": "Zaplaceno. HobbyHub Premium máš aktivní."
+      },
+      "PREMIUM_RENEWAL_FAILED": {
+        "dated": "Platba za další měsíc HobbyHub Premium se nepovedla. Premium ti zůstane do {{date}}.",
+        "undated": "Platba za další měsíc HobbyHub Premium se nepovedla. Premium ti zůstane do konce zaplaceného období."
+      },
+      "PREMIUM_RENEWED": {
+        "dated": "Předplatné se obnovilo, HobbyHub Premium máš do {{date}}.",
+        "undated": "Předplatné HobbyHub Premium se obnovilo."
+      },
       "RATING_PROMPT": {
         "FIRST": "Jak se ti líbila akce {{title}}? Ohodnoť organizátora, můžeš do {{until}}",
         "LAST_CALL": "Poslední den na ohodnocení organizátora akce {{title}}, můžeš do {{until}}"

@@ -79,6 +79,13 @@ enum NotificationType {
   // #300, ADR-0034: an organizer with premium promotes their event to people
   // who like its activity and live within reach of it.
   EVENT_PROMOTED
+  // #309, ADR-0042: the owner's own premium: bought, renewed, a renewal that
+  // failed, a cancelled one about to end, a new card for the renewals.
+  PREMIUM_PAID
+  PREMIUM_RENEWED
+  PREMIUM_RENEWAL_FAILED
+  PREMIUM_ENDING
+  PREMIUM_CARD_CHANGED
 
   @@map("notification_type")
 }
@@ -1240,6 +1247,9 @@ model Subscription {
   paymentMethodId    String?            @db.VarChar(100)
   // The last four digits of that card, which only the owner sees.
   paymentMethodLast4 String?            @db.VarChar(4)
+  // #309, ADR-0042: the period end the "premium ends soon" notice went out
+  // for, so a cancelled subscription is told once per period.
+  endingNoticeFor    DateTime?
   createdAt          DateTime           @default(now())
   updatedAt          DateTime           @updatedAt
 
