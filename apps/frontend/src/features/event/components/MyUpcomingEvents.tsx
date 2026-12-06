@@ -127,7 +127,7 @@ export function MyUpcomingEvents({ userId, className, now = new Date() }: MyUpco
                   </span>
                   <span className="typo-label-lg break-words text-foreground">
                     {event.title}
-                    {event.isPromoted ? <PromotedMark /> : null}
+                    {event.isPromoted || event.isTopped ? <PromotedMark /> : null}
                   </span>
                 </Link>
               </li>

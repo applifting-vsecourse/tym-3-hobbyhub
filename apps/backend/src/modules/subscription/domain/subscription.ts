@@ -29,6 +29,8 @@ export const PAYMENT_TYPES = [
   'INITIAL',
   'RENEWAL',
   'CARD_VERIFICATION',
+  // #299, ADR-0038: one topping of one event over the monthly limit.
+  'EVENT_TOPPING',
 ] as const;
 export type PaymentType = (typeof PAYMENT_TYPES)[number];
 
@@ -69,6 +71,9 @@ export type Payment = {
   periodEnd: Date | null;
   createdAt: Date;
   decidedAt: Date | null;
+  // #299, ADR-0038: the event an EVENT_TOPPING paid for; null otherwise, or
+  // once the event is gone.
+  event: { id: string; title: string } | null;
 };
 
 /** The single source of truth: premium runs to the end of the paid period. */

@@ -31,6 +31,8 @@ const event = (overrides: Partial<EventDetailData> = {}): EventDetailData => ({
   description: "Přátelský zápas v tělocvičně.",
   equipment: "Hokejka a sálová obuv",
   contributionAmount: 80,
+  isPromoted: false,
+  isTopped: false,
   contributionNote: null,
   status: "PUBLISHED",
   approvalMode: "MANUAL",
@@ -49,7 +51,6 @@ const event = (overrides: Partial<EventDetailData> = {}): EventDetailData => ({
   },
   statsMinParticipants: 3,
   hiddenReason: null,
-  isPromoted: false,
   rating: { count: null, average: null },
   location: null,
   ...overrides,
@@ -76,6 +77,12 @@ describe("EventDetail", () => {
 
     await renderDetail()
     expect(screen.queryByText("Propagovaná akce")).not.toBeInTheDocument()
+  })
+
+  // #298: topping is paid promotion too, with the same label.
+  it("says that a topped event is promoted", async () => {
+    await renderDetail({ isTopped: true })
+    expect(screen.getByText("Propagovaná akce")).toBeInTheDocument()
   })
 
   // #240: the page decides who may report; the detail only places it.

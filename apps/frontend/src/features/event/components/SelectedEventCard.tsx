@@ -48,7 +48,7 @@ export function SelectedEventCard({
       >
         <EventCard
           title={event.title}
-          isPromoted={event.isPromoted}
+          isPromoted={event.isPromoted || event.isTopped}
           when={eventWhen(t, event.startAt, now, i18n.language)}
           meta={eventMeta(t, event, activityLabel)}
           taken={event.takenCount}

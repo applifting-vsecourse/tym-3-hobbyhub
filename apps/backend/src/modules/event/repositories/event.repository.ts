@@ -59,8 +59,23 @@ import {
   UpdateEventData,
   ViewerEventState,
 } from '@/modules/event/domain/event';
+import {
+  isPaidToppingApplicable,
+  isToppedAt,
+  ToppedEvent,
+  toppingAllowanceOf,
+  ToppingPayment,
+  ToppingPaymentDecision,
+  ToppingPaymentStatus,
+  ToppingViolation,
+  toppingViolations,
+} from '@/modules/event/domain/event-topping';
 import { computeParticipantStats } from '@/modules/event/domain/participant-stats';
 import { isPubliclyVisible } from '@/modules/group/domain/group';
+import {
+  hasPremiumAt,
+  isAccountClosed,
+} from '@/modules/subscription/domain/subscription';
 import {
   ADMIN_PAGE_SIZE,
   AdminListQuery,
@@ -95,6 +110,14 @@ const include = {
     },
   },
 } as const;
+
+/**
+ * #299: what deciding a payment for topping did: TOPPED, REFUND_DUE (paid but
+ * no longer applicable; the caller refunds it), NOT_PAID (refused or
+ * cancelled at the gateway), ALREADY_DECIDED by someone before.
+ */
+export type ToppingPaymentResult =
+  'TOPPED' | 'REFUND_DUE' | 'NOT_PAID' | 'ALREADY_DECIDED';
 
 type PrismaEventWithRelations = PrismaEvent & {
   activity: PrismaActivity;
@@ -162,6 +185,13 @@ const distanceKmSql = ({ latitude, longitude }: GeoPoint): Prisma.Sql =>
       + cos(radians(${latitude}::float8)) * cos(radians(${LATITUDE_SQL}))
         * power(sin(radians(${LONGITUDE_SQL} - ${longitude}::float8) / 2), 2))))
     END`;
+
+// #298, ADR-0037: the topped events of a list first, while they are published
+// and have not started (`isToppedAt`); the list's own order goes on inside both
+// parts.
+const toppedFirstSql = (now: Date): Prisma.Sql =>
+  Prisma.sql`(EXISTS (SELECT 1 FROM "event_topping" et WHERE et."eventId" = e."id")
+    AND e."status" = 'PUBLISHED' AND e."startAt" > ${now}) DESC`;
 
 // The condition of the public event list, with the alias `e` for the event and
 // `a` for its activity: what is public and not over, narrowed by the filter.
@@ -388,6 +418,8 @@ const listInclude = {
   // #300: whether it is promoted; nothing else of the promotion.
   promotion: { select: { id: true } },
   group: { select: { id: true, name: true, visibility: true, status: true } },
+  // #298: since when it is topped, to know whether it still is.
+  topping: { select: { createdAt: true } },
   _count: {
     select: {
       participations: { where: { status: { in: LIST_TAKEN_STATUSES } } },
@@ -426,9 +458,11 @@ export const mapPrismaEventToListItem = (
     organizer: { name: string };
     group: Pick<PrismaGroup, 'id' | 'name' | 'visibility' | 'status'> | null;
     promotion: { id: string } | null;
+    topping: { createdAt: Date } | null;
     _count: { participations: number };
   },
   distanceKm: number | null = null,
+  now: Date = new Date(),
 ): EventListItem => ({
   id: event.id,
   title: event.title,
@@ -466,6 +500,15 @@ export const mapPrismaEventToListItem = (
   isHidden: event.isHidden,
   // #300, ADR-0034: paid promotion is labelled for everyone who sees it.
   isPromoted: event.promotion !== null,
+  // #298, ADR-0037: topped, while published and until the event starts.
+  isTopped: isToppedAt(
+    {
+      status: event.status,
+      startAt: event.startAt,
+      toppedAt: event.topping?.createdAt ?? null,
+    },
+    now,
+  ),
   visibility: event.visibility,
 });
 
@@ -830,6 +873,219 @@ export class EventRepository {
     });
   }
 
+  // #298, ADR-0037: how many toppings the person spent in the month. Those
+  // paid for one by one (#299) are no part of the month's.
+  countToppings(
+    userId: string,
+    month: { start: Date; end: Date },
+  ): Promise<number> {
+    return this.prisma.eventTopping.count({
+      where: {
+        userId,
+        paymentId: null,
+        createdAt: { gte: month.start, lt: month.end },
+      },
+    });
+  }
+
+  // #298: whether the event was ever topped.
+  async isTopped(eventId: string): Promise<boolean> {
+    return (await this.prisma.eventTopping.count({ where: { eventId } })) > 0;
+  }
+
+  // #298, ADR-0037: tops the event, repeating the checks under the locks of
+  // the person (two events topped at once could spend more than the month
+  // gives) and of the event (a cancellation in between).
+  async topEvent(
+    eventId: string,
+    userId: string,
+    month: { start: Date; end: Date },
+    now: Date,
+  ): Promise<{ ok: true } | { ok: false; violation: ToppingViolation }> {
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT 1 FROM "user" WHERE "id" = ${userId} FOR UPDATE`;
+      await tx.$queryRaw`SELECT 1 FROM "event" WHERE "id" = ${eventId} FOR UPDATE`;
+      const [event, used] = await Promise.all([
+        tx.event.findUniqueOrThrow({
+          where: { id: eventId },
+          select: {
+            status: true,
+            visibility: true,
+            isHidden: true,
+            startAt: true,
+            topping: { select: { id: true } },
+          },
+        }),
+        tx.eventTopping.count({
+          where: {
+            userId,
+            paymentId: null,
+            createdAt: { gte: month.start, lt: month.end },
+          },
+        }),
+      ]);
+      const [violation] = toppingViolations(
+        { ...event, isTopped: event.topping !== null },
+        toppingAllowanceOf(month, used),
+        now,
+      );
+      if (violation) return { ok: false, violation } as const;
+      await tx.eventTopping.create({
+        data: { eventId, userId, createdAt: now },
+      });
+      return { ok: true } as const;
+    });
+  }
+
+  // #298: the events the person tops now, soonest first, for /premium; #299:
+  // with whether the topping was paid for. Not a cancelled one: its topping is
+  // spent, but it is no longer topped.
+  async getToppedEvents(userId: string, now: Date): Promise<ToppedEvent[]> {
+    const events = await this.prisma.event.findMany({
+      where: {
+        topping: { userId },
+        status: EventStatus.PUBLISHED,
+        startAt: { gt: now },
+      },
+      include: {
+        ...listInclude,
+        topping: { select: { createdAt: true, paymentId: true } },
+      },
+      orderBy: [{ startAt: 'asc' }, { id: 'asc' }],
+    });
+    return events.map((event) => ({
+      ...mapPrismaEventToListItem(event, null, now),
+      isPaidTopping: event.topping?.paymentId != null,
+    }));
+  }
+
+  // #299, ADR-0038: a payment for topping the event, waiting for the gateway.
+  async createToppingPayment(data: {
+    userId: string;
+    eventId: string;
+    amount: number;
+    currency: string;
+  }): Promise<{ id: string }> {
+    return this.prisma.payment.create({
+      data: { ...data, type: 'EVENT_TOPPING', status: 'PENDING' },
+      select: { id: true },
+    });
+  }
+
+  async setToppingCheckoutId(
+    paymentId: string,
+    checkoutId: string,
+  ): Promise<void> {
+    await this.prisma.payment.update({
+      where: { id: paymentId },
+      data: { gatewayCheckoutId: checkoutId },
+    });
+  }
+
+  // #299: a payment for topping, and nothing else, by our id.
+  findToppingPayment(id: string): Promise<ToppingPayment | null> {
+    return this.prisma.payment.findFirst({
+      where: { id, type: 'EVENT_TOPPING' },
+      select: {
+        id: true,
+        userId: true,
+        eventId: true,
+        status: true,
+        amount: true,
+        currency: true,
+      },
+    });
+  }
+
+  /**
+   * #299, ADR-0038: decides a payment for topping, once, together with the
+   * topping, under the locks of the person and of the event. Paid and still
+   * applicable, the event is topped; paid but no longer applicable (started,
+   * cancelled, hidden, topped meanwhile, premium over, account blocked), the
+   * payment waits for
+   * its refund; refused or cancelled at the gateway, it is only recorded.
+   */
+  decideToppingPayment(data: {
+    paymentId: string;
+    userId: string;
+    decision: ToppingPaymentDecision;
+    now: Date;
+  }): Promise<ToppingPaymentResult> {
+    const { paymentId, userId, decision, now } = data;
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT 1 FROM "user" WHERE "id" = ${userId} FOR UPDATE`;
+      const payment = await tx.payment.findFirst({
+        where: {
+          id: paymentId,
+          userId,
+          type: 'EVENT_TOPPING',
+          status: 'PENDING',
+        },
+        select: { eventId: true },
+      });
+      if (!payment) return 'ALREADY_DECIDED';
+      const decide = (status: ToppingPaymentStatus): Promise<unknown> =>
+        tx.payment.update({
+          where: { id: paymentId },
+          data: {
+            status,
+            gatewayPaymentId: decision.gatewayPaymentId,
+            decidedAt: now,
+          },
+        });
+      if (decision.outcome !== 'SUCCEEDED') {
+        await decide(decision.outcome);
+        return 'NOT_PAID';
+      }
+
+      const { eventId } = payment;
+      if (eventId) {
+        await tx.$queryRaw`SELECT 1 FROM "event" WHERE "id" = ${eventId} FOR UPDATE`;
+      }
+      const event =
+        eventId === null
+          ? null
+          : await tx.event.findUnique({
+              where: { id: eventId },
+              select: {
+                status: true,
+                visibility: true,
+                isHidden: true,
+                startAt: true,
+                topping: { select: { id: true } },
+              },
+            });
+      // Read under the lock of the person, so premium ending or the account
+      // being closed meanwhile is seen.
+      const payer = await tx.user.findUnique({
+        where: { id: userId },
+        select: {
+          status: true,
+          subscription: { select: { currentPeriodEnd: true } },
+        },
+      });
+      if (
+        !event ||
+        !isPaidToppingApplicable(
+          { ...event, isTopped: event.topping !== null },
+          {
+            hasPremium: hasPremiumAt(payer?.subscription ?? null, now),
+            isAccountOpen: !isAccountClosed(payer?.status ?? null),
+          },
+          now,
+        )
+      ) {
+        await decide('REFUND_PENDING');
+        return 'REFUND_DUE';
+      }
+      await decide('SUCCEEDED');
+      await tx.eventTopping.create({
+        data: { eventId: eventId!, userId, paymentId, createdAt: now },
+      });
+      return 'TOPPED';
+    });
+  }
+
   // Who an edit or a cancellation concerns (F-09.3). The waiting requests are
   // the request module's rows; reading their ids here spares the event module
   // a dependency on it, which would run in a circle (ADR-0015).
@@ -972,9 +1228,10 @@ export class EventRepository {
     // wins when both are sent, so the list is nearest first around the place.
     const origin = filter.around ?? filter.near;
     const distance = origin ? distanceKmSql(origin) : Prisma.sql`NULL::float8`;
+    // Topped events first, unless the visitor sorts by distance (#298).
     const orderBy = origin
       ? Prisma.sql`"distanceKm" ASC NULLS LAST, e."startAt" ASC, e."id" ASC`
-      : Prisma.sql`e."startAt" ASC, e."id" ASC`;
+      : Prisma.sql`${toppedFirstSql(now)}, e."startAt" ASC, e."id" ASC`;
     // With a radius the total and the events it cannot place come from one
     // query over the filter without the radius (#261).
     const { around } = filter;
@@ -1005,6 +1262,7 @@ export class EventRepository {
       items: await this.listItemsInOrder(
         pageRows.map((row) => row.id),
         distances,
+        now,
       ),
       total: Number(totalRows[0]?.total ?? 0),
       ...(around
@@ -1045,17 +1303,24 @@ export class EventRepository {
       WHERE ${where}
       ORDER BY
         CASE WHEN ${sameCity} AND ${closeInTime} THEN 0 ELSE 1 END ASC,
+        ${toppedFirstSql(now)},
         abs(extract(epoch FROM (e."startAt" - s."startAt"))) ASC,
         e."id" ASC
       LIMIT ${SIMILAR_EVENTS_LIMIT}`;
-    return this.listItemsInOrder(rows.map((row) => row.id));
+    return this.listItemsInOrder(
+      rows.map((row) => row.id),
+      new Map(),
+      now,
+    );
   }
 
   // The list cards of the ids in the order given; an id that is gone by now
   // (deleted between the two queries) is left out.
+  // `now` is the one the query sorted by, so "topped" says what the order did.
   private async listItemsInOrder(
     ids: string[],
     distances: Map<string, number | null> = new Map(),
+    now: Date = new Date(),
   ): Promise<EventListItem[]> {
     const events = await this.prisma.event.findMany({
       where: { id: { in: ids } },
@@ -1065,7 +1330,7 @@ export class EventRepository {
     return ids.flatMap((id) => {
       const event = byId.get(id);
       return event
-        ? [mapPrismaEventToListItem(event, distances.get(id) ?? null)]
+        ? [mapPrismaEventToListItem(event, distances.get(id) ?? null, now)]
         : [];
     });
   }
@@ -1113,7 +1378,11 @@ export class EventRepository {
         WHERE ${where}`,
     ]);
     return {
-      items: await this.listItemsInOrder(pageRows.map((row) => row.id)),
+      items: await this.listItemsInOrder(
+        pageRows.map((row) => row.id),
+        new Map(),
+        now,
+      ),
       total: Number(totalRows[0]?.total ?? 0),
     };
   }
@@ -1148,6 +1417,7 @@ export class EventRepository {
         group: {
           select: { id: true, name: true, visibility: true, status: true },
         },
+        topping: { select: { createdAt: true } },
         participations: {
           where: { status: { in: LIST_TAKEN_STATUSES } },
           select: { user: { select: { birthYear: true, gender: true } } },
@@ -1403,7 +1673,10 @@ export class EventRepository {
 
   // #238: the whole event with who runs it and who is on it, for the
   // administration. Hidden and draft events too.
-  async getAdministrationDetail(id: string): Promise<AdminEventDetail | null> {
+  async getAdministrationDetail(
+    id: string,
+    now: Date = new Date(),
+  ): Promise<AdminEventDetail | null> {
     const row = await this.prisma.event.findUnique({
       where: { id },
       include: {
@@ -1411,6 +1684,13 @@ export class EventRepository {
         organizer: { select: { id: true, name: true, email: true } },
         group: { select: { id: true, name: true } },
         hiddenBy: { select: { id: true, name: true } },
+        topping: {
+          select: {
+            createdAt: true,
+            paymentId: true,
+            user: { select: { id: true, name: true } },
+          },
+        },
         participations: {
           select: {
             userId: true,
@@ -1434,6 +1714,19 @@ export class EventRepository {
       hiddenBy: row.hiddenBy,
       organizer: row.organizer,
       group: row.group,
+      topping: row.topping && {
+        toppedAt: row.topping.createdAt,
+        toppedBy: row.topping.user,
+        isActive: isToppedAt(
+          {
+            status: row.status,
+            startAt: row.startAt,
+            toppedAt: row.topping.createdAt,
+          },
+          now,
+        ),
+        isPaid: row.topping.paymentId !== null,
+      },
       participants: row.participations.map((participation) => ({
         userId: participation.userId,
         name: participation.user.name,
@@ -1465,12 +1758,13 @@ export class EventRepository {
         ? [attendedByCondition(selection.attendedByAnyOf)]
         : []),
     ]);
+    // Topped events first, except in a row by distance (#298).
     const orderBy =
       selection.order === 'top'
-        ? Prisma.sql`${topScoreSql} DESC, e."startAt" ASC, e."id" ASC`
+        ? Prisma.sql`${toppedFirstSql(now)}, ${topScoreSql} DESC, e."startAt" ASC, e."id" ASC`
         : selection.order === 'nearest' && selection.around
           ? Prisma.sql`${distanceKmSql(selection.around)} ASC NULLS LAST, e."startAt" ASC, e."id" ASC`
-          : Prisma.sql`e."startAt" ASC, e."id" ASC`;
+          : Prisma.sql`${toppedFirstSql(now)}, e."startAt" ASC, e."id" ASC`;
     const rows = await this.prisma.$queryRaw<{ id: string }[]>`
       SELECT e."id" FROM "event" e
       JOIN "activity" a ON a."id" = e."activityId"

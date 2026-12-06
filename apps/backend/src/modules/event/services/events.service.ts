@@ -826,8 +826,11 @@ export class EventsService {
     return this.eventRepository.listForAdministration(query);
   }
 
-  async getEventForAdministration(id: string): Promise<AdminEventDetail> {
-    const detail = await this.eventRepository.getAdministrationDetail(id);
+  async getEventForAdministration(
+    id: string,
+    now: Date = new Date(),
+  ): Promise<AdminEventDetail> {
+    const detail = await this.eventRepository.getAdministrationDetail(id, now);
     if (!detail) throw new NotFoundException('Event not found');
     return detail;
   }

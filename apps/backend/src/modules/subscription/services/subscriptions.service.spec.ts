@@ -46,6 +46,7 @@ const pending: Payment = {
   periodEnd: null,
   createdAt: NOW,
   decidedAt: null,
+  event: null,
 };
 
 const result = (extra: Partial<CheckoutResult> = {}): CheckoutResult => ({
@@ -165,7 +166,7 @@ describe('SubscriptionsService', () => {
           amount: 9900,
           currency: 'CZK',
           returnUrl: 'http://front.test/premium',
-          isVerification: false,
+          purpose: 'PREMIUM',
         }),
       );
       expect(repository.setCheckoutId).toHaveBeenCalledWith('pay1', 'cs1');
@@ -397,7 +398,10 @@ describe('SubscriptionsService', () => {
         currency: 'CZK',
       });
       expect(gateway.createCheckout).toHaveBeenCalledWith(
-        expect.objectContaining({ amount: 100, isVerification: true }),
+        expect.objectContaining({
+          amount: 100,
+          purpose: 'CARD_VERIFICATION',
+        }),
       );
     });
 

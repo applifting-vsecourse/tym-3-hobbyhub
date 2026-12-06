@@ -6,6 +6,7 @@ import {
   ChargeResult,
   Checkout,
   CheckoutOutcome,
+  CheckoutPurpose,
   CheckoutRequest,
   CheckoutResult,
   PaymentGateway,
@@ -47,7 +48,7 @@ export type MockCheckoutView = {
   amount: number;
   currency: string;
   description: string;
-  isVerification: boolean;
+  purpose: CheckoutPurpose;
 };
 
 const randomId = (prefix: string): string =>
@@ -133,7 +134,7 @@ export class MockPaymentGateway extends PaymentGateway {
       amount: claims.amount,
       currency: claims.currency,
       description: claims.description,
-      isVerification: claims.isVerification,
+      purpose: claims.purpose,
     };
   }
 

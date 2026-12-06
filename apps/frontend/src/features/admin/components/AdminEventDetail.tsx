@@ -98,7 +98,7 @@ export function AdminEventDetail({ eventId }: { eventId: string }) {
   const query = useQuery(adminEventQueryOptions(eventId))
   if (!query.data) return <AdminState query={query} />
 
-  const { event, isHidden, organizer, group, participants } = query.data
+  const { event, isHidden, organizer, group, topping, participants } = query.data
   const location = event.location
 
   return (
@@ -152,6 +152,21 @@ export function AdminEventDetail({ eventId }: { eventId: string }) {
             },
             { label: t("admin.event.contact"), value: event.contact },
             { label: t("admin.event.externalChat"), value: event.externalChatUrl },
+            {
+              label: t("admin.event.topping"),
+              value: topping ? (
+                <>
+                  <AdminLink to={{ kind: "user", id: topping.toppedBy.id }}>
+                    {topping.toppedBy.name}
+                  </AdminLink>
+                  {` · ${t(
+                    topping.isActive ? "admin.event.toppingActive" : "admin.event.toppingEnded",
+                    { date: format.dateTime(topping.toppedAt) },
+                  )}`}
+                  {topping.isPaid ? ` · ${t("admin.event.toppingPaid")}` : null}
+                </>
+              ) : null,
+            },
             {
               label: t("admin.event.cancellation"),
               value: event.cancellationReason
