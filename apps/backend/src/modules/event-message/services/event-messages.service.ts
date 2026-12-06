@@ -131,12 +131,19 @@ export class EventMessagesService {
         nextMessageAllowedAt(result.sentAtInWindow),
       );
     }
-    await this.notifications.notifyEventMessage({
-      event,
-      message: input.message,
-      recipientIds: picked.recipientIds,
-      sentBy: user,
-    });
+    // Nobody got a message whose notifications failed, so it must not cost
+    // the organizers one of their messages: take it back and let them retry.
+    try {
+      await this.notifications.notifyEventMessage({
+        event,
+        message: input.message,
+        recipientIds: picked.recipientIds,
+        sentBy: user,
+      });
+    } catch (error) {
+      await this.repository.delete(result.message.id);
+      throw error;
+    }
     return {
       id: result.message.id,
       createdAt: result.message.createdAt,

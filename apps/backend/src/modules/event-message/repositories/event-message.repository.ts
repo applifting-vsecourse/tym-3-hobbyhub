@@ -65,6 +65,14 @@ export class EventMessageRepository {
   }
 
   /**
+   * Takes back a recorded message nobody got (its notifications failed), so it
+   * does not count towards the limit.
+   */
+  async delete(id: string): Promise<void> {
+    await this.prisma.eventMessage.deleteMany({ where: { id } });
+  }
+
+  /**
    * Records the message unless the event sent `limit` of them since
    * `windowStart` already, in one transaction under a lock of the event.
    */

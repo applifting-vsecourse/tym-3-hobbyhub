@@ -189,6 +189,11 @@ describe("NotificationItem, a message from the organizer (#329)", () => {
     })
     expect(link).toHaveAttribute("href", "/events/e1")
     expect(link).toHaveTextContent("„Vezměte si sálovky. Sraz u zadního vchodu.“")
+    // The line breaks stay: the text keeps them and the element shows them.
+    const words = screen.getByText("„Vezměte si sálovky.\nSraz u zadního vchodu.“", {
+      normalizer: (text) => text,
+    })
+    expect(words).toHaveClass("whitespace-pre-line")
   })
 
   it("shows the message as plain text, never as markup", async () => {

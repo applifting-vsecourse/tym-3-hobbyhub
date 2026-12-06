@@ -185,6 +185,17 @@ describe('EventMessagesService', () => {
       });
     });
 
+    it('takes the message back when its notifications fail, so it costs nothing', async () => {
+      const { repository, notifications, service } = setup();
+      const failure = new Error('database down');
+      notifications.notifyEventMessage.mockRejectedValue(failure);
+
+      await expect(
+        service.send(organizer, 'e1', { message: 'Vezměte si sálovky.' }, now),
+      ).rejects.toBe(failure);
+      expect(repository.delete).toHaveBeenCalledWith('m1');
+    });
+
     it('writes only to the people picked', async () => {
       const { repository, notifications, service } = setup();
 
