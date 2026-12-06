@@ -57,6 +57,9 @@ describeDb('event promotions in the database (#300)', () => {
   });
 
   afterEach(async () => {
+    // Payments outlive their user (#307, ADR-0036): left behind, a refund
+    // waiting here would show up in other suites' queues.
+    await prisma.payment.deleteMany({ where: { userId: { in: userIds } } });
     await prisma.event.deleteMany({ where: { id: { in: eventIds } } });
     await prisma.user.deleteMany({ where: { id: { in: userIds } } });
     await prisma.activity.deleteMany({ where: { categoryId } });
