@@ -7,9 +7,9 @@ import { PremiumFacts } from "@/components/hobbyhub/PremiumFacts"
 import { ResponsiveSheet } from "@/components/hobbyhub/ResponsiveSheet"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import { formatMoney } from "@/lib/formatMoney"
 
 import { useStartCheckout, useSubscription } from "@/features/premium/hooks/usePremium"
-import { formatMoney } from "@/features/premium/lib/formatMoney"
 import {
   rememberPremiumReturn,
   type PremiumOfferFeature,

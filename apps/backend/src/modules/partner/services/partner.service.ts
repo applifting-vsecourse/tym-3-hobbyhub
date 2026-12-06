@@ -60,7 +60,7 @@ export type PartnerSwipe = {
   allowance: PartnerAllowance;
 };
 
-// #302, ADR-0038: "Najdi parťáka". Who is in the deck is decided here and in
+// #302, ADR-0044: "Najdi parťáka". Who is in the deck is decided here and in
 // one query, never by the client; who swipes is the session.
 @Injectable()
 export class PartnerService {

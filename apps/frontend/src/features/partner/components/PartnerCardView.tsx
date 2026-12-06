@@ -20,7 +20,7 @@ type PartnerCardViewProps = {
 }
 
 /**
- * Karta parťáka (#302, varianta A): only what the card may say (ADR-0038):
+ * Karta parťáka (#302, varianta A): only what the card may say (ADR-0044):
  * never the age, the home or an exact distance; the gender only when shown.
  */
 export function PartnerCardView({ card, activityLabel, menu }: PartnerCardViewProps) {

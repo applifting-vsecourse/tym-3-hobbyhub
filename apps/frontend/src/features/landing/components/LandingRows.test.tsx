@@ -24,6 +24,8 @@ const anEvent = (id: string, override: Partial<LandingEvent> = {}): LandingEvent
   maxParticipants: 6,
   takenCount: 3,
   organizerName: "hokejka_tom",
+  isPromoted: false,
+  isTopped: false,
   viewerState: null,
   friends: [],
   organizerScore: null,

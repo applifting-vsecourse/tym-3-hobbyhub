@@ -1,4 +1,4 @@
-// #302, ADR-0038: the deck and the swipes against a real PostgreSQL: who is in
+// #302, ADR-0044: the deck and the swipes against a real PostgreSQL: who is in
 // the deck, in what order, a like back making friends, and the daily limit
 // under concurrent requests. On request:
 //   DB_TESTS=1 pnpm backend test partner-db

@@ -8,7 +8,7 @@ import { PartnersController } from './controllers/partners.controller';
 import { PartnerRepository } from './repositories/partner.repository';
 import { PartnerService } from './services/partner.service';
 
-// #302, ADR-0038: "Najdi parťáka", the deck of people with the same
+// #302, ADR-0044: "Najdi parťáka", the deck of people with the same
 // activities nearby. A like back makes a friendship (the friendship tables,
 // ADR-0026); premium only lifts the daily limit.
 @Module({

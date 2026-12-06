@@ -33,7 +33,7 @@ import {
 } from './dto/partner.response.dto';
 import { partnerValidationPipe } from './partner-validation.pipe';
 
-// #302, ADR-0038: "Najdi parťáka". Who searches and swipes is the session;
+// #302, ADR-0044: "Najdi parťáka". Who searches and swipes is the session;
 // who is in the deck the server decides.
 @ApiTags('partners')
 @Controller('partners')

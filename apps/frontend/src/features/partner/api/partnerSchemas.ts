@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-// #302, ADR-0038: Najdi parťáka. What the server sends; the card never holds
+// #302, ADR-0044: Najdi parťáka. What the server sends; the card never holds
 // the age, the home or an exact distance.
 
 export const GENDERS = ["MALE", "FEMALE"] as const

@@ -8,6 +8,8 @@ import { PremiumStatus } from '@/shared/premium/premium-status';
 import {
   addMonth,
   checkoutViolations,
+  isAccountClosed,
+  isEndingNoticeDue,
   isRenewalDue,
   periodPaidAt,
   Subscription,
@@ -27,6 +29,8 @@ describeDb('subscriptions in the database (#297)', () => {
   const userIds: string[] = [];
 
   afterEach(async () => {
+    // A payment outlives its user (#307, ADR-0036), so it goes first.
+    await prisma.payment.deleteMany({ where: { userId: { in: userIds } } });
     await prisma.user.deleteMany({ where: { id: { in: userIds } } });
     userIds.length = 0;
   });
@@ -177,6 +181,23 @@ describeDb('subscriptions in the database (#297)', () => {
       await expect(repository.listPayments(userId)).resolves.toHaveLength(1);
     });
 
+    // Review of #340: the result of paying for a topping, brought to /premium,
+    // is not decided as a payment for premium.
+    it('does not find a payment for topping an event', async () => {
+      const userId = await aUser();
+      const topping = await prisma.payment.create({
+        data: {
+          userId,
+          type: 'EVENT_TOPPING',
+          status: 'PENDING',
+          amount: 2900,
+          currency: 'CZK',
+        },
+      });
+
+      await expect(repository.findPayment(topping.id)).resolves.toBeNull();
+    });
+
     it('leaves a cancelled checkout out of the history', async () => {
       const userId = await aUser();
       const paymentId = await pendingPayment(userId);
@@ -234,10 +255,13 @@ describeDb('subscriptions in the database (#297)', () => {
         periodStart: null,
       });
       await expect(repository.listPayments(userId)).resolves.toHaveLength(1);
-      // Waits for the hourly job once it is older than `decidedBefore`.
-      await expect(
-        repository.findRefundsDue(new Date(now.getTime() + 1)),
-      ).resolves.toEqual([
+      // Waits for the hourly job once it is older than `decidedBefore`. Other
+      // suites run against the same database: only this payment counts.
+      const dueOfThis = async (decidedBefore: Date): Promise<unknown[]> =>
+        (await repository.findRefundsDue(decidedBefore)).filter(
+          (due) => due.paymentId === second,
+        );
+      await expect(dueOfThis(new Date(now.getTime() + 1))).resolves.toEqual([
         {
           paymentId: second,
           gatewayPaymentId: 'pi',
@@ -245,7 +269,7 @@ describeDb('subscriptions in the database (#297)', () => {
           currency: 'CZK',
         },
       ]);
-      await expect(repository.findRefundsDue(now)).resolves.toEqual([]);
+      await expect(dueOfThis(now)).resolves.toEqual([]);
 
       await repository.markRefunded(second);
       await expect(repository.findPayment(second)).resolves.toMatchObject({
@@ -264,7 +288,7 @@ describeDb('subscriptions in the database (#297)', () => {
         amount: 100,
         currency: 'CZK',
       });
-      const decide = (): Promise<boolean> =>
+      const decide = (): Promise<string> =>
         repository.decideCardVerification({
           paymentId: verification.id,
           userId,
@@ -277,8 +301,8 @@ describeDb('subscriptions in the database (#297)', () => {
           now,
         });
 
-      await expect(decide()).resolves.toBe(true);
-      await expect(decide()).resolves.toBe(false);
+      await expect(decide()).resolves.toBe('CARD_SAVED');
+      await expect(decide()).resolves.toBe('ALREADY_DECIDED');
 
       await expect(repository.findSubscription(userId)).resolves.toMatchObject({
         paymentMethodId: 'mock_pm_ok_new',
@@ -290,18 +314,54 @@ describeDb('subscriptions in the database (#297)', () => {
       await expect(repository.listPayments(userId)).resolves.toHaveLength(1);
     });
 
+    // Review of #341: the subscription stopped renewing while the new card
+    // was being paid for; the old card stays and nothing says it changed.
+    it('saves no card for a subscription that no longer renews', async () => {
+      const userId = await aUser();
+      await pay(userId, await pendingPayment(userId));
+      const verification = await repository.createPendingPayment({
+        userId,
+        type: 'CARD_VERIFICATION',
+        amount: 100,
+        currency: 'CZK',
+      });
+      await prisma.subscription.update({
+        where: { userId },
+        data: { status: 'EXPIRED' },
+      });
+
+      await expect(
+        repository.decideCardVerification({
+          paymentId: verification.id,
+          userId,
+          decision: {
+            outcome: 'SUCCEEDED',
+            gatewayPaymentId: 'pi',
+            paymentMethodId: 'mock_pm_ok_new',
+            cardLast4: '0341',
+          },
+          now,
+        }),
+      ).resolves.toBe('NOT_SAVED');
+      await expect(repository.findSubscription(userId)).resolves.toMatchObject({
+        paymentMethodId: 'mock_pm_ok_x',
+      });
+      await expect(
+        repository.findPayment(verification.id),
+      ).resolves.toMatchObject({ status: 'REFUND_PENDING' });
+    });
+
     it('refuses a verification that was kept', async () => {
       const userId = await aUser();
       const base = { userId, amount: 100, currency: 'CZK', decidedAt: now };
       await expect(
         prisma.payment.create({
-          // With a period, so only the rule under test refuses it.
+          // Without a period, which only a payment for premium has (#299),
+          // so only the rule under test refuses it.
           data: {
             ...base,
             type: 'CARD_VERIFICATION',
             status: 'SUCCEEDED',
-            periodStart: now,
-            periodEnd: addMonth(now),
           },
         }),
       ).rejects.toThrow(/payment_verification_refunded/);
@@ -397,6 +457,92 @@ describeDb('subscriptions in the database (#297)', () => {
         cancelAtPeriodEnd: true,
         currentPeriodEnd: addMonth(now),
       });
+    });
+  });
+
+  // #309, ADR-0042: a cancelled subscription is told once per period end.
+  describe('telling of the end of premium', () => {
+    const DAY = 24 * 60 * 60 * 1000;
+    const aSubscription = async (
+      data: { cancelAtPeriodEnd: boolean; endsIn: number },
+      status: 'ACTIVE' | 'BLOCKED' = 'ACTIVE',
+    ): Promise<string> => {
+      const userId = await aUser();
+      if (status !== 'ACTIVE') {
+        await prisma.user.update({ where: { id: userId }, data: { status } });
+      }
+      await prisma.subscription.create({
+        data: {
+          userId,
+          status: 'ACTIVE',
+          currentPeriodStart: new Date(now.getTime() - 20 * DAY),
+          currentPeriodEnd: new Date(now.getTime() + data.endsIn),
+          cancelAtPeriodEnd: data.cancelAtPeriodEnd,
+        },
+      });
+      return userId;
+    };
+    // What the renewal pass does with them (its rules are tested with it):
+    // the due ones of this suite, each claimed by the mark.
+    const claimedOf = async (at = now): Promise<string[]> => {
+      const claimed: string[] = [];
+      for (const candidate of await repository.findEndingNoticeCandidates(at)) {
+        if (
+          !userIds.includes(candidate.userId) ||
+          isAccountClosed(candidate.userStatus) ||
+          !isEndingNoticeDue(candidate, at)
+        ) {
+          continue;
+        }
+        if (
+          await repository.claimEndingNotice(
+            candidate.userId,
+            candidate.currentPeriodEnd,
+          )
+        ) {
+          claimed.push(candidate.userId);
+        }
+      }
+      return claimed;
+    };
+
+    it('claims a cancelled one ending within 3 days, once', async () => {
+      const ending = await aSubscription({
+        cancelAtPeriodEnd: true,
+        endsIn: 2 * DAY,
+      });
+      await aSubscription({ cancelAtPeriodEnd: true, endsIn: 5 * DAY });
+      await aSubscription({ cancelAtPeriodEnd: false, endsIn: 2 * DAY });
+      await aSubscription(
+        { cancelAtPeriodEnd: true, endsIn: 2 * DAY },
+        'BLOCKED',
+      );
+
+      expect(await claimedOf()).toEqual([ending]);
+      expect(await claimedOf()).toEqual([]);
+    });
+
+    it('does not tell twice when the cancellation is taken back and made again', async () => {
+      const userId = await aSubscription({
+        cancelAtPeriodEnd: true,
+        endsIn: 2 * DAY,
+      });
+      expect(await claimedOf()).toEqual([userId]);
+
+      await repository.setCancelAtPeriodEnd(userId, false);
+      await repository.setCancelAtPeriodEnd(userId, true);
+
+      expect(await claimedOf()).toEqual([]);
+    });
+
+    it('claims it once when two passes run at once', async () => {
+      const userId = await aSubscription({
+        cancelAtPeriodEnd: true,
+        endsIn: 2 * DAY,
+      });
+
+      const [first, second] = await Promise.all([claimedOf(), claimedOf()]);
+      expect([...first, ...second]).toEqual([userId]);
     });
   });
 

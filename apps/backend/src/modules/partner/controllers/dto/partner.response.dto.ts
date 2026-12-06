@@ -69,7 +69,7 @@ export class PartnerGroupResponseDto {
 }
 
 // One card. Never the age, the home, an exact distance or where the person
-// goes (visibility matrix, ADR-0038).
+// goes (visibility matrix, ADR-0044).
 export class PartnerCardResponseDto {
   @ApiProperty()
   id!: string;

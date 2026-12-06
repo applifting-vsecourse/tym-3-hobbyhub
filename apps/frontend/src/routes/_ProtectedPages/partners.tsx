@@ -40,7 +40,7 @@ const renderSafety: RenderSafety = (person, kind, sheet) =>
     />
   )
 
-// Najdi parťáka (#302, ADR-0038): signed-in only.
+// Najdi parťáka (#302, ADR-0044): signed-in only.
 function PartnersPage() {
   const { t } = useTranslation()
   const { gender } = Route.useSearch()

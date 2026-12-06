@@ -9,6 +9,7 @@ import {
   NotificationPage,
   NotificationPayload,
   Page,
+  PremiumNotificationType,
   RatingPromptKind,
   recipientsExcept,
   ReminderOccupancy,
@@ -465,7 +466,7 @@ export class NotificationsService {
     });
   }
 
-  // #302, ADR-0038: both of a pair chose "Chci hrát spolu" and became friends.
+  // #302, ADR-0044: both of a pair chose "Chci hrát spolu" and became friends.
   // Each hears of the other; only the bell, no e-mail.
   async notifyPartnerMatch(input: {
     pair: readonly [Who, Who];
@@ -498,6 +499,25 @@ export class NotificationsService {
         error instanceof Error ? error.stack : String(error),
       );
     }
+  }
+
+  // #309, ADR-0042: something happened to the owner's own premium. Nobody
+  // caused it and only the owner hears of it. The caller tells only once per
+  // payment, card or period; `premiumUntil` is the end of the paid period,
+  // none for a new card.
+  async notifyPremium(input: {
+    type: PremiumNotificationType;
+    owner: Who;
+    premiumUntil: Date | null;
+  }): Promise<void> {
+    await this.record({
+      type: input.type,
+      recipientIds: [input.owner.id],
+      actorId: null,
+      payload: input.premiumUntil
+        ? { premiumUntil: input.premiumUntil.toISOString() }
+        : {},
+    });
   }
 
   // #228: the recipient decided the request, wherever: its notification is

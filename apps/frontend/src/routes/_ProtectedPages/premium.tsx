@@ -7,6 +7,7 @@ import { Seo } from "@/components/Seo"
 
 import { useSession } from "@/features/auth/hooks/useSession"
 import { EventPromotionUsage } from "@/features/event-promotion/components/EventPromotionUsage"
+import { EventToppingUsage } from "@/features/event-topping/components/EventToppingUsage"
 import type { CheckoutOutcome } from "@/features/premium/api/premiumSchemas"
 import { PremiumPage } from "@/features/premium/components/PremiumPage"
 import { settlePremiumReturn } from "@/features/premium/lib/premiumReturn"
@@ -43,7 +44,14 @@ function PremiumRoute() {
       <PremiumPage
         name={user?.name ?? ""}
         // Each premium feature adds its own usage here.
-        usage={user ? <EventPromotionUsage userId={user.id} /> : undefined}
+        usage={
+          user ? (
+            <>
+              <EventPromotionUsage userId={user.id} />
+              <EventToppingUsage userId={user.id} />
+            </>
+          ) : undefined
+        }
         checkoutResult={checkout}
         onCheckoutHandled={handleCheckout}
       />

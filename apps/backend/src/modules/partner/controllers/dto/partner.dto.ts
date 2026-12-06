@@ -6,7 +6,7 @@ import { Gender, GENDERS } from '@/shared/auth/registration/registration';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsBoolean, IsIn, IsOptional } from 'class-validator';
 
-// #302, ADR-0038: the owner's switches. Both come together; whose they are is
+// #302, ADR-0044: the owner's switches. Both come together; whose they are is
 // the session.
 export class UpdatePartnerSettingsDto {
   @ApiProperty({ description: 'In the deck of others, and searching' })

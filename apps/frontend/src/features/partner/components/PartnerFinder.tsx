@@ -66,7 +66,7 @@ function Notice({ title, text, action }: { title: string; text: string; action?:
 }
 
 /**
- * Najdi parťáka (#302, ADR-0038, varianta A): people near me with my
+ * Najdi parťáka (#302, ADR-0044, varianta A): people near me with my
  * activities, one card at a time. "Chci hrát spolu" on both sides makes friends.
  */
 export function PartnerFinder({

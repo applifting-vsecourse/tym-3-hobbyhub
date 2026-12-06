@@ -137,6 +137,8 @@ export async function resetExamplePromotions(
   await prisma.eventPromotion.deleteMany({
     where: { promoterId: promoter.id },
   });
+  // #298: the toppings come back too, so the example account can try both.
+  await prisma.eventTopping.deleteMany({ where: { userId: promoter.id } });
 }
 
 // Each player takes the next 7 of the list, round and round, so every

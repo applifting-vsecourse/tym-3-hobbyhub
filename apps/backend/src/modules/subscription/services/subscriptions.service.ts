@@ -1,3 +1,4 @@
+import { NotificationsService } from '@/modules/notification/services/notifications.service';
 import {
   accountViolations,
   cancelViolations,
@@ -83,6 +84,7 @@ export class SubscriptionsService {
     private readonly gateway: PaymentGateway,
     private readonly refunds: SubscriptionRefundsService,
     private readonly config: Config,
+    private readonly notifications: NotificationsService,
   ) {}
 
   async getMine(
@@ -143,7 +145,8 @@ export class SubscriptionsService {
 
   // The guard checks only the session; a blocked or deleted account must not
   // start paying, nor take back a cancellation, while its session lives.
-  private async assertAccountOpen(user: Identity): Promise<void> {
+  // #299: paying for a topping asks the same.
+  async assertAccountOpen(user: Identity): Promise<void> {
     assertNoViolations(
       accountViolations(await this.repository.findAccountStatus(user.id)),
     );
@@ -168,7 +171,7 @@ export class SubscriptionsService {
       description: isVerification
         ? VERIFICATION_DESCRIPTION
         : CHECKOUT_DESCRIPTION,
-      isVerification,
+      purpose: isVerification ? 'CARD_VERIFICATION' : 'PREMIUM',
       returnUrl: `${this.config.frontendUrl}${PREMIUM_PAGE_PATH}`,
     });
     await this.repository.setCheckoutId(payment.id, checkout.checkoutId);
@@ -218,7 +221,7 @@ export class SubscriptionsService {
       // Refunded once, by whoever decided it; the same result again does not
       // refund twice. A refund the gateway refused waits for the hourly job.
       if (
-        decided &&
+        decided !== 'ALREADY_DECIDED' &&
         result.outcome === 'SUCCEEDED' &&
         result.gatewayPaymentId
       ) {
@@ -227,6 +230,16 @@ export class SubscriptionsService {
           gatewayPaymentId: result.gatewayPaymentId,
           amount: payment.amount,
           currency: payment.currency,
+        });
+      }
+      // #309, ADR-0042: a new card for the renewals, told once; mail too, in
+      // case it was not the owner who changed it. Only a card actually saved:
+      // a subscription that stopped renewing meanwhile keeps the old one.
+      if (decided === 'CARD_SAVED') {
+        await this.notifications.notifyPremium({
+          type: 'PREMIUM_CARD_CHANGED',
+          owner: user,
+          premiumUntil: null,
         });
       }
       return {
@@ -261,6 +274,15 @@ export class SubscriptionsService {
         );
       }
     }
+    const view = await this.getMine(user, now);
+    // #309, ADR-0042: premium bought, told once, by whoever decided it.
+    if (decided === 'APPLIED' && result.outcome === 'SUCCEEDED') {
+      await this.notifications.notifyPremium({
+        type: 'PREMIUM_PAID',
+        owner: user,
+        premiumUntil: view.subscription?.currentPeriodEnd ?? null,
+      });
+    }
     // The same result brought again says what was decided the first time.
     const isRefunded =
       decided === 'REFUND_DUE' ||
@@ -269,7 +291,7 @@ export class SubscriptionsService {
     return {
       outcome: isRefunded ? 'REFUNDED' : result.outcome,
       purpose: 'SUBSCRIPTION',
-      ...(await this.getMine(user, now)),
+      ...view,
     };
   }
 

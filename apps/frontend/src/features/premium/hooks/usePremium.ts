@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
+import { goTo } from "@/lib/redirect"
+
 import { premiumKeys } from "@/features/premium/api/premiumKeys"
 import {
   cancelSubscription,
@@ -10,7 +12,6 @@ import {
   subscriptionQueryOptions,
 } from "@/features/premium/api/premiumRequests"
 import type { Subscription } from "@/features/premium/api/premiumSchemas"
-import { goTo } from "@/features/premium/lib/redirect"
 
 /**
  * #297, ADR-0032: "has the signed-in user paid for premium?", the frontend's

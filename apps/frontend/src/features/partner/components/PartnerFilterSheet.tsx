@@ -21,7 +21,7 @@ const ALL = "ALL"
 
 /**
  * Filtr (#302): whom to see, by gender only for someone who shows their own
- * (ADR-0038), and one's own visibility: showing the gender, or switching the
+ * (ADR-0044), and one's own visibility: showing the gender, or switching the
  * feature off.
  */
 export function PartnerFilterSheet({ settings, gender, onApply }: PartnerFilterSheetProps) {

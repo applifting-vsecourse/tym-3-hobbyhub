@@ -59,7 +59,7 @@ const distanceKmSql = ({
 const tookPlaceSql = (now: Date): Prisma.Sql =>
   Prisma.sql`(e."status" = 'FINISHED' OR (e."status" = 'PUBLISHED' AND e."endAt" < ${now}))`;
 
-// #302, ADR-0038: the deck of "Najdi parťáka" and the swipes. The only place
+// #302, ADR-0044: the deck of "Najdi parťáka" and the swipes. The only place
 // that reads homes for it; a card never carries more than the distance band.
 @Injectable()
 export class PartnerRepository {

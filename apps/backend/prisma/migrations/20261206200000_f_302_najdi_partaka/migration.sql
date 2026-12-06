@@ -1,4 +1,4 @@
--- #302, ADR-0038: Najdi parťáka. Swipes, the switch to be in the deck, and the
+-- #302, ADR-0044: Najdi parťáka. Swipes, the switch to be in the deck, and the
 -- notification of a match.
 -- CreateEnum
 CREATE TYPE "partner_swipe_direction" AS ENUM ('LIKE', 'PASS');
