@@ -562,6 +562,7 @@
   },
   "common": {
     "close": "Close",
+    "newWindow": "(opens in a new window)",
     "scrollToTop": "Back to top",
     "unsavedChanges": {
       "description": "You have changes that were not submitted. Leaving loses them.",
@@ -593,6 +594,11 @@
     "fewerThanFive": "Fewer than 5",
     "loadError": "The promotion could not be loaded.",
     "loading": "Finding out whom the event will reach",
+    "offer": {
+      "figure": "up to 50",
+      "returned": "Premium is on. You can promote the event now.",
+      "text": "people nearby invited to your event"
+    },
     "once": "Each event can be promoted only once. If you cancel it afterwards, the promotion is not returned.",
     "open": "Promote event",
     "openPromoted": "Event promotion",
@@ -604,6 +610,12 @@
     "retry": "Try again",
     "soon": "The event starts soon. The e-mail may not arrive in time; the invitation will be in the bell at once.",
     "submit": "Promote event",
+    "teaser": {
+      "action": "How promotion works",
+      "dismiss": "Hide for a week",
+      "text": "Promotion invites people nearby who have this activity among their favourites.",
+      "title": "Find players faster"
+    },
     "title": "Event promotion",
     "usage": {
       "empty": "You have not promoted any event this month yet. You can promote one on its page.",
@@ -1112,6 +1124,8 @@
       "final": "Once published, the event cannot change between public and private.",
       "makePrivate": "Create as private",
       "makePublic": "Change to public",
+      "offerKept": "The payment did not go through. Your event is still filled in as you left it.",
+      "offerReturned": "Premium is on. The event is now private; all that is left is to publish it.",
       "open": "Make the event private",
       "text": "only people with the invite link see it",
       "title": "Private event"
@@ -1940,6 +1954,7 @@
       "label": "Photo or illustration (optional)",
       "upload": "Upload photo"
     },
+    "premiumBadge": "HobbyHub Premium",
     "premiumButton": {
       "hint": "(Premium feature)"
     },
@@ -2659,6 +2674,16 @@
       "change": "Change card",
       "current": "You pay with the card ending in {{last4}}.",
       "startFailed": "The card change could not be started. Please try again."
+    },
+    "featureOffer": {
+      "more": "Everything premium offers",
+      "returned": {
+        "cancelled": "You cancelled the payment. You do not have premium yet; you can open the offer again.",
+        "failed": "The payment did not go through. You do not have premium yet; you can open the offer again."
+      },
+      "subscribeWithoutPrice": "Subscribe to premium",
+      "terms": "It is part of HobbyHub Premium for {{price}} a month, and you can cancel any time. After paying you come back here.",
+      "termsWithoutPrice": "It is part of HobbyHub Premium, and you can cancel any time. After paying you come back here."
     },
     "gateway": {
       "backToPremium": "Back to Premium",

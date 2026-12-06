@@ -75,6 +75,7 @@ describe('SubscriptionsService', () => {
     repository.decidePayment.mockResolvedValue('APPLIED');
     repository.decideCardVerification.mockResolvedValue(true);
     repository.setCancelAtPeriodEnd.mockResolvedValue(true);
+    repository.findTeaserDismissal.mockResolvedValue(null);
     const gateway = mock<PaymentGateway>();
     gateway.createCheckout.mockResolvedValue({
       checkoutId: 'cs1',
@@ -103,6 +104,7 @@ describe('SubscriptionsService', () => {
       await expect(setup().service.getMine(user, NOW)).resolves.toEqual({
         isPremium: false,
         subscription: null,
+        teaserHiddenUntil: null,
       });
       await expect(
         setup(subscription({ currentPeriodEnd: NOW })).service.getMine(
@@ -110,6 +112,28 @@ describe('SubscriptionsService', () => {
           NOW,
         ),
       ).resolves.toMatchObject({ isPremium: false });
+    });
+  });
+
+  // #303, ADR-0041: the card that offers premium, closed for a week.
+  describe('dismissTeaser', () => {
+    it('hides the offer for a week from now', async () => {
+      const { repository, service } = setup();
+      repository.findTeaserDismissal.mockResolvedValue(NOW);
+
+      await expect(service.dismissTeaser(user, NOW)).resolves.toMatchObject({
+        teaserHiddenUntil: later(7 * DAY),
+      });
+      expect(repository.saveTeaserDismissal).toHaveBeenCalledWith('u1', NOW);
+    });
+
+    it('shows the offer again once the week is over', async () => {
+      const { repository, service } = setup();
+      repository.findTeaserDismissal.mockResolvedValue(later(-7 * DAY));
+
+      await expect(service.getMine(user, NOW)).resolves.toMatchObject({
+        teaserHiddenUntil: null,
+      });
     });
   });
 

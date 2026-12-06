@@ -55,6 +55,14 @@ export class SubscriptionResponseDto {
   @ApiProperty({ type: PremiumPriceResponseDto })
   price!: PremiumPriceResponseDto;
 
+  @ApiProperty({
+    type: Date,
+    nullable: true,
+    description:
+      '#303: the user closed the offer of premium; it stays hidden until then. Null: it may show',
+  })
+  teaserHiddenUntil!: Date | null;
+
   static fromDomain(view: SubscriptionView): SubscriptionResponseDto {
     const { subscription } = view;
     return {
@@ -65,6 +73,7 @@ export class SubscriptionResponseDto {
       cancelAtPeriodEnd: subscription?.cancelAtPeriodEnd ?? false,
       cardLast4: subscription?.paymentMethodLast4 ?? null,
       price: { amount: PREMIUM_MONTHLY_PRICE, currency: PREMIUM_CURRENCY },
+      teaserHiddenUntil: view.teaserHiddenUntil,
     };
   }
 }

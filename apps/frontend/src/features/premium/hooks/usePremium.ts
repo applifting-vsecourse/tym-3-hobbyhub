@@ -5,6 +5,7 @@ import { goTo } from "@/lib/redirect"
 import { premiumKeys } from "@/features/premium/api/premiumKeys"
 import {
   cancelSubscription,
+  dismissPremiumTeaser,
   resumeSubscription,
   startCardChange,
   startCheckout,
@@ -21,6 +22,24 @@ import type { Subscription } from "@/features/premium/api/premiumSchemas"
 export function useIsPremium({ isEnabled = true }: { isEnabled?: boolean } = {}) {
   const query = useQuery({ ...subscriptionQueryOptions(), enabled: isEnabled })
   return query.data?.isPremium ?? false
+}
+
+/**
+ * #303: the signed-in user's premium where the page must tell "no premium"
+ * from "not known yet", e.g. to offer premium only to someone who surely has
+ * none. `subscription` is undefined until it is known.
+ */
+export function useSubscription({ isEnabled = true }: { isEnabled?: boolean } = {}) {
+  return useQuery({ ...subscriptionQueryOptions(), enabled: isEnabled }).data
+}
+
+/** #303, ADR-0041: closes the offer of premium for a week, on every device. */
+export function useDismissPremiumTeaser() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: dismissPremiumTeaser,
+    onSuccess: (subscription) => queryClient.setQueryData(premiumKeys.subscription(), subscription),
+  })
 }
 
 function usePremiumMutation<TArgs, TResult>(send: (args: TArgs) => Promise<TResult>) {
