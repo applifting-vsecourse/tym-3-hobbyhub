@@ -22,8 +22,6 @@ import { groupEventsQueryOptions } from "@/features/event/api/groupEventsQueryOp
 import { GroupEvents } from "@/features/event/components/GroupEvents"
 import { PeoplePicker } from "@/features/friendship/components/PeoplePicker"
 import { myGroupInvitationQueryOptions } from "@/features/group/api/groupInvitation"
-import { GroupInvitationPanel } from "@/features/group/components/GroupInvitationPanel"
-import { InviteToGroupSheet } from "@/features/group/components/InviteToGroupSheet"
 import { groupQueryOptions } from "@/features/group/api/groupQueryOptions"
 import {
   groupMembersQueryOptions,
@@ -31,8 +29,10 @@ import {
 } from "@/features/group/api/membershipRequestQueryOptions"
 import { GroupAdminPanel } from "@/features/group/components/GroupAdminPanel"
 import { GroupDetail } from "@/features/group/components/GroupDetail"
+import { GroupInvitationPanel } from "@/features/group/components/GroupInvitationPanel"
 import { GroupMembershipPanel } from "@/features/group/components/GroupMembershipPanel"
 import { GroupMembersPreview } from "@/features/group/components/GroupMembersPreview"
+import { InviteToGroupSheet } from "@/features/group/components/InviteToGroupSheet"
 import {
   MembershipRequestSheet,
   type MembershipSheetStep,

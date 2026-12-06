@@ -22,8 +22,8 @@ import {
 } from '@nestjs/swagger';
 import { InviteToGroupDto } from './dto/invite-to-group.dto';
 import { MyGroupInvitationResponseDto } from './dto/my-group-invitation.response.dto';
-import { ApiGroupInvite, GroupInvite } from './group-invite.decorator';
 import { groupInvitationsValidationPipe } from './group-invitations-validation.pipe';
+import { ApiGroupInvite, GroupInvite } from './group-invite.decorator';
 
 // #296, ADR-0037: an admin of a group (ADR-0007) invites one person by
 // e-mail; the invited person accepts or declines on the group's page.
@@ -50,9 +50,13 @@ export class GroupInvitationsController {
   })
   @ApiResponse({
     status: 404,
-    description: 'Group not found, the user does not manage it, or no such person',
+    description:
+      'Group not found, the user does not manage it, or no such person',
   })
-  @ApiResponse({ status: 409, description: 'Another invitation was sent just now' })
+  @ApiResponse({
+    status: 409,
+    description: 'Another invitation was sent just now',
+  })
   async invite(
     @User() user: Identity,
     @Param('groupId') groupId: string,

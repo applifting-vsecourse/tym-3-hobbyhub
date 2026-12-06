@@ -1357,8 +1357,8 @@
       },
       "text": "An admin of the group invites you to join. Once you accept, you are a member at once.",
       "title": "Invitation to the group",
-      "unusable": "Invitation not valid",
       "until": "The invitation is valid until {{date}}.",
+      "unusable": "Invitation not valid",
       "visitor": {
         "signUp": "Sign up",
         "text": "You have an invitation to this group. Sign up or sign in, then you can accept it."

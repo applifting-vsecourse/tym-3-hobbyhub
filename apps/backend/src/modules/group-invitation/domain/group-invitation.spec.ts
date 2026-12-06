@@ -23,9 +23,7 @@ describe('group invitation', () => {
   });
 
   it('expires 7 days after it was sent', () => {
-    expect(invitationExpiryOf(now)).toEqual(
-      new Date('2030-01-08T12:00:00Z'),
-    );
+    expect(invitationExpiryOf(now)).toEqual(new Date('2030-01-08T12:00:00Z'));
   });
 
   it('makes a fresh token every time and keeps only its hash', () => {
@@ -103,9 +101,9 @@ describe('group invitation', () => {
     );
 
     it('is invalid from the moment it expires', () => {
-      expect(
-        state({ invitation: { ...pending, expiresAt: now } }),
-      ).toBe('INVALID');
+      expect(state({ invitation: { ...pending, expiresAt: now } })).toBe(
+        'INVALID',
+      );
     });
 
     it('shows nothing without an invitation or to a member', () => {

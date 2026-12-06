@@ -9,10 +9,10 @@ import { EventInterestModule } from './modules/event-interest/event-interest.mod
 import { EventPromotionModule } from './modules/event-promotion/event-promotion.module';
 import { EventModule } from './modules/event/event.module';
 import { FriendshipModule } from './modules/friendship/friendship.module';
+import { GroupInvitationModule } from './modules/group-invitation/group-invitation.module';
 import { GroupModule } from './modules/group/group.module';
 import { LandingModule } from './modules/landing/landing.module';
 import { LevelModule } from './modules/level/level.module';
-import { GroupInvitationModule } from './modules/group-invitation/group-invitation.module';
 import { MembershipRequestModule } from './modules/membership-request/membership-request.module';
 import { MyEventsModule } from './modules/my-events/my-events.module';
 import { NotificationModule } from './modules/notification/notification.module';

@@ -167,9 +167,7 @@ export function InviteToGroupSheet({
                       {
                         onSuccess: () => {
                           setInvitedIds((ids) => [...ids, person.id])
-                          toast.success(
-                            t("groups.invitation.invite.sentTo", { name: person.name }),
-                          )
+                          toast.success(t("groups.invitation.invite.sentTo", { name: person.name }))
                         },
                         onError: (error) => toast.error(inviteErrorMessage(t, error)),
                       },

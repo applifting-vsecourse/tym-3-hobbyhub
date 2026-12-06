@@ -40,8 +40,7 @@ type NobodysEmail = {
 // What the places that send an e-mail hand to the outbox: rendered already,
 // so a retry sends exactly what was meant.
 export type OutgoingEmail = (
-  | (EmailRecipient & { kind: EmailKind })
-  | NobodysEmail
+  (EmailRecipient & { kind: EmailKind }) | NobodysEmail
 ) & {
   // Goes first, and may use the reserve of the daily budget.
   critical: boolean;

@@ -45,9 +45,7 @@ export function GroupInvitationPanel({
   const refresh = () => queryClient.invalidateQueries({ queryKey: groupKeys.all() })
 
   const onError = (error: unknown) => {
-    const refusal = refusalOf(error)?.find((code) =>
-      (REFUSALS as readonly string[]).includes(code),
-    )
+    const refusal = refusalOf(error)?.find((code) => (REFUSALS as readonly string[]).includes(code))
     toast.error(
       refusal
         ? t(`groups.invitation.answer.refused.${refusal}`)

@@ -98,7 +98,12 @@ describeDb('group invitations in the database', () => {
     const guest = await createUser();
     const groupId = await createGroup(owner.id);
     await prisma.membershipRequest.create({
-      data: { groupId, userId: guest.id, status: 'REJECTED', decidedAt: new Date() },
+      data: {
+        groupId,
+        userId: guest.id,
+        status: 'REJECTED',
+        decidedAt: new Date(),
+      },
     });
     await prisma.membershipRequest.create({
       data: { groupId, userId: guest.id },

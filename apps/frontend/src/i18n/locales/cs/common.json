@@ -1381,8 +1381,8 @@
       },
       "text": "Správce skupiny vás zve, abyste se přidali. Po přijetí budete hned členem.",
       "title": "Pozvánka do skupiny",
-      "unusable": "Pozvánka neplatí",
       "until": "Pozvánka platí do {{date}}.",
+      "unusable": "Pozvánka neplatí",
       "visitor": {
         "signUp": "Zaregistrovat se",
         "text": "Máte pozvánku do této skupiny. Zaregistrujte se nebo se přihlaste a pak ji můžete přijmout."

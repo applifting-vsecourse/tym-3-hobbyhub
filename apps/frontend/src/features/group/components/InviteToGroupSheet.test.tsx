@@ -42,9 +42,7 @@ const renderSheet = () =>
         isOpen
         onOpenChange={vi.fn()}
         peopleSearch={({ renderAction }) => (
-          <div>
-            Petr {renderAction({ id: "u2", name: "Petr" })}
-          </div>
+          <div>Petr {renderAction({ id: "u2", name: "Petr" })}</div>
         )}
       />
     </QueryClientProvider>,

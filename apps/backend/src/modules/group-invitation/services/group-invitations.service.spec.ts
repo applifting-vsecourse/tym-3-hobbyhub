@@ -69,7 +69,9 @@ const setup = (): Setup => {
 
   groups.getManagedGroup.mockResolvedValue(aGroup);
   groups.assertPublicGroup.mockResolvedValue(
-    aGroup as unknown as Awaited<ReturnType<GroupsService['assertPublicGroup']>>,
+    aGroup as unknown as Awaited<
+      ReturnType<GroupsService['assertPublicGroup']>
+    >,
   );
   groups.getMemberRole.mockResolvedValue(null);
   blocks.mutedFor.mockResolvedValue([]);
@@ -156,8 +158,7 @@ describe('GroupInvitationsService', () => {
       ],
       [
         'someone blocked either way',
-        (s: Setup): unknown =>
-          s.blocks.mutedFor.mockResolvedValue(['u2']),
+        (s: Setup): unknown => s.blocks.mutedFor.mockResolvedValue(['u2']),
         'BLOCKED',
       ],
       [
@@ -302,8 +303,7 @@ describe('GroupInvitationsService', () => {
       ],
       [
         'taken meanwhile',
-        (s: Setup): unknown =>
-          s.repository.accept.mockResolvedValue('INVALID'),
+        (s: Setup): unknown => s.repository.accept.mockResolvedValue('INVALID'),
         'INVALID',
       ],
       [
