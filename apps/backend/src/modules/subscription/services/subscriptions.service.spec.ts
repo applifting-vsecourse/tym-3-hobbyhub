@@ -16,7 +16,7 @@ import { mock, MockProxy } from 'jest-mock-extended';
 import { SubscriptionRefundsService } from './subscription-refunds.service';
 import { SubscriptionsService } from './subscriptions.service';
 
-// #297, ADR-0032; #309, ADR-0038: what the owner hears.
+// #297, ADR-0032; #309, ADR-0042: what the owner hears.
 
 const NOW = new Date('2030-01-15T12:00:00Z');
 const DAY = 24 * 60 * 60 * 1000;

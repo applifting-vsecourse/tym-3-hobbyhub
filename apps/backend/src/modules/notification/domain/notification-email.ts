@@ -308,7 +308,7 @@ const standaloneDraft = (notification: Notification): Draft | null => {
         buttonLabel: 'Zobrazit upozornění',
         path: '/notifications',
       };
-    // #309, ADR-0038: only the reason and the way to /premium: neither the
+    // #309, ADR-0042: only the reason and the way to /premium: neither the
     // amount, the card nor the period. A purchase has no e-mail: the page
     // showed it as it happened.
     case 'PREMIUM_RENEWED':

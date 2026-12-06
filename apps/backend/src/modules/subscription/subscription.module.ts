@@ -18,7 +18,7 @@ import { SubscriptionsService } from './services/subscriptions.service';
     AuthModule,
     PrismaModule,
     PaymentGatewayModule,
-    // #309, ADR-0038: the owner hears of their premium.
+    // #309, ADR-0042: the owner hears of their premium.
     NotificationModule,
     ConfigModule.forRootAsync(Config, { validate: true }),
   ],

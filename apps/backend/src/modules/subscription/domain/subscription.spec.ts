@@ -254,7 +254,7 @@ describe('cardChangeViolations', () => {
   });
 });
 
-// #309, ADR-0038.
+// #309, ADR-0042.
 describe('isEndingNoticeDue', () => {
   const cancelled = (
     extra: Partial<Subscription> & { endingNoticeFor?: Date | null } = {},

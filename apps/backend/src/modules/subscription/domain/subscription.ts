@@ -15,7 +15,7 @@ export const CARD_VERIFICATION_AMOUNT = 100;
 export const RENEWAL_LEAD_MS = 60 * 60 * 1000;
 
 /**
- * #309, ADR-0038: a cancelled subscription is told this long before premium
+ * #309, ADR-0042: a cancelled subscription is told this long before premium
  * ends that it will, once per period.
  */
 export const ENDING_NOTICE_LEAD_MS = 3 * 24 * 60 * 60 * 1000;
@@ -238,7 +238,7 @@ export const cardChangeViolations = (
     : [];
 
 /**
- * #309, ADR-0038: whether the owner of a cancelled subscription is to be told
+ * #309, ADR-0042: whether the owner of a cancelled subscription is to be told
  * now that premium ends soon: it still runs, ends within the lead, and the
  * notice has not gone out for this period end yet (`endingNoticeFor`).
  */

@@ -9,7 +9,7 @@ import { mock, MockProxy } from 'jest-mock-extended';
 import { SubscriptionRefundsService } from './subscription-refunds.service';
 import { SubscriptionRenewalsService } from './subscription-renewals.service';
 
-// #297, ADR-0032: the hourly renewals; #309, ADR-0038: what the owner hears.
+// #297, ADR-0032: the hourly renewals; #309, ADR-0042: what the owner hears.
 
 const NOW = new Date('2030-01-15T12:00:00Z');
 const MINUTE = 60 * 1000;

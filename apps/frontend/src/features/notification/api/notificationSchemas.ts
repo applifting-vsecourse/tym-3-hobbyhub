@@ -27,7 +27,7 @@ export const notificationTypeSchema = z.enum([
   "FRIEND_REQUEST_ACCEPTED",
   // #300: a paid invitation to an event the recipient may like.
   "EVENT_PROMOTED",
-  // #309, ADR-0038: the recipient's own premium.
+  // #309, ADR-0042: the recipient's own premium.
   "PREMIUM_PAID",
   "PREMIUM_RENEWED",
   "PREMIUM_RENEWAL_FAILED",

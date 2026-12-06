@@ -365,7 +365,7 @@ export class SubscriptionRepository {
   }
 
   /**
-   * #309, ADR-0038: the cancelled subscriptions whose premium ends soon and
+   * #309, ADR-0042: the cancelled subscriptions whose premium ends soon and
    * whose owner was not told yet, marked as told. Each is marked by a write
    * that holds only while the notice is still due, so two passes never claim
    * the same one; the caller tells exactly those returned. Closed accounts

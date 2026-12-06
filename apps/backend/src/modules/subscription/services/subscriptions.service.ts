@@ -209,7 +209,7 @@ export class SubscriptionsService {
           currency: payment.currency,
         });
       }
-      // #309, ADR-0038: a new card for the renewals, told once; mail too, in
+      // #309, ADR-0042: a new card for the renewals, told once; mail too, in
       // case it was not the owner who changed it.
       if (
         decided &&
@@ -255,7 +255,7 @@ export class SubscriptionsService {
       }
     }
     const view = await this.getMine(user, now);
-    // #309, ADR-0038: premium bought, told once, by whoever decided it.
+    // #309, ADR-0042: premium bought, told once, by whoever decided it.
     if (decided === 'APPLIED' && result.outcome === 'SUCCEEDED') {
       await this.notifications.notifyPremium({
         type: 'PREMIUM_PAID',

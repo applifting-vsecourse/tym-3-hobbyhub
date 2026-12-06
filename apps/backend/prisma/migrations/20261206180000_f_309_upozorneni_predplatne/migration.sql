@@ -1,4 +1,4 @@
--- #309, ADR-0038: notifications of the owner's own premium.
+-- #309, ADR-0042: notifications of the owner's own premium.
 
 -- AlterEnum
 ALTER TYPE "notification_type" ADD VALUE 'PREMIUM_PAID';

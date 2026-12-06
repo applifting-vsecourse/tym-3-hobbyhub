@@ -463,7 +463,7 @@ describe('notificationEmailOf', () => {
     ).toBeNull();
   });
 
-  // #309, ADR-0038: only the reason and the way to /premium; never the
+  // #309, ADR-0042: only the reason and the way to /premium; never the
   // amount, the card nor until when premium runs.
   describe("the owner's premium", () => {
     const aboutPremium = (

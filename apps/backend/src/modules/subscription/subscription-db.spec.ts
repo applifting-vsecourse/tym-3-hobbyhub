@@ -400,7 +400,7 @@ describeDb('subscriptions in the database (#297)', () => {
     });
   });
 
-  // #309, ADR-0038: a cancelled subscription is told once per period end.
+  // #309, ADR-0042: a cancelled subscription is told once per period end.
   describe('telling of the end of premium', () => {
     const DAY = 24 * 60 * 60 * 1000;
     const aSubscription = async (

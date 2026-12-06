@@ -20,7 +20,7 @@ export type NotificationTarget =
   | { kind: "premium" }
   | null
 
-/** #309, ADR-0038: what happened to the recipient's own premium. */
+/** #309, ADR-0042: what happened to the recipient's own premium. */
 const PREMIUM_TYPES: readonly Notification["type"][] = [
   "PREMIUM_PAID",
   "PREMIUM_RENEWED",

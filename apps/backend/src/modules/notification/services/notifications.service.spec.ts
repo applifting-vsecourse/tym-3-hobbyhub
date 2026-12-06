@@ -722,7 +722,7 @@ describe('NotificationsService', () => {
     });
   });
 
-  // #309, ADR-0038.
+  // #309, ADR-0042.
   describe("the owner's premium", () => {
     it('tells only the owner, with until when premium runs', async () => {
       const { repository, emails, service } = setup();

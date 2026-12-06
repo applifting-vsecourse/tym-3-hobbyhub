@@ -98,7 +98,7 @@ export class SubscriptionRenewalsService implements OnApplicationBootstrap {
     }
   }
 
-  // #309, ADR-0038: premium of a cancelled subscription ends within days;
+  // #309, ADR-0042: premium of a cancelled subscription ends within days;
   // each owner is told once per period.
   private async noticeEndings(now: Date): Promise<void> {
     for (const ending of await this.repository.claimEndingNotices(now)) {

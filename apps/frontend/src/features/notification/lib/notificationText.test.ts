@@ -330,7 +330,7 @@ describe("friend requests", () => {
   )
 })
 
-// #309, ADR-0038: the recipient's own premium; never the amount nor the card.
+// #309, ADR-0042: the recipient's own premium; never the amount nor the card.
 describe("premium", () => {
   const aboutPremium = (type: Notification["type"], premiumUntil: Date | null) =>
     aNotification({ type, actor: null, event: null, premiumUntil })
