@@ -22,9 +22,13 @@ export class ExternalSpotsRefusedError extends Error {
   }
 }
 
-/** A new number of seats outside the app; groups sent replace the composition (#320). */
+/**
+ * A new number of seats outside the app, who those people are (#320), or both.
+ * Groups sent alone are checked against the seats the event has when they are
+ * written; groups sent replace the whole composition.
+ */
 export type ExternalSpotsChange = {
-  externalOccupiedSpots: number
+  externalOccupiedSpots?: number
   /** Left out, the event keeps its groups, which then have to fit. */
   externalGroups?: ExternalGroup[]
 }

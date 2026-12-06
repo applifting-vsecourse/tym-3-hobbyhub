@@ -552,6 +552,7 @@ describe('externalSpotsViolations', () => {
     maxParticipants: 10,
     approvedCount: 6,
     isHidden: false,
+    externalOccupiedSpots: 2,
     externalGroups: [],
   };
   const spots = (
@@ -623,6 +624,41 @@ describe('externalSpotsViolations', () => {
           now,
         ),
       ).toEqual(['EXTERNAL_GROUPS_ABOVE_OCCUPIED']);
+    });
+
+    // Groups alone on the participants page: the seats stay as the event has them.
+    it('checks groups sent without a number against the seats the event has', () => {
+      const event = { ...described, externalOccupiedSpots: 5 };
+      expect(
+        externalSpotsViolations(
+          event,
+          { externalGroups: [{ gender: 'MALE', age: 25, count: 5 }] },
+          now,
+        ),
+      ).toEqual([]);
+      expect(
+        externalSpotsViolations(
+          event,
+          { externalGroups: [{ gender: 'MALE', age: 25, count: 6 }] },
+          now,
+        ),
+      ).toEqual(['EXTERNAL_GROUPS_ABOVE_OCCUPIED']);
+    });
+
+    it('does not recheck the maximum when only the groups change', () => {
+      // More approved people than the maximum leaves: an old event, say.
+      const crowded = {
+        ...described,
+        approvedCount: 9,
+        externalOccupiedSpots: 5,
+      };
+      expect(
+        externalSpotsViolations(
+          crowded,
+          { externalGroups: [{ gender: 'FEMALE', age: 30, count: 2 }] },
+          now,
+        ),
+      ).toEqual([]);
     });
   });
 });
@@ -698,6 +734,7 @@ describe('a hidden event (#239)', () => {
     maxParticipants: 10,
     approvedCount: 2,
     isHidden: true,
+    externalOccupiedSpots: 0,
     externalGroups: [],
   };
 

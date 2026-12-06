@@ -211,6 +211,11 @@ export const participantStatsSchema = z.object({
   /** All taken seats, including people outside the app. */
   total: z.number(),
   medianAge: z.number().nullable(),
+  /**
+   * How many of `included` the median rests on: the registered participants
+   * once there are three, the people outside the app until then, never both.
+   */
+  medianAgeIncluded: z.number(),
   /** Adds up to `total`: people without a known gender count as unknown. */
   gender: z.object({ male: z.number(), female: z.number(), unknown: z.number() }).nullable(),
 })

@@ -41,6 +41,19 @@ describe('UpdateExternalSpotsDto', () => {
     ).resolves.not.toHaveProperty('externalGroups');
   });
 
+  // Review of #358: the groups alone, so the number changed meanwhile stays.
+  it('takes the groups without the number, and refuses neither', async () => {
+    const externalGroups = [{ gender: 'MALE', age: 25, count: 3 }];
+
+    const dto = await validate({ externalGroups });
+    expect(dto).toMatchObject({ externalGroups });
+    expect(dto).not.toHaveProperty('externalOccupiedSpots');
+    await expect(validate({})).rejects.toBeInstanceOf(BadRequestException);
+    await expect(
+      validate({ externalGroups, externalOccupiedSpots: -1 }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+  });
+
   it.each([
     ['a group younger than 18', { gender: 'MALE', age: 10, count: 1 }],
     ['a group of nobody', { gender: 'MALE', age: 25, count: 0 }],

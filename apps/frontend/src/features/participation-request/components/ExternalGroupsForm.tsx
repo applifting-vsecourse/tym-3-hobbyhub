@@ -33,8 +33,10 @@ type ExternalGroupsFormProps = {
 
 /**
  * Složení lidí mimo aplikaci on the participants page (#320, ADR-0039): the
- * organizers describe the seats outside the app, saved with the number that
- * is saved now. Lowering the number below the groups is refused there.
+ * organizers describe the seats outside the app. Only the groups are sent;
+ * the form checks them against the number it shows, the server against the
+ * number the event has when they are written. Lowering the number below the
+ * groups is refused in the counter.
  */
 export function ExternalGroupsForm({ event, isLocked, onChange }: ExternalGroupsFormProps) {
   const { t } = useTranslation()
@@ -76,7 +78,10 @@ export function ExternalGroupsForm({ event, isLocked, onChange }: ExternalGroups
       className="flex flex-col gap-4"
       onSubmit={async (values) => {
         const externalGroups = externalGroupsInputOf(values.externalGroups)
-        await mutateAsync({ externalOccupiedSpots: seats, externalGroups })
+        // Without the number: the server checks the groups against the seats
+        // the event has then, so a number changed meanwhile (by a
+        // co-organizer, or the counter's delayed save) is never undone.
+        await mutateAsync({ externalGroups })
         form.reset({ externalGroups: externalGroupValuesOf(externalGroups) })
         toast.success(t("participationRequests.manage.externalGroups.saved"))
       }}
@@ -87,7 +92,7 @@ export function ExternalGroupsForm({ event, isLocked, onChange }: ExternalGroups
           <AlertDescription>
             {error instanceof ExternalSpotsRefusedError
               ? t(
-                  `participationRequests.manage.external.refused.${error.violations[0] ?? "EXTERNAL_GROUPS_ABOVE_OCCUPIED"}`,
+                  `participationRequests.manage.externalGroups.refused.${error.violations[0] ?? "EXTERNAL_GROUPS_ABOVE_OCCUPIED"}`,
                 )
               : t("participationRequests.manage.externalGroups.saveFailed")}
           </AlertDescription>

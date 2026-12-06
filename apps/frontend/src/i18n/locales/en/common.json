@@ -743,6 +743,8 @@
         "hidden_other": "We show the mix once at least {{count}} people with a known age and gender are coming. People who joined through the app count once at least {{count}} of them have filled in their age and gender; people from outside the app count as the organizer described them.",
         "male": "Men",
         "medianAgeLabel": "Median age",
+        "medianFromApp_one": "The median age is of {{count}} person who joined through the app only, without the people from outside the app.",
+        "medianFromApp_other": "The median age is of {{count}} people who joined through the app only, without the people from outside the app.",
         "title": "Who is coming",
         "unknown": "Not stated"
       },
@@ -2451,6 +2453,11 @@
       },
       "externalGroups": {
         "locked": "Once the event starts, the groups can no longer change.",
+        "refused": {
+          "EVENT_NOT_CHANGEABLE": "The event has started or ended, the groups can no longer change.",
+          "EXTERNAL_GROUPS_ABOVE_OCCUPIED": "The groups hold more people than there are spots outside the app now. The number may have changed meanwhile, check it.",
+          "MAX_BELOW_OCCUPIED": "There are not that many free spots any more, someone joined meanwhile."
+        },
         "save": "Save the groups",
         "saveFailed": "The groups could not be saved. Try again.",
         "saved": "The groups are saved."

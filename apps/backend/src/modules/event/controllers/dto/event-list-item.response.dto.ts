@@ -212,10 +212,26 @@ export class ParticipantStatsResponseDto {
   })
   total!: number;
 
-  @ApiProperty({ type: Number, nullable: true })
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    description:
+      'Median age of the registered participants once there are at least three with a year of birth and a gender, of the people outside the app the organizer described until then; never of both (ADR-0039)',
+  })
   medianAge!: number | null;
 
-  @ApiProperty({ type: GenderSplitDto, nullable: true })
+  @ApiProperty({
+    description:
+      'How many of the included people the median rests on; fewer than included when the people outside the app are left out of it',
+  })
+  medianAgeIncluded!: number;
+
+  @ApiProperty({
+    type: GenderSplitDto,
+    nullable: true,
+    description:
+      'Adds up the people outside the app and, from three of them on, the registered participants',
+  })
   gender!: GenderSplitDto | null;
 
   static fromDomain(stats: ParticipantStats): ParticipantStatsResponseDto {

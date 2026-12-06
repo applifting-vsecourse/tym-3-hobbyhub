@@ -79,7 +79,8 @@ const fillGroup = async (
 }
 
 describe("ExternalGroupsForm", () => {
-  it("saves the groups with the saved number of seats and refreshes the event", async () => {
+  // Review of #358: the number is not sent, so one changed meanwhile stays.
+  it("saves the groups without the number of seats and refreshes the event", async () => {
     updateExternalSpots.mockResolvedValue(undefined)
     const onChange = vi.fn().mockResolvedValue(undefined)
     const user = await renderForm({ onChange })
@@ -93,7 +94,6 @@ describe("ExternalGroupsForm", () => {
 
     await waitFor(() =>
       expect(updateExternalSpots).toHaveBeenCalledWith("e1", {
-        externalOccupiedSpots: 5,
         externalGroups: [
           { count: 3, gender: "MALE", age: 25 },
           { count: 2, gender: "FEMALE", age: 30 },
@@ -141,7 +141,6 @@ describe("ExternalGroupsForm", () => {
 
     await waitFor(() =>
       expect(updateExternalSpots).toHaveBeenCalledWith("e1", {
-        externalOccupiedSpots: 5,
         externalGroups: [{ count: 2, gender: "FEMALE", age: 30 }],
       }),
     )
@@ -159,7 +158,7 @@ describe("ExternalGroupsForm", () => {
 
     expect(
       await screen.findByText(
-        "Složení popisuje víc lidí, než kolik by zbylo míst. Nejdřív uprav složení.",
+        "Ve složení je víc lidí, než je teď míst mimo aplikaci. Počet se mezitím mohl změnit, zkontroluj ho.",
       ),
     ).toBeInTheDocument()
   })

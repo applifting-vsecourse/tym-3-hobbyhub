@@ -32,21 +32,25 @@ const median = (values: number[]): number => {
 /**
  * Median age and gender split of the people on an event (ADR-0039), or null
  * when fewer than the minimum of them have a known age and gender. Two kinds
- * count:
+ * of people count:
  *
  * - every person of the organizer's groups outside the app, with the group's
  *   age at the event;
  * - the registered participants with a year of birth and a gender, but only
- *   once there are at least the minimum of them. The organizer knows the
- *   groups, so with one or two registered people included they could take the
- *   groups away and read those people's age and gender, which nobody but the
- *   person may see (visibility matrix). Below that they count as unknown.
+ *   once there are at least the minimum of them. Below that they count as
+ *   unknown: the organizer knows the groups and could take them away from
+ *   the split and read the gender of one or two people.
  *
- * The median rests on ages with the precision of a year (see `ageAt`). Both
- * figures appear together and rest on the same people: showing them on
- * different thresholds would let the change between two views single someone
- * out. Everyone else among the taken seats counts as unknown, so the split
- * adds up to the seats.
+ * The median never mixes the two. The organizer chooses the groups, so a
+ * median over both would let them push it onto each registered person in
+ * turn (two people of 99, then two of 18, …) and read every age. It rests on
+ * the registered participants alone once there are enough of them, the same
+ * median as before #320, and on the groups alone until then. The gender split
+ * adds both up: taking the groups away leaves the registered people's split,
+ * which it showed before #320 too.
+ *
+ * Ages have the precision of a year (see `ageAt`). Everyone else among the
+ * taken seats counts as unknown, so the split adds up to the seats.
  */
 export const computeParticipantStats = (
   participants: StatsParticipant[],
@@ -62,16 +66,18 @@ export const computeParticipantStats = (
   const outside = externalGroups.flatMap(({ age, gender, count }) =>
     Array.from({ length: count }, () => ({ age, gender })),
   );
-  const complete = [
-    ...outside,
-    ...(registered.length >= MIN_STATS_PARTICIPANTS ? registered : []),
-  ];
+  const hasEnoughRegistered = registered.length >= MIN_STATS_PARTICIPANTS;
+  const complete = [...outside, ...(hasEnoughRegistered ? registered : [])];
   if (complete.length < MIN_STATS_PARTICIPANTS) return null;
+  const ages = (hasEnoughRegistered ? registered : outside).map(
+    ({ age }) => age,
+  );
 
   return {
     included: complete.length,
     total,
-    medianAge: median(complete.map(({ age }) => age)),
+    medianAge: median(ages),
+    medianAgeIncluded: ages.length,
     gender: {
       male: complete.filter(({ gender }) => gender === 'MALE').length,
       female: complete.filter(({ gender }) => gender === 'FEMALE').length,

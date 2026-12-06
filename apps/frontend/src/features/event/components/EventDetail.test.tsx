@@ -40,7 +40,13 @@ const event = (overrides: Partial<EventDetailData> = {}): EventDetailData => ({
   cancellationNote: null,
   group: null,
   visibility: "PUBLIC",
-  stats: { included: 4, total: 5, medianAge: 36, gender: { male: 3, female: 1, unknown: 1 } },
+  stats: {
+    included: 4,
+    total: 5,
+    medianAge: 36,
+    medianAgeIncluded: 4,
+    gender: { male: 3, female: 1, unknown: 1 },
+  },
   statsMinParticipants: 3,
   hiddenReason: null,
   isPromoted: false,
@@ -347,7 +353,13 @@ describe("EventDetail", () => {
   it("shows the mix of participants adding up to the taken seats", async () => {
     await renderDetail({
       takenCount: 7,
-      stats: { included: 5, total: 7, medianAge: 36, gender: { male: 5, female: 0, unknown: 2 } },
+      stats: {
+        included: 5,
+        total: 7,
+        medianAge: 36,
+        medianAgeIncluded: 5,
+        gender: { male: 5, female: 0, unknown: 2 },
+      },
     })
 
     const figure = (label: string) => screen.getByText(label).nextElementSibling?.textContent
@@ -358,9 +370,33 @@ describe("EventDetail", () => {
     expect(screen.getByText("Věk a pohlaví známe u 5 z 7 lidí na akci.")).toBeInTheDocument()
   })
 
+  // ADR-0039: with three app participants the median is theirs alone.
+  it("says when the median leaves the people outside the app out", async () => {
+    await renderDetail({
+      takenCount: 6,
+      stats: {
+        included: 6,
+        total: 6,
+        medianAge: 40,
+        medianAgeIncluded: 3,
+        gender: { male: 3, female: 3, unknown: 0 },
+      },
+    })
+
+    expect(
+      screen.getByText("Medián věku je jen ze 3 účastníků z aplikace, bez lidí mimo aplikaci."),
+    ).toBeInTheDocument()
+  })
+
   it("leaves out the unknown figure when everyone is counted", async () => {
     await renderDetail({
-      stats: { included: 5, total: 5, medianAge: 36, gender: { male: 3, female: 2, unknown: 0 } },
+      stats: {
+        included: 5,
+        total: 5,
+        medianAge: 36,
+        medianAgeIncluded: 5,
+        gender: { male: 3, female: 2, unknown: 0 },
+      },
     })
 
     expect(screen.queryByText("Neuvedeno")).not.toBeInTheDocument()

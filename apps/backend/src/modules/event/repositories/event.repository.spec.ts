@@ -317,6 +317,7 @@ describe('EventRepository.getShowableEventById', () => {
       included: 5,
       total: 5,
       medianAge: 25,
+      medianAgeIncluded: 5,
       gender: { male: 3, female: 2, unknown: 0 },
     });
     expect(detail).not.toHaveProperty('externalGroups');
@@ -621,7 +622,11 @@ describe('EventRepository: guarded writes', () => {
     const setupSpots = (
       count: number,
       storedGroups: Parameters<typeof externalGroupsTx>[1] = [],
-    ): { calls: string[]; repository: EventRepository } => {
+    ): {
+      calls: string[];
+      repository: EventRepository;
+      updateMany: jest.Mock;
+    } => {
       const calls: string[] = [];
       const findUniqueOrThrow = jest
         .fn()
@@ -631,8 +636,12 @@ describe('EventRepository: guarded writes', () => {
           maxParticipants: 8,
           externalOccupiedSpots: 4,
         })
-        .mockResolvedValueOnce({ maxParticipants: 8 })
+        .mockResolvedValueOnce({ maxParticipants: 8, externalOccupiedSpots: 4 })
         .mockRejectedValue(new Error(STOP));
+      const updateMany = jest.fn(() => {
+        calls.push('write');
+        return Promise.resolve({ count });
+      });
       const tx = {
         $queryRaw: jest.fn(() => {
           calls.push('lock');
@@ -645,18 +654,12 @@ describe('EventRepository: guarded writes', () => {
           }),
         },
         eventExternalGroup: externalGroupsTx(calls, storedGroups),
-        event: {
-          updateMany: jest.fn(() => {
-            calls.push('write');
-            return Promise.resolve({ count });
-          }),
-          findUniqueOrThrow,
-        },
+        event: { updateMany, findUniqueOrThrow },
       };
       const prisma = {
         $transaction: (work: (tx: unknown) => Promise<unknown>) => work(tx),
       } as unknown as PrismaService;
-      return { calls, repository: new EventRepository(prisma) };
+      return { calls, repository: new EventRepository(prisma), updateMany };
     };
 
     it('locks the event before counting seats and writing', async () => {
@@ -683,6 +686,46 @@ describe('EventRepository: guarded writes', () => {
         repository.updateExternalOccupiedSpots(
           'e1',
           { externalOccupiedSpots: 2 },
+          now,
+        ),
+      ).resolves.toEqual({
+        ok: false,
+        violation: 'EXTERNAL_GROUPS_ABOVE_OCCUPIED',
+      });
+      expect(calls).not.toContain('write');
+    });
+
+    // Review of #358: groups alone never undo a number changed meanwhile.
+    it('checks groups sent alone against the seats under the lock and keeps them', async () => {
+      const { calls, repository, updateMany } = setupSpots(1);
+
+      await expect(
+        repository.updateExternalOccupiedSpots(
+          'e1',
+          { externalGroups: [{ gender: 'MALE', age: 25, count: 4 }] },
+          now,
+        ),
+      ).rejects.toThrow(STOP);
+      expect(calls).toEqual([
+        'lock',
+        'count',
+        'write',
+        'delete groups',
+        'create groups',
+      ]);
+      // The four seats the locked event has, not a number from the client.
+      expect(updateMany).toHaveBeenCalledWith(
+        expect.objectContaining({ data: { externalOccupiedSpots: 4 } }),
+      );
+    });
+
+    it('refuses groups sent alone that the seats under the lock cannot hold', async () => {
+      const { calls, repository } = setupSpots(1);
+
+      await expect(
+        repository.updateExternalOccupiedSpots(
+          'e1',
+          { externalGroups: [{ gender: 'MALE', age: 25, count: 5 }] },
           now,
         ),
       ).resolves.toEqual({

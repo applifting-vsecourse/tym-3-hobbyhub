@@ -552,24 +552,23 @@ const freeSpotsOfLocked = async (
   return occupancyOf({ ...event, approvedCount }).freeSpots;
 };
 
-// #320, ADR-0039: whether the groups fit into the new seats outside the app,
-// checked under the caller's lock of the event. Groups that come with the
-// change are the ones to check; without them, the event's own, which another
-// organizer may have changed since the service read them.
+// #320, ADR-0039: whether the groups fit into the seats outside the app the
+// event will have, checked under the caller's lock of the event. Groups that
+// come with the change are the ones to check; without them, the event's own,
+// which another organizer may have changed since the service read them.
 const externalGroupsFit = async (
   tx: Prisma.TransactionClient,
   id: string,
-  change: ExternalSpotsChange,
+  seats: number,
+  groups: ExternalGroup[] | undefined,
 ): Promise<boolean> => {
-  const groups =
-    change.externalGroups ??
+  const checked =
+    groups ??
     (await tx.eventExternalGroup.findMany({
       where: { eventId: id },
       select: { gender: true, age: true, count: true },
     }));
-  return (
-    externalGroupsViolations(change.externalOccupiedSpots, groups).length === 0
-  );
+  return externalGroupsViolations(seats, checked).length === 0;
 };
 
 // #320: groups that come with a change replace the event's whole composition;
@@ -671,7 +670,14 @@ export class EventRepository {
       if (data.maxParticipants < data.externalOccupiedSpots + approved) {
         return { ok: false, violation: 'MAX_BELOW_OCCUPIED' } as const;
       }
-      if (!(await externalGroupsFit(tx, id, data))) {
+      if (
+        !(await externalGroupsFit(
+          tx,
+          id,
+          data.externalOccupiedSpots,
+          data.externalGroups,
+        ))
+      ) {
         return {
           ok: false,
           violation: 'EXTERNAL_GROUPS_ABOVE_OCCUPIED',
@@ -730,13 +736,14 @@ export class EventRepository {
 
   // F-05.6: the seats taken outside the app, under the same lock as an edit
   // and an approval, so the seats are counted and written in one go. #320:
-  // with the groups, when they come along.
+  // with the groups, when they come along. Groups sent without a number are
+  // checked against the seats the event has now, under the lock, and the
+  // seats stay as they are: a number changed meanwhile is never undone.
   async updateExternalOccupiedSpots(
     id: string,
     change: ExternalSpotsChange,
     now: Date,
   ): Promise<EventSeatsChangeResult> {
-    const { externalOccupiedSpots } = change;
     return this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT "id" FROM "event" WHERE "id" = ${id} FOR UPDATE`;
       const approved = await tx.participation.count({
@@ -745,12 +752,24 @@ export class EventRepository {
       const freeSpotsBefore = await freeSpotsOfLocked(tx, id, approved);
       const event = await tx.event.findUniqueOrThrow({
         where: { id },
-        select: { maxParticipants: true },
+        select: { maxParticipants: true, externalOccupiedSpots: true },
       });
-      if (event.maxParticipants < externalOccupiedSpots + approved) {
+      const externalOccupiedSpots =
+        change.externalOccupiedSpots ?? event.externalOccupiedSpots;
+      if (
+        change.externalOccupiedSpots !== undefined &&
+        event.maxParticipants < externalOccupiedSpots + approved
+      ) {
         return { ok: false, violation: 'MAX_BELOW_OCCUPIED' } as const;
       }
-      if (!(await externalGroupsFit(tx, id, change))) {
+      if (
+        !(await externalGroupsFit(
+          tx,
+          id,
+          externalOccupiedSpots,
+          change.externalGroups,
+        ))
+      ) {
         return {
           ok: false,
           violation: 'EXTERNAL_GROUPS_ABOVE_OCCUPIED',

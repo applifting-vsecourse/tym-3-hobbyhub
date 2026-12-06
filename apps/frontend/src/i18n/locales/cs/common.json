@@ -749,6 +749,9 @@
         "hidden_other": "Složení ukážeme, až bude na akci aspoň {{count}} lidí se známým věkem a pohlavím. Účastníky z aplikace počítáme, až je aspoň {{count}} z nich s vyplněným věkem a pohlavím. Lidi mimo aplikaci podle toho, jak je popsal organizátor.",
         "male": "Muži",
         "medianAgeLabel": "Medián věku",
+        "medianFromApp_few": "Medián věku je jen ze {{count}} účastníků z aplikace, bez lidí mimo aplikaci.",
+        "medianFromApp_one": "Medián věku je jen z {{count}} účastníka z aplikace, bez lidí mimo aplikaci.",
+        "medianFromApp_other": "Medián věku je jen z {{count}} účastníků z aplikace, bez lidí mimo aplikaci.",
         "title": "Složení účastníků",
         "unknown": "Neuvedeno"
       },
@@ -2497,6 +2500,11 @@
       },
       "externalGroups": {
         "locked": "Po začátku akce už složení nejde měnit.",
+        "refused": {
+          "EVENT_NOT_CHANGEABLE": "Akce už začala nebo skončila, složení už nejde měnit.",
+          "EXTERNAL_GROUPS_ABOVE_OCCUPIED": "Ve složení je víc lidí, než je teď míst mimo aplikaci. Počet se mezitím mohl změnit, zkontroluj ho.",
+          "MAX_BELOW_OCCUPIED": "Tolik míst už volných není, mezitím se někdo přihlásil."
+        },
         "save": "Uložit složení",
         "saveFailed": "Složení se nepodařilo uložit. Zkus to znovu.",
         "saved": "Složení je uložené."

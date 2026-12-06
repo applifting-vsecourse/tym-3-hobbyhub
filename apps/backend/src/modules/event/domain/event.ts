@@ -490,8 +490,10 @@ export const eventChangeViolations = (
 
 // F-05.6, #320: a new number of seats outside the app, and who those people
 // are; groups left out keep the event's own.
+// Either may be left out: groups alone are checked against the seats the event
+// has when they are written, so they never undo a number changed meanwhile.
 export type ExternalSpotsChange = {
-  externalOccupiedSpots: number;
+  externalOccupiedSpots?: number;
   externalGroups?: ExternalGroup[];
 };
 
@@ -509,6 +511,7 @@ export const externalSpotsViolations = (
     | 'approvedCount'
     | 'isHidden'
     | 'externalGroups'
+    | 'externalOccupiedSpots'
   >,
   change: ExternalSpotsChange,
   now: Date,
@@ -524,13 +527,15 @@ export const externalSpotsViolations = (
     (event.status === 'DRAFT' || event.status === 'PUBLISHED') &&
     !hasStarted(event, now);
   if (!changeable) return ['EVENT_NOT_CHANGEABLE'];
+  const seats = change.externalOccupiedSpots ?? event.externalOccupiedSpots;
   return [
-    ...(change.externalOccupiedSpots + event.approvedCount >
-    event.maxParticipants
+    // A number left out is not a change of the seats, so not checked again.
+    ...(change.externalOccupiedSpots !== undefined &&
+    change.externalOccupiedSpots + event.approvedCount > event.maxParticipants
       ? (['MAX_BELOW_OCCUPIED'] as const)
       : []),
     ...externalGroupsViolations(
-      change.externalOccupiedSpots,
+      seats,
       change.externalGroups ?? event.externalGroups,
     ),
   ];
@@ -882,6 +887,10 @@ export type ParticipantStats = {
   included: number;
   total: number;
   medianAge: number | null;
+  // How many of the included people the median rests on: the registered
+  // participants once there are three of them, the people outside the app
+  // until then, never both (ADR-0039).
+  medianAgeIncluded: number;
   gender: { male: number; female: number; unknown: number } | null;
 };
 
