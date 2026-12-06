@@ -196,6 +196,7 @@ describe('EventToppingsService', () => {
         currency: 'CZK',
         description: 'HobbyHub – topování akce Čtvrteční florbal',
         isVerification: false,
+        eventPurpose: 'EVENT_TOPPING',
         returnUrl: 'https://hobbyhub.test/events/e1',
       });
       expect(repository.setToppingCheckoutId).toHaveBeenCalledWith(

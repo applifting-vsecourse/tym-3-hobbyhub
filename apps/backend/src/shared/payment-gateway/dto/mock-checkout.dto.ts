@@ -2,6 +2,7 @@ import {
   MOCK_TEST_CARDS,
   MockCardBehaviour,
 } from '@/shared/payment-gateway/mock-payment-gateway';
+import type { CheckoutEventPurpose } from '@/shared/payment-gateway/payment-gateway';
 import { ApiProperty } from '@nestjs/swagger';
 import { IsNotEmpty, IsString, Matches, MaxLength } from 'class-validator';
 
@@ -51,6 +52,13 @@ export class MockCheckoutResponseDto {
     description: 'Charged only to check the card, and refunded right after',
   })
   isVerification!: boolean;
+
+  @ApiProperty({
+    enum: ['EVENT_TOPPING', 'EVENT_PROMOTION'],
+    nullable: true,
+    description: 'What on an event it pays for; null for premium',
+  })
+  eventPurpose!: CheckoutEventPurpose | null;
 
   @ApiProperty({ type: [MockTestCardResponseDto] })
   testCards!: MockTestCardResponseDto[];

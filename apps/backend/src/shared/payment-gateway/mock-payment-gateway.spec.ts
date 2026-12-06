@@ -52,6 +52,7 @@ describe('MockPaymentGateway', () => {
         currency: 'CZK',
         description: 'HobbyHub Premium',
         isVerification: false,
+        eventPurpose: null,
       },
     );
   });

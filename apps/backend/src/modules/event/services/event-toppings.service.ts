@@ -176,6 +176,7 @@ export class EventToppingsService {
       currency: PAID_TOPPING_CURRENCY,
       description: checkoutDescription(event.title),
       isVerification: false,
+      eventPurpose: 'EVENT_TOPPING',
       returnUrl: `${this.config.frontendUrl}/events/${eventId}`,
     });
     await this.eventRepository.setToppingCheckoutId(

@@ -12,9 +12,14 @@ export type CheckoutRequest = {
   // Charged only to check the card, and refunded right after; the gateway's
   // page says so.
   isVerification: boolean;
+  // #334: what on an event it pays for, so the page can say it in the user's
+  // language; absent for premium and a card verification.
+  eventPurpose?: CheckoutEventPurpose;
   // Where the gateway sends the user back, with the signed result.
   returnUrl: string;
 };
+
+export type CheckoutEventPurpose = 'EVENT_TOPPING' | 'EVENT_PROMOTION';
 
 export type Checkout = {
   checkoutId: string;
