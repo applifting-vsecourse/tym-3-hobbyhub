@@ -177,6 +177,23 @@ describeDb('subscriptions in the database (#297)', () => {
       await expect(repository.listPayments(userId)).resolves.toHaveLength(1);
     });
 
+    // Review of #340: the result of paying for a topping, brought to /premium,
+    // is not decided as a payment for premium.
+    it('does not find a payment for topping an event', async () => {
+      const userId = await aUser();
+      const topping = await prisma.payment.create({
+        data: {
+          userId,
+          type: 'EVENT_TOPPING',
+          status: 'PENDING',
+          amount: 2900,
+          currency: 'CZK',
+        },
+      });
+
+      await expect(repository.findPayment(topping.id)).resolves.toBeNull();
+    });
+
     it('leaves a cancelled checkout out of the history', async () => {
       const userId = await aUser();
       const paymentId = await pendingPayment(userId);

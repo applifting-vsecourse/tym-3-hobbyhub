@@ -110,9 +110,11 @@ export class SubscriptionRepository {
     return user?.status ?? null;
   }
 
+  // A payment of premium or of a card check. One for topping an event (#299)
+  // is decided by the event module and does not exist here.
   findPayment(id: string): Promise<Payment | null> {
-    return this.prisma.payment.findUnique({
-      where: { id },
+    return this.prisma.payment.findFirst({
+      where: { id, type: { not: 'EVENT_TOPPING' } },
       select: paymentSelect,
     });
   }

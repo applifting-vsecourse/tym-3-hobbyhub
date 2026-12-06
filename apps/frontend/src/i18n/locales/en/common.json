@@ -647,9 +647,9 @@
       "outcome": {
         "CANCELLED": "You cancelled the payment. The event is not topped and you paid nothing.",
         "FAILED": "The payment did not go through, the event is not topped. Try again, perhaps with another card.",
-        "REFUNDED": "The payment went through, but the event could no longer be topped: it started, was cancelled or is topped already. We are returning the money.",
+        "REFUNDED": "The payment went through, but the event could no longer be topped: it started, was cancelled or hidden, is topped already, or your premium ended. We are returning the money.",
         "SUCCEEDED": "Paid. The event is topped until it starts.",
-        "error": "The payment result could not be verified. You will see how it ended in the payment history on the Premium page.",
+        "error": "The payment result could not be verified. Whether the event is topped, you will see on the Premium page among your toppings.",
         "finishing": "Finishing the payment…"
       },
       "submit": "Pay {{price}} and top"
@@ -2631,6 +2631,7 @@
       "processing": "Checking the payment with the bank…",
       "purpose": {
         "subscription": "HobbyHub Premium – 1-month subscription",
+        "topping": "HobbyHub – topping an event",
         "verification": "HobbyHub Premium – card verification"
       },
       "testDescription": "This gateway only demonstrates paying. Pick a test card and pay, or cancel the payment.",

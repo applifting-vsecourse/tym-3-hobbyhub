@@ -63,6 +63,15 @@ describeDb('topping an event in the database (#298)', () => {
       },
     });
     created.userIds.push(user.id);
+    // #299: premium for the whole month, read when a paid topping is decided.
+    await prisma.subscription.create({
+      data: {
+        userId: user.id,
+        status: 'ACTIVE',
+        currentPeriodStart: month.start,
+        currentPeriodEnd: month.end,
+      },
+    });
     const category = await prisma.activityCategory.create({
       data: {
         name: `cat-${suffix}`,
@@ -365,15 +374,20 @@ describeDb('topping an event in the database (#298)', () => {
         outcome: 'SUCCEEDED' | 'FAILED' | 'CANCELLED';
         gatewayPaymentId: string | null;
       } = paid,
-      hasPremium = true,
     ): ReturnType<EventRepository['decideToppingPayment']> =>
       repository.decideToppingPayment({
         paymentId,
         userId: scene.userId,
         decision,
-        hasPremium,
         now,
       });
+    // Premium is read with the decision; every scene has it for the month.
+    const endPremium = async (scene: Scene): Promise<void> => {
+      await prisma.subscription.update({
+        where: { userId: scene.userId },
+        data: { currentPeriodEnd: now },
+      });
+    };
     const statusOf = async (paymentId: string): Promise<string> =>
       (await prisma.payment.findUniqueOrThrow({ where: { id: paymentId } }))
         .status;
@@ -425,12 +439,27 @@ describeDb('topping an event in the database (#298)', () => {
       await expect(
         decide(scene, await aPayment(scene, cancelled)),
       ).resolves.toBe('REFUND_DUE');
-      await expect(
-        decide(scene, await aPayment(scene, other), paid, false),
-      ).resolves.toBe('REFUND_DUE');
+      await endPremium(scene);
+      await expect(decide(scene, await aPayment(scene, other))).resolves.toBe(
+        'REFUND_DUE',
+      );
       expect(
         await prisma.eventTopping.count({ where: { eventId: other } }),
       ).toBe(0);
+    });
+
+    // Review of #340: an account blocked while paying gets its money back.
+    it('refunds once the account was blocked meanwhile', async () => {
+      const scene = await aScene();
+      const eventId = await anEvent(scene, 5);
+      const paymentId = await aPayment(scene, eventId);
+      await prisma.user.update({
+        where: { id: scene.userId },
+        data: { status: 'BLOCKED' },
+      });
+
+      await expect(decide(scene, paymentId)).resolves.toBe('REFUND_DUE');
+      expect(await repository.isTopped(eventId)).toBe(false);
     });
 
     it('only records a declined payment, and tops nothing', async () => {

@@ -26,6 +26,13 @@ import type { MockCheckout as Checkout } from "@/features/premium/api/premiumSch
 
 const schema = z.object({ cardNumber: z.string().min(1) })
 
+// What the page says is paid for, in the user's language.
+const PURPOSE_KEYS = {
+  PREMIUM: "premium.gateway.purpose.subscription",
+  CARD_VERIFICATION: "premium.gateway.purpose.verification",
+  EVENT_TOPPING: "premium.gateway.purpose.topping",
+} as const satisfies Record<Checkout["purpose"], string>
+
 type MockCheckoutValues = z.infer<typeof schema>
 
 /** How long the mock gateway "talks to the bank" before it decides. */
@@ -144,15 +151,9 @@ function CheckoutForm({
     >
       <div className="flex flex-col gap-1">
         {/* The shop's description comes in one language; the page says it in the user's. */}
-        <span className="typo-body text-muted-foreground">
-          {t(
-            checkout.isVerification
-              ? "premium.gateway.purpose.verification"
-              : "premium.gateway.purpose.subscription",
-          )}
-        </span>
+        <span className="typo-body text-muted-foreground">{t(PURPOSE_KEYS[checkout.purpose])}</span>
         <span className="typo-h2 text-foreground">{amount}</span>
-        {checkout.isVerification ? (
+        {checkout.purpose === "CARD_VERIFICATION" ? (
           <span className="typo-small text-muted-foreground">
             {t("premium.gateway.verification")}
           </span>

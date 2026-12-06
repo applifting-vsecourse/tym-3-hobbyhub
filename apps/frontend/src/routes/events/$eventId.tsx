@@ -319,13 +319,15 @@ function EventDetailPage() {
           to={ROUTES.events}
           label={t("events.detail.back")}
         />
-        {checkout && user ? (
-          <div className="mb-6">
-            <ToppingCheckoutOutcome
-              result={checkout}
-              onHandled={dropCheckout}
-            />
-          </div>
+        {user ? (
+          <ToppingCheckoutOutcome
+            // Rendered whether or not the address holds a result: it keeps
+            // what came of it once the result is dropped from the address.
+            key={eventId}
+            result={checkout}
+            onHandled={dropCheckout}
+            className="mb-6"
+          />
         ) : null}
         {eventQuery.isPending ? (
           <div className="flex justify-center py-16">

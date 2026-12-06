@@ -2,6 +2,11 @@
 // the only implementation for now; a real one (Stripe, GoPay, …) is another
 // class behind the same token, plus a webhook calling the same decision.
 
+// What the user pays for, which the gateway's page names in the user's
+// language. A card check is charged only to check the card, and refunded
+// right after; the page says so. #299: topping an event over the limit.
+export type CheckoutPurpose = 'PREMIUM' | 'CARD_VERIFICATION' | 'EVENT_TOPPING';
+
 export type CheckoutRequest = {
   // Our id of the payment, handed back with the result.
   reference: string;
@@ -9,9 +14,7 @@ export type CheckoutRequest = {
   amount: number;
   currency: string;
   description: string;
-  // Charged only to check the card, and refunded right after; the gateway's
-  // page says so.
-  isVerification: boolean;
+  purpose: CheckoutPurpose;
   // Where the gateway sends the user back, with the signed result.
   returnUrl: string;
 };

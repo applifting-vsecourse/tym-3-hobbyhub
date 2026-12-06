@@ -11,6 +11,7 @@ import {
 } from '@/modules/event/domain/event-topping';
 import { EventRepository } from '@/modules/event/repositories/event.repository';
 import { SubscriptionRefundsService } from '@/modules/subscription/services/subscription-refunds.service';
+import { SubscriptionsService } from '@/modules/subscription/services/subscriptions.service';
 import { Identity } from '@/shared/auth/domain/identity';
 import { Config } from '@/shared/config/config.service';
 import { PaymentGateway } from '@/shared/payment-gateway/payment-gateway';
@@ -93,6 +94,7 @@ export class EventToppingsService {
     private readonly premium: PremiumStatus,
     private readonly gateway: PaymentGateway,
     private readonly refunds: SubscriptionRefundsService,
+    private readonly subscriptions: SubscriptionsService,
     private readonly config: Config,
   ) {}
 
@@ -151,6 +153,9 @@ export class EventToppingsService {
     eventId: string,
     now: Date = new Date(),
   ): Promise<{ redirectUrl: string }> {
+    // The guard checks only the session, like buying premium: a blocked or
+    // deleted account must not start paying.
+    await this.subscriptions.assertAccountOpen(user);
     // 404 for no such event, 403 for anyone but the main organizer.
     const event = await this.eventsService.getEventOfOrganizer(user, eventId);
     const [allowance, isTopped] = await Promise.all([
@@ -175,7 +180,7 @@ export class EventToppingsService {
       amount: PAID_TOPPING_PRICE,
       currency: PAID_TOPPING_CURRENCY,
       description: checkoutDescription(event.title),
-      isVerification: false,
+      purpose: 'EVENT_TOPPING',
       returnUrl: `${this.config.frontendUrl}/events/${eventId}`,
     });
     await this.eventRepository.setToppingCheckoutId(
@@ -215,7 +220,6 @@ export class EventToppingsService {
         outcome: result.outcome,
         gatewayPaymentId: result.gatewayPaymentId,
       },
-      hasPremium: await this.premium.isPremium(user.id, now),
       now,
     });
     if (decided === 'REFUND_DUE') {

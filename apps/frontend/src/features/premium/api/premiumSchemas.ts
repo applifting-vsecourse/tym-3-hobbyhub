@@ -69,8 +69,8 @@ export const mockCheckoutSchema = z.object({
   amount: z.number().int(),
   currency: z.string(),
   description: z.string(),
-  // Charged only to check the card, and refunded right after.
-  isVerification: z.boolean(),
+  // What is paid for; a card check is refunded right after. #299: a topping.
+  purpose: z.enum(["PREMIUM", "CARD_VERIFICATION", "EVENT_TOPPING"]),
   testCards: z.array(mockTestCardSchema),
 })
 

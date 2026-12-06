@@ -96,14 +96,20 @@ export const paidToppingViolations = (
  * #299, ADR-0038: whether a topping paid for still tops the event once the
  * gateway says it is paid; if not, the money is returned. The month's
  * toppings no longer matter then: one that came free meanwhile stays unspent.
+ * Both facts about the payer are read when the payment is decided: premium
+ * may have run out, and the account may have been blocked, since paying began.
  */
 export const isPaidToppingApplicable = (
   event: Pick<Event, 'status' | 'visibility' | 'isHidden' | 'startAt'> & {
     isTopped: boolean;
   },
-  hasPremium: boolean,
+  payer: { hasPremium: boolean; isAccountOpen: boolean },
   now: Date,
-): boolean => hasPremium && !event.isTopped && isToppable(event, now);
+): boolean =>
+  payer.isAccountOpen &&
+  payer.hasPremium &&
+  !event.isTopped &&
+  isToppable(event, now);
 
 // Whether a topping still puts the event first and marks it: while the event
 // is published and has not started. A cancelled event loses the mark, but the

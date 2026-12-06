@@ -139,15 +139,25 @@ describe('isPaidToppingApplicable', () => {
     isTopped: false,
   };
 
+  const payer = { hasPremium: true, isAccountOpen: true };
+
   it('tops an upcoming public event of someone with premium', () => {
-    expect(isPaidToppingApplicable(event, true, NOW)).toBe(true);
+    expect(isPaidToppingApplicable(event, payer, NOW)).toBe(true);
   });
 
   it('does not once premium is over, the event topped or started', () => {
-    expect(isPaidToppingApplicable(event, false, NOW)).toBe(false);
     expect(
-      isPaidToppingApplicable({ ...event, isTopped: true }, true, NOW),
+      isPaidToppingApplicable(event, { ...payer, hasPremium: false }, NOW),
     ).toBe(false);
-    expect(isPaidToppingApplicable(event, true, event.startAt)).toBe(false);
+    expect(
+      isPaidToppingApplicable({ ...event, isTopped: true }, payer, NOW),
+    ).toBe(false);
+    expect(isPaidToppingApplicable(event, payer, event.startAt)).toBe(false);
+  });
+
+  it('does not once the account is blocked or deleted', () => {
+    expect(
+      isPaidToppingApplicable(event, { ...payer, isAccountOpen: false }, NOW),
+    ).toBe(false);
   });
 });

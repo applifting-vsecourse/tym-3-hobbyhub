@@ -70,6 +70,10 @@ import {
 import { computeParticipantStats } from '@/modules/event/domain/participant-stats';
 import { isPubliclyVisible } from '@/modules/group/domain/group';
 import {
+  hasPremiumAt,
+  isAccountClosed,
+} from '@/modules/subscription/domain/subscription';
+import {
   ADMIN_PAGE_SIZE,
   AdminListQuery,
   AdminPage,
@@ -898,14 +902,14 @@ export class EventRepository {
    * #299, ADR-0038: decides a payment for topping, once, together with the
    * topping, under the locks of the person and of the event. Paid and still
    * applicable, the event is topped; paid but no longer applicable (started,
-   * cancelled, hidden, topped meanwhile, premium over), the payment waits for
+   * cancelled, hidden, topped meanwhile, premium over, account blocked), the
+   * payment waits for
    * its refund; refused or cancelled at the gateway, it is only recorded.
    */
   decideToppingPayment(data: {
     paymentId: string;
     userId: string;
     decision: ToppingPaymentDecision;
-    hasPremium: boolean;
     now: Date;
   }): Promise<ToppingPaymentResult> {
     const { paymentId, userId, decision, now } = data;
@@ -952,11 +956,23 @@ export class EventRepository {
                 topping: { select: { id: true } },
               },
             });
+      // Read under the lock of the person, so premium ending or the account
+      // being closed meanwhile is seen.
+      const payer = await tx.user.findUnique({
+        where: { id: userId },
+        select: {
+          status: true,
+          subscription: { select: { currentPeriodEnd: true } },
+        },
+      });
       if (
         !event ||
         !isPaidToppingApplicable(
           { ...event, isTopped: event.topping !== null },
-          data.hasPremium,
+          {
+            hasPremium: hasPremiumAt(payer?.subscription ?? null, now),
+            isAccountOpen: !isAccountClosed(payer?.status ?? null),
+          },
           now,
         )
       ) {

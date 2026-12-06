@@ -3,6 +3,7 @@ import { ToppedEvent } from '@/modules/event/domain/event-topping';
 import { EventRepository } from '@/modules/event/repositories/event.repository';
 import { EventsService } from '@/modules/event/services/events.service';
 import { SubscriptionRefundsService } from '@/modules/subscription/services/subscription-refunds.service';
+import { SubscriptionsService } from '@/modules/subscription/services/subscriptions.service';
 import { Identity } from '@/shared/auth/domain/identity';
 import { Config } from '@/shared/config/config.service';
 import {
@@ -51,6 +52,7 @@ describe('EventToppingsService', () => {
     premium: ReturnType<typeof mock<PremiumStatus>>;
     gateway: ReturnType<typeof mock<PaymentGateway>>;
     refunds: ReturnType<typeof mock<SubscriptionRefundsService>>;
+    subscriptions: ReturnType<typeof mock<SubscriptionsService>>;
     service: EventToppingsService;
   } => {
     const repository = mock<EventRepository>();
@@ -58,8 +60,8 @@ describe('EventToppingsService', () => {
     const premium = mock<PremiumStatus>();
     const gateway = mock<PaymentGateway>();
     const refunds = mock<SubscriptionRefundsService>();
+    const subscriptions = mock<SubscriptionsService>();
     premium.paidPeriodAt.mockResolvedValue(premiumMonth);
-    premium.isPremium.mockResolvedValue(premiumMonth !== null);
     repository.countToppings.mockResolvedValue(used);
     repository.isTopped.mockResolvedValue(isTopped);
     repository.topEvent.mockResolvedValue({ ok: true });
@@ -76,12 +78,14 @@ describe('EventToppingsService', () => {
       premium,
       gateway,
       refunds,
+      subscriptions,
       service: new EventToppingsService(
         repository,
         eventsService,
         premium,
         gateway,
         refunds,
+        subscriptions,
         { frontendUrl: 'https://hobbyhub.test' } as Config,
       ),
     };
@@ -195,7 +199,7 @@ describe('EventToppingsService', () => {
         amount: 2900,
         currency: 'CZK',
         description: 'HobbyHub – topování akce Čtvrteční florbal',
-        isVerification: false,
+        purpose: 'EVENT_TOPPING',
         returnUrl: 'https://hobbyhub.test/events/e1',
       });
       expect(repository.setToppingCheckoutId).toHaveBeenCalledWith(
@@ -240,6 +244,20 @@ describe('EventToppingsService', () => {
           }).service.startCheckout(organizer, 'e1', now),
         ),
       ).resolves.toEqual(['EVENT_NOT_TOPPABLE']);
+    });
+
+    // Review of #340: like buying premium, a closed account starts no payment.
+    it('sells none to a blocked or deleted account', async () => {
+      const { service, subscriptions, repository } = setup({ used: 3 });
+      subscriptions.assertAccountOpen.mockRejectedValue(
+        new BadRequestException(),
+      );
+
+      await expect(service.startCheckout(organizer, 'e1', now)).rejects.toThrow(
+        BadRequestException,
+      );
+      expect(subscriptions.assertAccountOpen).toHaveBeenCalledWith(organizer);
+      expect(repository.createToppingPayment).not.toHaveBeenCalled();
     });
 
     it('leaves the check of who organizes to the events service', async () => {
@@ -292,7 +310,6 @@ describe('EventToppingsService', () => {
         paymentId: 'pay1',
         userId: 'org',
         decision: { outcome: 'SUCCEEDED', gatewayPaymentId: 'gp1' },
-        hasPremium: true,
         now,
       });
       expect(refunds.refund).not.toHaveBeenCalled();
