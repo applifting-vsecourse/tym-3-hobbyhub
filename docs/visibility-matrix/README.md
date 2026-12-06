@@ -79,7 +79,7 @@ Blokovaný nemůže podat žádost o účast ani o členství ([#65][65]), v tab
 
 | Pole                                                                             | Návštěvník, přihlášený, žadatel | Účastník                 | Organizátor              | Superadmin    | Zablokovaný | Zdroj                                       |
 | -------------------------------------------------------------------------------- | ------------------------------- | ------------------------ | ------------------------ | ------------- | ----------- | ------------------------------------------- |
-| Název, fotka, termín, aktivita, úroveň, obsazenost (počet přihlášených)          | ✅                              | ✅                       | ✅                       | ✅            | ❌          | [#7][7]                                     |
+| Název, fotka, termín, aktivita, úroveň, obsazenost (počet přihlášených)          | ✅                              | ✅                       | ✅                       | ✅            | ❌          | [#7][7], [#319][319]                        |
 | Popis, vybavení, příspěvek, způsob schvalování                                   | ✅                              | ✅                       | ✅                       | ✅            | ❌          | [#8][8]                                     |
 | Stav akce: zveřejněná, zrušená, proběhlá                                         | ✅                              | ✅                       | ✅                       | ✅            | ❌          | [#8][8], [PO][po]                           |
 | Důvod zrušení a poznámka k němu                                                  | ✅                              | ✅                       | ✅                       | ✅            | ❌          | [#35][35]                                   |
@@ -332,5 +332,6 @@ Uživatel nahlásí akci nebo jiného uživatele a správce nahlášení vyřizu
 [297]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/297
 [300]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/300
 [301]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/301
+[319]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/319
 [305]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/305
 [318]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/318
