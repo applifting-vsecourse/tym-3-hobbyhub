@@ -242,6 +242,24 @@ Co ostatní vidí o jednom konkrétním člověku („dotyčném“). Záleží 
 
 **Akce jen pro skupinu vidí i ten, kdo na ní má místo** ([#47][47]). Kdo má schválenou účast, je náhradník nebo má čekající žádost, vidí akci dál, i když ze skupiny odejde nebo je odebrán. Jinak by se z akce nemohl odhlásit a zmizela by mu z přehledu. Pro všechny ostatní mimo skupinu akce neexistuje: není ve výpisu skupiny a na odkaz vrací „nenalezeno“.
 
+### Pozvánka do skupiny
+
+Osobní pozvánka od admina skupiny ([#296][296], [ADR-0036](../adr/adr-0036.md)).
+
+- **Pozvaný:** účet s adresou, na kterou pozvánka přišla. Nemá-li adresa účet, kdokoli přihlášený, kdo otevře odkaz z e-mailu.
+- **Ostatní:** všichni ostatní, také držitel přeposlaného odkazu, když adresa účet má.
+
+| Pole                               | Ostatní | Pozvaný                                   | Admin skupiny                                              | Superadmin | Zdroj       |
+| ---------------------------------- | ------- | ----------------------------------------- | ---------------------------------------------------------- | ---------- | ----------- |
+| E-mail pozvaného                   | ❌      | ✅ (svůj)                                 | jen adresu, kterou sám zadal; u vybraného z vyhledávání ne | ❌         | [#296][296] |
+| Kdo pozval (jméno) a název skupiny | ❌      | ✅ ve zvonečku a za odkazem, ne v e-mailu | ✅                                                         | ❌         | [#296][296] |
+| Že pozvánka čeká a do kdy platí    | ❌      | ✅                                        | ❌ (přehled pozvánek je samostatná story)                  | ❌         | [#296][296] |
+| Zvací odkaz (token)                | ❌      | ✅ jen v e-mailu                          | ❌                                                         | ❌         | [#296][296] |
+
+**Odmítnutí pozvánky se nikomu neoznamuje.** Pozvaný může pozvánku tiše odmítnout, stejně jako žádost o přátelství.
+
+**Blokace se neprozradí.** Pozvat nejde člověka, se kterým je admin v blokaci, ať zablokoval kdokoli koho. Admin dostane obecné „Tohoto člověka nelze pozvat“ a nedozví se směr ani to, že jde o blokaci.
+
 ## Nahlášení
 
 Uživatel nahlásí akci nebo jiného uživatele a správce nahlášení vyřizuje ve frontě ([#64][64], [#73][73], [#240][240], [ADR-0023](../adr/adr-0023.md)). Nahlášení uživatele je zároveň žádost o blokaci dvojice.
@@ -331,6 +349,7 @@ Uživatel nahlásí akci nebo jiného uživatele a správce nahlášení vyřizu
 [215]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/215
 [297]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/297
 [300]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/300
+[296]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/296
 [301]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/301
 [319]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/319
 [305]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/305

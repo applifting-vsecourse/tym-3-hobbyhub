@@ -8,6 +8,8 @@ export const EMAIL_KINDS = [
   'NOTIFICATION',
   // ADR-0024: a new administrator sets their password.
   'ADMIN_INVITATION',
+  // #296, ADR-0036: the link to join a group; the address may have no account.
+  'GROUP_INVITATION',
 ] as const;
 export type EmailKind = (typeof EMAIL_KINDS)[number];
 
@@ -26,10 +28,21 @@ export type EmailRecipient =
   | { recipientId: string; administratorId?: never }
   | { administratorId: string; recipientId?: never };
 
+// #296, ADR-0036: a group invitation to an address that has no account yet is
+// nobody's; the CHECK `email_delivery_one_recipient` allows it for this kind
+// only.
+type NobodysEmail = {
+  kind: 'GROUP_INVITATION';
+  recipientId?: never;
+  administratorId?: never;
+};
+
 // What the places that send an e-mail hand to the outbox: rendered already,
 // so a retry sends exactly what was meant.
-export type OutgoingEmail = EmailRecipient & {
-  kind: EmailKind;
+export type OutgoingEmail = (
+  | (EmailRecipient & { kind: EmailKind })
+  | NobodysEmail
+) & {
   // Goes first, and may use the reserve of the daily budget.
   critical: boolean;
   to: string;
@@ -49,7 +62,8 @@ export type OutgoingEmail = EmailRecipient & {
 export type DueEmail = {
   id: string;
   critical: boolean;
-  // Null for an administrator's e-mail, which the per-recipient cap skips.
+  // Null for an administrator's e-mail, or a group invitation to an address
+  // with no account: the per-recipient cap skips both.
   recipientId: string | null;
   to: string;
   subject: string;

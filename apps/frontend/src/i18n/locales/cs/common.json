@@ -1292,6 +1292,60 @@
       "taglineHint": "Jedna věta pod názvem, emoji vítány.",
       "title": "Nová skupina"
     },
+    "invitation": {
+      "accept": "Přijmout pozvánku",
+      "answer": {
+        "accepted": "Vítejte! Jste členem skupiny.",
+        "declined": "Pozvánku jste odmítli.",
+        "failed": "Pozvánku se nepodařilo vyřídit. Zkuste to prosím znovu.",
+        "refused": {
+          "EMAIL_NOT_VERIFIED": "Pozvánku přijmete, až ověříte svůj e-mail.",
+          "INVALID": "Pozvánka už neplatí.",
+          "IS_MEMBER": "Už jste členem skupiny.",
+          "NOT_FOR_YOU": "Tato pozvánka je určená někomu jinému."
+        }
+      },
+      "decline": "Odmítnout",
+      "invite": {
+        "description": "Pozvánka přijde e-mailem a platí 7 dní. Kdo ji přijme, je hned členem, bez schvalování.",
+        "emailInvalid": "Zadejte platný e-mail.",
+        "emailLabel": "E-mail",
+        "emailNote": "Pro lidi, kteří tu ještě nemají účet. Po registraci je odkaz vrátí ke skupině.",
+        "emailPlaceholder": "petr@example.com",
+        "emailRequired": "Zadejte e-mail.",
+        "emailTitle": "Pozvat e-mailem",
+        "failed": "Pozvánku se nepodařilo poslat. Zkuste to prosím znovu.",
+        "invite": "Pozvat",
+        "inviteLabel": "Pozvat {{name}}",
+        "invited": "Pozváno",
+        "open": "Pozvat do skupiny",
+        "refused": {
+          "BLOCKED": "Tohoto člověka nelze pozvat.",
+          "DAILY_LIMIT": "Denní limit pozvánek je vyčerpán, zkuste to zítra.",
+          "GROUP_CANCELLED": "Do zrušené skupiny nelze zvát.",
+          "IS_MEMBER": "Už je členem skupiny."
+        },
+        "searchLabel": "Hledat podle přezdívky",
+        "searchTitle": "Najít v aplikaci",
+        "sendEmail": "Poslat pozvánku",
+        "sentTo": "Pozvánka pro {{name}} je na cestě.",
+        "sentToEmail": "Pozvánka na {{email}} je na cestě.",
+        "title": "Pozvat do skupiny"
+      },
+      "state": {
+        "EMAIL_NOT_VERIFIED": "Pozvánku přijmete, až ověříte svůj e-mail. Odkaz k ověření najdete v e-mailu z registrace.",
+        "INVALID": "Tato pozvánka už neplatí: vypršela, už byla použita, nebo ji správce nahradil novou. O členství můžete požádat obvyklou cestou.",
+        "NOT_FOR_YOU": "Tato pozvánka je určená někomu jinému. Přihlaste se účtem, na jehož e-mail přišla."
+      },
+      "text": "Správce skupiny vás zve, abyste se přidali. Po přijetí budete hned členem.",
+      "title": "Pozvánka do skupiny",
+      "unusable": "Pozvánka neplatí",
+      "until": "Pozvánka platí do {{date}}.",
+      "visitor": {
+        "signUp": "Zaregistrovat se",
+        "text": "Máte pozvánku do této skupiny. Zaregistrujte se nebo se přihlaste a pak ji můžete přijmout."
+      }
+    },
     "list": {
       "create": "Nová skupina",
       "discoverEmpty": "Tady uvidíte veřejné skupiny, ve kterých ještě nejste. Zatím žádná není.",
@@ -2215,6 +2269,7 @@
       "EVENT_RESTORED": "Akce {{title}} je zpět",
       "FRIEND_REQUEST": "{{name}} vás žádá o přátelství",
       "FRIEND_REQUEST_ACCEPTED": "{{name}} přijal(a) vaši žádost o přátelství",
+      "GROUP_INVITATION": "{{name}} vás zve do skupiny {{title}}",
       "HOSTED_EVENT_REMINDER": {
         "belowMinimum_few": "Tvoje akce {{title}} začíná {{when}}, obsazeno {{occupied}} z {{capacity}}, do minima chybí {{count}} účastníci",
         "belowMinimum_one": "Tvoje akce {{title}} začíná {{when}}, obsazeno {{occupied}} z {{capacity}}, do minima chybí {{count}} účastník",

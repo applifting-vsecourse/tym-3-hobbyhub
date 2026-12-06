@@ -298,6 +298,8 @@ model Group {
   activityId         String
   memberships        GroupMembership[]
   membershipRequests MembershipRequest[]
+  // #296, ADR-0036: personal invitations its admins sent.
+  invitations        GroupInvitation[]
   events             Event[]
   notifications      Notification[]
 
@@ -345,6 +347,49 @@ model MembershipRequest {
   @@index([groupId, status])
   @@index([userId])
   @@map("membership_request")
+}
+
+// #296, ADR-0036: how a personal invitation to a group ended. Expiry is not
+// a status: a PENDING invitation past `expiresAt` is expired.
+enum GroupInvitationStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  // Replaced by a newer invitation to the same address.
+  REVOKED
+
+  @@map("group_invitation_status")
+}
+
+// #296, ADR-0036: an admin of a group invites one person by e-mail, found in
+// the app or typed in. The link works once and only for that address's
+// account, if one exists when the invitation is accepted. One PENDING
+// invitation per group and address: a partial unique index in the migration.
+model GroupInvitation {
+  id String @id @default(cuid())
+
+  status    GroupInvitationStatus @default(PENDING)
+  // Lower case, so one address is one invitation whatever the typing.
+  email     String                @db.VarChar(320)
+  // SHA-256 of the link's token, hex; the token itself is only in the e-mail.
+  tokenHash String                @unique @db.VarChar(64)
+  createdAt DateTime              @default(now())
+  expiresAt DateTime
+  decidedAt DateTime?
+
+  group       Group   @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  groupId     String
+  // Who sent it; the invitation stays when they delete their account.
+  invitedBy   User?   @relation("GroupInvitationSender", fields: [invitedById], references: [id], onDelete: SetNull)
+  invitedById String?
+  // Who accepted or declined it.
+  decidedBy   User?   @relation("GroupInvitationDecider", fields: [decidedById], references: [id], onDelete: SetNull)
+  decidedById String?
+
+  // The daily limit counts a group's invitations by `createdAt`.
+  @@index([groupId, createdAt])
+  @@index([email])
+  @@map("group_invitation")
 }
 
 // Event & Participation ---------------------------------------------------
@@ -812,6 +857,8 @@ enum EmailKind {
   NOTIFICATION
   // ADR-0024: a new administrator sets their password.
   ADMIN_INVITATION
+  // #296, ADR-0036: the link to join a group; the address may have no account.
+  GROUP_INVITATION
 }
 
 enum EmailDeliveryStatus {
@@ -851,9 +898,10 @@ model EmailDelivery {
   html      String @db.Text
 
   // Whose e-mail it is: the per-recipient cap counts by it. Their e-mails go
-  // with their account. Exactly one of a user and an administrator (ADR-0024,
+  // with their account. At most one of a user and an administrator (ADR-0024,
   // CHECK email_delivery_one_recipient in the migration); an administrator's
-  // e-mails are all critical, so the cap never counts them.
+  // e-mails are all critical, so the cap never counts them. Neither only for
+  // a group invitation to an address with no account (#296, ADR-0036).
   recipient       User?          @relation(fields: [recipientId], references: [id], onDelete: Cascade)
   recipientId     String?
   administrator   Administrator? @relation(fields: [administratorId], references: [id], onDelete: Cascade)
@@ -1130,6 +1178,9 @@ model User {
   eventInterests          EventInterest[]
   groupMemberships        GroupMembership[]
   membershipRequests      MembershipRequest[]
+  // #296, ADR-0036
+  sentGroupInvitations    GroupInvitation[]         @relation("GroupInvitationSender")
+  decidedGroupInvitations GroupInvitation[]         @relation("GroupInvitationDecider")
   notifications           Notification[]            @relation("NotificationRecipient")
   causedNotifications     Notification[]            @relation("NotificationActor")
   emailDeliveries         EmailDelivery[]

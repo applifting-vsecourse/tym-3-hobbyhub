@@ -13,12 +13,17 @@ import { Seo } from "@/components/Seo"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { HTTPError } from "@/lib/api-client"
+import { inviteSearchSchema } from "@/lib/eventInvite"
 
 import { activityName } from "@/features/activity/activityName"
 import { useSession } from "@/features/auth/hooks/useSession"
 import { encodeRedirectUri } from "@/features/auth/lib/redirect"
 import { groupEventsQueryOptions } from "@/features/event/api/groupEventsQueryOptions"
 import { GroupEvents } from "@/features/event/components/GroupEvents"
+import { PeoplePicker } from "@/features/friendship/components/PeoplePicker"
+import { myGroupInvitationQueryOptions } from "@/features/group/api/groupInvitation"
+import { GroupInvitationPanel } from "@/features/group/components/GroupInvitationPanel"
+import { InviteToGroupSheet } from "@/features/group/components/InviteToGroupSheet"
 import { groupQueryOptions } from "@/features/group/api/groupQueryOptions"
 import {
   groupMembersQueryOptions,
@@ -39,6 +44,8 @@ const groupSearchSchema = z.object({
   // F-07.2: the upcoming events are the default and have no param; anything
   // unknown falls back to them.
   events: z.enum(["past"]).optional().catch(undefined),
+  // #296: the token of a personal invitation's link, checked like an event's.
+  ...inviteSearchSchema.shape,
 })
 
 export const Route = createFileRoute("/groups/$groupId")({
@@ -81,6 +88,20 @@ function GroupDetailPage() {
   // The sheet lives here, not in the panel: sending a request swaps the button
   // for the pending request, and the sheet has to survive that.
   const [sheetStep, setSheetStep] = useState<MembershipSheetStep | null>(null)
+  const [isInviteOpen, setIsInviteOpen] = useState(false)
+  // #296: the invitation of the link, or one waiting for the user's address
+  // (from the bell). A visitor with a link signs in or up first.
+  const invitationQuery = useQuery({
+    ...myGroupInvitationQueryOptions(groupId, user?.id ?? "", search.invite),
+    enabled: user !== undefined && user !== null,
+  })
+  const invitation = user ? invitationQuery.data : undefined
+  const isVisitorWithInvite = !user && !isSessionPending && search.invite !== undefined
+  const isAnsweringInvitation =
+    isVisitorWithInvite ||
+    (!isMember && (invitation?.state === "VALID" || invitation?.state === "EMAIL_NOT_VERIFIED"))
+  const isInvitationUnusable =
+    !isMember && (invitation?.state === "INVALID" || invitation?.state === "NOT_FOR_YOU")
 
   if (
     groupQuery.isError &&
@@ -137,21 +158,44 @@ function GroupDetailPage() {
             group={groupQuery.data}
             activityLabel={activityName(t, groupQuery.data.activity)}
             membershipPanel={
-              <GroupMembershipPanel
-                groupId={groupId}
-                membership={membership}
-                groupName={groupQuery.data.name}
-                approvalMode={groupQuery.data.approvalMode}
-                from={encodeRedirectUri(location)}
-                onRequest={() => setSheetStep("form")}
-                onWithdraw={() => setSheetStep("withdraw")}
-              />
+              isAnsweringInvitation ? (
+                <GroupInvitationPanel
+                  groupId={groupId}
+                  invite={search.invite}
+                  invitation={invitation ?? null}
+                  from={encodeRedirectUri(location)}
+                />
+              ) : (
+                <div className="flex flex-col gap-6">
+                  {/* A spent link says so; the usual way in stays open. */}
+                  {isInvitationUnusable ? (
+                    <GroupInvitationPanel
+                      groupId={groupId}
+                      invite={search.invite}
+                      invitation={invitation}
+                      from={encodeRedirectUri(location)}
+                    />
+                  ) : null}
+                  <GroupMembershipPanel
+                    groupId={groupId}
+                    membership={membership}
+                    groupName={groupQuery.data.name}
+                    approvalMode={groupQuery.data.approvalMode}
+                    from={encodeRedirectUri(location)}
+                    onRequest={() => setSheetStep("form")}
+                    onWithdraw={() => setSheetStep("withdraw")}
+                  />
+                </div>
+              )
             }
             adminPanel={
               membership.isAdmin ? (
                 <GroupAdminPanel
                   groupId={groupId}
                   pendingCount={requestsQuery.data?.length}
+                  onInvite={
+                    groupQuery.data.status === "ACTIVE" ? () => setIsInviteOpen(true) : undefined
+                  }
                 />
               ) : undefined
             }
@@ -186,6 +230,14 @@ function GroupDetailPage() {
             groupId={groupId}
             viewerId={user?.id ?? null}
             activityLabel={(activity) => activityName(t, activity)}
+          />
+        ) : null}
+        {membership.isAdmin ? (
+          <InviteToGroupSheet
+            groupId={groupId}
+            isOpen={isInviteOpen}
+            onOpenChange={setIsInviteOpen}
+            peopleSearch={(props) => <PeoplePicker {...props} />}
           />
         ) : null}
         {user ? (

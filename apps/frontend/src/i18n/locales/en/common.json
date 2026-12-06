@@ -1268,6 +1268,60 @@
       "taglineHint": "One line under the name, emoji welcome.",
       "title": "New group"
     },
+    "invitation": {
+      "accept": "Accept invitation",
+      "answer": {
+        "accepted": "Welcome! You are a member of the group.",
+        "declined": "You declined the invitation.",
+        "failed": "The invitation could not be answered. Please try again.",
+        "refused": {
+          "EMAIL_NOT_VERIFIED": "You can accept the invitation once you verify your e-mail.",
+          "INVALID": "The invitation is no longer valid.",
+          "IS_MEMBER": "You are already a member of the group.",
+          "NOT_FOR_YOU": "This invitation is meant for someone else."
+        }
+      },
+      "decline": "Decline",
+      "invite": {
+        "description": "The invitation goes by e-mail and is valid for 7 days. Whoever accepts it becomes a member at once, without approval.",
+        "emailInvalid": "Enter a valid e-mail.",
+        "emailLabel": "E-mail",
+        "emailNote": "For people who don't have an account yet. After signing up, the link brings them back to the group.",
+        "emailPlaceholder": "petr@example.com",
+        "emailRequired": "Enter an e-mail.",
+        "emailTitle": "Invite by e-mail",
+        "failed": "The invitation could not be sent. Please try again.",
+        "invite": "Invite",
+        "inviteLabel": "Invite {{name}}",
+        "invited": "Invited",
+        "open": "Invite to group",
+        "refused": {
+          "BLOCKED": "This person cannot be invited.",
+          "DAILY_LIMIT": "The daily limit of invitations is used up, try again tomorrow.",
+          "GROUP_CANCELLED": "A cancelled group cannot invite anyone.",
+          "IS_MEMBER": "Already a member of the group."
+        },
+        "searchLabel": "Search by nickname",
+        "searchTitle": "Find in the app",
+        "sendEmail": "Send invitation",
+        "sentTo": "The invitation for {{name}} is on its way.",
+        "sentToEmail": "The invitation to {{email}} is on its way.",
+        "title": "Invite to group"
+      },
+      "state": {
+        "EMAIL_NOT_VERIFIED": "You can accept the invitation once you verify your e-mail. The link is in the e-mail you got when signing up.",
+        "INVALID": "This invitation is no longer valid: it expired, was used already, or an admin replaced it with a new one. You can still ask to join the usual way.",
+        "NOT_FOR_YOU": "This invitation is meant for someone else. Sign in with the account its e-mail was sent to."
+      },
+      "text": "An admin of the group invites you to join. Once you accept, you are a member at once.",
+      "title": "Invitation to the group",
+      "unusable": "Invitation not valid",
+      "until": "The invitation is valid until {{date}}.",
+      "visitor": {
+        "signUp": "Sign up",
+        "text": "You have an invitation to this group. Sign up or sign in, then you can accept it."
+      }
+    },
     "list": {
       "create": "New group",
       "discoverEmpty": "Public groups you are not in yet will appear here. There are none so far.",
@@ -2175,6 +2229,7 @@
       "EVENT_RESTORED": "The event {{title}} is back",
       "FRIEND_REQUEST": "{{name}} is asking you to be friends",
       "FRIEND_REQUEST_ACCEPTED": "{{name}} accepted your friend request",
+      "GROUP_INVITATION": "{{name}} invites you to the group {{title}}",
       "HOSTED_EVENT_REMINDER": {
         "belowMinimum_one": "Your event {{title}} starts {{when}}, {{occupied}} of {{capacity}} spots taken, {{count}} participant short of the minimum",
         "belowMinimum_other": "Your event {{title}} starts {{when}}, {{occupied}} of {{capacity}} spots taken, {{count}} participants short of the minimum",

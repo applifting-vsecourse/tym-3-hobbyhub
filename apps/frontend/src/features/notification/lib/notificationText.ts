@@ -158,6 +158,9 @@ export function notificationText(
       const until = startsWhen(t, ratingPrompt.deadline, now, locale)
       return t(`notifications.text.${type}.${ratingPrompt.kind}`, { title, until })
     }
+    // #296: leads to the group, where the invitation is accepted or declined.
+    case "GROUP_INVITATION":
+      return t("notifications.text.GROUP_INVITATION", { name, title })
     case "FRIEND_REQUEST":
       return t("notifications.text.FRIEND_REQUEST", { name })
     case "FRIEND_REQUEST_ACCEPTED":
