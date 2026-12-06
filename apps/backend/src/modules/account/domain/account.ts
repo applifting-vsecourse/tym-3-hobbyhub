@@ -55,9 +55,17 @@ export type OwnedGroup = {
 };
 
 /**
- * A payment the gateway has not settled: a checkout still open (`PENDING`) or
- * a refund it refused and we retry (`REFUND_PENDING`). Deleting now would lose
- * the record that the money is owed to, or from, the person (#307, ADR-0036).
+ * How long a checkout can still be finished: the gateway page is open, and the
+ * hourly job picks up what was paid and not reported. A `PENDING` payment older
+ * than this was abandoned, and the deletion cancels it instead of waiting.
+ */
+export const CHECKOUT_OPEN_FOR_MS = 60 * 60 * 1000;
+
+/**
+ * A payment the gateway has not settled: a checkout that can still be finished
+ * (`PENDING`, younger than `CHECKOUT_OPEN_FOR_MS`) or a refund it refused and
+ * we retry (`REFUND_PENDING`). Deleting now would lose the record that the
+ * money is owed to, or from, the person (#307, ADR-0036).
  */
 export type OpenPayment = { id: string };
 

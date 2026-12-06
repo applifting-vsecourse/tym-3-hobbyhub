@@ -75,7 +75,7 @@ export class AccountService {
       this.repository.hasPassword(user.id),
       this.repository.organizedEvents(user.id),
       this.repository.ownedGroups(user.id),
-      this.repository.openPayments(user.id),
+      this.repository.openPayments(user.id, now),
     ]);
     return {
       method: hasPassword ? 'PASSWORD' : 'CONFIRMATION_WORD',
@@ -107,17 +107,21 @@ export class AccountService {
     // What blocks the deletion is read again inside its transaction, so it is
     // the state that is deleted that decides (a draft published meanwhile,
     // a co-organizer gone).
-    const blockers = await this.repository.deleteAccount(user.id, (facts) => {
-      const found = deletionBlockersOf(
-        facts.events,
-        facts.groups,
-        now,
-        facts.openPayments,
-      );
-      return found.length > 0
-        ? { blockers: found }
-        : { plan: deletionPlanOf(facts.events, facts.groups) };
-    });
+    const blockers = await this.repository.deleteAccount(
+      user.id,
+      (facts) => {
+        const found = deletionBlockersOf(
+          facts.events,
+          facts.groups,
+          now,
+          facts.openPayments,
+        );
+        return found.length > 0
+          ? { blockers: found }
+          : { plan: deletionPlanOf(facts.events, facts.groups) };
+      },
+      now,
+    );
     if (blockers.length > 0) {
       throw new ConflictException({
         statusCode: 409,
@@ -161,6 +165,11 @@ export class AccountService {
         throw badRequest(['WRONG_PASSWORD']);
       }
       this.passwordAttempts.release(userId, reservation);
+      // Not a Nest exception, so it would be a 500: a session that has expired
+      // is a 401, and the page asks to sign in again.
+      if (error instanceof APIError) {
+        throw new HttpException(error.body ?? error.message, error.statusCode);
+      }
       throw error;
     }
   }

@@ -1,6 +1,7 @@
 import { PrismaService } from '@/core/prisma/prisma.service';
 import { Prisma } from '@/generated/prisma/client';
 import {
+  CHECKOUT_OPEN_FOR_MS,
   DeletionBlocker,
   DeletionPlan,
   OpenPayment,
@@ -25,6 +26,11 @@ export type DeletionFacts = {
 /** Either what stops the deletion, or what it does to what the person organizes. */
 export type DeletionDecision =
   { blockers: DeletionBlocker[] } | { plan: DeletionPlan };
+
+/** How often the deletion is tried again when Postgres aborts it for a concurrent write. */
+const DELETE_ATTEMPTS = 3;
+/** A big account (many events to hand over) outlasts the default 5 s of a transaction. */
+const DELETE_TIMEOUT_MS = 15_000;
 
 @Injectable()
 export class AccountRepository {
@@ -94,13 +100,27 @@ export class AccountRepository {
     }));
   }
 
-  /** The payments the gateway has not settled: a checkout open, a refund to retry. */
+  /**
+   * The payments the gateway has not settled: a checkout that can still be
+   * finished, a refund to retry. An abandoned checkout is not one: it never
+   * ends by itself, and waiting for it would block the deletion for ever.
+   */
   async openPayments(
     userId: string,
+    now: Date,
     db: Db = this.prisma,
   ): Promise<OpenPayment[]> {
     const rows = await db.payment.findMany({
-      where: { userId, status: { in: ['PENDING', 'REFUND_PENDING'] } },
+      where: {
+        userId,
+        OR: [
+          { status: 'REFUND_PENDING' },
+          {
+            status: 'PENDING',
+            createdAt: { gt: new Date(now.getTime() - CHECKOUT_OPEN_FOR_MS) },
+          },
+        ],
+      },
       select: { id: true },
       orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     });
@@ -465,26 +485,58 @@ export class AccountRepository {
    * serializable, so what `decide` sees is what is deleted: a draft published
    * or a co-organizer who left in between cannot slip past it. Returns what
    * blocks the deletion, in which case nothing is deleted.
+   *
+   * A concurrent write (someone joins an event, the hourly job touches the
+   * subscription) makes Postgres abort a serializable transaction; nothing was
+   * deleted then, so it is run again a few times.
    */
   async deleteAccount(
     userId: string,
     decide: (facts: DeletionFacts) => DeletionDecision,
+    now: Date = new Date(),
+  ): Promise<DeletionBlocker[]> {
+    for (let attempt = 1; ; attempt += 1) {
+      try {
+        return await this.deleteAccountOnce(userId, decide, now);
+      } catch (error) {
+        const isConflict =
+          error instanceof Prisma.PrismaClientKnownRequestError &&
+          error.code === 'P2034';
+        if (!isConflict || attempt >= DELETE_ATTEMPTS) throw error;
+      }
+    }
+  }
+
+  private async deleteAccountOnce(
+    userId: string,
+    decide: (facts: DeletionFacts) => DeletionDecision,
+    now: Date,
   ): Promise<DeletionBlocker[]> {
     return this.prisma.$transaction(
       async (tx) => {
         const decision = decide({
           events: await this.organizedEvents(userId, tx),
           groups: await this.ownedGroups(userId, tx),
-          openPayments: await this.openPayments(userId, tx),
+          openPayments: await this.openPayments(userId, now, tx),
         });
         if ('blockers' in decision) {
           if (decision.blockers.length > 0) return decision.blockers;
           return [];
         }
+        // What is left of a checkout is abandoned (a fresh one would block):
+        // cancelled, so a late signed result finds nothing to settle once the
+        // payment has no user.
+        await tx.payment.updateMany({
+          where: { userId, status: 'PENDING' },
+          data: { status: 'CANCELLED', decidedAt: now },
+        });
         await this.deleteWithPlan(tx, userId, decision.plan);
         return [];
       },
-      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+      {
+        isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+        timeout: DELETE_TIMEOUT_MS,
+      },
     );
   }
 

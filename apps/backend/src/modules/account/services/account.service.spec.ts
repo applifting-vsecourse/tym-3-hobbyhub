@@ -172,6 +172,7 @@ describe('AccountService', () => {
       expect(repository.deleteAccount).toHaveBeenCalledWith(
         'u1',
         expect.any(Function),
+        NOW,
       );
       expect(decided.plan).toEqual({
         eventHandovers: [],
@@ -210,6 +211,23 @@ describe('AccountService', () => {
         service.deleteAccount(user, { confirmation: 'SMAZAT' }, headers, NOW),
       ).rejects.toBeInstanceOf(BadRequestException);
       expect(verifyPassword).not.toHaveBeenCalled();
+    });
+
+    it('answers a session that has expired with its own status, not a 500', async () => {
+      const { service } = setup({
+        passwordOk: false,
+        passwordError: APIError.from('UNAUTHORIZED', {
+          code: 'UNAUTHORIZED',
+          message: 'Unauthorized',
+        }) as unknown as Error,
+      });
+
+      const error = await service
+        .deleteAccount(user, { password: 'tajne-heslo' }, headers, NOW)
+        .catch((e: unknown) => e);
+
+      expect(error).toBeInstanceOf(HttpException);
+      expect((error as HttpException).getStatus()).toBe(401);
     });
 
     it('stops guessing after five wrong passwords', async () => {

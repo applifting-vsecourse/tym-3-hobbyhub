@@ -140,17 +140,21 @@ describeDb('deleting an account in the database (#307)', () => {
   };
 
   const deleteAccount = async (userId: string): Promise<void> => {
-    const blockers = await repository.deleteAccount(userId, (facts) => {
-      const found = deletionBlockersOf(
-        facts.events,
-        facts.groups,
-        now,
-        facts.openPayments,
-      );
-      return found.length > 0
-        ? { blockers: found }
-        : { plan: deletionPlanOf(facts.events, facts.groups) };
-    });
+    const blockers = await repository.deleteAccount(
+      userId,
+      (facts) => {
+        const found = deletionBlockersOf(
+          facts.events,
+          facts.groups,
+          now,
+          facts.openPayments,
+        );
+        return found.length > 0
+          ? { blockers: found }
+          : { plan: deletionPlanOf(facts.events, facts.groups) };
+      },
+      now,
+    );
     expect(blockers).toEqual([]);
   };
 
@@ -319,10 +323,22 @@ describeDb('deleting an account in the database (#307)', () => {
         status: 'PENDING',
         amount: 9900,
         currency: 'CZK',
+        createdAt: new Date(now.getTime() - 30 * 60 * 1000),
+      },
+    });
+    // A checkout abandoned hours ago never ends by itself: it does not block.
+    const abandoned = await prisma.payment.create({
+      data: {
+        userId: jana,
+        type: 'RENEWAL',
+        status: 'PENDING',
+        amount: 9900,
+        currency: 'CZK',
+        createdAt: new Date(now.getTime() - 3 * 60 * 60 * 1000),
       },
     });
 
-    await expect(repository.openPayments(jana)).resolves.toEqual([
+    await expect(repository.openPayments(jana, now)).resolves.toEqual([
       { id: open.id },
     ]);
     await prisma.payment.update({
@@ -337,8 +353,12 @@ describeDb('deleting an account in the database (#307)', () => {
     await expect(
       prisma.subscription.count({ where: { userId: jana } }),
     ).resolves.toBe(0);
+    // What is left of an abandoned checkout is cancelled, and has no user.
+    await expect(
+      prisma.payment.findUniqueOrThrow({ where: { id: abandoned.id } }),
+    ).resolves.toMatchObject({ userId: null, status: 'CANCELLED' });
     await prisma.payment.deleteMany({
-      where: { id: { in: [paid.id, open.id] } },
+      where: { id: { in: [paid.id, open.id, abandoned.id] } },
     });
   });
 
