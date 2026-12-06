@@ -34,6 +34,8 @@ type PromoteEventActionProps = {
   onPromoted?: () => void
   /** Injectable so "soon" is stable in tests. */
   now?: Date
+  /** #303: open at once, for someone who just paid for premium to promote. */
+  isInitiallyOpen?: boolean
 }
 
 /** #334: the two steps of buying one more promotion, once the month's are used. */
@@ -53,9 +55,10 @@ export function PromoteEventAction({
   surface,
   onPromoted,
   now = new Date(),
+  isInitiallyOpen = false,
 }: PromoteEventActionProps) {
   const { t, i18n } = useTranslation()
-  const [isOpen, setIsOpen] = useState(false)
+  const [isOpen, setIsOpen] = useState(isInitiallyOpen)
   const [paidStep, setPaidStep] = useState<PaidStep>("offer")
   const stateQuery = useQuery({
     ...eventPromotionQueryOptions(event.id, userId),

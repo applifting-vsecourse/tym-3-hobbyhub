@@ -7,6 +7,7 @@ import { renderWithRouter } from "@/test/renderWithRouter"
 
 import type { Event } from "@/features/event/api/eventSchemas"
 import { EventForm, type ActivityOption } from "@/features/event/components/EventForm"
+import type { PrivateEventOfferSlot } from "@/features/event/components/EventVisibilityField"
 
 // The address suggestions need a map token; the tests give one and answer the geocoder themselves.
 vi.mock("@/config/env", () => ({
@@ -212,7 +213,7 @@ describe("EventForm on a phone", () => {
     expect(screen.getByText("Chybí 8 do minima")).toBeInTheDocument()
   })
 
-  // #301: without premium the form does not mention it; offering it is #303.
+  // #301: without premium and without an offer to make, it is not mentioned.
   it("offers a private event only with premium", async () => {
     const { user } = await renderForm()
     await fillFirstStep(user)
@@ -221,6 +222,44 @@ describe("EventForm on a phone", () => {
     await screen.findByText("Krok 2 ze 3 · Kdo a kolik")
     expect(screen.queryByText("Kdo akci uvidí")).not.toBeInTheDocument()
     expect(screen.queryByRole("button", { name: /funkce Premium/ })).not.toBeInTheDocument()
+  })
+
+  // #303: without premium the same button opens the offer of premium, which
+  // gets the typed event to keep while the organizer pays.
+  it("offers premium in place of a private event, keeping the typed event", async () => {
+    const offer = vi.fn<PrivateEventOfferSlot>(({ isOpen, getDraft }) =>
+      isOpen ? <p>Nabídka: {(getDraft() as { title: string }).title}</p> : null,
+    )
+    const { user } = await renderForm({ privateEventOffer: offer })
+    await fillFirstStep(user)
+    await continueToNextStep(user)
+    await screen.findByText("Krok 2 ze 3 · Kdo a kolik")
+    expect(screen.getByText("Veřejná")).toBeVisible()
+
+    await user.click(screen.getByRole("button", { name: "Udělat akci soukromou (funkce Premium)" }))
+
+    expect(await screen.findByText("Nabídka: Čtvrteční florbal")).toBeInTheDocument()
+    // The private sheet itself stays closed: there is nothing to choose yet.
+    expect(
+      screen.queryByRole("button", { name: "Vytvořit jako soukromou" }),
+    ).not.toBeInTheDocument()
+  })
+
+  // #303: back from paying, the event is as it was typed, and private.
+  it("comes back from paying with the typed event, made private", async () => {
+    await renderForm({
+      canBePrivate: true,
+      restoredDraft: {
+        values: { title: "Čtvrteční florbal", minParticipants: 6 },
+        isPrivate: true,
+      },
+    })
+
+    // On the step where the event was made private, as it was left.
+    expect(await screen.findByText("Krok 2 ze 3 · Kdo a kolik")).toBeInTheDocument()
+    expect(counterValue("Minimum")).toHaveValue("6")
+    expect(screen.getByText("Soukromá")).toBeVisible()
+    expect(screen.getByRole("radio", { name: "Automaticky" })).toBeChecked()
   })
 
   it("publishes a private event, with automatic approval preselected", async () => {

@@ -365,6 +365,24 @@ export class SubscriptionRepository {
     });
   }
 
+  /** #303, ADR-0041: when the user last closed the offer of premium. */
+  async findTeaserDismissal(userId: string): Promise<Date | null> {
+    const row = await this.prisma.premiumTeaserDismissal.findUnique({
+      where: { userId },
+      select: { dismissedAt: true },
+    });
+    return row?.dismissedAt ?? null;
+  }
+
+  /** #303: the user closed the offer now; a later close moves it on. */
+  async saveTeaserDismissal(userId: string, at: Date): Promise<void> {
+    await this.prisma.premiumTeaserDismissal.upsert({
+      where: { userId },
+      create: { userId, dismissedAt: at },
+      update: { dismissedAt: at },
+    });
+  }
+
   /** Stops the renewals; the paid period still runs to its end. */
   async expire(userId: string): Promise<void> {
     await this.prisma.subscription.updateMany({

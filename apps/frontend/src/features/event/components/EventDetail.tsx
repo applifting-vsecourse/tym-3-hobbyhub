@@ -8,6 +8,7 @@ import { ActivityIcon, isActivityKey } from "@/components/hobbyhub/ActivityIcon"
 import { missingCount } from "@/components/hobbyhub/capacity"
 import { EventPhoto } from "@/components/hobbyhub/EventPhoto"
 import { eventPhotoSrc } from "@/components/hobbyhub/eventPhotoSource"
+import { PremiumMedal } from "@/components/hobbyhub/PremiumBadge"
 import { RatingScore } from "@/components/hobbyhub/RatingScore"
 import { RosterSeats } from "@/components/hobbyhub/RosterSeats"
 import { StatusBadge } from "@/components/hobbyhub/StatusBadge"
@@ -88,6 +89,11 @@ type EventDetailProps = {
    * event (#300, #298); false for the main organizer, whom `careBand` tells.
    */
   isPromotedBadgeShown?: boolean
+  /**
+   * #303: the quiet offer of premium for the main organizer, under the roster
+   * card (never inside it: no card in a card).
+   */
+  premiumTeaser?: ReactNode
   /** Injectable so "today" and "over" are stable in tests. */
   now?: Date
 }
@@ -134,6 +140,7 @@ export function EventDetail({
   ratingPrompt,
   careBand,
   isPromotedBadgeShown = true,
+  premiumTeaser,
   now = new Date(),
 }: EventDetailProps) {
   const { t, i18n } = useTranslation()
@@ -363,6 +370,17 @@ export function EventDetail({
                   ),
                 }}
               />
+              {/* #303, ADR-0041: no avatar here, so the medal of the badge alone. */}
+              {event.isOrganizerPremium ? (
+                <>
+                  {" "}
+                  <PremiumMedal
+                    size="sm"
+                    surface="dark"
+                    className="align-middle"
+                  />
+                </>
+              ) : null}
             </p>
             {event.group ? (
               <p className="typo-small text-signal-soft">
@@ -380,6 +398,7 @@ export function EventDetail({
             {isHidden ? null : inviteLink}
           </div>
         </aside>
+        {premiumTeaser}
       </div>
 
       <div className="flex flex-col gap-8 lg:col-start-1 lg:row-start-2">

@@ -3,11 +3,13 @@ import { EventsService } from '@/modules/event/services/events.service';
 import { NotificationsService } from '@/modules/notification/services/notifications.service';
 import {
   ApplicantProfile,
+  ParticipantRecord,
   ParticipationRequest,
   PendingRequestPage,
 } from '@/modules/participation-request/domain/participation-request';
 import { ParticipationRequestRepository } from '@/modules/participation-request/repositories/participation-request.repository';
 import { Identity } from '@/shared/auth/domain/identity';
+import { PremiumStatus } from '@/shared/premium/premium-status';
 import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { mock, MockProxy } from 'jest-mock-extended';
@@ -84,6 +86,7 @@ describe('ParticipationRequestsService', () => {
     repository: MockProxy<ParticipationRequestRepository>;
     events: MockProxy<EventsService>;
     notifications: MockProxy<NotificationsService>;
+    premium: MockProxy<PremiumStatus>;
     service: ParticipationRequestsService;
   } => {
     const repository = mock<ParticipationRequestRepository>();
@@ -99,15 +102,19 @@ describe('ParticipationRequestsService', () => {
     repository.getRequestsOf.mockResolvedValue(requests);
     repository.getApplicantProfile.mockResolvedValue(profile);
     repository.getSeatStatus.mockResolvedValue(null);
+    const premium = mock<PremiumStatus>();
+    premium.premiumAmong.mockResolvedValue(new Set());
     return {
       repository,
       events,
       notifications,
+      premium,
       service: new ParticipationRequestsService(
         repository,
         events,
         notifications,
         noBlocks(),
+        premium,
       ),
     };
   };
@@ -616,26 +623,33 @@ describe('ParticipationRequestsService', () => {
       it.each(['APPROVED', 'CANCELLED'] as const)(
         'lists the %s seats of the event',
         async (status) => {
-          const { repository, events, service } = setup();
-          const participants = {
-            items: [
-              {
-                id: 'p1',
-                status,
-                userId: 'u1',
-                message: null,
-                changedAt: now,
-                asksAgain: false,
-                person: profile,
-              },
-            ],
-            total: 1,
-          };
-          repository.getParticipants.mockResolvedValue(participants);
+          const { repository, events, premium, service } = setup();
+          const seat = (userId: string): ParticipantRecord => ({
+            id: `p-${userId}`,
+            status,
+            userId,
+            message: null,
+            changedAt: now,
+            asksAgain: false,
+            person: profile,
+          });
+          repository.getParticipants.mockResolvedValue({
+            items: [seat('u1'), seat('u2')],
+            total: 2,
+          });
+          // #303, ADR-0041: the badge by the avatar, asked for the whole page at once.
+          premium.premiumAmong.mockResolvedValue(new Set(['u2']));
 
           await expect(
             service.getParticipants(organizer, 'e1', status, page),
-          ).resolves.toEqual(participants);
+          ).resolves.toEqual({
+            items: [
+              { ...seat('u1'), isPremium: false },
+              { ...seat('u2'), isPremium: true },
+            ],
+            total: 2,
+          });
+          expect(premium.premiumAmong).toHaveBeenCalledWith(['u1', 'u2']);
           expect(events.getOrganizedEvent).toHaveBeenCalledWith(
             'e1',
             organizer,

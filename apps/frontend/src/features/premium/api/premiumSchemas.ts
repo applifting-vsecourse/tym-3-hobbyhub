@@ -15,6 +15,9 @@ export const subscriptionSchema = z.object({
   cardLast4: z.string().nullable(),
   // In haléře.
   price: z.object({ amount: z.number().int(), currency: z.string() }),
+  // #303, ADR-0041: the user closed the offer of premium; it stays hidden
+  // until then, on every device. Null: it may show.
+  teaserHiddenUntil: z.coerce.date().nullable(),
 })
 
 export type Subscription = z.infer<typeof subscriptionSchema>

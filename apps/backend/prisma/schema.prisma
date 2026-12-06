@@ -1179,6 +1179,8 @@ model User {
   // #297, ADR-0032: HobbyHub Premium and what the user paid for it.
   subscription            Subscription?
   payments                Payment[]
+  // #303, ADR-0041: when the user last closed the offer of premium.
+  premiumTeaserDismissal  PremiumTeaserDismissal?
   // #300, ADR-0034: promotions this user paid for with premium, and the ones
   // that reached them.
   eventPromotions         EventPromotion[]          @relation("EventPromotionPromoter")
@@ -1243,6 +1245,18 @@ model Subscription {
 
   @@index([status, currentPeriodEnd])
   @@map("subscription")
+}
+
+// #303, ADR-0041: when the user last closed the card that offers premium on
+// the detail of their own event. The card stays away for a week after, on
+// every device, so it is kept with the account and not in the browser. One
+// row per user, overwritten by the next close.
+model PremiumTeaserDismissal {
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId      String   @id
+  dismissedAt DateTime
+
+  @@map("premium_teaser_dismissal")
 }
 
 // #297, ADR-0032: one attempt to pay for a month of premium, or to verify a
