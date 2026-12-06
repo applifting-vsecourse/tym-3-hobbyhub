@@ -170,3 +170,34 @@ describe("NotificationItem, an accepted request (#228)", () => {
     expect(screen.queryByRole("button")).toBeNull()
   })
 })
+
+describe("NotificationItem, a message from the organizer (#329)", () => {
+  const message = (text: string) =>
+    aFriendRequest("PENDING", {
+      type: "EVENT_MESSAGE",
+      actor: { id: "u4", name: "Pořadatel Petr" },
+      event: { id: "e1", title: "Čtvrteční florbal" },
+      friendRequest: null,
+      message: text,
+    })
+
+  it("says who wrote where, shows the whole message and leads to the event", async () => {
+    await renderItem(message("Vezměte si sálovky.\nSraz u zadního vchodu."))
+
+    const link = await screen.findByRole("link", {
+      name: /Pořadatel Petr posílá zprávu účastníkům akce Čtvrteční florbal/,
+    })
+    expect(link).toHaveAttribute("href", "/events/e1")
+    expect(link).toHaveTextContent("„Vezměte si sálovky. Sraz u zadního vchodu.“")
+  })
+
+  it("shows the message as plain text, never as markup", async () => {
+    await renderItem(message('<b>tučně</b> <a href="https://example.com">odkaz</a>'))
+
+    expect(
+      await screen.findByText('„<b>tučně</b> <a href="https://example.com">odkaz</a>“'),
+    ).toBeInTheDocument()
+    expect(document.body.querySelector("b")).toBeNull()
+    expect(document.body.querySelector('a[href="https://example.com"]')).toBeNull()
+  })
+})
