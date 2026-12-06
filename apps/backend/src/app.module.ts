@@ -6,6 +6,7 @@ import { ActivityModule } from './modules/activity/activity.module';
 import { AdministratorModule } from './modules/administrator/administrator.module';
 import { CancellationReasonModule } from './modules/cancellation-reason/cancellation-reason.module';
 import { EventInterestModule } from './modules/event-interest/event-interest.module';
+import { EventMessageModule } from './modules/event-message/event-message.module';
 import { EventPromotionModule } from './modules/event-promotion/event-promotion.module';
 import { EventModule } from './modules/event/event.module';
 import { FriendshipModule } from './modules/friendship/friendship.module';
@@ -52,6 +53,8 @@ const imports = [
   EventInterestModule,
   // #300, ADR-0034: paid promotion of an event.
   EventPromotionModule,
+  // #329, ADR-0040: messages from the organizers to the participants.
+  EventMessageModule,
   MyEventsModule,
   MembershipRequestModule,
   NotificationModule,
