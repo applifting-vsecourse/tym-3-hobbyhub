@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import type { TFunction } from "i18next"
 import { CheckCircle2, CircleAlert } from "lucide-react"
@@ -6,16 +6,18 @@ import { useTranslation } from "react-i18next"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { eventsRootKey } from "@/lib/friend-requests"
+import { cn } from "@/lib/utils"
 
 import { eventPromotionKeys } from "@/features/event-promotion/api/eventPromotionKeys"
 import { promotionCheckoutCompletionQueryOptions } from "@/features/event-promotion/api/eventPromotionRequests"
 import type { PromotionCheckoutCompletion } from "@/features/event-promotion/api/eventPromotionSchemas"
 
 type PromotionCheckoutOutcomeProps = {
-  /** The signed result the gateway sent the user back to the event with. */
-  readonly result: string
+  /** The signed result the gateway sent the user back to the event with, if any. */
+  readonly result: string | undefined
   /** Called once it is handed over, to drop it from the address. */
   readonly onHandled: () => void
+  readonly className?: string
 }
 
 const succeededText = (t: TFunction, recipients: PromotionCheckoutCompletion["recipients"]) =>
@@ -26,20 +28,27 @@ const succeededText = (t: TFunction, recipients: PromotionCheckoutCompletion["re
       : t("eventPromotion.paid.outcome.SUCCEEDED")
 
 /**
- * #334, ADR-0040: what came of paying for a promotion, on the event the user
+ * #334, ADR-0043: what came of paying for a promotion, on the event the user
  * paid for. The result is handed over as the page opens and then dropped from
- * the address, so a reload does not send it again; the page keeps the result
- * itself, so what came of it stays.
+ * the address, so a reload does not send it again; what came of it stays.
+ * Like `ToppingCheckoutOutcome`, it holds the result itself, so the page
+ * renders it always, not only while the address holds a result.
  */
-export function PromotionCheckoutOutcome({ result, onHandled }: PromotionCheckoutOutcomeProps) {
+export function PromotionCheckoutOutcome({
+  result: given,
+  onHandled,
+  className,
+}: PromotionCheckoutOutcomeProps) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
+  // Dropping the result from the address must not drop what came of it.
+  const [result] = useState(given ?? "")
   const completion = useQuery(promotionCheckoutCompletionQueryOptions(result))
   const isSettled = !completion.isPending
   const isDropped = useRef(false)
 
   useEffect(() => {
-    if (!isSettled || isDropped.current) return
+    if (result === "" || !isSettled || isDropped.current) return
     isDropped.current = true
     // A promoted event is labelled wherever it is listed, and the limits moved.
     void Promise.all([
@@ -47,11 +56,15 @@ export function PromotionCheckoutOutcome({ result, onHandled }: PromotionCheckou
       queryClient.invalidateQueries({ queryKey: eventPromotionKeys.all() }),
     ])
     onHandled()
-  }, [isSettled, onHandled, queryClient])
+  }, [result, isSettled, onHandled, queryClient])
 
+  if (result === "") return null
   if (completion.isError) {
     return (
-      <Alert variant="destructive">
+      <Alert
+        variant="destructive"
+        className={className}
+      >
         <CircleAlert aria-hidden />
         <AlertDescription>{t("eventPromotion.paid.outcome.error")}</AlertDescription>
       </Alert>
@@ -61,7 +74,7 @@ export function PromotionCheckoutOutcome({ result, onHandled }: PromotionCheckou
     return (
       <p
         role="status"
-        className="typo-body text-muted-foreground"
+        className={cn("typo-body text-muted-foreground", className)}
       >
         {t("eventPromotion.paid.outcome.finishing")}
       </p>
@@ -73,6 +86,7 @@ export function PromotionCheckoutOutcome({ result, onHandled }: PromotionCheckou
     <Alert
       role="status"
       variant={outcome === "FAILED" ? "destructive" : "default"}
+      className={className}
     >
       {outcome === "SUCCEEDED" ? <CheckCircle2 aria-hidden /> : <CircleAlert aria-hidden />}
       <AlertDescription>

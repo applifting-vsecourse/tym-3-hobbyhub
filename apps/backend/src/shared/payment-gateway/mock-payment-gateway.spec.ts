@@ -19,7 +19,7 @@ const request = {
   amount: 9900,
   currency: 'CZK',
   description: 'HobbyHub Premium',
-  isVerification: false,
+  purpose: 'PREMIUM' as const,
   returnUrl: 'http://front.test/premium',
 };
 
@@ -51,8 +51,7 @@ describe('MockPaymentGateway', () => {
         amount: 9900,
         currency: 'CZK',
         description: 'HobbyHub Premium',
-        isVerification: false,
-        eventPurpose: null,
+        purpose: 'PREMIUM',
       },
     );
   });

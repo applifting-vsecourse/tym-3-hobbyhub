@@ -32,7 +32,7 @@ export class PriceDto {
   currency!: string;
 }
 
-// #334, ADR-0040: one more promotion for a price, once the month's are used.
+// #334, ADR-0043: one more promotion for a price, once the month's are used.
 export class PaidPromotionOfferDto {
   @ApiProperty({ type: PriceDto })
   price!: PriceDto;

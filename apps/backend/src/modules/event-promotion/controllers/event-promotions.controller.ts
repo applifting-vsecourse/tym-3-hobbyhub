@@ -73,7 +73,7 @@ export class EventPromotionsController {
     );
   }
 
-  // #334, ADR-0040: once the month's are used, one more is paid at the gateway.
+  // #334, ADR-0043: once the month's are used, one more is paid at the gateway.
   @Post('checkout')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({

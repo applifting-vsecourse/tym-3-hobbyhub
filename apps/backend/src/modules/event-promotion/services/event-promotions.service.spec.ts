@@ -347,7 +347,7 @@ describe('EventPromotionsService', () => {
         expect.objectContaining({
           reference: 'pay1',
           amount: 2900,
-          isVerification: false,
+          purpose: 'EVENT_PROMOTION',
           returnUrl: 'https://hobbyhub.test/events/e1?pay=promotion',
         }),
       );

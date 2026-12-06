@@ -104,14 +104,7 @@ function EventDetailPage() {
       }),
     [navigateHere],
   )
-  // The page keeps the result the gateway brought: dropping it from the
-  // address must not drop what came of it with it (review of #299).
-  const [paidResult, setPaidResult] = useState<{ result: string; isPromotion: boolean } | null>(
-    null,
-  )
-  if (checkout && paidResult?.result !== checkout) {
-    setPaidResult({ result: checkout, isPromotion: pay === "promotion" })
-  }
+  const isPromotionPaid = pay === "promotion"
   const { t, i18n } = useTranslation()
   const location = useLocation()
   const { user, isPending: isSessionPending } = useSession()
@@ -341,20 +334,23 @@ function EventDetailPage() {
           to={ROUTES.events}
           label={t("events.detail.back")}
         />
-        {paidResult && user ? (
-          <div className="mb-6">
-            {paidResult.isPromotion ? (
-              <PromotionCheckoutOutcome
-                result={paidResult.result}
-                onHandled={dropCheckout}
-              />
-            ) : (
-              <ToppingCheckoutOutcome
-                result={paidResult.result}
-                onHandled={dropCheckout}
-              />
-            )}
-          </div>
+        {user ? (
+          <>
+            <ToppingCheckoutOutcome
+              // Rendered whether or not the address holds a result: it keeps
+              // what came of it once the result is dropped from the address.
+              key={eventId}
+              result={isPromotionPaid ? undefined : checkout}
+              onHandled={dropCheckout}
+              className="mb-6"
+            />
+            <PromotionCheckoutOutcome
+              key={`promotion-${eventId}`}
+              result={isPromotionPaid ? checkout : undefined}
+              onHandled={dropCheckout}
+              className="mb-6"
+            />
+          </>
         ) : null}
         {eventQuery.isPending ? (
           <div className="flex justify-center py-16">

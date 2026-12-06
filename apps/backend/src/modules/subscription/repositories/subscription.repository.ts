@@ -45,12 +45,12 @@ const HISTORY_TYPES: PaymentType[] = [
   'INITIAL',
   'RENEWAL',
   'EVENT_TOPPING',
-  // #334, ADR-0040: and so is a promotion over the monthly limit.
+  // #334, ADR-0043: and so is a promotion over the monthly limit.
   'EVENT_PROMOTION',
 ];
 
 // What this module decides itself: a payment for an event is decided with
-// what it pays for, by the module that does it (ADR-0038, ADR-0040).
+// what it pays for, by the module that does it (ADR-0038, ADR-0043).
 const OWN_TYPES: PaymentType[] = ['INITIAL', 'RENEWAL', 'CARD_VERIFICATION'];
 const HISTORY_LIMIT = 100;
 
@@ -120,6 +120,8 @@ export class SubscriptionRepository {
     return user?.status ?? null;
   }
 
+  // A payment of premium or of a card check. One for topping an event (#299)
+  // is decided by the event module and does not exist here.
   findPayment(id: string): Promise<Payment | null> {
     return this.prisma.payment.findFirst({
       where: { id, type: { in: OWN_TYPES } },

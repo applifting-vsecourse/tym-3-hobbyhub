@@ -5,7 +5,7 @@ import type { Event, EventListItem } from './event';
 // the event starts it comes first in the lists that sort by time and in "Top
 // akce", and it says "Propagováno" wherever it is shown. A topping is spent
 // once given: a cancelled or hidden event, or premium running out, does not
-// hand it back nor end it.
+// hand it back. Cancelling the event ends it (`isToppedAt`).
 
 // How many toppings one paid month of premium gives.
 export const TOPPINGS_PER_MONTH = 3;
@@ -96,21 +96,31 @@ export const paidToppingViolations = (
  * #299, ADR-0038: whether a topping paid for still tops the event once the
  * gateway says it is paid; if not, the money is returned. The month's
  * toppings no longer matter then: one that came free meanwhile stays unspent.
+ * Both facts about the payer are read when the payment is decided: premium
+ * may have run out, and the account may have been blocked, since paying began.
  */
 export const isPaidToppingApplicable = (
   event: Pick<Event, 'status' | 'visibility' | 'isHidden' | 'startAt'> & {
     isTopped: boolean;
   },
-  hasPremium: boolean,
-  now: Date,
-): boolean => hasPremium && !event.isTopped && isToppable(event, now);
-
-// Whether a topping still puts the event first: until the event starts.
-export const isToppedAt = (
-  event: { startAt: Date; toppedAt: Date | null },
+  payer: { hasPremium: boolean; isAccountOpen: boolean },
   now: Date,
 ): boolean =>
-  event.toppedAt !== null && event.startAt.getTime() > now.getTime();
+  payer.isAccountOpen &&
+  payer.hasPremium &&
+  !event.isTopped &&
+  isToppable(event, now);
+
+// Whether a topping still puts the event first and marks it: while the event
+// is published and has not started. A cancelled event loses the mark, but the
+// topping stays spent.
+export const isToppedAt = (
+  event: Pick<Event, 'status' | 'startAt'> & { toppedAt: Date | null },
+  now: Date,
+): boolean =>
+  event.toppedAt !== null &&
+  event.status === 'PUBLISHED' &&
+  event.startAt.getTime() > now.getTime();
 
 // #299, ADR-0038: an event the person tops now, and whether the topping was
 // paid for or one the month included.
@@ -127,7 +137,8 @@ export type ToppingPaymentStatus =
 
 export type ToppingPayment = {
   id: string;
-  // Null once the payer deleted their account (#307, ADR-0036).
+  // Null once the payer deleted the account (#307, ADR-0036): the record of
+  // a payment stays, nobody's.
   userId: string | null;
   // Null once the event is gone with its organizer's account.
   eventId: string | null;

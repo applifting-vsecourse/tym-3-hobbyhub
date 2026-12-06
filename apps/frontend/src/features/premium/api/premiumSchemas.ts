@@ -22,7 +22,7 @@ export type Subscription = z.infer<typeof subscriptionSchema>
 export const paymentSchema = z.object({
   id: z.string(),
   // #299, ADR-0038: EVENT_TOPPING is one topping over the monthly limit.
-  // #334, ADR-0040: EVENT_PROMOTION is one promotion over the monthly limit.
+  // #334, ADR-0043: EVENT_PROMOTION is one promotion over the monthly limit.
   type: z.enum(["INITIAL", "RENEWAL", "EVENT_TOPPING", "EVENT_PROMOTION"]),
   status: z.enum(["PENDING", "SUCCEEDED", "FAILED", "CANCELLED"]),
   amount: z.number().int(),
@@ -70,10 +70,9 @@ export const mockCheckoutSchema = z.object({
   amount: z.number().int(),
   currency: z.string(),
   description: z.string(),
-  // Charged only to check the card, and refunded right after.
-  isVerification: z.boolean(),
-  // #334: what on an event it pays for; null for premium.
-  eventPurpose: z.enum(["EVENT_TOPPING", "EVENT_PROMOTION"]).nullable(),
+  // What is paid for; a card check is refunded right after. #299: a topping,
+  // #334: a promotion.
+  purpose: z.enum(["PREMIUM", "CARD_VERIFICATION", "EVENT_TOPPING", "EVENT_PROMOTION"]),
   testCards: z.array(mockTestCardSchema),
 })
 

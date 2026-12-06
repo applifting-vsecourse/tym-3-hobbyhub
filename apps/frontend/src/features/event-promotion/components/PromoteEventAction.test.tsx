@@ -146,7 +146,7 @@ describe("PromoteEventAction (#300)", () => {
   })
 })
 
-// #334, ADR-0040: once the month's are used, one more for a price (variant B).
+// #334, ADR-0043: once the month's are used, one more for a price (variant B).
 describe("PromoteEventAction over the monthly limit (#334)", () => {
   beforeEach(() => vi.clearAllMocks())
 

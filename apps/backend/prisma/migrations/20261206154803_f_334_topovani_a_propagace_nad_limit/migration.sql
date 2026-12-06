@@ -1,6 +1,6 @@
 -- #298, ADR-0037: an organizer with premium tops an event, at most once per
 -- event. #299, ADR-0038: a topping over the monthly limit is paid for one by
--- one. #334, ADR-0040: so is a promotion over the monthly limit. One migration
+-- one. #334, ADR-0043: so is a promotion over the monthly limit. One migration
 -- for the three, generated against main's schema (rebase-migrations).
 
 -- AlterEnum

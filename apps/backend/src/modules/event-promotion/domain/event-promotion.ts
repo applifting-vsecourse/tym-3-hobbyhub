@@ -17,7 +17,7 @@ export const PROMOTION_RECIPIENT_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
  */
 export const PROMOTION_MIN_SHOWN_COUNT = 5;
 
-// #334, ADR-0040: once the month's are used, one more promotion of one event
+// #334, ADR-0043: once the month's are used, one more promotion of one event
 // costs 29 Kč (in haléře), paid at the gateway like a topping (ADR-0038).
 export const PAID_PROMOTION_PRICE = 2900;
 export const PAID_PROMOTION_CURRENCY = 'CZK';
@@ -110,7 +110,7 @@ export const PAID_PROMOTION_VIOLATIONS = [
 export type PaidPromotionViolation = (typeof PAID_PROMOTION_VIOLATIONS)[number];
 
 /**
- * #334, ADR-0040: why one more promotion of the event cannot be sold now. The
+ * #334, ADR-0043: why one more promotion of the event cannot be sold now. The
  * same event rules as a promotion premium includes; sold only once those are
  * used, while paid ones are left, and to reach at least a few people.
  */
@@ -197,7 +197,7 @@ export type EventPromotionState = {
   remaining: number;
   // The end of the paid month; the next one brings the full limit again.
   periodEndsAt: Date;
-  // #334, ADR-0040: one more promotion for a price, once the month's are used.
+  // #334, ADR-0043: one more promotion for a price, once the month's are used.
   paid: PaidPromotionOffer;
 };
 
@@ -230,7 +230,7 @@ export type PromotionUsage = {
   promotions: UsedPromotion[];
 };
 
-// #334, ADR-0040: how a payment for a promotion ended: as the gateway decided
+// #334, ADR-0043: how a payment for a promotion ended: as the gateway decided
 // (SUCCEEDED means promoted), or REFUNDED when it was paid but the event could
 // no longer be promoted, so the money is returned.
 export type PromotionCheckoutOutcome =

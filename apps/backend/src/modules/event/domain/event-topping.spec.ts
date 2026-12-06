@@ -78,14 +78,20 @@ describe('toppingViolations', () => {
 
 describe('isToppedAt', () => {
   const startAt = new Date('2030-01-20T18:00:00Z');
+  const topped = { status: 'PUBLISHED' as const, startAt, toppedAt: NOW };
 
   it('puts the event first until it starts', () => {
-    expect(isToppedAt({ startAt, toppedAt: NOW }, NOW)).toBe(true);
-    expect(isToppedAt({ startAt, toppedAt: NOW }, startAt)).toBe(false);
+    expect(isToppedAt(topped, NOW)).toBe(true);
+    expect(isToppedAt(topped, startAt)).toBe(false);
   });
 
   it('is false for an event never topped', () => {
-    expect(isToppedAt({ startAt, toppedAt: null }, NOW)).toBe(false);
+    expect(isToppedAt({ ...topped, toppedAt: null }, NOW)).toBe(false);
+  });
+
+  // Review of #337: the topping stays spent, but the mark goes.
+  it('is false once the event is cancelled', () => {
+    expect(isToppedAt({ ...topped, status: 'CANCELLED' }, NOW)).toBe(false);
   });
 });
 
@@ -133,15 +139,25 @@ describe('isPaidToppingApplicable', () => {
     isTopped: false,
   };
 
+  const payer = { hasPremium: true, isAccountOpen: true };
+
   it('tops an upcoming public event of someone with premium', () => {
-    expect(isPaidToppingApplicable(event, true, NOW)).toBe(true);
+    expect(isPaidToppingApplicable(event, payer, NOW)).toBe(true);
   });
 
   it('does not once premium is over, the event topped or started', () => {
-    expect(isPaidToppingApplicable(event, false, NOW)).toBe(false);
     expect(
-      isPaidToppingApplicable({ ...event, isTopped: true }, true, NOW),
+      isPaidToppingApplicable(event, { ...payer, hasPremium: false }, NOW),
     ).toBe(false);
-    expect(isPaidToppingApplicable(event, true, event.startAt)).toBe(false);
+    expect(
+      isPaidToppingApplicable({ ...event, isTopped: true }, payer, NOW),
+    ).toBe(false);
+    expect(isPaidToppingApplicable(event, payer, event.startAt)).toBe(false);
+  });
+
+  it('does not once the account is blocked or deleted', () => {
+    expect(
+      isPaidToppingApplicable(event, { ...payer, isAccountOpen: false }, NOW),
+    ).toBe(false);
   });
 });

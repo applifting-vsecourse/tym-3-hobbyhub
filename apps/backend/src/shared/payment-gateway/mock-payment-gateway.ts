@@ -5,8 +5,8 @@ import {
   ChargeRequest,
   ChargeResult,
   Checkout,
-  CheckoutEventPurpose,
   CheckoutOutcome,
+  CheckoutPurpose,
   CheckoutRequest,
   CheckoutResult,
   PaymentGateway,
@@ -48,9 +48,7 @@ export type MockCheckoutView = {
   amount: number;
   currency: string;
   description: string;
-  isVerification: boolean;
-  // #334: a topping or a promotion of an event; null for premium.
-  eventPurpose: CheckoutEventPurpose | null;
+  purpose: CheckoutPurpose;
 };
 
 const randomId = (prefix: string): string =>
@@ -136,8 +134,7 @@ export class MockPaymentGateway extends PaymentGateway {
       amount: claims.amount,
       currency: claims.currency,
       description: claims.description,
-      isVerification: claims.isVerification,
-      eventPurpose: claims.eventPurpose ?? null,
+      purpose: claims.purpose,
     };
   }
 

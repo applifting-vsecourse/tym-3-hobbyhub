@@ -73,6 +73,10 @@ import {
 import { computeParticipantStats } from '@/modules/event/domain/participant-stats';
 import { isPubliclyVisible } from '@/modules/group/domain/group';
 import {
+  hasPremiumAt,
+  isAccountClosed,
+} from '@/modules/subscription/domain/subscription';
+import {
   ADMIN_PAGE_SIZE,
   AdminListQuery,
   AdminPage,
@@ -182,11 +186,12 @@ const distanceKmSql = ({ latitude, longitude }: GeoPoint): Prisma.Sql =>
         * power(sin(radians(${LONGITUDE_SQL} - ${longitude}::float8) / 2), 2))))
     END`;
 
-// #298, ADR-0037: the topped events of a list first, while they have not
-// started; the list's own order goes on inside both parts.
+// #298, ADR-0037: the topped events of a list first, while they are published
+// and have not started (`isToppedAt`); the list's own order goes on inside both
+// parts.
 const toppedFirstSql = (now: Date): Prisma.Sql =>
   Prisma.sql`(EXISTS (SELECT 1 FROM "event_topping" et WHERE et."eventId" = e."id")
-    AND e."startAt" > ${now}) DESC`;
+    AND e."status" = 'PUBLISHED' AND e."startAt" > ${now}) DESC`;
 
 // The condition of the public event list, with the alias `e` for the event and
 // `a` for its activity: what is public and not over, narrowed by the filter.
@@ -495,9 +500,13 @@ export const mapPrismaEventToListItem = (
   isHidden: event.isHidden,
   // #300, ADR-0034: paid promotion is labelled for everyone who sees it.
   isPromoted: event.promotion !== null,
-  // #298, ADR-0037: topped, until the event starts.
+  // #298, ADR-0037: topped, while published and until the event starts.
   isTopped: isToppedAt(
-    { startAt: event.startAt, toppedAt: event.topping?.createdAt ?? null },
+    {
+      status: event.status,
+      startAt: event.startAt,
+      toppedAt: event.topping?.createdAt ?? null,
+    },
     now,
   ),
   visibility: event.visibility,
@@ -929,10 +938,15 @@ export class EventRepository {
   }
 
   // #298: the events the person tops now, soonest first, for /premium; #299:
-  // with whether the topping was paid for.
+  // with whether the topping was paid for. Not a cancelled one: its topping is
+  // spent, but it is no longer topped.
   async getToppedEvents(userId: string, now: Date): Promise<ToppedEvent[]> {
     const events = await this.prisma.event.findMany({
-      where: { topping: { userId }, startAt: { gt: now } },
+      where: {
+        topping: { userId },
+        status: EventStatus.PUBLISHED,
+        startAt: { gt: now },
+      },
       include: {
         ...listInclude,
         topping: { select: { createdAt: true, paymentId: true } },
@@ -987,14 +1001,14 @@ export class EventRepository {
    * #299, ADR-0038: decides a payment for topping, once, together with the
    * topping, under the locks of the person and of the event. Paid and still
    * applicable, the event is topped; paid but no longer applicable (started,
-   * cancelled, hidden, topped meanwhile, premium over), the payment waits for
+   * cancelled, hidden, topped meanwhile, premium over, account blocked), the
+   * payment waits for
    * its refund; refused or cancelled at the gateway, it is only recorded.
    */
   decideToppingPayment(data: {
     paymentId: string;
     userId: string;
     decision: ToppingPaymentDecision;
-    hasPremium: boolean;
     now: Date;
   }): Promise<ToppingPaymentResult> {
     const { paymentId, userId, decision, now } = data;
@@ -1041,11 +1055,23 @@ export class EventRepository {
                 topping: { select: { id: true } },
               },
             });
+      // Read under the lock of the person, so premium ending or the account
+      // being closed meanwhile is seen.
+      const payer = await tx.user.findUnique({
+        where: { id: userId },
+        select: {
+          status: true,
+          subscription: { select: { currentPeriodEnd: true } },
+        },
+      });
       if (
         !event ||
         !isPaidToppingApplicable(
           { ...event, isTopped: event.topping !== null },
-          data.hasPremium,
+          {
+            hasPremium: hasPremiumAt(payer?.subscription ?? null, now),
+            isAccountOpen: !isAccountClosed(payer?.status ?? null),
+          },
           now,
         )
       ) {
@@ -1647,7 +1673,10 @@ export class EventRepository {
 
   // #238: the whole event with who runs it and who is on it, for the
   // administration. Hidden and draft events too.
-  async getAdministrationDetail(id: string): Promise<AdminEventDetail | null> {
+  async getAdministrationDetail(
+    id: string,
+    now: Date = new Date(),
+  ): Promise<AdminEventDetail | null> {
     const row = await this.prisma.event.findUnique({
       where: { id },
       include: {
@@ -1689,8 +1718,12 @@ export class EventRepository {
         toppedAt: row.topping.createdAt,
         toppedBy: row.topping.user,
         isActive: isToppedAt(
-          { startAt: row.startAt, toppedAt: row.topping.createdAt },
-          new Date(),
+          {
+            status: row.status,
+            startAt: row.startAt,
+            toppedAt: row.topping.createdAt,
+          },
+          now,
         ),
         isPaid: row.topping.paymentId !== null,
       },

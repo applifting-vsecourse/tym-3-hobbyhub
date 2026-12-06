@@ -1,4 +1,4 @@
-import { StrictMode } from "react"
+import { StrictMode, useState } from "react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { screen, waitFor } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
@@ -24,6 +24,20 @@ const answer = (status: number, body: unknown) => {
   )
   vi.stubGlobal("fetch", fetch)
   return fetch
+}
+
+// As on the event's page: handing the result over drops it from the address.
+function PageWithResult() {
+  const [checkout, setCheckout] = useState<string | undefined>("signed")
+  return (
+    <>
+      <p>{checkout ? "address has result" : "address is clean"}</p>
+      <ToppingCheckoutOutcome
+        result={checkout}
+        onHandled={() => setCheckout(undefined)}
+      />
+    </>
+  )
 }
 
 const renderOutcome = (onHandled = vi.fn()) =>
@@ -56,6 +70,36 @@ describe("ToppingCheckoutOutcome", () => {
     expect(completions).toHaveLength(1)
   })
 
+  // Review of #340: the message went with the result dropped from the address.
+  it("keeps saying what came of it once the result is gone from the address", async () => {
+    answer(200, { outcome: "FAILED", eventId: "e1" })
+    await renderWithRouter(
+      <QueryClientProvider
+        client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+      >
+        <PageWithResult />
+      </QueryClientProvider>,
+    )
+
+    expect(await screen.findByText("address is clean")).toBeInTheDocument()
+    expect(screen.getByText(/Platba neprošla, akce není topovaná/)).toBeInTheDocument()
+  })
+
+  it("shows nothing without a result", async () => {
+    const fetch = answer(200, {})
+    await renderWithRouter(
+      <QueryClientProvider client={new QueryClient()}>
+        <ToppingCheckoutOutcome
+          result={undefined}
+          onHandled={vi.fn()}
+        />
+      </QueryClientProvider>,
+    )
+
+    expect(screen.queryByRole("status")).not.toBeInTheDocument()
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
   it("says the money is returned when the event could no longer be topped", async () => {
     answer(200, { outcome: "REFUNDED", eventId: "e1" })
     await renderOutcome()
@@ -70,12 +114,12 @@ describe("ToppingCheckoutOutcome", () => {
     expect(await screen.findByText(/Platba neprošla, akce není topovaná/)).toBeInTheDocument()
   })
 
-  it("points to the payment history when the result cannot be verified", async () => {
+  it("points to the toppings on the Premium page when the result cannot be verified", async () => {
     answer(400, { statusCode: 400, message: "The payment result is not valid" })
     const onHandled = vi.fn()
     await renderOutcome(onHandled)
 
-    expect(await screen.findByText(/v historii plateb na stránce Premium/)).toBeInTheDocument()
+    expect(await screen.findByText(/na stránce Premium v přehledu topování/)).toBeInTheDocument()
     expect(onHandled).toHaveBeenCalled()
   })
 })

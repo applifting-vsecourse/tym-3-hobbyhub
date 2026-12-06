@@ -5,7 +5,7 @@ import { PromotionRecipientsDto } from './event-promotion.response.dto';
 
 const RESULT_MAX_LENGTH = 4000;
 
-// #334, ADR-0040: paying for one more promotion once the month's are used.
+// #334, ADR-0043: paying for one more promotion once the month's are used.
 export class PromotionCheckoutResponseDto {
   @ApiProperty({ description: "The gateway's page to send the user to" })
   redirectUrl!: string;

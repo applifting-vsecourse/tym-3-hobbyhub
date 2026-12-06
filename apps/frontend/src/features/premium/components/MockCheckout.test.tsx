@@ -28,8 +28,7 @@ const CHECKOUT = {
   amount: 9900,
   currency: "CZK",
   description: "HobbyHub Premium – 1 month",
-  isVerification: false,
-  eventPurpose: null,
+  purpose: "PREMIUM",
   testCards: [
     { number: "4242424242424242", behaviour: "SUCCEEDS" },
     { number: "4000000000000002", behaviour: "DECLINED" },
@@ -128,7 +127,7 @@ describe("MockCheckout", () => {
   })
 
   it("says a verification payment is refunded", async () => {
-    server(json(200, { ...CHECKOUT, amount: 100, isVerification: true }))
+    server(json(200, { ...CHECKOUT, amount: 100, purpose: "CARD_VERIFICATION" }))
     await renderCheckout()
 
     expect(
@@ -138,10 +137,19 @@ describe("MockCheckout", () => {
 
   // #334: a payment for an event says what it is for, in the user's language.
   it("says the payment is for promoting an event", async () => {
-    server(json(200, { ...CHECKOUT, amount: 2900, eventPurpose: "EVENT_PROMOTION" }))
+    server(json(200, { ...CHECKOUT, amount: 2900, purpose: "EVENT_PROMOTION" }))
     await renderCheckout()
 
     expect(await screen.findByText("HobbyHub – propagace akce")).toBeInTheDocument()
     expect(screen.queryByText(/předplatné/)).not.toBeInTheDocument()
+  })
+
+  // Review of #340: it said "předplatné na 1 měsíc" for a topping.
+  it("says a topping is paid for, not premium", async () => {
+    server(json(200, { ...CHECKOUT, amount: 2900, purpose: "EVENT_TOPPING" }))
+    await renderCheckout()
+
+    expect(await screen.findByText("HobbyHub – topování akce")).toBeInTheDocument()
+    expect(screen.queryByText(/předplatné na 1 měsíc/)).not.toBeInTheDocument()
   })
 })

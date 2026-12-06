@@ -7,7 +7,7 @@ import { renderWithRouter } from "@/test/renderWithRouter"
 
 import { PromotionCheckoutOutcome } from "@/features/event-promotion/components/PromotionCheckoutOutcome"
 
-// #334, ADR-0040: back from the gateway on the event paid for.
+// #334, ADR-0043: back from the gateway on the event paid for.
 
 afterEach(() => {
   vi.unstubAllGlobals()

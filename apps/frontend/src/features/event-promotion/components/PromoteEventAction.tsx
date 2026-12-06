@@ -43,7 +43,7 @@ type PaidStep = "offer" | "summary"
  * #300, ADR-0034: "Propagovat akci" among the organizer's tools, and the sheet
  * that says how many people it reaches and how many promotions are left before
  * it is confirmed. The page shows it only to the main organizer with premium;
- * the server checks both again. #334, ADR-0040: once the month's are used,
+ * the server checks both again. #334, ADR-0043: once the month's are used,
  * the sheet offers one more for a price, then sums the payment up before it
  * leaves for the gateway.
  */

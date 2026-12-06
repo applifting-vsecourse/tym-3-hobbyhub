@@ -704,9 +704,9 @@
       "outcome": {
         "CANCELLED": "Platbu jste zrušili. Akce není topovaná a nic jste nezaplatili.",
         "FAILED": "Platba neprošla, akce není topovaná. Zkuste to znovu, třeba s jinou kartou.",
-        "REFUNDED": "Platba prošla, ale akci už nešlo topovat: mezitím začala, byla zrušena nebo už je topovaná. Peníze vám vracíme.",
+        "REFUNDED": "Platba prošla, ale akci už nešlo topovat: mezitím začala, byla zrušena nebo skryta, už je topovaná, nebo vám skončilo premium. Peníze vám vracíme.",
         "SUCCEEDED": "Zaplaceno. Akce je topovaná až do svého začátku.",
-        "error": "Výsledek platby se nepodařilo ověřit. Jak dopadla, uvidíte v historii plateb na stránce Premium.",
+        "error": "Výsledek platby se nepodařilo ověřit. Jestli je akce topovaná, uvidíte na stránce Premium v přehledu topování.",
         "finishing": "Dokončujeme platbu…"
       },
       "submit": "Zaplatit {{price}} a topovat"
@@ -2782,9 +2782,9 @@
       "pay": "Zaplatit {{amount}}",
       "processing": "Ověřujeme platbu u banky…",
       "purpose": {
-        "EVENT_PROMOTION": "HobbyHub – propagace akce",
-        "EVENT_TOPPING": "HobbyHub – topování akce",
+        "promotion": "HobbyHub – propagace akce",
         "subscription": "HobbyHub Premium – předplatné na 1 měsíc",
+        "topping": "HobbyHub – topování akce",
         "verification": "HobbyHub Premium – ověření karty"
       },
       "testDescription": "Tahle brána placení jen předvádí. Vyberte testovací kartu a zaplaťte, nebo platbu zrušte.",

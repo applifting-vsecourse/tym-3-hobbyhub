@@ -25,7 +25,7 @@ export const PAYMENT_TYPES = [
   'CARD_VERIFICATION',
   // #299, ADR-0038: one topping of one event over the monthly limit.
   'EVENT_TOPPING',
-  // #334, ADR-0040: one promotion of one event over the monthly limit.
+  // #334, ADR-0043: one promotion of one event over the monthly limit.
   'EVENT_PROMOTION',
 ] as const;
 export type PaymentType = (typeof PAYMENT_TYPES)[number];
