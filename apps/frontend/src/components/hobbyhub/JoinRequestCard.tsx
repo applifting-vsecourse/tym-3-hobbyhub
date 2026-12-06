@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 
 import { PersonAvatar } from "@/components/hobbyhub/PersonAvatar"
+import { PremiumAvatar } from "@/components/hobbyhub/PremiumBadge"
 import { StatusBadge } from "@/components/hobbyhub/StatusBadge"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -15,6 +16,8 @@ type JoinRequestApplicantProps = {
   bio?: string | null
   /** When set, the name links to this person's profile (F-04.2). */
   profileUserId?: string
+  /** #303: the premium badge on the avatar. */
+  isPremium?: boolean
 }
 
 /**
@@ -27,16 +30,19 @@ export function JoinRequestApplicant({
   hasVerifiedEmail = false,
   bio,
   profileUserId,
+  isPremium = false,
 }: JoinRequestApplicantProps) {
   const { t } = useTranslation()
 
   return (
     <div className="flex items-start gap-3">
-      <PersonAvatar
-        name={name}
-        photo={photo}
-        size="xl"
-      />
+      <PremiumAvatar isPremium={isPremium}>
+        <PersonAvatar
+          name={name}
+          photo={photo}
+          size="xl"
+        />
+      </PremiumAvatar>
       <div className="flex min-w-0 flex-col gap-1">
         <div className="flex flex-wrap items-center gap-2">
           <h3 className="typo-title break-words text-foreground">

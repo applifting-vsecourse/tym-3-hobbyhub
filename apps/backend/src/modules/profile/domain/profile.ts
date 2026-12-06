@@ -81,6 +81,11 @@ export type PublicProfile = {
   // the viewer's own choice; the blocked never learn of it.
   isBlockedByMe: boolean;
   /**
+   * #303, ADR-0041: whether the person has premium, for the badge on their
+   * profile. Every signed-in viewer sees it, the owner too.
+   */
+  isPremium: boolean;
+  /**
    * #226: the first page of the person's upcoming events, only for a friend
    * and only when the person lets friends see them; absent otherwise.
    */

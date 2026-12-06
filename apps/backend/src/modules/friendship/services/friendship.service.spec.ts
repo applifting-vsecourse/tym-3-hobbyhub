@@ -15,6 +15,7 @@ import {
 } from '@/modules/friendship/repositories/friendship.repository';
 import { NotificationsService } from '@/modules/notification/services/notifications.service';
 import { Identity } from '@/shared/auth/domain/identity';
+import { PremiumStatus } from '@/shared/premium/premium-status';
 import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
 import {
   BadRequestException,
@@ -50,6 +51,7 @@ describe('FriendshipService', () => {
     repository: ReturnType<typeof mock<FriendshipRepository>>;
     notifications: ReturnType<typeof mock<NotificationsService>>;
     blocks: ReturnType<typeof mock<UserBlockVisibility>>;
+    premium: ReturnType<typeof mock<PremiumStatus>>;
     service: FriendshipService;
   } => {
     const repository = mock<FriendshipRepository>();
@@ -57,11 +59,19 @@ describe('FriendshipService', () => {
     const blocks = mock<UserBlockVisibility>();
     blocks.hiddenFor.mockResolvedValue([]);
     blocks.hiddenFrom.mockResolvedValue([]);
+    const premium = mock<PremiumStatus>();
+    premium.premiumAmong.mockResolvedValue(new Set());
     return {
       repository,
       notifications,
       blocks,
-      service: new FriendshipService(repository, notifications, blocks),
+      premium,
+      service: new FriendshipService(
+        repository,
+        notifications,
+        blocks,
+        premium,
+      ),
     };
   };
 
@@ -143,8 +153,10 @@ describe('FriendshipService', () => {
       );
     });
 
-    it("gives each person found the viewer's relation", async () => {
-      const { repository, service } = setup();
+    it("gives each person found the viewer's relation and premium badge", async () => {
+      const { repository, premium, service } = setup();
+      // #303, ADR-0041: asked for the whole page at once.
+      premium.premiumAmong.mockResolvedValue(new Set(['u3']));
       repository.searchUsers.mockResolvedValue([
         { id: 'u2', name: 'Libor', image: 'data:x' },
         aFound('u3'),
@@ -162,12 +174,14 @@ describe('FriendshipService', () => {
             name: 'Libor',
             image: 'data:x',
             relation: 'request_received',
+            isPremium: false,
           },
           {
             id: 'u3',
             name: 'Person u3',
             image: null,
             relation: 'friends',
+            isPremium: true,
           },
         ],
         nextOffset: null,
@@ -177,6 +191,7 @@ describe('FriendshipService', () => {
         'u2',
         'u3',
       ]);
+      expect(premium.premiumAmong).toHaveBeenCalledWith(['u2', 'u3']);
     });
 
     it('cuts the extra row and says where the next page starts', async () => {

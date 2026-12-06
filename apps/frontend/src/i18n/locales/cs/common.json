@@ -561,6 +561,7 @@
   },
   "common": {
     "close": "Zavřít",
+    "newWindow": "(otevře se v novém okně)",
     "scrollToTop": "Zpět nahoru",
     "unsavedChanges": {
       "description": "Máte rozpracované změny, které nejsou odeslané. Když odejdete, ztratí se.",
@@ -592,6 +593,11 @@
     "fewerThanFive": "Méně než 5",
     "loadError": "Propagaci se nepodařilo načíst.",
     "loading": "Zjišťujeme, koho akce osloví",
+    "offer": {
+      "figure": "až 50",
+      "returned": "Premium je aktivní. Teď můžete akci propagovat.",
+      "text": "lidí z okolí pozvete na svou akci"
+    },
     "once": "Každou akci jde propagovat jen jednou. Když ji pak zrušíte, propagace se nevrací.",
     "open": "Propagovat akci",
     "openPromoted": "Propagace akce",
@@ -603,6 +609,12 @@
     "retry": "Zkusit znovu",
     "soon": "Akce začíná brzy. E-mail nemusí dorazit včas, ve zvonečku bude pozvánka hned.",
     "submit": "Propagovat akci",
+    "teaser": {
+      "action": "Jak propagace funguje",
+      "dismiss": "Skrýt na týden",
+      "text": "Propagace pošle pozvánku lidem z okolí, kteří mají tuhle aktivitu mezi oblíbenými.",
+      "title": "Sežeňte hráče rychleji"
+    },
     "title": "Propagace akce",
     "usage": {
       "empty": "Zatím jste tento měsíc žádnou akci nepropagovali. Propagovat ji můžete v jejím detailu.",
@@ -1068,6 +1080,8 @@
       "final": "Po zveřejnění už nejde změnit, jestli je akce veřejná, nebo soukromá.",
       "makePrivate": "Vytvořit jako soukromou",
       "makePublic": "Změnit na veřejnou",
+      "offerKept": "Platba neproběhla. Rozepsaná akce zůstala, jak jste ji nechali.",
+      "offerReturned": "Premium je aktivní. Akce je přepnutá na soukromou, zbývá ji zveřejnit.",
       "open": "Udělat akci soukromou",
       "text": "uvidí ji jen lidé se zvacím odkazem",
       "title": "Soukromá akce"
@@ -1916,6 +1930,7 @@
       "label": "Fotka nebo ilustrace (nepovinné)",
       "upload": "Nahrát fotku"
     },
+    "premiumBadge": "HobbyHub Premium",
     "premiumButton": {
       "hint": "(funkce Premium)"
     },
@@ -2652,6 +2667,16 @@
       "change": "Změnit kartu",
       "current": "Platíte kartou končící {{last4}}.",
       "startFailed": "Změnu karty se nepodařilo zahájit. Zkuste to prosím znovu."
+    },
+    "featureOffer": {
+      "more": "Co všechno premium umí",
+      "returned": {
+        "cancelled": "Platbu jste zrušili. Premium zatím nemáte, nabídku můžete otevřít znovu.",
+        "failed": "Platba neproběhla. Premium zatím nemáte, nabídku můžete otevřít znovu."
+      },
+      "subscribeWithoutPrice": "Předplatit premium",
+      "terms": "Je to součást HobbyHub Premium za {{price}} měsíčně, předplatné zrušíte kdykoli. Po zaplacení se vrátíte sem.",
+      "termsWithoutPrice": "Je to součást HobbyHub Premium, předplatné zrušíte kdykoli. Po zaplacení se vrátíte sem."
     },
     "gateway": {
       "backToPremium": "Zpět na Premium",

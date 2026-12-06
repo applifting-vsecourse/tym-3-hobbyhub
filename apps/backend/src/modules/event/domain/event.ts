@@ -858,6 +858,11 @@ export type EventDetailWithFriends = {
   event: EventDetail;
   /** Absent for a visitor, who has no friends. */
   friends?: EventFriend[];
+  /**
+   * #303, ADR-0041: whether the main organizer has premium, for the badge by
+   * their name. Only for a signed-in viewer; a visitor never learns it.
+   */
+  isOrganizerPremium?: boolean;
 };
 
 /** Where the next page starts after `count` items from `offset`, of `total`. */
