@@ -199,6 +199,45 @@ describe('CreateEventDto', () => {
       ['a fractional number of people', { minParticipants: 7.5 }],
       ['a minimum of zero', { minParticipants: 0 }],
       ['negative occupied seats', { externalOccupiedSpots: -1 }],
+      // #320: the groups outside the app, one field at a time.
+      ['groups that are not a list', { externalGroups: 'muži' }],
+      ['a group without a gender', { externalGroups: [{ age: 25, count: 3 }] }],
+      [
+        'a group of another gender',
+        { externalGroups: [{ gender: 'OTHER', age: 25, count: 3 }] },
+      ],
+      [
+        'a group younger than 18',
+        { externalGroups: [{ gender: 'MALE', age: 17, count: 3 }] },
+      ],
+      [
+        'a group older than 99',
+        { externalGroups: [{ gender: 'MALE', age: 100, count: 3 }] },
+      ],
+      [
+        'a group of nobody',
+        { externalGroups: [{ gender: 'MALE', age: 25, count: 0 }] },
+      ],
+      [
+        'a fractional group',
+        { externalGroups: [{ gender: 'MALE', age: 25, count: 1.5 }] },
+      ],
+      [
+        'more than 50 groups',
+        {
+          externalGroups: Array.from({ length: 51 }, () => ({
+            gender: 'MALE',
+            age: 25,
+            count: 1,
+          })),
+        },
+      ],
+      [
+        'an unknown field in a group',
+        {
+          externalGroups: [{ gender: 'MALE', age: 25, count: 1, name: 'Petr' }],
+        },
+      ],
       ['a negative contribution', { contributionAmount: -1 }],
       [
         'a contribution with more than two decimals',
@@ -208,6 +247,23 @@ describe('CreateEventDto', () => {
       await expect(
         validate({ ...validBody, ...override }),
       ).rejects.toBeInstanceOf(BadRequestException);
+    });
+
+    // #320, ADR-0039: whether they fit into the seats is the service's rule.
+    it('takes groups of people outside the app, and none', async () => {
+      const externalGroups = [
+        { gender: 'MALE', age: 18, count: 3 },
+        { gender: 'FEMALE', age: 99, count: 1 },
+      ];
+      await expect(
+        validate({ ...validBody, externalGroups }),
+      ).resolves.toMatchObject({ externalGroups });
+      await expect(
+        validate({ ...validBody, externalGroups: [] }),
+      ).resolves.toMatchObject({ externalGroups: [] });
+      await expect(validate(validBody)).resolves.not.toHaveProperty(
+        'externalGroups',
+      );
     });
 
     it.each([

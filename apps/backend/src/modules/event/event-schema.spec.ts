@@ -16,7 +16,13 @@ import {
   User,
   VenueType,
 } from '@/generated/prisma/client';
-import { EVENT_IMAGE_MAX_LENGTH } from './domain/event';
+import {
+  EVENT_IMAGE_MAX_LENGTH,
+  EXTERNAL_GROUP_AGE_MAX,
+  EXTERNAL_GROUP_AGE_MIN,
+  EXTERNAL_GROUP_COUNT_MAX,
+  EXTERNAL_GROUP_COUNT_MIN,
+} from './domain/event';
 
 const describeDb = process.env.DB_TESTS ? describe : describe.skip;
 
@@ -233,6 +239,65 @@ describeDb('event schema constraints', () => {
       }),
     ).rejects.toThrow(/event_image_url_length/);
   });
+
+  // #320, ADR-0039: the groups of people outside the app.
+  it('takes groups outside the app at the edges of their ranges, and deletes them with the event', async () => {
+    await inRolledBackTransaction(async (tx) => {
+      const { data } = await baseEvent(tx);
+      const event = await tx.event.create({
+        data: { ...data, externalOccupiedSpots: 4 },
+      });
+      await tx.eventExternalGroup.createMany({
+        data: [
+          {
+            eventId: event.id,
+            gender: 'MALE',
+            age: EXTERNAL_GROUP_AGE_MIN,
+            count: EXTERNAL_GROUP_COUNT_MIN,
+          },
+          {
+            eventId: event.id,
+            gender: 'FEMALE',
+            age: EXTERNAL_GROUP_AGE_MAX,
+            count: EXTERNAL_GROUP_COUNT_MAX,
+          },
+        ],
+      });
+      await tx.event.delete({ where: { id: event.id } });
+      await expect(
+        tx.eventExternalGroup.count({ where: { eventId: event.id } }),
+      ).resolves.toBe(0);
+    });
+  });
+
+  it.each([
+    ['event_external_group_count_range', { age: 25, count: 0 }],
+    [
+      'event_external_group_count_range',
+      { age: 25, count: EXTERNAL_GROUP_COUNT_MAX + 1 },
+    ],
+    [
+      'event_external_group_age_range',
+      { age: EXTERNAL_GROUP_AGE_MIN - 1, count: 1 },
+    ],
+    [
+      'event_external_group_age_range',
+      { age: EXTERNAL_GROUP_AGE_MAX + 1, count: 1 },
+    ],
+  ])(
+    'refuses a group outside the app against %s',
+    async (constraint, group) => {
+      await expect(
+        inRolledBackTransaction(async (tx) => {
+          const { data } = await baseEvent(tx);
+          const event = await tx.event.create({ data });
+          await tx.eventExternalGroup.create({
+            data: { eventId: event.id, gender: 'MALE', ...group },
+          });
+        }),
+      ).rejects.toThrow(new RegExp(constraint));
+    },
+  );
 
   it('accepts a contribution with a note', async () => {
     await inRolledBackTransaction(async (tx) => {

@@ -1,4 +1,5 @@
 import { ActivityResponseDto } from '@/modules/activity/controllers/dto/activity.response.dto';
+import { ExternalGroupDto } from '@/modules/event/controllers/dto/external-group.dto';
 import {
   Event,
   EventLocation,
@@ -100,6 +101,13 @@ export class EventResponseDto {
   @ApiProperty({ description: 'Seats taken by people outside the app' })
   externalOccupiedSpots!: number;
 
+  @ApiProperty({
+    type: [ExternalGroupDto],
+    description:
+      'Who the people outside the app are, as the organizer described them (#320); organizers only',
+  })
+  externalGroups!: ExternalGroupDto[];
+
   @ApiProperty({ description: 'Approved participants in the app' })
   approvedCount!: number;
 
@@ -170,6 +178,7 @@ export class EventResponseDto {
       minParticipants: event.minParticipants,
       maxParticipants: event.maxParticipants,
       externalOccupiedSpots: event.externalOccupiedSpots,
+      externalGroups: event.externalGroups.map(ExternalGroupDto.fromDomain),
       approvedCount: event.approvedCount,
       occupiedSpots: event.occupiedSpots,
       missingToMinimum: event.missingToMinimum,
