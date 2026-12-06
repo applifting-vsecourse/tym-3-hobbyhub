@@ -1,3 +1,5 @@
+import { Crown } from "lucide-react"
+
 import { ActivityIcon, isActivityKey } from "@/components/hobbyhub/ActivityIcon"
 import { cn } from "@/lib/utils"
 
@@ -13,6 +15,8 @@ type EventPinProps = {
   state: EventPinState
   /** Just the sport icon, for a crowded map; the name comes with a closer zoom. */
   isCompact?: boolean
+  /** #300, #298: promoted or topped; a small gold crown on the pin's corner. */
+  isPromoted?: boolean
   className?: string
 }
 
@@ -27,8 +31,9 @@ const STATE_CLASSES: Record<EventPinState, string> = {
  * Špendlík akce na mapě — a pill with the sport icon, the event's name and how
  * many people are missing, so a pin says what it is without being opened.
  * Colour says whether people are missing (graphite), the event is full (green)
- * or it is the selected one (light, with a dark outline). Wrap it in a button to make
- * it interactive.
+ * or it is the selected one (light, with a dark outline). A promoted or topped
+ * event (#300, #298) carries a small gold crown on its corner, the map's
+ * `PromotedMark`. Wrap it in a button to make it interactive.
  */
 export function EventPin({
   activity,
@@ -36,12 +41,13 @@ export function EventPin({
   missingLabel,
   state,
   isCompact = false,
+  isPromoted = false,
   className,
 }: EventPinProps) {
   return (
     <span
       className={cn(
-        "inline-flex h-9 items-center rounded-full shadow-float",
+        "relative inline-flex h-9 items-center rounded-full shadow-float",
         isCompact ? "size-9 justify-center" : "max-w-64 gap-1.5 py-1 pr-3 pl-2",
         STATE_CLASSES[state],
         className,
@@ -63,6 +69,15 @@ export function EventPin({
       )}
       {missingLabel && !isCompact ? (
         <span className="shrink-0 typo-caption whitespace-nowrap opacity-80">{missingLabel}</span>
+      ) : null}
+      {/* Decoration: the pin's button names the promotion in words. */}
+      {isPromoted ? (
+        <span
+          aria-hidden
+          className="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-premium text-premium-foreground ring-2 ring-background"
+        >
+          <Crown className="size-3" />
+        </span>
       ) : null}
     </span>
   )

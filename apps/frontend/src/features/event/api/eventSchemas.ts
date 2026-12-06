@@ -190,6 +190,8 @@ export const eventListItemSchema = z.object({
    * it says so (visibility matrix).
    */
   isPromoted: z.boolean(),
+  /** #298: topped by its organizer, so first in the lists; marked as paid promotion too. */
+  isTopped: z.boolean(),
 })
 
 export const eventListSchema = z.object({

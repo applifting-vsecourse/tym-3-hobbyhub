@@ -124,6 +124,9 @@
       "group": "Group",
       "noParticipants": "Nobody is on the event yet.",
       "participants": "Participants",
+      "topping": "Topping",
+      "toppingActive": "topped {{date}}, until the event starts",
+      "toppingEnded": "topped {{date}}, ended when the event started",
       "waitlistPosition": "{{status}}, number {{position}} in line"
     },
     "eventStatus": {
@@ -633,6 +636,43 @@
     },
     "willReach": "people will be invited to your event"
   },
+  "eventTopping": {
+    "done": "The event is topped.",
+    "facts": {
+      "first": "The event comes before the others in the event list, on the home page and among similar events.",
+      "label": "The event gets the label “Promoted event”.",
+      "until": "It lasts until the event starts."
+    },
+    "failed": "The event could not be topped. Please try again.",
+    "isFirst": "the event comes first in the lists",
+    "loadError": "The toppings could not be loaded.",
+    "loading": "Loading toppings",
+    "noPremium": "Topping comes with HobbyHub Premium: it lets you top 3 events a month.",
+    "once": "Each event can be topped only once. If you cancel it afterwards, the topping is not returned.",
+    "open": "Top event",
+    "openTopped": "Event topping",
+    "remaining_one": "You have {{count}} of {{limit}} toppings left until {{date}}.",
+    "remaining_other": "You have {{count}} of {{limit}} toppings left until {{date}}.",
+    "retry": "Try again",
+    "submit": "Top event",
+    "title": "Event topping",
+    "toPremium": "See Premium",
+    "topped": "The event is topped until it starts. It cannot be topped again.",
+    "until": "until {{date}}",
+    "usage": {
+      "empty": "You are not topping any event right now. You can top one on its page.",
+      "loadError": "The use of toppings could not be loaded.",
+      "title": "Topping events",
+      "until": "Topped until it starts, {{date}}"
+    },
+    "violations": {
+      "ALREADY_TOPPED": "The event is topped already; it cannot be topped again.",
+      "EVENT_NOT_TOPPABLE": "Only a public event that has not started can be topped.",
+      "NOT_PREMIUM": "Topping comes with HobbyHub Premium.",
+      "NO_TOPPING_LEFT": "Every topping of this month is used. You get the next on {{date}}."
+    },
+    "willBeFirst": "the event will come first in the lists"
+  },
   "events": {
     "addressVisibility": {
       "afterApproval": "Approved participants only",
@@ -1011,7 +1051,9 @@
       "loading": "Loading the map…",
       "missing": "{{count}} missing",
       "pinFull": "{{title}}, minimum reached",
+      "pinFullPromoted": "{{title}}, minimum reached, promoted event",
       "pinMissing": "{{title}}, {{count}} missing",
+      "pinMissingPromoted": "{{title}}, {{count}} missing, promoted event",
       "unavailable": "The map isn't available right now.",
       "you": "Your location"
     },

@@ -419,6 +419,7 @@ export function LandingRows({
     max: event.maxParticipants,
     friends: friendsOf(event),
     viewerState: event.viewerState,
+    isPromoted: event.isPromoted || event.isTopped,
   })
   const day = (event: LandingEvent) => landingDay(t, event.startAt, now, locale)
 

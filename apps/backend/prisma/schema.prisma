@@ -461,6 +461,8 @@ model Event {
   interests             EventInterest[]
   // #300, ADR-0034: its paid promotion, at most one ever.
   promotion             EventPromotion?
+  // #298, ADR-0037: topped by its organizer; first in the lists until it starts.
+  topping               EventTopping?
 
   @@index([organizerId])
   @@index([activityId])
@@ -1173,6 +1175,8 @@ model User {
   // that reached them.
   eventPromotions         EventPromotion[]          @relation("EventPromotionPromoter")
   receivedEventPromotions EventPromotionRecipient[]
+  // #298, ADR-0037: events this user topped with premium.
+  eventToppings           EventTopping[]
 
   @@unique([email])
   @@unique([username])
@@ -1270,6 +1274,24 @@ model Payment {
 
   @@index([userId, createdAt])
   @@map("payment")
+}
+
+// #298, ADR-0037: the organizer topped the event with one of the toppings
+// their paid premium period gives them. At most one per event; it lasts until
+// the event starts and is never handed back. `createdAt` says which period it
+// counts against.
+model EventTopping {
+  id String @id @default(cuid())
+
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  eventId   String   @unique
+  // Who spent the topping: the main organizer at the time.
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@map("event_topping")
 }
 
 // ADR-0010, ADR-0022: what an administrator did, kept as evidence. The target

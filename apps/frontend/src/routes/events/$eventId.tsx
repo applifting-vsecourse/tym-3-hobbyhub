@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { createFileRoute, Link, useLocation, useNavigate } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
+import { z } from "zod"
 
 import { AppShell } from "@/app/AppShell"
 import { ROUTES } from "@/app/routes"
@@ -26,6 +27,7 @@ import { InterestAction } from "@/features/event-interest/components/InterestAct
 import { useToggleEventInterest } from "@/features/event-interest/hooks/useToggleEventInterest"
 import { useToggleFreeSpotWatch } from "@/features/event-interest/hooks/useToggleFreeSpotWatch"
 import { PromoteEventAction } from "@/features/event-promotion/components/PromoteEventAction"
+import { TopEventAction } from "@/features/event-topping/components/TopEventAction"
 import { eventDetailQueryOptions } from "@/features/event/api/eventDetailQueryOptions"
 import { eventKeys } from "@/features/event/api/eventKeys"
 import type { EventDetail as EventDetailData } from "@/features/event/api/eventSchemas"
@@ -64,9 +66,14 @@ import { RateOrganizerPrompt } from "@/features/rating/components/RateOrganizerP
 import { RateParticipantsPrompt } from "@/features/rating/components/RateParticipantsPrompt"
 import { ReportAction } from "@/features/report/components/ReportAction"
 
+// #301: the invite link of a private event; #298: `top` offers topping right
+// after the event was created.
+const eventDetailSearchSchema = inviteSearchSchema.extend({
+  top: z.boolean().optional(),
+})
+
 export const Route = createFileRoute("/events/$eventId")({
-  // #301: the invite link of a private event.
-  validateSearch: inviteSearchSchema,
+  validateSearch: eventDetailSearchSchema,
   component: EventDetailPage,
 })
 
@@ -84,8 +91,14 @@ const pinOf = (event: EventDetailData) => ({
 // a signed-in user asks to join right on the page (F-06.1).
 function EventDetailPage() {
   const { eventId } = Route.useParams()
-  const { invite } = Route.useSearch()
+  const { invite, top: isToppingOffered = false } = Route.useSearch()
   const navigate = useNavigate()
+  const navigateHere = Route.useNavigate()
+  // The offer is shown once; the invite link, if any, stays in the address.
+  const dropToppingOffer = useCallback(
+    () => void navigateHere({ search: (prev) => ({ ...prev, top: undefined }), replace: true }),
+    [navigateHere],
+  )
   const { t, i18n } = useTranslation()
   const location = useLocation()
   const { user, isPending: isSessionPending } = useSession()
@@ -413,6 +426,19 @@ function EventDetailPage() {
                           <PromoteEventOffer surface="dark" />
                         ) : null}
                       </>
+                    ) : undefined
+                  }
+                  topAction={
+                    // #298, ADR-0037: only an event the public list can show.
+                    // Without premium it leads to the offer (DESIGN.md).
+                    !isHidden && eventQuery.data.visibility === "PUBLIC" ? (
+                      <TopEventAction
+                        event={eventQuery.data}
+                        userId={user.id}
+                        isOffered={isToppingOffered}
+                        onOfferShown={dropToppingOffer}
+                        surface="dark"
+                      />
                     ) : undefined
                   }
                 />

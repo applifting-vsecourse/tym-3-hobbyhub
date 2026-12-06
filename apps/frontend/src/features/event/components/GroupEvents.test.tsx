@@ -33,6 +33,7 @@ const anEvent = (overrides: Partial<GroupEvent> = {}): GroupEvent => ({
   group: null,
   contributionAmount: null,
   isPromoted: false,
+  isTopped: false,
   status: "PUBLISHED",
   visibility: "PUBLIC",
   ...overrides,

@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils"
 
 type EventCardProps = {
   title: string
-  /** #300: the organizer paid to promote it; a crown follows the title. */
+  /** #300, #298: promoted or topped; a gold crown follows the title. */
   isPromoted?: boolean
   /** Short when label, e.g. "Dnes 19:00". */
   when: string
