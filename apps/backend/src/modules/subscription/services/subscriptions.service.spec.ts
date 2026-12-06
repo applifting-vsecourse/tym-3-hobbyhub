@@ -74,7 +74,7 @@ describe('SubscriptionsService', () => {
     repository.findPayment.mockResolvedValue(pending);
     repository.findAccountStatus.mockResolvedValue('ACTIVE');
     repository.decidePayment.mockResolvedValue('APPLIED');
-    repository.decideCardVerification.mockResolvedValue(true);
+    repository.decideCardVerification.mockResolvedValue('CARD_SAVED');
     repository.setCancelAtPeriodEnd.mockResolvedValue(true);
     const gateway = mock<PaymentGateway>();
     gateway.createCheckout.mockResolvedValue({
@@ -437,7 +437,7 @@ describe('SubscriptionsService', () => {
     it('does not refund twice when the same result comes again', async () => {
       const { service, repository, refunds } = setup(subscription());
       repository.findPayment.mockResolvedValue(verification);
-      repository.decideCardVerification.mockResolvedValue(false);
+      repository.decideCardVerification.mockResolvedValue('ALREADY_DECIDED');
 
       await service.completeCheckout(user, 'token', NOW);
       expect(refunds.refund).not.toHaveBeenCalled();
@@ -517,15 +517,29 @@ describe('SubscriptionsService', () => {
       });
 
       notifications.notifyPremium.mockClear();
-      repository.decideCardVerification.mockResolvedValue(false);
+      repository.decideCardVerification.mockResolvedValue('ALREADY_DECIDED');
       await service.completeCheckout(user, 'token', NOW);
       expect(notifications.notifyPremium).not.toHaveBeenCalled();
+    });
+
+    // Review of #341: the subscription stopped renewing before the card was
+    // paid for, so the card was not saved.
+    it('tells nothing of a card that was not saved, but refunds it', async () => {
+      const { service, repository, notifications, refunds } =
+        setup(subscription());
+      repository.findPayment.mockResolvedValue(verification);
+      repository.decideCardVerification.mockResolvedValue('NOT_SAVED');
+
+      await service.completeCheckout(user, 'token', NOW);
+      expect(notifications.notifyPremium).not.toHaveBeenCalled();
+      expect(refunds.refund).toHaveBeenCalled();
     });
 
     it('tells nothing of a declined card', async () => {
       const { service, repository, gateway, notifications } =
         setup(subscription());
       repository.findPayment.mockResolvedValue(verification);
+      repository.decideCardVerification.mockResolvedValue('NOT_SAVED');
       gateway.verifyCheckoutResult.mockResolvedValue(
         result({ outcome: 'FAILED', paymentMethodId: null, cardLast4: null }),
       );

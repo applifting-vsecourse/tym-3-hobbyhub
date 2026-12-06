@@ -3,8 +3,6 @@ import { Prisma } from '@/generated/prisma/client';
 import {
   AccountStatus,
   ENDING_NOTICE_LEAD_MS,
-  isAccountClosed,
-  isEndingNoticeDue,
   PaidPeriod,
   Payment,
   PaymentStatus,
@@ -50,6 +48,16 @@ export type RenewalCandidate = Subscription & {
   userStatus: AccountStatus;
 };
 
+/** #309: a cancelled subscription that may be due the "premium ends" notice. */
+export type EndingNoticeCandidate = Pick<
+  Subscription,
+  'status' | 'cancelAtPeriodEnd' | 'currentPeriodEnd'
+> & {
+  userId: string;
+  endingNoticeFor: Date | null;
+  userStatus: AccountStatus;
+};
+
 /** A payment that went through but pays for nothing, to be returned. */
 export type RefundDue = {
   paymentId: string;
@@ -64,6 +72,14 @@ export type RefundDue = {
  * ALREADY_DECIDED when someone decided it before.
  */
 export type DecideResult = 'APPLIED' | 'REFUND_DUE' | 'ALREADY_DECIDED';
+
+/**
+ * How a card verification was decided: the card saved for the renewals, or
+ * decided without saving one (declined, or the subscription no longer renews),
+ * or decided before.
+ */
+export type CardVerificationResult =
+  'CARD_SAVED' | 'NOT_SAVED' | 'ALREADY_DECIDED';
 
 /** How the gateway decided a payment. */
 export type PaymentDecision = {
@@ -225,16 +241,16 @@ export class SubscriptionRepository {
   }
 
   /**
-   * Decides a pending card verification, once: false when it was decided
-   * already. A verified card becomes the one the renewals are charged to, if
-   * the subscription still renews, and the 1 Kč waits for its refund.
+   * Decides a pending card verification, once. A verified card becomes the
+   * one the renewals are charged to, if the subscription still renews, and
+   * the 1 Kč waits for its refund either way.
    */
   decideCardVerification(data: {
     paymentId: string;
     userId: string;
     decision: PaymentDecision;
     now: Date;
-  }): Promise<boolean> {
+  }): Promise<CardVerificationResult> {
     const { paymentId, userId, decision, now } = data;
     return this.prisma.$transaction(async (tx) => {
       await this.lockUser(tx, userId);
@@ -257,17 +273,16 @@ export class SubscriptionRepository {
           decidedAt: now,
         },
       });
-      if (count === 0) return false;
-      if (verified) {
-        await tx.subscription.updateMany({
-          where: { userId, status: 'ACTIVE' },
-          data: {
-            paymentMethodId: decision.paymentMethodId,
-            paymentMethodLast4: decision.cardLast4,
-          },
-        });
-      }
-      return true;
+      if (count === 0) return 'ALREADY_DECIDED';
+      if (!verified) return 'NOT_SAVED';
+      const saved = await tx.subscription.updateMany({
+        where: { userId, status: 'ACTIVE' },
+        data: {
+          paymentMethodId: decision.paymentMethodId,
+          paymentMethodLast4: decision.cardLast4,
+        },
+      });
+      return saved.count > 0 ? 'CARD_SAVED' : 'NOT_SAVED';
     });
   }
 
@@ -354,8 +369,10 @@ export class SubscriptionRepository {
     });
   }
 
-  /** Stops the renewals; the paid period still runs to its end. */
-  /** False when it was not active, so this call ended nothing (#309). */
+  /**
+   * Stops the renewals; the paid period still runs to its end. False when it
+   * was not active, so this call ended nothing (#309).
+   */
   async expire(userId: string): Promise<boolean> {
     const { count } = await this.prisma.subscription.updateMany({
       where: { userId, status: 'ACTIVE' },
@@ -365,15 +382,12 @@ export class SubscriptionRepository {
   }
 
   /**
-   * #309, ADR-0042: the cancelled subscriptions whose premium ends soon and
-   * whose owner was not told yet, marked as told. Each is marked by a write
-   * that holds only while the notice is still due, so two passes never claim
-   * the same one; the caller tells exactly those returned. Closed accounts
-   * are left out: they renew nothing and hear nothing.
+   * #309, ADR-0042: the cancelled subscriptions whose premium ends within the
+   * lead of the notice. Who of them is told is the service's to decide.
    */
-  async claimEndingNotices(
+  async findEndingNoticeCandidates(
     now: Date,
-  ): Promise<{ userId: string; currentPeriodEnd: Date }[]> {
+  ): Promise<EndingNoticeCandidate[]> {
     const rows = await this.prisma.subscription.findMany({
       where: {
         status: 'ACTIVE',
@@ -392,32 +406,35 @@ export class SubscriptionRepository {
         user: { select: { status: true } },
       },
     });
-    const claimed: { userId: string; currentPeriodEnd: Date }[] = [];
-    for (const row of rows) {
-      if (isAccountClosed(row.user.status) || !isEndingNoticeDue(row, now)) {
-        continue;
-      }
-      const { count } = await this.prisma.subscription.updateMany({
-        where: {
-          userId: row.userId,
-          status: 'ACTIVE',
-          cancelAtPeriodEnd: true,
-          currentPeriodEnd: row.currentPeriodEnd,
-          OR: [
-            { endingNoticeFor: null },
-            { endingNoticeFor: { not: row.currentPeriodEnd } },
-          ],
-        },
-        data: { endingNoticeFor: row.currentPeriodEnd },
-      });
-      if (count > 0) {
-        claimed.push({
-          userId: row.userId,
-          currentPeriodEnd: row.currentPeriodEnd,
-        });
-      }
-    }
-    return claimed;
+    return rows.map(({ user, ...row }) => ({
+      ...row,
+      userStatus: user.status,
+    }));
+  }
+
+  /**
+   * #309, ADR-0042: marks the notice for this period end as sent. The write
+   * holds only while the subscription is as it was read and not marked yet,
+   * so of two passes only one gets true, and only that one tells.
+   */
+  async claimEndingNotice(
+    userId: string,
+    currentPeriodEnd: Date,
+  ): Promise<boolean> {
+    const { count } = await this.prisma.subscription.updateMany({
+      where: {
+        userId,
+        status: 'ACTIVE',
+        cancelAtPeriodEnd: true,
+        currentPeriodEnd,
+        OR: [
+          { endingNoticeFor: null },
+          { endingNoticeFor: { not: currentPeriodEnd } },
+        ],
+      },
+      data: { endingNoticeFor: currentPeriodEnd },
+    });
+    return count > 0;
   }
 
   /** False when the subscription was not active. */

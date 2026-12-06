@@ -2,6 +2,7 @@ import { NotificationsService } from '@/modules/notification/services/notificati
 import {
   hasRunOut,
   isAccountClosed,
+  isEndingNoticeDue,
   isRenewalDue,
   periodPaidAt,
   PREMIUM_CURRENCY,
@@ -99,9 +100,22 @@ export class SubscriptionRenewalsService implements OnApplicationBootstrap {
   }
 
   // #309, ADR-0042: premium of a cancelled subscription ends within days;
-  // each owner is told once per period.
+  // each owner is told once per period. A closed account hears nothing. The
+  // notice is marked before it is written: told at most once, never twice.
   private async noticeEndings(now: Date): Promise<void> {
-    for (const ending of await this.repository.claimEndingNotices(now)) {
+    const candidates = await this.repository.findEndingNoticeCandidates(now);
+    for (const ending of candidates) {
+      if (
+        isAccountClosed(ending.userStatus) ||
+        !isEndingNoticeDue(ending, now)
+      ) {
+        continue;
+      }
+      const claimed = await this.repository.claimEndingNotice(
+        ending.userId,
+        ending.currentPeriodEnd,
+      );
+      if (!claimed) continue;
       await this.notifications.notifyPremium({
         type: 'PREMIUM_ENDING',
         owner: { id: ending.userId },
@@ -182,13 +196,12 @@ export class SubscriptionRenewalsService implements OnApplicationBootstrap {
     // #309: told only by the pass that decided it.
     if (decided === 'APPLIED') {
       if (charge.outcome === 'SUCCEEDED') {
-        const renewed = await this.repository.findSubscription(
-          candidate.userId,
-        );
+        // The period the decision wrote: no read that could fail after the
+        // money was taken (review of #341).
         await this.notifications.notifyPremium({
           type: 'PREMIUM_RENEWED',
           owner: { id: candidate.userId },
-          premiumUntil: renewed?.currentPeriodEnd ?? null,
+          premiumUntil: periodPaidAt(candidate, now).end,
         });
       } else {
         await this.notifications.notifyPremium({

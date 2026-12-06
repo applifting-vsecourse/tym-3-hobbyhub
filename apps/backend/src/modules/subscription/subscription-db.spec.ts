@@ -8,6 +8,8 @@ import { PremiumStatus } from '@/shared/premium/premium-status';
 import {
   addMonth,
   checkoutViolations,
+  isAccountClosed,
+  isEndingNoticeDue,
   isRenewalDue,
   periodPaidAt,
   Subscription,
@@ -264,7 +266,7 @@ describeDb('subscriptions in the database (#297)', () => {
         amount: 100,
         currency: 'CZK',
       });
-      const decide = (): Promise<boolean> =>
+      const decide = (): Promise<string> =>
         repository.decideCardVerification({
           paymentId: verification.id,
           userId,
@@ -277,8 +279,8 @@ describeDb('subscriptions in the database (#297)', () => {
           now,
         });
 
-      await expect(decide()).resolves.toBe(true);
-      await expect(decide()).resolves.toBe(false);
+      await expect(decide()).resolves.toBe('CARD_SAVED');
+      await expect(decide()).resolves.toBe('ALREADY_DECIDED');
 
       await expect(repository.findSubscription(userId)).resolves.toMatchObject({
         paymentMethodId: 'mock_pm_ok_new',
@@ -288,6 +290,43 @@ describeDb('subscriptions in the database (#297)', () => {
         repository.findPayment(verification.id),
       ).resolves.toMatchObject({ status: 'REFUND_PENDING' });
       await expect(repository.listPayments(userId)).resolves.toHaveLength(1);
+    });
+
+    // Review of #341: the subscription stopped renewing while the new card
+    // was being paid for; the old card stays and nothing says it changed.
+    it('saves no card for a subscription that no longer renews', async () => {
+      const userId = await aUser();
+      await pay(userId, await pendingPayment(userId));
+      const verification = await repository.createPendingPayment({
+        userId,
+        type: 'CARD_VERIFICATION',
+        amount: 100,
+        currency: 'CZK',
+      });
+      await prisma.subscription.update({
+        where: { userId },
+        data: { status: 'EXPIRED' },
+      });
+
+      await expect(
+        repository.decideCardVerification({
+          paymentId: verification.id,
+          userId,
+          decision: {
+            outcome: 'SUCCEEDED',
+            gatewayPaymentId: 'pi',
+            paymentMethodId: 'mock_pm_ok_new',
+            cardLast4: '0341',
+          },
+          now,
+        }),
+      ).resolves.toBe('NOT_SAVED');
+      await expect(repository.findSubscription(userId)).resolves.toMatchObject({
+        paymentMethodId: 'mock_pm_ok_x',
+      });
+      await expect(
+        repository.findPayment(verification.id),
+      ).resolves.toMatchObject({ status: 'REFUND_PENDING' });
     });
 
     it('refuses a verification that was kept', async () => {
@@ -422,10 +461,29 @@ describeDb('subscriptions in the database (#297)', () => {
       });
       return userId;
     };
-    const claimedOf = async (at = now): Promise<string[]> =>
-      (await repository.claimEndingNotices(at))
-        .map((claim) => claim.userId)
-        .filter((id) => userIds.includes(id));
+    // What the renewal pass does with them (its rules are tested with it):
+    // the due ones of this suite, each claimed by the mark.
+    const claimedOf = async (at = now): Promise<string[]> => {
+      const claimed: string[] = [];
+      for (const candidate of await repository.findEndingNoticeCandidates(at)) {
+        if (
+          !userIds.includes(candidate.userId) ||
+          isAccountClosed(candidate.userStatus) ||
+          !isEndingNoticeDue(candidate, at)
+        ) {
+          continue;
+        }
+        if (
+          await repository.claimEndingNotice(
+            candidate.userId,
+            candidate.currentPeriodEnd,
+          )
+        ) {
+          claimed.push(candidate.userId);
+        }
+      }
+      return claimed;
+    };
 
     it('claims a cancelled one ending within 3 days, once', async () => {
       const ending = await aSubscription({

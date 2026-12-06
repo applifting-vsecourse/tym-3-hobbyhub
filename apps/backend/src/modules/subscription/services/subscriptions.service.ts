@@ -198,7 +198,7 @@ export class SubscriptionsService {
       // Refunded once, by whoever decided it; the same result again does not
       // refund twice. A refund the gateway refused waits for the hourly job.
       if (
-        decided &&
+        decided !== 'ALREADY_DECIDED' &&
         result.outcome === 'SUCCEEDED' &&
         result.gatewayPaymentId
       ) {
@@ -210,12 +210,9 @@ export class SubscriptionsService {
         });
       }
       // #309, ADR-0042: a new card for the renewals, told once; mail too, in
-      // case it was not the owner who changed it.
-      if (
-        decided &&
-        result.outcome === 'SUCCEEDED' &&
-        result.paymentMethodId !== null
-      ) {
+      // case it was not the owner who changed it. Only a card actually saved:
+      // a subscription that stopped renewing meanwhile keeps the old one.
+      if (decided === 'CARD_SAVED') {
         await this.notifications.notifyPremium({
           type: 'PREMIUM_CARD_CHANGED',
           owner: user,
