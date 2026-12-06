@@ -30,6 +30,7 @@ const anEvent = (overrides: Partial<ManagedEventOverview> = {}): ManagedEventOve
   max: 10,
   approved: 5,
   externalOccupied: 2,
+  externalGroups: [],
   fillState: "BELOW_MINIMUM",
   ...overrides,
 })
@@ -70,7 +71,9 @@ describe("ExternalSpotsCounter", () => {
     await userEvent.click(more())
 
     expect(screen.getByRole("textbox")).toHaveValue("4")
-    await waitFor(() => expect(updateExternalSpots).toHaveBeenCalledWith("e1", 4))
+    await waitFor(() =>
+      expect(updateExternalSpots).toHaveBeenCalledWith("e1", { externalOccupiedSpots: 4 }),
+    )
     expect(updateExternalSpots).toHaveBeenCalledTimes(1)
     await waitFor(() => expect(onChange).toHaveBeenCalled())
   })
@@ -95,6 +98,36 @@ describe("ExternalSpotsCounter", () => {
     )
     expect(onChange).toHaveBeenCalled()
     expect(screen.getByRole("textbox")).toHaveValue("2")
+  })
+
+  // #320: the groups describe people who need their seats.
+  it("does not go below the people the groups describe, and says why", () => {
+    renderCounter({
+      event: anEvent({
+        externalOccupied: 3,
+        externalGroups: [{ gender: "MALE", age: 25, count: 3 }],
+      }),
+    })
+
+    expect(screen.getByRole("button", { name: "Místa mimo aplikaci: méně" })).toBeDisabled()
+    expect(
+      screen.getByText("Složení popisuje 3 lidi. Na menší počet míst nejdřív uprav složení."),
+    ).toBeInTheDocument()
+  })
+
+  it("explains a refusal because of the groups", async () => {
+    updateExternalSpots.mockRejectedValue(
+      new ExternalSpotsRefusedError(["EXTERNAL_GROUPS_ABOVE_OCCUPIED"]),
+    )
+    renderCounter({ event: anEvent({ externalOccupied: 2 }) })
+
+    await userEvent.click(screen.getByRole("button", { name: "Místa mimo aplikaci: méně" }))
+
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(
+        "Složení popisuje víc lidí, než kolik by zbylo míst. Nejdřív uprav složení.",
+      ),
+    )
   })
 
   it("only shows the number once the event has started", () => {
