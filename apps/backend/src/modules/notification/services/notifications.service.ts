@@ -467,7 +467,9 @@ export class NotificationsService {
 
   // #302, ADR-0038: both of a pair chose "Chci hrát spolu" and became friends.
   // Each hears of the other; only the bell, no e-mail.
-  async notifyPartnerMatch(input: { pair: readonly [Who, Who] }): Promise<void> {
+  async notifyPartnerMatch(input: {
+    pair: readonly [Who, Who];
+  }): Promise<void> {
     const [one, other] = input.pair;
     await Promise.all([
       this.record({
