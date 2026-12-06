@@ -82,7 +82,7 @@ function Usage({ overview }: { overview: ToppingOverview }) {
         <p className="typo-body text-muted-foreground">{t("eventTopping.usage.empty")}</p>
       ) : (
         <ul className="flex flex-col divide-y divide-border">
-          {events.map(({ id, title, startAt }) => (
+          {events.map(({ id, title, startAt, isPaidTopping }) => (
             <li key={id}>
               <Link
                 to="/events/$eventId"
@@ -95,6 +95,8 @@ function Usage({ overview }: { overview: ToppingOverview }) {
                     {t("eventTopping.usage.until", {
                       date: format(startAt, { dateStyle: "medium", timeStyle: "short" }),
                     })}
+                    {/* #299: bought over the monthly limit, not one premium included. */}
+                    {isPaidTopping ? ` · ${t("eventTopping.usage.paid")}` : null}
                   </span>
                 </span>
                 <ChevronRight

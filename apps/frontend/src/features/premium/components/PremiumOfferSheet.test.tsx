@@ -4,13 +4,13 @@ import userEvent from "@testing-library/user-event"
 import { Heart } from "lucide-react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
+import { goTo } from "@/lib/redirect"
 import { renderWithRouter } from "@/test/renderWithRouter"
 
 import { PremiumOfferSheet } from "@/features/premium/components/PremiumOfferSheet"
 import { peekPremiumReturn, settlePremiumReturn } from "@/features/premium/lib/premiumReturn"
-import { goTo } from "@/features/premium/lib/redirect"
 
-vi.mock("@/features/premium/lib/redirect", () => ({ goTo: vi.fn() }))
+vi.mock("@/lib/redirect", () => ({ goTo: vi.fn() }))
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), {

@@ -38,7 +38,21 @@ describe("EventToppingUsage", () => {
   it("counts what is left of the month and lists the events topped now", async () => {
     answer(200, {
       allowance: { limit: 3, used: 1, remaining: 2, renewsAt: "2030-02-10T00:00:00.000Z" },
-      events: [{ id: "e1", title: "Čtvrteční florbal", startAt: "2030-01-20T18:00:00.000Z" }],
+      events: [
+        {
+          id: "e1",
+          title: "Čtvrteční florbal",
+          startAt: "2030-01-20T18:00:00.000Z",
+          isPaidTopping: false,
+        },
+        {
+          id: "e2",
+          title: "Páteční volejbal",
+          startAt: "2030-01-21T18:00:00.000Z",
+          isPaidTopping: true,
+        },
+      ],
+      price: { amount: 2900, currency: "CZK" },
     })
     await renderUsage()
 
@@ -47,12 +61,18 @@ describe("EventToppingUsage", () => {
       "href",
       "/events/e1",
     )
+    // #299: one bought over the monthly limit says so.
+    expect(screen.getByRole("link", { name: /Páteční volejbal/ })).toHaveTextContent(/Zaplacené/)
+    expect(screen.getByRole("link", { name: /Čtvrteční florbal/ })).not.toHaveTextContent(
+      /Zaplacené/,
+    )
   })
 
   it("says when nothing is topped", async () => {
     answer(200, {
       allowance: { limit: 3, used: 0, remaining: 3, renewsAt: "2030-02-10T00:00:00.000Z" },
       events: [],
+      price: { amount: 2900, currency: "CZK" },
     })
     await renderUsage()
 

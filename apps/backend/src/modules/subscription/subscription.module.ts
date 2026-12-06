@@ -26,5 +26,8 @@ import { SubscriptionsService } from './services/subscriptions.service';
     SubscriptionRefundsService,
     SubscriptionRepository,
   ],
+  // #299, ADR-0038: a topping paid for an event that can no longer be topped
+  // is returned the same way, and only an open account may pay for one.
+  exports: [SubscriptionRefundsService, SubscriptionsService],
 })
 export class SubscriptionModule {}

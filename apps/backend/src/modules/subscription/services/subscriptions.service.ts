@@ -143,7 +143,8 @@ export class SubscriptionsService {
 
   // The guard checks only the session; a blocked or deleted account must not
   // start paying, nor take back a cancellation, while its session lives.
-  private async assertAccountOpen(user: Identity): Promise<void> {
+  // #299: paying for a topping asks the same.
+  async assertAccountOpen(user: Identity): Promise<void> {
     assertNoViolations(
       accountViolations(await this.repository.findAccountStatus(user.id)),
     );
@@ -168,7 +169,7 @@ export class SubscriptionsService {
       description: isVerification
         ? VERIFICATION_DESCRIPTION
         : CHECKOUT_DESCRIPTION,
-      isVerification,
+      purpose: isVerification ? 'CARD_VERIFICATION' : 'PREMIUM',
       returnUrl: `${this.config.frontendUrl}${PREMIUM_PAGE_PATH}`,
     });
     await this.repository.setCheckoutId(payment.id, checkout.checkoutId);

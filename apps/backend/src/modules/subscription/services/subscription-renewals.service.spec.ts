@@ -39,6 +39,7 @@ const claimed: Payment = {
   periodEnd: null,
   createdAt: NOW,
   decidedAt: null,
+  event: null,
 };
 
 describe('SubscriptionRenewalsService', () => {

@@ -8,6 +8,7 @@ import { PremiumCard } from "@/components/hobbyhub/PremiumCard"
 import { ResponsiveSheet } from "@/components/hobbyhub/ResponsiveSheet"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import { formatMoney } from "@/lib/formatMoney"
 
 import { subscriptionQueryOptions } from "@/features/premium/api/premiumRequests"
 import type { Subscription } from "@/features/premium/api/premiumSchemas"
@@ -18,7 +19,6 @@ import {
   useStartCardChange,
   useStartCheckout,
 } from "@/features/premium/hooks/usePremium"
-import { formatMoney } from "@/features/premium/lib/formatMoney"
 
 type PremiumSubscriptionProps = { name: string; usage?: ReactNode }
 
