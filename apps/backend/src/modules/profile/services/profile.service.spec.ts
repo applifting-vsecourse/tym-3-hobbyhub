@@ -14,6 +14,7 @@ import {
 } from '@/modules/rating/domain/rating';
 import { RatingsService } from '@/modules/rating/services/ratings.service';
 import { Identity } from '@/shared/auth/domain/identity';
+import { PremiumStatus } from '@/shared/premium/premium-status';
 import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { mock, MockProxy } from 'jest-mock-extended';
@@ -67,6 +68,7 @@ describe('ProfileService', () => {
     friendshipService: MockProxy<FriendshipService>;
     blocks: MockProxy<UserBlockVisibility>;
     friendEvents: MockProxy<FriendEventsService>;
+    premium: MockProxy<PremiumStatus>;
     service: ProfileService;
   } => {
     const repository = mock<ProfileRepository>();
@@ -82,12 +84,15 @@ describe('ProfileService', () => {
     const blocks = noBlocks();
     friendshipService.friendVisibilityFor.mockResolvedValue(null);
     const friendEvents = mock<FriendEventsService>();
+    const premium = mock<PremiumStatus>();
+    premium.isPremium.mockResolvedValue(false);
     return {
       repository,
       onboardingService,
       friendshipService,
       blocks,
       friendEvents,
+      premium,
       service: new ProfileService(
         repository,
         onboardingService,
@@ -95,6 +100,7 @@ describe('ProfileService', () => {
         blocks,
         ratingsService,
         friendEvents,
+        premium,
       ),
     };
   };
@@ -515,10 +521,23 @@ describe('ProfileService', () => {
         'image',
         'interests',
         'isBlockedByMe',
+        'isPremium',
         'name',
         'ratings',
         'relation',
       ]);
+    });
+
+    // #303, ADR-0041: the premium badge on the profile.
+    it('says whether the person has premium', async () => {
+      const { service, repository, onboardingService, premium } = setup();
+      repository.getPublicRow.mockResolvedValue(publicRow);
+      onboardingService.getInterestsOf.mockResolvedValue([]);
+      premium.isPremium.mockResolvedValue(true);
+      await expect(service.getPublicProfile('u2', user)).resolves.toMatchObject(
+        { isPremium: true },
+      );
+      expect(premium.isPremium).toHaveBeenCalledWith('u2');
     });
 
     // #225: the profile says where the signed-in viewer stands with the person.

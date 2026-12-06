@@ -118,6 +118,21 @@ export class SubscriptionsController {
     );
   }
 
+  @Post('teaser/dismiss')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary:
+      'Close the card that offers premium: it stays hidden for 7 days, on every device (#303)',
+  })
+  @ApiResponse({ status: 200, type: SubscriptionResponseDto })
+  async dismissTeaser(
+    @User() user: Identity,
+  ): Promise<SubscriptionResponseDto> {
+    return SubscriptionResponseDto.fromDomain(
+      await this.subscriptions.dismissTeaser(user),
+    );
+  }
+
   @Post('resume')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({

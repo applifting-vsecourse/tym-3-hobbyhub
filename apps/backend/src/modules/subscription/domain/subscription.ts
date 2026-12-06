@@ -80,6 +80,25 @@ export const hasPremiumAt = (
   subscription.currentPeriodEnd.getTime() > now.getTime();
 
 /**
+ * #303, ADR-0041: once the user closes the card that offers premium on their
+ * own event, it stays away this long, on every device.
+ */
+export const PREMIUM_TEASER_SNOOZE_MS = 7 * 24 * 60 * 60 * 1000;
+
+/**
+ * Until when the offer of premium stays hidden after it was closed at
+ * `dismissedAt`; null when it may show (never closed, or the week is over).
+ */
+export const teaserHiddenUntil = (
+  dismissedAt: Date | null,
+  now: Date,
+): Date | null => {
+  if (!dismissedAt) return null;
+  const until = new Date(dismissedAt.getTime() + PREMIUM_TEASER_SNOOZE_MS);
+  return until.getTime() > now.getTime() ? until : null;
+};
+
+/**
  * One calendar month later, in UTC. A day the next month lacks becomes its
  * last day: 31 January → 28 (29) February.
  */

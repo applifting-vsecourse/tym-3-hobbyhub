@@ -40,7 +40,13 @@ const event = (overrides: Partial<EventDetailData> = {}): EventDetailData => ({
   cancellationNote: null,
   group: null,
   visibility: "PUBLIC",
-  stats: { included: 4, total: 5, medianAge: 36, gender: { male: 3, female: 1, unknown: 1 } },
+  stats: {
+    included: 4,
+    total: 5,
+    medianAge: 36,
+    medianAgeIncluded: 4,
+    gender: { male: 3, female: 1, unknown: 1 },
+  },
   statsMinParticipants: 3,
   hiddenReason: null,
   isPromoted: false,
@@ -347,7 +353,13 @@ describe("EventDetail", () => {
   it("shows the mix of participants adding up to the taken seats", async () => {
     await renderDetail({
       takenCount: 7,
-      stats: { included: 5, total: 7, medianAge: 36, gender: { male: 5, female: 0, unknown: 2 } },
+      stats: {
+        included: 5,
+        total: 7,
+        medianAge: 36,
+        medianAgeIncluded: 5,
+        gender: { male: 5, female: 0, unknown: 2 },
+      },
     })
 
     const figure = (label: string) => screen.getByText(label).nextElementSibling?.textContent
@@ -355,24 +367,48 @@ describe("EventDetail", () => {
     expect(figure("Muži")).toBe("5")
     expect(figure("Ženy")).toBe("0")
     expect(figure("Neuvedeno")).toBe("2")
-    expect(screen.getByText("Věk a pohlaví známe u 5 z 7 přihlášených.")).toBeInTheDocument()
+    expect(screen.getByText("Věk a pohlaví známe u 5 z 7 lidí na akci.")).toBeInTheDocument()
+  })
+
+  // ADR-0039: with three app participants the median is theirs alone.
+  it("says when the median leaves the people outside the app out", async () => {
+    await renderDetail({
+      takenCount: 6,
+      stats: {
+        included: 6,
+        total: 6,
+        medianAge: 40,
+        medianAgeIncluded: 3,
+        gender: { male: 3, female: 3, unknown: 0 },
+      },
+    })
+
+    expect(
+      screen.getByText("Medián věku je jen ze 3 účastníků z aplikace, bez lidí mimo aplikaci."),
+    ).toBeInTheDocument()
   })
 
   it("leaves out the unknown figure when everyone is counted", async () => {
     await renderDetail({
-      stats: { included: 5, total: 5, medianAge: 36, gender: { male: 3, female: 2, unknown: 0 } },
+      stats: {
+        included: 5,
+        total: 5,
+        medianAge: 36,
+        medianAgeIncluded: 5,
+        gender: { male: 3, female: 2, unknown: 0 },
+      },
     })
 
     expect(screen.queryByText("Neuvedeno")).not.toBeInTheDocument()
     expect(screen.queryByText(/Věk a pohlaví známe/)).not.toBeInTheDocument()
   })
 
-  // Three seats taken, but two by people outside the app: the seats are not
-  // what the threshold counts, so the text says what is.
+  // Three seats taken, but not all with a known age and gender: the seats are
+  // not what the threshold counts, so the text says what is (ADR-0039).
   it.each([
-    [1, "aspoň 1 účastník z aplikace"],
-    [3, "aspoň 3 účastníci z aplikace"],
-    [5, "aspoň 5 účastníků z aplikace"],
+    [1, "aspoň 1 člověk se známým věkem a pohlavím"],
+    [3, "aspoň 3 lidé se známým věkem a pohlavím"],
+    [5, "aspoň 5 lidí se známým věkem a pohlavím"],
   ])("explains who the mix waits for when %i are needed", async (statsMinParticipants, needed) => {
     await renderDetail({ stats: null, takenCount: 3, statsMinParticipants })
 
@@ -381,8 +417,8 @@ describe("EventDetail", () => {
       screen.getByText(
         (text) =>
           text.includes(needed) &&
-          text.includes("s vyplněným věkem a pohlavím") &&
-          text.includes("Lidi mimo aplikaci nepočítáme"),
+          text.includes("Účastníky z aplikace počítáme") &&
+          text.includes("jak je popsal organizátor"),
       ),
     ).toBeInTheDocument()
   })

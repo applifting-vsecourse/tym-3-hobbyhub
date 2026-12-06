@@ -1,5 +1,6 @@
 import { z } from "zod"
 
+import { externalGroupSchema, type ExternalGroup } from "@/lib/externalGroups"
 import { ratingScoreSchema } from "@/lib/ratingScore"
 
 // Mirrors the server-side DTO, so the form can tell the user before sending.
@@ -65,6 +66,8 @@ export const eventSchema = z.object({
   minParticipants: z.number(),
   maxParticipants: z.number(),
   externalOccupiedSpots: z.number(),
+  /** #320: who the people outside the app are; only the organizers get them. */
+  externalGroups: z.array(externalGroupSchema),
   approvedCount: z.number(),
   occupiedSpots: z.number(),
   missingToMinimum: z.number(),
@@ -123,6 +126,8 @@ export type CreateEventInput = {
   minParticipants: number
   maxParticipants: number
   externalOccupiedSpots: number
+  /** #320: replaces the whole composition outside the app. */
+  externalGroups?: ExternalGroup[]
   contributionAmount?: number
   contributionNote?: string
   /** Shown to approved participants only. */
@@ -198,11 +203,19 @@ export const eventListSchema = z.object({
 export type EventListItem = z.infer<typeof eventListItemSchema>
 
 export const participantStatsSchema = z.object({
-  /** Registered approved participants the figures rest on. */
+  /**
+   * People the figures rest on (ADR-0039): those outside the app the organizer
+   * described, and registered participants once there are three of them.
+   */
   included: z.number(),
   /** All taken seats, including people outside the app. */
   total: z.number(),
   medianAge: z.number().nullable(),
+  /**
+   * How many of `included` the median rests on: the registered participants
+   * once there are three, the people outside the app until then, never both.
+   */
+  medianAgeIncluded: z.number(),
   /** Adds up to `total`: people without a known gender count as unknown. */
   gender: z.object({ male: z.number(), female: z.number(), unknown: z.number() }).nullable(),
 })
@@ -217,6 +230,11 @@ export const eventFriendSchema = z.object({
 export type EventFriend = z.infer<typeof eventFriendSchema>
 
 export const eventDetailSchema = eventListItemSchema.extend({
+  /**
+   * #303, ADR-0041: whether the main organizer has premium, for the badge by
+   * their name. Only for the signed-in; absent for a visitor.
+   */
+  isOrganizerPremium: z.boolean().optional(),
   description: z.string(),
   equipment: z.string().nullable(),
   contributionNote: z.string().nullable(),
