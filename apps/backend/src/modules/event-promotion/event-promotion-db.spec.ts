@@ -5,7 +5,12 @@ import 'dotenv/config';
 import { PrismaService } from '@/core/prisma/prisma.service';
 import { Prisma } from '@/generated/prisma/client';
 import { EventRepository } from '@/modules/event/repositories/event.repository';
-import { PromotionArea, PromotionAudience } from './domain/event-promotion';
+import {
+  PAID_PROMOTION_MIN_RECIPIENTS,
+  PromotionArea,
+  PromotionAudience,
+  PROMOTIONS_PER_PERIOD,
+} from './domain/event-promotion';
 import {
   EventPromotionRepository,
   PromoteResult,
@@ -354,7 +359,7 @@ describeDb('event promotions in the database (#300)', () => {
     });
   });
 
-  // #334, ADR-0040: one more promotion paid for once the month's are used.
+  // #334, ADR-0043: one more promotion paid for once the month's are used.
   describe('paid over the monthly limit (#334)', () => {
     const withPremium = async (userId: string): Promise<void> => {
       await prisma.subscription.create({
@@ -365,6 +370,33 @@ describeDb('event promotions in the database (#300)', () => {
           currentPeriodEnd: period.end,
         },
       });
+    };
+
+    // Premium, and the month's included promotions used on other events.
+    const anOrganizerOverTheLimit = async (): Promise<string> => {
+      const organizer = await aPlayer();
+      await withPremium(organizer);
+      for (let index = 0; index < PROMOTIONS_PER_PERIOD; index += 1) {
+        await prisma.eventPromotion.create({
+          data: {
+            eventId: await anEvent(organizer),
+            promoterId: organizer,
+            createdAt: period.start,
+          },
+        });
+      }
+      return organizer;
+    };
+
+    // The offer sells a paid promotion from five people (#334).
+    const players = async (
+      count = PAID_PROMOTION_MIN_RECIPIENTS,
+    ): Promise<string[]> => {
+      const ids: string[] = [];
+      for (let index = 0; index < count; index += 1) {
+        ids.push(await aPlayer(1 + index));
+      }
+      return ids;
     };
 
     const pay = async (userId: string, eventId: string): Promise<string> =>
@@ -400,33 +432,35 @@ describeDb('event promotions in the database (#300)', () => {
         .status;
 
     it('promotes the event with the payment, outside the included limit', async () => {
-      const organizer = await aPlayer();
-      await withPremium(organizer);
-      const player = await aPlayer();
+      const organizer = await anOrganizerOverTheLimit();
+      const reached = await players();
       const eventId = await anEvent(organizer);
       const paymentId = await pay(organizer, eventId);
 
       await expect(decide(paymentId, organizer, eventId)).resolves.toEqual({
         kind: 'PROMOTED',
-        recipientIds: [player],
+        recipientIds: reached,
       });
       await expect(statusOf(paymentId)).resolves.toBe('SUCCEEDED');
       await expect(
         prisma.eventPromotion.findUnique({ where: { eventId } }),
       ).resolves.toMatchObject({ paymentId });
-      await expect(repository.countUsed(organizer, period)).resolves.toBe(0);
+      await expect(repository.countUsed(organizer, period)).resolves.toBe(
+        PROMOTIONS_PER_PERIOD,
+      );
       await expect(repository.countPaidUsed(organizer, period)).resolves.toBe(
         1,
       );
-      await expect(repository.listUsed(organizer, period)).resolves.toEqual([
-        expect.objectContaining({ eventId, isPaid: true }),
-      ]);
+      await expect(repository.listUsed(organizer, period)).resolves.toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ eventId, isPaid: true }),
+        ]),
+      );
     });
 
     it('decides one result once, even when brought twice at the same time', async () => {
-      const organizer = await aPlayer();
-      await withPremium(organizer);
-      await aPlayer();
+      const organizer = await anOrganizerOverTheLimit();
+      await players();
       const eventId = await anEvent(organizer);
       const paymentId = await pay(organizer, eventId);
 
@@ -442,9 +476,8 @@ describeDb('event promotions in the database (#300)', () => {
     });
 
     it('refunds the second of two payments for one event', async () => {
-      const organizer = await aPlayer();
-      await withPremium(organizer);
-      await aPlayer();
+      const organizer = await anOrganizerOverTheLimit();
+      await players();
       const eventId = await anEvent(organizer);
       const first = await pay(organizer, eventId);
       const second = await pay(organizer, eventId);
@@ -463,8 +496,12 @@ describeDb('event promotions in the database (#300)', () => {
     });
 
     it('refunds a payment once premium has ended', async () => {
-      const organizer = await aPlayer();
-      await aPlayer();
+      const organizer = await anOrganizerOverTheLimit();
+      await prisma.subscription.update({
+        where: { userId: organizer },
+        data: { currentPeriodEnd: new Date(now.getTime() - DAY) },
+      });
+      await players();
       const eventId = await anEvent(organizer);
       const paymentId = await pay(organizer, eventId);
 
@@ -478,9 +515,8 @@ describeDb('event promotions in the database (#300)', () => {
     });
 
     it('refunds a fourth paid promotion in the month', async () => {
-      const organizer = await aPlayer();
-      await withPremium(organizer);
-      await aPlayer();
+      const organizer = await anOrganizerOverTheLimit();
+      await players();
       for (let index = 0; index < 3; index += 1) {
         const eventId = await anEvent(organizer);
         await decide(await pay(organizer, eventId), organizer, eventId);
@@ -495,10 +531,37 @@ describeDb('event promotions in the database (#300)', () => {
       );
     });
 
-    it('only records a refused payment', async () => {
+    // Review of #360: under the lock, what the offer checked holds still.
+    it('refunds a payment once fewer than five people are left to reach', async () => {
+      const organizer = await anOrganizerOverTheLimit();
+      await players(PAID_PROMOTION_MIN_RECIPIENTS - 1);
+      const eventId = await anEvent(organizer);
+      const paymentId = await pay(organizer, eventId);
+
+      await expect(decide(paymentId, organizer, eventId)).resolves.toEqual({
+        kind: 'REFUND_DUE',
+      });
+      await expect(
+        prisma.eventPromotion.count({ where: { eventId } }),
+      ).resolves.toBe(0);
+    });
+
+    it('refunds a payment while an included promotion is left', async () => {
       const organizer = await aPlayer();
       await withPremium(organizer);
-      await aPlayer();
+      await players();
+      const eventId = await anEvent(organizer);
+      const paymentId = await pay(organizer, eventId);
+
+      await expect(decide(paymentId, organizer, eventId)).resolves.toEqual({
+        kind: 'REFUND_DUE',
+      });
+      await expect(statusOf(paymentId)).resolves.toBe('REFUND_PENDING');
+    });
+
+    it('only records a refused payment', async () => {
+      const organizer = await anOrganizerOverTheLimit();
+      await players();
       const eventId = await anEvent(organizer);
       const paymentId = await pay(organizer, eventId);
 

@@ -7,10 +7,7 @@
 // right after; the page says so. #299: topping an event over the limit,
 // #334: promoting one over the limit.
 export type CheckoutPurpose =
-  | 'PREMIUM'
-  | 'CARD_VERIFICATION'
-  | 'EVENT_TOPPING'
-  | 'EVENT_PROMOTION';
+  'PREMIUM' | 'CARD_VERIFICATION' | 'EVENT_TOPPING' | 'EVENT_PROMOTION';
 
 export type CheckoutRequest = {
   // Our id of the payment, handed back with the result.

@@ -1,6 +1,7 @@
 import { PrismaService } from '@/core/prisma/prisma.service';
 import { ParticipationStatus, Prisma } from '@/generated/prisma/client';
 import {
+  PAID_PROMOTION_MIN_RECIPIENTS,
   PAID_PROMOTIONS_PER_PERIOD,
   PROMOTION_MAX_RECIPIENTS,
   PROMOTION_RECIPIENT_WINDOW_MS,
@@ -8,6 +9,7 @@ import {
   PromotionAudience,
   PromotionPayment,
   PromotionPaymentStatus,
+  PROMOTIONS_PER_PERIOD,
   PROMOTIONS_PER_RECIPIENT,
 } from '@/modules/event-promotion/domain/event-promotion';
 import { occupancyOf } from '@/modules/event/domain/event';
@@ -247,7 +249,7 @@ export class EventPromotionRepository {
     });
   }
 
-  // #334, ADR-0040: payments for promotions over the monthly limit. They are
+  // #334, ADR-0043: payments for promotions over the monthly limit. They are
   // rows of `payment` (ADR-0032, ADR-0038): one history and one way of
   // refunding everything the user pays for.
 
@@ -367,9 +369,16 @@ export class EventPromotionRepository {
               audience,
               now,
               paymentId,
+              // Sold only once the month's included ones are used, and while
+              // paid ones are left (review of #360): a month renewed meanwhile
+              // gets the money back, as the offer would not have sold it.
               isWithinLimit: async () =>
+                (await this.countUsed(userId, period, tx)) >=
+                  PROMOTIONS_PER_PERIOD &&
                 (await this.countPaidUsed(userId, period, tx)) <
-                PAID_PROMOTIONS_PER_PERIOD,
+                  PAID_PROMOTIONS_PER_PERIOD,
+              // The offer sells it from 5 people; fewer left gets the money back.
+              minRecipients: PAID_PROMOTION_MIN_RECIPIENTS,
             })
           : null;
       if (!recipientIds) {
@@ -395,6 +404,8 @@ export class EventPromotionRepository {
       // #334: the payment it was bought with; null for one premium includes.
       paymentId: string | null;
       isWithinLimit: () => Promise<boolean>;
+      // The fewest people it must reach; one for a promotion premium includes.
+      minRecipients?: number;
     },
   ): Promise<string[] | null> {
     const { promoterId, audience, now, paymentId } = data;
@@ -414,7 +425,7 @@ export class EventPromotionRepository {
     if (existing > 0) return null;
     if (!(await data.isWithinLimit())) return null;
     const recipientIds = await this.findRecipientIds(audience, now, tx);
-    if (recipientIds.length === 0) return null;
+    if (recipientIds.length < Math.max(1, data.minRecipients ?? 1)) return null;
     await tx.eventPromotion.create({
       data: {
         eventId,
