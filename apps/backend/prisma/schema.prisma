@@ -79,6 +79,8 @@ enum NotificationType {
   // #300, ADR-0034: an organizer with premium promotes their event to people
   // who like its activity and live within reach of it.
   EVENT_PROMOTED
+  // #302, ADR-0038: two people both chose "Chci hrát spolu" and became friends.
+  PARTNER_MATCH
 
   @@map("notification_type")
 }
@@ -762,6 +764,34 @@ model Friendship {
   @@map("friendship")
 }
 
+// #302, ADR-0038: which way one person swiped another in "Najdi parťáka".
+enum PartnerSwipeDirection {
+  // "Chci hrát spolu": silent until the other one likes back.
+  LIKE
+  // "Přeskočit": hides the person from the deck for 30 days.
+  PASS
+
+  @@map("partner_swipe_direction")
+}
+
+// #302, ADR-0038: the last swipe of one person on another, one row per
+// direction of the pair. A new swipe overwrites it and moves `createdAt`,
+// which the daily limit and the 30 days of a pass count from. CHECK
+// partner_swipe_not_self in the migration.
+model PartnerSwipe {
+  swiper    User                  @relation("PartnerSwipeSwiper", fields: [swiperId], references: [id], onDelete: Cascade)
+  swiperId  String
+  target    User                  @relation("PartnerSwipeTarget", fields: [targetId], references: [id], onDelete: Cascade)
+  targetId  String
+  direction PartnerSwipeDirection
+  createdAt DateTime              @default(now())
+
+  @@id([swiperId, targetId])
+  @@index([targetId])
+  @@index([swiperId, direction, createdAt])
+  @@map("partner_swipe")
+}
+
 // #152, ADR-0015: one record of "something happened that concerns you", the
 // source of truth for the bell in the app and, later, for the e-mails (E9).
 // The text is not stored: the client puts it together from `type`, the linked
@@ -1152,6 +1182,14 @@ model User {
   // that reached them.
   eventPromotions         EventPromotion[]          @relation("EventPromotionPromoter")
   receivedEventPromotions EventPromotionRecipient[]
+
+  // #302, ADR-0038: "Najdi parťáka". When the user switched it on (null: off,
+  // nobody sees them in the deck), and whether searchers may see their gender
+  // (and they may filter by it). Only the owner sees and changes both.
+  partnerSearchEnabledAt DateTime?
+  partnerShowsGender     Boolean        @default(false)
+  partnerSwipesMade      PartnerSwipe[] @relation("PartnerSwipeSwiper")
+  partnerSwipesReceived  PartnerSwipe[] @relation("PartnerSwipeTarget")
 
   @@unique([email])
   @@unique([username])
