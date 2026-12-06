@@ -78,6 +78,11 @@ type EventDetailProps = {
    * rating period is on; then that they have rated. Under the event's state.
    */
   ratingPrompt?: ReactNode
+  /**
+   * #334: what premium did for the event (promoted, topped), for its main
+   * organizer only; under the time and the place.
+   */
+  careBand?: ReactNode
   /** Injectable so "today" and "over" are stable in tests. */
   now?: Date
 }
@@ -122,6 +127,7 @@ export function EventDetail({
   publicPlace,
   reportAction,
   ratingPrompt,
+  careBand,
   now = new Date(),
 }: EventDetailProps) {
   const { t, i18n } = useTranslation()
@@ -275,6 +281,7 @@ export function EventDetail({
             ) : null}
           </ul>
         </div>
+        {careBand}
       </header>
 
       {/* One column from `lg`; on a phone its two parts take their own places. */}

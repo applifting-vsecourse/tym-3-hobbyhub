@@ -25,6 +25,7 @@ import { FreeSpotWatch } from "@/features/event-interest/components/FreeSpotWatc
 import { InterestAction } from "@/features/event-interest/components/InterestAction"
 import { useToggleEventInterest } from "@/features/event-interest/hooks/useToggleEventInterest"
 import { useToggleFreeSpotWatch } from "@/features/event-interest/hooks/useToggleFreeSpotWatch"
+import { EventCareBand } from "@/features/event-promotion/components/EventCareBand"
 import { PromoteEventAction } from "@/features/event-promotion/components/PromoteEventAction"
 import { PromotionCheckoutOutcome } from "@/features/event-promotion/components/PromotionCheckoutOutcome"
 import { TopEventAction } from "@/features/event-topping/components/TopEventAction"
@@ -380,6 +381,16 @@ function EventDetailPage() {
             inviteLink={hasOrganizerActions ? undefined : inviteAction}
             interestAction={interestAction}
             freeSpotWatch={freeSpotWatch}
+            careBand={
+              // #334: the main organizer sees what premium did for the event.
+              isMainOrganizer && user && !isHidden ? (
+                <EventCareBand
+                  event={eventQuery.data}
+                  userId={user.id}
+                  hasPremium={hasPremium}
+                />
+              ) : undefined
+            }
             ratingPrompt={
               // Quiet while loading and when it fails: the notification and
               // the overview of one's events lead to the rating too.

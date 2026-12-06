@@ -586,6 +586,18 @@
     }
   },
   "eventPromotion": {
+    "care": {
+      "fewFigure": "< 5",
+      "first": "v seznamech akcí",
+      "firstFigure": "1.",
+      "note": "vidíte jen vy",
+      "promotedOn": "propagováno {{date}}",
+      "reached_few": "lidé z okolí dostali pozvánku",
+      "reached_one": "člověk z okolí dostal pozvánku",
+      "reached_other": "lidí z okolí dostalo pozvánku",
+      "title": "Tahle akce dostává péči navíc",
+      "toppedUntil": "topováno do {{date}}"
+    },
     "done": "Akce je propagovaná, pozvánky jsou na cestě.",
     "facts": {
       "how": "Pozvánka přijde e-mailem a do zvonečku.",

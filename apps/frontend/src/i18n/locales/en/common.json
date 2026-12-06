@@ -583,6 +583,18 @@
     }
   },
   "eventPromotion": {
+    "care": {
+      "fewFigure": "< 5",
+      "first": "in the event lists",
+      "firstFigure": "1st",
+      "note": "only you can see this",
+      "promotedOn": "promoted on {{date}}",
+      "reached_few": "people nearby got an invitation",
+      "reached_one": "person nearby got an invitation",
+      "reached_other": "people nearby got an invitation",
+      "title": "This event gets extra care",
+      "toppedUntil": "topped until {{date}}"
+    },
     "done": "The event is promoted, the invitations are on their way.",
     "facts": {
       "how": "The invitation comes by e-mail and to the bell.",
