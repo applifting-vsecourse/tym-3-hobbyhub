@@ -1,3 +1,7 @@
+import {
+  ExternalGroupDto,
+  ExternalGroupsField,
+} from '@/modules/event/controllers/dto/external-group.dto';
 import { EVENT_PARTICIPANTS_LIMIT } from '@/modules/event/domain/event';
 import { ApiProperty } from '@nestjs/swagger';
 import { IsInt, Max, Min } from 'class-validator';
@@ -15,4 +19,10 @@ export class UpdateExternalSpotsDto {
   @Min(0)
   @Max(EVENT_PARTICIPANTS_LIMIT)
   externalOccupiedSpots!: number;
+
+  // #320: on the participants page the composition is edited beside the number.
+  @ExternalGroupsField(
+    'Left out: the event keeps its own, which then have to fit into the new number.',
+  )
+  externalGroups?: ExternalGroupDto[];
 }

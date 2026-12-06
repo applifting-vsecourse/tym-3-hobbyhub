@@ -1,4 +1,4 @@
-import { Gender } from '@/modules/event/domain/event';
+import { ExternalGroup, Gender } from '@/modules/event/domain/event';
 import {
   ageAt,
   computeParticipantStats,
@@ -9,6 +9,11 @@ const person = (
   birthYear: number | null,
   gender: Gender | null,
 ): StatsParticipant => ({ birthYear, gender });
+const group = (count: number, gender: Gender, age: number): ExternalGroup => ({
+  count,
+  gender,
+  age,
+});
 const EVENT_START = new Date('2026-10-22T17:00:00Z');
 
 describe('ageAt', () => {
@@ -29,6 +34,7 @@ describe('computeParticipantStats', () => {
   it('stays hidden below three participants', () => {
     const stats = computeParticipantStats(
       [person(1990, 'MALE'), person(1991, 'FEMALE')],
+      [],
       EVENT_START,
       4,
     );
@@ -39,6 +45,7 @@ describe('computeParticipantStats', () => {
   it('gives the median age, the gender split and the coverage', () => {
     const stats = computeParticipantStats(
       [person(1996, 'MALE'), person(1986, 'FEMALE'), person(1976, 'MALE')],
+      [],
       EVENT_START,
       5,
     );
@@ -60,6 +67,7 @@ describe('computeParticipantStats', () => {
         person(1995, 'MALE'),
         person(1988, 'MALE'),
       ],
+      [],
       EVENT_START,
       7,
     );
@@ -75,6 +83,7 @@ describe('computeParticipantStats', () => {
         person(1990, 'MALE'),
         person(1985, 'MALE'),
       ],
+      [],
       EVENT_START,
       4,
     );
@@ -90,6 +99,7 @@ describe('computeParticipantStats', () => {
         person(null, 'MALE'),
         person(1985, 'MALE'),
       ],
+      [],
       EVENT_START,
       4,
     );
@@ -105,6 +115,7 @@ describe('computeParticipantStats', () => {
         person(null, 'MALE'),
         person(1985, 'MALE'),
       ],
+      [],
       EVENT_START,
       6,
     );
@@ -115,5 +126,101 @@ describe('computeParticipantStats', () => {
       gender: { male: 2, female: 1, unknown: 3 },
     });
     expect(stats?.medianAge).toBe(36);
+  });
+
+  describe('people outside the app (ADR-0039)', () => {
+    it('counts every person of a group, before anyone joined from the app', () => {
+      const stats = computeParticipantStats(
+        [],
+        [group(3, 'MALE', 25), group(2, 'FEMALE', 30)],
+        EVENT_START,
+        5,
+      );
+
+      expect(stats).toEqual({
+        included: 5,
+        total: 5,
+        medianAge: 25,
+        gender: { male: 3, female: 2, unknown: 0 },
+      });
+    });
+
+    it('leaves the seats outside the groups unknown', () => {
+      const stats = computeParticipantStats(
+        [],
+        [group(3, 'FEMALE', 40)],
+        EVENT_START,
+        6,
+      );
+
+      expect(stats).toMatchObject({
+        included: 3,
+        total: 6,
+        gender: { male: 0, female: 3, unknown: 3 },
+      });
+    });
+
+    it('stays hidden below three people with a known age and gender', () => {
+      expect(
+        computeParticipantStats([], [group(2, 'MALE', 25)], EVENT_START, 4),
+      ).toBeNull();
+    });
+
+    it('leaves out one or two registered people, so the groups cannot be taken away from them', () => {
+      const stats = computeParticipantStats(
+        [person(1960, 'FEMALE'), person(1961, 'FEMALE')],
+        [group(3, 'MALE', 25)],
+        EVENT_START,
+        5,
+      );
+
+      expect(stats).toEqual({
+        included: 3,
+        total: 5,
+        medianAge: 25,
+        gender: { male: 3, female: 0, unknown: 2 },
+      });
+    });
+
+    it('does not let a group make up the three registered people', () => {
+      // Two registered people and a group of five: still only the group.
+      const stats = computeParticipantStats(
+        [person(1990, 'FEMALE'), person(1990, 'FEMALE'), person(null, 'MALE')],
+        [group(5, 'MALE', 30)],
+        EVENT_START,
+        8,
+      );
+
+      expect(stats?.included).toBe(5);
+      expect(stats?.gender).toEqual({ male: 5, female: 0, unknown: 3 });
+    });
+
+    it('adds three registered people to the groups, each with their own age', () => {
+      const stats = computeParticipantStats(
+        [person(1996, 'FEMALE'), person(1986, 'FEMALE'), person(1976, 'MALE')],
+        [group(2, 'MALE', 20)],
+        EVENT_START,
+        6,
+      );
+
+      // Ages 20, 20, 30, 40, 50.
+      expect(stats).toEqual({
+        included: 5,
+        total: 6,
+        medianAge: 30,
+        gender: { male: 3, female: 2, unknown: 1 },
+      });
+    });
+
+    it('never gives fewer than zero unknown seats', () => {
+      const stats = computeParticipantStats(
+        [],
+        [group(4, 'MALE', 25)],
+        EVENT_START,
+        3,
+      );
+
+      expect(stats?.gender?.unknown).toBe(0);
+    });
   });
 });

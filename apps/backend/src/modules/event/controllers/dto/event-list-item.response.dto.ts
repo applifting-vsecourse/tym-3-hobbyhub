@@ -195,15 +195,15 @@ class GenderSplitDto {
   female!: number;
 
   @ApiProperty({
-    description:
-      'Taken seats without a known gender, people outside the app included',
+    description: 'Taken seats the figures do not rest on: total minus included',
   })
   unknown!: number;
 }
 
 export class ParticipantStatsResponseDto {
   @ApiProperty({
-    description: 'Registered approved participants the figures rest on',
+    description:
+      'People the figures rest on (ADR-0039): those outside the app the organizer described, and the registered participants with a year of birth and a gender once there are at least three of them',
   })
   included!: number;
 
