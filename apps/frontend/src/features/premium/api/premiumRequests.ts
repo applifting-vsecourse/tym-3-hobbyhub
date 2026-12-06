@@ -20,6 +20,10 @@ export const getSubscription = async () =>
 export const getPayments = async () =>
   paymentsSchema.parse(await api.get("subscription/payments").json())
 
+/** #303, ADR-0041: closes the offer of premium for a week, on every device. */
+export const dismissPremiumTeaser = async () =>
+  subscriptionSchema.parse(await api.post("subscription/teaser/dismiss").json())
+
 /** Where to send the user: the payment gateway's page. */
 export const startCheckout = async () =>
   checkoutSchema.parse(await api.post("subscription/checkout").json())

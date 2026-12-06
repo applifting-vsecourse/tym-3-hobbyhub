@@ -18,6 +18,7 @@ import { useSession } from "@/features/auth/hooks/useSession"
 import { MyUpcomingEvents } from "@/features/event/components/MyUpcomingEvents"
 import { ProfilePrompt } from "@/features/onboarding/components/ProfilePrompt"
 import { PremiumSettingsLink } from "@/features/premium/components/PremiumSettingsLink"
+import { useIsPremium } from "@/features/premium/hooks/usePremium"
 import { profileQueryOptions } from "@/features/profile/api/profileQueryOptions"
 import { ProfileView } from "@/features/profile/components/ProfileView"
 
@@ -29,6 +30,8 @@ function ProfilePage() {
   const { t } = useTranslation()
   const profile = useQuery(profileQueryOptions())
   const { user } = useSession()
+  // #303: the owner sees their own premium badge, as others do.
+  const isPremium = useIsPremium()
   // The side panel and its requests only where there is room for it (#224).
   const isWide = useMediaQuery(WIDE_QUERY)
   // A stable function, so the list is not rebuilt on every render.
@@ -76,6 +79,7 @@ function ProfilePage() {
             <ProfileView
               profile={profile.data}
               activityLabel={activityLabel}
+              isPremium={isPremium}
               aside={
                 isWide && user ? (
                   <MyUpcomingEvents

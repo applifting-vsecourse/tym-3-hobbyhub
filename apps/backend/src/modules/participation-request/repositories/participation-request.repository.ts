@@ -30,7 +30,7 @@ import {
   EventStateViolation,
   eventStateViolation,
   JoinRuleViolation,
-  ParticipantPage,
+  ParticipantRecordPage,
   ParticipationRequest,
   PendingRequestPage,
   SeatStatus,
@@ -390,7 +390,7 @@ export class ParticipationRequestRepository {
     status: SeatStatus,
     page: Page,
     hiddenUserIds: string[] = [],
-  ): Promise<ParticipantPage> {
+  ): Promise<ParticipantRecordPage> {
     if (status === 'APPROVED') {
       return this.getSeats(eventId, page, hiddenUserIds);
     }
@@ -403,7 +403,7 @@ export class ParticipationRequestRepository {
     eventId: string,
     page: Page,
     hiddenUserIds: string[],
-  ): Promise<ParticipantPage> {
+  ): Promise<ParticipantRecordPage> {
     const where = {
       eventId,
       status: ParticipationStatus.APPROVED,
@@ -460,7 +460,7 @@ export class ParticipationRequestRepository {
     eventId: string,
     page: Page,
     hiddenUserIds: string[],
-  ): Promise<ParticipantPage> {
+  ): Promise<ParticipantRecordPage> {
     const where = {
       eventId,
       status: ParticipationStatus.CANCELLED,

@@ -1,7 +1,8 @@
-import { useCallback, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { createFileRoute, Link, useLocation, useNavigate } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
+import { toast } from "sonner"
 import { z } from "zod"
 
 import { AppShell } from "@/app/AppShell"
@@ -50,7 +51,16 @@ import {
   type RequestSheetStep,
 } from "@/features/participation-request/components/ParticipationRequestSheet"
 import { decisionMessageOf, ownSeatView } from "@/features/participation-request/lib/joinPanel"
-import { useIsPremium } from "@/features/premium/hooks/usePremium"
+import {
+  PromoteEventOffer,
+  PromotionTeaser,
+} from "@/features/premium/components/PremiumFeatureOffers"
+import { useSubscription } from "@/features/premium/hooks/usePremium"
+import {
+  clearPremiumReturn,
+  hasPaid,
+  peekPremiumReturn,
+} from "@/features/premium/lib/premiumReturn"
 import { eventRatingStateQueryOptions } from "@/features/rating/api/ratingQueryOptions"
 import { RateOrganizerPrompt } from "@/features/rating/components/RateOrganizerPrompt"
 import { RateParticipantsPrompt } from "@/features/rating/components/RateParticipantsPrompt"
@@ -138,11 +148,40 @@ function EventDetailPage() {
   const isMainOrganizer = user !== null && user.id === event?.organizerId
   // #300: promoting is for the main organizer with premium; everyone else does
   // not see it. Asked only for them.
-  const hasPremium = useIsPremium({ isEnabled: isMainOrganizer })
+  const subscription = useSubscription({ isEnabled: isMainOrganizer })
+  const hasPremium = subscription?.isPremium ?? false
   const canPromote = isMainOrganizer && hasPremium
+  // #303: without premium the same button offers it; only once it is known,
+  // so a member never sees the offer flash by. Not on a private or hidden
+  // event, which is not promoted.
+  const canOfferPromotion =
+    isMainOrganizer && subscription !== undefined && !hasPremium && !isPrivate && !isHidden
   // F-05.10: edit and cancel only for the organizer, and only until the start.
   const hasOrganizerActions =
     isMainOrganizer && event?.status === "PUBLISHED" && event.startAt > new Date()
+  // #303, ADR-0041: the card under the roster, unless it was closed this week.
+  const teaserHiddenUntil = subscription?.teaserHiddenUntil
+  const hasPromotionTeaser =
+    canOfferPromotion &&
+    hasOrganizerActions &&
+    (teaserHiddenUntil == null || teaserHiddenUntil <= new Date())
+  // #303: back from paying for premium to promote this event: the promotion
+  // opens at once; a payment that did not go through is said so.
+  const [premiumReturn] = useState(() => peekPremiumReturn(location.href, "promote"))
+  const hasJustPaid = premiumReturn !== null && hasPaid(premiumReturn.outcome)
+  useEffect(() => {
+    if (!premiumReturn) return
+    clearPremiumReturn()
+    // One toast however often the effect runs (StrictMode).
+    const id = "premium-return"
+    if (hasPaid(premiumReturn.outcome)) {
+      toast.success(t("eventPromotion.offer.returned"), { id })
+    } else if (premiumReturn.outcome === "CANCELLED") {
+      toast(t("premium.featureOffer.returned.cancelled"), { id })
+    } else {
+      toast.error(t("premium.featureOffer.returned.failed"), { id })
+    }
+  }, [premiumReturn, t])
   // #301: the invite link of a private event, for any of its organizers until
   // it ends.
   const inviteAction =
@@ -361,6 +400,7 @@ function EventDetailPage() {
                 />
               ) : undefined
             }
+            premiumTeaser={hasPromotionTeaser ? <PromotionTeaser /> : undefined}
             organizerActions={
               hasOrganizerActions && user ? (
                 <OrganizerActions
@@ -368,9 +408,10 @@ function EventDetailPage() {
                   canEdit={!isHidden}
                   surface="dark"
                   promoteAction={
-                    inviteAction || canPromote ? (
+                    inviteAction || canPromote || canOfferPromotion ? (
                       // The premium tools together: the invite link of a
-                      // private event (#301), then the promotion (#300).
+                      // private event (#301), then the promotion (#300), or
+                      // its offer to someone without premium (#303).
                       <>
                         {inviteAction}
                         {canPromote ? (
@@ -379,7 +420,10 @@ function EventDetailPage() {
                             userId={user.id}
                             surface="dark"
                             onPromoted={() => void refreshEvent()}
+                            isInitiallyOpen={hasJustPaid}
                           />
+                        ) : canOfferPromotion ? (
+                          <PromoteEventOffer surface="dark" />
                         ) : null}
                       </>
                     ) : undefined
