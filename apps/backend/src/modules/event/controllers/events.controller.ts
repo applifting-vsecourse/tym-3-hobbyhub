@@ -152,6 +152,7 @@ export class EventsController {
       minParticipants: body.minParticipants,
       maxParticipants: body.maxParticipants,
       externalOccupiedSpots: body.externalOccupiedSpots,
+      externalGroups: body.externalGroups,
       contributionAmount: body.contributionAmount,
       contributionNote: body.contributionNote,
       contact: body.contact,
@@ -247,13 +248,13 @@ export class EventsController {
   @ApiCookieAuth()
   @ApiOperation({
     summary:
-      'Change the seats taken outside the app, until the event starts (F-05.6)',
+      'Change the seats taken outside the app and who those people are, until the event starts (F-05.6, #320)',
   })
   @ApiResponse({ status: 200, type: EventResponseDto })
   @ApiResponse({
     status: 400,
     description:
-      'Invalid number, or refused; `violations` says why: EVENT_NOT_CHANGEABLE, MAX_BELOW_OCCUPIED',
+      'Invalid input, or refused; `violations` says why: EVENT_NOT_CHANGEABLE, MAX_BELOW_OCCUPIED, EXTERNAL_GROUPS_ABOVE_OCCUPIED (the groups hold more people than the seats)',
   })
   @ApiResponse({ status: 401, description: 'Not signed in' })
   @ApiResponse({
@@ -268,7 +269,10 @@ export class EventsController {
     const event = await this.eventsService.updateExternalOccupiedSpots(
       user,
       id,
-      body.externalOccupiedSpots,
+      {
+        externalOccupiedSpots: body.externalOccupiedSpots,
+        externalGroups: body.externalGroups,
+      },
     );
     return EventResponseDto.fromDomain(event);
   }
@@ -281,7 +285,7 @@ export class EventsController {
   @ApiResponse({
     status: 400,
     description:
-      'Invalid input, broken rule, event already started, or capacity below the occupied seats',
+      'Invalid input, broken rule, event already started, capacity below the occupied seats, or groups outside the app holding more people than their seats (#320)',
   })
   @ApiResponse({ status: 401, description: 'Not signed in' })
   @ApiResponse({ status: 403, description: 'Not the organizer' })
@@ -315,6 +319,7 @@ export class EventsController {
       minParticipants: body.minParticipants,
       maxParticipants: body.maxParticipants,
       externalOccupiedSpots: body.externalOccupiedSpots,
+      externalGroups: body.externalGroups,
       contributionAmount: body.contributionAmount,
       contributionNote: body.contributionNote,
       contact: body.contact,
