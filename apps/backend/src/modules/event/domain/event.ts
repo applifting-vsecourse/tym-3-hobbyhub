@@ -1003,6 +1003,8 @@ export type AdminEventDetail = {
     toppedAt: Date;
     toppedBy: { id: string; name: string };
     isActive: boolean;
+    // #299, ADR-0038: paid for over the monthly limit.
+    isPaid: boolean;
   } | null;
   participants: AdminEventParticipant[];
 };

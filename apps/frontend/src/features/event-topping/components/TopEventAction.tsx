@@ -13,12 +13,14 @@ import { PremiumFacts } from "@/components/hobbyhub/PremiumFacts"
 import { ResponsiveSheet } from "@/components/hobbyhub/ResponsiveSheet"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import { formatMoney } from "@/lib/formatMoney"
 
 import {
   myToppingsQueryOptions,
   ToppingRefusedError,
 } from "@/features/event-topping/api/eventToppingRequests"
 import type { ToppingAllowance } from "@/features/event-topping/api/eventToppingSchemas"
+import { useStartToppingCheckout } from "@/features/event-topping/hooks/useStartToppingCheckout"
 import { useTopEvent } from "@/features/event-topping/hooks/useTopEvent"
 
 type TopEventActionProps = {
@@ -42,8 +44,9 @@ const FACTS: { icon: LucideIcon; key: "first" | "until" | "label" }[] = [
 /**
  * #298, ADR-0037: "Topovat akci" among the organizer's tools, and the premium
  * sheet behind it. The gold header says until when the event goes first; the
- * body what topping does and how many toppings the paid month has left. With
- * none left, or without premium, it says why and leads on instead.
+ * body what topping does and how many toppings the paid month has left.
+ * Without premium it says why and leads to it. #299, ADR-0038: with the
+ * month's spent, it offers one more for a price, paid at the gateway.
  */
 export function TopEventAction({
   event,
@@ -56,16 +59,24 @@ export function TopEventAction({
   const [isOpen, setIsOpen] = useState(false)
   const overview = useQuery(myToppingsQueryOptions(userId))
   const topEvent = useTopEvent(event.id)
+  const checkout = useStartToppingCheckout(event.id)
   const allowance = overview.data?.allowance
   const canTop =
     !event.isTopped && allowance !== undefined && allowance !== null && allowance.remaining > 0
+  const canBuy =
+    !event.isTopped && allowance !== undefined && allowance !== null && allowance.remaining <= 0
+  const price = overview.data
+    ? formatMoney(overview.data.price.amount, overview.data.price.currency, i18n.resolvedLanguage)
+    : ""
+  // Whichever was tried last says what went wrong.
+  const failure = topEvent.error ?? checkout.error
 
   // Right after creating the event: offer it once the allowance is known,
   // unless there is nothing to offer, then let the page drop the offer.
   const [isOfferHandled, setIsOfferHandled] = useState(false)
   if (isOffered && !isOfferHandled && !overview.isPending) {
     setIsOfferHandled(true)
-    if (canTop) setIsOpen(true)
+    if (canTop || canBuy) setIsOpen(true)
   }
   useEffect(() => {
     if (isOfferHandled && isOffered) onOfferShown?.()
@@ -92,6 +103,7 @@ export function TopEventAction({
         className="w-full"
         onClick={() => {
           topEvent.reset()
+          checkout.reset()
           setIsOpen(true)
         }}
       >
@@ -102,7 +114,7 @@ export function TopEventAction({
         onOpenChange={setIsOpen}
         title={t("eventTopping.title")}
         premium={
-          event.isTopped || canTop
+          event.isTopped || canTop || canBuy
             ? {
                 figure: t("eventTopping.until", { date: until }),
                 text: t(event.isTopped ? "eventTopping.isFirst" : "eventTopping.willBeFirst"),
@@ -120,6 +132,19 @@ export function TopEventAction({
               {topEvent.isPending ? <Loader2 className="size-4 animate-spin" /> : null}
               {t("eventTopping.submit")}
             </Button>
+          ) : canBuy ? (
+            <Button
+              type="button"
+              className="w-full"
+              // Stays busy while the browser leaves for the gateway.
+              disabled={checkout.isPending || checkout.isSuccess}
+              onClick={() => checkout.mutate()}
+            >
+              {checkout.isPending || checkout.isSuccess ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : null}
+              {t("eventTopping.paid.submit", { price })}
+            </Button>
           ) : allowance === null ? (
             <Button
               asChild
@@ -131,14 +156,14 @@ export function TopEventAction({
         }
       >
         <div className="flex flex-col gap-4">
-          {topEvent.isError ? (
+          {failure ? (
             <Alert variant="destructive">
               <AlertDescription>
-                {topEvent.error instanceof ToppingRefusedError
-                  ? t(`eventTopping.violations.${topEvent.error.violations[0]}`, {
+                {failure instanceof ToppingRefusedError
+                  ? t(`eventTopping.violations.${failure.violations[0]}`, {
                       date: formatDate(i18n.resolvedLanguage, allowance?.renewsAt),
                     })
-                  : t("eventTopping.failed")}
+                  : t(checkout.isError ? "eventTopping.paid.failed" : "eventTopping.failed")}
               </AlertDescription>
             </Alert>
           ) : null}
@@ -168,6 +193,7 @@ export function TopEventAction({
             <ToppingState
               allowance={allowance ?? null}
               isTopped={event.isTopped}
+              price={price}
             />
           )}
         </div>
@@ -182,9 +208,12 @@ const formatDate = (language: string | undefined, date: Date | undefined) =>
 function ToppingState({
   allowance,
   isTopped,
+  price,
 }: {
   allowance: ToppingAllowance | null
   isTopped: boolean
+  /** #299: one more topping once the month's are spent, formatted. */
+  price: string
 }) {
   const { t, i18n } = useTranslation()
 
@@ -216,22 +245,29 @@ function ToppingState({
     )
   }
 
+  const facts = (
+    <PremiumFacts
+      facts={FACTS.map(({ icon, key }) => ({ icon, text: t(`eventTopping.facts.${key}`) }))}
+    />
+  )
+
+  // #299, ADR-0038: the month's are spent; one more is paid for.
   if (allowance.remaining <= 0) {
     return (
       <>
         <p className="typo-body text-foreground">
-          {t("eventTopping.violations.NO_TOPPING_LEFT", { date: renewsOn })}
+          {t("eventTopping.paid.offer", { date: renewsOn, price })}
         </p>
+        {facts}
         {allowanceRow}
+        <p className="typo-small text-muted-foreground">{t("eventTopping.paid.once")}</p>
       </>
     )
   }
 
   return (
     <>
-      <PremiumFacts
-        facts={FACTS.map(({ icon, key }) => ({ icon, text: t(`eventTopping.facts.${key}`) }))}
-      />
+      {facts}
       {allowanceRow}
       <p className="typo-small text-muted-foreground">{t("eventTopping.once")}</p>
     </>

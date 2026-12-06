@@ -14,6 +14,8 @@ import { Button } from "@/components/ui/button"
 import { FormControl, FormField, FormItem, FormLabel } from "@/components/ui/form"
 import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { formatMoney } from "@/lib/formatMoney"
+import { goTo } from "@/lib/redirect"
 
 import {
   cancelMockCheckout,
@@ -21,10 +23,15 @@ import {
   payMockCheckout,
 } from "@/features/premium/api/premiumRequests"
 import type { MockCheckout as Checkout } from "@/features/premium/api/premiumSchemas"
-import { formatMoney } from "@/features/premium/lib/formatMoney"
-import { goTo } from "@/features/premium/lib/redirect"
 
 const schema = z.object({ cardNumber: z.string().min(1) })
+
+// What the page says is paid for, in the user's language.
+const PURPOSE_KEYS = {
+  PREMIUM: "premium.gateway.purpose.subscription",
+  CARD_VERIFICATION: "premium.gateway.purpose.verification",
+  EVENT_TOPPING: "premium.gateway.purpose.topping",
+} as const satisfies Record<Checkout["purpose"], string>
 
 type MockCheckoutValues = z.infer<typeof schema>
 
@@ -144,15 +151,9 @@ function CheckoutForm({
     >
       <div className="flex flex-col gap-1">
         {/* The shop's description comes in one language; the page says it in the user's. */}
-        <span className="typo-body text-muted-foreground">
-          {t(
-            checkout.isVerification
-              ? "premium.gateway.purpose.verification"
-              : "premium.gateway.purpose.subscription",
-          )}
-        </span>
+        <span className="typo-body text-muted-foreground">{t(PURPOSE_KEYS[checkout.purpose])}</span>
         <span className="typo-h2 text-foreground">{amount}</span>
-        {checkout.isVerification ? (
+        {checkout.purpose === "CARD_VERIFICATION" ? (
           <span className="typo-small text-muted-foreground">
             {t("premium.gateway.verification")}
           </span>

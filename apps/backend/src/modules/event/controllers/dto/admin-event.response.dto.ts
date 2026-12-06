@@ -137,6 +137,12 @@ export class AdminEventToppingResponseDto {
     description: 'Still puts the event first: it has not started yet',
   })
   isActive!: boolean;
+
+  @ApiProperty({
+    description:
+      'Paid for over the monthly limit (#299), not one premium includes',
+  })
+  isPaid!: boolean;
 }
 
 export class AdminEventDetailResponseDto {
@@ -202,6 +208,7 @@ export class AdminEventDetailResponseDto {
           name: detail.topping.toppedBy.name,
         },
         isActive: detail.topping.isActive,
+        isPaid: detail.topping.isPaid,
       },
       participants: detail.participants.map((participant) => ({
         userId: participant.userId,

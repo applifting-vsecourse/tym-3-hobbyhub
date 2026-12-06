@@ -758,4 +758,52 @@ describe('NotificationsService', () => {
       error.mockRestore();
     });
   });
+
+  // #309, ADR-0042.
+  describe("the owner's premium", () => {
+    it('tells only the owner, with until when premium runs', async () => {
+      const { repository, emails, service } = setup();
+
+      await service.notifyPremium({
+        type: 'PREMIUM_RENEWAL_FAILED',
+        owner: { id: 'u1' },
+        premiumUntil: new Date('2030-02-15T12:00:00Z'),
+      });
+
+      expect(repository.createForRecipients).toHaveBeenCalledWith({
+        type: 'PREMIUM_RENEWAL_FAILED',
+        recipientIds: ['u1'],
+        actorId: null,
+        payload: { premiumUntil: '2030-02-15T12:00:00.000Z' },
+      });
+      expect(emails.queueFor).toHaveBeenCalledWith(['n1']);
+    });
+
+    it('carries nothing for a new card', async () => {
+      const { repository, service } = setup();
+
+      await service.notifyPremium({
+        type: 'PREMIUM_CARD_CHANGED',
+        owner: { id: 'u1' },
+        premiumUntil: null,
+      });
+
+      expect(repository.createForRecipients).toHaveBeenCalledWith(
+        expect.objectContaining({ payload: {} }),
+      );
+    });
+
+    it('never throws, the payment is decided already', async () => {
+      const { repository, service } = setup();
+      repository.createForRecipients.mockRejectedValue(new Error('db'));
+
+      await expect(
+        service.notifyPremium({
+          type: 'PREMIUM_PAID',
+          owner: { id: 'u1' },
+          premiumUntil: null,
+        }),
+      ).resolves.toBeUndefined();
+    });
+  });
 });

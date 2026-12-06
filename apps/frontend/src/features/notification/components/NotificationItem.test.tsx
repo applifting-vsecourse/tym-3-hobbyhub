@@ -39,6 +39,7 @@ const aFriendRequest = (
   reminder: null,
   reason: null,
   ratingPrompt: null,
+  premiumUntil: null,
   ...overrides,
 })
 
@@ -204,5 +205,24 @@ describe("NotificationItem, a message from the organizer (#329)", () => {
     ).toBeInTheDocument()
     expect(document.body.querySelector("b")).toBeNull()
     expect(document.body.querySelector('a[href="https://example.com"]')).toBeNull()
+  })
+})
+
+describe("NotificationItem, the recipient's premium (#309)", () => {
+  it("leads to the page of premium", async () => {
+    await renderItem(
+      aFriendRequest("PENDING", {
+        type: "PREMIUM_RENEWAL_FAILED",
+        actor: null,
+        friendRequest: null,
+        premiumUntil: new Date(2030, 1, 15, 12, 0),
+      }),
+    )
+
+    expect(
+      await screen.findByRole("link", {
+        name: /Platba za další měsíc HobbyHub Premium se nepovedla/,
+      }),
+    ).toHaveAttribute("href", "/premium")
   })
 })

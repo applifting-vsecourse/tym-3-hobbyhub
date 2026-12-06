@@ -127,6 +127,7 @@
       "topping": "Topování",
       "toppingActive": "topováno {{date}}, platí do začátku akce",
       "toppingEnded": "topováno {{date}}, skončilo začátkem akce",
+      "toppingPaid": "zaplaceno nad měsíční limit",
       "waitlistPosition": "{{status}}, {{position}}. v pořadí"
     },
     "eventStatus": {
@@ -692,6 +693,20 @@
     "once": "Každou akci jde topovat jen jednou. Když ji pak zrušíte, topování se nevrací.",
     "open": "Topovat akci",
     "openTopped": "Topování akce",
+    "paid": {
+      "failed": "Platbu se nepodařilo zahájit. Zkuste to prosím znovu.",
+      "offer": "Všechna topování tohoto měsíce jsou využitá, další budete mít {{date}}. Tuto akci můžete topovat hned za {{price}}.",
+      "once": "Platí se jen za tuto akci a jen jednou. Když ji pak zrušíte, peníze se nevracejí. Kdyby ji během placení už nešlo topovat, peníze vám vrátíme.",
+      "outcome": {
+        "CANCELLED": "Platbu jste zrušili. Akce není topovaná a nic jste nezaplatili.",
+        "FAILED": "Platba neprošla, akce není topovaná. Zkuste to znovu, třeba s jinou kartou.",
+        "REFUNDED": "Platba prošla, ale akci už nešlo topovat: mezitím začala, byla zrušena nebo skryta, už je topovaná, nebo vám skončilo premium. Peníze vám vracíme.",
+        "SUCCEEDED": "Zaplaceno. Akce je topovaná až do svého začátku.",
+        "error": "Výsledek platby se nepodařilo ověřit. Jestli je akce topovaná, uvidíte na stránce Premium v přehledu topování.",
+        "finishing": "Dokončujeme platbu…"
+      },
+      "submit": "Zaplatit {{price}} a topovat"
+    },
     "remaining_few": "Do {{date}} vám zbývají {{count}} topování z {{limit}}.",
     "remaining_one": "Do {{date}} vám zbývá {{count}} topování z {{limit}}.",
     "remaining_other": "Do {{date}} vám zbývá {{count}} topování z {{limit}}.",
@@ -704,12 +719,14 @@
     "usage": {
       "empty": "Žádnou akci právě netopujete. Topovat ji můžete v jejím detailu.",
       "loadError": "Využití topování se nepodařilo načíst.",
+      "paid": "Zaplacené",
       "title": "Topování akcí",
       "until": "Topovaná do začátku, {{date}}"
     },
     "violations": {
       "ALREADY_TOPPED": "Akce už je topovaná, podruhé to nejde.",
       "EVENT_NOT_TOPPABLE": "Topovat jde jen veřejnou akci, která ještě nezačala.",
+      "INCLUDED_TOPPING_LEFT": "Dokud vám zbývá topování v ceně Premium, použije se to.",
       "NOT_PREMIUM": "Topování je součástí HobbyHub Premium.",
       "NO_TOPPING_LEFT": "Všechna topování tohoto měsíce jsou využitá. Další budete mít {{date}}."
     },
@@ -2403,6 +2420,23 @@
         "group": "{{name}} žádá o členství ve skupině {{title}}"
       },
       "PARTICIPANT_CANCELLED": "{{name}} zrušil(a) svoji účast na akci {{title}}",
+      "PREMIUM_CARD_CHANGED": "Karta pro platby za HobbyHub Premium se změnila.",
+      "PREMIUM_ENDING": {
+        "dated": "HobbyHub Premium ti skončí {{date}}. Zrušení můžeš do té doby vzít zpět.",
+        "undated": "HobbyHub Premium ti brzy skončí. Zrušení můžeš do té doby vzít zpět."
+      },
+      "PREMIUM_PAID": {
+        "dated": "Zaplaceno. HobbyHub Premium máš do {{date}}.",
+        "undated": "Zaplaceno. HobbyHub Premium máš aktivní."
+      },
+      "PREMIUM_RENEWAL_FAILED": {
+        "dated": "Platba za další měsíc HobbyHub Premium se nepovedla. Premium ti zůstane do {{date}}.",
+        "undated": "Platba za další měsíc HobbyHub Premium se nepovedla. Premium ti zůstane do konce zaplaceného období."
+      },
+      "PREMIUM_RENEWED": {
+        "dated": "Předplatné se obnovilo, HobbyHub Premium máš do {{date}}.",
+        "undated": "Předplatné HobbyHub Premium se obnovilo."
+      },
       "RATING_PROMPT": {
         "FIRST": "Jak se ti líbila akce {{title}}? Ohodnoť organizátora, můžeš do {{until}}",
         "LAST_CALL": "Poslední den na ohodnocení organizátora akce {{title}}, můžeš do {{until}}"
@@ -2776,6 +2810,7 @@
       "processing": "Ověřujeme platbu u banky…",
       "purpose": {
         "subscription": "HobbyHub Premium – předplatné na 1 měsíc",
+        "topping": "HobbyHub – topování akce",
         "verification": "HobbyHub Premium – ověření karty"
       },
       "testDescription": "Tahle brána placení jen předvádí. Vyberte testovací kartu a zaplaťte, nebo platbu zrušte.",
@@ -2805,14 +2840,16 @@
       "succeeded": "Zaplaceno. Premium máte do {{date}}."
     },
     "payments": {
-      "empty": "Zatím jste za premium nic neplatili. Každá platba se objeví tady.",
+      "empty": "Zatím jste nic nezaplatili. Každá platba se objeví tady.",
       "failed": "Zamítnuto",
       "loadError": "Platby se nepodařilo načíst.",
       "loading": "Načítáme platby",
       "paid": "Zaplaceno",
       "period": "{{from}} – {{to}}",
       "title": "Platby",
+      "toppingOf": "Topování akce {{title}}",
       "type": {
+        "EVENT_TOPPING": "Topování akce",
         "INITIAL": "Předplatné na měsíc",
         "RENEWAL": "Obnovení předplatného"
       }

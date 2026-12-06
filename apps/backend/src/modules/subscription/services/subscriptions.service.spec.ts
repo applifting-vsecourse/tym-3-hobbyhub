@@ -1,3 +1,4 @@
+import { NotificationsService } from '@/modules/notification/services/notifications.service';
 import {
   addMonth,
   Payment,
@@ -15,7 +16,7 @@ import { mock, MockProxy } from 'jest-mock-extended';
 import { SubscriptionRefundsService } from './subscription-refunds.service';
 import { SubscriptionsService } from './subscriptions.service';
 
-// #297, ADR-0032.
+// #297, ADR-0032; #309, ADR-0042: what the owner hears.
 
 const NOW = new Date('2030-01-15T12:00:00Z');
 const DAY = 24 * 60 * 60 * 1000;
@@ -45,6 +46,7 @@ const pending: Payment = {
   periodEnd: null,
   createdAt: NOW,
   decidedAt: null,
+  event: null,
 };
 
 const result = (extra: Partial<CheckoutResult> = {}): CheckoutResult => ({
@@ -64,6 +66,7 @@ describe('SubscriptionsService', () => {
     repository: MockProxy<SubscriptionRepository>;
     gateway: MockProxy<PaymentGateway>;
     refunds: MockProxy<SubscriptionRefundsService>;
+    notifications: MockProxy<NotificationsService>;
     service: SubscriptionsService;
   } => {
     const repository = mock<SubscriptionRepository>();
@@ -72,7 +75,7 @@ describe('SubscriptionsService', () => {
     repository.findPayment.mockResolvedValue(pending);
     repository.findAccountStatus.mockResolvedValue('ACTIVE');
     repository.decidePayment.mockResolvedValue('APPLIED');
-    repository.decideCardVerification.mockResolvedValue(true);
+    repository.decideCardVerification.mockResolvedValue('CARD_SAVED');
     repository.setCancelAtPeriodEnd.mockResolvedValue(true);
     repository.findTeaserDismissal.mockResolvedValue(null);
     const gateway = mock<PaymentGateway>();
@@ -83,11 +86,19 @@ describe('SubscriptionsService', () => {
     gateway.verifyCheckoutResult.mockResolvedValue(result());
     const refunds = mock<SubscriptionRefundsService>();
     refunds.refund.mockResolvedValue(true);
+    const notifications = mock<NotificationsService>();
     return {
       repository,
       gateway,
       refunds,
-      service: new SubscriptionsService(repository, gateway, refunds, config),
+      notifications,
+      service: new SubscriptionsService(
+        repository,
+        gateway,
+        refunds,
+        config,
+        notifications,
+      ),
     };
   };
 
@@ -155,7 +166,7 @@ describe('SubscriptionsService', () => {
           amount: 9900,
           currency: 'CZK',
           returnUrl: 'http://front.test/premium',
-          isVerification: false,
+          purpose: 'PREMIUM',
         }),
       );
       expect(repository.setCheckoutId).toHaveBeenCalledWith('pay1', 'cs1');
@@ -387,7 +398,10 @@ describe('SubscriptionsService', () => {
         currency: 'CZK',
       });
       expect(gateway.createCheckout).toHaveBeenCalledWith(
-        expect.objectContaining({ amount: 100, isVerification: true }),
+        expect.objectContaining({
+          amount: 100,
+          purpose: 'CARD_VERIFICATION',
+        }),
       );
     });
 
@@ -451,7 +465,7 @@ describe('SubscriptionsService', () => {
     it('does not refund twice when the same result comes again', async () => {
       const { service, repository, refunds } = setup(subscription());
       repository.findPayment.mockResolvedValue(verification);
-      repository.decideCardVerification.mockResolvedValue(false);
+      repository.decideCardVerification.mockResolvedValue('ALREADY_DECIDED');
 
       await service.completeCheckout(user, 'token', NOW);
       expect(refunds.refund).not.toHaveBeenCalled();
@@ -478,6 +492,88 @@ describe('SubscriptionsService', () => {
       await expect(
         service.completeCheckout(user, 'token', NOW),
       ).resolves.toMatchObject({ outcome: 'SUCCEEDED' });
+    });
+  });
+
+  describe('telling the owner (#309)', () => {
+    it('confirms premium bought, with until when it runs', async () => {
+      const { service, repository, notifications } = setup();
+      repository.findSubscription.mockResolvedValue(subscription());
+
+      await service.completeCheckout(user, 'token', NOW);
+      expect(notifications.notifyPremium).toHaveBeenCalledWith({
+        type: 'PREMIUM_PAID',
+        owner: user,
+        premiumUntil: later(20 * DAY),
+      });
+    });
+
+    it('tells nothing for the same result again, a refund or a declined card', async () => {
+      const again = setup(subscription());
+      again.repository.decidePayment.mockResolvedValue('ALREADY_DECIDED');
+      await again.service.completeCheckout(user, 'token', NOW);
+      expect(again.notifications.notifyPremium).not.toHaveBeenCalled();
+
+      const refunded = setup(subscription());
+      refunded.repository.decidePayment.mockResolvedValue('REFUND_DUE');
+      await refunded.service.completeCheckout(user, 'token', NOW);
+      expect(refunded.notifications.notifyPremium).not.toHaveBeenCalled();
+
+      const declined = setup();
+      declined.gateway.verifyCheckoutResult.mockResolvedValue(
+        result({ outcome: 'FAILED', paymentMethodId: null }),
+      );
+      await declined.service.completeCheckout(user, 'token', NOW);
+      expect(declined.notifications.notifyPremium).not.toHaveBeenCalled();
+    });
+
+    const verification: Payment = {
+      ...pending,
+      type: 'CARD_VERIFICATION',
+      amount: 100,
+    };
+
+    it('tells of a new card once', async () => {
+      const { service, repository, notifications } = setup(subscription());
+      repository.findPayment.mockResolvedValue(verification);
+
+      await service.completeCheckout(user, 'token', NOW);
+      expect(notifications.notifyPremium).toHaveBeenCalledWith({
+        type: 'PREMIUM_CARD_CHANGED',
+        owner: user,
+        premiumUntil: null,
+      });
+
+      notifications.notifyPremium.mockClear();
+      repository.decideCardVerification.mockResolvedValue('ALREADY_DECIDED');
+      await service.completeCheckout(user, 'token', NOW);
+      expect(notifications.notifyPremium).not.toHaveBeenCalled();
+    });
+
+    // Review of #341: the subscription stopped renewing before the card was
+    // paid for, so the card was not saved.
+    it('tells nothing of a card that was not saved, but refunds it', async () => {
+      const { service, repository, notifications, refunds } =
+        setup(subscription());
+      repository.findPayment.mockResolvedValue(verification);
+      repository.decideCardVerification.mockResolvedValue('NOT_SAVED');
+
+      await service.completeCheckout(user, 'token', NOW);
+      expect(notifications.notifyPremium).not.toHaveBeenCalled();
+      expect(refunds.refund).toHaveBeenCalled();
+    });
+
+    it('tells nothing of a declined card', async () => {
+      const { service, repository, gateway, notifications } =
+        setup(subscription());
+      repository.findPayment.mockResolvedValue(verification);
+      repository.decideCardVerification.mockResolvedValue('NOT_SAVED');
+      gateway.verifyCheckoutResult.mockResolvedValue(
+        result({ outcome: 'FAILED', paymentMethodId: null, cardLast4: null }),
+      );
+
+      await service.completeCheckout(user, 'token', NOW);
+      expect(notifications.notifyPremium).not.toHaveBeenCalled();
     });
   });
 });

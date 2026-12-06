@@ -79,6 +79,13 @@ enum NotificationType {
   // #300, ADR-0034: an organizer with premium promotes their event to people
   // who like its activity and live within reach of it.
   EVENT_PROMOTED
+  // #309, ADR-0042: the owner's own premium: bought, renewed, a renewal that
+  // failed, a cancelled one about to end, a new card for the renewals.
+  PREMIUM_PAID
+  PREMIUM_RENEWED
+  PREMIUM_RENEWAL_FAILED
+  PREMIUM_ENDING
+  PREMIUM_CARD_CHANGED
   // #329, ADR-0040: an organizer wrote to the approved participants.
   EVENT_MESSAGE
 
@@ -467,6 +474,8 @@ model Event {
   messages              EventMessage[]
   // #298, ADR-0037: topped by its organizer; first in the lists until it starts.
   topping               EventTopping?
+  // #299, ADR-0038: payments for topping this event over the monthly limit.
+  toppingPayments       Payment[]
 
   @@index([organizerId])
   @@index([activityId])
@@ -744,6 +753,8 @@ enum PaymentType {
   RENEWAL
   // 1 Kč charged to check a new card and refunded at once; not in the history.
   CARD_VERIFICATION
+  // #299, ADR-0038: one topping of one event over the monthly limit.
+  EVENT_TOPPING
 }
 
 enum PaymentStatus {
@@ -1259,6 +1270,9 @@ model Subscription {
   paymentMethodId    String?            @db.VarChar(100)
   // The last four digits of that card, which only the owner sees.
   paymentMethodLast4 String?            @db.VarChar(4)
+  // #309, ADR-0042: the period end the "premium ends soon" notice went out
+  // for, so a cancelled subscription is told once per period.
+  endingNoticeFor    DateTime?
   createdAt          DateTime           @default(now())
   updatedAt          DateTime           @updatedAt
 
@@ -1300,6 +1314,12 @@ model Payment {
   gatewayPaymentId  String?       @db.VarChar(100)
   createdAt         DateTime      @default(now())
   decidedAt         DateTime?
+  // #299, ADR-0038: the event an EVENT_TOPPING pays for, and only there
+  // (CHECK payment_event_when_topping). Kept as history if the event goes.
+  event             Event?        @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  eventId           String?
+  // The topping it paid for, once decided.
+  topping           EventTopping?
 
   @@index([userId, createdAt])
   @@map("payment")
@@ -1318,6 +1338,10 @@ model EventTopping {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId    String
   createdAt DateTime @default(now())
+  // #299, ADR-0038: the payment for a topping over the monthly limit; null
+  // for one of the toppings premium includes, which alone count to it.
+  payment   Payment? @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+  paymentId String?  @unique
 
   @@index([userId, createdAt])
   @@map("event_topping")

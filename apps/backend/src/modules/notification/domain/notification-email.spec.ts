@@ -492,4 +492,49 @@ describe('notificationEmailOf', () => {
       notificationEmailOf(aNotification({ event: null, group: null })),
     ).toBeNull();
   });
+
+  // #309, ADR-0042: only the reason and the way to /premium; never the
+  // amount, the card nor until when premium runs.
+  describe("the owner's premium", () => {
+    const aboutPremium = (
+      type: NotificationType,
+    ): ReturnType<typeof notificationEmailOf> =>
+      notificationEmailOf(
+        aNotification({
+          type,
+          actor: null,
+          event: null,
+          group: null,
+          payload: { premiumUntil: '2030-02-15T12:00:00.000Z' },
+        }),
+      );
+
+    it.each([
+      ['PREMIUM_RENEWED' as const, 'Předplatné HobbyHub Premium se obnovilo'],
+      [
+        'PREMIUM_RENEWAL_FAILED' as const,
+        'Platba za HobbyHub Premium se nepovedla',
+      ],
+      ['PREMIUM_ENDING' as const, 'HobbyHub Premium ti brzy skončí'],
+      [
+        'PREMIUM_CARD_CHANGED' as const,
+        'Karta pro HobbyHub Premium se změnila',
+      ],
+    ])('says why %s and leads to /premium', (type, heading) => {
+      const content = aboutPremium(type);
+
+      expect(content).toMatchObject({
+        subject: heading,
+        heading,
+        buttonLabel: 'Zobrazit Premium',
+        path: '/premium',
+        critical: false,
+      });
+      expect(content?.body).not.toMatch(/\d/);
+    });
+
+    it('sends no e-mail of a purchase: the page showed it', () => {
+      expect(aboutPremium('PREMIUM_PAID')).toBeNull();
+    });
+  });
 });

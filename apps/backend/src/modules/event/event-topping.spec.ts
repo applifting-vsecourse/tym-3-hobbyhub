@@ -26,6 +26,11 @@ describeDb('topping an event in the database (#298)', () => {
   };
 
   afterEach(async () => {
+    // A payment outlives its user (#307, ADR-0036), so it goes first; left
+    // behind, a refund due would show to other suites.
+    await prisma.payment.deleteMany({
+      where: { userId: { in: created.userIds } },
+    });
     await prisma.event.deleteMany({ where: { id: { in: created.eventIds } } });
     await prisma.activity.deleteMany({
       where: { id: { in: created.activityIds } },
@@ -63,6 +68,15 @@ describeDb('topping an event in the database (#298)', () => {
       },
     });
     created.userIds.push(user.id);
+    // #299: premium for the whole month, read when a paid topping is decided.
+    await prisma.subscription.create({
+      data: {
+        userId: user.id,
+        status: 'ACTIVE',
+        currentPeriodStart: month.start,
+        currentPeriodEnd: month.end,
+      },
+    });
     const category = await prisma.activityCategory.create({
       data: {
         name: `cat-${suffix}`,
@@ -340,6 +354,188 @@ describeDb('topping an event in the database (#298)', () => {
         toppedAt: now,
         toppedBy: { id: scene.userId, name: expect.any(String) },
         isActive: true,
+        isPaid: false,
+      });
+    });
+  });
+
+  // #299, ADR-0038: a topping paid for over the monthly limit, decided with
+  // the topping in one transaction.
+  describe('paying for a topping', () => {
+    const aPayment = async (scene: Scene, eventId: string): Promise<string> =>
+      (
+        await repository.createToppingPayment({
+          userId: scene.userId,
+          eventId,
+          amount: 2900,
+          currency: 'CZK',
+        })
+      ).id;
+    const paid = { outcome: 'SUCCEEDED' as const, gatewayPaymentId: 'gp1' };
+    const decide = (
+      scene: Scene,
+      paymentId: string,
+      decision: {
+        outcome: 'SUCCEEDED' | 'FAILED' | 'CANCELLED';
+        gatewayPaymentId: string | null;
+      } = paid,
+    ): ReturnType<EventRepository['decideToppingPayment']> =>
+      repository.decideToppingPayment({
+        paymentId,
+        userId: scene.userId,
+        decision,
+        now,
+      });
+    // Premium is read with the decision; every scene has it for the month.
+    const endPremium = async (scene: Scene): Promise<void> => {
+      await prisma.subscription.update({
+        where: { userId: scene.userId },
+        data: { currentPeriodEnd: now },
+      });
+    };
+    const statusOf = async (paymentId: string): Promise<string> =>
+      (await prisma.payment.findUniqueOrThrow({ where: { id: paymentId } }))
+        .status;
+
+    it('tops the event with the payment, which the monthly limit does not count', async () => {
+      const scene = await aScene();
+      const eventId = await anEvent(scene, 5);
+      const paymentId = await aPayment(scene, eventId);
+
+      await expect(decide(scene, paymentId)).resolves.toBe('TOPPED');
+
+      expect(await statusOf(paymentId)).toBe('SUCCEEDED');
+      expect(
+        await prisma.eventTopping.findUnique({ where: { eventId } }),
+      ).toMatchObject({ userId: scene.userId, paymentId });
+      await expect(repository.countToppings(scene.userId, month)).resolves.toBe(
+        0,
+      );
+      const [topped] = await repository.getToppedEvents(scene.userId, now);
+      expect(topped).toMatchObject({ id: eventId, isPaidTopping: true });
+    });
+
+    it('decides once: the same result again changes nothing', async () => {
+      const scene = await aScene();
+      const paymentId = await aPayment(scene, await anEvent(scene, 5));
+
+      await decide(scene, paymentId);
+      await expect(decide(scene, paymentId)).resolves.toBe('ALREADY_DECIDED');
+      expect(await prisma.eventTopping.count({ where: { paymentId } })).toBe(1);
+    });
+
+    it('keeps the money for a refund when the event was topped meanwhile', async () => {
+      const scene = await aScene();
+      const eventId = await anEvent(scene, 5);
+      const paymentId = await aPayment(scene, eventId);
+      await top(scene, eventId);
+
+      await expect(decide(scene, paymentId)).resolves.toBe('REFUND_DUE');
+      expect(await statusOf(paymentId)).toBe('REFUND_PENDING');
+    });
+
+    it('refunds for an event cancelled meanwhile, or once premium is over', async () => {
+      const scene = await aScene();
+      const cancelled = await anEvent(scene, 5, {
+        status: EventStatus.CANCELLED,
+      });
+      const other = await anEvent(scene, 6);
+
+      await expect(
+        decide(scene, await aPayment(scene, cancelled)),
+      ).resolves.toBe('REFUND_DUE');
+      await endPremium(scene);
+      await expect(decide(scene, await aPayment(scene, other))).resolves.toBe(
+        'REFUND_DUE',
+      );
+      expect(
+        await prisma.eventTopping.count({ where: { eventId: other } }),
+      ).toBe(0);
+    });
+
+    // Review of #340: an account blocked while paying gets its money back.
+    it('refunds once the account was blocked meanwhile', async () => {
+      const scene = await aScene();
+      const eventId = await anEvent(scene, 5);
+      const paymentId = await aPayment(scene, eventId);
+      await prisma.user.update({
+        where: { id: scene.userId },
+        data: { status: 'BLOCKED' },
+      });
+
+      await expect(decide(scene, paymentId)).resolves.toBe('REFUND_DUE');
+      expect(await repository.isTopped(eventId)).toBe(false);
+    });
+
+    it('only records a declined payment, and tops nothing', async () => {
+      const scene = await aScene();
+      const eventId = await anEvent(scene, 5);
+      const paymentId = await aPayment(scene, eventId);
+
+      await expect(
+        decide(scene, paymentId, { outcome: 'FAILED', gatewayPaymentId: null }),
+      ).resolves.toBe('NOT_PAID');
+      expect(await statusOf(paymentId)).toBe('FAILED');
+      expect(await repository.isTopped(eventId)).toBe(false);
+    });
+
+    it('two payments for one event top it once and refund the other', async () => {
+      const scene = await aScene();
+      const eventId = await anEvent(scene, 5);
+      const [a, b] = [
+        await aPayment(scene, eventId),
+        await aPayment(scene, eventId),
+      ];
+
+      const results = await Promise.all([decide(scene, a), decide(scene, b)]);
+
+      expect(results.sort()).toEqual(['REFUND_DUE', 'TOPPED']);
+      expect(await prisma.eventTopping.count({ where: { eventId } })).toBe(1);
+    });
+
+    it('keeps the CHECKs: the event only on a topping, no period on one paid', async () => {
+      const scene = await aScene();
+      const eventId = await anEvent(scene, 5);
+      const base = {
+        userId: scene.userId,
+        amount: 2900,
+        currency: 'CZK',
+      };
+      await expect(
+        prisma.payment.create({
+          data: { ...base, type: 'INITIAL', status: 'PENDING', eventId },
+        }),
+      ).rejects.toThrow(/payment_event_when_topping/);
+      await expect(
+        prisma.payment.create({
+          data: {
+            ...base,
+            type: 'EVENT_TOPPING',
+            status: 'SUCCEEDED',
+            eventId,
+            decidedAt: now,
+            periodStart: now,
+            periodEnd: month.end,
+          },
+        }),
+      ).rejects.toThrow(/payment_period_when_paid/);
+    });
+
+    it('lets the month be spent with toppings it includes after a paid one', async () => {
+      const scene = await aScene();
+      await decide(scene, await aPayment(scene, await anEvent(scene, 1)));
+      const free = [
+        await anEvent(scene, 2),
+        await anEvent(scene, 3),
+        await anEvent(scene, 4),
+      ];
+
+      for (const eventId of free) {
+        await expect(top(scene, eventId)).resolves.toEqual({ ok: true });
+      }
+      await expect(top(scene, await anEvent(scene, 5))).resolves.toEqual({
+        ok: false,
+        violation: 'NO_TOPPING_LEFT',
       });
     });
 

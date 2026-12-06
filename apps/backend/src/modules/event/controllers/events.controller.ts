@@ -44,6 +44,7 @@ import {
 } from './dto/event.response.dto';
 import { InviteLinkResponseDto } from './dto/invite-link.response.dto';
 import { ListEventsQuery } from './dto/list-events.query';
+import { ToppingCheckoutResponseDto } from './dto/topping-checkout.dto';
 import { UpdateEventDto } from './dto/update-event.dto';
 import { UpdateExternalSpotsDto } from './dto/update-external-spots.dto';
 import { eventsValidationPipe } from './events-validation.pipe';
@@ -382,6 +383,32 @@ export class EventsController {
     return ToppingAllowanceResponseDto.fromDomain(
       await this.toppingsService.topEvent(user, id),
     );
+  }
+
+  // #299, ADR-0038: once the month's toppings are spent, the main organizer
+  // pays for one more at the gateway, which sends them back to the event.
+  @Post(':id/topping/checkout')
+  @UseGuards(AuthenticatedUserGuard)
+  @ApiCookieAuth()
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({
+    summary:
+      "Start paying for one more topping of an event I organize; go to the gateway's page next",
+  })
+  @ApiResponse({ status: 201, type: ToppingCheckoutResponseDto })
+  @ApiResponse({
+    status: 400,
+    description:
+      'Refused; `violations` says why: NOT_PREMIUM, INCLUDED_TOPPING_LEFT, ALREADY_TOPPED, EVENT_NOT_TOPPABLE',
+  })
+  @ApiResponse({ status: 401, description: 'Not signed in' })
+  @ApiResponse({ status: 403, description: 'Not the main organizer' })
+  @ApiResponse({ status: 404, description: 'Event not found' })
+  startToppingCheckout(
+    @User() user: Identity,
+    @Param('id') id: string,
+  ): Promise<ToppingCheckoutResponseDto> {
+    return this.toppingsService.startCheckout(user, id);
   }
 
   // F-06.5: the part of the detail a visitor never gets.

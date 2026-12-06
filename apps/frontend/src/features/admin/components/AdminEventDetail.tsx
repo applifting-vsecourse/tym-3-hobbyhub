@@ -163,6 +163,7 @@ export function AdminEventDetail({ eventId }: { eventId: string }) {
                     topping.isActive ? "admin.event.toppingActive" : "admin.event.toppingEnded",
                     { date: format.dateTime(topping.toppedAt) },
                   )}`}
+                  {topping.isPaid ? ` · ${t("admin.event.toppingPaid")}` : null}
                 </>
               ) : null,
             },
