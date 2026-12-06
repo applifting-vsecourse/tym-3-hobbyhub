@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import { useInfiniteQuery } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
 
@@ -31,6 +32,8 @@ const FILL_STATE_BADGE: Record<ManagedEventOverview["fillState"], Status> = {
 type EventParticipantsProps = {
   event: ManagedEventOverview
   tab: ParticipantsTab
+  /** More of the organizer's tools under the seats, e.g. the message to the participants (#329). */
+  tools?: ReactNode
   /** Refreshes the event after a decision or a changed number of seats. */
   onChange?: () => Promise<unknown>
   /** Injectable so "has started" is stable in tests. */
@@ -50,6 +53,7 @@ type EventParticipantsProps = {
 export function EventParticipants({
   event,
   tab,
+  tools,
   onChange,
   now = new Date(),
 }: EventParticipantsProps) {
@@ -112,6 +116,8 @@ export function EventParticipants({
           isLocked={isLocked}
           onChange={onChange}
         />
+
+        {tools}
       </aside>
 
       <div className="flex min-w-0 flex-col gap-6 lg:col-start-1 lg:row-start-2">
