@@ -214,7 +214,9 @@ function DeletionBlockers({
           </li>
         ))}
       </ul>
-      <p className="typo-small text-muted-foreground">{t("account.delete.blockedHint")}</p>
+      {blockers.some((blocker) => blocker.kind !== "PAYMENT") ? (
+        <p className="typo-small text-muted-foreground">{t("account.delete.blockedHint")}</p>
+      ) : null}
       <Button
         type="button"
         variant="outline"

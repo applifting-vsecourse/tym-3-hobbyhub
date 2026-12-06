@@ -55,9 +55,11 @@ export type OwnedGroup = {
 };
 
 /**
- * How long a checkout can still be finished: the gateway page is open, and the
- * hourly job picks up what was paid and not reported. A `PENDING` payment older
- * than this was abandoned, and the deletion cancels it instead of waiting.
+ * How long a checkout can still be finished: the person is on the gateway's
+ * page and comes back with its result. A `PENDING` payment older than this was
+ * abandoned (nothing else ever ends it), and the deletion cancels it instead
+ * of waiting. With a real gateway a payment that was paid but whose result was
+ * lost is cancelled too: see "Důsledky" of ADR-0036.
  */
 export const CHECKOUT_OPEN_FOR_MS = 60 * 60 * 1000;
 

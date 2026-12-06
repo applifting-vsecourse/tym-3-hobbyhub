@@ -44,7 +44,7 @@ export class AccountController {
   @Header('Cache-Control', 'no-store')
   @ApiOperation({
     summary:
-      'Download my data: a ZIP with profile.csv, groups.csv, events.csv and texts.csv',
+      'Download my data: a ZIP with profile.csv, groups.csv, events.csv, texts.csv, ratings.csv and subscription.csv',
   })
   @ApiProduces('application/zip')
   @ApiResponse({ status: 200, description: 'The ZIP' })

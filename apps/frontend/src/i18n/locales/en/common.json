@@ -9,7 +9,7 @@
     },
     "delete": {
       "blockedHint": "Hand each event over to a co-organizer or cancel it; give each group another admin or cancel it. Then you can delete your account.",
-      "blockedIntro": "You can't delete your account yet. You are the only organizer of these events and groups:",
+      "blockedIntro": "You can't delete your account yet. First this needs to be sorted out:",
       "blockerEvent": "Event · {{date}}",
       "blockerGroup": "Group",
       "blockerPayment": "Payment for Premium in progress",

@@ -9,7 +9,7 @@
     },
     "delete": {
       "blockedHint": "Akci předejte spoluorganizátorovi nebo ji zrušte, skupině přidejte dalšího správce nebo ji zrušte. Pak účet smažete.",
-      "blockedIntro": "Účet zatím smazat nejde. Jste jediným organizátorem těchto akcí a skupin:",
+      "blockedIntro": "Účet zatím smazat nejde. Nejdřív je potřeba vyřešit:",
       "blockerEvent": "Akce · {{date}}",
       "blockerGroup": "Skupina",
       "blockerPayment": "Probíhající platba za Premium",
