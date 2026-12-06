@@ -404,6 +404,9 @@ model Event {
   externalChatUrl String?        @db.Text
   // F-06.5 how to reach the organizer, shown to APPROVED participants only.
   contact         String?        @db.VarChar(200)
+  // #318: how to get in (a code, a door, a floor), shown to APPROVED participants
+  // and the organizers only, whatever the address visibility is.
+  accessNote      String?        @db.VarChar(500)
   // Shown to APPROVED participants only.
   onlineUrl       String?        @db.Text
   // F-11.3, #239 hidden by an administrator (ADR-0022): when and why go
@@ -433,9 +436,9 @@ model Event {
   activityId            String
   level                 Level?                 @relation(fields: [levelId], references: [id])
   levelId               String?
-  // ON DELETE RESTRICT (default): a user who organized an event cannot be
-  // hard-deleted. Account deletion is soft (`UserStatus.DELETED`); participations
-  // and co-organizing cascade, organizing does not.
+  // ON DELETE RESTRICT (default): the account deletion (#307, ADR-0036) first
+  // hands the event to a co-organizer or deletes it; participations and
+  // co-organizing cascade with the user.
   organizer             User                   @relation("EventOrganizer", fields: [organizerId], references: [id])
   organizerId           String
   coOrganizers          User[]                 @relation("EventCoOrganizers")
@@ -651,7 +654,8 @@ enum RatingDirection {
 // (`endAt` + 7 days): the views `rating_revealed`, `user_rating_score` and
 // `event_rating_score` in the migration hold that rule, and the scores are
 // read from them. Every relation is Restrict: a rating outlives nothing it is
-// about, and accounts are only ever deleted softly.
+// about. The account deletion (#307, ADR-0036) deletes the ratings by and
+// about the person first.
 model Rating {
   id String @id @default(cuid())
 
@@ -1226,8 +1230,10 @@ model Subscription {
 model Payment {
   id String @id @default(cuid())
 
-  user              User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId            String
+  // #307, ADR-0036: a payment is an accounting record that outlives the
+  // account; deleting the user leaves it with no user.
+  user              User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userId            String?
   type              PaymentType
   status            PaymentStatus
   amount            Int

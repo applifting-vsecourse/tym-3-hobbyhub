@@ -55,6 +55,7 @@
     "cookie-parser": "^1.4.7",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
+    "fflate": "^0.8.3",
     "nodemailer": "^10.2.1",
     "prisma": "^7.10.1",
     "react": "^19.2.8",

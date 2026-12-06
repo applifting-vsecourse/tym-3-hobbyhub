@@ -55,7 +55,7 @@ export function ParticipantInfo({ info, pin }: ParticipantInfoProps) {
   const kind = info.contact ? contactKind(info.contact) : null
   const hasContacts = Boolean(info.externalChatUrl ?? kind)
 
-  if (!location && !hasContacts) return null
+  if (!location && !hasContacts && !info.accessNote) return null
 
   return (
     <>
@@ -64,6 +64,13 @@ export function ParticipantInfo({ info, pin }: ParticipantInfoProps) {
           location={location}
           pin={pin}
         />
+      ) : null}
+
+      {info.accessNote ? (
+        <section className="flex flex-col gap-2 border-t border-border pt-4">
+          <h2 className="typo-h3 text-foreground">{t("events.detail.accessNote.title")}</h2>
+          <p className="typo-body whitespace-pre-line text-foreground">{info.accessNote}</p>
+        </section>
       ) : null}
 
       {hasContacts ? (
