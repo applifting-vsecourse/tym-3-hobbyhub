@@ -334,14 +334,33 @@ describeDb('topping an event in the database (#298)', () => {
       const eventId = await anEvent(scene, 1);
       await top(scene, eventId);
 
-      const detail = await repository.getAdministrationDetail(eventId);
+      const detail = await repository.getAdministrationDetail(eventId, now);
 
       expect(detail?.topping).toEqual({
         toppedAt: now,
         toppedBy: { id: scene.userId, name: expect.any(String) },
-        // Measured against the real clock: the event is in 2030.
         isActive: true,
       });
+    });
+
+    // Review of #337: the topping stays spent, but nothing says it any more.
+    it('no longer counts a cancelled event as topped', async () => {
+      const scene = await aScene();
+      const eventId = await anEvent(scene, 1);
+      await top(scene, eventId);
+      await prisma.event.update({
+        where: { id: eventId },
+        data: { status: EventStatus.CANCELLED },
+      });
+
+      await expect(
+        repository.getToppedEvents(scene.userId, now),
+      ).resolves.toEqual([]);
+      const detail = await repository.getAdministrationDetail(eventId, now);
+      expect(detail?.topping?.isActive).toBe(false);
+      await expect(repository.countToppings(scene.userId, month)).resolves.toBe(
+        1,
+      );
     });
   });
 });

@@ -907,7 +907,7 @@ export type AdminEventDetail = {
   organizer: { id: string; name: string; email: string };
   group: { id: string; name: string } | null;
   // #298, ADR-0037: whether, when and by whom the event was topped; `isActive`
-  // while it still puts the event first (until the start).
+  // while it still puts the event first (published, until the start).
   topping: {
     toppedAt: Date;
     toppedBy: { id: string; name: string };

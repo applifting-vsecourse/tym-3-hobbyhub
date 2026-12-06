@@ -5,7 +5,7 @@ import type { Event } from './event';
 // the event starts it comes first in the lists that sort by time and in "Top
 // akce", and it says "Propagováno" wherever it is shown. A topping is spent
 // once given: a cancelled or hidden event, or premium running out, does not
-// hand it back nor end it.
+// hand it back. Cancelling the event ends it (`isToppedAt`).
 
 // How many toppings one paid month of premium gives.
 export const TOPPINGS_PER_MONTH = 3;
@@ -62,9 +62,13 @@ export const toppingViolations = (
   return violations;
 };
 
-// Whether a topping still puts the event first: until the event starts.
+// Whether a topping still puts the event first and marks it: while the event
+// is published and has not started. A cancelled event loses the mark, but the
+// topping stays spent.
 export const isToppedAt = (
-  event: { startAt: Date; toppedAt: Date | null },
+  event: Pick<Event, 'status' | 'startAt'> & { toppedAt: Date | null },
   now: Date,
 ): boolean =>
-  event.toppedAt !== null && event.startAt.getTime() > now.getTime();
+  event.toppedAt !== null &&
+  event.status === 'PUBLISHED' &&
+  event.startAt.getTime() > now.getTime();
