@@ -238,6 +238,11 @@ export class ParticipantResponseDto {
   @ApiProperty({ type: ApplicantProfileResponseDto })
   person!: ApplicantProfileResponseDto;
 
+  @ApiProperty({
+    description: '#303: whether the person has premium, for the badge',
+  })
+  isPremium!: boolean;
+
   static fromDomain(participant: Participant): ParticipantResponseDto {
     return {
       id: participant.id,
@@ -247,6 +252,7 @@ export class ParticipantResponseDto {
       changedAt: participant.changedAt,
       asksAgain: participant.asksAgain,
       person: ApplicantProfileResponseDto.fromDomain(participant.person),
+      isPremium: participant.isPremium,
     };
   }
 }

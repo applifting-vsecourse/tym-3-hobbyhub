@@ -36,6 +36,7 @@ const NONE = {
   cancelAtPeriodEnd: false,
   cardLast4: null,
   price: PRICE,
+  teaserHiddenUntil: null,
 }
 const ACTIVE_BASE = {
   isPremium: true,
@@ -45,6 +46,7 @@ const ACTIVE_BASE = {
   cancelAtPeriodEnd: false,
   cardLast4: null,
   price: PRICE,
+  teaserHiddenUntil: null,
 }
 const ACTIVE = { ...ACTIVE_BASE, cardLast4: "4242" }
 
@@ -77,7 +79,11 @@ const server = (routes: Routes) => {
 }
 
 const renderPage = (
-  props: { checkoutResult?: string; onCheckoutHandled?: () => void; isStrict?: boolean } = {},
+  props: {
+    checkoutResult?: string
+    onCheckoutHandled?: (outcome: string | null) => void
+    isStrict?: boolean
+  } = {},
 ) => {
   const page = (
     <QueryClientProvider
@@ -192,6 +198,8 @@ describe("PremiumPage", () => {
 
     expect(await screen.findByText(/^Zaplaceno\. Premium máte do/)).toBeInTheDocument()
     await waitFor(() => expect(onCheckoutHandled).toHaveBeenCalledTimes(1))
+    // #303: the outcome goes along, for the way back to an offer.
+    expect(onCheckoutHandled).toHaveBeenCalledWith("SUCCEEDED")
     const completes = sent.filter((request) => request.path === "subscription/checkout/complete")
     expect(completes).toEqual([
       expect.objectContaining({ body: JSON.stringify({ result: "signed.result" }) }),

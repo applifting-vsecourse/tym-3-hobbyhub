@@ -380,7 +380,10 @@ model Event {
   minParticipants       Int
   maxParticipants       Int
   // People already coming who are not on the app (friends, a whole team).
-  externalOccupiedSpots Int @default(0)
+  externalOccupiedSpots Int                  @default(0)
+  // #320, ADR-0039: who those people are, as far as the organizer said; at most
+  // externalOccupiedSpots people in all (checked by the app).
+  externalGroups        EventExternalGroup[]
 
   // Fill deadline: X hours before the start. Empty until the deadline feature
   // arrives (out of scope of F-05.1).
@@ -466,6 +469,22 @@ model Event {
   @@index([groupId])
   @@index([status, visibility, startAt])
   @@map("event")
+}
+
+// #320, ADR-0039: a group of people outside the app on one event, such as
+// "3× muž, 25 let", for the composition of the participants. Age at the event,
+// not a year of birth: the organizer knows no more. Ranges are CHECKs in the
+// migration (event_external_group_count_range, event_external_group_age_range).
+model EventExternalGroup {
+  id      String @id @default(cuid())
+  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  eventId String
+  gender  Gender
+  age     Int
+  count   Int
+
+  @@index([eventId])
+  @@map("event_external_group")
 }
 
 model Participation {
@@ -1178,6 +1197,8 @@ model User {
   // #297, ADR-0032: HobbyHub Premium and what the user paid for it.
   subscription            Subscription?
   payments                Payment[]
+  // #303, ADR-0041: when the user last closed the offer of premium.
+  premiumTeaserDismissal  PremiumTeaserDismissal?
   // #300, ADR-0034: promotions this user paid for with premium, and the ones
   // that reached them.
   eventPromotions         EventPromotion[]          @relation("EventPromotionPromoter")
@@ -1248,6 +1269,18 @@ model Subscription {
 
   @@index([status, currentPeriodEnd])
   @@map("subscription")
+}
+
+// #303, ADR-0041: when the user last closed the card that offers premium on
+// the detail of their own event. The card stays away for a week after, on
+// every device, so it is kept with the account and not in the browser. One
+// row per user, overwritten by the next close.
+model PremiumTeaserDismissal {
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId      String   @id
+  dismissedAt DateTime
+
+  @@map("premium_teaser_dismissal")
 }
 
 // #297, ADR-0032: one attempt to pay for a month of premium, or to verify a

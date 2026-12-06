@@ -19,6 +19,8 @@ export const friendSearchItemSchema = z.object({
   /** A WebP data URL, or `avatar:<name>`. */
   image: z.string().nullable(),
   relation: friendRelationSchema,
+  /** #303, ADR-0041: whether the person has premium, for the badge. */
+  isPremium: z.boolean().optional(),
 })
 
 export type FriendSearchItem = z.infer<typeof friendSearchItemSchema>

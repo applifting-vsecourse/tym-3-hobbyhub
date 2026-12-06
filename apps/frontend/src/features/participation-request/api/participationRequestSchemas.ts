@@ -128,6 +128,8 @@ export const participantSchema = z.object({
   /** CANCELLED only: they have asked to join again since. */
   asksAgain: z.boolean(),
   person: applicantProfileSchema,
+  /** #303, ADR-0041: whether the person has premium, for the badge. */
+  isPremium: z.boolean().optional(),
 })
 
 export const participantPageSchema = z.object({

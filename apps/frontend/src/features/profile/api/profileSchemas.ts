@@ -73,6 +73,8 @@ export const publicProfileSchema = z.object({
   ratings: userRatingScoresSchema,
   /** #65: whether I blocked this person; never whether they blocked me. */
   isBlockedByMe: z.boolean(),
+  /** #303, ADR-0041: whether the person has premium, for the badge. */
+  isPremium: z.boolean().optional(),
   /**
    * #226: the first page of a friend's upcoming events, only when they let
    * friends see them; absent otherwise. The event feature reads it.

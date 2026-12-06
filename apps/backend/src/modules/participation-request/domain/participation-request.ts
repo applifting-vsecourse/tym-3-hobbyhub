@@ -103,9 +103,20 @@ export type Participant = {
   // CANCELLED only: they have asked to join again since.
   asksAgain: boolean;
   person: ApplicantProfile;
+  // #303, ADR-0041: whether the person has premium, for the badge by their
+  // avatar. Filled in by the service; the repository does not know it.
+  isPremium: boolean;
 };
 
 export type ParticipantPage = { items: Participant[]; total: number };
+
+/** A participant as the database has them, before premium is known. */
+export type ParticipantRecord = Omit<Participant, 'isPremium'>;
+
+export type ParticipantRecordPage = {
+  items: ParticipantRecord[];
+  total: number;
+};
 
 // Why a person cannot ask to join an event now. The client shows the same
 // reasons before sending; the server is the one that counts.

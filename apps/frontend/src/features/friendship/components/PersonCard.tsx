@@ -2,9 +2,11 @@ import type { ReactNode } from "react"
 import { Link } from "@tanstack/react-router"
 
 import { PersonAvatar } from "@/components/hobbyhub/PersonAvatar"
+import { PremiumAvatar } from "@/components/hobbyhub/PremiumBadge"
 
 type PersonCardProps = {
-  person: { id: string; name: string; image: string | null }
+  /** `isPremium` (#303): the premium badge on the avatar, where the list knows it. */
+  person: { id: string; name: string; image: string | null; isPremium?: boolean }
   /** A line under the name, e.g. since when we are friends. */
   detail?: string
   /** Something to read beside the name, e.g. the relation badge. */
@@ -21,10 +23,15 @@ type PersonCardProps = {
 export function PersonCard({ person, detail, aside, action }: PersonCardProps) {
   return (
     <div className="relative flex min-h-16 items-center gap-3 rounded-lg border border-border bg-card px-4 py-3 transition-colors has-[a:focus-visible]:ring-[3px] has-[a:focus-visible]:ring-ring has-[a:hover]:bg-accent">
-      <PersonAvatar
-        name={person.name}
-        photo={person.image}
-      />
+      <PremiumAvatar
+        isPremium={person.isPremium ?? false}
+        size="sm"
+      >
+        <PersonAvatar
+          name={person.name}
+          photo={person.image}
+        />
+      </PremiumAvatar>
       <span className="flex min-w-0 flex-1 flex-col">
         <Link
           to="/profile/$userId"

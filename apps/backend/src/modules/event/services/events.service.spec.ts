@@ -81,6 +81,7 @@ const anEvent = (overrides: Partial<Event> = {}): Event => ({
   cancellationReason: null,
   cancellationNote: null,
   externalOccupiedSpots: 4,
+  externalGroups: [],
   approvedCount: 0,
   occupiedSpots: 4,
   missingToMinimum: 4,
@@ -191,6 +192,15 @@ describe('EventsService', () => {
     ['an end before the start', { endAt: new Date(Date.now() + 1000) }],
     ['a minimum above the maximum', { minParticipants: 13 }],
     ['more occupied seats than the maximum', { externalOccupiedSpots: 13 }],
+    [
+      'groups outside the app holding more people than their seats (#320)',
+      {
+        externalGroups: [
+          { gender: 'MALE' as const, age: 25, count: 3 },
+          { gender: 'FEMALE' as const, age: 30, count: 3 },
+        ],
+      },
+    ],
     [
       'a latitude without a longitude',
       { location: { ...input().location, latitude: 50.1 } },
@@ -924,6 +934,52 @@ describe('EventsService', () => {
       );
     });
 
+    // #320: an edit without groups keeps the event's, which must still fit.
+    it('refuses fewer seats outside the app than the kept groups hold', async () => {
+      const { repository, service } = setup();
+      repository.getEventById.mockResolvedValue(
+        anEvent({
+          externalOccupiedSpots: 4,
+          externalGroups: [{ gender: 'FEMALE', age: 30, count: 4 }],
+        }),
+      );
+
+      await expect(
+        service.updateEvent(organizer, 'e1', {
+          ...input(),
+          externalOccupiedSpots: 3,
+        }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(repository.updateEvent).not.toHaveBeenCalled();
+    });
+
+    it('accepts fewer seats with new groups that fit into them', async () => {
+      const { repository, service } = setup();
+      const event = anEvent({
+        externalOccupiedSpots: 4,
+        externalGroups: [{ gender: 'FEMALE', age: 30, count: 4 }],
+      });
+      repository.getEventById.mockResolvedValue(event);
+      repository.updateEvent.mockResolvedValue({
+        ok: true,
+        event,
+        freeSpotsBefore: event.freeSpots,
+      });
+      const data = {
+        ...input(),
+        externalOccupiedSpots: 3,
+        externalGroups: [{ gender: 'FEMALE' as const, age: 30, count: 3 }],
+      };
+
+      await service.updateEvent(organizer, 'e1', data);
+
+      expect(repository.updateEvent).toHaveBeenCalledWith(
+        'e1',
+        data,
+        expect.any(Date),
+      );
+    });
+
     it('refuses someone who is not the organizer', async () => {
       const { repository, service } = setup();
       repository.getEventById.mockResolvedValue(anEvent());
@@ -1484,11 +1540,13 @@ describe('EventsService', () => {
       });
 
       await expect(
-        service.updateExternalOccupiedSpots(organizer, 'e1', 6),
+        service.updateExternalOccupiedSpots(organizer, 'e1', {
+          externalOccupiedSpots: 6,
+        }),
       ).resolves.toBe(saved);
       expect(repository.updateExternalOccupiedSpots).toHaveBeenCalledWith(
         'e1',
-        6,
+        { externalOccupiedSpots: 6 },
         expect.any(Date),
       );
       expect(notifications.notifyEventChanged).not.toHaveBeenCalled();
@@ -1512,7 +1570,9 @@ describe('EventsService', () => {
       });
       repository.getFreeSpotWatcherIds.mockResolvedValue(['w1']);
 
-      await service.updateExternalOccupiedSpots(organizer, 'e1', 4);
+      await service.updateExternalOccupiedSpots(organizer, 'e1', {
+        externalOccupiedSpots: 4,
+      });
 
       expect(notifications.notifySpotAvailable).toHaveBeenCalledWith({
         event: facts,
@@ -1529,7 +1589,11 @@ describe('EventsService', () => {
       );
 
       await expect(
-        violationsOf(service.updateExternalOccupiedSpots(organizer, 'e1', 7)),
+        violationsOf(
+          service.updateExternalOccupiedSpots(organizer, 'e1', {
+            externalOccupiedSpots: 7,
+          }),
+        ),
       ).resolves.toEqual(['MAX_BELOW_OCCUPIED']);
       expect(repository.updateExternalOccupiedSpots).not.toHaveBeenCalled();
     });
@@ -1542,7 +1606,11 @@ describe('EventsService', () => {
       );
 
       await expect(
-        violationsOf(service.updateExternalOccupiedSpots(organizer, 'e1', 1)),
+        violationsOf(
+          service.updateExternalOccupiedSpots(organizer, 'e1', {
+            externalOccupiedSpots: 1,
+          }),
+        ),
       ).resolves.toEqual(['EVENT_NOT_CHANGEABLE']);
     });
 
@@ -1557,8 +1625,135 @@ describe('EventsService', () => {
       });
 
       await expect(
-        violationsOf(service.updateExternalOccupiedSpots(organizer, 'e1', 8)),
+        violationsOf(
+          service.updateExternalOccupiedSpots(organizer, 'e1', {
+            externalOccupiedSpots: 8,
+          }),
+        ),
       ).resolves.toEqual(['MAX_BELOW_OCCUPIED']);
+    });
+
+    // #320, ADR-0039: the composition of the people outside the app.
+    describe('with the groups outside the app', () => {
+      const described = anEvent({
+        approvedCount: 0,
+        externalOccupiedSpots: 5,
+        externalGroups: [
+          { gender: 'MALE', age: 25, count: 3 },
+          { gender: 'FEMALE', age: 30, count: 2 },
+        ],
+      });
+
+      it('refuses fewer seats than the groups hold, until they are changed', async () => {
+        const { repository, service } = setup();
+        repository.getEventFacts.mockResolvedValue(facts);
+        repository.getEventById.mockResolvedValue(described);
+
+        await expect(
+          violationsOf(
+            service.updateExternalOccupiedSpots(organizer, 'e1', {
+              externalOccupiedSpots: 3,
+            }),
+          ),
+        ).resolves.toEqual(['EXTERNAL_GROUPS_ABOVE_OCCUPIED']);
+        expect(repository.updateExternalOccupiedSpots).not.toHaveBeenCalled();
+      });
+
+      it('saves fewer seats together with groups that fit into them', async () => {
+        const { repository, service } = setup();
+        repository.getEventFacts.mockResolvedValue(facts);
+        repository.getEventById.mockResolvedValue(described);
+        repository.updateExternalOccupiedSpots.mockResolvedValue({
+          ok: true,
+          event: described,
+          freeSpotsBefore: described.freeSpots,
+        });
+        const change = {
+          externalOccupiedSpots: 3,
+          externalGroups: [{ gender: 'MALE' as const, age: 25, count: 3 }],
+        };
+
+        await service.updateExternalOccupiedSpots(organizer, 'e1', change);
+
+        expect(repository.updateExternalOccupiedSpots).toHaveBeenCalledWith(
+          'e1',
+          change,
+          expect.any(Date),
+        );
+      });
+
+      it('refuses new groups holding more people than the seats', async () => {
+        const { repository, service } = setup();
+        repository.getEventFacts.mockResolvedValue(facts);
+        repository.getEventById.mockResolvedValue(described);
+
+        await expect(
+          violationsOf(
+            service.updateExternalOccupiedSpots(organizer, 'e1', {
+              externalOccupiedSpots: 5,
+              externalGroups: [{ gender: 'MALE', age: 25, count: 6 }],
+            }),
+          ),
+        ).resolves.toEqual(['EXTERNAL_GROUPS_ABOVE_OCCUPIED']);
+        expect(repository.updateExternalOccupiedSpots).not.toHaveBeenCalled();
+      });
+
+      // Review of #358: the participants page sends the groups alone.
+      it('passes groups sent alone on, checked against the seats the event has', async () => {
+        const { repository, service } = setup();
+        repository.getEventFacts.mockResolvedValue(facts);
+        repository.getEventById.mockResolvedValue(described);
+        repository.updateExternalOccupiedSpots.mockResolvedValue({
+          ok: true,
+          event: described,
+          freeSpotsBefore: described.freeSpots,
+        });
+        const change = {
+          externalGroups: [{ gender: 'FEMALE' as const, age: 30, count: 5 }],
+        };
+
+        await service.updateExternalOccupiedSpots(organizer, 'e1', change);
+
+        expect(repository.updateExternalOccupiedSpots).toHaveBeenCalledWith(
+          'e1',
+          change,
+          expect.any(Date),
+        );
+      });
+
+      it('refuses groups sent alone holding more people than the seats', async () => {
+        const { repository, service } = setup();
+        repository.getEventFacts.mockResolvedValue(facts);
+        repository.getEventById.mockResolvedValue(described);
+
+        await expect(
+          violationsOf(
+            service.updateExternalOccupiedSpots(organizer, 'e1', {
+              externalGroups: [{ gender: 'MALE', age: 25, count: 6 }],
+            }),
+          ),
+        ).resolves.toEqual(['EXTERNAL_GROUPS_ABOVE_OCCUPIED']);
+        expect(repository.updateExternalOccupiedSpots).not.toHaveBeenCalled();
+      });
+
+      // Another organizer changed the groups between the read and the write.
+      it('reports the groups the guarded write found too large', async () => {
+        const { repository, service } = setup();
+        repository.getEventFacts.mockResolvedValue(facts);
+        repository.getEventById.mockResolvedValue(anEvent());
+        repository.updateExternalOccupiedSpots.mockResolvedValue({
+          ok: false,
+          violation: 'EXTERNAL_GROUPS_ABOVE_OCCUPIED',
+        });
+
+        await expect(
+          violationsOf(
+            service.updateExternalOccupiedSpots(organizer, 'e1', {
+              externalOccupiedSpots: 2,
+            }),
+          ),
+        ).resolves.toEqual(['EXTERNAL_GROUPS_ABOVE_OCCUPIED']);
+      });
     });
 
     it('answers 404 to someone who does not organize it', async () => {
@@ -1569,7 +1764,7 @@ describe('EventsService', () => {
         service.updateExternalOccupiedSpots(
           { id: 'stranger' } as Identity,
           'e1',
-          1,
+          { externalOccupiedSpots: 1 },
         ),
       ).rejects.toBeInstanceOf(NotFoundException);
       expect(repository.updateExternalOccupiedSpots).not.toHaveBeenCalled();

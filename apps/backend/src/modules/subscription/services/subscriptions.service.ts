@@ -13,6 +13,7 @@ import {
   resumeViolations,
   Subscription,
   SubscriptionViolation,
+  teaserHiddenUntil,
 } from '@/modules/subscription/domain/subscription';
 import { SubscriptionRepository } from '@/modules/subscription/repositories/subscription.repository';
 import { SubscriptionRefundsService } from '@/modules/subscription/services/subscription-refunds.service';
@@ -66,6 +67,8 @@ export type CompletionOutcome = CheckoutOutcome | 'REFUNDED';
 export type SubscriptionView = {
   isPremium: boolean;
   subscription: Subscription | null;
+  /** #303, ADR-0041: the offer of premium stays hidden until then; null = may show. */
+  teaserHiddenUntil: Date | null;
 };
 
 // #297, ADR-0032: buying, cancelling and resuming premium. Payments go
@@ -86,8 +89,27 @@ export class SubscriptionsService {
     user: Identity,
     now: Date = new Date(),
   ): Promise<SubscriptionView> {
-    const subscription = await this.repository.findSubscription(user.id);
-    return { isPremium: hasPremiumAt(subscription, now), subscription };
+    const [subscription, dismissedAt] = await Promise.all([
+      this.repository.findSubscription(user.id),
+      this.repository.findTeaserDismissal(user.id),
+    ]);
+    return {
+      isPremium: hasPremiumAt(subscription, now),
+      subscription,
+      teaserHiddenUntil: teaserHiddenUntil(dismissedAt ?? null, now),
+    };
+  }
+
+  /**
+   * #303, ADR-0041: the user closed the card that offers premium; it stays
+   * away for a week on every device. Closing it again moves the week on.
+   */
+  async dismissTeaser(
+    user: Identity,
+    now: Date = new Date(),
+  ): Promise<SubscriptionView> {
+    await this.repository.saveTeaserDismissal(user.id, now);
+    return this.getMine(user, now);
   }
 
   listMyPayments(user: Identity): Promise<Payment[]> {

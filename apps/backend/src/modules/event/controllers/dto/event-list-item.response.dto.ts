@@ -195,15 +195,15 @@ class GenderSplitDto {
   female!: number;
 
   @ApiProperty({
-    description:
-      'Taken seats without a known gender, people outside the app included',
+    description: 'Taken seats the figures do not rest on: total minus included',
   })
   unknown!: number;
 }
 
 export class ParticipantStatsResponseDto {
   @ApiProperty({
-    description: 'Registered approved participants the figures rest on',
+    description:
+      'People the figures rest on (ADR-0039): those outside the app the organizer described, and the registered participants with a year of birth and a gender once there are at least three of them',
   })
   included!: number;
 
@@ -212,10 +212,26 @@ export class ParticipantStatsResponseDto {
   })
   total!: number;
 
-  @ApiProperty({ type: Number, nullable: true })
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    description:
+      'Median age of the registered participants once there are at least three with a year of birth and a gender, of the people outside the app the organizer described until then; never of both (ADR-0039)',
+  })
   medianAge!: number | null;
 
-  @ApiProperty({ type: GenderSplitDto, nullable: true })
+  @ApiProperty({
+    description:
+      'How many of the included people the median rests on; fewer than included when the people outside the app are left out of it',
+  })
+  medianAgeIncluded!: number;
+
+  @ApiProperty({
+    type: GenderSplitDto,
+    nullable: true,
+    description:
+      'Adds up the people outside the app and, from three of them on, the registered participants',
+  })
   gender!: GenderSplitDto | null;
 
   static fromDomain(stats: ParticipantStats): ParticipantStatsResponseDto {
@@ -308,16 +324,24 @@ export class EventDetailResponseDto extends EventListItemResponseDto {
   })
   friends?: EventFriend[];
 
+  @ApiPropertyOptional({
+    description:
+      '#303: whether the main organizer has premium, for the badge by their name. Only for a signed-in viewer; absent for a visitor',
+  })
+  isOrganizerPremium?: boolean;
+
   // #226: the detail with my friends on it; a visitor gets no `friends` at all.
   static fromDomainWithFriends({
     event,
     friends,
+    isOrganizerPremium,
   }: EventDetailWithFriends): EventDetailResponseDto {
     return {
       ...EventDetailResponseDto.fromDomainDetail(event),
       ...(friends && {
         friends: friends.map(({ id, name, image }) => ({ id, name, image })),
       }),
+      ...(isOrganizerPremium !== undefined && { isOrganizerPremium }),
     };
   }
 

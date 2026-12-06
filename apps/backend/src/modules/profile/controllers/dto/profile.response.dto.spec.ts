@@ -35,6 +35,8 @@ describe('PublicProfileResponseDto', () => {
       // #262: the language is the owner's own business.
       preferredLanguage: 'EN',
       isBlockedByMe: false,
+      // #303: the premium badge is for every signed-in viewer.
+      isPremium: true,
     } as unknown as PublicProfile;
     const response = PublicProfileResponseDto.fromDomain(profile);
     expect(response).not.toHaveProperty('email');
@@ -47,6 +49,7 @@ describe('PublicProfileResponseDto', () => {
       'image',
       'interests',
       'isBlockedByMe',
+      'isPremium',
       'name',
       'ratings',
       'relation',
