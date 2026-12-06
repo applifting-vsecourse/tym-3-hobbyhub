@@ -1,4 +1,4 @@
--- #298, ADR-0036: an organizer with premium tops an event, at most once per
+-- #298, ADR-0037: an organizer with premium tops an event, at most once per
 -- event; first in the lists until the event starts.
 
 -- CreateTable

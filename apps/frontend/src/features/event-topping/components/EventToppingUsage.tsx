@@ -13,7 +13,7 @@ import { myToppingsQueryOptions } from "@/features/event-topping/api/eventToppin
 import type { ToppingOverview } from "@/features/event-topping/api/eventToppingSchemas"
 
 /**
- * #298, ADR-0036: the toppings of the paid month on the page of premium: how
+ * #298, ADR-0037: the toppings of the paid month on the page of premium: how
  * many are left, and which events are topped now. For someone with premium only.
  */
 export function EventToppingUsage({ userId }: { userId: string }) {

@@ -170,7 +170,7 @@ const distanceKmSql = ({ latitude, longitude }: GeoPoint): Prisma.Sql =>
         * power(sin(radians(${LONGITUDE_SQL} - ${longitude}::float8) / 2), 2))))
     END`;
 
-// #298, ADR-0036: the topped events of a list first, while they have not
+// #298, ADR-0037: the topped events of a list first, while they have not
 // started; the list's own order goes on inside both parts.
 const toppedFirstSql = (now: Date): Prisma.Sql =>
   Prisma.sql`(EXISTS (SELECT 1 FROM "event_topping" et WHERE et."eventId" = e."id")
@@ -483,7 +483,7 @@ export const mapPrismaEventToListItem = (
   isHidden: event.isHidden,
   // #300, ADR-0034: paid promotion is labelled for everyone who sees it.
   isPromoted: event.promotion !== null,
-  // #298, ADR-0036: topped, until the event starts.
+  // #298, ADR-0037: topped, until the event starts.
   isTopped: isToppedAt(
     { startAt: event.startAt, toppedAt: event.topping?.createdAt ?? null },
     now,
@@ -758,7 +758,7 @@ export class EventRepository {
     });
   }
 
-  // #298, ADR-0036: how many toppings the person spent in the month. Those
+  // #298, ADR-0037: how many toppings the person spent in the month. Those
   // paid for one by one (#299) are no part of the month's.
   countToppings(
     userId: string,
@@ -778,7 +778,7 @@ export class EventRepository {
     return (await this.prisma.eventTopping.count({ where: { eventId } })) > 0;
   }
 
-  // #298, ADR-0036: tops the event, repeating the checks under the locks of
+  // #298, ADR-0037: tops the event, repeating the checks under the locks of
   // the person (two events topped at once could spend more than the month
   // gives) and of the event (a cancellation in between).
   async topEvent(
@@ -839,7 +839,7 @@ export class EventRepository {
     }));
   }
 
-  // #299, ADR-0037: a payment for topping the event, waiting for the gateway.
+  // #299, ADR-0038: a payment for topping the event, waiting for the gateway.
   async createToppingPayment(data: {
     userId: string;
     eventId: string;
@@ -878,7 +878,7 @@ export class EventRepository {
   }
 
   /**
-   * #299, ADR-0037: decides a payment for topping, once, together with the
+   * #299, ADR-0038: decides a payment for topping, once, together with the
    * topping, under the locks of the person and of the event. Paid and still
    * applicable, the event is topped; paid but no longer applicable (started,
    * cancelled, hidden, topped meanwhile, premium over), the payment waits for

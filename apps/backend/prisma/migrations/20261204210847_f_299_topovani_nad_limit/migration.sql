@@ -1,4 +1,4 @@
--- #299, ADR-0037: topping an event over the monthly limit, paid for one by one.
+-- #299, ADR-0038: topping an event over the monthly limit, paid for one by one.
 
 -- AlterEnum
 ALTER TYPE "PaymentType" ADD VALUE 'EVENT_TOPPING';

@@ -18,7 +18,7 @@ import {
 import { mock } from 'jest-mock-extended';
 import { EventToppingsService } from './event-toppings.service';
 
-// #298, ADR-0036: topping an event; #299, ADR-0037: paying for one more.
+// #298, ADR-0037: topping an event; #299, ADR-0038: paying for one more.
 
 const organizer = new Identity('org', 'jana@example.com', 'Jana', true);
 const now = new Date('2030-01-15T12:00:00Z');

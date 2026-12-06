@@ -547,7 +547,7 @@ export function DomainSections() {
           />
           <EventClusterPin label="9 akcí" />
         </Example>
-        <Example label="Propagovaná nebo topovaná akce: zlatá korunka v rohu; topovaná je nad ostatními špendlíky (ADR-0034, ADR-0036)">
+        <Example label="Propagovaná nebo topovaná akce: zlatá korunka v rohu; topovaná je nad ostatními špendlíky (ADR-0034, ADR-0037)">
           <EventPin
             activity="florbal"
             title="Čtvrteční florbal"

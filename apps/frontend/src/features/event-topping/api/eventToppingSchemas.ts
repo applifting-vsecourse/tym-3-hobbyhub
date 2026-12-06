@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-// #298, ADR-0036: topping an event. Features do not share schemas, so this
+// #298, ADR-0037: topping an event. Features do not share schemas, so this
 // holds only what the topping views show of an event; zod drops the rest.
 
 export const TOPPING_VIOLATIONS = [
@@ -40,7 +40,7 @@ export const toppingOverviewSchema = z.object({
   allowance: toppingAllowanceSchema.nullable(),
   /** The events the user tops now, soonest first. */
   events: z.array(toppedEventSchema),
-  /** #299, ADR-0037: what one more topping costs once the month's are spent, in haléře. */
+  /** #299, ADR-0038: what one more topping costs once the month's are spent, in haléře. */
   price: z.object({ amount: z.number().int(), currency: z.string() }),
 })
 
@@ -50,7 +50,7 @@ export const toppingRefusalSchema = z.object({
   violations: z.array(z.enum(TOPPING_VIOLATIONS)).min(1),
 })
 
-/** #299, ADR-0037: the gateway's page to pay for one more topping on. */
+/** #299, ADR-0038: the gateway's page to pay for one more topping on. */
 export const toppingCheckoutSchema = z.object({ redirectUrl: z.string() })
 
 /**

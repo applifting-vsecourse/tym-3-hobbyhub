@@ -89,7 +89,7 @@ describe('isToppedAt', () => {
   });
 });
 
-// #299, ADR-0037: one more topping, paid for.
+// #299, ADR-0038: one more topping, paid for.
 describe('paidToppingViolations', () => {
   const event = {
     status: 'PUBLISHED' as const,

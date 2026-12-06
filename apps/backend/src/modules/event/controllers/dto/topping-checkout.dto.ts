@@ -3,7 +3,7 @@ import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
 
 const RESULT_MAX_LENGTH = 4000;
 
-// #299, ADR-0037: paying for one more topping once the month's are spent.
+// #299, ADR-0038: paying for one more topping once the month's are spent.
 export class ToppingCheckoutResponseDto {
   @ApiProperty({ description: "The gateway's page to send the user to" })
   redirectUrl!: string;

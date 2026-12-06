@@ -25,7 +25,7 @@ import {
 } from './dto/topping-checkout.dto';
 import { eventsValidationPipe } from './events-validation.pipe';
 
-// #298, ADR-0036: the signed-in user's own toppings; nobody else's.
+// #298, ADR-0037: the signed-in user's own toppings; nobody else's.
 @ApiTags('events')
 @Controller('event-toppings')
 @UseGuards(AuthenticatedUserGuard)
@@ -46,7 +46,7 @@ export class ToppingsController {
     );
   }
 
-  // #299, ADR-0037: the gateway sent the user back to the event after paying
+  // #299, ADR-0038: the gateway sent the user back to the event after paying
   // for one more topping.
   @Post('checkout/complete')
   @HttpCode(HttpStatus.OK)

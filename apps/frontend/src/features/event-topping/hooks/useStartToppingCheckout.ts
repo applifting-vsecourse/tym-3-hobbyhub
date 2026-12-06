@@ -5,7 +5,7 @@ import { goTo } from "@/lib/redirect"
 import { startToppingCheckout } from "@/features/event-topping/api/eventToppingRequests"
 
 /**
- * #299, ADR-0037: starts paying for one more topping and leaves for the
+ * #299, ADR-0038: starts paying for one more topping and leaves for the
  * gateway's page, which brings the user back to the event.
  */
 export function useStartToppingCheckout(eventId: string) {

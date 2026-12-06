@@ -39,7 +39,7 @@ const paymentSelect = {
 // The history shows what was decided: a payment the user gave up on or never
 // finished at the gateway is no part of it.
 // A card verification is no payment for anything either; a topping over the
-// monthly limit is (#299, ADR-0037).
+// monthly limit is (#299, ADR-0038).
 const HISTORY_STATUSES: PaymentStatus[] = ['SUCCEEDED', 'FAILED'];
 const HISTORY_TYPES: PaymentType[] = ['INITIAL', 'RENEWAL', 'EVENT_TOPPING'];
 const HISTORY_LIMIT = 100;

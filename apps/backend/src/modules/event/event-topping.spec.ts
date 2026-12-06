@@ -1,4 +1,4 @@
-// #298, ADR-0036: topping an event against a real PostgreSQL: the order of
+// #298, ADR-0037: topping an event against a real PostgreSQL: the order of
 // the lists, which lives in SQL, and the toppings of a month spent at most
 // once under the lock. On request:
 //   DB_TESTS=1 pnpm backend test event-topping.spec
@@ -346,7 +346,7 @@ describeDb('topping an event in the database (#298)', () => {
     });
   });
 
-  // #299, ADR-0037: a topping paid for over the monthly limit, decided with
+  // #299, ADR-0038: a topping paid for over the monthly limit, decided with
   // the topping in one transaction.
   describe('paying for a topping', () => {
     const aPayment = async (scene: Scene, eventId: string): Promise<string> =>
