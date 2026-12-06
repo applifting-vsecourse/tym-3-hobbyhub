@@ -41,7 +41,17 @@ const paymentSelect = {
 // A card verification is no payment for anything either; a topping over the
 // monthly limit is (#299, ADR-0037).
 const HISTORY_STATUSES: PaymentStatus[] = ['SUCCEEDED', 'FAILED'];
-const HISTORY_TYPES: PaymentType[] = ['INITIAL', 'RENEWAL', 'EVENT_TOPPING'];
+const HISTORY_TYPES: PaymentType[] = [
+  'INITIAL',
+  'RENEWAL',
+  'EVENT_TOPPING',
+  // #334, ADR-0038: and so is a promotion over the monthly limit.
+  'EVENT_PROMOTION',
+];
+
+// What this module decides itself: a payment for an event is decided with
+// what it pays for, by the module that does it (ADR-0037, ADR-0038).
+const OWN_TYPES: PaymentType[] = ['INITIAL', 'RENEWAL', 'CARD_VERIFICATION'];
 const HISTORY_LIMIT = 100;
 
 /** A subscription the renewal job looks at, with its owner's account state. */
@@ -111,8 +121,8 @@ export class SubscriptionRepository {
   }
 
   findPayment(id: string): Promise<Payment | null> {
-    return this.prisma.payment.findUnique({
-      where: { id },
+    return this.prisma.payment.findFirst({
+      where: { id, type: { in: OWN_TYPES } },
       select: paymentSelect,
     });
   }

@@ -2,7 +2,15 @@ import { EventPromotionsService } from '@/modules/event-promotion/services/event
 import { User } from '@/shared/auth/decorators/user.decorator';
 import { Identity } from '@/shared/auth/domain/identity';
 import { AuthenticatedUserGuard } from '@/shared/auth/guards/authenticated-user.guard';
-import { Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import {
   ApiCookieAuth,
   ApiOperation,
@@ -10,6 +18,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { EventPromotionStateResponseDto } from './dto/event-promotion.response.dto';
+import { PromotionCheckoutResponseDto } from './dto/promotion-checkout.dto';
 
 // #300, ADR-0034: the main organizer with premium promotes their event. Who
 // promotes is the session; who it reaches the server picks, never the request.
@@ -62,5 +71,25 @@ export class EventPromotionsController {
     return EventPromotionStateResponseDto.fromDomain(
       await this.service.promote(user, eventId),
     );
+  }
+
+  // #334, ADR-0038: once the month's are used, one more is paid at the gateway.
+  @Post('checkout')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary:
+      "Start paying for one more promotion once the month's are used; send the user to the gateway's page next",
+  })
+  @ApiResponse({ status: 200, type: PromotionCheckoutResponseDto })
+  @ApiResponse({
+    status: 400,
+    description:
+      'None can be bought now (`violations` says why), or the account is closed',
+  })
+  startCheckout(
+    @User() user: Identity,
+    @Param('eventId') eventId: string,
+  ): Promise<PromotionCheckoutResponseDto> {
+    return this.service.startCheckout(user, eventId);
   }
 }

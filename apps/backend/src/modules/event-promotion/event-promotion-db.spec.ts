@@ -9,6 +9,7 @@ import { PromotionArea, PromotionAudience } from './domain/event-promotion';
 import {
   EventPromotionRepository,
   PromoteResult,
+  PromotionPaymentResult,
 } from './repositories/event-promotion.repository';
 
 const describeDb = process.env.DB_TESTS ? describe : describe.skip;
@@ -347,6 +348,182 @@ describeDb('event promotions in the database (#300)', () => {
           recipientCount: 1,
         }),
       ]);
+    });
+  });
+
+  // #334, ADR-0038: one more promotion paid for once the month's are used.
+  describe('paid over the monthly limit (#334)', () => {
+    const withPremium = async (userId: string): Promise<void> => {
+      await prisma.subscription.create({
+        data: {
+          userId,
+          status: 'ACTIVE',
+          currentPeriodStart: period.start,
+          currentPeriodEnd: period.end,
+        },
+      });
+    };
+
+    const pay = async (userId: string, eventId: string): Promise<string> =>
+      (
+        await repository.createPromotionPayment({
+          userId,
+          eventId,
+          amount: 2900,
+          currency: 'CZK',
+        })
+      ).id;
+
+    const decide = (
+      paymentId: string,
+      userId: string,
+      eventId: string,
+      outcome: 'SUCCEEDED' | 'FAILED' = 'SUCCEEDED',
+    ): Promise<PromotionPaymentResult> =>
+      repository.decidePromotionPayment({
+        paymentId,
+        userId,
+        decision: {
+          outcome,
+          gatewayPaymentId: outcome === 'SUCCEEDED' ? `gw-${random()}` : null,
+        },
+        audience: audienceOf(eventId, userId),
+        period,
+        now,
+      });
+
+    const statusOf = async (paymentId: string): Promise<string> =>
+      (await prisma.payment.findUniqueOrThrow({ where: { id: paymentId } }))
+        .status;
+
+    it('promotes the event with the payment, outside the included limit', async () => {
+      const organizer = await aPlayer();
+      await withPremium(organizer);
+      const player = await aPlayer();
+      const eventId = await anEvent(organizer);
+      const paymentId = await pay(organizer, eventId);
+
+      await expect(decide(paymentId, organizer, eventId)).resolves.toEqual({
+        kind: 'PROMOTED',
+        recipientIds: [player],
+      });
+      await expect(statusOf(paymentId)).resolves.toBe('SUCCEEDED');
+      await expect(
+        prisma.eventPromotion.findUnique({ where: { eventId } }),
+      ).resolves.toMatchObject({ paymentId });
+      await expect(repository.countUsed(organizer, period)).resolves.toBe(0);
+      await expect(repository.countPaidUsed(organizer, period)).resolves.toBe(
+        1,
+      );
+      await expect(repository.listUsed(organizer, period)).resolves.toEqual([
+        expect.objectContaining({ eventId, isPaid: true }),
+      ]);
+    });
+
+    it('decides one result once, even when brought twice at the same time', async () => {
+      const organizer = await aPlayer();
+      await withPremium(organizer);
+      await aPlayer();
+      const eventId = await anEvent(organizer);
+      const paymentId = await pay(organizer, eventId);
+
+      const results = await Promise.all([
+        decide(paymentId, organizer, eventId),
+        decide(paymentId, organizer, eventId),
+      ]);
+
+      expect(results.map((result) => result.kind).sort()).toEqual([
+        'ALREADY_DECIDED',
+        'PROMOTED',
+      ]);
+    });
+
+    it('refunds the second of two payments for one event', async () => {
+      const organizer = await aPlayer();
+      await withPremium(organizer);
+      await aPlayer();
+      const eventId = await anEvent(organizer);
+      const first = await pay(organizer, eventId);
+      const second = await pay(organizer, eventId);
+
+      const results = await Promise.all([
+        decide(first, organizer, eventId),
+        decide(second, organizer, eventId),
+      ]);
+
+      expect(results.map((result) => result.kind).sort()).toEqual([
+        'PROMOTED',
+        'REFUND_DUE',
+      ]);
+      const statuses = [await statusOf(first), await statusOf(second)];
+      expect(statuses.sort()).toEqual(['REFUND_PENDING', 'SUCCEEDED']);
+    });
+
+    it('refunds a payment once premium has ended', async () => {
+      const organizer = await aPlayer();
+      await aPlayer();
+      const eventId = await anEvent(organizer);
+      const paymentId = await pay(organizer, eventId);
+
+      await expect(decide(paymentId, organizer, eventId)).resolves.toEqual({
+        kind: 'REFUND_DUE',
+      });
+      await expect(statusOf(paymentId)).resolves.toBe('REFUND_PENDING');
+      await expect(
+        prisma.eventPromotion.count({ where: { eventId } }),
+      ).resolves.toBe(0);
+    });
+
+    it('refunds a fourth paid promotion in the month', async () => {
+      const organizer = await aPlayer();
+      await withPremium(organizer);
+      await aPlayer();
+      for (let index = 0; index < 3; index += 1) {
+        const eventId = await anEvent(organizer);
+        await decide(await pay(organizer, eventId), organizer, eventId);
+      }
+      const eventId = await anEvent(organizer);
+
+      await expect(
+        decide(await pay(organizer, eventId), organizer, eventId),
+      ).resolves.toEqual({ kind: 'REFUND_DUE' });
+      await expect(repository.countPaidUsed(organizer, period)).resolves.toBe(
+        3,
+      );
+    });
+
+    it('only records a refused payment', async () => {
+      const organizer = await aPlayer();
+      await withPremium(organizer);
+      await aPlayer();
+      const eventId = await anEvent(organizer);
+      const paymentId = await pay(organizer, eventId);
+
+      await expect(
+        decide(paymentId, organizer, eventId, 'FAILED'),
+      ).resolves.toEqual({ kind: 'NOT_PAID' });
+      await expect(statusOf(paymentId)).resolves.toBe('FAILED');
+      await expect(
+        prisma.eventPromotion.count({ where: { eventId } }),
+      ).resolves.toBe(0);
+    });
+
+    it('keeps the event only on a payment for a topping or a promotion', async () => {
+      const organizer = await aPlayer();
+      const eventId = await anEvent(organizer);
+
+      await expect(
+        prisma.payment.create({
+          data: {
+            userId: organizer,
+            eventId,
+            type: 'INITIAL',
+            status: 'PENDING',
+            amount: 9900,
+            currency: 'CZK',
+          },
+        }),
+      ).rejects.toThrow(/payment_event_when_for_event/);
     });
   });
 

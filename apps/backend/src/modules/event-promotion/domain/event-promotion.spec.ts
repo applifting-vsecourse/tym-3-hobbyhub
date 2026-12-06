@@ -1,4 +1,6 @@
 import {
+  outcomeOfPromotionPayment,
+  paidPromotionViolations,
   promotionAreaOf,
   promotionViolations,
   remainingPromotions,
@@ -68,6 +70,70 @@ it.each([
   [5, { size: 'COUNTED', count: 5 }],
 ])('shownRecipientCount(%i)', (count, shown) => {
   expect(shownRecipientCount(count)).toEqual(shown);
+});
+
+// #334, ADR-0038: one more promotion for a price once the month's are used.
+describe('paidPromotionViolations', () => {
+  const paidFacts = {
+    isPromoted: false,
+    remaining: 0,
+    paidRemaining: 1,
+    recipientCount: 5,
+  };
+
+  it('sells one once the month is used up and five people are reached', () => {
+    expect(paidPromotionViolations(anEvent, paidFacts, now)).toEqual([]);
+  });
+
+  it('sells none while a promotion premium includes is left', () => {
+    expect(
+      paidPromotionViolations(anEvent, { ...paidFacts, remaining: 1 }, now),
+    ).toEqual(['INCLUDED_PROMOTION_LEFT']);
+  });
+
+  it('sells none once the paid ones of the month are used', () => {
+    expect(
+      paidPromotionViolations(anEvent, { ...paidFacts, paidRemaining: 0 }, now),
+    ).toEqual(['PAID_LIMIT_REACHED']);
+  });
+
+  it.each([
+    [0, 'NO_RECIPIENTS'],
+    [4, 'TOO_FEW_RECIPIENTS'],
+  ])('sells none that reaches %i people', (recipientCount, violation) => {
+    expect(
+      paidPromotionViolations(anEvent, { ...paidFacts, recipientCount }, now),
+    ).toEqual([violation]);
+  });
+
+  it('keeps the rules of the event itself', () => {
+    expect(
+      paidPromotionViolations({ ...anEvent, freeSpots: 0 }, paidFacts, now),
+    ).toEqual(['EVENT_FULL']);
+  });
+
+  it('says only that once the event was promoted', () => {
+    expect(
+      paidPromotionViolations(
+        anEvent,
+        { ...paidFacts, isPromoted: true, recipientCount: 0 },
+        now,
+      ),
+    ).toEqual(['ALREADY_PROMOTED']);
+  });
+});
+
+describe('outcomeOfPromotionPayment', () => {
+  it.each([
+    ['SUCCEEDED', 'SUCCEEDED'],
+    ['FAILED', 'FAILED'],
+    ['CANCELLED', 'CANCELLED'],
+    ['REFUND_PENDING', 'REFUNDED'],
+    ['REFUNDED', 'REFUNDED'],
+    ['PENDING', null],
+  ] as const)('says %s was %s', (status, outcome) => {
+    expect(outcomeOfPromotionPayment(status)).toBe(outcome);
+  });
 });
 
 describe('promotionAreaOf', () => {

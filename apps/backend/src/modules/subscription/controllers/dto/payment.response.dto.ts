@@ -17,7 +17,7 @@ export class PaymentEventResponseDto {
 }
 
 // #297, ADR-0032: one of the signed-in user's own payments (visibility
-// matrix: "Platby za premium a za topování", only the owner). The gateway's ids stay in the backend.
+// matrix: "Platby za premium, topování a propagaci", only the owner). The gateway's ids stay in the backend.
 export class PaymentResponseDto {
   @ApiProperty()
   id!: string;
@@ -46,7 +46,7 @@ export class PaymentResponseDto {
   @ApiProperty({
     type: PaymentEventResponseDto,
     nullable: true,
-    description: 'The event an EVENT_TOPPING paid for',
+    description: 'The event an EVENT_TOPPING or an EVENT_PROMOTION paid for',
   })
   event!: PaymentEventResponseDto | null;
 
