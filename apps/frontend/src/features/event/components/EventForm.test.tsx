@@ -240,14 +240,19 @@ describe("EventForm on a phone", () => {
 
     expect(await screen.findByText("Nabídka: Čtvrteční florbal")).toBeInTheDocument()
     // The private sheet itself stays closed: there is nothing to choose yet.
-    expect(screen.queryByRole("button", { name: "Vytvořit jako soukromou" })).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole("button", { name: "Vytvořit jako soukromou" }),
+    ).not.toBeInTheDocument()
   })
 
   // #303: back from paying, the event is as it was typed, and private.
   it("comes back from paying with the typed event, made private", async () => {
     await renderForm({
       canBePrivate: true,
-      restoredDraft: { values: { title: "Čtvrteční florbal", minParticipants: 6 }, isPrivate: true },
+      restoredDraft: {
+        values: { title: "Čtvrteční florbal", minParticipants: 6 },
+        isPrivate: true,
+      },
     })
 
     // On the step where the event was made private, as it was left.
