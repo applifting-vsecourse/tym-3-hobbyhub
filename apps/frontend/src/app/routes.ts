@@ -13,6 +13,8 @@ export const ROUTES = {
   newEvent: "/events/new",
   myEvents: "/my-events",
   friends: "/friends",
+  // #302, ADR-0038: Najdi parťáka.
+  partners: "/partners",
   notifications: "/notifications",
   profile: "/profile",
   profileEdit: "/profile/edit",

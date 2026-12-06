@@ -2232,6 +2232,7 @@
         "group": "{{name}} asks to join the group {{title}}"
       },
       "PARTICIPANT_CANCELLED": "{{name}} cancelled their place at {{title}}",
+      "PARTNER_MATCH": "You and {{name}} both want to play together: you are friends now",
       "RATING_PROMPT": {
         "FIRST": "How was {{title}}? Rate the organizer by {{until}}",
         "LAST_CALL": "Last day to rate the organizer of {{title}}, by {{until}}"
@@ -2528,6 +2529,109 @@
       "title": "Withdraw your request to join?"
     }
   },
+  "partners": {
+    "allowance": "{{left}} of {{limit}} right swipes left today.",
+    "card": {
+      "block": "Block",
+      "distance": {
+        "OVER_30": "over 30 km",
+        "UP_TO_15": "5–15 km",
+        "UP_TO_30": "15–30 km",
+        "UP_TO_5": "within 5 km"
+      },
+      "events_one": "{{count}} event played",
+      "events_other": "{{count}} events played",
+      "gender": {
+        "FEMALE": "Woman",
+        "MALE": "Man"
+      },
+      "groups_one": "Shared group:",
+      "groups_other": "Shared groups:",
+      "menu": "More options: {{name}}",
+      "profile": "View profile",
+      "report": "Report",
+      "shared": "Shared activities"
+    },
+    "empty": {
+      "cta": "Edit profile",
+      "filtered": "Nobody here with this filter right now. Try changing it, or come back later.",
+      "text": "Nobody else near you plays what you play right now. Try later, or add activities or widen your radius.",
+      "title": "Nobody else for now"
+    },
+    "entry": {
+      "text": "People near you who play what you play",
+      "title": "Find a partner"
+    },
+    "error": "Partners could not be loaded.",
+    "filter": {
+      "apply": "Apply",
+      "button": "Filter and settings",
+      "locked": "You can filter by gender only while you show your own.",
+      "options": {
+        "ALL": "Everyone",
+        "FEMALE": "Women only",
+        "MALE": "Men only"
+      },
+      "title": "Filter and settings",
+      "turnOff": "Turn off Find a partner",
+      "turnOffHint": "You leave others' decks. Your friends stay.",
+      "visibility": "My visibility",
+      "who": "Whom I want to see"
+    },
+    "gender": {
+      "hint": "Only then can you filter by gender.",
+      "label": "Show my gender to others",
+      "missing": "Your profile has no gender filled in."
+    },
+    "hint": "Swipe left or right, or use the buttons",
+    "likeLabel": "Want to play together: {{name}}",
+    "limit": {
+      "cta": "Get Premium",
+      "text": "More arrive tomorrow. With Premium you can search without limits.",
+      "title": "Today's {{limit}} swipes are used up"
+    },
+    "loading": "Looking for partners",
+    "match": {
+      "badge": "It's a match",
+      "continue": "Keep looking",
+      "profile": "View profile",
+      "text": "You and {{name}} are friends now. Agree on your first event.",
+      "title": "You want to play together!"
+    },
+    "noHome": {
+      "cta": "Add an address",
+      "text": "We use it to find people near you. Others never see it.",
+      "title": "Your home address is missing"
+    },
+    "off": {
+      "cta": "Turn on",
+      "text": "You will see partners once you show yourself to others.",
+      "title": "Find a partner is off"
+    },
+    "optIn": {
+      "later": "Not now",
+      "laterNote": "You can turn it off any time in the filter. Then you leave others' decks.",
+      "never": "They will never see",
+      "neverItems": {
+        "home": "Your address or exact location",
+        "skipped": "Whom you skipped and who likes you"
+      },
+      "seen": "Others will see",
+      "seenItems": {
+        "distance": "An approximate distance, such as “5–15 km”",
+        "groups": "Shared groups and the number of events played",
+        "profile": "Your nickname, photo, bio and activities with level"
+      },
+      "submit": "Turn on and start looking",
+      "title": "Turn on Find a partner"
+    },
+    "passLabel": "Skip: {{name}}",
+    "retry": "Try again",
+    "settingsError": "The settings could not be saved. Please try again.",
+    "subtitle": "People with shared interests near you",
+    "title": "Find a partner",
+    "unlimited": "Unlimited with Premium"
+  },
   "premium": {
     "active": {
       "cancel": "Cancel subscription",
@@ -2536,6 +2640,7 @@
     "back": "Back to settings",
     "benefits": {
       "channels": "The invitation comes by e-mail and to the bell.",
+      "partners": "Unlimited swiping in Find a partner.",
       "people": "You reach up to 50 people nearby who have the same activity among their favourites.",
       "promotions": "You can promote 3 of your events every month.",
       "title": "What premium unlocks"

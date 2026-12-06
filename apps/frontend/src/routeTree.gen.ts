@@ -22,6 +22,7 @@ import { Route as ProtectedPagesFriendsRouteImport } from './routes/_ProtectedPa
 import { Route as ProtectedPagesMyEventsRouteImport } from './routes/_ProtectedPages/my-events'
 import { Route as ProtectedPagesNotificationsRouteImport } from './routes/_ProtectedPages/notifications'
 import { Route as ProtectedPagesOnboardingRouteImport } from './routes/_ProtectedPages/onboarding'
+import { Route as ProtectedPagesPartnersRouteImport } from './routes/_ProtectedPages/partners'
 import { Route as ProtectedPagesPremiumRouteImport } from './routes/_ProtectedPages/premium'
 import { Route as AdminAdminPagesRouteImport } from './routes/admin/_AdminPages'
 import { Route as AdminForgotPasswordRouteImport } from './routes/admin/forgot-password'
@@ -121,6 +122,11 @@ const ProtectedPagesOnboardingRoute =
     path: '/onboarding',
     getParentRoute: () => ProtectedPagesRoute,
   } as any)
+const ProtectedPagesPartnersRoute = ProtectedPagesPartnersRouteImport.update({
+  id: '/partners',
+  path: '/partners',
+  getParentRoute: () => ProtectedPagesRoute,
+} as any)
 const ProtectedPagesPremiumRoute = ProtectedPagesPremiumRouteImport.update({
   id: '/premium',
   path: '/premium',
@@ -314,6 +320,7 @@ export interface FileRoutesByFullPath {
   '/my-events': typeof ProtectedPagesMyEventsRoute
   '/notifications': typeof ProtectedPagesNotificationsRoute
   '/onboarding': typeof ProtectedPagesOnboardingRoute
+  '/partners': typeof ProtectedPagesPartnersRoute
   '/premium': typeof ProtectedPagesPremiumRoute
   '/admin': typeof AdminAdminPagesRouteWithChildren
   '/admin/forgot-password': typeof AdminForgotPasswordRoute
@@ -360,6 +367,7 @@ export interface FileRoutesByTo {
   '/my-events': typeof ProtectedPagesMyEventsRoute
   '/notifications': typeof ProtectedPagesNotificationsRoute
   '/onboarding': typeof ProtectedPagesOnboardingRoute
+  '/partners': typeof ProtectedPagesPartnersRoute
   '/premium': typeof ProtectedPagesPremiumRoute
   '/admin/forgot-password': typeof AdminForgotPasswordRoute
   '/admin/login': typeof AdminLoginRoute
@@ -407,6 +415,7 @@ export interface FileRoutesById {
   '/_ProtectedPages/my-events': typeof ProtectedPagesMyEventsRoute
   '/_ProtectedPages/notifications': typeof ProtectedPagesNotificationsRoute
   '/_ProtectedPages/onboarding': typeof ProtectedPagesOnboardingRoute
+  '/_ProtectedPages/partners': typeof ProtectedPagesPartnersRoute
   '/_ProtectedPages/premium': typeof ProtectedPagesPremiumRoute
   '/admin/_AdminPages': typeof AdminAdminPagesRouteWithChildren
   '/admin/forgot-password': typeof AdminForgotPasswordRoute
@@ -455,6 +464,7 @@ export interface FileRouteTypes {
     | '/my-events'
     | '/notifications'
     | '/onboarding'
+    | '/partners'
     | '/premium'
     | '/admin'
     | '/admin/forgot-password'
@@ -501,6 +511,7 @@ export interface FileRouteTypes {
     | '/my-events'
     | '/notifications'
     | '/onboarding'
+    | '/partners'
     | '/premium'
     | '/admin/forgot-password'
     | '/admin/login'
@@ -547,6 +558,7 @@ export interface FileRouteTypes {
     | '/_ProtectedPages/my-events'
     | '/_ProtectedPages/notifications'
     | '/_ProtectedPages/onboarding'
+    | '/_ProtectedPages/partners'
     | '/_ProtectedPages/premium'
     | '/admin/_AdminPages'
     | '/admin/forgot-password'
@@ -693,6 +705,13 @@ declare module '@tanstack/react-router' {
       path: '/onboarding'
       fullPath: '/onboarding'
       preLoaderRoute: typeof ProtectedPagesOnboardingRouteImport
+      parentRoute: typeof ProtectedPagesRoute
+    }
+    '/_ProtectedPages/partners': {
+      id: '/_ProtectedPages/partners'
+      path: '/partners'
+      fullPath: '/partners'
+      preLoaderRoute: typeof ProtectedPagesPartnersRouteImport
       parentRoute: typeof ProtectedPagesRoute
     }
     '/_ProtectedPages/premium': {
@@ -927,6 +946,7 @@ interface ProtectedPagesRouteChildren {
   ProtectedPagesMyEventsRoute: typeof ProtectedPagesMyEventsRoute
   ProtectedPagesNotificationsRoute: typeof ProtectedPagesNotificationsRoute
   ProtectedPagesOnboardingRoute: typeof ProtectedPagesOnboardingRoute
+  ProtectedPagesPartnersRoute: typeof ProtectedPagesPartnersRoute
   ProtectedPagesPremiumRoute: typeof ProtectedPagesPremiumRoute
   ProtectedPagesEventsNewRoute: typeof ProtectedPagesEventsNewRoute
   ProtectedPagesGroupsNewRoute: typeof ProtectedPagesGroupsNewRoute
@@ -947,6 +967,7 @@ const ProtectedPagesRouteChildren: ProtectedPagesRouteChildren = {
   ProtectedPagesMyEventsRoute: ProtectedPagesMyEventsRoute,
   ProtectedPagesNotificationsRoute: ProtectedPagesNotificationsRoute,
   ProtectedPagesOnboardingRoute: ProtectedPagesOnboardingRoute,
+  ProtectedPagesPartnersRoute: ProtectedPagesPartnersRoute,
   ProtectedPagesPremiumRoute: ProtectedPagesPremiumRoute,
   ProtectedPagesEventsNewRoute: ProtectedPagesEventsNewRoute,
   ProtectedPagesGroupsNewRoute: ProtectedPagesGroupsNewRoute,
