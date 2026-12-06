@@ -38,7 +38,7 @@ type ScheduleRowProps = Capacity & {
    * akce): the title leaves it room instead of running under it (#294).
    */
   hasCornerMenu?: boolean
-  /** #300: the gold crown after the title of a promoted event. */
+  /** #300, #298: the gold crown after the title of a promoted or topped event. */
   isPromoted?: boolean
   /** #301: the lock after the title of a private event, on its organizer's list. */
   isPrivate?: boolean

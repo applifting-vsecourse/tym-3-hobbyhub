@@ -47,6 +47,7 @@ const anEvent = (id: string, title: string) => ({
   group: null,
   contributionAmount: null,
   isPromoted: false,
+  isTopped: false,
 })
 
 const page = (ids: string[], nextOffset: number | null = null) => ({

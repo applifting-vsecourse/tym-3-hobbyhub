@@ -465,6 +465,8 @@ model Event {
   promotion             EventPromotion?
   // #329, ADR-0040: what its organizers wrote to the participants.
   messages              EventMessage[]
+  // #298, ADR-0037: topped by its organizer; first in the lists until it starts.
+  topping               EventTopping?
 
   @@index([organizerId])
   @@index([activityId])
@@ -1194,12 +1196,16 @@ model User {
   // #297, ADR-0032: HobbyHub Premium and what the user paid for it.
   subscription            Subscription?
   payments                Payment[]
+  // #303, ADR-0041: when the user last closed the offer of premium.
+  premiumTeaserDismissal  PremiumTeaserDismissal?
   // #300, ADR-0034: promotions this user paid for with premium, and the ones
   // that reached them.
   eventPromotions         EventPromotion[]          @relation("EventPromotionPromoter")
   receivedEventPromotions EventPromotionRecipient[]
   // #329, ADR-0040: messages this user wrote to the participants of an event.
   sentEventMessages       EventMessage[]            @relation("EventMessageSender")
+  // #298, ADR-0037: events this user topped with premium.
+  eventToppings           EventTopping[]
 
   @@unique([email])
   @@unique([username])
@@ -1260,6 +1266,18 @@ model Subscription {
   @@map("subscription")
 }
 
+// #303, ADR-0041: when the user last closed the card that offers premium on
+// the detail of their own event. The card stays away for a week after, on
+// every device, so it is kept with the account and not in the browser. One
+// row per user, overwritten by the next close.
+model PremiumTeaserDismissal {
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId      String   @id
+  dismissedAt DateTime
+
+  @@map("premium_teaser_dismissal")
+}
+
 // #297, ADR-0032: one attempt to pay for a month of premium, or to verify a
 // new card. The period is set exactly on a paid one (CHECK
 // payment_period_when_paid), the amount is in haléře and positive (CHECK
@@ -1285,6 +1303,24 @@ model Payment {
 
   @@index([userId, createdAt])
   @@map("payment")
+}
+
+// #298, ADR-0037: the organizer topped the event with one of the toppings
+// their paid premium period gives them. At most one per event; it lasts until
+// the event starts and is never handed back. `createdAt` says which period it
+// counts against.
+model EventTopping {
+  id String @id @default(cuid())
+
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  eventId   String   @unique
+  // Who spent the topping: the main organizer at the time.
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@map("event_topping")
 }
 
 // ADR-0010, ADR-0022: what an administrator did, kept as evidence. The target

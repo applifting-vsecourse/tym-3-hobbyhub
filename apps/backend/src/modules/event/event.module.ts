@@ -14,9 +14,11 @@ import { AdminUserEventsController } from './controllers/admin-user-events.contr
 import { EventsController } from './controllers/events.controller';
 import { FriendEventsController } from './controllers/friend-events.controller';
 import { GroupEventsController } from './controllers/group-events.controller';
+import { ToppingsController } from './controllers/toppings.controller';
 import { EventReminderRepository } from './repositories/event-reminder.repository';
 import { EventRepository } from './repositories/event.repository';
 import { EventRemindersService } from './services/event-reminders.service';
+import { EventToppingsService } from './services/event-toppings.service';
 import { EventsService } from './services/events.service';
 import { FriendEventsService } from './services/friend-events.service';
 
@@ -33,7 +35,7 @@ import { FriendEventsService } from './services/friend-events.service';
     GroupModule,
     // #226: which friends let friends see their events.
     FriendshipModule,
-    // #301: who may create a private event.
+    // #301: who may create a private event; #298: topping is part of premium.
     PremiumModule,
   ],
   controllers: [
@@ -42,6 +44,7 @@ import { FriendEventsService } from './services/friend-events.service';
     AdminEventsController,
     AdminUserEventsController,
     FriendEventsController,
+    ToppingsController,
   ],
   providers: [
     EventsService,
@@ -51,6 +54,8 @@ import { FriendEventsService } from './services/friend-events.service';
     EventReminderRepository,
     // #226: events seen through friends.
     FriendEventsService,
+    // #298, ADR-0037: topping an event.
+    EventToppingsService,
   ],
   exports: [EventsService, FriendEventsService],
 })

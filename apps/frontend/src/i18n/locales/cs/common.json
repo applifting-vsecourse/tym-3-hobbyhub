@@ -124,6 +124,9 @@
       "group": "Skupina",
       "noParticipants": "Na akci zatím nikdo není.",
       "participants": "Účastníci",
+      "topping": "Topování",
+      "toppingActive": "topováno {{date}}, platí do začátku akce",
+      "toppingEnded": "topováno {{date}}, skončilo začátkem akce",
       "waitlistPosition": "{{status}}, {{position}}. v pořadí"
     },
     "eventStatus": {
@@ -561,6 +564,7 @@
   },
   "common": {
     "close": "Zavřít",
+    "newWindow": "(otevře se v novém okně)",
     "scrollToTop": "Zpět nahoru",
     "unsavedChanges": {
       "description": "Máte rozpracované změny, které nejsou odeslané. Když odejdete, ztratí se.",
@@ -630,6 +634,11 @@
     "fewerThanFive": "Méně než 5",
     "loadError": "Propagaci se nepodařilo načíst.",
     "loading": "Zjišťujeme, koho akce osloví",
+    "offer": {
+      "figure": "až 50",
+      "returned": "Premium je aktivní. Teď můžete akci propagovat.",
+      "text": "lidí z okolí pozvete na svou akci"
+    },
     "once": "Každou akci jde propagovat jen jednou. Když ji pak zrušíte, propagace se nevrací.",
     "open": "Propagovat akci",
     "openPromoted": "Propagace akce",
@@ -641,6 +650,12 @@
     "retry": "Zkusit znovu",
     "soon": "Akce začíná brzy. E-mail nemusí dorazit včas, ve zvonečku bude pozvánka hned.",
     "submit": "Propagovat akci",
+    "teaser": {
+      "action": "Jak propagace funguje",
+      "dismiss": "Skrýt na týden",
+      "text": "Propagace pošle pozvánku lidem z okolí, kteří mají tuhle aktivitu mezi oblíbenými.",
+      "title": "Sežeňte hráče rychleji"
+    },
     "title": "Propagace akce",
     "usage": {
       "empty": "Zatím jste tento měsíc žádnou akci nepropagovali. Propagovat ji můžete v jejím detailu.",
@@ -661,6 +676,44 @@
       "NO_RECIPIENTS": "Teď není koho oslovit: nikdo další v okolí tuhle aktivitu nemá mezi oblíbenými, nebo už dostal dost pozvánek. Propagaci jsme vám neodečetli."
     },
     "willReach": "lidí pozveme na vaši akci"
+  },
+  "eventTopping": {
+    "done": "Akce je topovaná.",
+    "facts": {
+      "first": "Akce bude v seznamu akcí, na úvodní stránce a mezi podobnými akcemi před ostatními.",
+      "label": "Akce získá označení „Propagovaná akce“.",
+      "until": "Platí až do začátku akce."
+    },
+    "failed": "Akci se nepodařilo topovat. Zkuste to prosím znovu.",
+    "isFirst": "je akce v seznamech na prvních místech",
+    "loadError": "Topování se nepodařilo načíst.",
+    "loading": "Načítáme topování",
+    "noPremium": "Topování je součástí HobbyHub Premium: s ním můžete topovat 3 akce měsíčně.",
+    "once": "Každou akci jde topovat jen jednou. Když ji pak zrušíte, topování se nevrací.",
+    "open": "Topovat akci",
+    "openTopped": "Topování akce",
+    "remaining_few": "Do {{date}} vám zbývají {{count}} topování z {{limit}}.",
+    "remaining_one": "Do {{date}} vám zbývá {{count}} topování z {{limit}}.",
+    "remaining_other": "Do {{date}} vám zbývá {{count}} topování z {{limit}}.",
+    "retry": "Zkusit znovu",
+    "submit": "Topovat akci",
+    "title": "Topování akce",
+    "toPremium": "Zobrazit Premium",
+    "topped": "Akce je topovaná do svého začátku. Podruhé to nejde.",
+    "until": "do {{date}}",
+    "usage": {
+      "empty": "Žádnou akci právě netopujete. Topovat ji můžete v jejím detailu.",
+      "loadError": "Využití topování se nepodařilo načíst.",
+      "title": "Topování akcí",
+      "until": "Topovaná do začátku, {{date}}"
+    },
+    "violations": {
+      "ALREADY_TOPPED": "Akce už je topovaná, podruhé to nejde.",
+      "EVENT_NOT_TOPPABLE": "Topovat jde jen veřejnou akci, která ještě nezačala.",
+      "NOT_PREMIUM": "Topování je součástí HobbyHub Premium.",
+      "NO_TOPPING_LEFT": "Všechna topování tohoto měsíce jsou využitá. Další budete mít {{date}}."
+    },
+    "willBeFirst": "bude akce v seznamech na prvních místech"
   },
   "events": {
     "addressVisibility": {
@@ -1052,7 +1105,9 @@
       "loading": "Načítáme mapu…",
       "missing": "chybí {{count}}",
       "pinFull": "{{title}}, minimum splněno",
+      "pinFullPromoted": "{{title}}, minimum splněno, propagovaná akce",
       "pinMissing": "{{title}}, chybí {{count}}",
+      "pinMissingPromoted": "{{title}}, chybí {{count}}, propagovaná akce",
       "unavailable": "Mapu teď nemůžeme zobrazit.",
       "you": "Tvoje poloha"
     },
@@ -1106,6 +1161,8 @@
       "final": "Po zveřejnění už nejde změnit, jestli je akce veřejná, nebo soukromá.",
       "makePrivate": "Vytvořit jako soukromou",
       "makePublic": "Změnit na veřejnou",
+      "offerKept": "Platba neproběhla. Rozepsaná akce zůstala, jak jste ji nechali.",
+      "offerReturned": "Premium je aktivní. Akce je přepnutá na soukromou, zbývá ji zveřejnit.",
       "open": "Udělat akci soukromou",
       "text": "uvidí ji jen lidé se zvacím odkazem",
       "title": "Soukromá akce"
@@ -1954,6 +2011,7 @@
       "label": "Fotka nebo ilustrace (nepovinné)",
       "upload": "Nahrát fotku"
     },
+    "premiumBadge": "HobbyHub Premium",
     "premiumButton": {
       "hint": "(funkce Premium)"
     },
@@ -2691,6 +2749,16 @@
       "change": "Změnit kartu",
       "current": "Platíte kartou končící {{last4}}.",
       "startFailed": "Změnu karty se nepodařilo zahájit. Zkuste to prosím znovu."
+    },
+    "featureOffer": {
+      "more": "Co všechno premium umí",
+      "returned": {
+        "cancelled": "Platbu jste zrušili. Premium zatím nemáte, nabídku můžete otevřít znovu.",
+        "failed": "Platba neproběhla. Premium zatím nemáte, nabídku můžete otevřít znovu."
+      },
+      "subscribeWithoutPrice": "Předplatit premium",
+      "terms": "Je to součást HobbyHub Premium za {{price}} měsíčně, předplatné zrušíte kdykoli. Po zaplacení se vrátíte sem.",
+      "termsWithoutPrice": "Je to součást HobbyHub Premium, předplatné zrušíte kdykoli. Po zaplacení se vrátíte sem."
     },
     "gateway": {
       "backToPremium": "Zpět na Premium",

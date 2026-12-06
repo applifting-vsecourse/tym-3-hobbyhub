@@ -757,6 +757,9 @@ export type EventListItem = {
   // #300, ADR-0034: its organizer paid to have it sent to people. Everyone who
   // sees the event may know (visibility matrix).
   isPromoted: boolean;
+  // #298, ADR-0037: topped by its organizer and not started yet: first in the
+  // lists. Paid promotion too, so it is marked as one.
+  isTopped: boolean;
   // #301: a private event shows only on the lists of the people on it.
   visibility: EventVisibility;
 };
@@ -858,6 +861,11 @@ export type EventDetailWithFriends = {
   event: EventDetail;
   /** Absent for a visitor, who has no friends. */
   friends?: EventFriend[];
+  /**
+   * #303, ADR-0041: whether the main organizer has premium, for the badge by
+   * their name. Only for a signed-in viewer; a visitor never learns it.
+   */
+  isOrganizerPremium?: boolean;
 };
 
 /** Where the next page starts after `count` items from `offset`, of `total`. */
@@ -989,6 +997,13 @@ export type AdminEventDetail = {
   hiddenBy: { id: string; name: string } | null;
   organizer: { id: string; name: string; email: string };
   group: { id: string; name: string } | null;
+  // #298, ADR-0037: whether, when and by whom the event was topped; `isActive`
+  // while it still puts the event first (published, until the start).
+  topping: {
+    toppedAt: Date;
+    toppedBy: { id: string; name: string };
+    isActive: boolean;
+  } | null;
   participants: AdminEventParticipant[];
 };
 

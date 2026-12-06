@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next"
 import { ActivityIcon, isActivityKey } from "@/components/hobbyhub/ActivityIcon"
 import { CardSeats, FreeSeatsLabel } from "@/components/hobbyhub/FreeSeats"
 import { FriendsGoing, type FriendGoing } from "@/components/hobbyhub/FriendsGoing"
+import { PromotedMark } from "@/components/hobbyhub/PromotedMark"
 import { StatusBadge } from "@/components/hobbyhub/StatusBadge"
 import { cn } from "@/lib/utils"
 
@@ -22,6 +23,8 @@ type LandingCardBase = {
   friends?: FriendGoing[]
   /** What the viewer already is on the event: a seat, or a request. */
   viewerState?: ViewerState
+  /** #300, #298: promoted or topped; the gold crown after the title. */
+  isPromoted?: boolean
   className?: string
 }
 
@@ -127,6 +130,7 @@ export function TicketCard({
   max,
   friends = [],
   viewerState = null,
+  isPromoted = false,
   className,
 }: TicketCardProps) {
   const { t } = useTranslation()
@@ -166,7 +170,10 @@ export function TicketCard({
           aria-hidden
           className="absolute inset-y-2 left-0 border-l-2 border-dashed border-border"
         />
-        <h3 className="line-clamp-2 typo-title text-foreground">{title}</h3>
+        <h3 className="line-clamp-2 typo-title text-foreground">
+          {title}
+          {isPromoted ? <PromotedMark /> : null}
+        </h3>
         <p className="truncate typo-small text-muted-foreground">{place}</p>
         <FriendsGoing friends={friends} />
         <CardFoot

@@ -26,6 +26,7 @@ import {
 } from '@/modules/participation-request/domain/participation-request';
 import { ParticipationRequestRepository } from '@/modules/participation-request/repositories/participation-request.repository';
 import { Identity } from '@/shared/auth/domain/identity';
+import { PremiumStatus } from '@/shared/premium/premium-status';
 import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
 import {
   BadRequestException,
@@ -83,6 +84,7 @@ export class ParticipationRequestsService {
     private readonly eventsService: EventsService,
     private readonly notificationsService: NotificationsService,
     private readonly blocks: UserBlockVisibility,
+    private readonly premium: PremiumStatus,
   ) {}
 
   // F-06.3, #177: a page of the person's own applications, the ones still on
@@ -257,12 +259,23 @@ export class ParticipationRequestsService {
     page: Page,
   ): Promise<ParticipantPage> {
     await this.eventsService.getOrganizedEvent(eventId, user);
-    return this.repository.getParticipants(
+    const { items, total } = await this.repository.getParticipants(
       eventId,
       status,
       page,
       await this.blocks.hiddenFor(user.id),
     );
+    // #303, ADR-0041: the premium badge by each avatar, in one query.
+    const premium = await this.premium.premiumAmong(
+      items.map((item) => item.userId),
+    );
+    return {
+      items: items.map((item) => ({
+        ...item,
+        isPremium: premium.has(item.userId),
+      })),
+      total,
+    };
   }
 
   // F-05.6: the rejected and withdrawn requests, for the event's organizers.

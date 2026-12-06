@@ -190,6 +190,8 @@ export const eventListItemSchema = z.object({
    * it says so (visibility matrix).
    */
   isPromoted: z.boolean(),
+  /** #298: topped by its organizer, so first in the lists; marked as paid promotion too. */
+  isTopped: z.boolean(),
 })
 
 export const eventListSchema = z.object({
@@ -230,6 +232,11 @@ export const eventFriendSchema = z.object({
 export type EventFriend = z.infer<typeof eventFriendSchema>
 
 export const eventDetailSchema = eventListItemSchema.extend({
+  /**
+   * #303, ADR-0041: whether the main organizer has premium, for the badge by
+   * their name. Only for the signed-in; absent for a visitor.
+   */
+  isOrganizerPremium: z.boolean().optional(),
   description: z.string(),
   equipment: z.string().nullable(),
   contributionNote: z.string().nullable(),

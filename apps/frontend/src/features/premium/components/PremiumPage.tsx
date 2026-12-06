@@ -7,6 +7,7 @@ import { BackLink } from "@/components/BackLink"
 
 import { premiumKeys } from "@/features/premium/api/premiumKeys"
 import { checkoutCompletionQueryOptions } from "@/features/premium/api/premiumRequests"
+import type { CheckoutOutcome as PaymentOutcome } from "@/features/premium/api/premiumSchemas"
 import { CheckoutOutcome } from "@/features/premium/components/CheckoutOutcome"
 import { PaymentHistory } from "@/features/premium/components/PaymentHistory"
 import { PremiumSubscription } from "@/features/premium/components/PremiumSubscription"
@@ -21,8 +22,12 @@ type PremiumPageProps = {
   usage?: ReactNode
   /** The signed result the payment gateway sent the user back with. */
   checkoutResult?: string
-  /** Called once the result was handed over, to drop it from the address. */
-  onCheckoutHandled: () => void
+  /**
+   * Called once the result was handed over and premium is fresh again, to
+   * drop it from the address, or to go back to the offer it came from (#303).
+   * The outcome is null for a card change and when it could not be told.
+   */
+  onCheckoutHandled: (outcome: PaymentOutcome | null) => void
 }
 
 /**
@@ -41,13 +46,22 @@ export function PremiumPage({ name, usage, checkoutResult, onCheckoutHandled }: 
   const isSettled = result !== "" && !completion.isPending
   const isDropped = useRef(false)
 
+  const outcome: PaymentOutcome | null =
+    completion.data?.purpose === "SUBSCRIPTION"
+      ? completion.data.outcome
+      : completion.isError
+        ? "FAILED"
+        : null
+
   useEffect(() => {
     if (!isSettled || isDropped.current) return
     isDropped.current = true
-    // The payment changed the subscription and the history.
-    void queryClient.invalidateQueries({ queryKey: premiumKeys.all() })
-    onCheckoutHandled()
-  }, [isSettled, onCheckoutHandled, queryClient])
+    // The payment changed the subscription and the history. The page the user
+    // goes back to must already know whether they have premium.
+    void queryClient
+      .invalidateQueries({ queryKey: premiumKeys.all() })
+      .then(() => onCheckoutHandled(outcome))
+  }, [isSettled, onCheckoutHandled, outcome, queryClient])
 
   return (
     <section className="mx-auto w-full max-w-column-2xl px-page py-6 md:py-12">

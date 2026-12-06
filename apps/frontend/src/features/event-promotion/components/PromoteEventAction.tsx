@@ -29,6 +29,8 @@ type PromoteEventActionProps = {
   onPromoted?: () => void
   /** Injectable so "soon" is stable in tests. */
   now?: Date
+  /** #303: open at once, for someone who just paid for premium to promote. */
+  isInitiallyOpen?: boolean
 }
 
 /**
@@ -43,9 +45,10 @@ export function PromoteEventAction({
   surface,
   onPromoted,
   now = new Date(),
+  isInitiallyOpen = false,
 }: PromoteEventActionProps) {
   const { t } = useTranslation()
-  const [isOpen, setIsOpen] = useState(false)
+  const [isOpen, setIsOpen] = useState(isInitiallyOpen)
   const stateQuery = useQuery({
     ...eventPromotionQueryOptions(event.id, userId),
     enabled: isOpen,
