@@ -800,13 +800,16 @@
         "startedText": "Akce už začala, o účast se nedá žádat."
       },
       "stats": {
-        "coverage": "Věk a pohlaví známe u {{included}} z {{total}} přihlášených.",
+        "coverage": "Věk a pohlaví známe u {{included}} z {{total}} lidí na akci.",
         "female": "Ženy",
-        "hidden_few": "Složení ukážeme, až budou na akci aspoň {{count}} účastníci z aplikace s vyplněným věkem a pohlavím. Lidi mimo aplikaci nepočítáme, nic o nich nevíme.",
-        "hidden_one": "Složení ukážeme, až bude na akci aspoň {{count}} účastník z aplikace s vyplněným věkem a pohlavím. Lidi mimo aplikaci nepočítáme, nic o nich nevíme.",
-        "hidden_other": "Složení ukážeme, až bude na akci aspoň {{count}} účastníků z aplikace s vyplněným věkem a pohlavím. Lidi mimo aplikaci nepočítáme, nic o nich nevíme.",
+        "hidden_few": "Složení ukážeme, až budou na akci aspoň {{count}} lidé se známým věkem a pohlavím. Účastníky z aplikace počítáme, až jsou aspoň {{count}} z nich s vyplněným věkem a pohlavím. Lidi mimo aplikaci podle toho, jak je popsal organizátor.",
+        "hidden_one": "Složení ukážeme, až bude na akci aspoň {{count}} člověk se známým věkem a pohlavím. Účastníky z aplikace počítáme, až je aspoň {{count}} z nich s vyplněným věkem a pohlavím. Lidi mimo aplikaci podle toho, jak je popsal organizátor.",
+        "hidden_other": "Složení ukážeme, až bude na akci aspoň {{count}} lidí se známým věkem a pohlavím. Účastníky z aplikace počítáme, až je aspoň {{count}} z nich s vyplněným věkem a pohlavím. Lidi mimo aplikaci podle toho, jak je popsal organizátor.",
         "male": "Muži",
         "medianAgeLabel": "Medián věku",
+        "medianFromApp_few": "Medián věku je jen ze {{count}} účastníků z aplikace, bez lidí mimo aplikaci.",
+        "medianFromApp_one": "Medián věku je jen z {{count}} účastníka z aplikace, bez lidí mimo aplikaci.",
+        "medianFromApp_other": "Medián věku je jen z {{count}} účastníků z aplikace, bez lidí mimo aplikaci.",
         "title": "Složení účastníků",
         "unknown": "Neuvedeno"
       },
@@ -829,6 +832,36 @@
       "back": "Zpět na detail akce",
       "locked": "Akce už začala nebo je zrušená, proto se nedá měnit.",
       "lockedTitle": "Akci už nejde upravit"
+    },
+    "externalGroups": {
+      "add": "Přidat skupinu",
+      "age": "Věk",
+      "ageHint": "Věk v letech, od {{min}} do {{max}}",
+      "agePlaceholder": "např. 30",
+      "count": "Počet lidí",
+      "described_few": "Popsáno {{described}} ze {{count}} míst mimo aplikaci",
+      "described_one": "Popsáno {{described}} z {{count}} místa mimo aplikaci",
+      "described_other": "Popsáno {{described}} z {{count}} míst mimo aplikaci",
+      "empty": "Složení není vyplněné.",
+      "gender": "Pohlaví",
+      "genderOption": {
+        "FEMALE": "Žena",
+        "MALE": "Muž"
+      },
+      "group": "Skupina {{number}}",
+      "hint": "Kolik je mezi nimi mužů a žen a kolik jim zhruba je let. Zájemci to uvidí ve složení účastníků. Kdo tu nebude, ukáže se jako neuvedený.",
+      "remove": "Odebrat skupinu {{number}}",
+      "summary": "{{count}}× {{gender}}, {{age}} let",
+      "summaryGender": {
+        "FEMALE": "žena",
+        "MALE": "muž"
+      },
+      "title": "Kdo to je (nepovinné)",
+      "validation": {
+        "ageInvalid": "Věk musí být od {{min}} do {{max}} let",
+        "genderRequired": "Chybí pohlaví",
+        "tooMany": "Ve složení je víc lidí ({{described}}) než míst mimo aplikaci ({{seats}})."
+      }
     },
     "fields": {
       "accessNote": "Jak se dostat dovnitř (nepovinné)",
@@ -2510,6 +2543,9 @@
       "empty": "Zatím tu nejsou žádné žádosti. Objeví se tu, jakmile o účast někdo požádá.",
       "emptyAutomatic": "Na téhle akci se žádosti schvalují samy: kdo požádá, rovnou obsadí volné místo.",
       "external": {
+        "described_few": "Složení popisuje {{count}} lidi. Na menší počet míst nejdřív uprav složení.",
+        "described_one": "Složení popisuje {{count}} člověka. Na menší počet míst nejdřív uprav složení.",
+        "described_other": "Složení popisuje {{count}} lidí. Na menší počet míst nejdřív uprav složení.",
         "hint": "Lidé z tvé party, kteří nemají účet v aplikaci. Počítají se do obsazenosti.",
         "label": "Místa mimo aplikaci",
         "locked_few": "Mimo aplikaci: {{count}} místa. Po začátku akce už počet nejde měnit.",
@@ -2517,9 +2553,21 @@
         "locked_other": "Mimo aplikaci: {{count}} míst. Po začátku akce už počet nejde měnit.",
         "refused": {
           "EVENT_NOT_CHANGEABLE": "Akce už začala nebo skončila, počet míst mimo aplikaci už nejde měnit.",
+          "EXTERNAL_GROUPS_ABOVE_OCCUPIED": "Složení popisuje víc lidí, než kolik by zbylo míst. Nejdřív uprav složení.",
           "MAX_BELOW_OCCUPIED": "Tolik míst už volných není, mezitím se někdo přihlásil."
         },
         "saveFailed": "Počet míst mimo aplikaci se nepodařilo uložit. Zkus to znovu."
+      },
+      "externalGroups": {
+        "locked": "Po začátku akce už složení nejde měnit.",
+        "refused": {
+          "EVENT_NOT_CHANGEABLE": "Akce už začala nebo skončila, složení už nejde měnit.",
+          "EXTERNAL_GROUPS_ABOVE_OCCUPIED": "Ve složení je víc lidí, než je teď míst mimo aplikaci. Počet se mezitím mohl změnit, zkontroluj ho.",
+          "MAX_BELOW_OCCUPIED": "Tolik míst už volných není, mezitím se někdo přihlásil."
+        },
+        "save": "Uložit složení",
+        "saveFailed": "Složení se nepodařilo uložit. Zkus to znovu.",
+        "saved": "Složení je uložené."
       },
       "fillState": {
         "BELOW_MINIMUM": "Pod minimem",

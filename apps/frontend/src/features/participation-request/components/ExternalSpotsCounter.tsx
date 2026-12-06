@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 
 import { Counter } from "@/components/hobbyhub/Counter"
+import { externalGroupsTotal } from "@/lib/externalGroups"
 
 import { ExternalSpotsRefusedError } from "@/features/participation-request/api/updateExternalSpots"
 import { useUpdateExternalSpots } from "@/features/participation-request/hooks/useUpdateExternalSpots"
@@ -31,6 +32,8 @@ export function ExternalSpotsCounter({ event, isLocked, onChange }: ExternalSpot
   // The number shown while it waits to be saved; null shows the saved one.
   const [draft, setDraft] = useState<number | null>(null)
   const saved = event.externalOccupied
+  // #320: never fewer seats than the people the groups describe.
+  const described = externalGroupsTotal(event.externalGroups)
 
   useEffect(() => {
     if (draft === null) return
@@ -41,19 +44,22 @@ export function ExternalSpotsCounter({ event, isLocked, onChange }: ExternalSpot
         settle()
         return
       }
-      mutate(draft, {
-        onSuccess: settle,
-        onError: (error) => {
-          settle()
-          toast.error(
-            error instanceof ExternalSpotsRefusedError
-              ? t(
-                  `participationRequests.manage.external.refused.${error.violations[0] ?? "MAX_BELOW_OCCUPIED"}`,
-                )
-              : t("participationRequests.manage.external.saveFailed"),
-          )
+      mutate(
+        { externalOccupiedSpots: draft },
+        {
+          onSuccess: settle,
+          onError: (error) => {
+            settle()
+            toast.error(
+              error instanceof ExternalSpotsRefusedError
+                ? t(
+                    `participationRequests.manage.external.refused.${error.violations[0] ?? "MAX_BELOW_OCCUPIED"}`,
+                  )
+                : t("participationRequests.manage.external.saveFailed"),
+            )
+          },
         },
-      })
+      )
     }, EXTERNAL_SPOTS_SAVE_DELAY_MS)
     return () => window.clearTimeout(timer)
   }, [draft, saved, mutate, t])
@@ -72,12 +78,17 @@ export function ExternalSpotsCounter({ event, isLocked, onChange }: ExternalSpot
         label={t("participationRequests.manage.external.label")}
         value={draft ?? saved}
         onValueChange={setDraft}
-        min={0}
+        min={Math.min(described, saved)}
         max={Math.max(event.max - event.approved, 0)}
       />
       <p className="typo-small text-muted-foreground">
         {t("participationRequests.manage.external.hint")}
       </p>
+      {described > 0 ? (
+        <p className="typo-small text-muted-foreground">
+          {t("participationRequests.manage.external.described", { count: described })}
+        </p>
+      ) : null}
     </div>
   )
 }

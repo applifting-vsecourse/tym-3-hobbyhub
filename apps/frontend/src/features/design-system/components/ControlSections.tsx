@@ -6,6 +6,7 @@ import { toast } from "sonner"
 import { AppForm } from "@/components/form/AppForm"
 import { ActivityCombobox } from "@/components/hobbyhub/ActivityCombobox"
 import { Counter } from "@/components/hobbyhub/Counter"
+import { ExternalGroupsField } from "@/components/hobbyhub/ExternalGroupsField"
 import { FilterChip } from "@/components/hobbyhub/FilterChip"
 import { PageTab, PageTabs } from "@/components/hobbyhub/PageTabs"
 import { PhotoPicker } from "@/components/hobbyhub/PhotoPicker"
@@ -101,6 +102,28 @@ function UnsavedChangesExample() {
       <p className="typo-small text-muted-foreground">
         Každý formulář přes AppForm se před odchodem ze stránky zeptá, dokud změny nejsou odeslané.
       </p>
+    </AppForm>
+  )
+}
+
+// #320: who the people outside the app are, inside a form of its own here.
+function ExternalGroupsExample() {
+  const form = useForm({
+    defaultValues: {
+      externalGroups: [
+        { count: 3, gender: "MALE" as const, age: "25" },
+        { count: 2, gender: "FEMALE" as const, age: "30" },
+      ],
+    },
+  })
+
+  return (
+    <AppForm
+      form={form}
+      isGuarded={false}
+      onSubmit={() => form.reset()}
+    >
+      <ExternalGroupsField seats={6} />
     </AppForm>
   )
 }
@@ -393,6 +416,7 @@ export function ControlSections() {
           <UnsavedChangesExample />
           <PhotoPickerExample />
           <ProfilePicturePickerExample />
+          <ExternalGroupsExample />
           <Counter
             label="Minimum"
             value={minimum}
