@@ -143,7 +143,8 @@ export const addressSuggestionsQueryOptions = (
     staleTime: 5 * 60 * 1000,
   })
 
-const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim()
+export const plain = (text: string) =>
+  text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim()
 const digitsOf = (text: string) => text.replace(/\D/g, "")
 const GEOCODE_TIMEOUT_MS = 5000
 
@@ -191,7 +192,8 @@ const REVERSE_URL = "https://api.mapbox.com/search/geocode/v6/reverse"
 /**
  * The address of a place on the map: the nearest house, else the street, else
  * the town (then `street` is empty and the organiser fills it in). Null when
- * there is no map, no answer, or nothing near.
+ * there is no map or nothing near; a geocoder that cannot be reached throws,
+ * which is not the same as "nothing there".
  */
 export async function reverseGeocode(
   { latitude, longitude }: { latitude: number; longitude: number },
@@ -215,15 +217,11 @@ export async function reverseGeocode(
     if (!response.ok) throw new Error(`Reverse geocoding failed: ${response.status}`)
     return responseSchema.parse(await response.json()).features[0]
   }
-  try {
-    const house = await ask("address,street")
-    if (house) return toSuggestion(house).address
-    const town = await ask("place,locality")
-    // A town is no street: the street stays empty, to be filled in by hand.
-    return town ? { ...toSuggestion(town).address, street: "" } : null
-  } catch {
-    return null
-  }
+  const house = await ask("address,street")
+  if (house) return toSuggestion(house).address
+  const town = await ask("place,locality")
+  // A town is no street: the street stays empty, to be filled in by hand.
+  return town ? { ...toSuggestion(town).address, street: "" } : null
 }
 
 /**

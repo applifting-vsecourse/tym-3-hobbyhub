@@ -1,12 +1,4 @@
-import {
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-  type ComponentProps,
-  type ReactNode,
-} from "react"
+import { useId, useMemo, useRef, useState, type ComponentProps, type ReactNode } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import type { TFunction } from "i18next"
@@ -47,6 +39,7 @@ import {
   approximatePosition,
   geocodeAddress,
   hasAddressSuggestions,
+  plain,
   reverseGeocode,
   type AddressSuggestion,
 } from "@/lib/addressSuggestions"
@@ -149,6 +142,10 @@ const createSchema = (t: TFunction, now: () => Date, approvedCount: number, isOn
         latitude: z.number().nullable(),
         longitude: z.number().nullable(),
         positionOf: z.string(),
+        // Where the pin was put by hand on a place with no address: the town the
+        // form had then (`plain`). The pin stays while the town does; another
+        // town is another place, and drops it like any other edit of the address.
+        pinTown: z.string().nullable(),
         // #319: an id of the app's covers, an own picture as a data URL, or none.
         // A seeded photo (an address) is kept as it is and not sent again.
         imageUrl: z.string().nullable(),
@@ -259,6 +256,7 @@ const defaultValues = (t: TFunction): FormValues => ({
   latitude: null,
   longitude: null,
   positionOf: "",
+  pinTown: null,
   imageUrl: null,
   minParticipants: 2,
   maxParticipants: 4,
@@ -298,6 +296,7 @@ const valuesOfEvent = (event: Event): FormValues => {
     accessNote: event.accessNote ?? "",
     latitude: event.location?.latitude ?? null,
     longitude: event.location?.longitude ?? null,
+    pinTown: null,
     positionOf:
       event.location?.latitude != null
         ? addressKey({
@@ -326,9 +325,19 @@ const valuesOfEvent = (event: Event): FormValues => {
 
 // An address that was typed, or finished by hand after a street was picked, has no
 // position yet: it is looked up when the event is sent, so it gets onto the map too.
+/** Whether the position in the form belongs to the address in it. */
+const isPositioned = (
+  values: Pick<
+    FormValues,
+    "latitude" | "positionOf" | "pinTown" | "street" | "city" | "postalCode"
+  >,
+): boolean =>
+  values.latitude !== null &&
+  (values.positionOf === addressKey(values) ||
+    (values.pinTown !== null && values.pinTown === plain(values.city)))
+
 const withPosition = async (values: FormValues, language: string): Promise<FormValues> => {
-  const isLocated = values.latitude !== null && values.positionOf === addressKey(values)
-  if (values.venueType === "ONLINE" || isLocated) return values
+  if (values.venueType === "ONLINE" || isPositioned(values)) return values
   const position = await geocodeAddress(values, language)
   return position ? { ...values, ...position, positionOf: addressKey(values) } : values
 }
@@ -365,7 +374,7 @@ const toInput = (values: FormValues): EventFormInput => {
             placeName: values.placeName.trim() || undefined,
             ...(values.latitude !== null &&
               values.longitude !== null &&
-              values.positionOf === addressKey(values) && {
+              isPositioned(values) && {
                 latitude: values.latitude,
                 longitude: values.longitude,
               }),
@@ -907,16 +916,16 @@ function AddressPicker() {
   const [pickedLabel, setPickedLabel] = useState("")
   // A street was picked and its house number is still to be typed.
   const [pickedStreet, setPickedStreet] = useState<AddressSuggestion | null>(null)
-  // The pin was moved to a place the geocoder knows no address of.
-  const [isAddressUnknown, setIsAddressUnknown] = useState(false)
   // Counts the moves of the pin, so only the answer to the last one is used.
   const lastMove = useRef(0)
   const { i18n } = useTranslation()
-  const [street, city, postalCode, latitude, longitude, positionOf] = useWatch({
+  const [street, city, postalCode, latitude, longitude, positionOf, pinTown] = useWatch({
     control: form.control,
-    name: ["street", "city", "postalCode", "latitude", "longitude", "positionOf"],
+    name: ["street", "city", "postalCode", "latitude", "longitude", "positionOf", "pinTown"],
   })
-  const isLocated = latitude !== null && positionOf === addressKey({ street, city, postalCode })
+  const isLocated = isPositioned({ street, city, postalCode, latitude, positionOf, pinTown })
+  // The pin was put by hand on a place the geocoder knows no address of.
+  const isAddressUnknown = isLocated && pinTown !== null && pinTown === plain(city)
   // The picked street stays shown until its house number is typed or another place is.
   const isStreetShown =
     !isLocated &&
@@ -942,14 +951,6 @@ function AddressPicker() {
     staleTime: 5 * 60 * 1000,
     placeholderData: keepPreviousData,
   })
-  // Where the pin was put by hand, the address found there is only a description:
-  // typing the street or the postcode of such a place must not take the pin away.
-  const key = addressKey({ street, city, postalCode })
-  useEffect(() => {
-    if (isAddressUnknown && latitude !== null && positionOf !== key) {
-      form.setValue("positionOf", key)
-    }
-  }, [isAddressUnknown, latitude, positionOf, key, form])
   if (!hasAddressSuggestions()) return null
 
   const center =
@@ -972,6 +973,7 @@ function AddressPicker() {
     form.setValue("latitude", position?.latitude ?? null, options)
     form.setValue("longitude", position?.longitude ?? null, options)
     form.setValue("positionOf", position ? addressKey(address) : "", options)
+    form.setValue("pinTown", null, options)
   }
 
   /**
@@ -984,25 +986,34 @@ function AddressPicker() {
     form.setValue("latitude", next.latitude, options)
     form.setValue("longitude", next.longitude, options)
     form.setValue("positionOf", keyThen, options)
-    setIsAddressUnknown(false)
-    void reverseGeocode(next, i18n.language).then((found) => {
-      // Another move, a picked address or typing in the fields came in the meantime.
-      if (move !== lastMove.current || addressKey(form.getValues()) !== keyThen) return
-      if (!found || found.street === "") {
-        // A park or a field has no address, only a town: what was written stays,
-        // and only what is still empty is filled in.
-        const values = form.getValues()
-        if (found && values.city.trim() === "") form.setValue("city", found.city, options)
-        if (found?.country && values.country.trim() === "") {
-          form.setValue("country", found.country, options)
+    form.setValue("pinTown", null, options)
+    reverseGeocode(next, i18n.language)
+      .then((found) => {
+        // Another move, a picked address or typing in the fields came in the meantime.
+        if (move !== lastMove.current || addressKey(form.getValues()) !== keyThen) return
+        if (found && found.street !== "") {
+          fillAddress(found, next)
+          setPickedLabel(found.label)
+          setPickedStreet(null)
+          return
         }
+        // A park or a field has no address, only a town (or nothing). The pin
+        // stays where it was put, and with it the town the form has: the street
+        // and the postcode written are kept. A different town is another place:
+        // the town is taken from the finding, the street and postcode go.
+        const values = form.getValues()
+        if (found && plain(found.city) !== plain(values.city)) {
+          form.setValue("city", found.city, options)
+          if (found.country) form.setValue("country", found.country, options)
+          form.setValue("street", "", options)
+          form.setValue("postalCode", "", options)
+        }
+        const town = form.getValues("city")
         form.setValue("positionOf", addressKey(form.getValues()), options)
-        return setIsAddressUnknown(true)
-      }
-      fillAddress(found, next)
-      setPickedLabel(found.label)
-      setPickedStreet(null)
-    })
+        form.setValue("pinTown", plain(town), options)
+      })
+      // The geocoder cannot be reached: the pin is saved, the address stays as it is.
+      .catch(() => undefined)
   }
 
   return (
@@ -1016,7 +1027,6 @@ function AddressPicker() {
         // the event is not on the map until the address is whole.
         onSelectStreet={(address) => {
           lastMove.current += 1
-          setIsAddressUnknown(false)
           fillAddress({ ...address, street: `${address.street} ` }, null)
           setPickedStreet(address)
         }}
@@ -1027,7 +1037,6 @@ function AddressPicker() {
         }}
         onSelect={(address) => {
           lastMove.current += 1
-          setIsAddressUnknown(false)
           fillAddress(address, address)
           setPickedLabel(address.label)
           setPickedStreet(null)
@@ -1058,7 +1067,7 @@ function AddressPicker() {
           <p className="typo-small text-muted-foreground">
             {isLocated ? t("events.form.pinHint") : t("events.form.pinHintEmpty")}
           </p>
-          {isAddressUnknown && isLocated ? (
+          {isAddressUnknown ? (
             <p
               role="status"
               className="typo-small text-muted-foreground"
@@ -1288,7 +1297,7 @@ function PreviewFromForm({ activities }: { readonly activities: ActivityOption[]
 
 type TextFieldProps = Omit<ComponentProps<typeof Input>, "name"> & {
   // The position is no text: it comes from the suggested address.
-  readonly name: Exclude<keyof FormValues, "latitude" | "longitude" | "imageUrl">
+  readonly name: Exclude<keyof FormValues, "latitude" | "longitude" | "imageUrl" | "pinTown">
   readonly label: string
   readonly description?: string
 }

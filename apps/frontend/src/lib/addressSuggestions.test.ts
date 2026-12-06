@@ -234,9 +234,9 @@ describe("reverseGeocode", () => {
     expect(await reverseGeocode(at, "cs")).toMatchObject({ street: "", city: "Kolín" })
   })
 
-  it("gives nothing when the geocoder fails", async () => {
+  it("fails, instead of saying there is nothing, when the geocoder cannot be reached", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")))
-    expect(await reverseGeocode(at, "cs")).toBeNull()
+    await expect(reverseGeocode(at, "cs")).rejects.toThrow("offline")
   })
 })
 

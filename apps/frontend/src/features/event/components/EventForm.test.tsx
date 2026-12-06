@@ -536,6 +536,68 @@ describe("EventForm address suggestions", () => {
     expect(screen.getByRole("button", { name: "Pin 50.5 14.5" })).toBeInTheDocument()
   })
 
+  it("takes the town found at the pin when it is another one, and drops the street and postcode", async () => {
+    const kolin = {
+      features: [
+        {
+          properties: {
+            feature_type: "place",
+            name: "Kolín",
+            full_address: "Kolín, Česko",
+            context: { place: { name: "Kolín" }, country: { name: "Česko" } },
+            coordinates: { latitude: 50.03, longitude: 15.2 },
+          },
+        },
+      ],
+    }
+    vi.mocked(fetch).mockImplementation((input) => {
+      const url = urlOf(input)
+      if (!url.includes("/reverse")) return Promise.resolve(Response.json(GEOCODER_ANSWER))
+      return Promise.resolve(
+        Response.json(url.includes("types=address") ? { features: [] } : kolin),
+      )
+    })
+    const { user } = await renderForm()
+    await pickSuggestedAddress(user)
+
+    await user.click(screen.getByRole("button", { name: /^Pin 50\.1297 14\.4421$/ }))
+
+    await waitFor(() => expect(screen.getByLabelText("Město")).toHaveValue("Kolín"))
+    expect(screen.getByLabelText("Ulice a číslo")).toHaveValue("")
+    expect(screen.getByLabelText("PSČ")).toHaveValue("")
+    expect(screen.getByRole("button", { name: "Pin 50.5 14.5" })).toBeInTheDocument()
+  })
+
+  it("drops the pin put where no address is found once the town is changed", async () => {
+    answerReverse(() => Response.json({ features: [] }))
+    const { user } = await renderForm()
+    await pickSuggestedAddress(user)
+    await user.click(screen.getByRole("button", { name: /^Pin 50\.1297 14\.4421$/ }))
+    expect(await screen.findByText(/K tomuto místu jsme adresu nenašli/)).toBeInTheDocument()
+
+    await user.clear(screen.getByLabelText("Město"))
+    await user.type(screen.getByLabelText("Město"), "Ostrava")
+
+    expect(screen.queryByRole("button", { name: "Pin 50.5 14.5" })).not.toBeInTheDocument()
+    expect(screen.queryByText(/K tomuto místu jsme adresu nenašli/)).not.toBeInTheDocument()
+  })
+
+  it("keeps the address as it is when the geocoder cannot be reached", async () => {
+    vi.mocked(fetch).mockImplementation((input) =>
+      urlOf(input).includes("/reverse")
+        ? Promise.reject(new Error("offline"))
+        : Promise.resolve(Response.json(GEOCODER_ANSWER)),
+    )
+    const { user } = await renderForm()
+    await pickSuggestedAddress(user)
+
+    await user.click(screen.getByRole("button", { name: /^Pin 50\.1297 14\.4421$/ }))
+
+    expect(await screen.findByRole("button", { name: "Pin 50.5 14.5" })).toBeInTheDocument()
+    expect(screen.getByLabelText("Ulice a číslo")).toHaveValue("Chabařovická 4")
+    expect(screen.queryByText(/K tomuto místu jsme adresu nenašli/)).not.toBeInTheDocument()
+  })
+
   it("shows the map after a street is picked, and saves the position only once the pin is put down", async () => {
     const street = {
       properties: {

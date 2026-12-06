@@ -114,6 +114,9 @@ export function EventLocationPicker({
     }
     if (start) putPin(start)
     map.on("click", (event) => {
+      // A tap on the pin itself reaches the map too: it is not a new place.
+      const target = event.originalEvent.target
+      if (target instanceof Node && markerRef.current?.getElement().contains(target)) return
       putPin({ latitude: event.lngLat.lat, longitude: event.lngLat.lng })
       onChangeRef.current({ latitude: event.lngLat.lat, longitude: event.lngLat.lng })
     })

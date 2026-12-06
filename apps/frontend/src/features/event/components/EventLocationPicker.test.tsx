@@ -8,7 +8,13 @@ import { EventLocationPicker } from "@/features/event/components/EventLocationPi
 const mapbox = vi.hoisted(() => {
   const state = {
     dragend: undefined as (() => void) | undefined,
-    click: undefined as ((event: { lngLat: { lat: number; lng: number } }) => void) | undefined,
+    click: undefined as
+      | ((event: {
+          lngLat: { lat: number; lng: number }
+          originalEvent: { target: EventTarget | null }
+        }) => void)
+      | undefined,
+    markerElement: document.createElement("div"),
     markerAt: { lat: 50, lng: 14 },
     markers: 0,
     removed: 0,
@@ -49,6 +55,9 @@ vi.mock("mapbox-gl", () => {
     }
     getLngLat() {
       return mapbox.markerAt
+    }
+    getElement() {
+      return mapbox.markerElement
     }
     remove = () => {
       mapbox.removed += 1
@@ -123,7 +132,7 @@ describe("EventLocationPicker", () => {
       />,
     )
 
-    mapbox.click?.({ lngLat: { lat: 50.1, lng: 14.5 } })
+    mapbox.click?.({ lngLat: { lat: 50.1, lng: 14.5 }, originalEvent: { target: document.body } })
 
     expect(mapbox.markers).toBe(1)
     expect(onChange).toHaveBeenCalledWith({ latitude: 50.1, longitude: 14.5 })
@@ -155,9 +164,27 @@ describe("EventLocationPicker", () => {
       />,
     )
 
-    mapbox.click?.({ lngLat: { lat: 50.1, lng: 14.5 } })
+    mapbox.click?.({ lngLat: { lat: 50.1, lng: 14.5 }, originalEvent: { target: document.body } })
 
     expect(onChange).toHaveBeenCalledWith({ latitude: 50.1, longitude: 14.5 })
+  })
+
+  it("ignores a tap on the pin itself, which is no new place", () => {
+    const onChange = vi.fn()
+    render(
+      <EventLocationPicker
+        position={PRAGUE}
+        center={PRAGUE}
+        onChange={onChange}
+      />,
+    )
+
+    mapbox.click?.({
+      lngLat: { lat: 50.1, lng: 14.5 },
+      originalEvent: { target: mapbox.markerElement },
+    })
+
+    expect(onChange).not.toHaveBeenCalled()
   })
 
   it("follows another position by moving the pin and the view", () => {
