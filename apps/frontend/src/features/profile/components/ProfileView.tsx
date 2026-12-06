@@ -5,6 +5,7 @@ import { Trans, useTranslation } from "react-i18next"
 
 import { ROUTES } from "@/app/routes"
 import { PersonAvatar } from "@/components/hobbyhub/PersonAvatar"
+import { PremiumAvatar } from "@/components/hobbyhub/PremiumBadge"
 import { ProfileCover } from "@/components/hobbyhub/ProfileCover"
 import { Button } from "@/components/ui/button"
 
@@ -22,6 +23,8 @@ type ProfileViewProps = {
    * cover runs over both columns above them.
    */
   aside?: ReactNode
+  /** #303: the owner's own premium badge. */
+  isPremium?: boolean
   /** More of the page under the profile, in its column (changing the password). */
   children?: ReactNode
 }
@@ -32,7 +35,13 @@ type ProfileViewProps = {
  * city, the year of birth and what friends see of my events, #227) is set apart and
  * marked as private. Editing is one tap away.
  */
-export function ProfileView({ profile, activityLabel, aside, children }: ProfileViewProps) {
+export function ProfileView({
+  profile,
+  activityLabel,
+  aside,
+  isPremium = false,
+  children,
+}: ProfileViewProps) {
   const { t, i18n } = useTranslation()
   const joined = new Intl.DateTimeFormat(i18n.language, { month: "long", year: "numeric" }).format(
     profile.joinedAt,
@@ -46,12 +55,18 @@ export function ProfileView({ profile, activityLabel, aside, children }: Profile
           firstActivityIcon={firstSportIcon(profile.interests.map(({ activity }) => activity))}
         />
         <div className="-mt-12 flex items-end justify-between gap-3 px-4 md:-mt-14 md:px-6">
-          <PersonAvatar
-            name={profile.name}
-            photo={profile.image}
-            size="2xl"
-            className="ring-4 ring-background"
-          />
+          {/* #303, ADR-0041: the owner sees their badge as others do. */}
+          <PremiumAvatar
+            isPremium={isPremium}
+            size="lg"
+          >
+            <PersonAvatar
+              name={profile.name}
+              photo={profile.image}
+              size="2xl"
+              className="ring-4 ring-background"
+            />
+          </PremiumAvatar>
           <Button
             asChild
             className="mb-1"
