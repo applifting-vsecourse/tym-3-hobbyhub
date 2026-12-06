@@ -1,4 +1,12 @@
-import { useId, useMemo, useRef, useState, type ComponentProps, type ReactNode } from "react"
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import type { TFunction } from "i18next"
@@ -56,7 +64,10 @@ import {
 } from "@/features/event/api/eventSchemas"
 import { EventLocationPicker } from "@/features/event/components/EventLocationPicker"
 import { EventPreview } from "@/features/event/components/EventPreview"
-import { EventVisibilityField } from "@/features/event/components/EventVisibilityField"
+import {
+  EventVisibilityField,
+  type PrivateEventOfferSlot,
+} from "@/features/event/components/EventVisibilityField"
 import { contactKind } from "@/features/event/lib/contact"
 import { combineDateTime, splitDateTime } from "@/features/event/lib/eventDateTime"
 
@@ -449,6 +460,8 @@ type EventFormProps = {
   readonly onSubmit: (values: EventFormInput) => void | Promise<void>
   /** #301: offers a private event; only with premium, the server decides again. */
   readonly canBePrivate?: boolean
+  /** #303: the offer of premium in its place, brought by the page. */
+  readonly privateEventOffer?: PrivateEventOfferSlot
   /** The event being edited (F-05.10); without it the form creates a new one. */
   readonly event?: Event
   /** Round back button of the first phone step (a link to the previous page). */
@@ -457,9 +470,31 @@ type EventFormProps = {
   readonly cancelAction?: ReactNode
   /** Overridable for tests. */
   readonly now?: () => Date
+  /**
+   * #303: the new event as it was typed before leaving to pay for premium,
+   * and whether it is to be private now that premium is paid.
+   */
+  readonly restoredDraft?: { readonly values: unknown; readonly isPrivate: boolean }
 }
 
 const realNow = () => new Date()
+
+/**
+ * #303: a typed event kept in the tab while paying, laid over the defaults.
+ * Only the form's own fields, each only when it has the type of its default
+ * (or the default is null), so a stale or tampered draft cannot break the form.
+ */
+const restoreValues = (draft: unknown, defaults: FormValues): FormValues | null => {
+  if (typeof draft !== "object" || draft === null) return null
+  const source = draft as Record<string, unknown>
+  const values: Record<string, unknown> = { ...defaults }
+  for (const [key, fallback] of Object.entries(defaults)) {
+    const value = source[key]
+    if (value === undefined) continue
+    if (fallback === null || value === null || typeof value === typeof fallback) values[key] = value
+  }
+  return values as FormValues
+}
 
 export function EventForm({
   activities,
@@ -470,10 +505,12 @@ export function EventForm({
   errorMessage,
   onSubmit,
   canBePrivate = false,
+  privateEventOffer,
   event,
   backLink,
   cancelAction,
   now = realNow,
+  restoredDraft,
 }: EventFormProps) {
   const { t, i18n } = useTranslation()
   const isDesktop = useMediaQuery(DESKTOP_QUERY)
@@ -491,7 +528,25 @@ export function EventForm({
   const title = t(isEditing ? "events.form.editTitle" : "events.form.title")
   const submitLabel = t(isEditing ? "events.form.save" : "events.form.publish")
   useRevalidateOnLanguageChange(form)
-  const [stepIndex, setStepIndex] = useState(0)
+  const [stepIndex, setStepIndex] = useState(() =>
+    // #303: back from paying, on the step where the event was made private.
+    restoredDraft && !isDesktop ? STEPS.indexOf("who") : 0,
+  )
+  // #303: the typed event comes back as typed, still unsaved: the defaults
+  // stay, so the form knows it has changes and keeps guarding them.
+  const restoredOnce = useRef(false)
+  useEffect(() => {
+    if (!restoredDraft || restoredOnce.current) return
+    restoredOnce.current = true
+    const values = restoreValues(restoredDraft.values, defaultValues(t))
+    if (!values) return
+    form.reset(
+      restoredDraft.isPrivate
+        ? { ...values, visibility: "PRIVATE", approvalMode: "AUTOMATIC" }
+        : values,
+      { keepDefaultValues: true },
+    )
+  }, [form, restoredDraft, t])
   const step = STEPS[stepIndex] ?? "what"
   const isLastStep = stepIndex === STEPS.length - 1
 
@@ -520,7 +575,7 @@ export function EventForm({
     isActivitiesError,
     onRetryActivities,
   }
-  const whoProps = { editedVisibility: event?.visibility, canBePrivate }
+  const whoProps = { editedVisibility: event?.visibility, canBePrivate, privateEventOffer }
 
   const error = errorMessage ? (
     <Alert variant="destructive">
@@ -683,12 +738,14 @@ type WhoFieldsProps = {
   /** Who may see the event being edited; undefined for a new one. */
   readonly editedVisibility?: Event["visibility"]
   readonly canBePrivate: boolean
+  readonly privateEventOffer?: PrivateEventOfferSlot
 }
 
 function StepFields({
   step,
   editedVisibility,
   canBePrivate,
+  privateEventOffer,
   ...activityProps
 }: ActivityFieldProps & WhoFieldsProps & { readonly step: Step }) {
   switch (step) {
@@ -699,6 +756,7 @@ function StepFields({
         <WhoFields
           editedVisibility={editedVisibility}
           canBePrivate={canBePrivate}
+          privateEventOffer={privateEventOffer}
         />
       )
     case "details":
@@ -1081,7 +1139,7 @@ function AddressPicker() {
   )
 }
 
-function WhoFields({ editedVisibility, canBePrivate }: WhoFieldsProps) {
+function WhoFields({ editedVisibility, canBePrivate, privateEventOffer }: WhoFieldsProps) {
   const { t } = useTranslation()
   const form = useFormContext<FormValues>()
   const [maxParticipants, visibility, approvalMode] = useWatch({
@@ -1124,11 +1182,18 @@ function WhoFields({ editedVisibility, canBePrivate }: WhoFieldsProps) {
           <p className="typo-body text-foreground">{t(`events.visibility.${editedVisibility}`)}</p>
           <p className="typo-small text-muted-foreground">{t("events.form.visibilityFixed")}</p>
         </div>
-      ) : // A chosen PRIVATE stays in sight even if premium runs out meanwhile.
-      canBePrivate || visibility === "PRIVATE" ? (
+      ) : // #303: shown without premium too, where the button offers premium.
+      // A chosen PRIVATE stays in sight even if premium runs out meanwhile.
+      canBePrivate || privateEventOffer || visibility === "PRIVATE" ? (
         <EventVisibilityField
           value={visibility}
           onValueChange={chooseVisibility}
+          canBePrivate={canBePrivate}
+          offer={privateEventOffer}
+          // The event goes along to the payment and back, as it is typed.
+          getDraft={() => form.getValues()}
+          // Leaving for the gateway loses nothing, so the form does not ask.
+          onLeave={() => form.reset(form.getValues())}
         />
       ) : null}
       <ChipChoiceField

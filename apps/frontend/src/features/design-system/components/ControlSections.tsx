@@ -10,7 +10,10 @@ import { FilterChip } from "@/components/hobbyhub/FilterChip"
 import { PageTab, PageTabs } from "@/components/hobbyhub/PageTabs"
 import { PhotoPicker } from "@/components/hobbyhub/PhotoPicker"
 import { PopularActivities } from "@/components/hobbyhub/PopularActivities"
+import { PersonAvatar } from "@/components/hobbyhub/PersonAvatar"
+import { PremiumAvatar, PremiumMedal } from "@/components/hobbyhub/PremiumBadge"
 import { PremiumButton } from "@/components/hobbyhub/PremiumButton"
+import { PremiumNotice } from "@/components/hobbyhub/PremiumNotice"
 import { PremiumCard } from "@/components/hobbyhub/PremiumCard"
 import { PrivateMark } from "@/components/hobbyhub/PrivateMark"
 import {
@@ -286,6 +289,61 @@ export function ControlSections() {
         <Example label="Premium na tmavém povrchu soupisky (surface dark)">
           <div className="rounded-xl bg-signal p-4">
             <PremiumButton surface="dark">Propagovat akci</PremiumButton>
+          </div>
+        </Example>
+        <Example label="Odznak premium (PremiumAvatar): zlatý prstenec a medaile na avataru předplatitele; velikost sm, md a lg na profilu (#303)">
+          <PremiumAvatar
+            isPremium
+            size="sm"
+          >
+            <PersonAvatar
+              name="Tereza Malá"
+              size="md"
+            />
+          </PremiumAvatar>
+          <PremiumAvatar isPremium>
+            <PersonAvatar
+              name="Tereza Malá"
+              size="xl"
+            />
+          </PremiumAvatar>
+          <PremiumAvatar
+            isPremium
+            size="lg"
+          >
+            <PersonAvatar
+              name="Tereza Malá"
+              size="2xl"
+              className="ring-4 ring-background"
+            />
+          </PremiumAvatar>
+        </Example>
+        <Example label="Medaile premium (PremiumMedal): u jména bez avataru, např. organizátor na soupisce (#303)">
+          <p className="rounded-xl bg-signal p-4 typo-small text-signal-soft">
+            Pořádá <span className="text-signal-foreground underline">Tereza Malá</span>{" "}
+            <PremiumMedal
+              size="sm"
+              surface="dark"
+              className="align-middle"
+            />
+          </p>
+        </Example>
+        <Example label="Upozornění premium (PremiumNotice): klidná nabídka funkce pod soupiskou vlastní akce; zavřít ji jde na týden (#303)">
+          <div className="w-full max-w-md">
+            <PremiumNotice
+              title="Sežeňte hráče rychleji"
+              text="Propagace pošle pozvánku lidem z okolí, kteří mají tuhle aktivitu mezi oblíbenými."
+              action={
+                <Button
+                  variant="link"
+                  className="h-auto p-0"
+                >
+                  Jak propagace funguje
+                </Button>
+              }
+              dismissLabel="Skrýt na týden"
+              onDismiss={() => undefined}
+            />
           </div>
         </Example>
         <Example label="Zpět nahoru (ScrollToTopButton): do lišty, která zůstává vidět při posouvání dlouhé stránky; na začátek stránky, nebo s targetId k sekci, které lišta patří">
