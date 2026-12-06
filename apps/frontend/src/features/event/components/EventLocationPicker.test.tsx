@@ -80,6 +80,10 @@ describe("EventLocationPicker", () => {
     mapbox.markers = 0
     mapbox.removed = 0
     mapbox.center = undefined
+    mapbox.click = undefined
+    mapbox.dragend = undefined
+    mapbox.markerAt = { lat: 50, lng: 14 }
+    mapbox.easeTo.mockClear()
   })
 
   it("draws the map with the pin on the position", () => {

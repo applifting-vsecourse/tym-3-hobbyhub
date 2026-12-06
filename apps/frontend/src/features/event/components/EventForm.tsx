@@ -1,6 +1,14 @@
-import { useId, useMemo, useRef, useState, type ComponentProps, type ReactNode } from "react"
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { useQuery } from "@tanstack/react-query"
+import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import type { TFunction } from "i18next"
 import { ChevronLeft, Loader2, MapPin } from "lucide-react"
 import { useForm, useFormContext, useWatch, type FieldErrors } from "react-hook-form"
@@ -26,6 +34,7 @@ import { Label } from "@/components/ui/label"
 import { Separator } from "@/components/ui/separator"
 import { Textarea } from "@/components/ui/textarea"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { useDebouncedValue } from "@/hooks/useDebouncedValue"
 import { DESKTOP_QUERY, useMediaQuery } from "@/hooks/useMediaQuery"
 import { useRevalidateOnLanguageChange } from "@/hooks/useRevalidateOnLanguageChange"
 import {
@@ -52,6 +61,8 @@ import { EventVisibilityField } from "@/features/event/components/EventVisibilit
 import { contactKind } from "@/features/event/lib/contact"
 import { combineDateTime, splitDateTime } from "@/features/event/lib/eventDateTime"
 
+// How long the town of the address must stay as it is before the map looks for it.
+const TOWN_LOOKUP_DELAY_MS = 400
 const CUSTOM_DURATION = "custom"
 // The lengths offered as chips, in minutes; the first one is preselected.
 const DURATION_PRESETS = [60, 120, 180, 240] as const
@@ -901,13 +912,30 @@ function AddressPicker() {
     postalCode === pickedStreet.postalCode
   // An address with no position yet (a street, one typed by hand, an event saved
   // without one) still gets a map, looking at its town, so the pin can be put down.
+  // Asked once the town has stopped changing, and the map keeps looking at the
+  // last answer meanwhile instead of being taken down and drawn again.
+  const wantedTown = useDebouncedValue(`${city.trim()}|${postalCode.trim()}`, TOWN_LOOKUP_DELAY_MS)
+  const [wantedCity = "", wantedPostalCode = ""] = wantedTown.split("|")
   const town = useQuery({
-    queryKey: ["geo", "town", i18n.language, city.trim(), postalCode.trim()],
+    queryKey: ["geo", "town", i18n.language, wantedCity, wantedPostalCode],
     queryFn: ({ signal }) =>
-      approximatePosition({ street: "", city, postalCode }, i18n.language, signal),
-    enabled: hasAddressSuggestions() && !isLocated && !isStreetShown && city.trim().length >= 3,
+      approximatePosition(
+        { street: "", city: wantedCity, postalCode: wantedPostalCode },
+        i18n.language,
+        signal,
+      ),
+    enabled: hasAddressSuggestions() && !isLocated && !isStreetShown && wantedCity.length >= 3,
     staleTime: 5 * 60 * 1000,
+    placeholderData: keepPreviousData,
   })
+  // Where the pin was put by hand, the address found there is only a description:
+  // typing the street or the postcode of such a place must not take the pin away.
+  const key = addressKey({ street, city, postalCode })
+  useEffect(() => {
+    if (isAddressUnknown && latitude !== null && positionOf !== key) {
+      form.setValue("positionOf", key)
+    }
+  }, [isAddressUnknown, latitude, positionOf, key, form])
   if (!hasAddressSuggestions()) return null
 
   const center =
@@ -938,13 +966,25 @@ function AddressPicker() {
    */
   const movePin = (next: { latitude: number; longitude: number }) => {
     const move = ++lastMove.current
+    const keyThen = addressKey(form.getValues())
     form.setValue("latitude", next.latitude, options)
     form.setValue("longitude", next.longitude, options)
-    form.setValue("positionOf", addressKey(form.getValues()), options)
+    form.setValue("positionOf", keyThen, options)
     setIsAddressUnknown(false)
     void reverseGeocode(next, i18n.language).then((found) => {
-      if (move !== lastMove.current) return
-      if (!found) return setIsAddressUnknown(true)
+      // Another move, a picked address or typing in the fields came in the meantime.
+      if (move !== lastMove.current || addressKey(form.getValues()) !== keyThen) return
+      if (!found || found.street === "") {
+        // A park or a field has no address, only a town: what was written stays,
+        // and only what is still empty is filled in.
+        const values = form.getValues()
+        if (found && values.city.trim() === "") form.setValue("city", found.city, options)
+        if (found?.country && values.country.trim() === "") {
+          form.setValue("country", found.country, options)
+        }
+        form.setValue("positionOf", addressKey(form.getValues()), options)
+        return setIsAddressUnknown(true)
+      }
       fillAddress(found, next)
       setPickedLabel(found.label)
       setPickedStreet(null)
@@ -961,6 +1001,8 @@ function AddressPicker() {
         // A street alone fills what it knows; the house number is left to type, and
         // the event is not on the map until the address is whole.
         onSelectStreet={(address) => {
+          lastMove.current += 1
+          setIsAddressUnknown(false)
           fillAddress({ ...address, street: `${address.street} ` }, null)
           setPickedStreet(address)
         }}
@@ -970,6 +1012,8 @@ function AddressPicker() {
           form.setFocus("street")
         }}
         onSelect={(address) => {
+          lastMove.current += 1
+          setIsAddressUnknown(false)
           fillAddress(address, address)
           setPickedLabel(address.label)
           setPickedStreet(null)

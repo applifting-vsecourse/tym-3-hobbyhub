@@ -10,6 +10,17 @@ import "mapbox-gl/dist/mapbox-gl.css"
 
 const ZOOM = 16
 
+/** The pin, drawn in the primary colour of the theme: a token, not a hex, so it follows dark mode. */
+function pinElement() {
+  const element = document.createElement("div")
+  element.className = "text-primary drop-shadow-float"
+  element.innerHTML =
+    '<svg width="32" height="40" viewBox="0 0 24 30" fill="currentColor" aria-hidden="true">' +
+    '<path d="M12 0C5.4 0 0 5.2 0 11.7 0 20.4 12 30 12 30s12-9.6 12-18.3C24 5.2 18.6 0 12 0Z"/>' +
+    '<circle cx="12" cy="11.5" r="4.5" fill="var(--primary-foreground)"/></svg>'
+  return element
+}
+
 type Position = { latitude: number; longitude: number }
 
 type EventLocationPickerProps = {
@@ -88,7 +99,11 @@ export function EventLocationPicker({
     const putPin = (at: Position) => {
       const marker = markerRef.current
       if (marker) return marker.setLngLat([at.longitude, at.latitude])
-      const created = new mapboxgl.Marker({ draggable: true, color: "#e11d48" })
+      const created = new mapboxgl.Marker({
+        element: pinElement(),
+        anchor: "bottom",
+        draggable: true,
+      })
         .setLngLat([at.longitude, at.latitude])
         .addTo(map)
       created.on("dragend", () => {

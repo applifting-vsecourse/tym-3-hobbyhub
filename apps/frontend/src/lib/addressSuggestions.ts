@@ -203,6 +203,8 @@ export async function reverseGeocode(
       latitude: String(latitude),
       longitude: String(longitude),
       types,
+      // The same countries as the suggestions: no address the list would never offer.
+      country: COUNTRIES,
       language: bareLanguageOf(language),
       limit: "1",
       access_token: env.VITE_MAPBOX_TOKEN ?? "",

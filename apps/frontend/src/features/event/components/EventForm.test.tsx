@@ -32,12 +32,15 @@ vi.mock("@/features/event/components/EventLocationPicker", () => ({
       type="button"
       onClick={() => onChange({ latitude: 50.5, longitude: 14.5 })}
     >
-      {position ? `Pin ${position.latitude} ${position.longitude}` : `Map ${center.latitude} ${center.longitude}`}
+      {position
+        ? `Pin ${position.latitude} ${position.longitude}`
+        : `Map ${center.latitude} ${center.longitude}`}
     </button>
   ),
 }))
 
-const urlOf = (input: RequestInfo | URL) => (typeof input === "string" ? input : input instanceof URL ? input.href : input.url)
+const urlOf = (input: RequestInfo | URL) =>
+  typeof input === "string" ? input : input instanceof URL ? input.href : input.url
 
 const GEOCODER_ANSWER = {
   features: [
@@ -415,9 +418,13 @@ describe("EventForm address suggestions", () => {
 
   // What the geocoder answers where the pin is put down; the rest is its usual answer.
   const answerReverse = (answer: () => Response) =>
-    vi.mocked(fetch).mockImplementation((input) =>
-      Promise.resolve(urlOf(input).includes("/reverse") ? answer() : Response.json(GEOCODER_ANSWER)),
-    )
+    vi
+      .mocked(fetch)
+      .mockImplementation((input) =>
+        Promise.resolve(
+          urlOf(input).includes("/reverse") ? answer() : Response.json(GEOCODER_ANSWER),
+        ),
+      )
   const CELETNA = {
     features: [
       {
@@ -496,6 +503,38 @@ describe("EventForm address suggestions", () => {
     expect(screen.getByRole("button", { name: "Pin 50.5 14.5" })).toBeInTheDocument()
   })
 
+  it("keeps the street and the postcode when only a town is found, and the pin stays after they are edited", async () => {
+    const town = {
+      features: [
+        {
+          properties: {
+            feature_type: "place",
+            name: "Praha",
+            full_address: "Praha, Česko",
+            context: { place: { name: "Praha" }, country: { name: "Česko" } },
+            coordinates: { latitude: 50.1, longitude: 14.45 },
+          },
+        },
+      ],
+    }
+    vi.mocked(fetch).mockImplementation((input) => {
+      const url = urlOf(input)
+      if (!url.includes("/reverse")) return Promise.resolve(Response.json(GEOCODER_ANSWER))
+      return Promise.resolve(Response.json(url.includes("types=address") ? { features: [] } : town))
+    })
+    const { user } = await renderForm()
+    await pickSuggestedAddress(user)
+
+    await user.click(screen.getByRole("button", { name: /^Pin 50\.1297 14\.4421$/ }))
+
+    expect(await screen.findByText(/K tomuto místu jsme adresu nenašli/)).toBeInTheDocument()
+    expect(screen.getByLabelText("Ulice a číslo")).toHaveValue("Chabařovická 4")
+    expect(screen.getByLabelText("PSČ")).toHaveValue("182 00")
+    await user.type(screen.getByLabelText("Ulice a číslo"), "a")
+    expect(screen.getByLabelText("Ulice a číslo")).toHaveValue("Chabařovická 4a")
+    expect(screen.getByRole("button", { name: "Pin 50.5 14.5" })).toBeInTheDocument()
+  })
+
   it("shows the map after a street is picked, and saves the position only once the pin is put down", async () => {
     const street = {
       properties: {
@@ -543,6 +582,7 @@ describe("EventForm address suggestions", () => {
 
     expect(await screen.findByRole("button", { name: "Map 50.1297 14.4421" })).toBeInTheDocument()
     await continueToNextStep(user)
+    expect(await screen.findByText("Krok 2 ze 3 · Kdo a kolik")).toBeInTheDocument()
   })
 
   it("asks the geocoder for Czech addresses of what was typed", async () => {
