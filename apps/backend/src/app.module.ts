@@ -1,6 +1,7 @@
 import { ConfigModule } from '@applifting-io/nestjs-decorated-config';
 import { Module } from '@nestjs/common';
 import { ScheduleModule } from '@nestjs/schedule';
+import { AccountModule } from './modules/account/account.module';
 import { ActivityModule } from './modules/activity/activity.module';
 import { AdministratorModule } from './modules/administrator/administrator.module';
 import { CancellationReasonModule } from './modules/cancellation-reason/cancellation-reason.module';
@@ -45,6 +46,7 @@ const imports = [
   OnboardingModule,
   ProfileModule,
   UserBlockModule,
+  AccountModule,
   EventModule,
   ParticipationRequestModule,
   // #231, ADR-0030: the "Zajímá mě" list.
@@ -53,7 +55,7 @@ const imports = [
   EventPromotionModule,
   MyEventsModule,
   MembershipRequestModule,
-  // #296, ADR-0036: personal invitations to a group.
+  // #296, ADR-0037: personal invitations to a group.
   GroupInvitationModule,
   NotificationModule,
   FriendshipModule,

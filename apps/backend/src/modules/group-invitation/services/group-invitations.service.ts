@@ -71,7 +71,7 @@ export type MyInvitation = {
 };
 
 /**
- * #296, ADR-0036: personal invitations to a group. An admin sends one by
+ * #296, ADR-0037: personal invitations to a group. An admin sends one by
  * e-mail; the invited person accepts or declines it on the group's page, from
  * the link (`token`) or from the bell (their own address).
  */

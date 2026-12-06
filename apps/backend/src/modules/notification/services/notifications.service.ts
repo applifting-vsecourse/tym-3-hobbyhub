@@ -413,7 +413,7 @@ export class NotificationsService {
     });
   }
 
-  // #296, ADR-0036: the invited person, when the address has an account. The
+  // #296, ADR-0037: the invited person, when the address has an account. The
   // bell only: the invitation sends its own e-mail with the link, so this
   // type makes none (`notificationEmailOf` has no draft for it).
   notifyGroupInvitation(input: {

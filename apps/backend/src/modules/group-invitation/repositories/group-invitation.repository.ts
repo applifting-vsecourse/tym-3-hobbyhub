@@ -162,7 +162,7 @@ export class GroupInvitationRepository {
             joinedAt: data.at,
           },
         });
-        // ADR-0036: the invitation decides what the request asked for.
+        // ADR-0037: the invitation decides what the request asked for.
         await tx.membershipRequest.updateMany({
           where: {
             groupId: invitation.groupId,

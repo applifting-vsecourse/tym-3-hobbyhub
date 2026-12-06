@@ -6,7 +6,7 @@ import {
 import { ApiHeader } from '@nestjs/swagger';
 import type { Request } from 'express';
 
-// #296, ADR-0036: the secret of a personal invitation's link. A header, not a
+// #296, ADR-0037: the secret of a personal invitation's link. A header, not a
 // query parameter, so it stays out of the logs of requested addresses.
 export const GROUP_INVITE_HEADER = 'x-group-invite';
 

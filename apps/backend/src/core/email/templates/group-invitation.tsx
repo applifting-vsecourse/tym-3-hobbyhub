@@ -12,7 +12,7 @@ import {
 
 export const GROUP_INVITATION_SUBJECT = 'Pozvánka do skupiny na HobbyHubu';
 
-// #296, ADR-0036: an admin of a group invited this address. Like every e-mail
+// #296, ADR-0037: an admin of a group invited this address. Like every e-mail
 // it names neither the group nor who invited: both are behind the link.
 export interface GroupInvitationProps {
   url: string;

@@ -298,7 +298,7 @@ model Group {
   activityId         String
   memberships        GroupMembership[]
   membershipRequests MembershipRequest[]
-  // #296, ADR-0036: personal invitations its admins sent.
+  // #296, ADR-0037: personal invitations its admins sent.
   invitations        GroupInvitation[]
   events             Event[]
   notifications      Notification[]
@@ -349,7 +349,7 @@ model MembershipRequest {
   @@map("membership_request")
 }
 
-// #296, ADR-0036: how a personal invitation to a group ended. Expiry is not
+// #296, ADR-0037: how a personal invitation to a group ended. Expiry is not
 // a status: a PENDING invitation past `expiresAt` is expired.
 enum GroupInvitationStatus {
   PENDING
@@ -361,7 +361,7 @@ enum GroupInvitationStatus {
   @@map("group_invitation_status")
 }
 
-// #296, ADR-0036: an admin of a group invites one person by e-mail, found in
+// #296, ADR-0037: an admin of a group invites one person by e-mail, found in
 // the app or typed in. The link works once and only for that address's
 // account, if one exists when the invitation is accepted. One PENDING
 // invitation per group and address: a partial unique index in the migration.
@@ -474,9 +474,9 @@ model Event {
   activityId            String
   level                 Level?                 @relation(fields: [levelId], references: [id])
   levelId               String?
-  // ON DELETE RESTRICT (default): a user who organized an event cannot be
-  // hard-deleted. Account deletion is soft (`UserStatus.DELETED`); participations
-  // and co-organizing cascade, organizing does not.
+  // ON DELETE RESTRICT (default): the account deletion (#307, ADR-0036) first
+  // hands the event to a co-organizer or deletes it; participations and
+  // co-organizing cascade with the user.
   organizer             User                   @relation("EventOrganizer", fields: [organizerId], references: [id])
   organizerId           String
   coOrganizers          User[]                 @relation("EventCoOrganizers")
@@ -692,7 +692,8 @@ enum RatingDirection {
 // (`endAt` + 7 days): the views `rating_revealed`, `user_rating_score` and
 // `event_rating_score` in the migration hold that rule, and the scores are
 // read from them. Every relation is Restrict: a rating outlives nothing it is
-// about, and accounts are only ever deleted softly.
+// about. The account deletion (#307, ADR-0036) deletes the ratings by and
+// about the person first.
 model Rating {
   id String @id @default(cuid())
 
@@ -857,7 +858,7 @@ enum EmailKind {
   NOTIFICATION
   // ADR-0024: a new administrator sets their password.
   ADMIN_INVITATION
-  // #296, ADR-0036: the link to join a group; the address may have no account.
+  // #296, ADR-0037: the link to join a group; the address may have no account.
   GROUP_INVITATION
 }
 
@@ -901,7 +902,7 @@ model EmailDelivery {
   // with their account. At most one of a user and an administrator (ADR-0024,
   // CHECK email_delivery_one_recipient in the migration); an administrator's
   // e-mails are all critical, so the cap never counts them. Neither only for
-  // a group invitation to an address with no account (#296, ADR-0036).
+  // a group invitation to an address with no account (#296, ADR-0037).
   recipient       User?          @relation(fields: [recipientId], references: [id], onDelete: Cascade)
   recipientId     String?
   administrator   Administrator? @relation(fields: [administratorId], references: [id], onDelete: Cascade)
@@ -1178,7 +1179,7 @@ model User {
   eventInterests          EventInterest[]
   groupMemberships        GroupMembership[]
   membershipRequests      MembershipRequest[]
-  // #296, ADR-0036
+  // #296, ADR-0037
   sentGroupInvitations    GroupInvitation[]         @relation("GroupInvitationSender")
   decidedGroupInvitations GroupInvitation[]         @relation("GroupInvitationDecider")
   notifications           Notification[]            @relation("NotificationRecipient")
@@ -1270,8 +1271,10 @@ model Subscription {
 model Payment {
   id String @id @default(cuid())
 
-  user              User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId            String
+  // #307, ADR-0036: a payment is an accounting record that outlives the
+  // account; deleting the user leaves it with no user.
+  user              User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userId            String?
   type              PaymentType
   status            PaymentStatus
   amount            Int

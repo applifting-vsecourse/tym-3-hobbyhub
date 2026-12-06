@@ -1,4 +1,4 @@
--- #296, ADR-0036: the rules of a group invitation the API keeps, as the last
+-- #296, ADR-0037: the rules of a group invitation the API keeps, as the last
 -- line of defence. Its own migration: the e-mail kind added in the previous
 -- one cannot be used in the transaction that adds it.
 

@@ -1,4 +1,42 @@
 {
+  "account": {
+    "data": {
+      "description": "Stáhněte si ZIP s vašimi daty: profil, členství ve skupinách, přihlášky a účasti na akcích, hodnocení, předplatné a platby a texty, které jste napsali. Seznam přátel, blokace a upozornění v něm zatím nejsou. Data jiných lidí v něm nejsou.",
+      "download": "Stáhnout moje data",
+      "downloading": "Připravujeme data…",
+      "failed": "Data se nepodařilo stáhnout. Zkuste to prosím znovu.",
+      "title": "Vaše data"
+    },
+    "delete": {
+      "blockedHint": "Akci předejte spoluorganizátorovi nebo ji zrušte, skupině přidejte dalšího správce nebo ji zrušte. Pak účet smažete.",
+      "blockedIntro": "Účet zatím smazat nejde. Nejdřív je potřeba vyřešit:",
+      "blockerEvent": "Akce · {{date}}",
+      "blockerGroup": "Skupina",
+      "blockerPayment": "Probíhající platba za Premium",
+      "blockerPaymentHint": "Platbu ještě nedořešila platební brána. Počkejte, až skončí nebo se vrátí, a zkuste to znovu.",
+      "cancel": "Ponechat účet",
+      "close": "Zavřít",
+      "confirm": "Smazat účet natrvalo",
+      "deleted": "Účet je smazaný. Děkujeme, že jste s námi hráli.",
+      "description": "Účet se smaže hned a natrvalo, i se vším, co jste v aplikaci napsali. Vrátit to nejde.",
+      "exportHint": "Chcete si data nechat? Nejdřív si je stáhněte.",
+      "failed": "Účet se nepodařilo smazat. Zkuste to prosím znovu.",
+      "loadError": "Nepodařilo se ověřit, jestli jde účet smazat.",
+      "loading": "Kontrolujeme, co organizujete",
+      "open": "Smazat účet",
+      "passwordLabel": "Pro potvrzení zadejte své heslo",
+      "passwordRequired": "Zadejte své heslo.",
+      "retry": "Zkusit znovu",
+      "sheetTitle": "Smazat účet natrvalo?",
+      "title": "Smazat účet",
+      "tooManyAttempts": "Příliš mnoho špatných pokusů. Zkuste to znovu za 15 minut.",
+      "warning": "Smaže se profil, členství ve skupinách, přihlášky na akce, hodnocení i akce a skupiny, které organizujete sami. Akce a skupiny, kde je další organizátor nebo správce, přejdou na něj. Odhlásíme vás a se stejnými údaji se už nepřihlásíte.",
+      "word": "SMAZAT",
+      "wordLabel": "Pro potvrzení napište {{word}}",
+      "wordMismatch": "Napište přesně slovo SMAZAT.",
+      "wrongPassword": "Heslo nesouhlasí. Účet zůstal, jak byl."
+    }
+  },
   "admin": {
     "administratorStatus": {
       "ACTIVE": "Aktivní",
@@ -790,6 +828,10 @@
       "photoNone": "Bez fotky (ikona aktivity)",
       "photoSheetDescription": "Vyberte jednu z připravených grafik, nebo nahrajte vlastní fotku (JPG, PNG nebo WebP).",
       "photoSheetTitle": "Fotka akce",
+      "pinHint": "Přetáhněte špendlík, nebo klepněte do mapy, na přesné místo akce. Adresu k němu doplníme sami.",
+      "pinHintEmpty": "Klepnutím do mapy položíte špendlík na přesné místo akce. Adresu k němu doplníme sami. Dokud ho nepoložíte, poloha se neukládá.",
+      "pinMapLabel": "Mapa se špendlíkem pro upřesnění místa akce",
+      "pinNoAddress": "K tomuto místu jsme adresu nenašli. Napsaná adresa zůstává, zkontrolujte ji.",
       "premiumRequired": "Soukromou akci můžete vytvořit jen s HobbyHub Premium. Obnovte si ho, nebo zvolte veřejnou akci.",
       "previewTitle": "Takto uvidí akci ostatní",
       "previousStep": "Zpět na předchozí krok",
