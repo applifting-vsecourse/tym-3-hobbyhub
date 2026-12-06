@@ -24,6 +24,7 @@ import {
 } from '@/modules/friendship/repositories/friendship.repository';
 import { NotificationsService } from '@/modules/notification/services/notifications.service';
 import { Identity } from '@/shared/auth/domain/identity';
+import { PremiumStatus } from '@/shared/premium/premium-status';
 import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
 import {
   BadRequestException,
@@ -50,6 +51,7 @@ export class FriendshipService {
     private readonly friendshipRepository: FriendshipRepository,
     private readonly notifications: NotificationsService,
     private readonly blocks: UserBlockVisibility,
+    private readonly premium: PremiumStatus,
   ) {}
 
   /**
@@ -122,16 +124,19 @@ export class FriendshipService {
     const next = offset + FRIEND_SEARCH_PAGE_SIZE;
     // Review of #225: no page past the cap, so nobody lists every user.
     const isLastAllowed = next >= FRIEND_SEARCH_MAX_RESULTS;
-    const relations = await this.friendshipRepository.findRelationsWith(
-      viewer.id,
-      page.map((row) => row.id),
-    );
+    const ids = page.map((row) => row.id);
+    const [relations, premium] = await Promise.all([
+      this.friendshipRepository.findRelationsWith(viewer.id, ids),
+      // #303, ADR-0041: the premium badge, for the whole page in one query.
+      this.premium.premiumAmong(ids),
+    ]);
     return {
       items: page.map((row) => ({
         id: row.id,
         name: row.name,
         image: row.image,
         relation: relationOf(viewer.id, relations.get(row.id)!),
+        isPremium: premium.has(row.id),
       })),
       nextOffset: hasMore && !isLastAllowed ? next : null,
       isCapped: hasMore && isLastAllowed,

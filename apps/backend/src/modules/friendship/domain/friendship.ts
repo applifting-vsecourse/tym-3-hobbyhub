@@ -131,6 +131,8 @@ export type FriendSearchResult = {
   name: string;
   image: string | null;
   relation: FriendRelation;
+  /** #303, ADR-0041: the premium badge on the avatar. */
+  isPremium: boolean;
 };
 
 export type FriendSearchPage = {

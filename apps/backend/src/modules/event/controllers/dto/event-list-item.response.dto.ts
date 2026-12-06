@@ -308,16 +308,24 @@ export class EventDetailResponseDto extends EventListItemResponseDto {
   })
   friends?: EventFriend[];
 
+  @ApiPropertyOptional({
+    description:
+      '#303: whether the main organizer has premium, for the badge by their name. Only for a signed-in viewer; absent for a visitor',
+  })
+  isOrganizerPremium?: boolean;
+
   // #226: the detail with my friends on it; a visitor gets no `friends` at all.
   static fromDomainWithFriends({
     event,
     friends,
+    isOrganizerPremium,
   }: EventDetailWithFriends): EventDetailResponseDto {
     return {
       ...EventDetailResponseDto.fromDomainDetail(event),
       ...(friends && {
         friends: friends.map(({ id, name, image }) => ({ id, name, image })),
       }),
+      ...(isOrganizerPremium !== undefined && { isOrganizerPremium }),
     };
   }
 

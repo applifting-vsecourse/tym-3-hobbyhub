@@ -1,6 +1,7 @@
 import { PrismaModule } from '@/core/prisma/prisma.module';
 import { NotificationModule } from '@/modules/notification/notification.module';
 import { AuthModule } from '@/shared/auth/auth.module';
+import { PremiumModule } from '@/shared/premium/premium.module';
 import { UserBlockVisibilityModule } from '@/shared/user-block/user-block.module';
 import { Module } from '@nestjs/common';
 import { FriendsController } from './controllers/friends.controller';
@@ -16,6 +17,8 @@ import { FriendshipService } from './services/friendship.service';
     PrismaModule,
     NotificationModule,
     UserBlockVisibilityModule,
+    // #303: the premium badge in the search.
+    PremiumModule,
   ],
   controllers: [FriendsController],
   providers: [FriendshipService, FriendshipRepository],
