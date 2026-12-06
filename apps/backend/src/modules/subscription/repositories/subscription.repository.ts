@@ -45,12 +45,12 @@ const HISTORY_TYPES: PaymentType[] = [
   'INITIAL',
   'RENEWAL',
   'EVENT_TOPPING',
-  // #334, ADR-0039: and so is a promotion over the monthly limit.
+  // #334, ADR-0040: and so is a promotion over the monthly limit.
   'EVENT_PROMOTION',
 ];
 
 // What this module decides itself: a payment for an event is decided with
-// what it pays for, by the module that does it (ADR-0038, ADR-0039).
+// what it pays for, by the module that does it (ADR-0038, ADR-0040).
 const OWN_TYPES: PaymentType[] = ['INITIAL', 'RENEWAL', 'CARD_VERIFICATION'];
 const HISTORY_LIMIT = 100;
 

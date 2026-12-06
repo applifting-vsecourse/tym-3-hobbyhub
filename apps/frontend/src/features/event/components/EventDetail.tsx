@@ -451,6 +451,13 @@ export function EventDetail({
                   })}
                 </p>
               ) : null}
+              {/* ADR-0039: the median never mixes app participants with the
+                  people outside the app; this is when it leaves the latter out. */}
+              {stats.medianAge !== null && stats.medianAgeIncluded < stats.included ? (
+                <p className="typo-small text-muted-foreground">
+                  {t("events.detail.stats.medianFromApp", { count: stats.medianAgeIncluded })}
+                </p>
+              ) : null}
             </>
           ) : (
             <p className="typo-small text-muted-foreground">

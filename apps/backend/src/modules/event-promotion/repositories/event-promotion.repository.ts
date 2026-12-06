@@ -247,7 +247,7 @@ export class EventPromotionRepository {
     });
   }
 
-  // #334, ADR-0039: payments for promotions over the monthly limit. They are
+  // #334, ADR-0040: payments for promotions over the monthly limit. They are
   // rows of `payment` (ADR-0032, ADR-0038): one history and one way of
   // refunding everything the user pays for.
 

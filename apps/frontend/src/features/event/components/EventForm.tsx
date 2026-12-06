@@ -16,6 +16,13 @@ import {
   eventPhotoSrc,
   isSendableEventPhoto,
 } from "@/components/hobbyhub/eventPhotoSource"
+import {
+  ExternalGroupsField,
+  externalGroupsInputOf,
+  externalGroupsSchema,
+  externalGroupValuesOf,
+  refineExternalGroupsTotal,
+} from "@/components/hobbyhub/ExternalGroupsField"
 import { ProfileCoverPicker } from "@/components/hobbyhub/ProfileCoverPicker"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -152,6 +159,7 @@ const createSchema = (t: TFunction, now: () => Date, approvedCount: number, isOn
         minParticipants: people.min(1),
         maxParticipants: people.min(1),
         externalOccupiedSpots: people,
+        externalGroups: externalGroupsSchema(t),
         contributionAmount: z
           .string()
           .trim()
@@ -225,6 +233,8 @@ const createSchema = (t: TFunction, now: () => Date, approvedCount: number, isOn
             }),
           })
         }
+        // #320: the groups describe the seats outside the app, never more.
+        refineExternalGroupsTotal(ctx, values.externalGroups, values.externalOccupiedSpots, t)
         if (values.contributionNote.length > 0 && values.contributionAmount === "") {
           ctx.addIssue({
             code: "custom",
@@ -261,6 +271,7 @@ const defaultValues = (t: TFunction): FormValues => ({
   minParticipants: 2,
   maxParticipants: 4,
   externalOccupiedSpots: 0,
+  externalGroups: [],
   contributionAmount: "",
   contributionNote: "",
   description: "",
@@ -308,6 +319,7 @@ const valuesOfEvent = (event: Event): FormValues => {
     minParticipants: event.minParticipants,
     maxParticipants: event.maxParticipants,
     externalOccupiedSpots: event.externalOccupiedSpots,
+    externalGroups: externalGroupValuesOf(event.externalGroups),
     contributionAmount: event.contributionAmount === null ? "" : String(event.contributionAmount),
     contributionNote: event.contributionNote ?? "",
     description: event.description,
@@ -382,6 +394,8 @@ const toInput = (values: FormValues): EventFormInput => {
     minParticipants: values.minParticipants,
     maxParticipants: values.maxParticipants,
     externalOccupiedSpots: values.externalOccupiedSpots,
+    // #320: always the whole composition, so a removed group is gone.
+    externalGroups: externalGroupsInputOf(values.externalGroups),
     contributionAmount:
       values.contributionAmount.trim() === ""
         ? undefined
@@ -421,6 +435,7 @@ const STEP_FIELDS: Record<Step, (keyof FormValues)[]> = {
     "minParticipants",
     "maxParticipants",
     "externalOccupiedSpots",
+    "externalGroups",
     "visibility",
     "approvalMode",
     "contributionAmount",
@@ -1084,10 +1099,17 @@ function AddressPicker() {
 function WhoFields({ editedVisibility, canBePrivate }: WhoFieldsProps) {
   const { t } = useTranslation()
   const form = useFormContext<FormValues>()
-  const [maxParticipants, visibility, approvalMode] = useWatch({
-    control: form.control,
-    name: ["maxParticipants", "visibility", "approvalMode"],
-  })
+  const [maxParticipants, externalOccupiedSpots, externalGroups, visibility, approvalMode] =
+    useWatch({
+      control: form.control,
+      name: [
+        "maxParticipants",
+        "externalOccupiedSpots",
+        "externalGroups",
+        "visibility",
+        "approvalMode",
+      ],
+    })
 
   // #301: whoever gets the invite link was invited, so a private event starts
   // with automatic approval; the organizer can still change it right below.
@@ -1118,6 +1140,10 @@ function WhoFields({ editedVisibility, canBePrivate }: WhoFieldsProps) {
         max={Math.max(maxParticipants, 0)}
         description={t("events.form.externalHint")}
       />
+      {/* #320: who they are, once there is someone outside the app to describe. */}
+      {externalOccupiedSpots > 0 || externalGroups.length > 0 ? (
+        <ExternalGroupsField seats={externalOccupiedSpots} />
+      ) : null}
       {editedVisibility ? (
         <div className="flex flex-col gap-2">
           <p className="typo-label-lg text-foreground">{t("events.fields.visibility")}</p>
@@ -1297,7 +1323,11 @@ function PreviewFromForm({ activities }: { readonly activities: ActivityOption[]
 
 type TextFieldProps = Omit<ComponentProps<typeof Input>, "name"> & {
   // The position is no text: it comes from the suggested address.
-  readonly name: Exclude<keyof FormValues, "latitude" | "longitude" | "imageUrl" | "pinTown">
+  // Nor are the groups outside the app (#320), a list of their own.
+  readonly name: Exclude<
+    keyof FormValues,
+    "latitude" | "longitude" | "imageUrl" | "pinTown" | "externalGroups"
+  >
   readonly label: string
   readonly description?: string
 }

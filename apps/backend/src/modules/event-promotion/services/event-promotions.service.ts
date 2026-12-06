@@ -94,7 +94,7 @@ export type PromotionCheckoutCompletion = {
 
 // #300, ADR-0034: promoting an event. Only its main organizer, with premium of
 // their own, and only with numbers about the people it reaches: never who.
-// #334, ADR-0039: once the month's are used, one more paid at the gateway.
+// #334, ADR-0040: once the month's are used, one more paid at the gateway.
 @Injectable()
 export class EventPromotionsService {
   private readonly logger = new Logger(EventPromotionsService.name);
@@ -149,7 +149,7 @@ export class EventPromotionsService {
   }
 
   /**
-   * #334, ADR-0039: starts paying for one more promotion of the event once
+   * #334, ADR-0040: starts paying for one more promotion of the event once
    * the month's are used; the user pays on the gateway's page, which sends
    * them back to the event.
    */
@@ -194,7 +194,7 @@ export class EventPromotionsService {
   }
 
   /**
-   * #334, ADR-0039: decides the payment from the result the gateway sent
+   * #334, ADR-0040: decides the payment from the result the gateway sent
    * back with the user, and promotes the event with it. Bringing the same
    * result again changes nothing and says what was decided. Paid for an event
    * that can no longer be promoted, the money is returned.
