@@ -156,7 +156,8 @@ export class NotificationResponseDto {
   @ApiProperty({
     type: String,
     nullable: true,
-    description: 'REQUEST_DECIDED: the organizer’s words, if any',
+    description:
+      'REQUEST_DECIDED: the organizer’s words, if any; PARTICIPANT_CANCELLED: the participant’s words; EVENT_MESSAGE: the organizer’s message to the participants, plain text (#329)',
   })
   message!: string | null;
 

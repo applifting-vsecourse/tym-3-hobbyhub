@@ -109,6 +109,43 @@ describe('NotificationsService', () => {
     });
   });
 
+  // #329, ADR-0040: the caller picked the participants; the words go along.
+  describe('a message to the participants', () => {
+    it('tells the people picked, with the words, and e-mails them', async () => {
+      const { repository, emails, service } = setup();
+      repository.createForRecipients.mockResolvedValue(['n1', 'n2']);
+
+      await service.notifyEventMessage({
+        event: { id: 'e1' },
+        message: 'Vezměte si sálovky.',
+        recipientIds: ['p1', 'p2', 'p1'],
+        sentBy: { id: 'organizer' },
+      });
+
+      expect(repository.createForRecipients).toHaveBeenCalledWith({
+        type: 'EVENT_MESSAGE',
+        recipientIds: ['p1', 'p2'],
+        actorId: 'organizer',
+        eventId: 'e1',
+        payload: { message: 'Vezměte si sálovky.' },
+      });
+      expect(emails.queueFor).toHaveBeenCalledWith(['n1', 'n2']);
+    });
+
+    it('never tells the one who wrote it', async () => {
+      const { repository, service } = setup();
+
+      await service.notifyEventMessage({
+        event: { id: 'e1' },
+        message: 'Sraz u zadního vchodu.',
+        recipientIds: ['co-organizer'],
+        sentBy: { id: 'co-organizer' },
+      });
+
+      expect(repository.createForRecipients).not.toHaveBeenCalled();
+    });
+  });
+
   describe('the recipient', () => {
     it('reads their own notifications, a page at a time', async () => {
       const { repository, service } = setup();

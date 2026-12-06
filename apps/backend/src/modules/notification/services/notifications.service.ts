@@ -293,6 +293,25 @@ export class NotificationsService {
     });
   }
 
+  // #329, ADR-0040: an organizer (co-organizers included) wrote to the
+  // approved participants; the caller picked them and left out the people a
+  // block stands between. The words go in the payload for the bell; the
+  // e-mail leaves them out, like every organizer's words.
+  notifyEventMessage(input: {
+    event: AnEvent;
+    message: string;
+    recipientIds: readonly string[];
+    sentBy: Who;
+  }): Promise<void> {
+    return this.record({
+      type: 'EVENT_MESSAGE',
+      recipientIds: recipientsExcept(input.recipientIds, input.sentBy.id),
+      actorId: input.sentBy.id,
+      eventId: input.event.id,
+      payload: { message: input.message },
+    });
+  }
+
   // #300, ADR-0034: the event was called off, hidden or moved, so the
   // invitations still waiting in the e-mail queue do not go. When there is
   // nothing left to come to (called off, hidden) the bell loses them too; who

@@ -243,6 +243,17 @@ const eventDraft = (
       };
     case 'EVENT_PROMOTED':
       return promotionDraft(notification, event);
+    // #329, ADR-0040: an organizer's message. Neither the words, nor the
+    // event, nor who wrote: the organizer may write anything, and the e-mail
+    // lives outside the login. The bell shows it whole, so the button leads
+    // there, not to the event, which does not show it.
+    case 'EVENT_MESSAGE':
+      return {
+        heading: 'Máš novou zprávu od organizátora akce',
+        body: 'Organizátor akce, na kterou jdeš, poslal zprávu účastníkům. Co píše, uvidíš v upozorněních v aplikaci.',
+        buttonLabel: 'Zobrazit zprávu',
+        path: '/notifications',
+      };
     default:
       return null;
   }

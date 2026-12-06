@@ -79,6 +79,8 @@ enum NotificationType {
   // #300, ADR-0034: an organizer with premium promotes their event to people
   // who like its activity and live within reach of it.
   EVENT_PROMOTED
+  // #329, ADR-0040: an organizer wrote to the approved participants.
+  EVENT_MESSAGE
 
   @@map("notification_type")
 }
@@ -458,6 +460,8 @@ model Event {
   interests             EventInterest[]
   // #300, ADR-0034: its paid promotion, at most one ever.
   promotion             EventPromotion?
+  // #329, ADR-0040: what its organizers wrote to the participants.
+  messages              EventMessage[]
 
   @@index([organizerId])
   @@index([activityId])
@@ -556,6 +560,29 @@ model EventPromotionRecipient {
   @@id([promotionId, userId])
   @@index([userId, createdAt])
   @@map("event_promotion_recipient")
+}
+
+// #329, ADR-0040: a message an organizer wrote to the approved participants
+// of an event. Each recipient gets a notification carrying the same text; the
+// limit of messages per event is counted from these rows. The text is 1–1000
+// characters and not only whitespace, and somebody got it: CHECK constraints
+// in the migration.
+model EventMessage {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  body           String @db.VarChar(1000)
+  recipientCount Int
+
+  event    Event   @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  eventId  String
+  // Null once the sender deleted their account; the limit of the event holds.
+  sender   User?   @relation("EventMessageSender", fields: [senderId], references: [id], onDelete: SetNull)
+  senderId String?
+
+  @@index([eventId, createdAt])
+  @@index([senderId])
+  @@map("event_message")
 }
 
 // #233, ADR-0021: a reminder that went out for an event. The poller inserts
@@ -1152,6 +1179,8 @@ model User {
   // that reached them.
   eventPromotions         EventPromotion[]          @relation("EventPromotionPromoter")
   receivedEventPromotions EventPromotionRecipient[]
+  // #329, ADR-0040: messages this user wrote to the participants of an event.
+  sentEventMessages       EventMessage[]            @relation("EventMessageSender")
 
   @@unique([email])
   @@unique([username])

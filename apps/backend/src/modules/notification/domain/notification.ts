@@ -30,6 +30,7 @@ export const NOTIFICATION_TYPES = [
   'FRIEND_REQUEST',
   'FRIEND_REQUEST_ACCEPTED',
   'EVENT_PROMOTED',
+  'EVENT_MESSAGE',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
@@ -66,6 +67,8 @@ export const NOTIFICATION_TYPES_BY_KIND = {
     'HOSTED_RATING_PROMPT',
     // #300: a paid invitation to an event the person may like.
     'EVENT_PROMOTED',
+    // #329: an organizer wrote to the participants.
+    'EVENT_MESSAGE',
   ],
   groups: ['GROUP_INVITATION'],
   other: ['ONBOARDING_SERIES', 'MONTHLY_RECOMMENDATION', 'REPORT_RESOLVED'],
@@ -114,6 +117,7 @@ export type NotificationPayload = {
   decision?: Decision;
   // REQUEST_DECIDED: the organizer's or the admins' words, if any (#153).
   // PARTICIPANT_CANCELLED: the participant's words, always there.
+  // EVENT_MESSAGE: the organizer's message to the participants (#329).
   message?: string;
   // EVENT_CHANGED
   changes?: EventChange[];
