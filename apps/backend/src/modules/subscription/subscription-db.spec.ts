@@ -27,6 +27,8 @@ describeDb('subscriptions in the database (#297)', () => {
   const userIds: string[] = [];
 
   afterEach(async () => {
+    // A payment outlives its user (#307, ADR-0036), so it goes first.
+    await prisma.payment.deleteMany({ where: { userId: { in: userIds } } });
     await prisma.user.deleteMany({ where: { id: { in: userIds } } });
     userIds.length = 0;
   });
@@ -251,10 +253,13 @@ describeDb('subscriptions in the database (#297)', () => {
         periodStart: null,
       });
       await expect(repository.listPayments(userId)).resolves.toHaveLength(1);
-      // Waits for the hourly job once it is older than `decidedBefore`.
-      await expect(
-        repository.findRefundsDue(new Date(now.getTime() + 1)),
-      ).resolves.toEqual([
+      // Waits for the hourly job once it is older than `decidedBefore`. Other
+      // suites run against the same database: only this payment counts.
+      const dueOfThis = async (decidedBefore: Date): Promise<unknown[]> =>
+        (await repository.findRefundsDue(decidedBefore)).filter(
+          (due) => due.paymentId === second,
+        );
+      await expect(dueOfThis(new Date(now.getTime() + 1))).resolves.toEqual([
         {
           paymentId: second,
           gatewayPaymentId: 'pi',
@@ -262,7 +267,7 @@ describeDb('subscriptions in the database (#297)', () => {
           currency: 'CZK',
         },
       ]);
-      await expect(repository.findRefundsDue(now)).resolves.toEqual([]);
+      await expect(dueOfThis(now)).resolves.toEqual([]);
 
       await repository.markRefunded(second);
       await expect(repository.findPayment(second)).resolves.toMatchObject({

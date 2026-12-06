@@ -26,6 +26,11 @@ describeDb('topping an event in the database (#298)', () => {
   };
 
   afterEach(async () => {
+    // A payment outlives its user (#307, ADR-0036), so it goes first; left
+    // behind, a refund due would show to other suites.
+    await prisma.payment.deleteMany({
+      where: { userId: { in: created.userIds } },
+    });
     await prisma.event.deleteMany({ where: { id: { in: created.eventIds } } });
     await prisma.activity.deleteMany({
       where: { id: { in: created.activityIds } },
