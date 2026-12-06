@@ -1,7 +1,6 @@
--- #298, ADR-0037: an organizer with premium tops an event, at most once per
--- event. #299, ADR-0038: a topping over the monthly limit is paid for one by
+-- #299, ADR-0038: a topping over the monthly limit (#298) is paid for one by
 -- one. #334, ADR-0043: so is a promotion over the monthly limit. One migration
--- for the three, generated against main's schema (rebase-migrations).
+-- for the two, generated against main's schema (rebase-migrations).
 
 -- AlterEnum
 ALTER TYPE "PaymentType" ADD VALUE 'EVENT_TOPPING';
@@ -13,25 +12,11 @@ ALTER TABLE "event_promotion" ADD COLUMN     "paymentId" TEXT;
 -- AlterTable
 ALTER TABLE "payment" ADD COLUMN     "eventId" TEXT;
 
--- CreateTable
-CREATE TABLE "event_topping" (
-    "id" TEXT NOT NULL,
-    "eventId" TEXT NOT NULL,
-    "userId" TEXT NOT NULL,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "paymentId" TEXT,
-
-    CONSTRAINT "event_topping_pkey" PRIMARY KEY ("id")
-);
-
--- CreateIndex
-CREATE UNIQUE INDEX "event_topping_eventId_key" ON "event_topping"("eventId");
+-- AlterTable
+ALTER TABLE "event_topping" ADD COLUMN     "paymentId" TEXT;
 
 -- CreateIndex
 CREATE UNIQUE INDEX "event_topping_paymentId_key" ON "event_topping"("paymentId");
-
--- CreateIndex
-CREATE INDEX "event_topping_userId_createdAt_idx" ON "event_topping"("userId", "createdAt");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "event_promotion_paymentId_key" ON "event_promotion"("paymentId");
@@ -41,12 +26,6 @@ ALTER TABLE "event_promotion" ADD CONSTRAINT "event_promotion_paymentId_fkey" FO
 
 -- AddForeignKey
 ALTER TABLE "payment" ADD CONSTRAINT "payment_eventId_fkey" FOREIGN KEY ("eventId") REFERENCES "event"("id") ON DELETE SET NULL ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "event_topping" ADD CONSTRAINT "event_topping_eventId_fkey" FOREIGN KEY ("eventId") REFERENCES "event"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "event_topping" ADD CONSTRAINT "event_topping_userId_fkey" FOREIGN KEY ("userId") REFERENCES "user"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "event_topping" ADD CONSTRAINT "event_topping_paymentId_fkey" FOREIGN KEY ("paymentId") REFERENCES "payment"("id") ON DELETE SET NULL ON UPDATE CASCADE;
