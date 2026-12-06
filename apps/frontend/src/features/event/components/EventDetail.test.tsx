@@ -355,7 +355,7 @@ describe("EventDetail", () => {
     expect(figure("Muži")).toBe("5")
     expect(figure("Ženy")).toBe("0")
     expect(figure("Neuvedeno")).toBe("2")
-    expect(screen.getByText("Věk a pohlaví známe u 5 z 7 přihlášených.")).toBeInTheDocument()
+    expect(screen.getByText("Věk a pohlaví známe u 5 z 7 lidí na akci.")).toBeInTheDocument()
   })
 
   it("leaves out the unknown figure when everyone is counted", async () => {
@@ -367,12 +367,12 @@ describe("EventDetail", () => {
     expect(screen.queryByText(/Věk a pohlaví známe/)).not.toBeInTheDocument()
   })
 
-  // Three seats taken, but two by people outside the app: the seats are not
-  // what the threshold counts, so the text says what is.
+  // Three seats taken, but not all with a known age and gender: the seats are
+  // not what the threshold counts, so the text says what is (ADR-0039).
   it.each([
-    [1, "aspoň 1 účastník z aplikace"],
-    [3, "aspoň 3 účastníci z aplikace"],
-    [5, "aspoň 5 účastníků z aplikace"],
+    [1, "aspoň 1 člověk se známým věkem a pohlavím"],
+    [3, "aspoň 3 lidé se známým věkem a pohlavím"],
+    [5, "aspoň 5 lidí se známým věkem a pohlavím"],
   ])("explains who the mix waits for when %i are needed", async (statsMinParticipants, needed) => {
     await renderDetail({ stats: null, takenCount: 3, statsMinParticipants })
 
@@ -381,8 +381,8 @@ describe("EventDetail", () => {
       screen.getByText(
         (text) =>
           text.includes(needed) &&
-          text.includes("s vyplněným věkem a pohlavím") &&
-          text.includes("Lidi mimo aplikaci nepočítáme"),
+          text.includes("Účastníky z aplikace počítáme") &&
+          text.includes("jak je popsal organizátor"),
       ),
     ).toBeInTheDocument()
   })
