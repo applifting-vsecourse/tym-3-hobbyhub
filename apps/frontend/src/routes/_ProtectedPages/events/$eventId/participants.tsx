@@ -109,6 +109,7 @@ function ParticipantsPage() {
               max: eventQuery.data.maxParticipants,
               approved: eventQuery.data.approvedCount,
               externalOccupied: eventQuery.data.externalOccupiedSpots,
+              externalGroups: eventQuery.data.externalGroups,
               fillState: eventQuery.data.fillState,
             }}
             tab={tab}

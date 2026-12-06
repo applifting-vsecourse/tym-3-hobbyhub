@@ -1,5 +1,9 @@
 import { CharLength } from '@/core/validation/char-length.decorator';
 import {
+  ExternalGroupDto,
+  ExternalGroupsField,
+} from '@/modules/event/controllers/dto/external-group.dto';
+import {
   APPROVAL_MODES,
   ApprovalMode,
   contactKindOf,
@@ -248,6 +252,11 @@ export class CreateEventDto {
   @Min(0)
   @Max(EVENT_PARTICIPANTS_LIMIT)
   externalOccupiedSpots!: number;
+
+  @ExternalGroupsField(
+    'Left out on a new event: none. Left out on an edit: the event keeps its own, which then have to fit.',
+  )
+  externalGroups?: ExternalGroupDto[];
 
   @ApiPropertyOptional({
     example: 80,

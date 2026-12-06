@@ -8,6 +8,7 @@ import { StatusBadge, type Status } from "@/components/hobbyhub/StatusBadge"
 
 import { pendingRequestsQueryOptions } from "@/features/participation-request/api/pendingRequestsQueryOptions"
 import { DecidedRequests } from "@/features/participation-request/components/DecidedRequests"
+import { ExternalGroupsForm } from "@/features/participation-request/components/ExternalGroupsForm"
 import { ExternalSpotsCounter } from "@/features/participation-request/components/ExternalSpotsCounter"
 import { Participants } from "@/features/participation-request/components/Participants"
 import {
@@ -112,6 +113,13 @@ export function EventParticipants({
         </div>
 
         <ExternalSpotsCounter
+          event={event}
+          isLocked={isLocked}
+          onChange={onChange}
+        />
+        <ExternalGroupsForm
+          // Starts again from what is saved whenever the saved groups change.
+          key={JSON.stringify(event.externalGroups)}
           event={event}
           isLocked={isLocked}
           onChange={onChange}
