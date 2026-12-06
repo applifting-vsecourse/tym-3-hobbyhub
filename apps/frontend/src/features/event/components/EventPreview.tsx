@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next"
 import { isActivityKey } from "@/components/hobbyhub/ActivityIcon"
 import { ActivityToken } from "@/components/hobbyhub/ActivityToken"
 import { missingCount } from "@/components/hobbyhub/capacity"
+import { EventPhoto } from "@/components/hobbyhub/EventPhoto"
 import { SeatMeter } from "@/components/hobbyhub/SeatMeter"
 import { StatusBadge } from "@/components/hobbyhub/StatusBadge"
 
@@ -19,6 +20,8 @@ type EventPreviewProps = {
   readonly taken: number
   readonly min: number
   readonly max: number
+  /** The chosen photo, over the card; without it the card has the icon only. */
+  readonly photo?: { src: string; alt: string }
 }
 
 /**
@@ -33,6 +36,7 @@ export function EventPreview({
   taken,
   min,
   max,
+  photo,
 }: EventPreviewProps) {
   const { t, i18n } = useTranslation()
   const locale = i18n.resolvedLanguage ?? "cs"
@@ -43,6 +47,14 @@ export function EventPreview({
     <section aria-label={t("events.form.previewTitle")}>
       <p className="typo-label text-muted-foreground">{t("events.form.previewTitle")}</p>
       <article className="mt-2 flex w-full flex-col overflow-hidden rounded-xl border border-border bg-card">
+        {photo ? (
+          <EventPhoto
+            src={photo.src}
+            alt={photo.alt}
+            rounding="md"
+            className="rounded-none"
+          />
+        ) : null}
         <div className="flex items-start gap-3 px-4 py-3">
           <div className="flex shrink-0 flex-col">
             <p className="typo-time text-foreground">

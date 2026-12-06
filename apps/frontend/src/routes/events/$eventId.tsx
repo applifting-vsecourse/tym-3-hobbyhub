@@ -385,7 +385,7 @@ function EventDetailPage() {
                     ) : undefined
                   }
                   topAction={
-                    // #298, ADR-0036: only an event the public list can show.
+                    // #298, ADR-0037: only an event the public list can show.
                     // Without premium it leads to the offer (DESIGN.md).
                     !isHidden && eventQuery.data.visibility === "PUBLIC" ? (
                       <TopEventAction

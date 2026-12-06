@@ -30,13 +30,13 @@ const toppingViolationsError = (
     violations,
   });
 
-// #298, ADR-0036: what the person may still top this month, and what they top.
+// #298, ADR-0037: what the person may still top this month, and what they top.
 export type ToppingOverview = {
   allowance: ToppingAllowance | null;
   events: EventListItem[];
 };
 
-// #298, ADR-0036: topping an event. Only its main organizer tops it, with a
+// #298, ADR-0037: topping an event. Only its main organizer tops it, with a
 // topping of their paid premium month; the topping lasts until the start.
 @Injectable()
 export class EventToppingsService {

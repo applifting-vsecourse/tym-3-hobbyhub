@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-// #298, ADR-0036: topping an event. Features do not share schemas, so this
+// #298, ADR-0037: topping an event. Features do not share schemas, so this
 // holds only what the topping views show of an event; zod drops the rest.
 
 export const TOPPING_VIOLATIONS = [

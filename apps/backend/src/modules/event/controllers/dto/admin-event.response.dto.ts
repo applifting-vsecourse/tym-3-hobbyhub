@@ -125,7 +125,7 @@ export class AdminEventParticipantResponseDto {
   waitlistPosition!: number | null;
 }
 
-// #298, ADR-0036: the topping of an event, for the administration.
+// #298, ADR-0037: the topping of an event, for the administration.
 export class AdminEventToppingResponseDto {
   @ApiProperty()
   toppedAt!: Date;

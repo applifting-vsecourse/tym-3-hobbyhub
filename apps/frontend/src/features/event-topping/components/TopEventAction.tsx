@@ -40,7 +40,7 @@ const FACTS: { icon: LucideIcon; key: "first" | "until" | "label" }[] = [
 ]
 
 /**
- * #298, ADR-0036: "Topovat akci" among the organizer's tools, and the premium
+ * #298, ADR-0037: "Topovat akci" among the organizer's tools, and the premium
  * sheet behind it. The gold header says until when the event goes first; the
  * body what topping does and how many toppings the paid month has left. With
  * none left, or without premium, it says why and leads on instead.

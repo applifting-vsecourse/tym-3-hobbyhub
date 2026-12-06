@@ -156,6 +156,8 @@ export class EventsController {
       contributionNote: body.contributionNote,
       contact: body.contact,
       externalChatUrl: body.externalChatUrl,
+      imageUrl: body.imageUrl,
+      accessNote: body.accessNote,
     });
     return EventResponseDto.fromDomain(event);
   }
@@ -317,6 +319,8 @@ export class EventsController {
       contributionNote: body.contributionNote,
       contact: body.contact,
       externalChatUrl: body.externalChatUrl,
+      imageUrl: body.imageUrl,
+      accessNote: body.accessNote,
     });
     return EventResponseDto.fromDomain(event);
   }
@@ -346,7 +350,7 @@ export class EventsController {
     return EventResponseDto.fromDomain(event);
   }
 
-  // #298, ADR-0036: the main organizer tops the event with a topping of
+  // #298, ADR-0037: the main organizer tops the event with a topping of
   // their premium month; it comes first in the lists until it starts.
   @Post(':id/topping')
   @UseGuards(AuthenticatedUserGuard)

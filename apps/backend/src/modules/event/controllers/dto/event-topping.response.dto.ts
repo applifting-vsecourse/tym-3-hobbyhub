@@ -3,7 +3,7 @@ import { ToppingOverview } from '@/modules/event/services/event-toppings.service
 import { ApiProperty } from '@nestjs/swagger';
 import { EventListItemResponseDto } from './event-list-item.response.dto';
 
-// #298, ADR-0036: the toppings of the signed-in user's paid premium month.
+// #298, ADR-0037: the toppings of the signed-in user's paid premium month.
 export class ToppingAllowanceResponseDto {
   @ApiProperty({ example: 3, description: 'Toppings one month gives' })
   limit!: number;

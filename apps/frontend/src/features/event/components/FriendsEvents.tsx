@@ -4,6 +4,7 @@ import { Loader2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import { ROUTES } from "@/app/routes"
+import { eventPhotoOf } from "@/components/hobbyhub/eventPhotoSource"
 import { Loader } from "@/components/hobbyhub/Loader"
 import { ScheduleRow } from "@/components/hobbyhub/ScheduleRow"
 import { Button } from "@/components/ui/button"
@@ -178,7 +179,7 @@ function FriendsEventRows({
             min={event.minParticipants}
             max={event.maxParticipants}
             // The title next to it says what the photo shows.
-            photo={event.imageUrl ? { src: event.imageUrl, alt: "" } : undefined}
+            photo={eventPhotoOf(event.imageUrl)}
             activity={event.activity.icon}
             badge={
               <FriendsOnEvent

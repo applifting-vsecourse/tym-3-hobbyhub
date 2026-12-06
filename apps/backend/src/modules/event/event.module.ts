@@ -54,7 +54,7 @@ import { FriendEventsService } from './services/friend-events.service';
     EventReminderRepository,
     // #226: events seen through friends.
     FriendEventsService,
-    // #298, ADR-0036: topping an event.
+    // #298, ADR-0037: topping an event.
     EventToppingsService,
   ],
   exports: [EventsService, FriendEventsService],

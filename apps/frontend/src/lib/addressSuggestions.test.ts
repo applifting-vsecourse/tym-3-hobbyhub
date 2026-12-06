@@ -2,7 +2,9 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 
 import {
   addressSuggestionsQueryOptions,
+  approximatePosition,
   geocodeAddress,
+  reverseGeocode,
   toSuggestion,
 } from "@/lib/addressSuggestions"
 
@@ -166,5 +168,105 @@ describe("geocodeAddress", () => {
   it("gives nothing when the geocoder fails", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")))
     expect(await geocodeAddress(typed, "cs")).toBeNull()
+  })
+})
+
+describe("reverseGeocode", () => {
+  const house = {
+    features: [
+      {
+        properties: {
+          feature_type: "address",
+          name: "Celetná 10",
+          full_address: "Celetná 10, 110 00 Praha, Česko",
+          context: {
+            address: { name: "Celetná 10" },
+            postcode: { name: "110 00" },
+            place: { name: "Praha" },
+            country: { name: "Česko" },
+          },
+          coordinates: { latitude: 50.087, longitude: 14.424 },
+        },
+      },
+    ],
+  }
+  const town = {
+    features: [
+      {
+        properties: {
+          feature_type: "place",
+          name: "Kolín",
+          full_address: "Kolín, Česko",
+          context: { country: { name: "Česko" } },
+          coordinates: { latitude: 50.03, longitude: 15.2 },
+        },
+      },
+    ],
+  }
+  const at = { latitude: 50.087, longitude: 14.424 }
+
+  afterEach(() => vi.unstubAllGlobals())
+
+  it("gives the address nearest to the place", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(Response.json(house))
+    vi.stubGlobal("fetch", fetchMock)
+
+    expect(await reverseGeocode(at, "cs-CZ")).toMatchObject({
+      street: "Celetná 10",
+      city: "Praha",
+      postalCode: "110 00",
+    })
+    const url = new URL(fetchMock.mock.calls[0]?.[0] as string)
+    expect(url.pathname).toBe("/search/geocode/v6/reverse")
+    expect(url.searchParams.get("latitude")).toBe("50.087")
+    expect(url.searchParams.get("language")).toBe("cs")
+  })
+
+  it("falls back to the town, with no street, where there is no address near", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValueOnce(Response.json({ features: [] }))
+        .mockResolvedValueOnce(Response.json(town)),
+    )
+
+    expect(await reverseGeocode(at, "cs")).toMatchObject({ street: "", city: "Kolín" })
+  })
+
+  it("fails, instead of saying there is nothing, when the geocoder cannot be reached", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")))
+    await expect(reverseGeocode(at, "cs")).rejects.toThrow("offline")
+  })
+})
+
+describe("approximatePosition", () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  const answer = (city: string) =>
+    Response.json({
+      features: [
+        {
+          properties: {
+            feature_type: "place",
+            name: city,
+            context: {},
+            coordinates: { latitude: 49.2, longitude: 16.6 },
+          },
+        },
+      ],
+    })
+
+  it("finds the town of a half-typed address", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(answer("Brno")))
+    expect(await approximatePosition({ street: "", city: "Brno", postalCode: "" }, "cs")).toEqual({
+      latitude: 49.2,
+      longitude: 16.6,
+    })
+  })
+
+  it("gives nothing when the answer is another town", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(answer("Ostrava")))
+    expect(await approximatePosition({ street: "", city: "Brno", postalCode: "" }, "cs")).toBeNull()
   })
 })

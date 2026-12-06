@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next"
 
 import { ROUTES } from "@/app/routes"
 import { CountdownCard } from "@/components/hobbyhub/CountdownCard"
+import { eventPhotoOf } from "@/components/hobbyhub/eventPhotoSource"
 import { thisWeekendRange, todayRange } from "@/components/hobbyhub/filterDateRanges"
 import { RADIUS_OPTIONS_KM } from "@/components/hobbyhub/FiltersSheet"
 import { GroupRow } from "@/components/hobbyhub/GroupRow"
@@ -444,7 +445,7 @@ export function LandingRows({
           organizerName={event.organizerName}
           organizerScore={event.organizerScore}
           // The title next to it says what the photo shows.
-          photo={event.imageUrl ? { src: event.imageUrl, alt: "" } : undefined}
+          photo={eventPhotoOf(event.imageUrl)}
         />
       )
     }

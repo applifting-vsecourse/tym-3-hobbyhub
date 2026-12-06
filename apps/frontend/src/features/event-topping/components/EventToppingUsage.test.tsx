@@ -6,7 +6,7 @@ import { renderWithRouter } from "@/test/renderWithRouter"
 
 import { EventToppingUsage } from "@/features/event-topping/components/EventToppingUsage"
 
-// #298, ADR-0036: the toppings on the Premium page.
+// #298, ADR-0037: the toppings on the Premium page.
 
 afterEach(() => {
   vi.unstubAllGlobals()

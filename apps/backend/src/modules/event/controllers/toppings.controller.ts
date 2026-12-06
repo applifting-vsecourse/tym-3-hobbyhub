@@ -11,7 +11,7 @@ import {
 } from '@nestjs/swagger';
 import { ToppingOverviewResponseDto } from './dto/event-topping.response.dto';
 
-// #298, ADR-0036: the signed-in user's own toppings; nobody else's.
+// #298, ADR-0037: the signed-in user's own toppings; nobody else's.
 @ApiTags('events')
 @Controller('event-toppings')
 @UseGuards(AuthenticatedUserGuard)

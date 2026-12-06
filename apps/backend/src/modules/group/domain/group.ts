@@ -188,6 +188,27 @@ export type MyGroup = Group & { myRole: GroupRole };
 
 export const NEARBY_GROUPS_LIMIT = 6;
 
+// #305 "Podobné skupiny" under a group's detail: at most this many.
+export const SIMILAR_GROUPS_LIMIT = 4;
+
+export type GeoPoint = { latitude: number; longitude: number };
+
+// Where a person is now, for ordering by distance: the temporary place while
+// it is valid and has its coordinates, else home. Null when neither is known.
+export const currentPositionOf = (
+  user: {
+    home: GeoPoint | null;
+    temporary: GeoPoint | null;
+    temporaryValidUntil: Date | null;
+  },
+  now: Date,
+): GeoPoint | null =>
+  user.temporary &&
+  user.temporaryValidUntil !== null &&
+  user.temporaryValidUntil > now
+    ? user.temporary
+    : user.home;
+
 // #215 "Trendy skupiny": a group with the members who joined lately.
 export type TrendingGroup = Group & { recentMemberCount: number };
 export const DISCOVER_PAGE_SIZE = 20;

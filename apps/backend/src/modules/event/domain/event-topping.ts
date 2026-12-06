@@ -1,6 +1,6 @@
 import type { Event } from './event';
 
-// #298, ADR-0036: topping an event ("topování"). The main organizer with
+// #298, ADR-0037: topping an event ("topování"). The main organizer with
 // premium spends one of the toppings of their paid month on an event; until
 // the event starts it comes first in the lists that sort by time and in "Top
 // akce", and it says "Propagováno" wherever it is shown. A topping is spent

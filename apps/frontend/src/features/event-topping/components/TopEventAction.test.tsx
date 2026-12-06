@@ -7,7 +7,7 @@ import { renderWithRouter } from "@/test/renderWithRouter"
 
 import { TopEventAction } from "@/features/event-topping/components/TopEventAction"
 
-// #298, ADR-0036: "Topovat akci" on the detail of the main organizer's event.
+// #298, ADR-0037: "Topovat akci" on the detail of the main organizer's event.
 
 afterEach(() => {
   vi.unstubAllGlobals()
