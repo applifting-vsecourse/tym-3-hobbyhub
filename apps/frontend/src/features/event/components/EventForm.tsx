@@ -10,7 +10,11 @@ import { AppForm } from "@/components/form/AppForm"
 import { ActivityCombobox } from "@/components/hobbyhub/ActivityCombobox"
 import { AddressSearch } from "@/components/hobbyhub/AddressSearch"
 import { Counter } from "@/components/hobbyhub/Counter"
-import { eventPhotoOf, eventPhotoSrc, isSendableEventPhoto } from "@/components/hobbyhub/eventPhotoSource"
+import {
+  eventPhotoOf,
+  eventPhotoSrc,
+  isSendableEventPhoto,
+} from "@/components/hobbyhub/eventPhotoSource"
 import { ProfileCoverPicker } from "@/components/hobbyhub/ProfileCoverPicker"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"

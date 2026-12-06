@@ -72,7 +72,9 @@ export function ProfileCoverPicker({
   const isBlank = isNoneBlank && value === null
   // The current choice when it is a picture of its own: uploaded, or an older address.
   const ownSrc =
-    value && !isCoverId(value) ? (resolveSrc?.(value) ?? (isOwnCover(value) ? value : undefined)) : undefined
+    value && !isCoverId(value)
+      ? (resolveSrc?.(value) ?? (isOwnCover(value) ? value : undefined))
+      : undefined
   const preview = (previewClassName?: string) =>
     ownSrc ? (
       <img

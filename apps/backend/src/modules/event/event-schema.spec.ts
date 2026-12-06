@@ -9,7 +9,6 @@
 // DATABASE_URL has to come from .env here. Variables already set (CI) win.
 import 'dotenv/config';
 import { PrismaService } from '@/core/prisma/prisma.service';
-import { EVENT_IMAGE_MAX_LENGTH } from './domain/event';
 import {
   EventStatus,
   ParticipationStatus,
@@ -17,6 +16,7 @@ import {
   User,
   VenueType,
 } from '@/generated/prisma/client';
+import { EVENT_IMAGE_MAX_LENGTH } from './domain/event';
 
 const describeDb = process.env.DB_TESTS ? describe : describe.skip;
 

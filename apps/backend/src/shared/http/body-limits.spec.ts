@@ -1,6 +1,6 @@
-import * as express from 'express';
-import { AddressInfo } from 'node:net';
 import { Server } from 'node:http';
+import { AddressInfo } from 'node:net';
+import * as express from 'express';
 import { configureBodyLimits } from './body-limits';
 
 describe('configureBodyLimits', () => {
