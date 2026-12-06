@@ -9,8 +9,10 @@ import {
   isRenewalDue,
   nextPeriod,
   periodPaidAt,
+  PREMIUM_TEASER_SNOOZE_MS,
   resumeViolations,
   Subscription,
+  teaserHiddenUntil,
 } from './subscription';
 
 // #297, ADR-0032.
@@ -250,5 +252,24 @@ describe('cardChangeViolations', () => {
     ['one past its period', subscription({ currentPeriodEnd: NOW })],
   ])('has no card to change with %s', (_name, value) => {
     expect(cardChangeViolations(value, NOW)).toEqual(['NOT_SUBSCRIBED']);
+  });
+});
+
+// #303, ADR-0041.
+describe('teaserHiddenUntil', () => {
+  it('shows the offer to someone who never closed it', () => {
+    expect(teaserHiddenUntil(null, NOW)).toBeNull();
+  });
+
+  it('hides it for a week after it was closed', () => {
+    const closed = new Date(NOW.getTime() - 1000);
+    expect(teaserHiddenUntil(closed, NOW)).toEqual(
+      new Date(closed.getTime() + PREMIUM_TEASER_SNOOZE_MS),
+    );
+  });
+
+  it('shows it again exactly when the week is over', () => {
+    const closed = new Date(NOW.getTime() - PREMIUM_TEASER_SNOOZE_MS);
+    expect(teaserHiddenUntil(closed, NOW)).toBeNull();
   });
 });
