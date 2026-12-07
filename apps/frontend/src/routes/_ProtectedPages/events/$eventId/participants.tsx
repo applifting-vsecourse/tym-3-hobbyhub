@@ -11,6 +11,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { HTTPError } from "@/lib/api-client"
 
+import { EventMessageAction } from "@/features/event-message/components/EventMessageAction"
 import { eventKeys } from "@/features/event/api/eventKeys"
 import { manageEventQueryOptions } from "@/features/event/api/manageEventQueryOptions"
 import { eventDay, eventTime } from "@/features/event/lib/eventLabels"
@@ -112,6 +113,8 @@ function ParticipantsPage() {
               fillState: eventQuery.data.fillState,
             }}
             tab={tab}
+            // #329: a message to the people with a seat, beside the seats.
+            tools={<EventMessageAction eventId={eventId} />}
             onChange={refreshEvents}
           />
         )}

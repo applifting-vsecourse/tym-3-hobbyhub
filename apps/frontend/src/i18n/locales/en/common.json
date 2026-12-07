@@ -583,6 +583,44 @@
       "title": "Page not found"
     }
   },
+  "eventMessage": {
+    "audience": {
+      "ALL": "All participants ({{count}})",
+      "PICKED": "Only the ones I pick"
+    },
+    "audienceLabel": "To",
+    "failed": "The message could not be sent. Please try again.",
+    "intro": "Tell the participants what they need to know. They will see the message in their notifications and get an e-mail saying you wrote to them.",
+    "loadError": "Could not load whom you can write to.",
+    "loading": "Loading the participants",
+    "messageCount": "{{count}} / {{max}}",
+    "messageLabel": "Message",
+    "messagePlaceholder": "E.g. Bring indoor shoes, we meet at the back entrance.",
+    "messageRequired": "Write a message.",
+    "messageTooLong": "The message can have at most {{count}} characters.",
+    "open": "Write to participants",
+    "privacy": "The e-mail contains neither the message nor the event's name, only a notice with a link to the app.",
+    "recipientsLabel": "Recipients",
+    "recipientsRequired": "Pick at least one recipient.",
+    "remaining_few": "You can send {{count}} more of {{limit}} messages about this event within 24 hours.",
+    "remaining_one": "You can send {{count}} more of {{limit}} messages about this event within 24 hours.",
+    "remaining_other": "You can send {{count}} more of {{limit}} messages about this event within 24 hours.",
+    "retry": "Try again",
+    "sent_few": "The message went to {{count}} participants.",
+    "sent_one": "The message went to {{count}} participant.",
+    "sent_other": "The message went to {{count}} participants.",
+    "submit": "Send message",
+    "title": "Message to participants",
+    "violations": {
+      "EVENT_CANCELLED": "The event is cancelled; you can no longer write to its participants.",
+      "EVENT_FINISHED": "The event is over; you can no longer write to its participants.",
+      "EVENT_HIDDEN": "An administrator hid the event; you cannot write to its participants now.",
+      "EVENT_NOT_PUBLISHED": "The event is still a draft and has no participants. You can write to them once it is published.",
+      "LIMIT_REACHED": "{{limit}} messages about this event went out in the last 24 hours. You can send the next one on {{date}}.",
+      "NO_RECIPIENTS": "The event has no approved participants to write to yet.",
+      "RECIPIENT_NOT_PARTICIPANT": "Someone you picked is no longer a participant. Please pick the recipients again."
+    }
+  },
   "eventPromotion": {
     "care": {
       "fewFigure": "< 5",
@@ -2368,6 +2406,7 @@
         "organizer": "An administrator hid your event {{title}}",
         "participant": "The event {{title}} was removed by an administrator"
       },
+      "EVENT_MESSAGE": "{{name}} sent a message to the participants of {{title}}",
       "EVENT_PROMOTED": "Promoted event: you might like {{title}}",
       "EVENT_REMINDER": {
         "started": "{{title}} started {{when}}",

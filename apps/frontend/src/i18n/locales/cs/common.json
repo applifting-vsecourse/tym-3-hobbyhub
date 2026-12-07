@@ -586,6 +586,44 @@
       "title": "Stránka nenalezena"
     }
   },
+  "eventMessage": {
+    "audience": {
+      "ALL": "Všem účastníkům ({{count}})",
+      "PICKED": "Jen vybraným"
+    },
+    "audienceLabel": "Komu",
+    "failed": "Zprávu se nepodařilo odeslat. Zkuste to prosím znovu.",
+    "intro": "Napište účastníkům, co potřebují vědět. Zprávu uvidí v upozorněních a e-mailem jim přijde, že jim píšete.",
+    "loadError": "Nepodařilo se načíst, komu můžete napsat.",
+    "loading": "Načítáme účastníky",
+    "messageCount": "{{count}} / {{max}}",
+    "messageLabel": "Zpráva",
+    "messagePlaceholder": "Např. Vezměte si sálovky, sraz je u zadního vchodu.",
+    "messageRequired": "Napište zprávu.",
+    "messageTooLong": "Zpráva může mít nejvýš {{count}} znaků.",
+    "open": "Napsat účastníkům",
+    "privacy": "E-mail text zprávy ani název akce neobsahuje, jen upozornění s odkazem do aplikace.",
+    "recipientsLabel": "Příjemci",
+    "recipientsRequired": "Vyberte aspoň jednoho příjemce.",
+    "remaining_few": "Za 24 hodin můžete k akci poslat ještě {{count}} zprávy z {{limit}}.",
+    "remaining_one": "Za 24 hodin můžete k akci poslat ještě {{count}} zprávu z {{limit}}.",
+    "remaining_other": "Za 24 hodin můžete k akci poslat ještě {{count}} zpráv z {{limit}}.",
+    "retry": "Zkusit znovu",
+    "sent_few": "Zpráva odešla {{count}} účastníkům.",
+    "sent_one": "Zpráva odešla {{count}} účastníkovi.",
+    "sent_other": "Zpráva odešla {{count}} účastníkům.",
+    "submit": "Odeslat zprávu",
+    "title": "Zpráva účastníkům",
+    "violations": {
+      "EVENT_CANCELLED": "Akce je zrušená, zprávu účastníkům už poslat nejde.",
+      "EVENT_FINISHED": "Akce už skončila, zprávu účastníkům už poslat nejde.",
+      "EVENT_HIDDEN": "Akci skryl správce, zprávu účastníkům teď poslat nejde.",
+      "EVENT_NOT_PUBLISHED": "Akce je zatím koncept a nemá účastníky. Napsat jim půjde po zveřejnění.",
+      "LIMIT_REACHED": "Za posledních 24 hodin odešlo k akci {{limit}} zpráv. Další můžete poslat {{date}}.",
+      "NO_RECIPIENTS": "Akce zatím nemá žádné schválené účastníky, kterým byste mohli napsat.",
+      "RECIPIENT_NOT_PARTICIPANT": "Někdo z vybraných už mezi účastníky není. Vyberte příjemce znovu."
+    }
+  },
   "eventPromotion": {
     "care": {
       "fewFigure": "< 5",
@@ -2411,6 +2449,7 @@
         "organizer": "Správce skryl tvoji akci {{title}}",
         "participant": "Akce {{title}} byla odstraněna správcem"
       },
+      "EVENT_MESSAGE": "{{name}} posílá zprávu účastníkům akce {{title}}",
       "EVENT_PROMOTED": "Propagovaná akce: {{title}} by tě mohla zajímat",
       "EVENT_REMINDER": {
         "started": "Akce {{title}} začala {{when}}",

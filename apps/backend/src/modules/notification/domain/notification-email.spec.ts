@@ -279,12 +279,42 @@ describe('notificationEmailOf', () => {
         'HOSTED_RATING_PROMPT',
         { prompt: 'LAST_CALL', deadline: '2030-01-09T19:00:00.000Z' },
       ],
+      ['EVENT_MESSAGE', { message: MESSAGE }],
     ])('%s %j', (type, payload) => {
       const text = JSON.stringify(
         notificationEmailOf(aNotification({ ...target, type, payload })),
       );
 
       for (const secret of [APPLICANT, EVENT_TITLE, GROUP_NAME, MESSAGE]) {
+        expect(text).not.toContain(secret);
+      }
+    });
+  });
+
+  // #329, ADR-0040: the organizer's message stays in the app, and so do the
+  // event and the organizer's name; the bell has it whole.
+  describe('a message from the organizer', () => {
+    const message = aNotification({
+      type: 'EVENT_MESSAGE',
+      actor: { id: 'u2', name: 'Pořadatel Petr' },
+      payload: { message: 'Vezměte si sálovky, sraz u zadního vchodu.' },
+    });
+
+    it('says there is a message and leads to the notifications', () => {
+      expect(notificationEmailOf(message)).toEqual({
+        subject: 'Máš novou zprávu od organizátora akce',
+        heading: 'Máš novou zprávu od organizátora akce',
+        body: 'Organizátor akce, na kterou jdeš, poslal zprávu účastníkům. Co píše, uvidíš v upozorněních v aplikaci.',
+        buttonLabel: 'Zobrazit zprávu',
+        path: '/notifications',
+        critical: false,
+      });
+    });
+
+    it('carries neither the words, nor the event, nor who wrote them', () => {
+      const text = JSON.stringify(notificationEmailOf(message));
+
+      for (const secret of ['sálovky', 'Pořadatel Petr', EVENT_TITLE, 'e1']) {
         expect(text).not.toContain(secret);
       }
     });
