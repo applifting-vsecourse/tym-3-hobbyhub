@@ -1,5 +1,15 @@
 import { useState } from "react"
-import { ArrowUpToLine, BadgeCheck, Bell, CalendarClock, EyeOff, Heart, Link2 } from "lucide-react"
+import {
+  ArrowUpToLine,
+  BadgeCheck,
+  Bell,
+  CalendarClock,
+  EyeOff,
+  Heart,
+  HeartHandshake,
+  Link2,
+  MapPin,
+} from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import { PremiumButton } from "@/components/hobbyhub/PremiumButton"
@@ -61,6 +71,30 @@ export function PromoteEventOffer({ surface }: { surface?: "light" | "dark" }) {
         onOpenChange={setIsOpen}
       />
     </>
+  )
+}
+
+/**
+ * #302, ADR-0044: the offer once today's "Chci hrát spolu" are used up in
+ * Najdi parťáka. The search itself is free; only the limit is premium.
+ */
+export function PartnerOfferSheet({ isOpen, onOpenChange }: PromotionOfferSheetProps) {
+  const { t } = useTranslation()
+
+  return (
+    <PremiumOfferSheet
+      isOpen={isOpen}
+      onOpenChange={onOpenChange}
+      feature="partner"
+      title={t("partners.title")}
+      figure={t("partners.offer.figure")}
+      text={t("partners.offer.text")}
+      facts={[
+        { icon: HeartHandshake, text: t("partners.offer.facts.unlimited") },
+        { icon: MapPin, text: t("partners.offer.facts.nearby") },
+        { icon: CalendarClock, text: t("partners.offer.facts.tomorrow") },
+      ]}
+    />
   )
 }
 

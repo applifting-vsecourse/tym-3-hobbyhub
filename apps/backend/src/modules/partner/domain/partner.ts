@@ -6,7 +6,7 @@ import { Gender } from '@/shared/auth/registration/registration';
 // what a card in the deck says about a person.
 
 /** "Chci hrát spolu" a day without premium; premium has no limit. */
-export const PARTNER_FREE_LIKES_PER_DAY = 20;
+export const PARTNER_FREE_LIKES_PER_DAY = 3;
 /** How long "Přeskočit" hides a person from the deck. */
 export const PARTNER_PASS_HIDES_DAYS = 30;
 export const PARTNER_PASS_HIDES_MS =

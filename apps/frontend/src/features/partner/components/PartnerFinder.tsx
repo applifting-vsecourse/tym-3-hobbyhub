@@ -31,6 +31,8 @@ type PartnerFinderProps = {
   activityLabel: ActivityLabel
   renderSafety: RenderSafety
   premiumBenefits: ReactNode
+  /** The offer of premium; the premium feature owns the sheet. */
+  renderPremiumOffer: (sheet: { isOpen: boolean; onOpenChange: (open: boolean) => void }) => ReactNode
 }
 
 function ErrorState({ onRetry }: { onRetry: () => void }) {
@@ -76,6 +78,7 @@ export function PartnerFinder({
   activityLabel,
   renderSafety,
   premiumBenefits,
+  renderPremiumOffer,
 }: PartnerFinderProps) {
   const { t } = useTranslation()
   const settingsQuery = useQuery(partnerSettingsQueryOptions())
@@ -89,6 +92,10 @@ export function PartnerFinder({
   const [isOptInOpenByChoice, setIsOptInOpen] = useState<boolean | null>(null)
   const isOptInOpen = isOptInOpenByChoice ?? settings?.isEnabled === false
   const [match, setMatch] = useState<PartnerCard | null>(null)
+  // #302: premium is the limit, not the search. The offer comes up the moment
+  // a like uses today's last one, after the match if that like made one.
+  const [isOfferOpen, setIsOfferOpen] = useState(false)
+  const isAtLimit = deckQuery.data?.allowance.likesLeft === 0
 
   const header = (
     <div className="flex items-start justify-between gap-4">
@@ -154,7 +161,10 @@ export function PartnerFinder({
         <PartnerMatch
           partner={match}
           viewer={viewer}
-          onContinue={() => setMatch(null)}
+          onContinue={() => {
+            setMatch(null)
+            if (isAtLimit) setIsOfferOpen(true)
+          }}
         />
       )
     }
@@ -177,6 +187,7 @@ export function PartnerFinder({
         <PartnerLimit
           allowance={deck.allowance}
           premiumBenefits={premiumBenefits}
+          onOpenOffer={() => setIsOfferOpen(true)}
         />
       )
     }
@@ -206,8 +217,9 @@ export function PartnerFinder({
           swipe.mutate(
             { userId: card.id, direction },
             {
-              onSuccess: ({ result }) => {
+              onSuccess: ({ result, allowance }) => {
                 if (result === "MATCHED") setMatch(card)
+                else if (allowance.likesLeft === 0) setIsOfferOpen(true)
               },
             },
           )
@@ -230,6 +242,7 @@ export function PartnerFinder({
     <div className="flex flex-col gap-6">
       {header}
       {body}
+      {renderPremiumOffer({ isOpen: isOfferOpen, onOpenChange: setIsOfferOpen })}
       {settings ? (
         <PartnerOptInSheet
           key={String(isOptInOpen)}

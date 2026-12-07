@@ -1,8 +1,6 @@
 import type { ReactNode } from "react"
-import { Link } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 
-import { ROUTES } from "@/app/routes"
 import { PremiumButton } from "@/components/hobbyhub/PremiumButton"
 
 import type { PartnerAllowance } from "@/features/partner/api/partnerSchemas"
@@ -11,6 +9,8 @@ type PartnerLimitProps = {
   allowance: PartnerAllowance
   /** What premium unlocks; the premium feature owns the list. */
   premiumBenefits: ReactNode
+  /** Opens the offer of premium, the same sheet as right after the last like. */
+  onOpenOffer: () => void
 }
 
 /** A card-shaped outline, blurred: no one's data stands behind it. */
@@ -44,7 +44,7 @@ function BlurredCard() {
  * Limit (#302): today's 20 "Chci hrát spolu" are gone. The deck stops under
  * a blur, with what premium unlocks and the way to it; tomorrow it goes on.
  */
-export function PartnerLimit({ allowance, premiumBenefits }: PartnerLimitProps) {
+export function PartnerLimit({ allowance, premiumBenefits, onOpenOffer }: PartnerLimitProps) {
   const { t } = useTranslation()
 
   return (
@@ -54,16 +54,17 @@ export function PartnerLimit({ allowance, premiumBenefits }: PartnerLimitProps) 
         <section className="flex w-full max-w-sm flex-col gap-4 rounded-xl border border-border bg-card p-5 shadow-lg">
           <div className="flex flex-col gap-1">
             <h2 className="typo-h3 text-foreground">
-              {t("partners.limit.title", { limit: allowance.likesPerDay })}
+              {t("partners.limit.title", { count: allowance.likesPerDay })}
             </h2>
             <p className="typo-body text-muted-foreground">{t("partners.limit.text")}</p>
           </div>
           {premiumBenefits}
           <PremiumButton
-            asChild
+            type="button"
             className="w-full"
+            onClick={onOpenOffer}
           >
-            <Link to={ROUTES.premium}>{t("partners.limit.cta")}</Link>
+            {t("partners.limit.cta")}
           </PremiumButton>
         </section>
       </div>

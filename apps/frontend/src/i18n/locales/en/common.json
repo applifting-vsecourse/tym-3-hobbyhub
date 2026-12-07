@@ -2757,7 +2757,8 @@
     }
   },
   "partners": {
-    "allowance": "{{left}} of {{limit}} right swipes left today.",
+    "allowance_one": "{{count}} right swipe left today, out of {{limit}} a day.",
+    "allowance_other": "{{count}} right swipes left today, out of {{limit}} a day.",
     "card": {
       "block": "Block",
       "distance": {
@@ -2813,7 +2814,8 @@
     "limit": {
       "cta": "Get Premium",
       "text": "More arrive tomorrow. With Premium you can search without limits.",
-      "title": "Today's {{limit}} swipes are used up"
+      "title_one": "Today's {{count}} swipe is used up",
+      "title_other": "Today's {{count}} swipes are used up"
     },
     "loading": "Looking for partners",
     "match": {
@@ -2832,6 +2834,16 @@
       "cta": "Turn on",
       "text": "You will see partners once you show yourself to others.",
       "title": "Find a partner is off"
+    },
+    "offer": {
+      "facts": {
+        "nearby": "Still only people near you who play what you play.",
+        "tomorrow": "Without Premium, more swipes arrive tomorrow.",
+        "unlimited": "You can tell anyone “Want to play together”, as often as you like."
+      },
+      "figure": "unlimited",
+      "returned": "Premium is on. Look for partners without limits.",
+      "text": "right swipes every day"
     },
     "optIn": {
       "later": "Not now",

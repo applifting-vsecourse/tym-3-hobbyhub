@@ -2811,7 +2811,9 @@
     }
   },
   "partners": {
-    "allowance": "Dnes ještě {{left}} z {{limit}} swipů vpravo.",
+    "allowance_few": "Dnes ještě {{count}} swipy vpravo, denně jich máte {{limit}}.",
+    "allowance_one": "Dnes ještě {{count}} swipe vpravo, denně jich máte {{limit}}.",
+    "allowance_other": "Dnes ještě {{count}} swipů vpravo, denně jich máte {{limit}}.",
     "card": {
       "block": "Zablokovat",
       "distance": {
@@ -2868,7 +2870,9 @@
     "limit": {
       "cta": "Získat Premium",
       "text": "Další přibudou zítra. S Premium můžete hledat bez omezení.",
-      "title": "Dnešních {{limit}} swipů je pryč"
+      "title_few": "Dnešní {{count}} swipy jsou pryč",
+      "title_one": "Dnešní {{count}} swipe je pryč",
+      "title_other": "Dnešních {{count}} swipů je pryč"
     },
     "loading": "Hledáme parťáky",
     "match": {
@@ -2887,6 +2891,16 @@
       "cta": "Zapnout",
       "text": "Parťáky uvidíte, až se sami ukážete ostatním.",
       "title": "Najdi parťáka je vypnuté"
+    },
+    "offer": {
+      "facts": {
+        "nearby": "Pořád jen lidé z vašeho okolí, kteří hrají to co vy.",
+        "tomorrow": "Bez Premium přibudou další swipy zítra.",
+        "unlimited": "„Chci hrát spolu“ můžete dát komukoli, kolikrát chcete."
+      },
+      "figure": "bez limitu",
+      "returned": "Premium je aktivní. Hledejte parťáky bez limitu.",
+      "text": "swipů vpravo každý den"
     },
     "optIn": {
       "later": "Teď ne",
