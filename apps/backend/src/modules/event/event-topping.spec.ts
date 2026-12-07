@@ -505,7 +505,7 @@ describeDb('topping an event in the database (#298)', () => {
         prisma.payment.create({
           data: { ...base, type: 'INITIAL', status: 'PENDING', eventId },
         }),
-      ).rejects.toThrow(/payment_event_when_topping/);
+      ).rejects.toThrow(/payment_event_when_for_event/);
       await expect(
         prisma.payment.create({
           data: {

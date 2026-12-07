@@ -20,7 +20,7 @@ const renderUsage = (usage: object) => {
   )
 }
 
-const base = { limit: 3, periodEndsAt: "2030-02-01T12:00:00.000Z" }
+const base = { limit: 3, paidRemaining: 3, periodEndsAt: "2030-02-01T12:00:00.000Z" }
 
 describe("EventPromotionUsage (#300)", () => {
   beforeEach(() => vi.clearAllMocks())
@@ -35,12 +35,15 @@ describe("EventPromotionUsage (#300)", () => {
           eventTitle: "Malá kopaná",
           promotedAt: "2030-01-10T12:00:00.000Z",
           recipients: { size: "COUNTED", count: 7 },
+          // #334: bought over the monthly limit.
+          isPaid: true,
         },
         {
           eventId: "e2",
           eventTitle: "Ranní běh",
           promotedAt: "2030-01-09T12:00:00.000Z",
           recipients: { size: "FEW", count: null },
+          isPaid: false,
         },
       ],
     })
@@ -48,12 +51,11 @@ describe("EventPromotionUsage (#300)", () => {
     expect(
       await screen.findByText("Do 1. února 2030 vám zbývá 1 propagace z 3."),
     ).toBeInTheDocument()
-    expect(screen.getByRole("link", { name: /Malá kopaná.*7 pozvaných/ })).toHaveAttribute(
-      "href",
-      "/events/e1",
-    )
     expect(
-      screen.getByRole("link", { name: /Ranní běh.*méně než 5 pozvaných/ }),
+      screen.getByRole("link", { name: /Malá kopaná.*7 pozvaných · Zaplacená/ }),
+    ).toHaveAttribute("href", "/events/e1")
+    expect(
+      screen.getByRole("link", { name: /Ranní běh.*méně než 5 pozvaných$/ }),
     ).toBeInTheDocument()
     expect(get).toHaveBeenCalledWith("event-promotions/mine")
   })

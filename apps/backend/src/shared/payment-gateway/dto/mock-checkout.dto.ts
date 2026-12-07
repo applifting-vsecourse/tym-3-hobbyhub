@@ -49,9 +49,9 @@ export class MockCheckoutResponseDto {
   description!: string;
 
   @ApiProperty({
-    enum: ['PREMIUM', 'CARD_VERIFICATION', 'EVENT_TOPPING'],
+    enum: ['PREMIUM', 'CARD_VERIFICATION', 'EVENT_TOPPING', 'EVENT_PROMOTION'],
     description:
-      'What is paid for; CARD_VERIFICATION is refunded right after (#299: EVENT_TOPPING)',
+      'What is paid for; CARD_VERIFICATION is refunded right after (#299: EVENT_TOPPING, #334: EVENT_PROMOTION)',
   })
   purpose!: CheckoutPurpose;
 

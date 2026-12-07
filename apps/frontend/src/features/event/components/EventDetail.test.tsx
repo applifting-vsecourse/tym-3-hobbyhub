@@ -85,6 +85,22 @@ describe("EventDetail", () => {
     expect(screen.getByText("Propagovaná akce")).toBeInTheDocument()
   })
 
+  // #334: the main organizer is told by the band of care instead.
+  it("leaves the badge out where the page shows the band of care", async () => {
+    await renderWithRouter(
+      <EventDetail
+        event={event({ isPromoted: true, isTopped: true })}
+        activityLabel="Florbal"
+        joinAction={null}
+        careBand={<section aria-label="Péče navíc" />}
+        isPromotedBadgeShown={false}
+        now={NOW}
+      />,
+    )
+    expect(screen.queryByText("Propagovaná akce")).not.toBeInTheDocument()
+    expect(screen.getByRole("region", { name: "Péče navíc" })).toBeInTheDocument()
+  })
+
   // #240: the page decides who may report; the detail only places it.
   it("shows the report action when the page hands one in", async () => {
     await renderWithRouter(

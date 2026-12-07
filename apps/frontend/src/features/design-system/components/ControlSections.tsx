@@ -15,6 +15,7 @@ import { PopularActivities } from "@/components/hobbyhub/PopularActivities"
 import { PremiumAvatar, PremiumMedal } from "@/components/hobbyhub/PremiumBadge"
 import { PremiumButton } from "@/components/hobbyhub/PremiumButton"
 import { PremiumCard } from "@/components/hobbyhub/PremiumCard"
+import { PremiumCareBand } from "@/components/hobbyhub/PremiumCareBand"
 import { PremiumNotice } from "@/components/hobbyhub/PremiumNotice"
 import { PrivateMark } from "@/components/hobbyhub/PrivateMark"
 import {
@@ -294,6 +295,22 @@ export function ControlSections() {
               name="CaffeinatedDuck"
               detail="Platí do 23. prosince 2026"
               price="99 Kč měsíčně"
+            />
+          </div>
+        </Example>
+        <Example label="Pás péče (PremiumCareBand): co premium udělalo pro akci, jen pro jejího hlavního organizátora pod časem a místem (#334)">
+          <div className="w-full max-w-2xl">
+            <PremiumCareBand
+              title="Tahle akce dostává péči navíc"
+              note="vidíte jen vy"
+              facts={[
+                {
+                  figure: "14",
+                  text: "lidí z okolí dostalo pozvánku",
+                  detail: "propagováno 6. 12. 2026",
+                },
+                { figure: "1.", text: "v seznamech akcí", detail: "topováno do 7. 12. 2026 6:30" },
+              ]}
             />
           </div>
         </Example>

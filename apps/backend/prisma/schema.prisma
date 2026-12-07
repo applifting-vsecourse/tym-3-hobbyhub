@@ -575,6 +575,10 @@ model EventPromotion {
   promoter   User                      @relation("EventPromotionPromoter", fields: [promoterId], references: [id], onDelete: Cascade)
   promoterId String
   recipients EventPromotionRecipient[]
+  // #334, ADR-0043: the payment for a promotion over the monthly limit; null
+  // for one of the promotions premium includes, which alone count to it.
+  payment    Payment?                  @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+  paymentId  String?                   @unique
 
   @@index([promoterId, createdAt])
   @@map("event_promotion")
@@ -757,6 +761,8 @@ enum PaymentType {
   CARD_VERIFICATION
   // #299, ADR-0038: one topping of one event over the monthly limit.
   EVENT_TOPPING
+  // #334, ADR-0043: one promotion of one event over the monthly limit.
+  EVENT_PROMOTION
 }
 
 enum PaymentStatus {
@@ -1352,12 +1358,15 @@ model Payment {
   gatewayPaymentId  String?       @db.VarChar(100)
   createdAt         DateTime      @default(now())
   decidedAt         DateTime?
-  // #299, ADR-0038: the event an EVENT_TOPPING pays for, and only there
-  // (CHECK payment_event_when_topping). Kept as history if the event goes.
+  // #299, ADR-0038: the event an EVENT_TOPPING pays for, #334, ADR-0043: or
+  // an EVENT_PROMOTION, and only there (CHECK payment_event_when_for_event).
+  // Kept as history if the event goes.
   event             Event?        @relation(fields: [eventId], references: [id], onDelete: SetNull)
   eventId           String?
   // The topping it paid for, once decided.
   topping           EventTopping?
+  // #334, ADR-0043: the promotion it paid for, once decided.
+  promotion         EventPromotion?
 
   @@index([userId, createdAt])
   @@map("payment")

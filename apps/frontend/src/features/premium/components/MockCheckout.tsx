@@ -31,6 +31,7 @@ const PURPOSE_KEYS = {
   PREMIUM: "premium.gateway.purpose.subscription",
   CARD_VERIFICATION: "premium.gateway.purpose.verification",
   EVENT_TOPPING: "premium.gateway.purpose.topping",
+  EVENT_PROMOTION: "premium.gateway.purpose.promotion",
 } as const satisfies Record<Checkout["purpose"], string>
 
 type MockCheckoutValues = z.infer<typeof schema>
