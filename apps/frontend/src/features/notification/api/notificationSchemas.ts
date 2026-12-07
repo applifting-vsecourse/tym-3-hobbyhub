@@ -33,6 +33,8 @@ export const notificationTypeSchema = z.enum([
   "PREMIUM_RENEWAL_FAILED",
   "PREMIUM_ENDING",
   "PREMIUM_CARD_CHANGED",
+  // #302: both chose "Chci hrát spolu" in Najdi parťáka and are friends now.
+  "PARTNER_MATCH",
   // #329: an organizer wrote to the participants; the words are in `message`.
   "EVENT_MESSAGE",
 ])

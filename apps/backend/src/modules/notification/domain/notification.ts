@@ -36,6 +36,7 @@ export const NOTIFICATION_TYPES = [
   'PREMIUM_RENEWAL_FAILED',
   'PREMIUM_ENDING',
   'PREMIUM_CARD_CHANGED',
+  'PARTNER_MATCH',
   // #329, ADR-0040: an organizer wrote to the approved participants.
   'EVENT_MESSAGE',
 ] as const;
@@ -61,6 +62,8 @@ export const NOTIFICATION_TYPES_BY_KIND = {
     // #228: a friend request and its acceptance are requests too.
     'FRIEND_REQUEST',
     'FRIEND_REQUEST_ACCEPTED',
+    // #302: both chose "Chci hrát spolu" and are friends now.
+    'PARTNER_MATCH',
   ],
   events: [
     'EVENT_CHANGED',

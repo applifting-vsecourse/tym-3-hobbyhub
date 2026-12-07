@@ -2420,6 +2420,7 @@
         "group": "{{name}} žádá o členství ve skupině {{title}}"
       },
       "PARTICIPANT_CANCELLED": "{{name}} zrušil(a) svoji účast na akci {{title}}",
+      "PARTNER_MATCH": "Vy a {{name}} chcete hrát spolu, teď jste přátelé",
       "PREMIUM_CARD_CHANGED": "Karta pro platby za HobbyHub Premium se změnila.",
       "PREMIUM_ENDING": {
         "dated": "HobbyHub Premium ti skončí {{date}}. Zrušení můžeš do té doby vzít zpět.",
@@ -2756,6 +2757,108 @@
       "title": "Zrušit žádost o účast?"
     }
   },
+  "partners": {
+    "allowance": "Dnes ještě {{left}} z {{limit}} swipů vpravo.",
+    "card": {
+      "block": "Zablokovat",
+      "distance": {
+        "OVER_30": "přes 30 km",
+        "UP_TO_15": "5–15 km",
+        "UP_TO_30": "15–30 km",
+        "UP_TO_5": "do 5 km"
+      },
+      "gender": {
+        "FEMALE": "Žena",
+        "MALE": "Muž"
+      },
+      "groups_few": "Společné skupiny:",
+      "groups_one": "Společná skupina:",
+      "groups_other": "Společné skupiny:",
+      "menu": "Další možnosti: {{name}}",
+      "profile": "Zobrazit profil",
+      "report": "Nahlásit",
+      "shared": "Společné aktivity"
+    },
+    "empty": {
+      "cta": "Upravit profil",
+      "filtered": "S tímto filtrem tu teď nikdo není. Zkuste filtr změnit, nebo se vraťte později.",
+      "text": "Ve vašem okolí teď nikdo další nehraje to co vy. Zkuste to později, nebo si přidejte aktivity či zvětšete okruh.",
+      "title": "Pro teď nikdo další"
+    },
+    "entry": {
+      "text": "Lidé ve vašem okolí, kteří hrají to co vy",
+      "title": "Najdi parťáka"
+    },
+    "error": "Parťáky se nepodařilo načíst.",
+    "filter": {
+      "apply": "Použít",
+      "button": "Filtr a nastavení",
+      "locked": "Filtrovat podle pohlaví můžete, jen když ukazujete svoje.",
+      "options": {
+        "ALL": "Všechny",
+        "FEMALE": "Jen ženy",
+        "MALE": "Jen muže"
+      },
+      "title": "Filtr a nastavení",
+      "turnOff": "Vypnout Najdi parťáka",
+      "turnOffHint": "Zmizíte z balíčků ostatních. Přátelé zůstanou.",
+      "visibility": "Moje viditelnost",
+      "who": "Koho chci vidět"
+    },
+    "gender": {
+      "hint": "Jen tak můžete filtrovat podle pohlaví.",
+      "label": "Ukázat moje pohlaví ostatním",
+      "missing": "Pohlaví nemáte vyplněné v profilu."
+    },
+    "hint": "Přejeďte doleva nebo doprava, nebo použijte tlačítka",
+    "likeLabel": "Chci hrát spolu: {{name}}",
+    "limit": {
+      "cta": "Získat Premium",
+      "text": "Další přibudou zítra. S Premium můžete hledat bez omezení.",
+      "title": "Dnešních {{limit}} swipů je pryč"
+    },
+    "loading": "Hledáme parťáky",
+    "match": {
+      "badge": "Shoda",
+      "continue": "Hledat dál",
+      "profile": "Zobrazit profil",
+      "text": "Vy a {{name}} jste teď přátelé. Domluvte se na první akci.",
+      "title": "Chcete hrát spolu!"
+    },
+    "noHome": {
+      "cta": "Doplnit adresu",
+      "text": "Podle ní hledáme lidi ve vašem okolí. Ostatní ji neuvidí.",
+      "title": "Chybí vám domovská adresa"
+    },
+    "off": {
+      "cta": "Zapnout",
+      "text": "Parťáky uvidíte, až se sami ukážete ostatním.",
+      "title": "Najdi parťáka je vypnuté"
+    },
+    "optIn": {
+      "later": "Teď ne",
+      "laterNote": "Vypnout to můžete kdykoli ve filtru. Pak zmizíte z balíčků ostatních.",
+      "never": "Nikdy neuvidí",
+      "neverItems": {
+        "home": "Vaši adresu ani přesnou polohu",
+        "skipped": "Koho jste přeskočili a komu se líbíte"
+      },
+      "seen": "Ostatní uvidí",
+      "seenItems": {
+        "distance": "Přibližnou vzdálenost, například „5–15 km“",
+        "groups": "Společné skupiny",
+        "profile": "Přezdívku, fotku, popis a aktivity s úrovní"
+      },
+      "submit": "Zapnout a začít hledat",
+      "title": "Zapnout Najdi parťáka"
+    },
+    "passLabel": "Přeskočit: {{name}}",
+    "retry": "Zkusit znovu",
+    "settingsError": "Nastavení se nepodařilo uložit. Zkuste to znovu.",
+    "subtitle": "Lidé se společnými zájmy ve vašem okolí",
+    "title": "Najdi parťáka",
+    "unlimited": "Neomezeně s Premium"
+  },
   "premium": {
     "active": {
       "cancel": "Zrušit předplatné",
@@ -2764,6 +2867,7 @@
     "back": "Zpět do nastavení",
     "benefits": {
       "channels": "Pozvánka přijde e-mailem i do zvonečku.",
+      "partners": "Neomezené swipování v Najdi parťáka.",
       "people": "Oslovíte až 50 lidí z okolí, kteří mají stejnou aktivitu mezi oblíbenými.",
       "promotions": "Každý měsíc můžete propagovat 3 své akce.",
       "title": "Co premium odemyká"

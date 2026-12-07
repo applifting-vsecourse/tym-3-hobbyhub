@@ -23,6 +23,8 @@ type FriendsSectionProps = {
    * (the nearest few) stands above the friends, `list` is „Akce přátel“.
    */
   friendsEvents?: { preview: ReactNode; list: ReactNode }
+  /** #302: the way to Najdi parťáka; the partner feature owns it. */
+  partnerEntry?: ReactNode
 }
 
 /**
@@ -35,6 +37,7 @@ export function FriendsSection({
   sort = "newest",
   search,
   friendsEvents,
+  partnerEntry,
 }: FriendsSectionProps) {
   const { t } = useTranslation()
 
@@ -56,6 +59,7 @@ export function FriendsSection({
           friendsEvents?.list
         ) : (
           <div className="flex flex-col gap-8">
+            {partnerEntry}
             {friendsEvents?.preview}
             <FriendsList sort={sort} />
           </div>
