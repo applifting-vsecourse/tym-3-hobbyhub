@@ -18,9 +18,11 @@ type PremiumButtonProps = Omit<ComponentProps<typeof Button>, "variant" | "size"
   hasHint?: boolean
 }
 
+// The kit's button pads both sides less once it has an icon (`has-[>svg]`),
+// which would slide the label under the crown: the left stays clear of it.
 const SIZES = {
-  default: { button: "pr-4 pl-15 has-[>svg]:pr-4", crown: "w-11" },
-  sm: { button: "pr-3 pl-12 has-[>svg]:pr-3 max-md:h-11", crown: "w-9" },
+  default: { button: "pr-4 pl-15 has-[>svg]:pr-4 has-[>svg]:pl-15", crown: "w-11" },
+  sm: { button: "pr-3 pl-12 has-[>svg]:pr-3 has-[>svg]:pl-12 max-md:h-11", crown: "w-9" },
 } as const
 
 /**
