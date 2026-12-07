@@ -1,3 +1,4 @@
+import { NotificationsService } from '@/modules/notification/services/notifications.service';
 import {
   accountViolations,
   cancelViolations,
@@ -13,6 +14,7 @@ import {
   resumeViolations,
   Subscription,
   SubscriptionViolation,
+  teaserHiddenUntil,
 } from '@/modules/subscription/domain/subscription';
 import { SubscriptionRepository } from '@/modules/subscription/repositories/subscription.repository';
 import { SubscriptionRefundsService } from '@/modules/subscription/services/subscription-refunds.service';
@@ -66,6 +68,8 @@ export type CompletionOutcome = CheckoutOutcome | 'REFUNDED';
 export type SubscriptionView = {
   isPremium: boolean;
   subscription: Subscription | null;
+  /** #303, ADR-0041: the offer of premium stays hidden until then; null = may show. */
+  teaserHiddenUntil: Date | null;
 };
 
 // #297, ADR-0032: buying, cancelling and resuming premium. Payments go
@@ -80,14 +84,34 @@ export class SubscriptionsService {
     private readonly gateway: PaymentGateway,
     private readonly refunds: SubscriptionRefundsService,
     private readonly config: Config,
+    private readonly notifications: NotificationsService,
   ) {}
 
   async getMine(
     user: Identity,
     now: Date = new Date(),
   ): Promise<SubscriptionView> {
-    const subscription = await this.repository.findSubscription(user.id);
-    return { isPremium: hasPremiumAt(subscription, now), subscription };
+    const [subscription, dismissedAt] = await Promise.all([
+      this.repository.findSubscription(user.id),
+      this.repository.findTeaserDismissal(user.id),
+    ]);
+    return {
+      isPremium: hasPremiumAt(subscription, now),
+      subscription,
+      teaserHiddenUntil: teaserHiddenUntil(dismissedAt ?? null, now),
+    };
+  }
+
+  /**
+   * #303, ADR-0041: the user closed the card that offers premium; it stays
+   * away for a week on every device. Closing it again moves the week on.
+   */
+  async dismissTeaser(
+    user: Identity,
+    now: Date = new Date(),
+  ): Promise<SubscriptionView> {
+    await this.repository.saveTeaserDismissal(user.id, now);
+    return this.getMine(user, now);
   }
 
   listMyPayments(user: Identity): Promise<Payment[]> {
@@ -121,7 +145,8 @@ export class SubscriptionsService {
 
   // The guard checks only the session; a blocked or deleted account must not
   // start paying, nor take back a cancellation, while its session lives.
-  private async assertAccountOpen(user: Identity): Promise<void> {
+  // #299: paying for a topping asks the same.
+  async assertAccountOpen(user: Identity): Promise<void> {
     assertNoViolations(
       accountViolations(await this.repository.findAccountStatus(user.id)),
     );
@@ -146,7 +171,7 @@ export class SubscriptionsService {
       description: isVerification
         ? VERIFICATION_DESCRIPTION
         : CHECKOUT_DESCRIPTION,
-      isVerification,
+      purpose: isVerification ? 'CARD_VERIFICATION' : 'PREMIUM',
       returnUrl: `${this.config.frontendUrl}${PREMIUM_PAGE_PATH}`,
     });
     await this.repository.setCheckoutId(payment.id, checkout.checkoutId);
@@ -196,7 +221,7 @@ export class SubscriptionsService {
       // Refunded once, by whoever decided it; the same result again does not
       // refund twice. A refund the gateway refused waits for the hourly job.
       if (
-        decided &&
+        decided !== 'ALREADY_DECIDED' &&
         result.outcome === 'SUCCEEDED' &&
         result.gatewayPaymentId
       ) {
@@ -205,6 +230,16 @@ export class SubscriptionsService {
           gatewayPaymentId: result.gatewayPaymentId,
           amount: payment.amount,
           currency: payment.currency,
+        });
+      }
+      // #309, ADR-0042: a new card for the renewals, told once; mail too, in
+      // case it was not the owner who changed it. Only a card actually saved:
+      // a subscription that stopped renewing meanwhile keeps the old one.
+      if (decided === 'CARD_SAVED') {
+        await this.notifications.notifyPremium({
+          type: 'PREMIUM_CARD_CHANGED',
+          owner: user,
+          premiumUntil: null,
         });
       }
       return {
@@ -239,6 +274,15 @@ export class SubscriptionsService {
         );
       }
     }
+    const view = await this.getMine(user, now);
+    // #309, ADR-0042: premium bought, told once, by whoever decided it.
+    if (decided === 'APPLIED' && result.outcome === 'SUCCEEDED') {
+      await this.notifications.notifyPremium({
+        type: 'PREMIUM_PAID',
+        owner: user,
+        premiumUntil: view.subscription?.currentPeriodEnd ?? null,
+      });
+    }
     // The same result brought again says what was decided the first time.
     const isRefunded =
       decided === 'REFUND_DUE' ||
@@ -247,7 +291,7 @@ export class SubscriptionsService {
     return {
       outcome: isRefunded ? 'REFUNDED' : result.outcome,
       purpose: 'SUBSCRIPTION',
-      ...(await this.getMine(user, now)),
+      ...view,
     };
   }
 

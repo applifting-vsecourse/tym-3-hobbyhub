@@ -6,12 +6,16 @@ import { toast } from "sonner"
 import { AppForm } from "@/components/form/AppForm"
 import { ActivityCombobox } from "@/components/hobbyhub/ActivityCombobox"
 import { Counter } from "@/components/hobbyhub/Counter"
+import { ExternalGroupsField } from "@/components/hobbyhub/ExternalGroupsField"
 import { FilterChip } from "@/components/hobbyhub/FilterChip"
 import { PageTab, PageTabs } from "@/components/hobbyhub/PageTabs"
+import { PersonAvatar } from "@/components/hobbyhub/PersonAvatar"
 import { PhotoPicker } from "@/components/hobbyhub/PhotoPicker"
 import { PopularActivities } from "@/components/hobbyhub/PopularActivities"
+import { PremiumAvatar, PremiumMedal } from "@/components/hobbyhub/PremiumBadge"
 import { PremiumButton } from "@/components/hobbyhub/PremiumButton"
 import { PremiumCard } from "@/components/hobbyhub/PremiumCard"
+import { PremiumNotice } from "@/components/hobbyhub/PremiumNotice"
 import { PrivateMark } from "@/components/hobbyhub/PrivateMark"
 import {
   ProfilePicturePicker,
@@ -101,6 +105,28 @@ function UnsavedChangesExample() {
       <p className="typo-small text-muted-foreground">
         Každý formulář přes AppForm se před odchodem ze stránky zeptá, dokud změny nejsou odeslané.
       </p>
+    </AppForm>
+  )
+}
+
+// #320: who the people outside the app are, inside a form of its own here.
+function ExternalGroupsExample() {
+  const form = useForm({
+    defaultValues: {
+      externalGroups: [
+        { count: 3, gender: "MALE" as const, age: "25" },
+        { count: 2, gender: "FEMALE" as const, age: "30" },
+      ],
+    },
+  })
+
+  return (
+    <AppForm
+      form={form}
+      isGuarded={false}
+      onSubmit={() => form.reset()}
+    >
+      <ExternalGroupsField seats={6} />
     </AppForm>
   )
 }
@@ -288,6 +314,61 @@ export function ControlSections() {
             <PremiumButton surface="dark">Propagovat akci</PremiumButton>
           </div>
         </Example>
+        <Example label="Odznak premium (PremiumAvatar): zlatý prstenec a medaile na avataru předplatitele; velikost sm, md a lg na profilu (#303)">
+          <PremiumAvatar
+            isPremium
+            size="sm"
+          >
+            <PersonAvatar
+              name="Tereza Malá"
+              size="md"
+            />
+          </PremiumAvatar>
+          <PremiumAvatar isPremium>
+            <PersonAvatar
+              name="Tereza Malá"
+              size="xl"
+            />
+          </PremiumAvatar>
+          <PremiumAvatar
+            isPremium
+            size="lg"
+          >
+            <PersonAvatar
+              name="Tereza Malá"
+              size="2xl"
+              className="ring-4 ring-background"
+            />
+          </PremiumAvatar>
+        </Example>
+        <Example label="Medaile premium (PremiumMedal): u jména bez avataru, např. organizátor na soupisce (#303)">
+          <p className="rounded-xl bg-signal p-4 typo-small text-signal-soft">
+            Pořádá <span className="text-signal-foreground underline">Tereza Malá</span>{" "}
+            <PremiumMedal
+              size="sm"
+              surface="dark"
+              className="align-middle"
+            />
+          </p>
+        </Example>
+        <Example label="Upozornění premium (PremiumNotice): klidná nabídka funkce pod soupiskou vlastní akce; zavřít ji jde na týden (#303)">
+          <div className="w-full max-w-md">
+            <PremiumNotice
+              title="Sežeňte hráče rychleji"
+              text="Propagace pošle pozvánku lidem z okolí, kteří mají tuhle aktivitu mezi oblíbenými."
+              action={
+                <Button
+                  variant="link"
+                  className="h-auto p-0"
+                >
+                  Jak propagace funguje
+                </Button>
+              }
+              dismissLabel="Skrýt na týden"
+              onDismiss={() => undefined}
+            />
+          </div>
+        </Example>
         <Example label="Zpět nahoru (ScrollToTopButton): do lišty, která zůstává vidět při posouvání dlouhé stránky; na začátek stránky, nebo s targetId k sekci, které lišta patří">
           <ScrollToTopButton />
         </Example>
@@ -393,6 +474,7 @@ export function ControlSections() {
           <UnsavedChangesExample />
           <PhotoPickerExample />
           <ProfilePicturePickerExample />
+          <ExternalGroupsExample />
           <Counter
             label="Minimum"
             value={minimum}

@@ -1,6 +1,6 @@
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router"
+import { createFileRoute, Link, useLocation, useNavigate } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 
@@ -17,7 +17,13 @@ import { PremiumRequiredError } from "@/features/event/api/createEvent"
 import type { EventFormInput } from "@/features/event/api/eventSchemas"
 import { EventForm } from "@/features/event/components/EventForm"
 import { useCreateEvent } from "@/features/event/hooks/useCreateEvent"
+import { PrivateEventOffer } from "@/features/premium/components/PremiumFeatureOffers"
 import { useIsPremium } from "@/features/premium/hooks/usePremium"
+import {
+  clearPremiumReturn,
+  hasPaid,
+  peekPremiumReturn,
+} from "@/features/premium/lib/premiumReturn"
 
 export const Route = createFileRoute("/_ProtectedPages/events/new")({
   component: NewEventPage,
@@ -28,9 +34,27 @@ function NewEventPage() {
   const navigate = useNavigate()
   const activitiesQuery = useQuery(activitiesQueryOptions())
   const createEvent = useCreateEvent()
-  // #301: a private event is a premium feature. Without premium the form does
-  // not mention it; offering premium is #303.
+  // #301: a private event is a premium feature. Without premium the form
+  // offers premium in its place (#303).
   const isPremium = useIsPremium()
+  // #303: back from paying for premium with the event as it was typed; made
+  // private when the payment went through.
+  const href = useLocation({ select: (location) => location.href })
+  const [premiumReturn] = useState(() => peekPremiumReturn(href, "private"))
+  const [restoredDraft] = useState(() =>
+    premiumReturn
+      ? { values: premiumReturn.draft, isPrivate: hasPaid(premiumReturn.outcome) }
+      : undefined,
+  )
+  useEffect(() => {
+    if (!premiumReturn) return
+    clearPremiumReturn()
+    // One toast however often the effect runs (StrictMode).
+    const id = "premium-return"
+    if (hasPaid(premiumReturn.outcome)) {
+      toast.success(t("events.privateEvent.offerReturned"), { id })
+    } else toast.error(t("events.privateEvent.offerKept"), { id })
+  }, [premiumReturn, t])
   const [isVerifySheetOpen, setIsVerifySheetOpen] = useState(false)
   const activityOptions = useMemo(
     () =>
@@ -59,7 +83,15 @@ function NewEventPage() {
       throw error
     }
     toast.success(t("events.form.created"))
-    await navigate({ to: "/events/$eventId", params: { eventId: event.id } })
+    // #298: offer topping the new event right away, if it can be topped: the
+    // detail shows the offer only for a published public event, and nothing
+    // else would take the flag out of the address.
+    const isToppable = event.status === "PUBLISHED" && event.visibility === "PUBLIC"
+    await navigate({
+      to: "/events/$eventId",
+      params: { eventId: event.id },
+      search: isToppable ? { top: true } : {},
+    })
   }
 
   return (
@@ -87,6 +119,8 @@ function NewEventPage() {
           }
           onSubmit={handleSubmit}
           canBePrivate={isPremium}
+          privateEventOffer={(props) => <PrivateEventOffer {...props} />}
+          restoredDraft={restoredDraft}
           backLink={
             <BackLink
               to={ROUTES.home}

@@ -6,11 +6,14 @@ import {
   checkoutViolations,
   hasPremiumAt,
   hasRunOut,
+  isEndingNoticeDue,
   isRenewalDue,
   nextPeriod,
   periodPaidAt,
+  PREMIUM_TEASER_SNOOZE_MS,
   resumeViolations,
   Subscription,
+  teaserHiddenUntil,
 } from './subscription';
 
 // #297, ADR-0032.
@@ -250,5 +253,76 @@ describe('cardChangeViolations', () => {
     ['one past its period', subscription({ currentPeriodEnd: NOW })],
   ])('has no card to change with %s', (_name, value) => {
     expect(cardChangeViolations(value, NOW)).toEqual(['NOT_SUBSCRIBED']);
+  });
+});
+
+// #309, ADR-0042.
+describe('isEndingNoticeDue', () => {
+  const cancelled = (
+    extra: Partial<Subscription> & { endingNoticeFor?: Date | null } = {},
+  ): Subscription & { endingNoticeFor: Date | null } => ({
+    ...subscription({
+      cancelAtPeriodEnd: true,
+      currentPeriodEnd: later(2 * DAY),
+    }),
+    endingNoticeFor: null,
+    ...extra,
+  });
+
+  it('is due for a cancelled subscription ending within 3 days', () => {
+    expect(isEndingNoticeDue(cancelled(), NOW)).toBe(true);
+    expect(
+      isEndingNoticeDue(cancelled({ currentPeriodEnd: later(3 * DAY) }), NOW),
+    ).toBe(true);
+  });
+
+  it('waits while the end is further away', () => {
+    expect(
+      isEndingNoticeDue(
+        cancelled({ currentPeriodEnd: later(3 * DAY + HOUR) }),
+        NOW,
+      ),
+    ).toBe(false);
+  });
+
+  it('is told once per period end', () => {
+    expect(
+      isEndingNoticeDue(cancelled({ endingNoticeFor: later(2 * DAY) }), NOW),
+    ).toBe(false);
+    // An earlier period was told; this one was not.
+    expect(
+      isEndingNoticeDue(cancelled({ endingNoticeFor: later(-28 * DAY) }), NOW),
+    ).toBe(true);
+  });
+
+  it('is not due for a renewing, expired or ended subscription', () => {
+    expect(
+      isEndingNoticeDue(cancelled({ cancelAtPeriodEnd: false }), NOW),
+    ).toBe(false);
+    expect(isEndingNoticeDue(cancelled({ status: 'EXPIRED' }), NOW)).toBe(
+      false,
+    );
+    expect(
+      isEndingNoticeDue(cancelled({ currentPeriodEnd: later(-HOUR) }), NOW),
+    ).toBe(false);
+  });
+});
+
+// #303, ADR-0041.
+describe('teaserHiddenUntil', () => {
+  it('shows the offer to someone who never closed it', () => {
+    expect(teaserHiddenUntil(null, NOW)).toBeNull();
+  });
+
+  it('hides it for a week after it was closed', () => {
+    const closed = new Date(NOW.getTime() - 1000);
+    expect(teaserHiddenUntil(closed, NOW)).toEqual(
+      new Date(closed.getTime() + PREMIUM_TEASER_SNOOZE_MS),
+    );
+  });
+
+  it('shows it again exactly when the week is over', () => {
+    const closed = new Date(NOW.getTime() - PREMIUM_TEASER_SNOOZE_MS);
+    expect(teaserHiddenUntil(closed, NOW)).toBeNull();
   });
 });

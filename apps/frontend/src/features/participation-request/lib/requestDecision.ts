@@ -1,6 +1,7 @@
 import type { TFunction } from "i18next"
 
 import type { Capacity } from "@/components/hobbyhub/capacity"
+import type { ExternalGroup } from "@/lib/externalGroups"
 
 import type {
   ApprovalMode,
@@ -30,6 +31,8 @@ export type ManagedEventOverview = ManagedEvent & {
   approved: number
   /** Seats the organizer took for people outside the app. */
   externalOccupied: number
+  /** #320: who those people are, as far as the organizers described them. */
+  externalGroups: ExternalGroup[]
   fillState: "BELOW_MINIMUM" | "MINIMUM_REACHED" | "FULL"
 }
 

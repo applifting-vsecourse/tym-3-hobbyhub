@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { GroupRole } from '@/modules/group/domain/group';
 
-// #296, ADR-0037: an admin of a group invites one person by e-mail. The link
+// #296, ADR-0045: an admin of a group invites one person by e-mail. The link
 // works once, for 7 days, and only for the account with that address if one
 // exists when the invitation is accepted.
 

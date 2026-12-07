@@ -3,12 +3,12 @@ import { screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
+import { goTo } from "@/lib/redirect"
 import { renderWithRouter } from "@/test/renderWithRouter"
 
 import { MockCheckout } from "@/features/premium/components/MockCheckout"
-import { goTo } from "@/features/premium/lib/redirect"
 
-vi.mock("@/features/premium/lib/redirect", () => ({ goTo: vi.fn() }))
+vi.mock("@/lib/redirect", () => ({ goTo: vi.fn() }))
 
 beforeEach(() => {
   vi.mocked(goTo).mockReset()
@@ -28,7 +28,7 @@ const CHECKOUT = {
   amount: 9900,
   currency: "CZK",
   description: "HobbyHub Premium – 1 month",
-  isVerification: false,
+  purpose: "PREMIUM",
   testCards: [
     { number: "4242424242424242", behaviour: "SUCCEEDS" },
     { number: "4000000000000002", behaviour: "DECLINED" },
@@ -127,11 +127,20 @@ describe("MockCheckout", () => {
   })
 
   it("says a verification payment is refunded", async () => {
-    server(json(200, { ...CHECKOUT, amount: 100, isVerification: true }))
+    server(json(200, { ...CHECKOUT, amount: 100, purpose: "CARD_VERIFICATION" }))
     await renderCheckout()
 
     expect(
       await screen.findByText("Ověřovací platba: částka se vám hned vrátí."),
     ).toBeInTheDocument()
+  })
+
+  // Review of #340: it said "předplatné na 1 měsíc" for a topping.
+  it("says a topping is paid for, not premium", async () => {
+    server(json(200, { ...CHECKOUT, amount: 2900, purpose: "EVENT_TOPPING" }))
+    await renderCheckout()
+
+    expect(await screen.findByText("HobbyHub – topování akce")).toBeInTheDocument()
+    expect(screen.queryByText(/předplatné na 1 měsíc/)).not.toBeInTheDocument()
   })
 })

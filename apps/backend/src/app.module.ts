@@ -18,6 +18,7 @@ import { MyEventsModule } from './modules/my-events/my-events.module';
 import { NotificationModule } from './modules/notification/notification.module';
 import { OnboardingModule } from './modules/onboarding/onboarding.module';
 import { ParticipationRequestModule } from './modules/participation-request/participation-request.module';
+import { PartnerModule } from './modules/partner/partner.module';
 import { ProfileModule } from './modules/profile/profile.module';
 import { RatingModule } from './modules/rating/rating.module';
 import { ReportReasonModule } from './modules/report-reason/report-reason.module';
@@ -53,9 +54,10 @@ const imports = [
   EventInterestModule,
   // #300, ADR-0034: paid promotion of an event.
   EventPromotionModule,
+  PartnerModule,
   MyEventsModule,
   MembershipRequestModule,
-  // #296, ADR-0037: personal invitations to a group.
+  // #296, ADR-0045: personal invitations to a group.
   GroupInvitationModule,
   NotificationModule,
   FriendshipModule,

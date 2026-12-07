@@ -88,6 +88,7 @@ describe('FriendSearchPageResponseDto', () => {
       name: 'NovyHrac',
       image: null,
       relation: 'none',
+      isPremium: false,
       email: 'libor@example.com',
       birthYear: 1990,
     } as unknown as FriendSearchItemResponseDto;
@@ -99,6 +100,7 @@ describe('FriendSearchPageResponseDto', () => {
     expect(Object.keys(response.items[0]).sort()).toEqual([
       'id',
       'image',
+      'isPremium',
       'name',
       'relation',
     ]);

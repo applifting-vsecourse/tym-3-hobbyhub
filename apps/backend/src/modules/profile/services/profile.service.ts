@@ -38,6 +38,7 @@ import {
   nicknameViolation,
 } from '@/shared/auth/registration/nickname';
 import { Gender, Language } from '@/shared/auth/registration/registration';
+import { PremiumStatus } from '@/shared/premium/premium-status';
 import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
 import {
   BadRequestException,
@@ -54,6 +55,7 @@ export class ProfileService {
     private readonly blocks: UserBlockVisibility,
     private readonly ratingsService: RatingsService,
     private readonly friendEvents: FriendEventsService,
+    private readonly premium: PremiumStatus,
   ) {}
 
   async getProfile(user: Identity, now = new Date()): Promise<Profile> {
@@ -117,11 +119,12 @@ export class ProfileService {
       ? null
       : await this.profileRepository.getPublicRow(userId);
     if (!row) throw new NotFoundException('User not found');
-    const [interests, relation, ratings, shown] = await Promise.all([
+    const [interests, relation, ratings, shown, isPremium] = await Promise.all([
       this.onboardingService.getInterestsOf(userId),
       this.friendshipService.relationBetween(viewer.id, userId),
       this.ratingsService.getUserScores(userId),
       this.friendshipService.friendVisibilityFor(viewer.id, userId),
+      this.premium.isPremium(userId),
     ]);
     // #226: a friend's events, each part only when its switch allows it;
     // otherwise the field is not in the answer at all.
@@ -143,6 +146,7 @@ export class ProfileService {
       // #236: someone opening their own public profile sees it as others do.
       ratings: shownUserRatingScores(ratings, false),
       isBlockedByMe: blocked.includes(userId),
+      isPremium,
       ...(upcomingEvents && { upcomingEvents }),
       ...(pastEvents && { pastEvents }),
     };

@@ -1,4 +1,4 @@
-// #296, ADR-0037: the acceptance of a group invitation and the database's
+// #296, ADR-0045: the acceptance of a group invitation and the database's
 // own rules for invitations, against a real PostgreSQL. Only on request:
 //   DB_TESTS=1 pnpm backend test group-invitation-db
 // The repository runs its own transactions, so the cases commit and the

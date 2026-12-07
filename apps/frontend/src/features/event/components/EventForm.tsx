@@ -1,4 +1,12 @@
-import { useId, useMemo, useRef, useState, type ComponentProps, type ReactNode } from "react"
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import type { TFunction } from "i18next"
@@ -16,6 +24,13 @@ import {
   eventPhotoSrc,
   isSendableEventPhoto,
 } from "@/components/hobbyhub/eventPhotoSource"
+import {
+  ExternalGroupsField,
+  externalGroupsInputOf,
+  externalGroupsSchema,
+  externalGroupValuesOf,
+  refineExternalGroupsTotal,
+} from "@/components/hobbyhub/ExternalGroupsField"
 import { ProfileCoverPicker } from "@/components/hobbyhub/ProfileCoverPicker"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -56,7 +71,10 @@ import {
 } from "@/features/event/api/eventSchemas"
 import { EventLocationPicker } from "@/features/event/components/EventLocationPicker"
 import { EventPreview } from "@/features/event/components/EventPreview"
-import { EventVisibilityField } from "@/features/event/components/EventVisibilityField"
+import {
+  EventVisibilityField,
+  type PrivateEventOfferSlot,
+} from "@/features/event/components/EventVisibilityField"
 import { contactKind } from "@/features/event/lib/contact"
 import { combineDateTime, splitDateTime } from "@/features/event/lib/eventDateTime"
 
@@ -152,6 +170,7 @@ const createSchema = (t: TFunction, now: () => Date, approvedCount: number, isOn
         minParticipants: people.min(1),
         maxParticipants: people.min(1),
         externalOccupiedSpots: people,
+        externalGroups: externalGroupsSchema(t),
         contributionAmount: z
           .string()
           .trim()
@@ -225,6 +244,8 @@ const createSchema = (t: TFunction, now: () => Date, approvedCount: number, isOn
             }),
           })
         }
+        // #320: the groups describe the seats outside the app, never more.
+        refineExternalGroupsTotal(ctx, values.externalGroups, values.externalOccupiedSpots, t)
         if (values.contributionNote.length > 0 && values.contributionAmount === "") {
           ctx.addIssue({
             code: "custom",
@@ -261,6 +282,7 @@ const defaultValues = (t: TFunction): FormValues => ({
   minParticipants: 2,
   maxParticipants: 4,
   externalOccupiedSpots: 0,
+  externalGroups: [],
   contributionAmount: "",
   contributionNote: "",
   description: "",
@@ -308,6 +330,7 @@ const valuesOfEvent = (event: Event): FormValues => {
     minParticipants: event.minParticipants,
     maxParticipants: event.maxParticipants,
     externalOccupiedSpots: event.externalOccupiedSpots,
+    externalGroups: externalGroupValuesOf(event.externalGroups),
     contributionAmount: event.contributionAmount === null ? "" : String(event.contributionAmount),
     contributionNote: event.contributionNote ?? "",
     description: event.description,
@@ -382,6 +405,8 @@ const toInput = (values: FormValues): EventFormInput => {
     minParticipants: values.minParticipants,
     maxParticipants: values.maxParticipants,
     externalOccupiedSpots: values.externalOccupiedSpots,
+    // #320: always the whole composition, so a removed group is gone.
+    externalGroups: externalGroupsInputOf(values.externalGroups),
     contributionAmount:
       values.contributionAmount.trim() === ""
         ? undefined
@@ -421,6 +446,7 @@ const STEP_FIELDS: Record<Step, (keyof FormValues)[]> = {
     "minParticipants",
     "maxParticipants",
     "externalOccupiedSpots",
+    "externalGroups",
     "visibility",
     "approvalMode",
     "contributionAmount",
@@ -449,6 +475,8 @@ type EventFormProps = {
   readonly onSubmit: (values: EventFormInput) => void | Promise<void>
   /** #301: offers a private event; only with premium, the server decides again. */
   readonly canBePrivate?: boolean
+  /** #303: the offer of premium in its place, brought by the page. */
+  readonly privateEventOffer?: PrivateEventOfferSlot
   /** The event being edited (F-05.10); without it the form creates a new one. */
   readonly event?: Event
   /** Round back button of the first phone step (a link to the previous page). */
@@ -457,9 +485,31 @@ type EventFormProps = {
   readonly cancelAction?: ReactNode
   /** Overridable for tests. */
   readonly now?: () => Date
+  /**
+   * #303: the new event as it was typed before leaving to pay for premium,
+   * and whether it is to be private now that premium is paid.
+   */
+  readonly restoredDraft?: { readonly values: unknown; readonly isPrivate: boolean }
 }
 
 const realNow = () => new Date()
+
+/**
+ * #303: a typed event kept in the tab while paying, laid over the defaults.
+ * Only the form's own fields, each only when it has the type of its default
+ * (or the default is null), so a stale or tampered draft cannot break the form.
+ */
+const restoreValues = (draft: unknown, defaults: FormValues): FormValues | null => {
+  if (typeof draft !== "object" || draft === null) return null
+  const source = draft as Record<string, unknown>
+  const values: Record<string, unknown> = { ...defaults }
+  for (const [key, fallback] of Object.entries(defaults)) {
+    const value = source[key]
+    if (value === undefined) continue
+    if (fallback === null || value === null || typeof value === typeof fallback) values[key] = value
+  }
+  return values as FormValues
+}
 
 export function EventForm({
   activities,
@@ -470,10 +520,12 @@ export function EventForm({
   errorMessage,
   onSubmit,
   canBePrivate = false,
+  privateEventOffer,
   event,
   backLink,
   cancelAction,
   now = realNow,
+  restoredDraft,
 }: EventFormProps) {
   const { t, i18n } = useTranslation()
   const isDesktop = useMediaQuery(DESKTOP_QUERY)
@@ -491,7 +543,25 @@ export function EventForm({
   const title = t(isEditing ? "events.form.editTitle" : "events.form.title")
   const submitLabel = t(isEditing ? "events.form.save" : "events.form.publish")
   useRevalidateOnLanguageChange(form)
-  const [stepIndex, setStepIndex] = useState(0)
+  const [stepIndex, setStepIndex] = useState(() =>
+    // #303: back from paying, on the step where the event was made private.
+    restoredDraft && !isDesktop ? STEPS.indexOf("who") : 0,
+  )
+  // #303: the typed event comes back as typed, still unsaved: the defaults
+  // stay, so the form knows it has changes and keeps guarding them.
+  const restoredOnce = useRef(false)
+  useEffect(() => {
+    if (!restoredDraft || restoredOnce.current) return
+    restoredOnce.current = true
+    const values = restoreValues(restoredDraft.values, defaultValues(t))
+    if (!values) return
+    form.reset(
+      restoredDraft.isPrivate
+        ? { ...values, visibility: "PRIVATE", approvalMode: "AUTOMATIC" }
+        : values,
+      { keepDefaultValues: true },
+    )
+  }, [form, restoredDraft, t])
   const step = STEPS[stepIndex] ?? "what"
   const isLastStep = stepIndex === STEPS.length - 1
 
@@ -520,7 +590,7 @@ export function EventForm({
     isActivitiesError,
     onRetryActivities,
   }
-  const whoProps = { editedVisibility: event?.visibility, canBePrivate }
+  const whoProps = { editedVisibility: event?.visibility, canBePrivate, privateEventOffer }
 
   const error = errorMessage ? (
     <Alert variant="destructive">
@@ -683,12 +753,14 @@ type WhoFieldsProps = {
   /** Who may see the event being edited; undefined for a new one. */
   readonly editedVisibility?: Event["visibility"]
   readonly canBePrivate: boolean
+  readonly privateEventOffer?: PrivateEventOfferSlot
 }
 
 function StepFields({
   step,
   editedVisibility,
   canBePrivate,
+  privateEventOffer,
   ...activityProps
 }: ActivityFieldProps & WhoFieldsProps & { readonly step: Step }) {
   switch (step) {
@@ -699,6 +771,7 @@ function StepFields({
         <WhoFields
           editedVisibility={editedVisibility}
           canBePrivate={canBePrivate}
+          privateEventOffer={privateEventOffer}
         />
       )
     case "details":
@@ -1081,13 +1154,20 @@ function AddressPicker() {
   )
 }
 
-function WhoFields({ editedVisibility, canBePrivate }: WhoFieldsProps) {
+function WhoFields({ editedVisibility, canBePrivate, privateEventOffer }: WhoFieldsProps) {
   const { t } = useTranslation()
   const form = useFormContext<FormValues>()
-  const [maxParticipants, visibility, approvalMode] = useWatch({
-    control: form.control,
-    name: ["maxParticipants", "visibility", "approvalMode"],
-  })
+  const [maxParticipants, externalOccupiedSpots, externalGroups, visibility, approvalMode] =
+    useWatch({
+      control: form.control,
+      name: [
+        "maxParticipants",
+        "externalOccupiedSpots",
+        "externalGroups",
+        "visibility",
+        "approvalMode",
+      ],
+    })
 
   // #301: whoever gets the invite link was invited, so a private event starts
   // with automatic approval; the organizer can still change it right below.
@@ -1118,17 +1198,28 @@ function WhoFields({ editedVisibility, canBePrivate }: WhoFieldsProps) {
         max={Math.max(maxParticipants, 0)}
         description={t("events.form.externalHint")}
       />
+      {/* #320: who they are, once there is someone outside the app to describe. */}
+      {externalOccupiedSpots > 0 || externalGroups.length > 0 ? (
+        <ExternalGroupsField seats={externalOccupiedSpots} />
+      ) : null}
       {editedVisibility ? (
         <div className="flex flex-col gap-2">
           <p className="typo-label-lg text-foreground">{t("events.fields.visibility")}</p>
           <p className="typo-body text-foreground">{t(`events.visibility.${editedVisibility}`)}</p>
           <p className="typo-small text-muted-foreground">{t("events.form.visibilityFixed")}</p>
         </div>
-      ) : // A chosen PRIVATE stays in sight even if premium runs out meanwhile.
-      canBePrivate || visibility === "PRIVATE" ? (
+      ) : // #303: shown without premium too, where the button offers premium.
+      // A chosen PRIVATE stays in sight even if premium runs out meanwhile.
+      canBePrivate || privateEventOffer || visibility === "PRIVATE" ? (
         <EventVisibilityField
           value={visibility}
           onValueChange={chooseVisibility}
+          canBePrivate={canBePrivate}
+          offer={privateEventOffer}
+          // The event goes along to the payment and back, as it is typed.
+          getDraft={() => form.getValues()}
+          // Leaving for the gateway loses nothing, so the form does not ask.
+          onLeave={() => form.reset(form.getValues())}
         />
       ) : null}
       <ChipChoiceField
@@ -1297,7 +1388,11 @@ function PreviewFromForm({ activities }: { readonly activities: ActivityOption[]
 
 type TextFieldProps = Omit<ComponentProps<typeof Input>, "name"> & {
   // The position is no text: it comes from the suggested address.
-  readonly name: Exclude<keyof FormValues, "latitude" | "longitude" | "imageUrl" | "pinTown">
+  // Nor are the groups outside the app (#320), a list of their own.
+  readonly name: Exclude<
+    keyof FormValues,
+    "latitude" | "longitude" | "imageUrl" | "pinTown" | "externalGroups"
+  >
   readonly label: string
   readonly description?: string
 }

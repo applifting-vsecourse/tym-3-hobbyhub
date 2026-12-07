@@ -3,6 +3,7 @@ import {
   ApprovalMode,
   EventStatus,
   EventVisibility,
+  Gender,
   ParticipationStatus,
   User,
   VenueType,
@@ -396,6 +397,8 @@ type Example = {
   min: number;
   max: number;
   external?: number;
+  // #320, ADR-0039: who the people outside the app are, at most `external`.
+  externalGroups?: { gender: Gender; age: number; count: number }[];
   contribution?: number;
   venueType?: VenueType;
   // #218: a place's address is public unless the example says otherwise.
@@ -756,6 +759,33 @@ export async function seedEvents(
       },
       seats: approved(4),
     },
+    // #320, ADR-0039: the organizer described the friends they bring, so the
+    // detail shows the composition before anyone joined from the app.
+    {
+      title: 'Volejbal s partou z práce',
+      description:
+        'Hrajeme s kolegy každý týden, tentokrát nám chybí pár lidí do dvou plných šestek.',
+      activity: 'Volejbal',
+      level: 'Mírně pokročilí',
+      startAt: at(5, 18, 30),
+      min: 8,
+      max: 12,
+      external: 5,
+      externalGroups: [
+        { gender: Gender.MALE, age: 25, count: 3 },
+        { gender: Gender.FEMALE, age: 30, count: 2 },
+      ],
+      contribution: 60,
+      place: {
+        city: 'Praha',
+        district: 'Praha 6',
+        street: 'Zátopkova 100/2',
+        postalCode: '16000',
+        placeName: 'Hala Strahov',
+        latitude: 50.0805,
+        longitude: 14.3889,
+      },
+    },
     // Not in the listing: each differs from a listed event in exactly one way.
     {
       title: 'Interní trénink skupiny',
@@ -1020,6 +1050,7 @@ export async function seedEvents(
         minParticipants: example.min,
         maxParticipants: example.max,
         externalOccupiedSpots: example.external ?? 0,
+        externalGroups: { create: example.externalGroups ?? [] },
         fillDeadlineHours: 3,
         freeCancellationHours: 12,
         contributionAmount: example.contribution,

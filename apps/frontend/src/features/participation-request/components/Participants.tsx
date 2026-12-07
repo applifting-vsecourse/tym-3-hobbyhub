@@ -69,6 +69,7 @@ function ParticipantsSection({ eventId, status, externalOccupied }: Participants
           name={participant.person.name}
           profileUserId={participant.userId}
           photo={participant.person.image}
+          isPremium={participant.isPremium ?? false}
           hasVerifiedEmail={participant.person.hasVerifiedEmail}
           bio={participant.person.bio}
           message={participant.message}

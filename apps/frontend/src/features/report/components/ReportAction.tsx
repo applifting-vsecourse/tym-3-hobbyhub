@@ -19,6 +19,15 @@ type ReportActionProps = {
   readonly targetName: string
   /** The invite link a private event was opened with (#301). */
   readonly invite?: string
+  /**
+   * Opened from elsewhere (a menu, #302): no button of its own, the caller
+   * opens and closes the sheet and hears when the report went through.
+   */
+  readonly sheet?: {
+    isOpen: boolean
+    onOpenChange: (open: boolean) => void
+    onDone?: () => void
+  }
 }
 
 /** What went wrong, in words the reporter can act on. */
@@ -39,9 +48,11 @@ function errorMessageOf(t: TFunction, error: unknown): string {
  * page shows it only to a signed-in person who may report the target; the
  * server decides again.
  */
-export function ReportAction({ target, targetName, invite }: ReportActionProps) {
+export function ReportAction({ target, targetName, invite, sheet }: ReportActionProps) {
   const { t } = useTranslation()
-  const [isOpen, setIsOpen] = useState(false)
+  const [isOwnOpen, setIsOwnOpen] = useState(false)
+  const isOpen = sheet ? sheet.isOpen : isOwnOpen
+  const setIsOpen = sheet ? sheet.onOpenChange : setIsOwnOpen
   const reasonsQuery = useReportReasons(isOpen)
   const fileReport = useFileReport()
   const kind = target.type === "EVENT" ? "event" : "user"
@@ -55,22 +66,25 @@ export function ReportAction({ target, targetName, invite }: ReportActionProps) 
     })
     setIsOpen(false)
     toast.success(t("reports.done"))
+    sheet?.onDone?.()
   }
 
   return (
     <>
-      <Button
-        type="button"
-        variant="ghost"
-        className="self-start"
-        onClick={() => {
-          fileReport.reset()
-          setIsOpen(true)
-        }}
-      >
-        <Flag aria-hidden />
-        {t(`reports.${kind}.action`)}
-      </Button>
+      {sheet ? null : (
+        <Button
+          type="button"
+          variant="ghost"
+          className="self-start"
+          onClick={() => {
+            fileReport.reset()
+            setIsOpen(true)
+          }}
+        >
+          <Flag aria-hidden />
+          {t(`reports.${kind}.action`)}
+        </Button>
+      )}
       <ReportSheet
         targetType={target.type}
         targetName={targetName}

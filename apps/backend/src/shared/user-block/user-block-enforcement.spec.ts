@@ -144,6 +144,7 @@ describe('blocks between two people (#239)', () => {
         blockedFromViewer(),
         mock<RatingsService>(),
         mock<FriendEventsService>(),
+        mock<PremiumStatus>(),
       );
 
       await expect(
@@ -286,6 +287,7 @@ describe('a block by a user (#65)', () => {
       events,
       notifications,
       viewerBlocked(),
+      mock<PremiumStatus>(),
     );
 
     await expect(

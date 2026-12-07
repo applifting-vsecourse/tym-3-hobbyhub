@@ -8,7 +8,7 @@ export const EMAIL_KINDS = [
   'NOTIFICATION',
   // ADR-0024: a new administrator sets their password.
   'ADMIN_INVITATION',
-  // #296, ADR-0037: the link to join a group; the address may have no account.
+  // #296, ADR-0045: the link to join a group; the address may have no account.
   'GROUP_INVITATION',
 ] as const;
 export type EmailKind = (typeof EMAIL_KINDS)[number];
@@ -28,7 +28,7 @@ export type EmailRecipient =
   | { recipientId: string; administratorId?: never }
   | { administratorId: string; recipientId?: never };
 
-// #296, ADR-0037: a group invitation to an address that has no account yet is
+// #296, ADR-0045: a group invitation to an address that has no account yet is
 // nobody's; the CHECK `email_delivery_one_recipient` allows it for this kind
 // only.
 type NobodysEmail = {

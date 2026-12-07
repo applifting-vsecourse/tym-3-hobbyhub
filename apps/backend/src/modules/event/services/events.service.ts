@@ -24,6 +24,7 @@ import {
   EventRuleViolation,
   eventRuleViolations,
   EventSeatFacts,
+  ExternalSpotsChange,
   externalSpotsViolations,
   GROUP_EVENTS_PAGE_SIZE,
   GroupEventPage,
@@ -64,11 +65,16 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 
+// #320: the same words for a new event, an edit and the participants page.
+const EXTERNAL_GROUPS_MESSAGE =
+  'externalGroups must not hold more people than externalOccupiedSpots';
+
 const VIOLATION_MESSAGES: Record<EventRuleViolation, string> = {
   START_NOT_IN_FUTURE: 'startAt must be in the future',
   END_NOT_AFTER_START: 'endAt must be after startAt',
   MIN_ABOVE_MAX: 'minParticipants must not exceed maxParticipants',
   OCCUPIED_ABOVE_MAX: 'externalOccupiedSpots must not exceed maxParticipants',
+  EXTERNAL_GROUPS_ABOVE_OCCUPIED: EXTERNAL_GROUPS_MESSAGE,
   NOTE_WITHOUT_AMOUNT: 'contributionNote requires contributionAmount',
   POSITION_INCOMPLETE:
     'location.latitude and location.longitude must be sent together',
@@ -79,6 +85,7 @@ const CHANGE_VIOLATION_MESSAGES: Record<EventChangeViolation, string> = {
   EVENT_NOT_CHANGEABLE: 'The event has started or can no longer be edited',
   EVENT_NOT_CANCELLABLE: 'Only an event that has not started can be cancelled',
   MAX_BELOW_OCCUPIED: 'maxParticipants must not be below the occupied seats',
+  EXTERNAL_GROUPS_ABOVE_OCCUPIED: EXTERNAL_GROUPS_MESSAGE,
   VENUE_KIND_CHANGED: 'An online event cannot become a place, or the reverse',
   LOCATION_REQUIRED: 'location is required for an event at a place',
   LOCATION_NOT_ALLOWED: 'an online event has no location',
@@ -276,9 +283,14 @@ export class EventsService {
         },
         now,
       ).map((violation) => CHANGE_VIOLATION_MESSAGES[violation]),
-      ...eventRuleViolations(data, now).map(
-        (violation) => VIOLATION_MESSAGES[violation],
-      ),
+      // #320: an edit without groups keeps the event's, which must still fit.
+      ...eventRuleViolations(
+        {
+          ...data,
+          externalGroups: data.externalGroups ?? event.externalGroups,
+        },
+        now,
+      ).map((violation) => VIOLATION_MESSAGES[violation]),
     ];
     if (violations.length > 0) throw new BadRequestException(violations);
     if (
@@ -364,25 +376,23 @@ export class EventsService {
   }
 
   // F-05.6: the seats taken outside the app, changed on the participants page
-  // by any of the organizers. The people who go hear nothing: who goes is
-  // unchanged for them. Those watching a full event do (#232).
+  // by any of the organizers, and with them who those people are (#320; left
+  // out, the event keeps its groups). The people who go hear nothing: who goes
+  // is unchanged for them. Those watching a full event do (#232).
   async updateExternalOccupiedSpots(
     user: Identity,
     id: string,
-    externalOccupiedSpots: number,
+    change: ExternalSpotsChange,
     now: Date = new Date(),
   ): Promise<Event> {
     const event = await this.getManagedEvent(user, id);
-    const violations = externalSpotsViolations(
-      event,
-      externalOccupiedSpots,
-      now,
-    );
+    const violations = externalSpotsViolations(event, change, now);
     if (violations.length > 0) throw changeViolationsError(violations);
-    // The write repeats the check: a seat may have been approved meanwhile.
+    // The write repeats the checks: a seat may have been approved, or the
+    // groups changed by another organizer, meanwhile.
     const result = await this.eventRepository.updateExternalOccupiedSpots(
       id,
-      externalOccupiedSpots,
+      change,
       now,
     );
     if (!result.ok) throw changeViolationsError([result.violation]);
@@ -816,8 +826,11 @@ export class EventsService {
     return this.eventRepository.listForAdministration(query);
   }
 
-  async getEventForAdministration(id: string): Promise<AdminEventDetail> {
-    const detail = await this.eventRepository.getAdministrationDetail(id);
+  async getEventForAdministration(
+    id: string,
+    now: Date = new Date(),
+  ): Promise<AdminEventDetail> {
+    const detail = await this.eventRepository.getAdministrationDetail(id, now);
     if (!detail) throw new NotFoundException('Event not found');
     return detail;
   }

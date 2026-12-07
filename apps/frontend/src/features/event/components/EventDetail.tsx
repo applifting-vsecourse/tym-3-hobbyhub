@@ -8,6 +8,7 @@ import { ActivityIcon, isActivityKey } from "@/components/hobbyhub/ActivityIcon"
 import { missingCount } from "@/components/hobbyhub/capacity"
 import { EventPhoto } from "@/components/hobbyhub/EventPhoto"
 import { eventPhotoSrc } from "@/components/hobbyhub/eventPhotoSource"
+import { PremiumMedal } from "@/components/hobbyhub/PremiumBadge"
 import { RatingScore } from "@/components/hobbyhub/RatingScore"
 import { RosterSeats } from "@/components/hobbyhub/RosterSeats"
 import { StatusBadge } from "@/components/hobbyhub/StatusBadge"
@@ -78,6 +79,11 @@ type EventDetailProps = {
    * rating period is on; then that they have rated. Under the event's state.
    */
   ratingPrompt?: ReactNode
+  /**
+   * #303: the quiet offer of premium for the main organizer, under the roster
+   * card (never inside it: no card in a card).
+   */
+  premiumTeaser?: ReactNode
   /** Injectable so "today" and "over" are stable in tests. */
   now?: Date
 }
@@ -122,6 +128,7 @@ export function EventDetail({
   publicPlace,
   reportAction,
   ratingPrompt,
+  premiumTeaser,
   now = new Date(),
 }: EventDetailProps) {
   const { t, i18n } = useTranslation()
@@ -194,8 +201,8 @@ export function EventDetail({
             {event.visibility === "GROUP_ONLY" ? (
               <StatusBadge status="neutral">{t("events.detail.groupOnly")}</StatusBadge>
             ) : null}
-            {/* #300: paid promotion is labelled for everyone (visibility matrix). */}
-            {event.isPromoted ? (
+            {/* #300, #298: paid promotion is labelled for everyone (visibility matrix). */}
+            {event.isPromoted || event.isTopped ? (
               <StatusBadge status="neutral">{t("events.detail.promoted")}</StatusBadge>
             ) : null}
             {/* #301: only the people on it and those with the invite link get here. */}
@@ -350,6 +357,17 @@ export function EventDetail({
                   ),
                 }}
               />
+              {/* #303, ADR-0041: no avatar here, so the medal of the badge alone. */}
+              {event.isOrganizerPremium ? (
+                <>
+                  {" "}
+                  <PremiumMedal
+                    size="sm"
+                    surface="dark"
+                    className="align-middle"
+                  />
+                </>
+              ) : null}
             </p>
             {event.group ? (
               <p className="typo-small text-signal-soft">
@@ -367,6 +385,7 @@ export function EventDetail({
             {isHidden ? null : inviteLink}
           </div>
         </aside>
+        {premiumTeaser}
       </div>
 
       <div className="flex flex-col gap-8 lg:col-start-1 lg:row-start-2">
@@ -436,6 +455,13 @@ export function EventDetail({
                     included: stats.included,
                     total: stats.total,
                   })}
+                </p>
+              ) : null}
+              {/* ADR-0039: the median never mixes app participants with the
+                  people outside the app; this is when it leaves the latter out. */}
+              {stats.medianAge !== null && stats.medianAgeIncluded < stats.included ? (
+                <p className="typo-small text-muted-foreground">
+                  {t("events.detail.stats.medianFromApp", { count: stats.medianAgeIncluded })}
                 </p>
               ) : null}
             </>

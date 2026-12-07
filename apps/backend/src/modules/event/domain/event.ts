@@ -37,6 +37,40 @@ export const EVENT_PLACE_NAME_MAX_LENGTH = 200;
 // A sanity cap, not a business rule: the roster is drawn seat by seat.
 export const EVENT_PARTICIPANTS_LIMIT = 500;
 
+// #320, ADR-0039: who the people outside the app are, as far as the organizer
+// says, in groups such as "3× muž, 25 let". Age at the event, from 18 like an
+// account (F-10.3); someone the organizer knows less of stays unknown. Same
+// limits as the CHECK constraints of `event_external_group`; the number of
+// groups is a sanity cap.
+export const EXTERNAL_GROUP_AGE_MIN = 18;
+export const EXTERNAL_GROUP_AGE_MAX = 99;
+export const EXTERNAL_GROUP_COUNT_MIN = 1;
+export const EXTERNAL_GROUP_COUNT_MAX = EVENT_PARTICIPANTS_LIMIT;
+export const EXTERNAL_GROUPS_MAX = 50;
+
+export type ExternalGroup = {
+  gender: Gender;
+  age: number;
+  count: number;
+};
+
+/** How many people the groups hold in all. */
+export const externalGroupsTotal = (groups: readonly ExternalGroup[]): number =>
+  groups.reduce((total, group) => total + group.count, 0);
+
+export type ExternalGroupsViolation = 'EXTERNAL_GROUPS_ABOVE_OCCUPIED';
+
+// #320: the groups describe the seats taken outside the app, so they never
+// hold more people than there are such seats. Fewer is fine: the rest is
+// unknown.
+export const externalGroupsViolations = (
+  externalOccupiedSpots: number,
+  groups: readonly ExternalGroup[],
+): ExternalGroupsViolation[] =>
+  externalGroupsTotal(groups) > externalOccupiedSpots
+    ? ['EXTERNAL_GROUPS_ABOVE_OCCUPIED']
+    : [];
+
 export type EventStatus =
   'DRAFT' | 'PUBLISHED' | 'CANCELLED' | 'FINISHED' | 'NOT_HELD';
 export type EventVisibility = 'PUBLIC' | 'GROUP_ONLY' | 'PRIVATE';
@@ -132,6 +166,8 @@ export const spotBecameFree = ({
 
 export type Event = Occupancy & {
   id: string;
+  // #320, ADR-0039: who the people outside the app are; organizers only.
+  externalGroups: ExternalGroup[];
   title: string;
   description: string;
   equipment: string | null;
@@ -290,6 +326,9 @@ export type CreateEventData = {
   minParticipants: number;
   maxParticipants: number;
   externalOccupiedSpots: number;
+  // #320: replaces the whole composition when sent. Left out, a new event has
+  // none and an edit keeps what the event has.
+  externalGroups?: ExternalGroup[];
   contributionAmount?: number;
   contributionNote?: string;
   contact?: string;
@@ -305,6 +344,7 @@ export type EventRuleViolation =
   | 'END_NOT_AFTER_START'
   | 'MIN_ABOVE_MAX'
   | 'OCCUPIED_ABOVE_MAX'
+  | ExternalGroupsViolation
   | 'NOTE_WITHOUT_AMOUNT'
   | 'POSITION_INCOMPLETE';
 
@@ -318,6 +358,7 @@ export const eventRuleViolations = (
     | 'minParticipants'
     | 'maxParticipants'
     | 'externalOccupiedSpots'
+    | 'externalGroups'
     | 'contributionAmount'
     | 'contributionNote'
   > & {
@@ -338,6 +379,14 @@ export const eventRuleViolations = (
   if (data.externalOccupiedSpots > data.maxParticipants) {
     violations.push('OCCUPIED_ABOVE_MAX');
   }
+  // An edit that leaves the groups out is checked with the event's own ones
+  // (the service passes them in).
+  violations.push(
+    ...externalGroupsViolations(
+      data.externalOccupiedSpots,
+      data.externalGroups ?? [],
+    ),
+  );
   if (
     data.contributionNote !== undefined &&
     data.contributionAmount === undefined
@@ -374,6 +423,7 @@ export type EventChangeViolation =
   | 'EVENT_NOT_CHANGEABLE'
   | 'EVENT_NOT_CANCELLABLE'
   | 'MAX_BELOW_OCCUPIED'
+  | ExternalGroupsViolation
   | 'VENUE_KIND_CHANGED'
   | 'LOCATION_REQUIRED'
   | 'LOCATION_NOT_ALLOWED';
@@ -438,28 +488,57 @@ export const eventChangeViolations = (
   return violations;
 };
 
+// F-05.6, #320: a new number of seats outside the app, and who those people
+// are; groups left out keep the event's own.
+// Either may be left out: groups alone are checked against the seats the event
+// has when they are written, so they never undo a number changed meanwhile.
+export type ExternalSpotsChange = {
+  externalOccupiedSpots?: number;
+  externalGroups?: ExternalGroup[];
+};
+
 // F-05.6: the organizer keeps the seats of people outside the app up to date
 // after creating the event. The same boundary as an edit, and the same rule
-// for the seats: outside plus approved never above the maximum.
+// for the seats: outside plus approved never above the maximum. #320: the
+// composition (the new one, or the event's own when it is left out) has to
+// fit into the new number.
 export const externalSpotsViolations = (
   event: Pick<
     Event,
-    'status' | 'startAt' | 'maxParticipants' | 'approvedCount' | 'isHidden'
+    | 'status'
+    | 'startAt'
+    | 'maxParticipants'
+    | 'approvedCount'
+    | 'isHidden'
+    | 'externalGroups'
+    | 'externalOccupiedSpots'
   >,
-  externalOccupiedSpots: number,
+  change: ExternalSpotsChange,
   now: Date,
 ): Extract<
   EventChangeViolation,
-  'EVENT_HIDDEN' | 'EVENT_NOT_CHANGEABLE' | 'MAX_BELOW_OCCUPIED'
+  | 'EVENT_HIDDEN'
+  | 'EVENT_NOT_CHANGEABLE'
+  | 'MAX_BELOW_OCCUPIED'
+  | 'EXTERNAL_GROUPS_ABOVE_OCCUPIED'
 >[] => {
   if (event.isHidden) return ['EVENT_HIDDEN'];
   const changeable =
     (event.status === 'DRAFT' || event.status === 'PUBLISHED') &&
     !hasStarted(event, now);
   if (!changeable) return ['EVENT_NOT_CHANGEABLE'];
-  return externalOccupiedSpots + event.approvedCount > event.maxParticipants
-    ? ['MAX_BELOW_OCCUPIED']
-    : [];
+  const seats = change.externalOccupiedSpots ?? event.externalOccupiedSpots;
+  return [
+    // A number left out is not a change of the seats, so not checked again.
+    ...(change.externalOccupiedSpots !== undefined &&
+    change.externalOccupiedSpots + event.approvedCount > event.maxParticipants
+      ? (['MAX_BELOW_OCCUPIED'] as const)
+      : []),
+    ...externalGroupsViolations(
+      seats,
+      change.externalGroups ?? event.externalGroups,
+    ),
+  ];
 };
 
 // Who an edit or a cancellation concerns (F-09.3, ADR-0015): the approved
@@ -678,6 +757,9 @@ export type EventListItem = {
   // #300, ADR-0034: its organizer paid to have it sent to people. Everyone who
   // sees the event may know (visibility matrix).
   isPromoted: boolean;
+  // #298, ADR-0037: topped by its organizer and not started yet: first in the
+  // lists. Paid promotion too, so it is marked as one.
+  isTopped: boolean;
   // #301: a private event shows only on the lists of the people on it.
   visibility: EventVisibility;
 };
@@ -779,6 +861,11 @@ export type EventDetailWithFriends = {
   event: EventDetail;
   /** Absent for a visitor, who has no friends. */
   friends?: EventFriend[];
+  /**
+   * #303, ADR-0041: whether the main organizer has premium, for the badge by
+   * their name. Only for a signed-in viewer; a visitor never learns it.
+   */
+  isOrganizerPremium?: boolean;
 };
 
 /** Where the next page starts after `count` items from `offset`, of `total`. */
@@ -789,8 +876,9 @@ export const nextOffsetOf = (
 ): number | null =>
   count > 0 && offset + count < total ? offset + count : null;
 
-// Statistics are hidden below this many included participants, so nobody can
-// be picked out of them (F-06.7).
+// Statistics are hidden below this many included people, so nobody can be
+// picked out of them (F-06.7). Registered participants are included only from
+// this many of them on, whatever the people outside the app add (ADR-0039).
 export const MIN_STATS_PARTICIPANTS = 3;
 
 // A public detail also shows cancelled and over events, never drafts.
@@ -798,13 +886,19 @@ export type PublicEventStatus =
   'PUBLISHED' | 'CANCELLED' | 'FINISHED' | 'NOT_HELD';
 export type Gender = 'MALE' | 'FEMALE';
 
-// Anonymized composition of the approved registered participants. People taken
-// along from outside the app are not counted, hence `included` out of `total`;
-// the gender split counts them as `unknown`, so it adds up to `total`.
+// Anonymized composition of the people on an event (ADR-0039): `included` is
+// how many the figures rest on, the people outside the app the organizer
+// described and, from three of them on, the registered participants with a
+// year of birth and a gender. Everyone else of the `total` taken seats is
+// `unknown` in the gender split, so it adds up to `total`.
 export type ParticipantStats = {
   included: number;
   total: number;
   medianAge: number | null;
+  // How many of the included people the median rests on: the registered
+  // participants once there are three of them, the people outside the app
+  // until then, never both (ADR-0039).
+  medianAgeIncluded: number;
   gender: { male: number; female: number; unknown: number } | null;
 };
 
@@ -903,6 +997,15 @@ export type AdminEventDetail = {
   hiddenBy: { id: string; name: string } | null;
   organizer: { id: string; name: string; email: string };
   group: { id: string; name: string } | null;
+  // #298, ADR-0037: whether, when and by whom the event was topped; `isActive`
+  // while it still puts the event first (published, until the start).
+  topping: {
+    toppedAt: Date;
+    toppedBy: { id: string; name: string };
+    isActive: boolean;
+    // #299, ADR-0038: paid for over the monthly limit.
+    isPaid: boolean;
+  } | null;
   participants: AdminEventParticipant[];
 };
 

@@ -4,12 +4,12 @@ import { screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
+import { goTo } from "@/lib/redirect"
 import { renderWithRouter } from "@/test/renderWithRouter"
 
 import { PremiumPage } from "@/features/premium/components/PremiumPage"
-import { goTo } from "@/features/premium/lib/redirect"
 
-vi.mock("@/features/premium/lib/redirect", () => ({ goTo: vi.fn() }))
+vi.mock("@/lib/redirect", () => ({ goTo: vi.fn() }))
 
 beforeEach(() => {
   vi.mocked(goTo).mockReset()
@@ -36,6 +36,7 @@ const NONE = {
   cancelAtPeriodEnd: false,
   cardLast4: null,
   price: PRICE,
+  teaserHiddenUntil: null,
 }
 const ACTIVE_BASE = {
   isPremium: true,
@@ -45,6 +46,7 @@ const ACTIVE_BASE = {
   cancelAtPeriodEnd: false,
   cardLast4: null,
   price: PRICE,
+  teaserHiddenUntil: null,
 }
 const ACTIVE = { ...ACTIVE_BASE, cardLast4: "4242" }
 
@@ -57,6 +59,7 @@ const PAID = {
   periodStart: "2030-01-15T12:00:00.000Z",
   periodEnd: END,
   createdAt: "2030-01-15T12:00:00.000Z",
+  event: null,
 }
 
 type Routes = Record<string, () => Response>
@@ -77,7 +80,11 @@ const server = (routes: Routes) => {
 }
 
 const renderPage = (
-  props: { checkoutResult?: string; onCheckoutHandled?: () => void; isStrict?: boolean } = {},
+  props: {
+    checkoutResult?: string
+    onCheckoutHandled?: (outcome: string | null) => void
+    isStrict?: boolean
+  } = {},
 ) => {
   const page = (
     <QueryClientProvider
@@ -117,7 +124,7 @@ describe("PremiumPage", () => {
       expect.objectContaining({ method: "POST", path: "subscription/checkout" }),
     )
     expect(
-      screen.getByText("Zatím jste za premium nic neplatili. Každá platba se objeví tady."),
+      screen.getByText("Zatím jste nic nezaplatili. Každá platba se objeví tady."),
     ).toBeInTheDocument()
   })
 
@@ -192,6 +199,8 @@ describe("PremiumPage", () => {
 
     expect(await screen.findByText(/^Zaplaceno\. Premium máte do/)).toBeInTheDocument()
     await waitFor(() => expect(onCheckoutHandled).toHaveBeenCalledTimes(1))
+    // #303: the outcome goes along, for the way back to an offer.
+    expect(onCheckoutHandled).toHaveBeenCalledWith("SUCCEEDED")
     const completes = sent.filter((request) => request.path === "subscription/checkout/complete")
     expect(completes).toEqual([
       expect.objectContaining({ body: JSON.stringify({ result: "signed.result" }) }),
@@ -316,5 +325,29 @@ describe("PremiumPage", () => {
     expect(
       await screen.findByText("Kartu se nepodařilo ověřit. Platíte dál původní kartou."),
     ).toBeInTheDocument()
+  })
+
+  it("lists a topping over the monthly limit among the payments, linked to its event", async () => {
+    server({
+      "GET subscription": () => json(200, ACTIVE),
+      "GET subscription/payments": () =>
+        json(200, [
+          {
+            ...PAID,
+            id: "pay2",
+            type: "EVENT_TOPPING",
+            amount: 2900,
+            periodStart: null,
+            periodEnd: null,
+            event: { id: "e1", title: "Čtvrteční florbal" },
+          },
+        ]),
+    })
+    await renderPage()
+
+    expect(
+      await screen.findByRole("link", { name: "Topování akce Čtvrteční florbal" }),
+    ).toHaveAttribute("href", "/events/e1")
+    expect(screen.getByText("29 Kč")).toBeInTheDocument()
   })
 })

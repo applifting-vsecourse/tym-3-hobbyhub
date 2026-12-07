@@ -191,6 +191,15 @@ export class NotificationResponseDto {
   })
   ratingPrompt!: NotificationRatingPromptDto | null;
 
+  @ApiProperty({
+    type: String,
+    format: 'date-time',
+    nullable: true,
+    description:
+      'PREMIUM_PAID, PREMIUM_RENEWED, PREMIUM_RENEWAL_FAILED, PREMIUM_ENDING: until when premium runs (#309)',
+  })
+  premiumUntil!: string | null;
+
   static fromDomain(notification: Notification): NotificationResponseDto {
     const { reminder, startsAt, occupancy, prompt, deadline } =
       notification.payload;
@@ -212,6 +221,7 @@ export class NotificationResponseDto {
           ? { kind: reminder, startsAt, occupancy: occupancy ?? null }
           : null,
       ratingPrompt: prompt && deadline ? { kind: prompt, deadline } : null,
+      premiumUntil: notification.payload.premiumUntil ?? null,
     };
   }
 }

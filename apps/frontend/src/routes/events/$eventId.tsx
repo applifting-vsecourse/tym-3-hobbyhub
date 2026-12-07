@@ -1,7 +1,9 @@
-import { useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { createFileRoute, Link, useLocation, useNavigate } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
+import { toast } from "sonner"
+import { z } from "zod"
 
 import { AppShell } from "@/app/AppShell"
 import { ROUTES } from "@/app/routes"
@@ -25,6 +27,8 @@ import { InterestAction } from "@/features/event-interest/components/InterestAct
 import { useToggleEventInterest } from "@/features/event-interest/hooks/useToggleEventInterest"
 import { useToggleFreeSpotWatch } from "@/features/event-interest/hooks/useToggleFreeSpotWatch"
 import { PromoteEventAction } from "@/features/event-promotion/components/PromoteEventAction"
+import { TopEventAction } from "@/features/event-topping/components/TopEventAction"
+import { ToppingCheckoutOutcome } from "@/features/event-topping/components/ToppingCheckoutOutcome"
 import { eventDetailQueryOptions } from "@/features/event/api/eventDetailQueryOptions"
 import { eventKeys } from "@/features/event/api/eventKeys"
 import type { EventDetail as EventDetailData } from "@/features/event/api/eventSchemas"
@@ -48,15 +52,31 @@ import {
   type RequestSheetStep,
 } from "@/features/participation-request/components/ParticipationRequestSheet"
 import { decisionMessageOf, ownSeatView } from "@/features/participation-request/lib/joinPanel"
-import { useIsPremium } from "@/features/premium/hooks/usePremium"
+import {
+  PromoteEventOffer,
+  PromotionTeaser,
+} from "@/features/premium/components/PremiumFeatureOffers"
+import { useSubscription } from "@/features/premium/hooks/usePremium"
+import {
+  clearPremiumReturn,
+  hasPaid,
+  peekPremiumReturn,
+} from "@/features/premium/lib/premiumReturn"
 import { eventRatingStateQueryOptions } from "@/features/rating/api/ratingQueryOptions"
 import { RateOrganizerPrompt } from "@/features/rating/components/RateOrganizerPrompt"
 import { RateParticipantsPrompt } from "@/features/rating/components/RateParticipantsPrompt"
 import { ReportAction } from "@/features/report/components/ReportAction"
 
+// #301: the invite link of a private event; #298: `top` offers topping right
+// after the event was created; #299: `checkout` is the signed result the
+// payment gateway sends the user back with after paying for a topping.
+const eventDetailSearchSchema = inviteSearchSchema.extend({
+  top: z.boolean().optional(),
+  checkout: z.string().optional(),
+})
+
 export const Route = createFileRoute("/events/$eventId")({
-  // #301: the invite link of a private event.
-  validateSearch: inviteSearchSchema,
+  validateSearch: eventDetailSearchSchema,
   component: EventDetailPage,
 })
 
@@ -74,8 +94,19 @@ const pinOf = (event: EventDetailData) => ({
 // a signed-in user asks to join right on the page (F-06.1).
 function EventDetailPage() {
   const { eventId } = Route.useParams()
-  const { invite } = Route.useSearch()
+  const { invite, top: isToppingOffered = false, checkout } = Route.useSearch()
   const navigate = useNavigate()
+  const navigateHere = Route.useNavigate()
+  // The offer is shown once; the invite link, if any, stays in the address.
+  const dropToppingOffer = useCallback(
+    () => void navigateHere({ search: (prev) => ({ ...prev, top: undefined }), replace: true }),
+    [navigateHere],
+  )
+  const dropCheckout = useCallback(
+    () =>
+      void navigateHere({ search: (prev) => ({ ...prev, checkout: undefined }), replace: true }),
+    [navigateHere],
+  )
   const { t, i18n } = useTranslation()
   const location = useLocation()
   const { user, isPending: isSessionPending } = useSession()
@@ -125,11 +156,40 @@ function EventDetailPage() {
   const isMainOrganizer = user !== null && user.id === event?.organizerId
   // #300: promoting is for the main organizer with premium; everyone else does
   // not see it. Asked only for them.
-  const hasPremium = useIsPremium({ isEnabled: isMainOrganizer })
+  const subscription = useSubscription({ isEnabled: isMainOrganizer })
+  const hasPremium = subscription?.isPremium ?? false
   const canPromote = isMainOrganizer && hasPremium
+  // #303: without premium the same button offers it; only once it is known,
+  // so a member never sees the offer flash by. Not on a private or hidden
+  // event, which is not promoted.
+  const canOfferPromotion =
+    isMainOrganizer && subscription !== undefined && !hasPremium && !isPrivate && !isHidden
   // F-05.10: edit and cancel only for the organizer, and only until the start.
   const hasOrganizerActions =
     isMainOrganizer && event?.status === "PUBLISHED" && event.startAt > new Date()
+  // #303, ADR-0041: the card under the roster, unless it was closed this week.
+  const teaserHiddenUntil = subscription?.teaserHiddenUntil
+  const hasPromotionTeaser =
+    canOfferPromotion &&
+    hasOrganizerActions &&
+    (teaserHiddenUntil == null || teaserHiddenUntil <= new Date())
+  // #303: back from paying for premium to promote this event: the promotion
+  // opens at once; a payment that did not go through is said so.
+  const [premiumReturn] = useState(() => peekPremiumReturn(location.href, "promote"))
+  const hasJustPaid = premiumReturn !== null && hasPaid(premiumReturn.outcome)
+  useEffect(() => {
+    if (!premiumReturn) return
+    clearPremiumReturn()
+    // One toast however often the effect runs (StrictMode).
+    const id = "premium-return"
+    if (hasPaid(premiumReturn.outcome)) {
+      toast.success(t("eventPromotion.offer.returned"), { id })
+    } else if (premiumReturn.outcome === "CANCELLED") {
+      toast(t("premium.featureOffer.returned.cancelled"), { id })
+    } else {
+      toast.error(t("premium.featureOffer.returned.failed"), { id })
+    }
+  }, [premiumReturn, t])
   // #301: the invite link of a private event, for any of its organizers until
   // it ends.
   const inviteAction =
@@ -298,6 +358,16 @@ function EventDetailPage() {
           to={ROUTES.events}
           label={t("events.detail.back")}
         />
+        {user ? (
+          <ToppingCheckoutOutcome
+            // Rendered whether or not the address holds a result: it keeps
+            // what came of it once the result is dropped from the address.
+            key={eventId}
+            result={checkout}
+            onHandled={dropCheckout}
+            className="mb-6"
+          />
+        ) : null}
         {eventQuery.isPending ? (
           <div className="flex justify-center py-16">
             <Loader
@@ -348,6 +418,7 @@ function EventDetailPage() {
                 />
               ) : undefined
             }
+            premiumTeaser={hasPromotionTeaser ? <PromotionTeaser /> : undefined}
             organizerActions={
               hasOrganizerActions && user ? (
                 <OrganizerActions
@@ -355,9 +426,10 @@ function EventDetailPage() {
                   canEdit={!isHidden}
                   surface="dark"
                   promoteAction={
-                    inviteAction || canPromote ? (
+                    inviteAction || canPromote || canOfferPromotion ? (
                       // The premium tools together: the invite link of a
-                      // private event (#301), then the promotion (#300).
+                      // private event (#301), then the promotion (#300), or
+                      // its offer to someone without premium (#303).
                       <>
                         {inviteAction}
                         {canPromote ? (
@@ -366,9 +438,25 @@ function EventDetailPage() {
                             userId={user.id}
                             surface="dark"
                             onPromoted={() => void refreshEvent()}
+                            isInitiallyOpen={hasJustPaid}
                           />
+                        ) : canOfferPromotion ? (
+                          <PromoteEventOffer surface="dark" />
                         ) : null}
                       </>
+                    ) : undefined
+                  }
+                  topAction={
+                    // #298, ADR-0037: only an event the public list can show.
+                    // Without premium it leads to the offer (DESIGN.md).
+                    !isHidden && eventQuery.data.visibility === "PUBLIC" ? (
+                      <TopEventAction
+                        event={eventQuery.data}
+                        userId={user.id}
+                        isOffered={isToppingOffered}
+                        onOfferShown={dropToppingOffer}
+                        surface="dark"
+                      />
                     ) : undefined
                   }
                 />

@@ -25,7 +25,7 @@ import { MyGroupInvitationResponseDto } from './dto/my-group-invitation.response
 import { groupInvitationsValidationPipe } from './group-invitations-validation.pipe';
 import { ApiGroupInvite, GroupInvite } from './group-invite.decorator';
 
-// #296, ADR-0037: an admin of a group (ADR-0007) invites one person by
+// #296, ADR-0045: an admin of a group (ADR-0007) invites one person by
 // e-mail; the invited person accepts or declines on the group's page.
 @ApiTags('group-invitations')
 @Controller('groups/:groupId/invitations')

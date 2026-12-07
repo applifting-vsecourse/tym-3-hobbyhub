@@ -12,7 +12,7 @@ import {
 
 export const GROUP_INVITATION_SUBJECT = 'Pozvánka do skupiny na HobbyHubu';
 
-// #296, ADR-0037: an admin of a group invited this address. Like every e-mail
+// #296, ADR-0045: an admin of a group invited this address. Like every e-mail
 // it names neither the group nor who invited: both are behind the link.
 export interface GroupInvitationProps {
   url: string;
@@ -28,9 +28,9 @@ export const GroupInvitation = ({
     heading="Pozvánka do skupiny"
   >
     <Text style={paragraph}>
-      Správce jedné skupiny na HobbyHubu tě zve, aby ses k nim přidal(a).
-      Klikni na tlačítko, podívej se na skupinu a pozvánku přijmi, nebo odmítni.
-      Pokud ještě nemáš účet, po registraci tě odkaz vrátí zpátky ke skupině.
+      Správce jedné skupiny na HobbyHubu tě zve, aby ses k nim přidal(a). Klikni
+      na tlačítko, podívej se na skupinu a pozvánku přijmi, nebo odmítni. Pokud
+      ještě nemáš účet, po registraci tě odkaz vrátí zpátky ke skupině.
     </Text>
     <PrimaryButton href={url}>Zobrazit pozvánku</PrimaryButton>
     <Text style={callout}>

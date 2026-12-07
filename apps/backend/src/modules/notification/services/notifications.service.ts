@@ -9,6 +9,7 @@ import {
   NotificationPage,
   NotificationPayload,
   Page,
+  PremiumNotificationType,
   RatingPromptKind,
   recipientsExcept,
   ReminderOccupancy,
@@ -413,7 +414,7 @@ export class NotificationsService {
     });
   }
 
-  // #296, ADR-0037: the invited person, when the address has an account. The
+  // #296, ADR-0045: the invited person, when the address has an account. The
   // bell only: the invitation sends its own e-mail with the link, so this
   // type makes none (`notificationEmailOf` has no draft for it).
   notifyGroupInvitation(input: {
@@ -481,6 +482,26 @@ export class NotificationsService {
     });
   }
 
+  // #302, ADR-0044: both of a pair chose "Chci hrát spolu" and became friends.
+  // Each hears of the other; only the bell, no e-mail.
+  async notifyPartnerMatch(input: {
+    pair: readonly [Who, Who];
+  }): Promise<void> {
+    const [one, other] = input.pair;
+    await Promise.all([
+      this.record({
+        type: 'PARTNER_MATCH',
+        recipientIds: recipientsExcept([one.id], other.id),
+        actorId: other.id,
+      }),
+      this.record({
+        type: 'PARTNER_MATCH',
+        recipientIds: recipientsExcept([other.id], one.id),
+        actorId: one.id,
+      }),
+    ]);
+  }
+
   // #228: a withdrawn request takes its notification away (ADR-0026). An
   // e-mail already queued stays: it names nobody and leads to the tab.
   async removeFriendRequestNotifications(
@@ -494,6 +515,25 @@ export class NotificationsService {
         error instanceof Error ? error.stack : String(error),
       );
     }
+  }
+
+  // #309, ADR-0042: something happened to the owner's own premium. Nobody
+  // caused it and only the owner hears of it. The caller tells only once per
+  // payment, card or period; `premiumUntil` is the end of the paid period,
+  // none for a new card.
+  async notifyPremium(input: {
+    type: PremiumNotificationType;
+    owner: Who;
+    premiumUntil: Date | null;
+  }): Promise<void> {
+    await this.record({
+      type: input.type,
+      recipientIds: [input.owner.id],
+      actorId: null,
+      payload: input.premiumUntil
+        ? { premiumUntil: input.premiumUntil.toISOString() }
+        : {},
+    });
   }
 
   // #228: the recipient decided the request, wherever: its notification is
