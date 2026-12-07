@@ -32,7 +32,10 @@ type PartnerFinderProps = {
   renderSafety: RenderSafety
   premiumBenefits: ReactNode
   /** The offer of premium; the premium feature owns the sheet. */
-  renderPremiumOffer: (sheet: { isOpen: boolean; onOpenChange: (open: boolean) => void }) => ReactNode
+  renderPremiumOffer: (sheet: {
+    isOpen: boolean
+    onOpenChange: (open: boolean) => void
+  }) => ReactNode
 }
 
 function ErrorState({ onRetry }: { onRetry: () => void }) {
