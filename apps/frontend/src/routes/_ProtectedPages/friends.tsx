@@ -10,6 +10,7 @@ import { useSession } from "@/features/auth/hooks/useSession"
 import { FriendsEvents, FriendsEventsPreview } from "@/features/event/components/FriendsEvents"
 import { FriendsSection } from "@/features/friendship/components/FriendsSection"
 import { friendsSearchSchema } from "@/features/friendship/lib/friendsSearch"
+import { PartnerEntry } from "@/features/partner/components/PartnerEntry"
 
 export const Route = createFileRoute("/_ProtectedPages/friends")({
   component: FriendsPage,
@@ -46,6 +47,7 @@ function FriendsPage() {
           tab={tab}
           sort={sort}
           search={{ text: q, typed, onTypedChange: setTyped }}
+          partnerEntry={<PartnerEntry />}
           // #226: the events of my friends; the event feature owns them.
           friendsEvents={
             user
