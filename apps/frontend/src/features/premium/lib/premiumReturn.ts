@@ -6,7 +6,7 @@ import { checkoutOutcomeSchema, type CheckoutOutcome } from "@/features/premium/
  * #303: the premium features a user without premium is offered, and comes
  * back to after paying.
  */
-export const PREMIUM_OFFER_FEATURES = ["promote", "private"] as const
+export const PREMIUM_OFFER_FEATURES = ["promote", "private", "top"] as const
 export type PremiumOfferFeature = (typeof PREMIUM_OFFER_FEATURES)[number]
 
 // The tab's own storage: it survives the trip to the gateway and back in the

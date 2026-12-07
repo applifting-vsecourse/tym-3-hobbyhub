@@ -1,7 +1,8 @@
 import { useId, useState } from "react"
-import { Check, Loader2, X } from "lucide-react"
+import { Loader2, MapPin, UserRound, UsersRound, X, type LucideIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
+import { PremiumFacts } from "@/components/hobbyhub/PremiumFacts"
 import { ResponsiveSheet } from "@/components/hobbyhub/ResponsiveSheet"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
@@ -16,12 +17,18 @@ type PartnerOptInSheetProps = {
   onOpenChange: (open: boolean) => void
 }
 
-const SEEN = ["profile", "distance", "groups"] as const
+const SEEN: { icon: LucideIcon; key: "profile" | "distance" | "groups" }[] = [
+  { icon: UserRound, key: "profile" },
+  { icon: MapPin, key: "distance" },
+  { icon: UsersRound, key: "groups" },
+]
 const NEVER = ["home", "skipped"] as const
 
 /**
  * Zapnutí (#302): the consent to be in the deck of others, with what they
- * will and will never see, and the switch for showing the gender.
+ * will and will never see, and the switch for showing the gender. Najdi
+ * parťáka is a premium feature, so its sheet is the premium one: the gold
+ * header, and gold icons by what others see (DESIGN.md).
  */
 export function PartnerOptInSheet({ settings, isOpen, onOpenChange }: PartnerOptInSheetProps) {
   const { t } = useTranslation()
@@ -34,6 +41,7 @@ export function PartnerOptInSheet({ settings, isOpen, onOpenChange }: PartnerOpt
       isOpen={isOpen}
       onOpenChange={onOpenChange}
       title={t("partners.optIn.title")}
+      premium={{ text: t("partners.entry.text") }}
       footer={
         <>
           <Button
@@ -61,35 +69,27 @@ export function PartnerOptInSheet({ settings, isOpen, onOpenChange }: PartnerOpt
         </>
       }
     >
-      <div className="flex flex-col gap-5 pb-1">
-        <section className="flex flex-col gap-2">
+      <div className="flex flex-col gap-4 pb-1">
+        <section className="flex flex-col gap-3">
           <h3 className="typo-label text-muted-foreground">{t("partners.optIn.seen")}</h3>
-          <ul className="flex flex-col gap-2">
-            {SEEN.map((key) => (
-              <li
-                key={key}
-                className="flex gap-2.5 typo-body text-foreground"
-              >
-                <Check
-                  aria-hidden
-                  className="mt-0.5 size-5 shrink-0 text-success"
-                />
-                {t(`partners.optIn.seenItems.${key}`)}
-              </li>
-            ))}
-          </ul>
+          <PremiumFacts
+            facts={SEEN.map(({ icon, key }) => ({
+              icon,
+              text: t(`partners.optIn.seenItems.${key}`),
+            }))}
+          />
         </section>
-        <section className="flex flex-col gap-2 border-t border-border pt-4">
+        <section className="flex flex-col gap-3 border-t border-border pt-4">
           <h3 className="typo-label text-muted-foreground">{t("partners.optIn.never")}</h3>
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col gap-3">
             {NEVER.map((key) => (
               <li
                 key={key}
-                className="flex gap-2.5 typo-body text-muted-foreground"
+                className="flex items-start gap-3 typo-body text-muted-foreground"
               >
                 <X
                   aria-hidden
-                  className="mt-0.5 size-5 shrink-0"
+                  className="size-5 shrink-0"
                 />
                 {t(`partners.optIn.neverItems.${key}`)}
               </li>

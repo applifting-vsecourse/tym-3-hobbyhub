@@ -744,6 +744,9 @@
     "loadError": "Topování se nepodařilo načíst.",
     "loading": "Načítáme topování",
     "noPremium": "Topování je součástí HobbyHub Premium: s ním můžete topovat 3 akce měsíčně.",
+    "offer": {
+      "returned": "Premium je aktivní. Teď můžete akci topovat."
+    },
     "once": "Každou akci jde topovat jen jednou. Když ji pak zrušíte, topování se nevrací.",
     "open": "Topovat akci",
     "openTopped": "Topování akce",

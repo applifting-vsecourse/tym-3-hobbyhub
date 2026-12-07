@@ -57,6 +57,7 @@ import { decisionMessageOf, ownSeatView } from "@/features/participation-request
 import {
   PromoteEventOffer,
   PromotionTeaser,
+  TopEventOffer,
 } from "@/features/premium/components/PremiumFeatureOffers"
 import { useSubscription } from "@/features/premium/hooks/usePremium"
 import {
@@ -188,17 +189,36 @@ function EventDetailPage() {
     canOfferPromotion &&
     hasOrganizerActions &&
     (teaserHiddenUntil == null || teaserHiddenUntil <= new Date())
-  // #303: back from paying for premium to promote this event: the promotion
-  // opens at once; a payment that did not go through is said so.
-  const [premiumReturn] = useState(() => peekPremiumReturn(location.href, "promote"))
+  // #298: topping is for a public event the list can show. With premium it
+  // tops; without, the same button offers premium, once that is known (#303).
+  const isToppable = !isHidden && event?.visibility === "PUBLIC"
+  const canOfferTopping = isMainOrganizer && isToppable && subscription !== undefined && !hasPremium
+  // Right after creating the event, someone without premium is not pushed
+  // the offer: the button among the tools stays. Only the flag goes.
+  useEffect(() => {
+    if (isToppingOffered && canOfferTopping) dropToppingOffer()
+  }, [isToppingOffered, canOfferTopping, dropToppingOffer])
+  // #303: back from paying for premium to promote or top this event: the
+  // feature opens at once; a payment that did not go through is said so.
+  const [premiumReturn] = useState(
+    () => peekPremiumReturn(location.href, "promote") ?? peekPremiumReturn(location.href, "top"),
+  )
   const hasJustPaid = premiumReturn !== null && hasPaid(premiumReturn.outcome)
+  const hasJustPaidToTop = hasJustPaid && premiumReturn.feature === "top"
   useEffect(() => {
     if (!premiumReturn) return
     clearPremiumReturn()
     // One toast however often the effect runs (StrictMode).
     const id = "premium-return"
     if (hasPaid(premiumReturn.outcome)) {
-      toast.success(t("eventPromotion.offer.returned"), { id })
+      toast.success(
+        t(
+          premiumReturn.feature === "top"
+            ? "eventTopping.offer.returned"
+            : "eventPromotion.offer.returned",
+        ),
+        { id },
+      )
     } else if (premiumReturn.outcome === "CANCELLED") {
       toast(t("premium.featureOffer.returned.cancelled"), { id })
     } else {
@@ -472,7 +492,7 @@ function EventDetailPage() {
                             userId={user.id}
                             surface="dark"
                             onPromoted={() => void refreshEvent()}
-                            isInitiallyOpen={hasJustPaid}
+                            isInitiallyOpen={hasJustPaid && !hasJustPaidToTop}
                           />
                         ) : canOfferPromotion ? (
                           <PromoteEventOffer surface="dark" />
@@ -482,13 +502,18 @@ function EventDetailPage() {
                   }
                   topAction={
                     // #298, ADR-0037: only an event the public list can show.
-                    // Without premium it leads to the offer (DESIGN.md).
-                    !isHidden && eventQuery.data.visibility === "PUBLIC" ? (
+                    // Without premium the same offer as promoting (#303).
+                    isToppable && hasPremium ? (
                       <TopEventAction
                         event={eventQuery.data}
                         userId={user.id}
-                        isOffered={isToppingOffered}
+                        isOffered={isToppingOffered || hasJustPaidToTop}
                         onOfferShown={dropToppingOffer}
+                        surface="dark"
+                      />
+                    ) : canOfferTopping ? (
+                      <TopEventOffer
+                        startAt={eventQuery.data.startAt}
                         surface="dark"
                       />
                     ) : undefined

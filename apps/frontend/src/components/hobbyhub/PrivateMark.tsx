@@ -11,13 +11,14 @@ export function PrivateMark() {
   const label = t("hobbyhub.privateMark")
 
   // The space before it keeps the title and the label apart, on screen and in
-  // the accessible name alike.
+  // the accessible name alike. `relative` keeps the `sr-only` label at the
+  // lock, as in `PromotedMark`.
   return (
     <>
       {" "}
       <span
         title={label}
-        className="inline-flex align-[-0.125em] text-muted-foreground"
+        className="relative inline-flex align-[-0.125em] text-muted-foreground"
       >
         <Lock
           aria-hidden

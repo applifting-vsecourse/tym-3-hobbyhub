@@ -259,7 +259,7 @@ function EventStrip({
   card: (event: LandingEvent) => ReactNode
 }) {
   return (
-    <ul className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 md:grid md:snap-none md:grid-cols-2 md:gap-4 md:overflow-visible md:pb-0 xl:grid-cols-4 2xl:grid-cols-5">
+    <ul className="relative flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 md:grid md:snap-none md:grid-cols-2 md:gap-4 md:overflow-visible md:pb-0 xl:grid-cols-4 2xl:grid-cols-5">
       {events.map((event, index) => (
         <li
           key={event.id}

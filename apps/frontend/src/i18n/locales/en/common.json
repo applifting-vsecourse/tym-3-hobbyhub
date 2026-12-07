@@ -741,6 +741,9 @@
     "loadError": "The toppings could not be loaded.",
     "loading": "Loading toppings",
     "noPremium": "Topping comes with HobbyHub Premium: it lets you top 3 events a month.",
+    "offer": {
+      "returned": "Premium is on. You can top the event now."
+    },
     "once": "Each event can be topped only once. If you cancel it afterwards, the topping is not returned.",
     "open": "Top event",
     "openTopped": "Event topping",
