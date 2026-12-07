@@ -1,5 +1,7 @@
 import {
   EventPromotionState,
+  PAID_PROMOTION_VIOLATIONS,
+  PaidPromotionViolation,
   PROMOTION_MIN_SHOWN_COUNT,
   PROMOTION_VIOLATIONS,
   PromotionViolation,
@@ -20,6 +22,33 @@ export class PromotionRecipientsDto {
     description: `Null below ${PROMOTION_MIN_SHOWN_COUNT}, so a small number gives nobody away`,
   })
   count!: number | null;
+}
+
+export class PriceDto {
+  @ApiProperty({ description: 'In the smallest unit (haléře)', example: 2900 })
+  amount!: number;
+
+  @ApiProperty({ example: 'CZK' })
+  currency!: string;
+}
+
+// #334, ADR-0043: one more promotion for a price, once the month's are used.
+export class PaidPromotionOfferDto {
+  @ApiProperty({ type: PriceDto })
+  price!: PriceDto;
+
+  @ApiProperty({ description: 'Promotions over the limit per paid month' })
+  limit!: number;
+
+  @ApiProperty({ description: 'Promotions over the limit left to buy' })
+  remaining!: number;
+
+  @ApiProperty({
+    enum: PAID_PROMOTION_VIOLATIONS,
+    isArray: true,
+    description: 'Why one cannot be bought now; empty when it can',
+  })
+  violations!: PaidPromotionViolation[];
 }
 
 // #300, ADR-0034: the main organizer's own view. Numbers only: never who the
@@ -60,6 +89,9 @@ export class EventPromotionStateResponseDto {
   })
   periodEndsAt!: Date;
 
+  @ApiProperty({ type: PaidPromotionOfferDto })
+  paid!: PaidPromotionOfferDto;
+
   static fromDomain(
     state: EventPromotionState,
   ): EventPromotionStateResponseDto {
@@ -73,6 +105,15 @@ export class EventPromotionStateResponseDto {
       limit: state.limit,
       remaining: state.remaining,
       periodEndsAt: state.periodEndsAt,
+      paid: {
+        price: {
+          amount: state.paid.price.amount,
+          currency: state.paid.price.currency,
+        },
+        limit: state.paid.limit,
+        remaining: state.paid.remaining,
+        violations: state.paid.violations,
+      },
     };
   }
 }

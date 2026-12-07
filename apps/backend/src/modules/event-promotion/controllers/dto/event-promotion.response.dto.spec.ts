@@ -10,12 +10,19 @@ describe('EventPromotionStateResponseDto', () => {
       limit: 3,
       remaining: 3,
       periodEndsAt: new Date('2030-02-01T12:00:00Z'),
+      paid: {
+        price: { amount: 2900, currency: 'CZK' },
+        limit: 3,
+        remaining: 3,
+        violations: ['INCLUDED_PROMOTION_LEFT'],
+      },
       // What a careless mapping would let through.
       ...({ recipientIds: ['u2'] } as object),
     });
 
     expect(Object.keys(response).sort()).toEqual([
       'limit',
+      'paid',
       'periodEndsAt',
       'promotedAt',
       'recipients',

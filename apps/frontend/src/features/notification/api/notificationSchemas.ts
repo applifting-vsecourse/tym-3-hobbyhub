@@ -35,6 +35,8 @@ export const notificationTypeSchema = z.enum([
   "PREMIUM_CARD_CHANGED",
   // #302: both chose "Chci hrát spolu" in Najdi parťáka and are friends now.
   "PARTNER_MATCH",
+  // #329: an organizer wrote to the participants; the words are in `message`.
+  "EVENT_MESSAGE",
 ])
 
 // #175: the kinds the notification page filters by, as the server names them
@@ -80,6 +82,10 @@ export const notificationSchema = z.object({
   group: z.object({ id: z.string(), name: z.string() }).nullable(),
   friendRequest: z.object({ id: z.string(), status: friendRequestStatusSchema }).nullable(),
   decision: decisionSchema.nullable(),
+  /**
+   * The words of the organizer (REQUEST_DECIDED, EVENT_MESSAGE) or of the
+   * participant who cancelled. Plain text: never rendered as HTML.
+   */
   message: z.string().nullable(),
   changes: z.array(eventChangeSchema),
   /** EVENT_HIDDEN: why an administrator hid it; only the organizers' copy has it (#239). */

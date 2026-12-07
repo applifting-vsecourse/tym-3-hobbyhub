@@ -135,6 +135,15 @@ describe("MockCheckout", () => {
     ).toBeInTheDocument()
   })
 
+  // #334: a payment for an event says what it is for, in the user's language.
+  it("says the payment is for promoting an event", async () => {
+    server(json(200, { ...CHECKOUT, amount: 2900, purpose: "EVENT_PROMOTION" }))
+    await renderCheckout()
+
+    expect(await screen.findByText("HobbyHub – propagace akce")).toBeInTheDocument()
+    expect(screen.queryByText(/předplatné/)).not.toBeInTheDocument()
+  })
+
   // Review of #340: it said "předplatné na 1 měsíc" for a topping.
   it("says a topping is paid for, not premium", async () => {
     server(json(200, { ...CHECKOUT, amount: 2900, purpose: "EVENT_TOPPING" }))

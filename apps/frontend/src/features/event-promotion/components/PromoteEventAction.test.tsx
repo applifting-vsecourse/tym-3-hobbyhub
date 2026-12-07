@@ -6,13 +6,15 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import { eventPromotionStateSchema } from "@/features/event-promotion/api/eventPromotionSchemas"
 import { PromoteEventAction } from "@/features/event-promotion/components/PromoteEventAction"
 
-const { get, post, toast } = vi.hoisted(() => ({
+const { get, post, toast, goTo } = vi.hoisted(() => ({
   get: vi.fn(),
   post: vi.fn(),
   toast: { success: vi.fn() },
+  goTo: vi.fn(),
 }))
 vi.mock("@/lib/api-client", () => ({ api: { get, post } }))
 vi.mock("sonner", () => ({ toast }))
+vi.mock("@/lib/redirect", () => ({ goTo }))
 
 const NOW = new Date("2030-01-10T12:00:00Z")
 
@@ -24,6 +26,12 @@ const aState = (overrides: object = {}) => ({
   limit: 3,
   remaining: 2,
   periodEndsAt: "2030-02-01T12:00:00.000Z",
+  paid: {
+    price: { amount: 2900, currency: "CZK" },
+    limit: 3,
+    remaining: 3,
+    violations: ["INCLUDED_PROMOTION_LEFT"],
+  },
   ...overrides,
 })
 const answers = (state: object) => ({ json: () => Promise.resolve(state) })
@@ -38,7 +46,7 @@ const open = async (
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
     >
       <PromoteEventAction
-        event={{ id: "e1", startAt, isPromoted: false }}
+        event={{ id: "e1", title: "Nohejbal na Ladronce", startAt, isPromoted: false }}
         userId="u1"
         onPromoted={onPromoted}
         now={NOW}
@@ -135,6 +143,100 @@ describe("PromoteEventAction (#300)", () => {
 
     expect(await screen.findByText("Propagaci se nepodařilo načíst.")).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Zkusit znovu" })).toBeInTheDocument()
+  })
+})
+
+// #334, ADR-0043: once the month's are used, one more for a price (variant B).
+describe("PromoteEventAction over the monthly limit (#334)", () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  const spent = (paid: object = {}) =>
+    aState({
+      violations: ["LIMIT_REACHED"],
+      remaining: 0,
+      paid: {
+        price: { amount: 2900, currency: "CZK" },
+        limit: 3,
+        remaining: 3,
+        violations: [],
+        ...paid,
+      },
+    })
+  const button = (name: string | RegExp) => screen.getByRole("button", { name })
+
+  it("says the included ones are used and offers one more for a price", async () => {
+    await open(spent())
+
+    expect(await screen.findByText("lidí by dostalo pozvánku na vaši akci")).toBeInTheDocument()
+    expect(screen.getByText("12")).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        "Propagace v ceně jsou na tento měsíc využité. Další budete mít 1. února 2030.",
+      ),
+    ).toBeInTheDocument()
+    expect(screen.getByText("Nechcete čekat?")).toBeInTheDocument()
+    expect(screen.getByText(/Tuto akci můžete propagovat hned za 29\sKč/)).toBeInTheDocument()
+    // The limit of paid ones is no part of the offer.
+    expect(screen.queryByText(/nejvýš 3 akce/)).not.toBeInTheDocument()
+    expect(submit()).not.toBeInTheDocument()
+  })
+
+  it("sums the payment up and only then leaves for the gateway", async () => {
+    await open(spent())
+    await userEvent.click(await screen.findByRole("button", { name: "Pokračovat k platbě" }))
+
+    expect(screen.getByRole("heading", { name: "Shrnutí platby" })).toBeInTheDocument()
+    expect(screen.getByText(/^Nohejbal na Ladronce, /)).toBeInTheDocument()
+    expect(screen.getByText("12 lidí z okolí")).toBeInTheDocument()
+    expect(screen.getByText("označení „Propagovaná akce“")).toBeInTheDocument()
+    expect(screen.getByText(/peníze se nevracejí/)).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        "Za příplatek jde propagovat nejvýš 3 akce za měsíc, tento měsíc vám zbývají 3.",
+      ),
+    ).toBeInTheDocument()
+    expect(post).not.toHaveBeenCalled()
+
+    post.mockReturnValue(answers({ redirectUrl: "https://gateway.test/pay" }))
+    await userEvent.click(button(/Zaplatit 29\sKč/))
+
+    expect(post).toHaveBeenCalledWith("events/e1/promotion/checkout")
+    await waitFor(() => expect(goTo).toHaveBeenCalledWith("https://gateway.test/pay"))
+  })
+
+  it("goes back from the summary, and lets the offer be turned down", async () => {
+    await open(spent())
+    await userEvent.click(await screen.findByRole("button", { name: "Pokračovat k platbě" }))
+    await userEvent.click(button("Zpět"))
+
+    expect(await screen.findByText("Nechcete čekat?")).toBeInTheDocument()
+
+    await userEvent.click(button("Počkám na nový měsíc"))
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
+    expect(post).not.toHaveBeenCalled()
+  })
+
+  it("says when the payment could not start", async () => {
+    await open(spent())
+    await userEvent.click(await screen.findByRole("button", { name: "Pokračovat k platbě" }))
+    post.mockReturnValue({ json: () => Promise.reject(new Error("400")) })
+
+    await userEvent.click(button(/Zaplatit 29\sKč/))
+
+    expect(
+      await screen.findByText("Platbu se nepodařilo zahájit. Zkuste to prosím znovu."),
+    ).toBeInTheDocument()
+    expect(goTo).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ["TOO_FEW_RECIPIENTS", /méně než 5 lidem\. Za příplatek ji proto nenabízíme/],
+    ["PAID_LIMIT_REACHED", /využili všechny propagace v ceně i ty za příplatek/],
+  ])("offers nothing to buy with %s, and says why", async (violation, text) => {
+    await open(spent({ violations: [violation] }))
+
+    expect(await screen.findByText(text)).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Pokračovat k platbě" })).not.toBeInTheDocument()
   })
 })
 

@@ -66,6 +66,11 @@ describe("notificationText", () => {
       "Propagovaná akce: Čtvrteční florbal by tě mohla zajímat",
     ],
     [
+      "a message from the organizer (#329)",
+      aNotification({ type: "EVENT_MESSAGE", message: "Vezměte si sálovky." }),
+      "Honza_K posílá zprávu účastníkům akce Čtvrteční florbal",
+    ],
+    [
       "a cancelled event",
       aNotification({ type: "EVENT_CANCELLED" }),
       "Akce Čtvrteční florbal byla zrušena",
@@ -265,6 +270,13 @@ describe("notificationTarget", () => {
   })
 
   // #240: the reporter has no page of their reports; there is nowhere to go.
+  it("sends a participant to the event an organizer wrote about (#329)", () => {
+    expect(notificationTarget(aNotification({ type: "EVENT_MESSAGE" }))).toEqual({
+      kind: "event",
+      eventId: "e1",
+    })
+  })
+
   it("leads a dealt-with report nowhere", () => {
     expect(
       notificationTarget(aNotification({ type: "REPORT_RESOLVED", actor: null, event: null })),

@@ -5,6 +5,8 @@ import { api } from "@/lib/api-client"
 import { eventPromotionKeys } from "@/features/event-promotion/api/eventPromotionKeys"
 import {
   eventPromotionStateSchema,
+  promotionCheckoutCompletionSchema,
+  promotionCheckoutSchema,
   promotionUsageSchema,
 } from "@/features/event-promotion/api/eventPromotionSchemas"
 
@@ -26,3 +28,31 @@ export const promotionUsageQueryOptions = (userId: string) =>
 /** Invites the people the server picks; works once per event. */
 export const promoteEvent = async (eventId: string) =>
   eventPromotionStateSchema.parse(await api.post(`events/${eventId}/promotion`).json())
+
+/** #334: starts paying for one more promotion; answers with the gateway's page. */
+export const startPromotionCheckout = async (eventId: string) =>
+  promotionCheckoutSchema.parse(
+    await api.post(`events/${encodeURIComponent(eventId)}/promotion/checkout`).json(),
+  )
+
+/** #334: hands over the result the gateway sent the user back with. */
+export const completePromotionCheckout = async (result: string) =>
+  promotionCheckoutCompletionSchema.parse(
+    await api.post("event-promotions/checkout/complete", { json: { result } }).json(),
+  )
+
+/**
+ * A query rather than a mutation, as for a topping (#299): the detail runs it
+ * as it opens, and a query keeps reporting through StrictMode's second mount.
+ * Deciding the same result twice changes nothing.
+ */
+export const promotionCheckoutCompletionQueryOptions = (result: string) =>
+  queryOptions({
+    queryKey: eventPromotionKeys.checkoutCompletion(result),
+    queryFn: () => completePromotionCheckout(result),
+    enabled: result !== "",
+    staleTime: Infinity,
+    gcTime: Infinity,
+    retry: false,
+    refetchOnWindowFocus: false,
+  })

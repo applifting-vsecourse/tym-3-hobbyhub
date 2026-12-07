@@ -88,6 +88,8 @@ enum NotificationType {
   PREMIUM_CARD_CHANGED
   // #302, ADR-0044: two people both chose "Chci hrát spolu" and became friends.
   PARTNER_MATCH
+  // #329, ADR-0040: an organizer wrote to the approved participants.
+  EVENT_MESSAGE
 
   @@map("notification_type")
 }
@@ -515,6 +517,8 @@ model Event {
   interests             EventInterest[]
   // #300, ADR-0034: its paid promotion, at most one ever.
   promotion             EventPromotion?
+  // #329, ADR-0040: what its organizers wrote to the participants.
+  messages              EventMessage[]
   // #298, ADR-0037: topped by its organizer; first in the lists until it starts.
   topping               EventTopping?
   // #299, ADR-0038: payments for topping this event over the monthly limit.
@@ -616,6 +620,10 @@ model EventPromotion {
   promoter   User                      @relation("EventPromotionPromoter", fields: [promoterId], references: [id], onDelete: Cascade)
   promoterId String
   recipients EventPromotionRecipient[]
+  // #334, ADR-0043: the payment for a promotion over the monthly limit; null
+  // for one of the promotions premium includes, which alone count to it.
+  payment    Payment?                  @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+  paymentId  String?                   @unique
 
   @@index([promoterId, createdAt])
   @@map("event_promotion")
@@ -633,6 +641,29 @@ model EventPromotionRecipient {
   @@id([promotionId, userId])
   @@index([userId, createdAt])
   @@map("event_promotion_recipient")
+}
+
+// #329, ADR-0040: a message an organizer wrote to the approved participants
+// of an event. Each recipient gets a notification carrying the same text; the
+// limit of messages per event is counted from these rows. The text is 1–1000
+// characters and not only whitespace, and somebody got it: CHECK constraints
+// in the migration.
+model EventMessage {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  body           String @db.VarChar(1000)
+  recipientCount Int
+
+  event    Event   @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  eventId  String
+  // Null once the sender deleted their account; the limit of the event holds.
+  sender   User?   @relation("EventMessageSender", fields: [senderId], references: [id], onDelete: SetNull)
+  senderId String?
+
+  @@index([eventId, createdAt])
+  @@index([senderId])
+  @@map("event_message")
 }
 
 // #233, ADR-0021: a reminder that went out for an event. The poller inserts
@@ -775,6 +806,8 @@ enum PaymentType {
   CARD_VERIFICATION
   // #299, ADR-0038: one topping of one event over the monthly limit.
   EVENT_TOPPING
+  // #334, ADR-0043: one promotion of one event over the monthly limit.
+  EVENT_PROMOTION
 }
 
 enum PaymentStatus {
@@ -1267,6 +1300,8 @@ model User {
   // that reached them.
   eventPromotions         EventPromotion[]          @relation("EventPromotionPromoter")
   receivedEventPromotions EventPromotionRecipient[]
+  // #329, ADR-0040: messages this user wrote to the participants of an event.
+  sentEventMessages       EventMessage[]            @relation("EventMessageSender")
   // #298, ADR-0037: events this user topped with premium.
   eventToppings           EventTopping[]
 
@@ -1374,12 +1409,15 @@ model Payment {
   gatewayPaymentId  String?       @db.VarChar(100)
   createdAt         DateTime      @default(now())
   decidedAt         DateTime?
-  // #299, ADR-0038: the event an EVENT_TOPPING pays for, and only there
-  // (CHECK payment_event_when_topping). Kept as history if the event goes.
+  // #299, ADR-0038: the event an EVENT_TOPPING pays for, #334, ADR-0043: or
+  // an EVENT_PROMOTION, and only there (CHECK payment_event_when_for_event).
+  // Kept as history if the event goes.
   event             Event?        @relation(fields: [eventId], references: [id], onDelete: SetNull)
   eventId           String?
   // The topping it paid for, once decided.
   topping           EventTopping?
+  // #334, ADR-0043: the promotion it paid for, once decided.
+  promotion         EventPromotion?
 
   @@index([userId, createdAt])
   @@map("payment")
