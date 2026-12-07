@@ -129,6 +129,9 @@ export function notificationText(
     // #300: says it is paid for, as the visibility matrix asks.
     case "EVENT_PROMOTED":
       return t("notifications.text.EVENT_PROMOTED", { title })
+    // #329: who wrote and where; the words follow under the sentence.
+    case "EVENT_MESSAGE":
+      return t("notifications.text.EVENT_MESSAGE", { name, title })
     // #240: neither what was reported nor what the administrator did.
     case "REPORT_RESOLVED":
       return t("notifications.text.REPORT_RESOLVED")
