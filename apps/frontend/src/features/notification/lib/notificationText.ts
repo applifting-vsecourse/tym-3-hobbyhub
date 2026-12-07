@@ -32,8 +32,9 @@ const PREMIUM_TYPES: readonly Notification["type"][] = [
 export function notificationTarget(notification: Notification): NotificationTarget {
   const { type, event, group, actor } = notification
   if (PREMIUM_TYPES.includes(type)) return { kind: "premium" }
-  // #228: a friend request and its acceptance lead to the other person.
-  if (type === "FRIEND_REQUEST" || type === "FRIEND_REQUEST_ACCEPTED") {
+  // #228: a friend request and its acceptance lead to the other person; so
+  // does a match in Najdi parťáka (#302).
+  if (type === "FRIEND_REQUEST" || type === "FRIEND_REQUEST_ACCEPTED" || type === "PARTNER_MATCH") {
     return actor ? { kind: "profile", userId: actor.id } : null
   }
   // #239: a hidden event exists only for its organizers, whose copy carries
@@ -187,6 +188,8 @@ export function notificationText(
       return t("notifications.text.FRIEND_REQUEST", { name })
     case "FRIEND_REQUEST_ACCEPTED":
       return t("notifications.text.FRIEND_REQUEST_ACCEPTED", { name })
+    case "PARTNER_MATCH":
+      return t("notifications.text.PARTNER_MATCH", { name })
     default:
       // Types without a trigger yet (F-05.8, F-05.9, F-07.4…): a plain line
       // rather than nothing, should a row of theirs ever appear.

@@ -466,6 +466,26 @@ export class NotificationsService {
     });
   }
 
+  // #302, ADR-0044: both of a pair chose "Chci hrát spolu" and became friends.
+  // Each hears of the other; only the bell, no e-mail.
+  async notifyPartnerMatch(input: {
+    pair: readonly [Who, Who];
+  }): Promise<void> {
+    const [one, other] = input.pair;
+    await Promise.all([
+      this.record({
+        type: 'PARTNER_MATCH',
+        recipientIds: recipientsExcept([one.id], other.id),
+        actorId: other.id,
+      }),
+      this.record({
+        type: 'PARTNER_MATCH',
+        recipientIds: recipientsExcept([other.id], one.id),
+        actorId: one.id,
+      }),
+    ]);
+  }
+
   // #228: a withdrawn request takes its notification away (ADR-0026). An
   // e-mail already queued stays: it names nobody and leads to the tab.
   async removeFriendRequestNotifications(

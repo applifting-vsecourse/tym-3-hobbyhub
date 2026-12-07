@@ -79,6 +79,14 @@ export function friendPairOf(oneId: string, otherId: string): FriendPair {
 }
 
 /**
+ * The advisory lock of one pair (#302, ADR-0044). Whatever makes or ends the
+ * friendship of the two takes it: a match in Najdi parťáka and the block that
+ * ends a friendship then never pass each other.
+ */
+export const friendPairLockKey = (pair: FriendPair): string =>
+  `friend-pair:${pair.userAId}:${pair.userBId}`;
+
+/**
  * Where the viewer stands with another person (#225), as the profile and the
  * search show it: no relation, I asked, they ask me, we are friends.
  */

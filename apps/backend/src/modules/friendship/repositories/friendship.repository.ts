@@ -3,6 +3,7 @@ import { Prisma } from '@/generated/prisma/client';
 import {
   Friend,
   FriendListSort,
+  friendPairLockKey,
   friendPairOf,
   FriendRequest,
   FriendVisibility,
@@ -381,8 +382,12 @@ export class FriendshipRepository {
     otherId: string,
     now: Date,
   ): Promise<void> {
+    const pair = friendPairOf(oneId, otherId);
     await this.prisma.$transaction(async (tx) => {
-      await tx.friendship.deleteMany({ where: friendPairOf(oneId, otherId) });
+      // #302, ADR-0044: waits for a match of the two in Najdi parťáka, which
+      // holds the same lock, so the friendship it makes does not outlive this.
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${friendPairLockKey(pair)}, 0))`;
+      await tx.friendship.deleteMany({ where: pair });
       const closed = await tx.friendRequest.updateManyAndReturn({
         where: {
           status: 'PENDING',

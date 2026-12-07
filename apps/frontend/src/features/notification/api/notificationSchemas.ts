@@ -33,6 +33,8 @@ export const notificationTypeSchema = z.enum([
   "PREMIUM_RENEWAL_FAILED",
   "PREMIUM_ENDING",
   "PREMIUM_CARD_CHANGED",
+  // #302: both chose "Chci hrát spolu" in Najdi parťáka and are friends now.
+  "PARTNER_MATCH",
 ])
 
 // #175: the kinds the notification page filters by, as the server names them
