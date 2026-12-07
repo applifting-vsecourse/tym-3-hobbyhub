@@ -45,7 +45,6 @@ const card = (id: string, name: string): PartnerCard => ({
   ],
   distance: "UP_TO_15",
   sharedGroups: [{ id: "g1", name: "Tenis Praha" }],
-  eventsCount: 3,
   gender: null,
 })
 
@@ -82,7 +81,7 @@ describe("PartnerFinder (#302)", () => {
     post.mockReset()
   })
 
-  it("shows the card with only what it may say: bands, shared activities, groups, events", async () => {
+  it("shows the card with only what it may say: band, shared activities and groups", async () => {
     serve(SETTINGS, { cards: [card("u2", "Petra"), card("u3", "Jan")] })
     await renderFinder()
 
@@ -91,7 +90,8 @@ describe("PartnerFinder (#302)", () => {
     expect(article).toHaveTextContent("Tenis")
     expect(article).toHaveTextContent("Pokročilý")
     expect(article).toHaveTextContent("Tenis Praha")
-    expect(article).toHaveTextContent("3 odehrané akce")
+    // Review of #302: no count of events, the history is for friends only.
+    expect(article).not.toHaveTextContent(/akc/)
     expect(screen.getByText("Přejeďte doleva nebo doprava, nebo použijte tlačítka")).toBeVisible()
     expect(screen.getByText(/Dnes ještě 20 z 20 swipů vpravo/)).toBeVisible()
   })

@@ -204,9 +204,6 @@ describe('PartnerService', () => {
       const { service, repository, notifications } = setup();
       const swipe = await service.swipe(me, 'tomas', 'LIKE', now);
       expect(swipe.result).toBe('LIKED');
-      expect(repository.findCandidates).toHaveBeenCalledWith(
-        expect.objectContaining({ onlyUserId: 'tomas', limit: 1 }),
-      );
       expect(repository.swipe).toHaveBeenCalledWith({
         swiperId: 'me',
         targetId: 'tomas',
@@ -214,6 +211,7 @@ describe('PartnerService', () => {
         likeLimit: PARTNER_FREE_LIKES_PER_DAY,
         dayStart: new Date('2030-01-09T23:00:00Z'),
         now,
+        isStillInDeck: expect.any(Function),
       });
       expect(notifications.notifyPartnerMatch).not.toHaveBeenCalled();
     });
@@ -272,13 +270,39 @@ describe('PartnerService', () => {
       );
     });
 
+    // Review of #302: the deck is checked inside the swipe's transaction,
+    // with the blocks read then, so one that lands meanwhile stops the match.
+    it('checks the person is in the deck inside the transaction, blocks included', async () => {
+      const { service, repository } = setup();
+      const tx = { inTransaction: true };
+      let isInDeck: boolean | undefined;
+      repository.swipe.mockImplementation(async (data) => {
+        isInDeck = await data.isStillInDeck(tx as never);
+        return { kind: 'LIKED' };
+      });
+      await service.swipe(me, 'tomas', 'LIKE', now);
+      expect(isInDeck).toBe(true);
+      expect(repository.findCandidates).toHaveBeenCalledWith(
+        expect.objectContaining({
+          onlyUserId: 'tomas',
+          limit: 1,
+          excludedUserIds: ['blocked-by-me', 'blocked-me'],
+        }),
+        tx,
+      );
+    });
+
     it('does not know anyone outside the deck', async () => {
       const { service, repository } = setup();
       repository.findCandidates.mockResolvedValue([]);
+      repository.swipe.mockImplementation(async (data) =>
+        (await data.isStillInDeck({} as never))
+          ? { kind: 'LIKED' }
+          : { kind: 'GONE' },
+      );
       await expect(service.swipe(me, 'stranger', 'LIKE', now)).rejects.toThrow(
         NotFoundException,
       );
-      expect(repository.swipe).not.toHaveBeenCalled();
     });
 
     it('refuses swiping while the feature is off', async () => {

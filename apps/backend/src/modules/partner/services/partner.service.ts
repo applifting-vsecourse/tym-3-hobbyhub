@@ -109,7 +109,7 @@ export class PartnerService {
       gender: filter.gender,
       limit: PARTNER_DECK_PAGE_SIZE,
     });
-    const cards = await this.repository.loadCards(user.id, candidates, now);
+    const cards = await this.repository.loadCards(user.id, candidates);
     return { settings, allowance, cards };
   }
 
@@ -125,7 +125,8 @@ export class PartnerService {
     now: Date = new Date(),
   ): Promise<PartnerSwipe> {
     const row = await this.loadUser(user);
-    if (!row.partnerSearchEnabledAt || !row.home) {
+    const home = row.home;
+    if (!row.partnerSearchEnabledAt || !home) {
       throw new ConflictException(['PARTNER_SEARCH_OFF']);
     }
     const isPremium = await this.premium.isPremium(user.id, now);
@@ -137,13 +138,6 @@ export class PartnerService {
     });
     if (violations.length > 0) throw violationsError(violations);
 
-    const [candidate] = await this.repository.findCandidates({
-      ...(await this.deckQueryOf(user, row.home, row.travelRadiusKm, now)),
-      onlyUserId: targetId,
-      limit: 1,
-    });
-    if (!candidate) throw new NotFoundException('User not found');
-
     const outcome = await this.repository.swipe({
       swiperId: user.id,
       targetId,
@@ -151,7 +145,23 @@ export class PartnerService {
       likeLimit: isPremium ? null : PARTNER_FREE_LIKES_PER_DAY,
       dayStart,
       now,
+      // Inside the swipe's transaction, so a block or a switch-off that lands
+      // meanwhile stops the match (review of #302). The blocks are read fresh.
+      isStillInDeck: async (tx) => {
+        const query = await this.deckQueryOf(
+          user,
+          home,
+          row.travelRadiusKm,
+          now,
+        );
+        const [candidate] = await this.repository.findCandidates(
+          { ...query, onlyUserId: targetId, limit: 1 },
+          tx,
+        );
+        return candidate !== undefined;
+      },
     });
+    if (outcome.kind === 'GONE') throw new NotFoundException('User not found');
     // Another request used the last like meanwhile.
     if (outcome.kind === 'LIMIT_REACHED') {
       throw violationsError(['LIMIT_REACHED']);

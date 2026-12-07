@@ -235,12 +235,12 @@ Karta člověka v balíčku Najdi parťáka ([#302][302], [ADR-0044](../adr/adr-
 | Společné aktivity a jeho úroveň v nich                         | ✅              | ❌      | ❌         | ❌          | [#302][302], [ADR-0044](../adr/adr-0044.md) |
 | Vzdálenost v pásmu: do 5, 5–15, 15–30, přes 30 km              | ✅              | ❌      | ❌         | ❌          | [#302][302], [ADR-0044](../adr/adr-0044.md) |
 | Společné aktivní skupiny                                       | ✅              | ❌      | ❌         | ❌          | [#302][302], [ADR-0044](../adr/adr-0044.md) |
-| Počet odehraných akcí                                          | ✅              | ❌      | ❌         | ❌          | [#302][302], [ADR-0044](../adr/adr-0044.md) |
 | Pohlaví                                                        | když ho ukazuje | ❌      | ❌         | ❌          | [#302][302], [ADR-0044](../adr/adr-0044.md) |
 | Moje „Chci hrát spolu“ a „Přeskočit“, kolik mi jich dnes zbývá | jen své         | ❌      | ❌         | ❌          | [#302][302], [ADR-0044](../adr/adr-0044.md) |
 | Komu se líbím                                                  | ❌              | ❌      | ❌         | ❌          | [#302][302], [ADR-0044](../adr/adr-0044.md) |
 
-- **Nikdy na kartě:** věk, rok narození, adresa, přesná poloha ani přesná vzdálenost. Pásmo vzdálenosti počítá server z domovských adres obou a posílá jen pásmo.
+- **Nikdy na kartě:** věk, rok narození, adresa, přesná poloha ani přesná vzdálenost. Pásmo vzdálenosti počítá server z domovských adres obou a posílá jen pásmo. Uvnitř pásma se karty neřadí podle přesných km, takže ani pořadí neprozradí víc.
+- **Ani počet akcí:** historii akcí vidí jen přátelé, kterým to dotyčný povolil (tabulka Profil uživatele), a počet by ji prozradil i hledajícímu. Proto na kartě není.
 - **Pohlaví** je na kartě jen u toho, kdo zapnul „Ukázat moje pohlaví“. Filtrovat podle pohlaví smí jen ten, kdo své pohlaví ukazuje, a filtr najde jen lidi, kteří ho ukazují také. Jinde v aplikaci pohlaví dál nevidí nikdo.
 - **Odpovědi jsou tiché:** nikdo nepozná, že ho někdo přeskočil nebo že se mu líbí. Teprve když oba zvolí „Chci hrát spolu“, stanou se přáteli a oba dostanou upozornění v aplikaci se jménem toho druhého (bez e-mailu). Od té chvíle platí řádky pro přítele v tabulce Profil uživatele.
 - **Zablokovaní** jedním či druhým směrem se v balíčku nepotkají. Koho jsem nahlásil, už mi balíček neukáže.

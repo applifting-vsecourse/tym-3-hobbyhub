@@ -2675,8 +2675,6 @@
         "UP_TO_30": "15–30 km",
         "UP_TO_5": "within 5 km"
       },
-      "events_one": "{{count}} event played",
-      "events_other": "{{count}} events played",
       "gender": {
         "FEMALE": "Woman",
         "MALE": "Man"
@@ -2755,7 +2753,7 @@
       "seen": "Others will see",
       "seenItems": {
         "distance": "An approximate distance, such as “5–15 km”",
-        "groups": "Shared groups and the number of events played",
+        "groups": "Shared groups",
         "profile": "Your nickname, photo, bio and activities with level"
       },
       "submit": "Turn on and start looking",

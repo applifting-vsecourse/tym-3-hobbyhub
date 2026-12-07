@@ -45,7 +45,6 @@ export const partnerCardSchema = z.object({
   ),
   distance: partnerDistanceSchema,
   sharedGroups: z.array(z.object({ id: z.string(), name: z.string() })),
-  eventsCount: z.number().int(),
   /** Only when the person shows it. */
   gender: genderSchema.nullable(),
 })

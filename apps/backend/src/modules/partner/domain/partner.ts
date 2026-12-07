@@ -29,14 +29,18 @@ export const PARTNER_DISTANCE_BANDS = [
 ] as const;
 export type PartnerDistanceBand = (typeof PARTNER_DISTANCE_BANDS)[number];
 
-export const distanceBandOf = (km: number): PartnerDistanceBand =>
-  km <= 5
-    ? 'UP_TO_5'
-    : km <= 15
-      ? 'UP_TO_15'
-      : km <= 30
-        ? 'UP_TO_30'
-        : 'OVER_30';
+// The upper bound of each band in km, in the order of the bands; past the
+// last one, OVER_30.
+export const PARTNER_DISTANCE_BAND_LIMITS_KM = [5, 15, 30] as const;
+
+export const distanceBandOf = (km: number): PartnerDistanceBand => {
+  const index = PARTNER_DISTANCE_BAND_LIMITS_KM.findIndex(
+    (limit) => km <= limit,
+  );
+  return PARTNER_DISTANCE_BANDS[
+    index === -1 ? PARTNER_DISTANCE_BAND_LIMITS_KM.length : index
+  ];
+};
 
 export type PartnerViolation =
   // The searcher has used today's "Chci hrát spolu" without premium.
@@ -155,8 +159,6 @@ export type PartnerCard = {
   distance: PartnerDistanceBand;
   // The groups both are members of.
   sharedGroups: { id: string; name: string }[];
-  // Events they went to or organized that took place.
-  eventsCount: number;
   // Only when they show it (ADR-0044).
   gender: Gender | null;
 };

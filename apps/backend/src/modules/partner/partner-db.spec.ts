@@ -96,6 +96,9 @@ describeDb('Najdi parťáka in the database (#302)', () => {
     return user.id;
   };
 
+  // The person is still in the deck when the swipe looks again.
+  const inDeck = (): Promise<boolean> => Promise.resolve(true);
+
   const deckOf = (
     viewerId: string,
     query: Partial<PartnerDeckQuery> = {},
@@ -112,10 +115,10 @@ describeDb('Najdi parťáka in the database (#302)', () => {
       })
       .then((rows) => rows.map((row) => row.id));
 
-  it('holds people with an activity in common within reach, most in common first, then nearest', async () => {
+  it('holds people with an activity in common within reach, most in common first, then the nearest band', async () => {
     const me = await aPerson(0, [climbing, running]);
     const farBoth = await aPerson(15, [climbing, running]);
-    const nearOne = await aPerson(2, [climbing]);
+    const nearOne = await aPerson(8, [climbing]);
     const nearerOne = await aPerson(1, [running]);
     await aPerson(1, []); // nothing in common
     await aPerson(25, [climbing]); // beyond the 20 km
@@ -123,6 +126,17 @@ describeDb('Najdi parťáka in the database (#302)', () => {
     await aPerson(1, [climbing], { status: 'BLOCKED' });
 
     expect(await deckOf(me)).toEqual([farBoth, nearerOne, nearOne]);
+  });
+
+  // Review of #302: the order says no more of the distance than the card,
+  // so inside one band it does not follow the km.
+  it('orders people in the same band without regard to the exact distance', async () => {
+    const me = await aPerson(0, [climbing]);
+    const people = await Promise.all(
+      [14, 6, 10, 7].map((km) => aPerson(km, [climbing])),
+    );
+
+    expect(await deckOf(me)).toEqual([...people].sort());
   });
 
   it('leaves out friends, blocks, reports, likes and recent passes', async () => {
@@ -206,6 +220,7 @@ describeDb('Najdi parťáka in the database (#302)', () => {
         likeLimit: 20,
         dayStart,
         now,
+        isStillInDeck: inDeck,
       });
 
     expect(await swipe(me, tomas)).toEqual({ kind: 'LIKED' });
@@ -220,6 +235,38 @@ describeDb('Najdi parťáka in the database (#302)', () => {
         select: { status: true },
       }),
     ).toEqual({ status: 'ACCEPTED' });
+  });
+
+  // Review of #302: a block or a switch-off between the deck and the swipe.
+  it('makes no friends when the person left the deck meanwhile', async () => {
+    const me = await aPerson(0, [climbing]);
+    const tomas = await aPerson(1, [climbing]);
+    const swipe = (
+      swiperId: string,
+      targetId: string,
+      isStillInDeck: () => Promise<boolean>,
+    ): Promise<SwipeOutcome> =>
+      repository.swipe({
+        swiperId,
+        targetId,
+        direction: 'LIKE',
+        likeLimit: 20,
+        dayStart,
+        now,
+        isStillInDeck,
+      });
+
+    expect(await swipe(me, tomas, inDeck)).toEqual({ kind: 'LIKED' });
+    expect(await swipe(tomas, me, () => Promise.resolve(false))).toEqual({
+      kind: 'GONE',
+    });
+
+    expect(
+      await prisma.friendship.count({ where: friendPairOf(me, tomas) }),
+    ).toBe(0);
+    expect(
+      await prisma.partnerSwipe.count({ where: { swiperId: tomas } }),
+    ).toBe(0);
   });
 
   it('makes exactly one friendship of two likes at once', async () => {
@@ -237,6 +284,7 @@ describeDb('Najdi parťáka in the database (#302)', () => {
           likeLimit: null,
           dayStart,
           now,
+          isStillInDeck: inDeck,
         }),
       ),
     );
@@ -260,6 +308,7 @@ describeDb('Najdi parťáka in the database (#302)', () => {
           likeLimit: 3,
           dayStart,
           now,
+          isStillInDeck: inDeck,
         }),
       ),
     );
@@ -267,7 +316,7 @@ describeDb('Najdi parťáka in the database (#302)', () => {
     expect(await repository.countLikesSince(me, dayStart)).toBe(3);
   });
 
-  it('builds cards with the band, what is shared and the events that took place', async () => {
+  it('builds cards with the band and what is shared', async () => {
     const me = await aPerson(0, [climbing, running]);
     const tomas = await aPerson(12, [climbing], {
       gender: 'MALE',
@@ -282,12 +331,11 @@ describeDb('Najdi parťáka in the database (#302)', () => {
       onlyUserId: tomas,
       limit: 1,
     });
-    const [card] = await repository.loadCards(me, [candidate], now);
+    const [card] = await repository.loadCards(me, [candidate]);
     expect(card).toMatchObject({
       id: tomas,
       distance: 'UP_TO_15',
       sharedGroups: [],
-      eventsCount: 0,
       gender: 'MALE',
     });
     expect(card.sharedActivities.map((s) => s.activity.id)).toEqual([climbing]);

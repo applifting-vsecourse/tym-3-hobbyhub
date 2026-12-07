@@ -2728,9 +2728,6 @@
         "UP_TO_30": "15–30 km",
         "UP_TO_5": "do 5 km"
       },
-      "events_few": "{{count}} odehrané akce",
-      "events_one": "{{count}} odehraná akce",
-      "events_other": "{{count}} odehraných akcí",
       "gender": {
         "FEMALE": "Žena",
         "MALE": "Muž"
@@ -2810,7 +2807,7 @@
       "seen": "Ostatní uvidí",
       "seenItems": {
         "distance": "Přibližnou vzdálenost, například „5–15 km“",
-        "groups": "Společné skupiny a počet odehraných akcí",
+        "groups": "Společné skupiny",
         "profile": "Přezdívku, fotku, popis a aktivity s úrovní"
       },
       "submit": "Zapnout a začít hledat",

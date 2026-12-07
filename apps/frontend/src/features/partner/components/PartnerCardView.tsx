@@ -25,10 +25,6 @@ type PartnerCardViewProps = {
  */
 export function PartnerCardView({ card, activityLabel, menu }: PartnerCardViewProps) {
   const { t } = useTranslation()
-  const facts = [
-    card.gender ? t(`partners.card.gender.${card.gender}`) : null,
-    t("partners.card.events", { count: card.eventsCount }),
-  ].filter(Boolean)
 
   return (
     <article
@@ -61,7 +57,11 @@ export function PartnerCardView({ card, activityLabel, menu }: PartnerCardViewPr
           />
           <div className="flex min-w-0 flex-col pt-8">
             <h2 className="typo-h3 break-words text-foreground">{card.name}</h2>
-            <p className="typo-small text-muted-foreground">{facts.join(" · ")}</p>
+            {card.gender ? (
+              <p className="typo-small text-muted-foreground">
+                {t(`partners.card.gender.${card.gender}`)}
+              </p>
+            ) : null}
           </div>
         </div>
         {card.bio ? (

@@ -95,9 +95,6 @@ export class PartnerCardResponseDto {
   @ApiProperty({ type: [PartnerGroupResponseDto] })
   sharedGroups!: PartnerGroupResponseDto[];
 
-  @ApiProperty({ description: 'Events they went to or organized' })
-  eventsCount!: number;
-
   @ApiProperty({
     enum: GENDERS,
     nullable: true,
@@ -124,7 +121,6 @@ export class PartnerCardResponseDto {
       })),
       distance: card.distance,
       sharedGroups: card.sharedGroups.map(({ id, name }) => ({ id, name })),
-      eventsCount: card.eventsCount,
       gender: card.gender,
     };
   }
