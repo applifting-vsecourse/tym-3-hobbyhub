@@ -28,6 +28,24 @@ const sessionOf = (redirectUrl: string): string =>
 const resultOf = (redirectUrl: string): string =>
   new URL(redirectUrl).searchParams.get('checkout')!;
 
+// A test card as the page sends it: a future expiry and a CVC.
+const NEXT_YEAR = String((new Date().getFullYear() + 1) % 100).padStart(2, '0');
+const card = (
+  number: string,
+): { number: string; expiry: string; cvc: string } => ({
+  number,
+  expiry: `12/${NEXT_YEAR}`,
+  cvc: '123',
+});
+
+// Where the gateway sends the user back; fails the test if it did not.
+const backUrl = (answer: ReturnType<MockPaymentGateway['pay']>): string => {
+  if (!answer || !('redirectUrl' in answer)) {
+    throw new Error(`Not sent back: ${JSON.stringify(answer)}`);
+  }
+  return answer.redirectUrl;
+};
+
 const startCheckout = async (
   mock = gateway(),
 ): Promise<{ checkoutId: string; session: string }> => {
@@ -60,7 +78,9 @@ describe('MockPaymentGateway', () => {
     const mock = gateway();
     const { checkoutId, session } = await startCheckout(mock);
 
-    const back = mock.pay(session, '4242424242424242', NOW)!;
+    const back = {
+      redirectUrl: backUrl(mock.pay(session, card('4242424242424242'), NOW)),
+    };
     expect(back.redirectUrl).toMatch(
       /^http:\/\/front.test\/premium\?checkout=/,
     );
@@ -87,31 +107,58 @@ describe('MockPaymentGateway', () => {
     ).resolves.toMatchObject({ outcome: 'SUCCEEDED' });
   });
 
-  it.each([['4000000000000002'], ['1234123412341234']])(
-    'declines card %s, saving nothing',
-    async (card) => {
-      const mock = gateway();
-      const { session } = await startCheckout(mock);
+  it('declines the 0002 test card, saving nothing', async () => {
+    const mock = gateway();
+    const { session } = await startCheckout(mock);
 
-      const back = mock.pay(session, card, NOW)!;
-      const result = await mock.verifyCheckoutResult(
-        resultOf(back.redirectUrl),
-        NOW,
-      );
+    const back = backUrl(mock.pay(session, card('4000000000000002'), NOW));
+    const result = await mock.verifyCheckoutResult(resultOf(back), NOW);
 
-      expect(result).toMatchObject({
-        outcome: 'FAILED',
-        paymentMethodId: null,
-        cardLast4: null,
-      });
-    },
-  );
+    expect(result).toMatchObject({
+      outcome: 'FAILED',
+      paymentMethodId: null,
+      cardLast4: null,
+    });
+  });
+
+  // It runs in production: a real card is never taken, not even declined.
+  it.each([
+    [
+      'a valid card that is no test card',
+      card('4111111111111111'),
+      'NOT_A_TEST_CARD',
+    ],
+    ['a number that fails Luhn', card('1234123412341234'), 'INVALID_NUMBER'],
+    [
+      'an expired test card',
+      { ...card('4242424242424242'), expiry: '01/20' },
+      'INVALID_EXPIRY',
+    ],
+    [
+      'a test card without a CVC',
+      { ...card('4242424242424242'), cvc: '1' },
+      'INVALID_CVC',
+    ],
+  ])('refuses %s without a result', async (_name, details, violation) => {
+    const mock = gateway();
+    const { session } = await startCheckout(mock);
+
+    expect(mock.pay(session, details, NOW)).toEqual({
+      violations: [violation],
+    });
+  });
+
+  it('does not judge a card for a forged checkout', () => {
+    expect(gateway().pay('forged', card('4111111111111111'), NOW)).toBeNull();
+  });
 
   it('pays once with the 0341 card, then fails every renewal', async () => {
     const mock = gateway();
     const { session } = await startCheckout(mock);
 
-    const back = mock.pay(session, '4000000000000341', NOW)!;
+    const back = {
+      redirectUrl: backUrl(mock.pay(session, card('4000000000000341'), NOW)),
+    };
     const result = await mock.verifyCheckoutResult(
       resultOf(back.redirectUrl),
       NOW,
@@ -147,7 +194,7 @@ describe('MockPaymentGateway', () => {
       const other = gateway('another-secret');
       const { session } = await startCheckout(other);
       const forged = resultOf(
-        other.pay(session, '4242424242424242', NOW)!.redirectUrl,
+        backUrl(other.pay(session, card('4242424242424242'), NOW)),
       );
 
       await expect(
@@ -159,7 +206,7 @@ describe('MockPaymentGateway', () => {
       const mock = gateway();
       const { session } = await startCheckout(mock);
       const token = resultOf(
-        mock.pay(session, '4000000000000002', NOW)!.redirectUrl,
+        backUrl(mock.pay(session, card('4000000000000002'), NOW)),
       );
       const [body, signature] = token.split('.');
       const claims = JSON.parse(Buffer.from(body, 'base64url').toString());
@@ -179,7 +226,7 @@ describe('MockPaymentGateway', () => {
 
       await expect(mock.verifyCheckoutResult(session, NOW)).resolves.toBeNull();
       expect(mock.describeCheckout(result, NOW)).toBeNull();
-      expect(mock.pay(result, '4242424242424242', NOW)).toBeNull();
+      expect(mock.pay(result, card('4242424242424242'), NOW)).toBeNull();
     });
 
     it.each([[''], ['garbage'], ['a.b.c'], ['a.b']])(
@@ -199,6 +246,6 @@ describe('MockPaymentGateway', () => {
     const later = new Date(NOW.getTime() + HOUR);
 
     expect(mock.describeCheckout(session, later)).toBeNull();
-    expect(mock.pay(session, '4242424242424242', later)).toBeNull();
+    expect(mock.pay(session, card('4242424242424242'), later)).toBeNull();
   });
 });

@@ -2,6 +2,11 @@ import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { Config } from '@/shared/config/config.service';
 import { Injectable } from '@nestjs/common';
 import {
+  MockCardDetails,
+  MockCardViolation,
+  mockCardViolations,
+} from './mock-card';
+import {
   ChargeRequest,
   ChargeResult,
   Checkout,
@@ -139,26 +144,34 @@ export class MockPaymentGateway extends PaymentGateway {
   }
 
   /**
-   * Pays with a test card; an unknown number is declined. Returns where the
-   * user goes back to, with the signed result; null for a bad checkout.
+   * Pays with a card filled in on the gateway's page. Only a test card is
+   * taken, and it behaves as MOCK_TEST_CARDS says; anything else is refused
+   * with what is wrong, before any result. Returns where the user goes back
+   * to, with the signed result; null for a bad checkout.
    */
   pay(
     token: string,
-    cardNumber: string,
+    card: MockCardDetails,
     now: Date = new Date(),
-  ): { redirectUrl: string } | null {
-    const behaviour = MOCK_TEST_CARDS.find(
-      (card) => card.number === cardNumber,
-    )?.behaviour;
-    if (behaviour === undefined || behaviour === 'DECLINED') {
+  ): { redirectUrl: string } | { violations: MockCardViolation[] } | null {
+    if (!this.verify<CheckoutClaims>(token, 'checkout', now)) return null;
+    const violations = mockCardViolations(
+      card,
+      MOCK_TEST_CARDS.map((testCard) => testCard.number),
+    );
+    if (violations.length > 0) return { violations };
+    const testCard = MOCK_TEST_CARDS.find(
+      (candidate) => candidate.number === card.number,
+    );
+    if (!testCard || testCard.behaviour === 'DECLINED') {
       return this.finish(token, 'FAILED', null, now);
     }
     return this.finish(
       token,
       'SUCCEEDED',
       {
-        id: randomId(PAYMENT_METHOD_PREFIX[behaviour]),
-        last4: cardNumber.slice(-4),
+        id: randomId(PAYMENT_METHOD_PREFIX[testCard.behaviour]),
+        last4: card.number.slice(-4),
       },
       now,
     );

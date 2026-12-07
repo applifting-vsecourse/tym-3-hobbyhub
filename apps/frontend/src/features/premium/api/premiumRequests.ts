@@ -80,9 +80,16 @@ export const getMockCheckout = async (session: string) =>
     await api.get("mock-gateway/checkout", { searchParams: { session } }).json(),
   )
 
-export const payMockCheckout = async (session: string, cardNumber: string) =>
+/** The card as filled in on the gateway's page; the number as digits only. */
+export type MockCardDetails = { number: string; expiry: string; cvc: string }
+
+export const payMockCheckout = async (session: string, card: MockCardDetails) =>
   mockRedirectSchema.parse(
-    await api.post("mock-gateway/checkout/pay", { json: { session, cardNumber } }).json(),
+    await api
+      .post("mock-gateway/checkout/pay", {
+        json: { session, cardNumber: card.number, expiry: card.expiry, cvc: card.cvc },
+      })
+      .json(),
   )
 
 export const cancelMockCheckout = async (session: string) =>

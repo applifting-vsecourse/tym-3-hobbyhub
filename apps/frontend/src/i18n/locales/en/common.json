@@ -2910,17 +2910,21 @@
     },
     "gateway": {
       "backToPremium": "Back to Premium",
-      "behaviour": {
-        "DECLINED": "The bank declines the payment",
-        "RENEWALS_FAIL": "Goes through, but the renewal a month later fails",
-        "SUCCEEDS": "The payment always goes through"
-      },
       "cancel": "Cancel payment",
-      "card": "Test card",
       "failed": "The payment could not be made. Please try again.",
+      "fields": {
+        "cvc": "CVC",
+        "expiry": "Expiry",
+        "number": "Card number"
+      },
       "loading": "Loading the payment",
       "notFound": "The payment does not exist or has expired. Please start again.",
       "pay": "Pay {{amount}}",
+      "placeholders": {
+        "cvc": "123",
+        "expiry": "MM/YY",
+        "number": "1234 1234 1234 1234"
+      },
       "processing": "Checking the payment with the bank…",
       "purpose": {
         "promotion": "HobbyHub – promoting an event",
@@ -2928,9 +2932,15 @@
         "topping": "HobbyHub – topping an event",
         "verification": "HobbyHub Premium – card verification"
       },
-      "testDescription": "This gateway only demonstrates paying. Pick a test card and pay, or cancel the payment.",
+      "testDescription": "This gateway only demonstrates paying. Enter a test card and pay, or cancel the payment. The gateway does not take a real card.",
       "testTitle": "Nothing is charged",
       "title": "Test payment gateway",
+      "validation": {
+        "cvc": "Enter the CVC from the back of the card.",
+        "expiry": "Enter an expiry as MM/YY that has not passed.",
+        "notTestCard": "This is a test gateway. Please enter a test card; real cards are not sent.",
+        "number": "Enter a valid card number."
+      },
       "verification": "Verification payment: the amount is refunded at once."
     },
     "loadError": "Your subscription could not be loaded.",

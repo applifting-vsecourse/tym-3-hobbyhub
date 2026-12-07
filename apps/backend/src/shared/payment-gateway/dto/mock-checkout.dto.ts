@@ -20,14 +20,33 @@ export class MockCheckoutSessionDto {
   session!: string;
 }
 
+// The card as filled in on the gateway's page. Only the shape is checked
+// here; whether it is a valid test card is `mockCardViolations`.
 export class MockPayDto extends MockCheckoutSessionDto {
   @ApiProperty({
-    description: 'A test card number, digits only; unknown ones are declined',
+    description:
+      'A test card number, digits only; any other card is refused (400)',
     example: MOCK_TEST_CARDS[0].number,
   })
   @IsString()
   @Matches(/^\d{12,19}$/)
   cardNumber!: string;
+
+  @ApiProperty({
+    description: 'Expiry as MM/YY, in the future',
+    example: '12/30',
+  })
+  @IsString()
+  @Matches(/^\d{2}\/\d{2}$/)
+  expiry!: string;
+
+  @ApiProperty({
+    description: '3 digits, 4 on American Express',
+    example: '123',
+  })
+  @IsString()
+  @Matches(/^\d{3,4}$/)
+  cvc!: string;
 }
 
 export class MockTestCardResponseDto {

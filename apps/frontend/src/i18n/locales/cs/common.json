@@ -2967,17 +2967,21 @@
     },
     "gateway": {
       "backToPremium": "Zpět na Premium",
-      "behaviour": {
-        "DECLINED": "Banka platbu zamítne",
-        "RENEWALS_FAIL": "Projde, ale obnova za měsíc selže",
-        "SUCCEEDS": "Platba vždy projde"
-      },
       "cancel": "Zrušit platbu",
-      "card": "Testovací karta",
       "failed": "Platbu se nepodařilo provést. Zkuste to prosím znovu.",
+      "fields": {
+        "cvc": "CVC",
+        "expiry": "Platnost",
+        "number": "Číslo karty"
+      },
       "loading": "Načítáme platbu",
       "notFound": "Platba neexistuje, nebo jí vypršel čas. Začněte prosím znovu.",
       "pay": "Zaplatit {{amount}}",
+      "placeholders": {
+        "cvc": "123",
+        "expiry": "MM/RR",
+        "number": "1234 1234 1234 1234"
+      },
       "processing": "Ověřujeme platbu u banky…",
       "purpose": {
         "promotion": "HobbyHub – propagace akce",
@@ -2985,9 +2989,15 @@
         "topping": "HobbyHub – topování akce",
         "verification": "HobbyHub Premium – ověření karty"
       },
-      "testDescription": "Tahle brána placení jen předvádí. Vyberte testovací kartu a zaplaťte, nebo platbu zrušte.",
+      "testDescription": "Tahle brána placení jen předvádí. Zadejte testovací kartu a zaplaťte, nebo platbu zrušte. Skutečnou kartu brána nepřijme.",
       "testTitle": "Nic se nestrhává",
       "title": "Testovací platební brána",
+      "validation": {
+        "cvc": "Zadejte CVC ze zadní strany karty.",
+        "expiry": "Zadejte platnost ve tvaru MM/RR, která ještě neskončila.",
+        "notTestCard": "Toto je testovací brána. Zadejte prosím testovací kartu, skutečnou kartu neposíláme.",
+        "number": "Zadejte platné číslo karty."
+      },
       "verification": "Ověřovací platba: částka se vám hned vrátí."
     },
     "loadError": "Předplatné se nepodařilo načíst.",

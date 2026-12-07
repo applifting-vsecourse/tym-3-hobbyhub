@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Get,
@@ -48,13 +49,31 @@ export class MockPaymentGatewayController {
   @Post('pay')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary: 'Pay with a test card; a declined card still goes back, failed',
+    summary:
+      'Pay with a test card filled in on the page; a declined test card still goes back, failed',
   })
   @ApiResponse({ status: 200, type: MockRedirectResponseDto })
+  @ApiResponse({
+    status: 400,
+    description:
+      'The card is not valid (number, expiry, CVC) or is no test card; nothing is sent back',
+  })
   @ApiResponse({ status: 404, description: 'Forged or expired checkout' })
   pay(@Body() body: MockPayDto): MockRedirectResponseDto {
-    const result = this.gateway.pay(body.session, body.cardNumber);
+    const result = this.gateway.pay(body.session, {
+      number: body.cardNumber,
+      expiry: body.expiry,
+      cvc: body.cvc,
+    });
     if (!result) throw checkoutNotFound();
+    if ('violations' in result) {
+      throw new BadRequestException({
+        statusCode: 400,
+        error: 'Bad Request',
+        message: result.violations,
+        violations: result.violations,
+      });
+    }
     return result;
   }
 
