@@ -437,45 +437,42 @@ describe("EventForm on a phone", () => {
       await screen.findByText("Krok 2 ze 3 · Kdo a kolik")
       return result
     }
-    const groupRow = (number: number) => screen.getByRole("group", { name: `Skupina ${number}` })
-    const fillGroup = async (
+    const setCount = async (
       user: ReturnType<typeof userEvent.setup>,
-      number: number,
-      { count, gender, age }: { count: number; gender: "Muž" | "Žena"; age: string },
+      label: string,
+      value: number,
     ) => {
-      const row = groupRow(number)
-      const counter = within(row).getByRole("textbox", { name: "Počet lidí" })
-      await user.clear(counter)
-      await user.type(counter, String(count))
-      await user.click(within(row).getByRole("radio", { name: gender }))
-      await user.type(within(row).getByLabelText("Věk"), age)
+      await user.clear(counterValue(label))
+      await user.type(counterValue(label), String(value))
+      await user.tab()
     }
-    const setOutside = async (user: ReturnType<typeof userEvent.setup>, value: number) => {
-      await user.clear(counterValue("Už obsazeno mimo aplikaci"))
-      await user.type(counterValue("Už obsazeno mimo aplikaci"), String(value))
+    const setOutside = (user: ReturnType<typeof userEvent.setup>, value: number) =>
+      setCount(user, "Už obsazeno mimo aplikaci", value)
+    const publish = async (user: ReturnType<typeof userEvent.setup>) => {
+      await continueToNextStep(user)
+      await screen.findByText("Krok 3 ze 3 · Detaily a zveřejnění")
+      await user.type(screen.getByLabelText("Popis akce"), "Rekreační hra.")
+      await user.click(screen.getByRole("button", { name: "Zveřejnit akci" }))
     }
 
     it("offers them only once there are seats outside the app", async () => {
       const { user } = await toWhoStep()
 
-      expect(screen.queryByRole("button", { name: "Přidat skupinu" })).not.toBeInTheDocument()
+      expect(screen.queryByRole("textbox", { name: "Muži" })).not.toBeInTheDocument()
       await setOutside(user, 5)
-      expect(screen.getByRole("button", { name: "Přidat skupinu" })).toBeInTheDocument()
+      expect(screen.getByRole("textbox", { name: "Muži" })).toBeInTheDocument()
+      expect(screen.getByRole("textbox", { name: "Ženy" })).toBeInTheDocument()
     })
 
-    it("publishes the event with the groups", async () => {
+    it("publishes the men and women with one age", async () => {
       const { onSubmit, user } = await toWhoStep()
       await setOutside(user, 5)
 
-      await user.click(screen.getByRole("button", { name: "Přidat skupinu" }))
-      await fillGroup(user, 1, { count: 3, gender: "Muž", age: "25" })
-      await user.click(screen.getByRole("button", { name: "Přidat skupinu" }))
-      await fillGroup(user, 2, { count: 2, gender: "Žena", age: "30" })
+      await setCount(user, "Muži", 3)
+      await setCount(user, "Ženy", 2)
+      await user.type(screen.getByLabelText("Věk party"), "25")
       expect(screen.getByText("Popsáno 5 z 5 míst mimo aplikaci")).toBeInTheDocument()
-      await continueToNextStep(user)
-      await screen.findByText("Krok 3 ze 3 · Detaily a zveřejnění")
-      await user.type(screen.getByLabelText("Popis akce"), "Rekreační hra.")
-      await user.click(screen.getByRole("button", { name: "Zveřejnit akci" }))
+      await publish(user)
 
       await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
       expect(onSubmit).toHaveBeenCalledWith(
@@ -483,21 +480,19 @@ describe("EventForm on a phone", () => {
           externalOccupiedSpots: 5,
           externalGroups: [
             { count: 3, gender: "MALE", age: 25 },
-            { count: 2, gender: "FEMALE", age: 30 },
+            { count: 2, gender: "FEMALE", age: 25 },
           ],
         }),
       )
     })
 
-    it("publishes with groups describing only some of the seats", async () => {
+    it("publishes with only some of the seats described", async () => {
       const { onSubmit, user } = await toWhoStep()
       await setOutside(user, 5)
-      await user.click(screen.getByRole("button", { name: "Přidat skupinu" }))
-      await fillGroup(user, 1, { count: 2, gender: "Žena", age: "40" })
-      await continueToNextStep(user)
-      await screen.findByText("Krok 3 ze 3 · Detaily a zveřejnění")
-      await user.type(screen.getByLabelText("Popis akce"), "Rekreační hra.")
-      await user.click(screen.getByRole("button", { name: "Zveřejnit akci" }))
+      await setCount(user, "Ženy", 2)
+      await user.type(screen.getByLabelText("Věk party"), "40")
+      expect(screen.getByText("3 místa zůstanou neuvedená")).toBeInTheDocument()
+      await publish(user)
 
       await vi.waitFor(() =>
         expect(onSubmit).toHaveBeenCalledWith(
@@ -509,31 +504,42 @@ describe("EventForm on a phone", () => {
       )
     })
 
-    it("does not go on with more people in the groups than seats outside the app", async () => {
+    it("publishes without a composition, the age left empty", async () => {
+      const { onSubmit, user } = await toWhoStep()
+      await setOutside(user, 3)
+      await publish(user)
+
+      await vi.waitFor(() =>
+        expect(onSubmit).toHaveBeenCalledWith(
+          expect.objectContaining({ externalOccupiedSpots: 3, externalGroups: [] }),
+        ),
+      )
+    })
+
+    it("does not go on with more people described than seats outside the app", async () => {
       const { onSubmit, user } = await toWhoStep()
       await setOutside(user, 4)
-      await user.click(screen.getByRole("button", { name: "Přidat skupinu" }))
-      await fillGroup(user, 1, { count: 3, gender: "Muž", age: "25" })
-      await user.click(screen.getByRole("button", { name: "Přidat skupinu" }))
-      await fillGroup(user, 2, { count: 3, gender: "Žena", age: "30" })
-      await continueToNextStep(user)
+      await setCount(user, "Muži", 3)
+      await setCount(user, "Ženy", 1)
+      await user.type(screen.getByLabelText("Věk party"), "25")
+      await setOutside(user, 2)
 
       expect(
-        await screen.findByText("Ve složení je víc lidí (6) než míst mimo aplikaci (4)."),
+        screen.getByText("Ve složení je víc lidí (4) než míst mimo aplikaci (2)."),
       ).toBeInTheDocument()
+      await continueToNextStep(user)
       expect(screen.getByText("Krok 2 ze 3 · Kdo a kolik")).toBeInTheDocument()
       expect(onSubmit).not.toHaveBeenCalled()
     })
 
-    it("asks for the gender and an adult age of every group", async () => {
+    it("asks for an adult age once someone is described", async () => {
       const { user } = await toWhoStep()
       await setOutside(user, 2)
-      await user.click(screen.getByRole("button", { name: "Přidat skupinu" }))
-      await user.type(within(groupRow(1)).getByLabelText("Věk"), "15")
+      await setCount(user, "Muži", 1)
+      await user.type(screen.getByLabelText("Věk party"), "15")
       await continueToNextStep(user)
 
-      expect(await screen.findByText("Chybí pohlaví")).toBeInTheDocument()
-      expect(screen.getByText("Věk musí být od 18 do 99 let")).toBeInTheDocument()
+      expect(await screen.findByText("Věk musí být od 18 do 99 let")).toBeInTheDocument()
       expect(screen.getByText("Krok 2 ze 3 · Kdo a kolik")).toBeInTheDocument()
     })
   })
@@ -1100,8 +1106,8 @@ describe("EventForm editing an event", () => {
     )
   })
 
-  // #320: lowering the seats outside the app needs the groups lowered too.
-  it("starts with the groups of the event and refuses fewer seats than they hold", async () => {
+  // #320: lowering the seats outside the app needs the composition lowered too.
+  it("starts with the composition of the event and refuses fewer seats than it holds", async () => {
     const { onSubmit, user } = await renderForm({
       event: {
         ...EXISTING,
@@ -1114,9 +1120,10 @@ describe("EventForm editing an event", () => {
     })
 
     await continueToNextStep(user)
-    expect(
-      within(screen.getByRole("group", { name: "Skupina 2" })).getByLabelText("Věk"),
-    ).toHaveValue("30")
+    expect(counterValue("Muži")).toHaveValue("3")
+    expect(counterValue("Ženy")).toHaveValue("2")
+    // Saved with two ages: one age now, their average.
+    expect(screen.getByLabelText("Věk party")).toHaveValue("27")
     await user.click(counterButton("Už obsazeno mimo aplikaci", "méně"))
     await user.click(counterButton("Už obsazeno mimo aplikaci", "méně"))
     await continueToNextStep(user)
@@ -1124,8 +1131,10 @@ describe("EventForm editing an event", () => {
     expect(
       await screen.findByText("Ve složení je víc lidí (5) než míst mimo aplikaci (3)."),
     ).toBeInTheDocument()
+    expect(screen.getByText("Krok 2 ze 3 · Kdo a kolik")).toBeInTheDocument()
 
-    await user.click(screen.getByRole("button", { name: "Odebrat skupinu 2" }))
+    await user.click(counterButton("Ženy", "méně"))
+    await user.click(counterButton("Ženy", "méně"))
     await continueToNextStep(user)
     await screen.findByText("Krok 3 ze 3 · Detaily a zveřejnění")
     await user.click(screen.getByRole("button", { name: "Uložit změny" }))
@@ -1134,7 +1143,7 @@ describe("EventForm editing an event", () => {
       expect(onSubmit).toHaveBeenCalledWith(
         expect.objectContaining({
           externalOccupiedSpots: 3,
-          externalGroups: [{ count: 3, gender: "MALE", age: 25 }],
+          externalGroups: [{ count: 3, gender: "MALE", age: 27 }],
         }),
       ),
     )

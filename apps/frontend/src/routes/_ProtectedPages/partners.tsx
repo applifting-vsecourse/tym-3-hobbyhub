@@ -1,7 +1,8 @@
-import { useCallback } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { createFileRoute } from "@tanstack/react-router"
+import { createFileRoute, useLocation } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
+import { toast } from "sonner"
 import { z } from "zod"
 
 import { Seo } from "@/components/Seo"
@@ -11,6 +12,12 @@ import { genderSchema } from "@/features/partner/api/partnerSchemas"
 import type { RenderSafety } from "@/features/partner/components/PartnerDeck"
 import { PartnerFinder } from "@/features/partner/components/PartnerFinder"
 import { PremiumBenefits } from "@/features/premium/components/PremiumBenefits"
+import { PartnerOfferSheet } from "@/features/premium/components/PremiumFeatureOffers"
+import {
+  clearPremiumReturn,
+  hasPaid,
+  peekPremiumReturn,
+} from "@/features/premium/lib/premiumReturn"
 import { profileQueryOptions } from "@/features/profile/api/profileQueryOptions"
 import { ReportAction } from "@/features/report/components/ReportAction"
 import { BlockUserAction } from "@/features/user-block/components/BlockUserAction"
@@ -51,6 +58,22 @@ function PartnersPage() {
     (activity: { name: string; icon: string }) => activityName(t, activity),
     [t],
   )
+  // #302: back from paying for premium at the limit; the deck loads anew.
+  const location = useLocation()
+  const [premiumReturn] = useState(() => peekPremiumReturn(location.href, "partner"))
+  useEffect(() => {
+    if (!premiumReturn) return
+    clearPremiumReturn()
+    // One toast however often the effect runs (StrictMode).
+    const id = "premium-return"
+    if (hasPaid(premiumReturn.outcome)) {
+      toast.success(t("partners.offer.returned"), { id })
+    } else if (premiumReturn.outcome === "CANCELLED") {
+      toast(t("premium.featureOffer.returned.cancelled"), { id })
+    } else {
+      toast.error(t("premium.featureOffer.returned.failed"), { id })
+    }
+  }, [premiumReturn, t])
 
   return (
     <>
@@ -63,6 +86,7 @@ function PartnersPage() {
           activityLabel={activityLabel}
           renderSafety={renderSafety}
           premiumBenefits={<PremiumBenefits />}
+          renderPremiumOffer={(sheet) => <PartnerOfferSheet {...sheet} />}
         />
       </section>
     </>

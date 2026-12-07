@@ -192,7 +192,7 @@ export function PartnerDeck({
 
       {allowance.likesLeft !== null ? (
         <p className="text-center typo-small text-muted-foreground">
-          {t("partners.allowance", { left: allowance.likesLeft, limit: allowance.likesPerDay })}{" "}
+          {t("partners.allowance", { count: allowance.likesLeft, limit: allowance.likesPerDay })}{" "}
           {premiumLink}
         </p>
       ) : null}

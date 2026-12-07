@@ -114,10 +114,7 @@ function UnsavedChangesExample() {
 function ExternalGroupsExample() {
   const form = useForm({
     defaultValues: {
-      externalGroups: [
-        { count: 3, gender: "MALE" as const, age: "25" },
-        { count: 2, gender: "FEMALE" as const, age: "30" },
-      ],
+      externalGroups: { men: 3, women: 2, age: "28" },
     },
   })
 

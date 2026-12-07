@@ -741,6 +741,9 @@
     "loadError": "The toppings could not be loaded.",
     "loading": "Loading toppings",
     "noPremium": "Topping comes with HobbyHub Premium: it lets you top 3 events a month.",
+    "offer": {
+      "returned": "Premium is on. You can top the event now."
+    },
     "once": "Each event can be topped only once. If you cancel it afterwards, the topping is not returned.",
     "open": "Top event",
     "openTopped": "Event topping",
@@ -930,33 +933,28 @@
       "lockedTitle": "This event can no longer be edited"
     },
     "externalGroups": {
-      "add": "Add a group",
-      "age": "Age",
+      "age": "Age of the party",
       "ageHint": "Age in years, from {{min}} to {{max}}",
       "agePlaceholder": "e.g. 30",
-      "count": "Number of people",
+      "ageUnit": "years",
       "described_one": "{{described}} of {{count}} spot outside the app described",
       "described_other": "{{described}} of {{count}} spots outside the app described",
       "empty": "Nobody described yet.",
-      "gender": "Gender",
-      "genderOption": {
-        "FEMALE": "Woman",
-        "MALE": "Man"
-      },
-      "group": "Group {{number}}",
-      "hint": "How many of them are men and women and roughly how old they are. People looking at the event see it in who is coming. Anyone left out shows as not stated.",
-      "remove": "Remove group {{number}}",
+      "hint": "How many men and women they are and roughly how old. People interested see it in the participants' composition.",
+      "men": "Men",
       "summary": "{{count}}× {{gender}}, {{age}} years",
       "summaryGender": {
         "FEMALE": "woman",
         "MALE": "man"
       },
       "title": "Who they are (optional)",
+      "undescribed_one": "{{count}} seat stays unspecified",
+      "undescribed_other": "{{count}} seats stay unspecified",
       "validation": {
         "ageInvalid": "Age must be from {{min}} to {{max}}",
-        "genderRequired": "Gender is missing",
         "tooMany": "The groups hold more people ({{described}}) than the spots outside the app ({{seats}})."
-      }
+      },
+      "women": "Women"
     },
     "fields": {
       "accessNote": "How to get in (optional)",
@@ -2759,7 +2757,8 @@
     }
   },
   "partners": {
-    "allowance": "{{left}} of {{limit}} right swipes left today.",
+    "allowance_one": "{{count}} right swipe left today, out of {{limit}} a day.",
+    "allowance_other": "{{count}} right swipes left today, out of {{limit}} a day.",
     "card": {
       "block": "Block",
       "distance": {
@@ -2815,7 +2814,8 @@
     "limit": {
       "cta": "Get Premium",
       "text": "More arrive tomorrow. With Premium you can search without limits.",
-      "title": "Today's {{limit}} swipes are used up"
+      "title_one": "Today's {{count}} swipe is used up",
+      "title_other": "Today's {{count}} swipes are used up"
     },
     "loading": "Looking for partners",
     "match": {
@@ -2834,6 +2834,16 @@
       "cta": "Turn on",
       "text": "You will see partners once you show yourself to others.",
       "title": "Find a partner is off"
+    },
+    "offer": {
+      "facts": {
+        "nearby": "Still only people near you who play what you play.",
+        "tomorrow": "Without Premium, more swipes arrive tomorrow.",
+        "unlimited": "You can tell anyone “Want to play together”, as often as you like."
+      },
+      "figure": "unlimited",
+      "returned": "Premium is on. Look for partners without limits.",
+      "text": "right swipes every day"
     },
     "optIn": {
       "later": "Not now",

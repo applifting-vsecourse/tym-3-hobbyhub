@@ -25,6 +25,7 @@ import {
   isSendableEventPhoto,
 } from "@/components/hobbyhub/eventPhotoSource"
 import {
+  EMPTY_COMPOSITION,
   ExternalGroupsField,
   externalGroupsInputOf,
   externalGroupsSchema,
@@ -282,7 +283,7 @@ const defaultValues = (t: TFunction): FormValues => ({
   minParticipants: 2,
   maxParticipants: 4,
   externalOccupiedSpots: 0,
-  externalGroups: [],
+  externalGroups: { ...EMPTY_COMPOSITION },
   contributionAmount: "",
   contributionNote: "",
   description: "",
@@ -506,6 +507,9 @@ const restoreValues = (draft: unknown, defaults: FormValues): FormValues | null 
   for (const [key, fallback] of Object.entries(defaults)) {
     const value = source[key]
     if (value === undefined) continue
+    // A list is an object too: a draft from before a field changed shape
+    // (the groups outside the app, #320) keeps the default instead.
+    if (Array.isArray(value) !== Array.isArray(fallback)) continue
     if (fallback === null || value === null || typeof value === typeof fallback) values[key] = value
   }
   return values as FormValues
@@ -1199,7 +1203,7 @@ function WhoFields({ editedVisibility, canBePrivate, privateEventOffer }: WhoFie
         description={t("events.form.externalHint")}
       />
       {/* #320: who they are, once there is someone outside the app to describe. */}
-      {externalOccupiedSpots > 0 || externalGroups.length > 0 ? (
+      {externalOccupiedSpots > 0 || externalGroups.men + externalGroups.women > 0 ? (
         <ExternalGroupsField seats={externalOccupiedSpots} />
       ) : null}
       {editedVisibility ? (
@@ -1388,7 +1392,7 @@ function PreviewFromForm({ activities }: { readonly activities: ActivityOption[]
 
 type TextFieldProps = Omit<ComponentProps<typeof Input>, "name"> & {
   // The position is no text: it comes from the suggested address.
-  // Nor are the groups outside the app (#320), a list of their own.
+  // Nor is the composition outside the app (#320), fields of its own.
   readonly name: Exclude<
     keyof FormValues,
     "latitude" | "longitude" | "imageUrl" | "pinTown" | "externalGroups"

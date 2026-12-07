@@ -58,8 +58,8 @@ describe('partnerSwipeViolations', () => {
 
 describe('likesLeftOf', () => {
   it('counts down without premium and never below zero', () => {
-    expect(likesLeftOf(false, 6)).toBe(14);
-    expect(likesLeftOf(false, 25)).toBe(0);
+    expect(likesLeftOf(false, 1)).toBe(PARTNER_FREE_LIKES_PER_DAY - 1);
+    expect(likesLeftOf(false, PARTNER_FREE_LIKES_PER_DAY + 5)).toBe(0);
   });
 
   it('is unlimited with premium', () => {

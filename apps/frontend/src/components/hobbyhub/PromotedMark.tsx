@@ -11,13 +11,16 @@ export function PromotedMark() {
   const label = t("hobbyhub.promotedMark")
 
   // The space before it keeps the title and the label apart, on screen and in
-  // the accessible name alike.
+  // the accessible name alike. `relative` keeps the absolute `sr-only` label
+  // at the crown: without it, a mark in a sideways strip of cards placed the
+  // label off the screen, the page grew wider than the phone, and a sheet's
+  // scroll lock took the difference for a scrollbar and squeezed the page.
   return (
     <>
       {" "}
       <span
         title={label}
-        className="inline-flex align-[-0.125em] text-premium"
+        className="relative inline-flex align-[-0.125em] text-premium"
       >
         <Crown
           aria-hidden
