@@ -294,6 +294,8 @@ Osobní pozvánka od admina skupiny ([#296][296], [ADR-0045](../adr/adr-0045.md)
 
 **Blokace se neprozradí.** Pozvat nejde člověka, se kterým je admin v blokaci, ať zablokoval kdokoli koho. Admin dostane obecné „Tohoto člověka nelze pozvat“ a nedozví se směr ani to, že jde o blokaci.
 
+**Ručně zadaná adresa neprozradí, že má účet.** Na adresu člena nebo blokovaného odpoví server stejně jako na jakoukoli jinou („pozvánka odeslána“) a nepošle nic. Chybu „je členem“ nebo „nelze pozvat“ dostane admin jen u člověka vybraného z vyhledávání, kterého už zná.
+
 ## Nahlášení
 
 Uživatel nahlásí akci nebo jiného uživatele a správce nahlášení vyřizuje ve frontě ([#64][64], [#73][73], [#240][240], [ADR-0023](../adr/adr-0023.md)). Nahlášení uživatele je zároveň žádost o blokaci dvojice.

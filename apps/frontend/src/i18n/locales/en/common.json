@@ -1454,6 +1454,7 @@
         "sentToEmail": "The invitation to {{email}} is on its way.",
         "title": "Invite to group"
       },
+      "loading": "Loading the invitation",
       "state": {
         "EMAIL_NOT_VERIFIED": "You can accept the invitation once you verify your e-mail. The link is in the e-mail you got when signing up.",
         "INVALID": "This invitation is no longer valid: it expired, was used already, or an admin replaced it with a new one. You can still ask to join the usual way.",

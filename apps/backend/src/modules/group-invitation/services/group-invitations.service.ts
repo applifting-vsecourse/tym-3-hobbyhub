@@ -1,3 +1,4 @@
+import { OutgoingEmail } from '@/core/email/outbox/email-delivery';
 import {
   EmailOutbox,
   InjectEmailOutbox,
@@ -19,6 +20,7 @@ import {
   invitationViolations,
   newInvitationToken,
   normalizeInvitationEmail,
+  shownInvitationViolations,
 } from '@/modules/group-invitation/domain/group-invitation';
 import { GroupInvitationRepository } from '@/modules/group-invitation/repositories/group-invitation.repository';
 import { GroupsService } from '@/modules/group/services/groups.service';
@@ -119,21 +121,37 @@ export class GroupInvitationsService {
       isBlocked: inviteeId !== null && muted.includes(inviteeId),
       sentInLast24h,
     });
-    if (violations.length > 0) throw violationsError(violations);
+    const shown = shownInvitationViolations(violations, !('userId' in invitee));
+    if (shown.length > 0) throw violationsError(shown);
+    // ADR-0045: a typed address of a member or of a blocked person gets the
+    // same 204 as any other, and nothing is sent.
+    if (violations.length > 0) return;
 
     const token = newInvitationToken();
-    const invitation = await this.repository.replacePending({
+    const expiresAt = invitationExpiryOf(now);
+    const message = await this.invitationEmail({
       groupId,
       email,
-      tokenHash: hashInvitationToken(token),
-      invitedById: user.id,
-      at: now,
-      expiresAt: invitationExpiryOf(now),
+      inviteeId,
+      token,
+      expiresAt,
     });
+    // ADR-0045: queued in the transaction that replaces the waiting
+    // invitation, so a failure keeps the old link alive.
+    const invitation = await this.repository.replacePending(
+      {
+        groupId,
+        email,
+        tokenHash: hashInvitationToken(token),
+        invitedById: user.id,
+        at: now,
+        expiresAt,
+      },
+      (tx) => this.outbox.enqueue([message], tx),
+    );
     if (!invitation) {
       throw new ConflictException('Another invitation was sent just now');
     }
-    await this.sendEmail(invitation, inviteeId, token);
     if (inviteeId) {
       await this.notificationsService.notifyGroupInvitation({
         group,
@@ -246,27 +264,27 @@ export class GroupInvitationsService {
   // Critical: the link is the whole point and the group's daily limit keeps
   // the volume down, so the per-recipient cap must not hold it back
   // (ADR-0018). It names neither the group nor who invited.
-  private async sendEmail(
-    invitation: GroupInvitation,
-    inviteeId: string | null,
-    token: string,
-  ): Promise<void> {
-    const url = `${this.config.frontendUrl}/groups/${invitation.groupId}?invite=${encodeURIComponent(token)}`;
+  private async invitationEmail(input: {
+    groupId: string;
+    email: string;
+    inviteeId: string | null;
+    token: string;
+    expiresAt: Date;
+  }): Promise<OutgoingEmail> {
+    const url = `${this.config.frontendUrl}/groups/${input.groupId}?invite=${encodeURIComponent(input.token)}`;
     const html = await renderEmail(GroupInvitationEmail, {
       url,
       validDays: GROUP_INVITATION_VALID_DAYS,
     });
     const email = {
       critical: true,
-      to: invitation.email,
+      to: input.email,
       subject: GROUP_INVITATION_SUBJECT,
       html,
-      validUntil: invitation.expiresAt,
+      validUntil: input.expiresAt,
     };
-    await this.outbox.enqueue([
-      inviteeId
-        ? { ...email, kind: 'GROUP_INVITATION', recipientId: inviteeId }
-        : { ...email, kind: 'GROUP_INVITATION' },
-    ]);
+    return input.inviteeId
+      ? { ...email, kind: 'GROUP_INVITATION', recipientId: input.inviteeId }
+      : { ...email, kind: 'GROUP_INVITATION' };
   }
 }

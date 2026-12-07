@@ -1,4 +1,5 @@
 import { EmailOutbox } from '@/core/email/outbox/email-outbox.interface';
+import { Prisma } from '@/generated/prisma/client';
 import {
   GroupInvitation,
   hashInvitationToken,
@@ -77,11 +78,12 @@ const setup = (): Setup => {
   blocks.mutedFor.mockResolvedValue([]);
   repository.countSentSince.mockResolvedValue(0);
   repository.findUserIdByEmail.mockResolvedValue(null);
-  repository.replacePending.mockImplementation((data) =>
-    Promise.resolve(
-      anInvitation({ email: data.email, expiresAt: data.expiresAt }),
-    ),
-  );
+  // Like the database: what runs alongside runs in its transaction, and its
+  // failure leaves no invitation.
+  repository.replacePending.mockImplementation(async (data, alongside) => {
+    await alongside?.({} as Prisma.TransactionClient);
+    return anInvitation({ email: data.email, expiresAt: data.expiresAt });
+  });
 
   const service = new GroupInvitationsService(
     repository,
@@ -169,16 +171,79 @@ describe('GroupInvitationsService', () => {
       ],
     ])('refuses %s and sends nothing', async (_label, arrange, violation) => {
       const s = setup();
-      s.repository.findUserIdByEmail.mockResolvedValue('u2');
+      s.repository.findUserEmail.mockResolvedValue('petr@example.com');
       arrange(s);
+
+      expect(
+        await violationsOf(
+          s.service.invite(admin, 'g1', { userId: 'u2' }, now),
+        ),
+      ).toEqual([violation]);
+      expect(s.repository.replacePending).not.toHaveBeenCalled();
+      expect(s.outbox.enqueue).not.toHaveBeenCalled();
+    });
+
+    // ADR-0045: a typed address does not tell whether it has an account.
+    it.each([
+      [
+        'a member',
+        (s: Setup): unknown =>
+          s.groups.getMemberRole.mockResolvedValue('MEMBER'),
+      ],
+      [
+        'someone blocked either way',
+        (s: Setup): unknown => s.blocks.mutedFor.mockResolvedValue(['u2']),
+      ],
+    ])(
+      'answers a typed address of %s like any other, and sends nothing',
+      async (_label, arrange) => {
+        const s = setup();
+        s.repository.findUserIdByEmail.mockResolvedValue('u2');
+        arrange(s);
+
+        await expect(
+          s.service.invite(admin, 'g1', { email: 'petr@example.com' }, now),
+        ).resolves.toBeUndefined();
+        expect(s.repository.replacePending).not.toHaveBeenCalled();
+        expect(s.outbox.enqueue).not.toHaveBeenCalled();
+        expect(s.notifications.notifyGroupInvitation).not.toHaveBeenCalled();
+      },
+    );
+
+    it('still tells the daily limit for a typed address', async () => {
+      const s = setup();
+      s.repository.countSentSince.mockResolvedValue(50);
+      s.groups.getMemberRole.mockResolvedValue('MEMBER');
+      s.repository.findUserIdByEmail.mockResolvedValue('u2');
 
       expect(
         await violationsOf(
           s.service.invite(admin, 'g1', { email: 'petr@example.com' }, now),
         ),
-      ).toEqual([violation]);
-      expect(s.repository.replacePending).not.toHaveBeenCalled();
-      expect(s.outbox.enqueue).not.toHaveBeenCalled();
+      ).toEqual(['DAILY_LIMIT']);
+    });
+
+    it('queues the e-mail in the transaction that replaces the invitation', async () => {
+      const { service, repository, outbox } = setup();
+      const tx = {} as Prisma.TransactionClient;
+      repository.replacePending.mockImplementation(async (data, alongside) => {
+        await alongside?.(tx);
+        return anInvitation();
+      });
+
+      await service.invite(admin, 'g1', { email: 'a@example.com' }, now);
+
+      expect(outbox.enqueue.mock.calls[0][1]).toBe(tx);
+    });
+
+    it('fails, and keeps the old link, when the e-mail cannot be queued', async () => {
+      const { service, outbox, notifications } = setup();
+      outbox.enqueue.mockRejectedValue(new Error('queue down'));
+
+      await expect(
+        service.invite(admin, 'g1', { email: 'a@example.com' }, now),
+      ).rejects.toThrow('queue down');
+      expect(notifications.notifyGroupInvitation).not.toHaveBeenCalled();
     });
 
     it('counts the daily limit over the last 24 hours', async () => {

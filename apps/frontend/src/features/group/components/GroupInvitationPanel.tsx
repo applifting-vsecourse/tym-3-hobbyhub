@@ -7,6 +7,7 @@ import { toast } from "sonner"
 import { ROUTES } from "@/app/routes"
 import { StatusBadge } from "@/components/hobbyhub/StatusBadge"
 import { Button } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
 
 import {
   acceptGroupInvitation,
@@ -24,6 +25,11 @@ type GroupInvitationPanelProps = {
   invitation: MyGroupInvitation | null
   /** Encoded address of this page, so signing in or up returns here. */
   from: string
+  /**
+   * The page has a link, but the session or the invitation is still on its
+   * way: hold the place, so the membership panel does not flash first.
+   */
+  isLoading?: boolean
 }
 
 const REFUSALS = ["INVALID", "NOT_FOR_YOU", "EMAIL_NOT_VERIFIED", "IS_MEMBER"] as const
@@ -38,6 +44,7 @@ export function GroupInvitationPanel({
   invite,
   invitation,
   from,
+  isLoading = false,
 }: GroupInvitationPanelProps) {
   const { t, i18n } = useTranslation()
   const queryClient = useQueryClient()
@@ -72,7 +79,18 @@ export function GroupInvitationPanel({
   const isBusy = accept.isPending || decline.isPending
 
   let content
-  if (invitation === null) {
+  if (isLoading) {
+    content = (
+      <div
+        role="status"
+        aria-label={t("groups.invitation.loading")}
+        className="flex w-full flex-col gap-3"
+      >
+        <Skeleton className="h-4 w-3/4" />
+        <Skeleton className="h-9 w-40" />
+      </div>
+    )
+  } else if (invitation === null) {
     content = (
       <>
         <p className="typo-body text-foreground">{t("groups.invitation.visitor.text")}</p>

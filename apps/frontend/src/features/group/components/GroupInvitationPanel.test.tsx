@@ -46,6 +46,24 @@ describe("GroupInvitationPanel", () => {
     toast.error.mockReset()
   })
 
+  it("holds its place while the invitation is on its way", async () => {
+    await renderWithRouter(
+      <QueryClientProvider client={new QueryClient()}>
+        <GroupInvitationPanel
+          groupId="g1"
+          invite="tok"
+          invitation={null}
+          from="%2Fgroups%2Fg1%3Finvite%3Dtok"
+          isLoading
+        />
+      </QueryClientProvider>,
+    )
+
+    expect(screen.getByRole("status", { name: "Načítám pozvánku" })).toBeVisible()
+    expect(screen.queryByRole("button")).not.toBeInTheDocument()
+    expect(screen.queryByRole("link")).not.toBeInTheDocument()
+  })
+
   it("accepts the invitation of the link", async () => {
     const user = userEvent.setup()
     await renderPanel({ state: "VALID", expiresAt: new Date(2030, 0, 8) }, "tok")

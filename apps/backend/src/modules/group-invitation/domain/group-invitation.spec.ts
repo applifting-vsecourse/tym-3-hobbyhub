@@ -6,6 +6,7 @@ import {
   invitationViolations,
   newInvitationToken,
   normalizeInvitationEmail,
+  shownInvitationViolations,
 } from './group-invitation';
 
 const now = new Date('2030-01-01T12:00:00Z');
@@ -56,6 +57,18 @@ describe('group invitation', () => {
       expect(invitationViolations({ ...allowed, ...overrides })).toEqual([
         violation,
       ]);
+    });
+
+    it('hides from a typed address what only an account can be', () => {
+      expect(
+        shownInvitationViolations(
+          ['IS_MEMBER', 'BLOCKED', 'DAILY_LIMIT'],
+          true,
+        ),
+      ).toEqual(['DAILY_LIMIT']);
+      expect(
+        shownInvitationViolations(['IS_MEMBER', 'BLOCKED'], false),
+      ).toEqual(['IS_MEMBER', 'BLOCKED']);
     });
 
     it('allows the last invitation under the daily limit', () => {

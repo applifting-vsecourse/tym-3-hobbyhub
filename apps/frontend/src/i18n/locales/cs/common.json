@@ -1481,6 +1481,7 @@
         "sentToEmail": "Pozvánka na {{email}} je na cestě.",
         "title": "Pozvat do skupiny"
       },
+      "loading": "Načítám pozvánku",
       "state": {
         "EMAIL_NOT_VERIFIED": "Pozvánku přijmete, až ověříte svůj e-mail. Odkaz k ověření najdete v e-mailu z registrace.",
         "INVALID": "Tato pozvánka už neplatí: vypršela, už byla použita, nebo ji správce nahradil novou. O členství můžete požádat obvyklou cestou.",

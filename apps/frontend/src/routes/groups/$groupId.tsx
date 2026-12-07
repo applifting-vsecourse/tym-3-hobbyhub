@@ -100,6 +100,11 @@ function GroupDetailPage() {
   const isAnsweringInvitation =
     isVisitorWithInvite ||
     (!isMember && (invitation?.state === "VALID" || invitation?.state === "EMAIL_NOT_VERIFIED"))
+  // #296: with a link, the invitation decides the panel; until it is known,
+  // its place is held rather than showing the request to join first.
+  const isInvitationLoading =
+    search.invite !== undefined &&
+    (isSessionPending || (Boolean(user) && invitationQuery.isPending))
   const isInvitationUnusable =
     !isMember && (invitation?.state === "INVALID" || invitation?.state === "NOT_FOR_YOU")
 
@@ -158,12 +163,13 @@ function GroupDetailPage() {
             group={groupQuery.data}
             activityLabel={activityName(t, groupQuery.data.activity)}
             membershipPanel={
-              isAnsweringInvitation ? (
+              isInvitationLoading || isAnsweringInvitation ? (
                 <GroupInvitationPanel
                   groupId={groupId}
                   invite={search.invite}
                   invitation={invitation ?? null}
                   from={encodeRedirectUri(location)}
+                  isLoading={isInvitationLoading}
                 />
               ) : (
                 <div className="flex flex-col gap-6">

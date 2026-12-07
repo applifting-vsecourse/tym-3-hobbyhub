@@ -59,14 +59,20 @@ export class GroupInvitationRepository {
    * Null when another one was created for it at the same moment: the partial
    * unique index `group_invitation_one_pending_key` settles that.
    */
-  async replacePending(data: {
-    groupId: string;
-    email: string;
-    tokenHash: string;
-    invitedById: string;
-    at: Date;
-    expiresAt: Date;
-  }): Promise<GroupInvitation | null> {
+  // `alongside` runs in the same transaction (the e-mail is queued there, so
+  // the old link dies only if the new one is on its way, ADR-0045); when it
+  // throws, nothing changes.
+  async replacePending(
+    data: {
+      groupId: string;
+      email: string;
+      tokenHash: string;
+      invitedById: string;
+      at: Date;
+      expiresAt: Date;
+    },
+    alongside?: (tx: Prisma.TransactionClient) => Promise<void>,
+  ): Promise<GroupInvitation | null> {
     try {
       return await this.prisma.$transaction(async (tx) => {
         await tx.groupInvitation.updateMany({
@@ -87,6 +93,7 @@ export class GroupInvitationRepository {
             expiresAt: data.expiresAt,
           },
         });
+        await alongside?.(tx);
         return mapToDomain(invitation);
       });
     } catch (error) {

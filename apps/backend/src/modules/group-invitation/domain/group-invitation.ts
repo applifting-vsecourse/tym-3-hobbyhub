@@ -70,6 +70,23 @@ export const invitationViolations = (input: {
   return violations;
 };
 
+// The violations an admin learns of. An address typed by hand must not tell
+// whether it has an account (ADR-0045): IS_MEMBER and BLOCKED exist only for
+// accounts, so for such an address the invitation silently goes nowhere. A
+// person picked in the search is known to the admin already.
+const ACCOUNT_ONLY_VIOLATIONS: readonly InvitationViolation[] = [
+  'IS_MEMBER',
+  'BLOCKED',
+];
+
+export const shownInvitationViolations = (
+  violations: readonly InvitationViolation[],
+  isTypedAddress: boolean,
+): InvitationViolation[] =>
+  isTypedAddress
+    ? violations.filter((v) => !ACCOUNT_ONLY_VIOLATIONS.includes(v))
+    : [...violations];
+
 // What the signed-in person's invitation to a group means for them.
 // NONE: nothing to show (no invitation, or they are a member already).
 // VALID: they may accept or decline it. INVALID: used, replaced or expired.

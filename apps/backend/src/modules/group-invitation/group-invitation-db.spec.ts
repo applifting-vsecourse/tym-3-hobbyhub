@@ -184,6 +184,32 @@ describeDb('group invitations in the database', () => {
     );
   });
 
+  it('keeps the waiting invitation when what runs alongside fails', async () => {
+    const owner = await createUser();
+    const groupId = await createGroup(owner.id);
+    const first = await invite(groupId, 'kept@example.com');
+
+    await expect(
+      repository.replacePending(
+        {
+          groupId,
+          email: 'kept@example.com',
+          tokenHash: unique().padEnd(64, '0'),
+          invitedById: owner.id,
+          at: new Date(),
+          expiresAt: new Date(Date.now() + DAY),
+        },
+        () => Promise.reject(new Error('queue down')),
+      ),
+    ).rejects.toThrow('queue down');
+
+    const rows = await prisma.groupInvitation.findMany({
+      where: { groupId },
+      select: { id: true, status: true },
+    });
+    expect(rows).toEqual([{ id: first!.id, status: 'PENDING' }]);
+  });
+
   it('keeps one waiting invitation per address and lower-case addresses', async () => {
     const owner = await createUser();
     const groupId = await createGroup(owner.id);

@@ -42,11 +42,15 @@ export class GroupInvitationsController {
     summary:
       'Invite a person found in the search, or an address (admins only); replaces a waiting invitation to the same address',
   })
-  @ApiResponse({ status: 204, description: 'Invitation sent' })
+  @ApiResponse({
+    status: 204,
+    description:
+      'Invitation sent; also for a typed e-mail of a member or of a blocked person, who gets nothing (ADR-0045)',
+  })
   @ApiResponse({
     status: 400,
     description:
-      'Invalid body, or the person cannot be invited; `violations` says why: GROUP_CANCELLED, IS_MEMBER, BLOCKED, DAILY_LIMIT',
+      'Invalid body, or the person cannot be invited; `violations` says why: GROUP_CANCELLED, DAILY_LIMIT, and for a `userId` also IS_MEMBER, BLOCKED',
   })
   @ApiResponse({
     status: 404,
