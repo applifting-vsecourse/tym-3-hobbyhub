@@ -941,34 +941,30 @@
       "lockedTitle": "Akci už nejde upravit"
     },
     "externalGroups": {
-      "add": "Přidat skupinu",
-      "age": "Věk",
+      "age": "Věk party",
       "ageHint": "Věk v letech, od {{min}} do {{max}}",
       "agePlaceholder": "např. 30",
-      "count": "Počet lidí",
+      "ageUnit": "let",
       "described_few": "Popsáno {{described}} ze {{count}} míst mimo aplikaci",
       "described_one": "Popsáno {{described}} z {{count}} místa mimo aplikaci",
       "described_other": "Popsáno {{described}} z {{count}} míst mimo aplikaci",
       "empty": "Složení není vyplněné.",
-      "gender": "Pohlaví",
-      "genderOption": {
-        "FEMALE": "Žena",
-        "MALE": "Muž"
-      },
-      "group": "Skupina {{number}}",
-      "hint": "Kolik je mezi nimi mužů a žen a kolik jim zhruba je let. Zájemci to uvidí ve složení účastníků. Kdo tu nebude, ukáže se jako neuvedený.",
-      "remove": "Odebrat skupinu {{number}}",
+      "hint": "Kolik je mezi nimi mužů a žen a kolik jim zhruba je. Zájemci to uvidí ve složení účastníků.",
+      "men": "Muži",
       "summary": "{{count}}× {{gender}}, {{age}} let",
       "summaryGender": {
         "FEMALE": "žena",
         "MALE": "muž"
       },
       "title": "Kdo to je (nepovinné)",
+      "undescribed_few": "{{count}} místa zůstanou neuvedená",
+      "undescribed_one": "{{count}} místo zůstane neuvedené",
+      "undescribed_other": "{{count}} míst zůstane neuvedených",
       "validation": {
         "ageInvalid": "Věk musí být od {{min}} do {{max}} let",
-        "genderRequired": "Chybí pohlaví",
         "tooMany": "Ve složení je víc lidí ({{described}}) než míst mimo aplikaci ({{seats}})."
-      }
+      },
+      "women": "Ženy"
     },
     "fields": {
       "accessNote": "Jak se dostat dovnitř (nepovinné)",
