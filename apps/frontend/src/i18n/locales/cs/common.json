@@ -1551,7 +1551,7 @@
         "description": "Pozvánka přijde e-mailem a platí 7 dní. Kdo ji přijme, je hned členem, bez schvalování.",
         "emailInvalid": "Zadejte platný e-mail.",
         "emailLabel": "E-mail",
-        "emailNote": "Pro lidi, kteří tu ještě nemají účet. Po registraci je odkaz vrátí ke skupině.",
+        "emailNote": "Pro lidi, kteří tu ještě nemají účet. Pozvánku přijmou jen s účtem na tuto adresu.",
         "emailPlaceholder": "petr@example.com",
         "emailRequired": "Zadejte e-mail.",
         "emailTitle": "Pozvat e-mailem",
@@ -1577,7 +1577,7 @@
       "state": {
         "EMAIL_NOT_VERIFIED": "Pozvánku přijmete, až ověříte svůj e-mail. Odkaz k ověření najdete v e-mailu z registrace.",
         "INVALID": "Tato pozvánka už neplatí: vypršela, už byla použita, nebo ji správce nahradil novou. O členství můžete požádat obvyklou cestou.",
-        "NOT_FOR_YOU": "Tato pozvánka je určená někomu jinému. Přihlaste se účtem, na jehož e-mail přišla."
+        "NOT_FOR_YOU": "Tato pozvánka je určená někomu jinému. Přijmout ji jde jen s účtem na e-mail, na který přišla."
       },
       "text": "Správce skupiny vás zve, abyste se přidali. Po přijetí budete hned členem.",
       "title": "Pozvánka do skupiny",
@@ -1585,7 +1585,7 @@
       "unusable": "Pozvánka neplatí",
       "visitor": {
         "signUp": "Zaregistrovat se",
-        "text": "Máte pozvánku do této skupiny. Zaregistrujte se nebo se přihlaste a pak ji můžete přijmout."
+        "text": "Máte pozvánku do této skupiny. Zaregistrujte se nebo se přihlaste s e-mailem, na který pozvánka přišla, a pak ji můžete přijmout."
       }
     },
     "list": {

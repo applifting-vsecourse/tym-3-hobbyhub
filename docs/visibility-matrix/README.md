@@ -283,8 +283,8 @@ Karta člověka v balíčku Najdi parťáka ([#302][302], [ADR-0044](../adr/adr-
 
 Osobní pozvánka od admina skupiny ([#296][296], [ADR-0045](../adr/adr-0045.md)).
 
-- **Pozvaný:** účet s adresou, na kterou pozvánka přišla. Nemá-li adresa účet, kdokoli přihlášený, kdo otevře odkaz z e-mailu.
-- **Ostatní:** všichni ostatní, také držitel přeposlaného odkazu, když adresa účet má.
+- **Pozvaný:** účet s adresou, na kterou pozvánka přišla, i když vznikne až po odeslání pozvánky.
+- **Ostatní:** všichni ostatní, také držitel přeposlaného odkazu.
 
 | Pole                               | Ostatní | Pozvaný                                   | Admin skupiny                                              | Superadmin | Zdroj       |
 | ---------------------------------- | ------- | ----------------------------------------- | ---------------------------------------------------------- | ---------- | ----------- |

@@ -72,14 +72,16 @@ describeDb('group invitations in the database', () => {
     email: string,
     at = new Date(),
   ): Promise<GroupInvitation | null> =>
-    repository.replacePending({
-      groupId,
-      email,
-      tokenHash: unique().padEnd(64, '0'),
-      invitedById: userIds[0],
-      at,
-      expiresAt: new Date(at.getTime() + 7 * DAY),
-    });
+    repository
+      .replacePending({
+        groupId,
+        email,
+        tokenHash: unique().padEnd(64, '0'),
+        invitedById: userIds[0],
+        at,
+        expiresAt: new Date(at.getTime() + 7 * DAY),
+      })
+      .then((outcome) => (outcome.kind === 'SENT' ? outcome.invitation : null));
 
   afterAll(async () => {
     await prisma.group.deleteMany({ where: { id: { in: groupIds } } });
@@ -166,6 +168,60 @@ describeDb('group invitations in the database', () => {
     ).resolves.toBe('INVALID');
   });
 
+  it('refuses an invitation to a group cancelled meanwhile', async () => {
+    const owner = await createUser();
+    const guest = await createUser();
+    const groupId = await createGroup(owner.id);
+    const invitation = await invite(groupId, guest.email);
+    await prisma.group.update({
+      where: { id: groupId },
+      data: { status: 'CANCELLED' },
+    });
+
+    await expect(
+      repository.accept({
+        invitationId: invitation!.id,
+        userId: guest.id,
+        at: new Date(),
+      }),
+    ).resolves.toBe('INVALID');
+    const membership = await prisma.groupMembership.findUnique({
+      where: { groupId_userId: { groupId, userId: guest.id } },
+    });
+    expect(membership).toBeNull();
+  });
+
+  it('lets concurrent invitations of a group pass the daily limit only once', async () => {
+    const owner = await createUser();
+    const groupId = await createGroup(owner.id);
+    const since = new Date(Date.now() - DAY);
+    const at = new Date();
+    // Room for exactly one more.
+    const isUnder = (sent: number): boolean => sent < 1;
+
+    const outcomes = await Promise.all(
+      ['a@example.com', 'b@example.com', 'c@example.com'].map((email) =>
+        repository.replacePending(
+          {
+            groupId,
+            email,
+            tokenHash: unique().padEnd(64, '0'),
+            invitedById: owner.id,
+            at,
+            expiresAt: new Date(at.getTime() + 7 * DAY),
+          },
+          { dailyLimit: { since, isUnder } },
+        ),
+      ),
+    );
+
+    expect(outcomes.map((outcome) => outcome.kind).sort()).toEqual([
+      'DAILY_LIMIT',
+      'DAILY_LIMIT',
+      'SENT',
+    ]);
+  });
+
   it('replaces the waiting invitation to the same address', async () => {
     const owner = await createUser();
     const groupId = await createGroup(owner.id);
@@ -199,7 +255,7 @@ describeDb('group invitations in the database', () => {
           at: new Date(),
           expiresAt: new Date(Date.now() + DAY),
         },
-        () => Promise.reject(new Error('queue down')),
+        { alongside: () => Promise.reject(new Error('queue down')) },
       ),
     ).rejects.toThrow('queue down');
 

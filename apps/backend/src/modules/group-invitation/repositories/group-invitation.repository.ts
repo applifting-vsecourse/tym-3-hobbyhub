@@ -2,6 +2,7 @@ import { PrismaService } from '@/core/prisma/prisma.service';
 import {
   GroupInvitationStatus,
   GroupRole,
+  GroupStatus,
   Prisma,
   GroupInvitation as PrismaGroupInvitation,
   RequestStatus,
@@ -26,6 +27,18 @@ const isUniqueViolation = (error: unknown): boolean =>
 // invitation stopped waiting meanwhile, or the person is a member already.
 export type AcceptOutcome = 'ACCEPTED' | 'INVALID' | 'IS_MEMBER';
 
+// What became of a new invitation: sent, over the group's daily limit once
+// counted under the lock, or beaten by another one for the same address.
+export type ReplaceOutcome =
+  | { kind: 'SENT'; invitation: GroupInvitation }
+  | { kind: 'DAILY_LIMIT' }
+  | { kind: 'CONFLICT' };
+
+// One group's invitations are counted and created one at a time, so two at
+// the same moment cannot both pass the daily limit.
+const dailyLimitLockKey = (groupId: string): string =>
+  `group-invitation-limit:${groupId}`;
+
 @Injectable()
 export class GroupInvitationRepository {
   constructor(private readonly prisma: PrismaService) {}
@@ -48,20 +61,26 @@ export class GroupInvitationRepository {
     return user?.email ?? null;
   }
 
-  countSentSince(groupId: string, since: Date): Promise<number> {
-    return this.prisma.groupInvitation.count({
+  countSentSince(
+    groupId: string,
+    since: Date,
+    tx: Prisma.TransactionClient = this.prisma,
+  ): Promise<number> {
+    return tx.groupInvitation.count({
       where: { groupId, createdAt: { gt: since } },
     });
   }
 
   /**
    * A new invitation, replacing the one still waiting for the same address.
-   * Null when another one was created for it at the same moment: the partial
-   * unique index `group_invitation_one_pending_key` settles that.
+   * CONFLICT when another one was created for it at the same moment: the
+   * partial unique index `group_invitation_one_pending_key` settles that.
+   *
+   * `dailyLimit` counts the group's invitations under a lock in the same
+   * transaction (ADR-0045). `alongside` runs in it too: the e-mail is queued
+   * there, so the old link dies only if the new one is on its way; when it
+   * throws, nothing changes.
    */
-  // `alongside` runs in the same transaction (the e-mail is queued there, so
-  // the old link dies only if the new one is on its way, ADR-0045); when it
-  // throws, nothing changes.
   async replacePending(
     data: {
       groupId: string;
@@ -71,10 +90,23 @@ export class GroupInvitationRepository {
       at: Date;
       expiresAt: Date;
     },
-    alongside?: (tx: Prisma.TransactionClient) => Promise<void>,
-  ): Promise<GroupInvitation | null> {
+    options: {
+      dailyLimit?: { since: Date; isUnder: (sent: number) => boolean };
+      alongside?: (tx: Prisma.TransactionClient) => Promise<void>;
+    } = {},
+  ): Promise<ReplaceOutcome> {
+    const { dailyLimit, alongside } = options;
     try {
       return await this.prisma.$transaction(async (tx) => {
+        if (dailyLimit) {
+          await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${dailyLimitLockKey(data.groupId)}, 0))`;
+          const sent = await this.countSentSince(
+            data.groupId,
+            dailyLimit.since,
+            tx,
+          );
+          if (!dailyLimit.isUnder(sent)) return { kind: 'DAILY_LIMIT' };
+        }
         await tx.groupInvitation.updateMany({
           where: {
             groupId: data.groupId,
@@ -94,10 +126,10 @@ export class GroupInvitationRepository {
           },
         });
         await alongside?.(tx);
-        return mapToDomain(invitation);
+        return { kind: 'SENT', invitation: mapToDomain(invitation) };
       });
     } catch (error) {
-      if (isUniqueViolation(error)) return null;
+      if (isUniqueViolation(error)) return { kind: 'CONFLICT' };
       throw error;
     }
   }
@@ -132,9 +164,9 @@ export class GroupInvitationRepository {
 
   /**
    * The acceptance, the membership and the end of a waiting request to join,
-   * in one transaction. The write is conditional, so a second acceptance or
-   * an expiry in the meantime returns INVALID; an existing membership rolls
-   * it all back as IS_MEMBER.
+   * in one transaction. The write is conditional, so a second acceptance, an
+   * expiry or the group's cancellation in the meantime returns INVALID; an
+   * existing membership rolls it all back as IS_MEMBER.
    */
   async accept(data: {
     invitationId: string;
@@ -153,6 +185,7 @@ export class GroupInvitationRepository {
             id: data.invitationId,
             status: GroupInvitationStatus.PENDING,
             expiresAt: { gt: data.at },
+            group: { status: GroupStatus.ACTIVE },
           },
           data: {
             status: GroupInvitationStatus.ACCEPTED,

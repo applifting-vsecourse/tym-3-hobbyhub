@@ -29,8 +29,9 @@ export const GroupInvitation = ({
   >
     <Text style={paragraph}>
       Správce jedné skupiny na HobbyHubu tě zve, aby ses k nim přidal(a). Klikni
-      na tlačítko, podívej se na skupinu a pozvánku přijmi, nebo odmítni. Pokud
-      ještě nemáš účet, po registraci tě odkaz vrátí zpátky ke skupině.
+      na tlačítko, podívej se na skupinu a pozvánku přijmi, nebo odmítni.
+      Přijmout ji jde jen s účtem na tuto e-mailovou adresu: pokud ho ještě
+      nemáš, zaregistruj se na ni a odkaz tě pak vrátí zpátky ke skupině.
     </Text>
     <PrimaryButton href={url}>Zobrazit pozvánku</PrimaryButton>
     <Text style={callout}>

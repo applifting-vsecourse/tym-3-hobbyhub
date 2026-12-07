@@ -10,10 +10,11 @@ import {
 } from './group-invitation';
 
 const now = new Date('2030-01-01T12:00:00Z');
-const viewer = { id: 'u1', emailVerified: true };
+const viewer = { email: 'Petr@Example.com', emailVerified: true };
 const pending = {
   status: 'PENDING' as const,
   expiresAt: new Date('2030-01-05T12:00:00Z'),
+  email: 'petr@example.com',
 };
 
 describe('group invitation', () => {
@@ -87,23 +88,27 @@ describe('group invitation', () => {
     ): string =>
       invitationStateOf({
         invitation: pending,
-        addressOwnerId: null,
         viewer,
         viewerRole: null,
+        isBlockedWithAdmin: false,
         now,
         ...overrides,
       });
 
-    it('is valid for anyone while the address has no account', () => {
+    it('is valid for the account with the invited address, in any case', () => {
       expect(state({})).toBe('VALID');
     });
 
-    it('is valid for the account that owns the address', () => {
-      expect(state({ addressOwnerId: 'u1' })).toBe('VALID');
+    // ADR-0045: a forwarded link lets nobody else in, even when the invited
+    // address has no account yet.
+    it('is for someone else on any other address', () => {
+      expect(
+        state({ viewer: { email: 'jana@example.com', emailVerified: true } }),
+      ).toBe('NOT_FOR_YOU');
     });
 
-    it('is for someone else once another account has the address', () => {
-      expect(state({ addressOwnerId: 'u2' })).toBe('NOT_FOR_YOU');
+    it('no longer holds once the person and an admin are in a block', () => {
+      expect(state({ isBlockedWithAdmin: true })).toBe('INVALID');
     });
 
     it.each(['ACCEPTED', 'DECLINED', 'REVOKED'] as const)(
@@ -125,7 +130,7 @@ describe('group invitation', () => {
     });
 
     it('asks to verify the e-mail before accepting', () => {
-      expect(state({ viewer: { id: 'u1', emailVerified: false } })).toBe(
+      expect(state({ viewer: { ...viewer, emailVerified: false } })).toBe(
         'EMAIL_NOT_VERIFIED',
       );
     });

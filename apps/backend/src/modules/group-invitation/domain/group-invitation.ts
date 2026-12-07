@@ -64,9 +64,7 @@ export const invitationViolations = (input: {
   if (input.groupStatus === 'CANCELLED') violations.push('GROUP_CANCELLED');
   if (input.inviteeRole !== null) violations.push('IS_MEMBER');
   if (input.isBlocked) violations.push('BLOCKED');
-  if (input.sentInLast24h >= GROUP_INVITATION_DAILY_LIMIT) {
-    violations.push('DAILY_LIMIT');
-  }
+  if (!isUnderDailyLimit(input.sentInLast24h)) violations.push('DAILY_LIMIT');
   return violations;
 };
 
@@ -90,7 +88,7 @@ export const shownInvitationViolations = (
 // What the signed-in person's invitation to a group means for them.
 // NONE: nothing to show (no invitation, or they are a member already).
 // VALID: they may accept or decline it. INVALID: used, replaced or expired.
-// NOT_FOR_YOU: the address belongs to another account.
+// NOT_FOR_YOU: sent to another address than the person's own.
 // EMAIL_NOT_VERIFIED: theirs, but they verify their e-mail first.
 export const INVITATION_STATES = [
   'NONE',
@@ -102,14 +100,15 @@ export const INVITATION_STATES = [
 export type InvitationState = (typeof INVITATION_STATES)[number];
 
 export const invitationStateOf = (input: {
-  invitation: Pick<GroupInvitation, 'status' | 'expiresAt'> | null;
-  // The account with the invitation's address when it is read, if any.
-  addressOwnerId: string | null;
-  viewer: { id: string; emailVerified: boolean };
+  invitation: Pick<GroupInvitation, 'status' | 'expiresAt' | 'email'> | null;
+  viewer: { email: string; emailVerified: boolean };
   viewerRole: GroupRole | null;
+  // A block between the viewer and someone who runs the group, either way:
+  // what stops the invitation from being sent stops it from being used.
+  isBlockedWithAdmin: boolean;
   now: Date;
 }): InvitationState => {
-  const { invitation, addressOwnerId, viewer, viewerRole, now } = input;
+  const { invitation, viewer, viewerRole, isBlockedWithAdmin, now } = input;
   if (!invitation) return 'NONE';
   if (
     invitation.status !== 'PENDING' ||
@@ -117,10 +116,18 @@ export const invitationStateOf = (input: {
   ) {
     return 'INVALID';
   }
-  if (addressOwnerId !== null && addressOwnerId !== viewer.id) {
+  // ADR-0045: only the account with the invited address, so a forwarded
+  // link lets nobody else in, account or not.
+  if (normalizeInvitationEmail(viewer.email) !== invitation.email) {
     return 'NOT_FOR_YOU';
   }
   if (viewerRole !== null) return 'NONE';
+  // Says nothing of the block: the invitation just no longer holds.
+  if (isBlockedWithAdmin) return 'INVALID';
   if (!viewer.emailVerified) return 'EMAIL_NOT_VERIFIED';
   return 'VALID';
 };
+
+/** Under the group's limit of invitations in the last 24 hours. */
+export const isUnderDailyLimit = (sentInLast24h: number): boolean =>
+  sentInLast24h < GROUP_INVITATION_DAILY_LIMIT;

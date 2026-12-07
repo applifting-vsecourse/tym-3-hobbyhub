@@ -75,14 +75,21 @@ const setup = (): Setup => {
     >,
   );
   groups.getMemberRole.mockResolvedValue(null);
+  groups.getAdminIds.mockResolvedValue(['admin']);
   blocks.mutedFor.mockResolvedValue([]);
   repository.countSentSince.mockResolvedValue(0);
   repository.findUserIdByEmail.mockResolvedValue(null);
   // Like the database: what runs alongside runs in its transaction, and its
   // failure leaves no invitation.
-  repository.replacePending.mockImplementation(async (data, alongside) => {
-    await alongside?.({} as Prisma.TransactionClient);
-    return anInvitation({ email: data.email, expiresAt: data.expiresAt });
+  repository.replacePending.mockImplementation(async (data, options) => {
+    await options?.alongside?.({} as Prisma.TransactionClient);
+    return {
+      kind: 'SENT',
+      invitation: anInvitation({
+        email: data.email,
+        expiresAt: data.expiresAt,
+      }),
+    };
   });
 
   const service = new GroupInvitationsService(
@@ -226,14 +233,47 @@ describe('GroupInvitationsService', () => {
     it('queues the e-mail in the transaction that replaces the invitation', async () => {
       const { service, repository, outbox } = setup();
       const tx = {} as Prisma.TransactionClient;
-      repository.replacePending.mockImplementation(async (data, alongside) => {
-        await alongside?.(tx);
-        return anInvitation();
+      repository.replacePending.mockImplementation(async (_data, options) => {
+        await options?.alongside?.(tx);
+        return { kind: 'SENT', invitation: anInvitation() };
       });
 
       await service.invite(admin, 'g1', { email: 'a@example.com' }, now);
 
       expect(outbox.enqueue.mock.calls[0][1]).toBe(tx);
+    });
+
+    it('counts the daily limit again under the lock, over the same 24 hours', async () => {
+      const { service, repository } = setup();
+
+      await service.invite(admin, 'g1', { email: 'a@example.com' }, now);
+
+      const limit = repository.replacePending.mock.calls[0][1]?.dailyLimit;
+      expect(limit?.since).toEqual(new Date('2029-12-31T12:00:00Z'));
+      expect(limit?.isUnder(49)).toBe(true);
+      expect(limit?.isUnder(50)).toBe(false);
+    });
+
+    it('refuses when concurrent invitations used up the limit meanwhile', async () => {
+      const { service, repository, outbox } = setup();
+      repository.replacePending.mockResolvedValue({ kind: 'DAILY_LIMIT' });
+
+      expect(
+        await violationsOf(
+          service.invite(admin, 'g1', { email: 'a@example.com' }, now),
+        ),
+      ).toEqual(['DAILY_LIMIT']);
+      expect(outbox.enqueue).not.toHaveBeenCalled();
+    });
+
+    it('answers 204 although the bell notification failed', async () => {
+      const { service, repository, notifications } = setup();
+      repository.findUserEmail.mockResolvedValue('petr@example.com');
+      notifications.notifyGroupInvitation.mockRejectedValue(new Error('down'));
+
+      await expect(
+        service.invite(admin, 'g1', { userId: 'u2' }, now),
+      ).resolves.toBeUndefined();
     });
 
     it('fails, and keeps the old link, when the e-mail cannot be queued', async () => {
@@ -316,12 +356,23 @@ describe('GroupInvitationsService', () => {
     it('tells someone else that the invitation is not theirs', async () => {
       const { service, repository } = setup();
       repository.findByTokenHash.mockResolvedValue(anInvitation());
-      repository.findUserIdByEmail.mockResolvedValue('u2');
       const other = new Identity('u3', 'jana@example.com', 'Jana', true);
 
       await expect(
         service.getMyInvitation(other, 'g1', 'token', now),
       ).resolves.toEqual({ state: 'NOT_FOR_YOU', expiresAt: null });
+    });
+
+    it('no longer offers it once the person and an admin are in a block', async () => {
+      const { service, repository, groups, blocks } = setup();
+      repository.findByTokenHash.mockResolvedValue(anInvitation());
+      groups.getAdminIds.mockResolvedValue(['owner', 'admin']);
+      blocks.mutedFor.mockResolvedValue(['admin']);
+
+      await expect(
+        service.getMyInvitation(invitee, 'g1', 'token', now),
+      ).resolves.toEqual({ state: 'INVALID', expiresAt: null });
+      expect(blocks.mutedFor).toHaveBeenCalledWith('u2');
     });
   });
 
@@ -340,23 +391,27 @@ describe('GroupInvitationsService', () => {
       });
     });
 
-    it('lets anyone accept an invitation to an address with no account', async () => {
+    // ADR-0045: a forwarded link lets nobody else in, even before the
+    // invited address has an account.
+    it('lets nobody accept it on another address', async () => {
       const { service, repository } = setup();
       repository.findByTokenHash.mockResolvedValue(anInvitation());
-      repository.accept.mockResolvedValue('ACCEPTED');
       const other = new Identity('u3', 'jana@example.com', 'Jana', true);
 
-      await service.accept(other, 'g1', 'token', now);
-
-      expect(repository.accept).toHaveBeenCalled();
+      expect(
+        await violationsOf(service.accept(other, 'g1', 'token', now)),
+      ).toEqual(['NOT_FOR_YOU']);
+      expect(repository.accept).not.toHaveBeenCalled();
     });
 
     it.each([
       [
-        'for another account',
-        (s: Setup): unknown =>
-          s.repository.findUserIdByEmail.mockResolvedValue('someone-else'),
-        'NOT_FOR_YOU',
+        'once the person and an admin are in a block',
+        (s: Setup): unknown => {
+          s.groups.getAdminIds.mockResolvedValue(['admin']);
+          return s.blocks.mutedFor.mockResolvedValue(['admin']);
+        },
+        'INVALID',
       ],
       [
         'used already',

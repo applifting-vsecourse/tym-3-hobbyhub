@@ -39,6 +39,7 @@ import {
 } from "@/features/group/components/MembershipRequestSheet"
 import { SimilarGroups } from "@/features/group/components/SimilarGroups"
 import { useGroupMembershipState } from "@/features/group/hooks/useGroupMembershipState"
+import { isInvitationLoading } from "@/features/group/lib/invitationLoading"
 
 const groupSearchSchema = z.object({
   // F-07.2: the upcoming events are the default and have no param; anything
@@ -93,7 +94,8 @@ function GroupDetailPage() {
   // (from the bell). A visitor with a link signs in or up first.
   const invitationQuery = useQuery({
     ...myGroupInvitationQueryOptions(groupId, user?.id ?? "", search.invite),
-    enabled: user !== undefined && user !== null,
+    // A member has nothing to answer; the membership is known first.
+    enabled: Boolean(user) && membership.view !== "loading" && !isMember,
   })
   const invitation = user ? invitationQuery.data : undefined
   const isVisitorWithInvite = !user && !isSessionPending && search.invite !== undefined
@@ -102,9 +104,13 @@ function GroupDetailPage() {
     (!isMember && (invitation?.state === "VALID" || invitation?.state === "EMAIL_NOT_VERIFIED"))
   // #296: with a link, the invitation decides the panel; until it is known,
   // its place is held rather than showing the request to join first.
-  const isInvitationLoading =
-    search.invite !== undefined &&
-    (isSessionPending || (Boolean(user) && invitationQuery.isPending))
+  const isWaitingForInvitation = isInvitationLoading({
+    hasInvite: search.invite !== undefined,
+    isSessionPending,
+    isSignedIn: Boolean(user),
+    membershipView: membership.view,
+    isInvitationPending: invitationQuery.isPending,
+  })
   const isInvitationUnusable =
     !isMember && (invitation?.state === "INVALID" || invitation?.state === "NOT_FOR_YOU")
 
@@ -163,13 +169,13 @@ function GroupDetailPage() {
             group={groupQuery.data}
             activityLabel={activityName(t, groupQuery.data.activity)}
             membershipPanel={
-              isInvitationLoading || isAnsweringInvitation ? (
+              isWaitingForInvitation || isAnsweringInvitation ? (
                 <GroupInvitationPanel
                   groupId={groupId}
                   invite={search.invite}
                   invitation={invitation ?? null}
                   from={encodeRedirectUri(location)}
-                  isLoading={isInvitationLoading}
+                  isLoading={isWaitingForInvitation}
                 />
               ) : (
                 <div className="flex flex-col gap-6">

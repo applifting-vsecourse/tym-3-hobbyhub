@@ -18,11 +18,13 @@ import {
   invitationStateOf,
   InvitationViolation,
   invitationViolations,
+  isUnderDailyLimit,
   newInvitationToken,
   normalizeInvitationEmail,
   shownInvitationViolations,
 } from '@/modules/group-invitation/domain/group-invitation';
 import { GroupInvitationRepository } from '@/modules/group-invitation/repositories/group-invitation.repository';
+import { Group } from '@/modules/group/domain/group';
 import { GroupsService } from '@/modules/group/services/groups.service';
 import { NotificationsService } from '@/modules/notification/services/notifications.service';
 import { Identity } from '@/shared/auth/domain/identity';
@@ -33,6 +35,7 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 
@@ -79,6 +82,8 @@ export type MyInvitation = {
  */
 @Injectable()
 export class GroupInvitationsService {
+  private readonly logger = new Logger(GroupInvitationsService.name);
+
   constructor(
     private readonly repository: GroupInvitationRepository,
     private readonly groupsService: GroupsService,
@@ -136,9 +141,10 @@ export class GroupInvitationsService {
       token,
       expiresAt,
     });
-    // ADR-0045: queued in the transaction that replaces the waiting
-    // invitation, so a failure keeps the old link alive.
-    const invitation = await this.repository.replacePending(
+    // ADR-0045: the limit counted again under a lock, and the e-mail queued,
+    // in the transaction that replaces the waiting invitation: concurrent
+    // invitations cannot pass the limit, and a failure keeps the old link.
+    const outcome = await this.repository.replacePending(
       {
         groupId,
         email,
@@ -147,17 +153,40 @@ export class GroupInvitationsService {
         at: now,
         expiresAt,
       },
-      (tx) => this.outbox.enqueue([message], tx),
+      {
+        dailyLimit: {
+          since: dailyLimitWindowStart(now),
+          isUnder: isUnderDailyLimit,
+        },
+        alongside: (tx) => this.outbox.enqueue([message], tx),
+      },
     );
-    if (!invitation) {
+    if (outcome.kind === 'DAILY_LIMIT') throw violationsError(['DAILY_LIMIT']);
+    if (outcome.kind === 'CONFLICT') {
       throw new ConflictException('Another invitation was sent just now');
     }
-    if (inviteeId) {
+    if (inviteeId) await this.notifyInvitee(group, inviteeId, user);
+  }
+
+  // The bell is on top of the e-mail, which is on its way already: a failure
+  // here must not tell the admin the invitation failed, or a retry would
+  // replace it and spend another of the day's invitations.
+  private async notifyInvitee(
+    group: Group,
+    inviteeId: string,
+    invitedBy: Identity,
+  ): Promise<void> {
+    try {
       await this.notificationsService.notifyGroupInvitation({
         group,
         inviteeId,
-        invitedBy: user,
+        invitedBy,
       });
+    } catch (error) {
+      this.logger.error(
+        `Group invitation notification failed for group ${group.id}`,
+        error instanceof Error ? error.stack : String(error),
+      );
     }
   }
 
@@ -245,17 +274,18 @@ export class GroupInvitationsService {
         );
     // A link nobody knows is as dead as a used one.
     if (token && !invitation) return { invitation: null, state: 'INVALID' };
-    const [addressOwnerId, viewerRole] = await Promise.all([
-      invitation ? this.repository.findUserIdByEmail(invitation.email) : null,
+    const [viewerRole, muted, adminIds] = await Promise.all([
       this.groupsService.getMemberRole(groupId, user.id),
+      invitation ? this.blocks.mutedFor(user.id) : ([] as string[]),
+      invitation ? this.groupsService.getAdminIds(groupId) : ([] as string[]),
     ]);
     return {
       invitation,
       state: invitationStateOf({
         invitation,
-        addressOwnerId,
         viewer: user,
         viewerRole,
+        isBlockedWithAdmin: adminIds.some((id) => muted.includes(id)),
         now,
       }),
     };

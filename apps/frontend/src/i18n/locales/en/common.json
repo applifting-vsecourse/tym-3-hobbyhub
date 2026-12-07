@@ -1524,7 +1524,7 @@
         "description": "The invitation goes by e-mail and is valid for 7 days. Whoever accepts it becomes a member at once, without approval.",
         "emailInvalid": "Enter a valid e-mail.",
         "emailLabel": "E-mail",
-        "emailNote": "For people who don't have an account yet. After signing up, the link brings them back to the group.",
+        "emailNote": "For people who don't have an account yet. They can accept it only with an account on this address.",
         "emailPlaceholder": "petr@example.com",
         "emailRequired": "Enter an e-mail.",
         "emailTitle": "Invite by e-mail",
@@ -1550,7 +1550,7 @@
       "state": {
         "EMAIL_NOT_VERIFIED": "You can accept the invitation once you verify your e-mail. The link is in the e-mail you got when signing up.",
         "INVALID": "This invitation is no longer valid: it expired, was used already, or an admin replaced it with a new one. You can still ask to join the usual way.",
-        "NOT_FOR_YOU": "This invitation is meant for someone else. Sign in with the account its e-mail was sent to."
+        "NOT_FOR_YOU": "This invitation is meant for someone else. It can be accepted only with an account on the e-mail it was sent to."
       },
       "text": "An admin of the group invites you to join. Once you accept, you are a member at once.",
       "title": "Invitation to the group",
@@ -1558,7 +1558,7 @@
       "unusable": "Invitation not valid",
       "visitor": {
         "signUp": "Sign up",
-        "text": "You have an invitation to this group. Sign up or sign in, then you can accept it."
+        "text": "You have an invitation to this group. Sign up or sign in with the e-mail it was sent to, then you can accept it."
       }
     },
     "list": {
