@@ -53,7 +53,10 @@ describeDb('administrator management', () => {
   });
 
   afterAll(async () => {
-    // deactivatedBy is RESTRICT: undo the deactivations before deleting.
+    // The audit log and deactivatedBy are RESTRICT: both go before deleting.
+    await prisma.auditLogEntry.deleteMany({
+      where: { admin: { email: { in: emails } } },
+    });
     await prisma.administrator.updateMany({
       where: { email: { in: emails } },
       data: { deactivatedAt: null, deactivatedById: null },
@@ -159,7 +162,7 @@ describeDb('administrator management', () => {
     });
     const oldToken = tokenFrom(sent[0]);
 
-    await service.resendInvitation(invited.id);
+    await service.resendInvitation(actor, invited.id);
     const newToken = tokenFrom(sent[1]);
 
     expect((await setPassword(oldToken)).status).toBe(400);
@@ -203,7 +206,9 @@ describeDb('administrator management', () => {
     await service.deactivate(actor, colleague.id);
     sent.length = 0;
 
-    await expect(service.reactivate(colleague.id)).resolves.toMatchObject({
+    await expect(
+      service.reactivate(actor, colleague.id),
+    ).resolves.toMatchObject({
       status: 'INVITED',
       deactivatedAt: null,
     });
@@ -214,6 +219,60 @@ describeDb('administrator management', () => {
     ).toBe(200);
     expect((await signIn(colleague.email, 'a-brand-new-password')).status).toBe(
       200,
+    );
+  });
+
+  it('keeps in the audit log who deactivated whom after a reactivation', async () => {
+    const actor = await anActiveAdministrator();
+    const colleague = await anActiveAdministrator();
+    const other = await anActiveAdministrator();
+    await service.deactivate(actor, colleague.id);
+
+    await expect(
+      service.reactivate(other, colleague.id),
+    ).resolves.toMatchObject({ deactivatedBy: null });
+
+    await expect(
+      prisma.auditLogEntry.findMany({
+        where: { targetType: 'ADMINISTRATOR', targetId: colleague.id },
+        select: { adminId: true, action: true },
+      }),
+    ).resolves.toEqual(
+      expect.arrayContaining([
+        { adminId: actor.id, action: 'ADMINISTRATOR_DEACTIVATED' },
+        { adminId: other.id, action: 'ADMINISTRATOR_REACTIVATED' },
+      ]),
+    );
+  });
+
+  it('logs who invited and who sent the invitation again', async () => {
+    const actor = await anActiveAdministrator();
+    const other = await anActiveAdministrator();
+    const invited = await service.invite(actor, {
+      email: anEmail(),
+      name: 'Nový',
+    });
+
+    await service.resendInvitation(other, invited.id);
+
+    await expect(
+      prisma.auditLogEntry.findMany({
+        where: { targetType: 'ADMINISTRATOR', targetId: invited.id },
+        select: { adminId: true, action: true, description: true },
+      }),
+    ).resolves.toEqual(
+      expect.arrayContaining([
+        {
+          adminId: actor.id,
+          action: 'ADMINISTRATOR_INVITED',
+          description: 'Nový',
+        },
+        {
+          adminId: other.id,
+          action: 'ADMINISTRATOR_INVITATION_RESENT',
+          description: 'Nový',
+        },
+      ]),
     );
   });
 

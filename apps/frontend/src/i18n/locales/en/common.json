@@ -68,6 +68,47 @@
       "thatIsYou": "That is you",
       "title": "Administrators"
     },
+    "auditLog": {
+      "action": "Action",
+      "actions": {
+        "ADMINISTRATOR_DEACTIVATED": "Administrator's access taken away",
+        "ADMINISTRATOR_INVITATION_RESENT": "Invitation sent again",
+        "ADMINISTRATOR_INVITED": "Administrator invited",
+        "ADMINISTRATOR_REACTIVATED": "Administrator's access given back",
+        "EVENT_HIDDEN": "Event hidden",
+        "EVENT_RESTORED": "Event restored",
+        "REPORT_ASSIGNED": "Report taken over or handed on",
+        "REPORT_REOPENED": "Report reopened",
+        "REPORT_RESOLVED": "Report resolved",
+        "USERS_BLOCKED": "Pair blocked",
+        "USERS_UNBLOCKED": "Pair unblocked"
+      },
+      "admin": "Administrator",
+      "createdAt": "When",
+      "description": "Description",
+      "empty": "Every intervention of an administrator shows up here: who changed what and when.",
+      "filter": {
+        "admin": "Who acted",
+        "anyAdmin": "All administrators",
+        "anyTarget": "Anything",
+        "target": "Concerns",
+        "targets": {
+          "ADMINISTRATOR": "Administrators",
+          "EVENT": "Events",
+          "REPORT": "Reports",
+          "USER": "Users"
+        }
+      },
+      "noMatch": "No intervention matches this filter.",
+      "target": "Concerns",
+      "targets": {
+        "ADMINISTRATOR": "Administrator",
+        "EVENT": "Event",
+        "REPORT": "Report",
+        "USER": "User"
+      },
+      "title": "Audit log"
+    },
     "blocks": {
       "actions": "Actions",
       "alreadyBlocked": "These two are blocked from each other already.",
@@ -244,6 +285,7 @@
     },
     "nav": {
       "administrators": "Administrators",
+      "auditLog": "Audit log",
       "events": "Events",
       "groups": "Groups",
       "label": "Administration navigation",

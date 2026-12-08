@@ -108,11 +108,18 @@ export class AdministratorsService {
     return administrator;
   }
 
-  async resendInvitation(id: string): Promise<AdministratorListItem> {
+  async resendInvitation(
+    actor: AdminIdentity,
+    id: string,
+  ): Promise<AdministratorListItem> {
     const administrator = await this.getAdministrator(id);
     const violations = resendViolations(administrator);
     if (violations.length > 0) throw refused(violations);
-    await this.repository.revokePasswordLinks(id);
+    await this.repository.renewInvitation({
+      id,
+      name: administrator.name,
+      adminId: actor.id,
+    });
     await this.invitations.send(administrator);
     return administrator;
   }
@@ -133,6 +140,7 @@ export class AdministratorsService {
     // meanwhile, or this one.
     const deactivated = await this.repository.deactivate({
       id,
+      name: administrator.name,
       deactivatedById: actor.id,
       keepOneActive: administrator.status === 'ACTIVE',
       now,
@@ -149,13 +157,20 @@ export class AdministratorsService {
   }
 
   async reactivate(
+    actor: AdminIdentity,
     id: string,
     now = new Date(),
   ): Promise<AdministratorListItem> {
     const administrator = await this.getAdministrator(id);
     const violations = reactivationViolations(administrator);
     if (violations.length > 0) throw refused(violations);
-    if (!(await this.repository.reactivate(id, now))) {
+    const reactivated = await this.repository.reactivate({
+      id,
+      name: administrator.name,
+      adminId: actor.id,
+      now,
+    });
+    if (!reactivated) {
       throw refused(['NOT_DEACTIVATED']);
     }
     await this.invitations.send(administrator);

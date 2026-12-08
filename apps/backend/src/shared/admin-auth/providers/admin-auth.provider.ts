@@ -27,7 +27,8 @@ const adminPasswordResetCooldown = new ResendCooldown();
 // ADR-0010, #238: the administrator's sign-in, a second BetterAuth instance on
 // its own tables, cookie and path. Nothing here touches `User`: an admin
 // session never opens the users' endpoints, a user session never opens the
-// administration. MFA (#70) is the `twoFactor` plugin on this instance.
+// administration. There is no MFA yet: ADR-0010 plans BetterAuth's
+// `twoFactor` plugin on this instance (#70).
 //
 // `emailOutbox` is missing only where nothing is e-mailed (`admin:create`).
 export const createAdminAuth = (

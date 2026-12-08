@@ -109,17 +109,21 @@ describe('AdministratorsService', () => {
   });
 
   describe('resendInvitation', () => {
-    it('revokes the old links before sending a new one', async () => {
+    it('revokes the old links, in the name of the actor, before sending a new one', async () => {
       const { repository, invitations, service } = setup();
       const invited = anAdministrator({ status: 'INVITED' });
       repository.getAdministrator.mockResolvedValue(invited);
 
-      await service.resendInvitation('a2');
+      await service.resendInvitation(actor, 'a2');
 
-      expect(repository.revokePasswordLinks).toHaveBeenCalledWith('a2');
+      expect(repository.renewInvitation).toHaveBeenCalledWith({
+        id: 'a2',
+        name: 'Petr',
+        adminId: 'a1',
+      });
       expect(invitations.send).toHaveBeenCalledWith(invited);
       expect(
-        repository.revokePasswordLinks.mock.invocationCallOrder[0],
+        repository.renewInvitation.mock.invocationCallOrder[0],
       ).toBeLessThan(invitations.send.mock.invocationCallOrder[0] ?? 0);
     });
 
@@ -128,7 +132,7 @@ describe('AdministratorsService', () => {
       repository.getAdministrator.mockResolvedValue(anAdministrator());
 
       await expect(
-        violationsOf(service.resendInvitation('a2')),
+        violationsOf(service.resendInvitation(actor, 'a2')),
       ).resolves.toEqual(['NOT_INVITED']);
     });
 
@@ -136,9 +140,9 @@ describe('AdministratorsService', () => {
       const { repository, service } = setup();
       repository.getAdministrator.mockResolvedValue(null);
 
-      await expect(service.resendInvitation('missing')).rejects.toBeInstanceOf(
-        NotFoundException,
-      );
+      await expect(
+        service.resendInvitation(actor, 'missing'),
+      ).rejects.toBeInstanceOf(NotFoundException);
     });
   });
 
@@ -158,6 +162,7 @@ describe('AdministratorsService', () => {
       );
       expect(repository.deactivate).toHaveBeenCalledWith({
         id: 'a2',
+        name: 'Petr',
         deactivatedById: 'a1',
         keepOneActive: true,
         now,
@@ -205,16 +210,23 @@ describe('AdministratorsService', () => {
   });
 
   describe('reactivate', () => {
-    it('clears the old access and sends a new invitation', async () => {
+    it('clears the old access, in the name of the actor, and sends a new invitation', async () => {
       const { repository, invitations, service } = setup();
       const deactivated = anAdministrator({ status: 'DEACTIVATED' });
       repository.getAdministrator
         .mockResolvedValueOnce(deactivated)
         .mockResolvedValueOnce(anAdministrator({ status: 'INVITED' }));
       repository.reactivate.mockResolvedValue(true);
+      const now = new Date('2026-11-13T10:00:00Z');
 
-      await expect(service.reactivate('a2')).resolves.toMatchObject({
-        status: 'INVITED',
+      await expect(service.reactivate(actor, 'a2', now)).resolves.toMatchObject(
+        { status: 'INVITED' },
+      );
+      expect(repository.reactivate).toHaveBeenCalledWith({
+        id: 'a2',
+        name: 'Petr',
+        adminId: 'a1',
+        now,
       });
       expect(invitations.send).toHaveBeenCalledWith(deactivated);
     });
@@ -223,9 +235,9 @@ describe('AdministratorsService', () => {
       const { repository, invitations, service } = setup();
       repository.getAdministrator.mockResolvedValue(anAdministrator());
 
-      await expect(violationsOf(service.reactivate('a2'))).resolves.toEqual([
-        'NOT_DEACTIVATED',
-      ]);
+      await expect(
+        violationsOf(service.reactivate(actor, 'a2')),
+      ).resolves.toEqual(['NOT_DEACTIVATED']);
       expect(invitations.send).not.toHaveBeenCalled();
     });
   });

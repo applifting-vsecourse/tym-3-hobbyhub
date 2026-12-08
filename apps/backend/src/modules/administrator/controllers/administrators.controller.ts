@@ -83,9 +83,10 @@ export class AdministratorsController {
   @ApiResponse({ status: 401, description: 'Not signed in as administrator' })
   @ApiResponse({ status: 404, description: 'No such administrator' })
   async resendInvitation(
+    @Admin() admin: AdminIdentity,
     @Param('id') id: string,
   ): Promise<AdministratorResponseDto> {
-    const administrator = await this.service.resendInvitation(id);
+    const administrator = await this.service.resendInvitation(admin, id);
     return AdministratorResponseDto.fromDomain(administrator);
   }
 
@@ -122,8 +123,11 @@ export class AdministratorsController {
   })
   @ApiResponse({ status: 401, description: 'Not signed in as administrator' })
   @ApiResponse({ status: 404, description: 'No such administrator' })
-  async reactivate(@Param('id') id: string): Promise<AdministratorResponseDto> {
-    const administrator = await this.service.reactivate(id);
+  async reactivate(
+    @Admin() admin: AdminIdentity,
+    @Param('id') id: string,
+  ): Promise<AdministratorResponseDto> {
+    const administrator = await this.service.reactivate(admin, id);
     return AdministratorResponseDto.fromDomain(administrator);
   }
 }

@@ -3,7 +3,8 @@ import { Prisma } from '@/generated/prisma/client';
 // ADR-0010, ADR-0022: what an administrator did, kept as evidence. Written in
 // the same transaction as the change itself, so no change goes unrecorded:
 // every module whose repository makes an administrator's change calls
-// `recordAuditLogEntry` with its transaction. Reading the log comes with #70.
+// `recordAuditLogEntry` with its transaction. The administration reads it in
+// the `audit-log` module (#70).
 
 export const AUDIT_ACTIONS = [
   'EVENT_HIDDEN',
@@ -15,10 +16,21 @@ export const AUDIT_ACTIONS = [
   'REPORT_ASSIGNED',
   'REPORT_RESOLVED',
   'REPORT_REOPENED',
+  // #70, ADR-0024: administrators managing each other. The log keeps who
+  // deactivated whom after a reactivation clears `deactivatedBy`.
+  'ADMINISTRATOR_INVITED',
+  'ADMINISTRATOR_INVITATION_RESENT',
+  'ADMINISTRATOR_DEACTIVATED',
+  'ADMINISTRATOR_REACTIVATED',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 
-export const AUDIT_TARGET_TYPES = ['EVENT', 'USER', 'REPORT'] as const;
+export const AUDIT_TARGET_TYPES = [
+  'EVENT',
+  'USER',
+  'REPORT',
+  'ADMINISTRATOR',
+] as const;
 export type AuditTargetType = (typeof AUDIT_TARGET_TYPES)[number];
 
 export type AuditLogEntryInput = {

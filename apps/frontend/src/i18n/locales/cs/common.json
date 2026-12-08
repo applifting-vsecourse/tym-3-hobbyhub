@@ -68,6 +68,47 @@
       "thatIsYou": "To jste vy",
       "title": "Správci"
     },
+    "auditLog": {
+      "action": "Zásah",
+      "actions": {
+        "ADMINISTRATOR_DEACTIVATED": "Odebrání přístupu správci",
+        "ADMINISTRATOR_INVITATION_RESENT": "Nová pozvánka správci",
+        "ADMINISTRATOR_INVITED": "Pozvání správce",
+        "ADMINISTRATOR_REACTIVATED": "Vrácení přístupu správci",
+        "EVENT_HIDDEN": "Skrytí akce",
+        "EVENT_RESTORED": "Obnovení akce",
+        "REPORT_ASSIGNED": "Převzetí nebo předání nahlášení",
+        "REPORT_REOPENED": "Znovuotevření nahlášení",
+        "REPORT_RESOLVED": "Vyřešení nahlášení",
+        "USERS_BLOCKED": "Blokace dvojice",
+        "USERS_UNBLOCKED": "Zrušení blokace dvojice"
+      },
+      "admin": "Správce",
+      "createdAt": "Kdy",
+      "description": "Popis",
+      "empty": "Tady se objeví každý zásah správce: kdo, kdy a co změnil.",
+      "filter": {
+        "admin": "Kdo zasáhl",
+        "anyAdmin": "Všichni správci",
+        "anyTarget": "Čehokoli",
+        "target": "Čeho se týká",
+        "targets": {
+          "ADMINISTRATOR": "Správců",
+          "EVENT": "Akcí",
+          "REPORT": "Nahlášení",
+          "USER": "Uživatelů"
+        }
+      },
+      "noMatch": "Tomuto filtru neodpovídá žádný zásah.",
+      "target": "Čeho se týká",
+      "targets": {
+        "ADMINISTRATOR": "Správce",
+        "EVENT": "Akce",
+        "REPORT": "Nahlášení",
+        "USER": "Uživatel"
+      },
+      "title": "Záznam zásahů"
+    },
     "blocks": {
       "actions": "Akce",
       "alreadyBlocked": "Tito dva už jsou proti sobě zablokovaní.",
@@ -245,6 +286,7 @@
     },
     "nav": {
       "administrators": "Správci",
+      "auditLog": "Záznam zásahů",
       "events": "Akce",
       "groups": "Skupiny",
       "label": "Navigace administrace",
