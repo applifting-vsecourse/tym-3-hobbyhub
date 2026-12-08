@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { AppModule } from '@/app.module';
 import { configureApp } from '@/app.setup';
+import { ConsoleMailerAdapterFactory } from '@/core/email/adapters/console-mailer/console-mailer.adapter.factory';
 import { PrismaService } from '@/core/prisma/prisma.service';
 import { createUser } from '@/scripts/seed/seed/create-user';
 import { BetterAuth } from '@/shared/auth/providers/better-auth.provider';
@@ -30,9 +31,15 @@ export type TestUser = { id: string; email: string; cookie: string };
 const PASSWORD = 'correct-horse-battery';
 
 export async function createHttpTestApp(): Promise<HttpTestApp> {
+  // The e-mails go to the console, whatever SMTP the env file names: the
+  // tests send none worth reading, and Mailpit's self-signed certificate is
+  // refused outside development (allow-self-signed-smtp.ts).
   const moduleRef = await Test.createTestingModule({
     imports: [AppModule],
-  }).compile();
+  })
+    .overrideProvider('EmailService')
+    .useFactory({ factory: () => ConsoleMailerAdapterFactory.create() })
+    .compile();
   const app = moduleRef.createNestApplication({ logger: ['error'] });
   configureApp(app);
   await app.init();
