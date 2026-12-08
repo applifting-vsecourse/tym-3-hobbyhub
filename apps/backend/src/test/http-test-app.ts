@@ -1,4 +1,6 @@
 import { randomUUID } from 'node:crypto';
+import { AppModule } from '@/app.module';
+import { configureApp } from '@/app.setup';
 import { PrismaService } from '@/core/prisma/prisma.service';
 import { createUser } from '@/scripts/seed/seed/create-user';
 import { BetterAuth } from '@/shared/auth/providers/better-auth.provider';
@@ -6,8 +8,6 @@ import { Config } from '@/shared/config/config.service';
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import * as request from 'supertest';
-import { AppModule } from '@/app.module';
-import { configureApp } from '@/app.setup';
 
 // #367: the whole application against the test database, set up the way
 // `main.ts` does it, so a request goes through BetterAuth, the guards, the
