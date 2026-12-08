@@ -259,6 +259,64 @@
     },
     "loadFailed": "The data could not be loaded.",
     "loading": "Loading…",
+    "mfa": {
+      "column": "Two-factor authentication",
+      "errors": {
+        "locked": "Too many wrong codes. The account is locked for 15 minutes.",
+        "setupFailed": "Two-factor authentication could not be started. Try again.",
+        "verifyFailed": "The code could not be checked. Try again.",
+        "wrongBackupCode": "This backup code is not valid or was used already.",
+        "wrongCode": "The code is wrong. Enter the one the app shows right now.",
+        "wrongPassword": "The password is wrong."
+      },
+      "fields": {
+        "backup": "Backup code",
+        "totp": "Code from the app"
+      },
+      "off": "Not set up",
+      "on": "On",
+      "reset": {
+        "action": "Reset 2FA",
+        "cancel": "Keep it",
+        "confirm": "Reset 2FA",
+        "done": "{{name}} sets two-factor authentication up again at the next sign-in.",
+        "failed": "Two-factor authentication could not be reset. Try again.",
+        "text": "For when {{name}} lost both the phone and the backup codes. They are signed out at once and set it up again at the next sign-in with the password. It goes to the audit log.",
+        "title": "Reset two-factor authentication of {{name}}?"
+      },
+      "setup": {
+        "backupText": "Each code works once. Use them when you do not have your phone. Keep them off your phone; they will not be shown again.",
+        "backupTitle": "2. Save your backup codes",
+        "confirm": "Turn on two-factor authentication",
+        "confirmTitle": "3. Confirm with a code from the app",
+        "continue": "Continue",
+        "copied": "The backup codes are on the clipboard.",
+        "copy": "Copy the codes",
+        "copyFailed": "The codes could not be copied; write them down.",
+        "description": "The administration opens only with a code from an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password…). Enter your password again first.",
+        "keyLabel": "Or type in the key:",
+        "qrLabel": "QR code for the authenticator app",
+        "scanText": "Open your authenticator app and add a new account by scanning the code.",
+        "scanTitle": "1. Scan the QR code",
+        "signOut": "Sign out",
+        "title": "Set up two-factor authentication"
+      },
+      "signIn": {
+        "again": "Sign in again",
+        "description": "Enter the 6-digit code from your authenticator app.",
+        "expiredText": "There are 10 minutes to enter the code. Sign in with your password again.",
+        "expiredTitle": "The sign-in expired",
+        "footer": "The code changes every 30 seconds.",
+        "submit": "Verify and sign in",
+        "title": "Enter your code"
+      },
+      "useBackupCode": "No phone with me, use a backup code",
+      "useTotp": "Use the code from the app",
+      "validation": {
+        "backup": "Enter one of your backup codes.",
+        "totp": "Enter the 6 digits from the app."
+      }
+    },
     "moderation": {
       "cancel": "Cancel",
       "changedMeanwhile": "Another administrator changed the event meanwhile. The details below are up to date.",

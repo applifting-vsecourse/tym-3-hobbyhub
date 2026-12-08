@@ -1,6 +1,7 @@
 import { AdministratorsService } from '@/modules/administrator/services/administrators.service';
 import { adminValidationPipe } from '@/shared/admin-auth/admin-validation.pipe';
 import { Admin } from '@/shared/admin-auth/decorators/admin.decorator';
+import { AllowWithoutMfa } from '@/shared/admin-auth/decorators/allow-without-mfa.decorator';
 import { AdminIdentity } from '@/shared/admin-auth/domain/administrator';
 import { AdministratorGuard } from '@/shared/admin-auth/guards/administrator.guard';
 import {
@@ -45,6 +46,8 @@ export class AdministratorsController {
   }
 
   @Get('me')
+  // ADR-0046: the page that sets MFA up needs to know who is signed in.
+  @AllowWithoutMfa()
   @ApiOperation({ summary: 'The signed-in administrator' })
   @ApiResponse({ status: 200, type: AdministratorResponseDto })
   @ApiResponse({ status: 401, description: 'Not signed in as administrator' })
@@ -107,6 +110,24 @@ export class AdministratorsController {
     @Param('id') id: string,
   ): Promise<AdministratorResponseDto> {
     const administrator = await this.service.deactivate(admin, id);
+    return AdministratorResponseDto.fromDomain(administrator);
+  }
+
+  @Post(':id/mfa-reset')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary:
+      "Reset a colleague's lost second factor; they set it up again at the next sign-in",
+  })
+  @ApiResponse({ status: 200, type: AdministratorResponseDto })
+  @ApiResponse({ status: 400, description: 'SELF or MFA_NOT_ENABLED' })
+  @ApiResponse({ status: 401, description: 'Not signed in as administrator' })
+  @ApiResponse({ status: 404, description: 'No such administrator' })
+  async resetMfa(
+    @Admin() admin: AdminIdentity,
+    @Param('id') id: string,
+  ): Promise<AdministratorResponseDto> {
+    const administrator = await this.service.resetMfa(admin, id);
     return AdministratorResponseDto.fromDomain(administrator);
   }
 

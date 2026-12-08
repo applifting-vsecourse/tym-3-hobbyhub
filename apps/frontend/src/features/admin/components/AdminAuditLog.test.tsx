@@ -31,6 +31,7 @@ const anAdministrator = (overrides: Partial<Administrator> = {}): Administrator 
   email: "jana@example.com",
   createdAt: new Date("2030-01-01T10:00:00Z"),
   status: "ACTIVE",
+  mfaEnabled: true,
   createdBy: null,
   deactivatedAt: null,
   deactivatedBy: null,

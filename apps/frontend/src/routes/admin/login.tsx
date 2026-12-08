@@ -16,7 +16,9 @@ export const Route = createFileRoute("/admin/login")({
   component: AdminLoginPage,
   loader: async ({ context }) => {
     const session = await context.queryClient.ensureQueryData(adminSessionQueryOptions())
-    if (session) throw redirect({ to: ROUTES.adminUsers })
+    if (session) {
+      throw redirect({ to: session.mfaEnabled ? ROUTES.adminUsers : ROUTES.adminMfaSetup })
+    }
   },
 })
 
@@ -37,8 +39,9 @@ function AdminLoginPage() {
   const handleSubmit = async (values: SignInFormValues) => {
     setError(null)
     try {
-      await signIn.mutateAsync(values)
-      await navigate({ to: ROUTES.adminUsers })
+      const { isCodeNeeded } = await signIn.mutateAsync(values)
+      // ADR-0046: without MFA yet, the administration sends them to set it up.
+      await navigate({ to: isCodeNeeded ? ROUTES.adminTwoFactor : ROUTES.adminUsers })
     } catch (error) {
       setError(error)
     }

@@ -22,6 +22,8 @@ export const AUDIT_ACTIONS = [
   'ADMINISTRATOR_INVITATION_RESENT',
   'ADMINISTRATOR_DEACTIVATED',
   'ADMINISTRATOR_REACTIVATED',
+  // ADR-0046: a colleague reset someone's lost second factor.
+  'ADMINISTRATOR_MFA_RESET',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 

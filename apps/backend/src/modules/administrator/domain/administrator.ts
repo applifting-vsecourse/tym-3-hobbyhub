@@ -11,6 +11,8 @@ export type AdministratorListItem = {
   email: string;
   createdAt: Date;
   status: AdministratorStatus;
+  // ADR-0046: confirmed with the first code from the authenticator app.
+  mfaEnabled: boolean;
   createdBy: AdministratorRef | null;
   deactivatedAt: Date | null;
   deactivatedBy: AdministratorRef | null;
@@ -85,3 +87,19 @@ export const reactivationViolations = (target: {
   status: AdministratorStatus;
 }): ReactivationViolation[] =>
   target.status === 'DEACTIVATED' ? [] : ['NOT_DEACTIVATED'];
+
+export type MfaResetViolation = 'SELF' | 'MFA_NOT_ENABLED';
+
+/**
+ * ADR-0046: a colleague resets a lost second factor; nobody their own, which
+ * would turn MFA off with the password alone.
+ */
+export const mfaResetViolations = (
+  target: { id: string; mfaEnabled: boolean },
+  actorId: string,
+): MfaResetViolation[] => {
+  const violations: MfaResetViolation[] = [];
+  if (target.id === actorId) violations.push('SELF');
+  if (!target.mfaEnabled) violations.push('MFA_NOT_ENABLED');
+  return violations;
+};

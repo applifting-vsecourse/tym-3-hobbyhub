@@ -27,7 +27,9 @@ import { Route as ProtectedPagesPremiumRouteImport } from './routes/_ProtectedPa
 import { Route as AdminAdminPagesRouteImport } from './routes/admin/_AdminPages'
 import { Route as AdminForgotPasswordRouteImport } from './routes/admin/forgot-password'
 import { Route as AdminLoginRouteImport } from './routes/admin/login'
+import { Route as AdminMfaSetupRouteImport } from './routes/admin/mfa-setup'
 import { Route as AdminSetPasswordRouteImport } from './routes/admin/set-password'
+import { Route as AdminTwoFactorRouteImport } from './routes/admin/two-factor'
 import { Route as EventsIndexRouteImport } from './routes/events/index'
 import { Route as EventsEventIdRouteImport } from './routes/events/$eventId'
 import { Route as GroupsIndexRouteImport } from './routes/groups/index'
@@ -148,9 +150,19 @@ const AdminLoginRoute = AdminLoginRouteImport.update({
   path: '/admin/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminMfaSetupRoute = AdminMfaSetupRouteImport.update({
+  id: '/admin/mfa-setup',
+  path: '/admin/mfa-setup',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminSetPasswordRoute = AdminSetPasswordRouteImport.update({
   id: '/admin/set-password',
   path: '/admin/set-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminTwoFactorRoute = AdminTwoFactorRouteImport.update({
+  id: '/admin/two-factor',
+  path: '/admin/two-factor',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EventsIndexRoute = EventsIndexRouteImport.update({
@@ -331,7 +343,9 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminAdminPagesRouteWithChildren
   '/admin/forgot-password': typeof AdminForgotPasswordRoute
   '/admin/login': typeof AdminLoginRoute
+  '/admin/mfa-setup': typeof AdminMfaSetupRoute
   '/admin/set-password': typeof AdminSetPasswordRoute
+  '/admin/two-factor': typeof AdminTwoFactorRoute
   '/events/$eventId': typeof EventsEventIdRoute
   '/groups/$groupId': typeof GroupsGroupIdRoute
   '/mock-gateway/checkout': typeof MockGatewayCheckoutRoute
@@ -378,7 +392,9 @@ export interface FileRoutesByTo {
   '/premium': typeof ProtectedPagesPremiumRoute
   '/admin/forgot-password': typeof AdminForgotPasswordRoute
   '/admin/login': typeof AdminLoginRoute
+  '/admin/mfa-setup': typeof AdminMfaSetupRoute
   '/admin/set-password': typeof AdminSetPasswordRoute
+  '/admin/two-factor': typeof AdminTwoFactorRoute
   '/events/$eventId': typeof EventsEventIdRoute
   '/groups/$groupId': typeof GroupsGroupIdRoute
   '/mock-gateway/checkout': typeof MockGatewayCheckoutRoute
@@ -428,7 +444,9 @@ export interface FileRoutesById {
   '/admin/_AdminPages': typeof AdminAdminPagesRouteWithChildren
   '/admin/forgot-password': typeof AdminForgotPasswordRoute
   '/admin/login': typeof AdminLoginRoute
+  '/admin/mfa-setup': typeof AdminMfaSetupRoute
   '/admin/set-password': typeof AdminSetPasswordRoute
+  '/admin/two-factor': typeof AdminTwoFactorRoute
   '/events/$eventId': typeof EventsEventIdRoute
   '/groups/$groupId': typeof GroupsGroupIdRoute
   '/mock-gateway/checkout': typeof MockGatewayCheckoutRoute
@@ -478,7 +496,9 @@ export interface FileRouteTypes {
     | '/admin'
     | '/admin/forgot-password'
     | '/admin/login'
+    | '/admin/mfa-setup'
     | '/admin/set-password'
+    | '/admin/two-factor'
     | '/events/$eventId'
     | '/groups/$groupId'
     | '/mock-gateway/checkout'
@@ -525,7 +545,9 @@ export interface FileRouteTypes {
     | '/premium'
     | '/admin/forgot-password'
     | '/admin/login'
+    | '/admin/mfa-setup'
     | '/admin/set-password'
+    | '/admin/two-factor'
     | '/events/$eventId'
     | '/groups/$groupId'
     | '/mock-gateway/checkout'
@@ -574,7 +596,9 @@ export interface FileRouteTypes {
     | '/admin/_AdminPages'
     | '/admin/forgot-password'
     | '/admin/login'
+    | '/admin/mfa-setup'
     | '/admin/set-password'
+    | '/admin/two-factor'
     | '/events/$eventId'
     | '/groups/$groupId'
     | '/mock-gateway/checkout'
@@ -618,7 +642,9 @@ export interface RootRouteChildren {
   AdminAdminPagesRoute: typeof AdminAdminPagesRouteWithChildren
   AdminForgotPasswordRoute: typeof AdminForgotPasswordRoute
   AdminLoginRoute: typeof AdminLoginRoute
+  AdminMfaSetupRoute: typeof AdminMfaSetupRoute
   AdminSetPasswordRoute: typeof AdminSetPasswordRoute
+  AdminTwoFactorRoute: typeof AdminTwoFactorRoute
   EventsEventIdRoute: typeof EventsEventIdRoute
   GroupsGroupIdRoute: typeof GroupsGroupIdRoute
   MockGatewayCheckoutRoute: typeof MockGatewayCheckoutRoute
@@ -754,11 +780,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/mfa-setup': {
+      id: '/admin/mfa-setup'
+      path: '/admin/mfa-setup'
+      fullPath: '/admin/mfa-setup'
+      preLoaderRoute: typeof AdminMfaSetupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/set-password': {
       id: '/admin/set-password'
       path: '/admin/set-password'
       fullPath: '/admin/set-password'
       preLoaderRoute: typeof AdminSetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/two-factor': {
+      id: '/admin/two-factor'
+      path: '/admin/two-factor'
+      fullPath: '/admin/two-factor'
+      preLoaderRoute: typeof AdminTwoFactorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/events/': {
@@ -1054,7 +1094,9 @@ const rootRouteChildren: RootRouteChildren = {
   AdminAdminPagesRoute: AdminAdminPagesRouteWithChildren,
   AdminForgotPasswordRoute: AdminForgotPasswordRoute,
   AdminLoginRoute: AdminLoginRoute,
+  AdminMfaSetupRoute: AdminMfaSetupRoute,
   AdminSetPasswordRoute: AdminSetPasswordRoute,
+  AdminTwoFactorRoute: AdminTwoFactorRoute,
   EventsEventIdRoute: EventsEventIdRoute,
   GroupsGroupIdRoute: GroupsGroupIdRoute,
   MockGatewayCheckoutRoute: MockGatewayCheckoutRoute,

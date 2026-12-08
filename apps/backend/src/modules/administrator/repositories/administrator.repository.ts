@@ -18,6 +18,7 @@ const select = {
   email: true,
   createdAt: true,
   deactivatedAt: true,
+  twoFactorEnabled: true,
   createdBy: { select: { id: true, name: true } },
   deactivatedBy: { select: { id: true, name: true } },
   accounts: { where: { providerId: CREDENTIAL }, select: { id: true } },
@@ -25,8 +26,13 @@ const select = {
 
 type Row = Prisma.AdministratorGetPayload<{ select: typeof select }>;
 
-const toListItem = ({ accounts, ...row }: Row): AdministratorListItem => ({
+const toListItem = ({
+  accounts,
+  twoFactorEnabled,
+  ...row
+}: Row): AdministratorListItem => ({
   ...row,
+  mfaEnabled: twoFactorEnabled,
   status: administratorStatusOf({
     hasPassword: accounts.length > 0,
     deactivatedAt: row.deactivatedAt,
@@ -191,6 +197,38 @@ export class AdministratorRepository {
   }
 
   /**
+   * ADR-0046: the lost second factor goes, with every session, so the next
+   * sign-in with the password asks to set MFA up again. Null-safe for the
+   * script: `adminId` is missing when `admin:reset-mfa` does it on the server.
+   */
+  async resetMfa(data: {
+    id: string;
+    name: string;
+    adminId: string | null;
+    now: Date;
+  }): Promise<boolean> {
+    return this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.administrator.updateMany({
+        where: { id: data.id, twoFactorEnabled: true },
+        data: { twoFactorEnabled: false, updatedAt: data.now },
+      });
+      if (count === 0) return false;
+      await tx.adminTwoFactor.deleteMany({ where: { userId: data.id } });
+      await tx.adminSession.deleteMany({ where: { userId: data.id } });
+      if (data.adminId) {
+        await recordAuditLogEntry(tx, {
+          adminId: data.adminId,
+          action: 'ADMINISTRATOR_MFA_RESET',
+          targetType: 'ADMINISTRATOR',
+          targetId: data.id,
+          description: data.name,
+        });
+      }
+      return true;
+    });
+  }
+
+  /**
    * Back from deactivation without the old password: it is deleted, with any
    * session and link, so only a new invitation lets them in (ADR-0024).
    * `deactivatedBy` goes with `deactivatedAt` (the CHECK wants both or
@@ -206,7 +244,13 @@ export class AdministratorRepository {
     return this.prisma.$transaction(async (tx) => {
       const { count } = await tx.administrator.updateMany({
         where: { id, deactivatedAt: { not: null } },
-        data: { deactivatedAt: null, deactivatedById: null, updatedAt: now },
+        // ADR-0046: the old second factor goes with the old password.
+        data: {
+          deactivatedAt: null,
+          deactivatedById: null,
+          twoFactorEnabled: false,
+          updatedAt: now,
+        },
       });
       if (count === 0) return false;
       await recordAuditLogEntry(tx, {
@@ -219,6 +263,7 @@ export class AdministratorRepository {
       await tx.adminAccount.deleteMany({
         where: { userId: id, providerId: CREDENTIAL },
       });
+      await tx.adminTwoFactor.deleteMany({ where: { userId: id } });
       await tx.adminSession.deleteMany({ where: { userId: id } });
       await tx.adminVerification.deleteMany({
         where: {
