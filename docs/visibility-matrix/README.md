@@ -27,7 +27,7 @@ Je to živý dokument: popisuje cílový stav, i pro pole a role, které v aplik
 
 - Přidává Issue nové pole nebo roli? Uprav matici ve stejném PR.
 - Padlo rozhodnutí? Nahraď ❓ výsledkem.
-- Ke každému ❌ patří jeden test proti API, který tvrdí, že pole v odpovědi není. Ne test, že se nevykreslí: test, že nepřijde. Dokud test neexistuje, je řádek návrh, ne hotová věc.
+- Ke každému ❌ patří jeden test proti API, který tvrdí, že pole v odpovědi není. Ne test, že se nevykreslí: test, že nepřijde. Dokud test neexistuje, je řádek návrh, ne hotová věc. Testy přes HTTP (přihlášení, guardy, controller i DTO, jeden požadavek za sloupec) jsou v `apps/backend/src/visibility-matrix/`; pomocník `createHttpTestApp` z `src/test/` založí a přihlásí uživatele. Zatím pokrývají přesnou adresu, kontakt, popis cesty a chat v detailu akce a e-mail, rok narození a pohlaví v profilu ([#367][367]).
 
 ## Pravidla napříč maticí
 
@@ -381,3 +381,4 @@ Uživatel nahlásí akci nebo jiného uživatele a správce nahlášení vyřizu
 [302]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/302
 [309]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/309
 [329]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/329
+[367]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/367
