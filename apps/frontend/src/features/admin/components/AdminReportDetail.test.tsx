@@ -143,6 +143,32 @@ describe("AdminReportDetail", () => {
     ).toBeInTheDocument()
   })
 
+  it("says when the reporter has a newer open report about the same target (#369)", async () => {
+    const user = await renderDetail(
+      aReport({
+        status: "RESOLVED",
+        assignee: { id: "a2", name: "Kolega" },
+        resolutionNote: NOTE,
+        resolvedAt: new Date("2030-01-02T10:00:00Z"),
+      }),
+    )
+    const error = new HTTPError(
+      new Response("{}", { status: 409 }),
+      new Request("http://x/api/admin/reports/r1/reopen"),
+      {} as never,
+    )
+    Object.assign(error, { data: { violations: ["ANOTHER_OPEN"] } })
+    post.mockReturnValueOnce({ json: () => Promise.reject(error) })
+
+    await user.click(screen.getByRole("button", { name: "Znovu otevřít" }))
+
+    expect(
+      await screen.findByText(
+        "Kdo nahlásil, podal mezitím na stejný cíl nové nahlášení a to je pořád otevřené. Pokračujte v tom novém.",
+      ),
+    ).toBeInTheDocument()
+  })
+
   it("offers blocking the reporter and the reported person from each other", async () => {
     const user = await renderDetail(aReport())
 

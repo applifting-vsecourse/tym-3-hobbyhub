@@ -29,7 +29,8 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 
-type Violation = ReportViolation | ReportTransitionViolation | 'CHANGED';
+type Violation =
+  ReportViolation | ReportTransitionViolation | 'CHANGED' | 'ANOTHER_OPEN';
 
 const VIOLATION_MESSAGES: Record<Violation, string> = {
   SELF: 'Nobody can report themselves',
@@ -41,6 +42,8 @@ const VIOLATION_MESSAGES: Record<Violation, string> = {
   ALREADY_ASSIGNED: 'The report is in their hands already',
   ASSIGNEE_NOT_ACTIVE: 'A report can be handed to an active administrator only',
   CHANGED: 'Someone else changed the report meanwhile; load it again',
+  ANOTHER_OPEN:
+    'The reporter has filed another open report about the same target since; handle that one',
 };
 
 // The same shape as the other modules' refusals: messages and their codes.
@@ -208,12 +211,12 @@ export class ReportsService {
     const violations = reopenViolations(state);
     if (violations.length > 0) throw refused(violations);
 
-    const done = await this.repository.reopen({
+    const outcome = await this.repository.reopen({
       id,
       expected: state,
       adminId: admin.id,
     });
-    if (!done) throw conflict(['CHANGED']);
+    if (outcome !== 'REOPENED') throw conflict([outcome]);
     return this.getDetail(id);
   }
 
