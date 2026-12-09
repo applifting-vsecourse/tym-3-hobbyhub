@@ -122,6 +122,7 @@ describe('ReportsService', () => {
       expect(events.getVisibleEventOrganizerIds).toHaveBeenCalledWith(
         'e1',
         user,
+        undefined,
       );
       expect(repository.create).toHaveBeenCalled();
     });

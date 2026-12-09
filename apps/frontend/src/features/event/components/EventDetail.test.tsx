@@ -22,6 +22,7 @@ const event = (overrides: Partial<EventDetailData> = {}): EventDetailData => ({
   level: "Pokročilí",
   latitude: 50.1297,
   longitude: 14.4421,
+  approximateRadiusM: null,
   distanceKm: null,
   activity: { id: "a1", name: "Florbal", icon: "florbal" },
   minParticipants: 8,
@@ -30,6 +31,8 @@ const event = (overrides: Partial<EventDetailData> = {}): EventDetailData => ({
   description: "Přátelský zápas v tělocvičně.",
   equipment: "Hokejka a sálová obuv",
   contributionAmount: 80,
+  isPromoted: false,
+  isTopped: false,
   contributionNote: null,
   status: "PUBLISHED",
   approvalMode: "MANUAL",
@@ -39,7 +42,13 @@ const event = (overrides: Partial<EventDetailData> = {}): EventDetailData => ({
   cancellationNote: null,
   group: null,
   visibility: "PUBLIC",
-  stats: { included: 4, total: 5, medianAge: 36, gender: { male: 3, female: 1, unknown: 1 } },
+  stats: {
+    included: 4,
+    total: 5,
+    medianAge: 36,
+    medianAgeIncluded: 4,
+    gender: { male: 3, female: 1, unknown: 1 },
+  },
   statsMinParticipants: 3,
   hiddenReason: null,
   rating: { count: null, average: null },
@@ -60,6 +69,38 @@ const renderDetail = (overrides: Partial<EventDetailData> = {}, isOrganizerLinke
   )
 
 describe("EventDetail", () => {
+  // #300: paid promotion must be visibly labelled for everyone (visibility matrix).
+  it("says that the event is promoted, and only then", async () => {
+    const { unmount } = await renderDetail({ isPromoted: true })
+    expect(screen.getByText("Propagovaná akce")).toBeInTheDocument()
+    unmount()
+
+    await renderDetail()
+    expect(screen.queryByText("Propagovaná akce")).not.toBeInTheDocument()
+  })
+
+  // #298: topping is paid promotion too, with the same label.
+  it("says that a topped event is promoted", async () => {
+    await renderDetail({ isTopped: true })
+    expect(screen.getByText("Propagovaná akce")).toBeInTheDocument()
+  })
+
+  // #334: the main organizer is told by the band of care instead.
+  it("leaves the badge out where the page shows the band of care", async () => {
+    await renderWithRouter(
+      <EventDetail
+        event={event({ isPromoted: true, isTopped: true })}
+        activityLabel="Florbal"
+        joinAction={null}
+        careBand={<section aria-label="Péče navíc" />}
+        isPromotedBadgeShown={false}
+        now={NOW}
+      />,
+    )
+    expect(screen.queryByText("Propagovaná akce")).not.toBeInTheDocument()
+    expect(screen.getByRole("region", { name: "Péče navíc" })).toBeInTheDocument()
+  })
+
   // #240: the page decides who may report; the detail only places it.
   it("shows the report action when the page hands one in", async () => {
     await renderWithRouter(
@@ -226,8 +267,25 @@ describe("EventDetail", () => {
     expect(screen.getByText("Jen pro členy skupiny")).toBeVisible()
   })
 
+  it("labels a private event and places its invite link (#301)", async () => {
+    await renderWithRouter(
+      <EventDetail
+        event={event({ visibility: "PRIVATE" })}
+        activityLabel="Florbal"
+        joinAction={null}
+        inviteLink={<button type="button">Kopírovat odkaz</button>}
+        now={NOW}
+      />,
+    )
+
+    expect(screen.getByText("Soukromá")).toBeVisible()
+    expect(screen.getByRole("button", { name: "Kopírovat odkaz" })).toBeVisible()
+  })
+
   it("does not label a public event", async () => {
     await renderDetail()
+
+    expect(screen.queryByText("Soukromá")).not.toBeInTheDocument()
 
     expect(screen.queryByText("Jen pro členy skupiny")).not.toBeInTheDocument()
   })
@@ -318,7 +376,13 @@ describe("EventDetail", () => {
   it("shows the mix of participants adding up to the taken seats", async () => {
     await renderDetail({
       takenCount: 7,
-      stats: { included: 5, total: 7, medianAge: 36, gender: { male: 5, female: 0, unknown: 2 } },
+      stats: {
+        included: 5,
+        total: 7,
+        medianAge: 36,
+        medianAgeIncluded: 5,
+        gender: { male: 5, female: 0, unknown: 2 },
+      },
     })
 
     const figure = (label: string) => screen.getByText(label).nextElementSibling?.textContent
@@ -326,24 +390,48 @@ describe("EventDetail", () => {
     expect(figure("Muži")).toBe("5")
     expect(figure("Ženy")).toBe("0")
     expect(figure("Neuvedeno")).toBe("2")
-    expect(screen.getByText("Věk a pohlaví známe u 5 z 7 přihlášených.")).toBeInTheDocument()
+    expect(screen.getByText("Věk a pohlaví známe u 5 z 7 lidí na akci.")).toBeInTheDocument()
+  })
+
+  // ADR-0039: with three app participants the median is theirs alone.
+  it("says when the median leaves the people outside the app out", async () => {
+    await renderDetail({
+      takenCount: 6,
+      stats: {
+        included: 6,
+        total: 6,
+        medianAge: 40,
+        medianAgeIncluded: 3,
+        gender: { male: 3, female: 3, unknown: 0 },
+      },
+    })
+
+    expect(
+      screen.getByText("Medián věku je jen ze 3 účastníků z aplikace, bez lidí mimo aplikaci."),
+    ).toBeInTheDocument()
   })
 
   it("leaves out the unknown figure when everyone is counted", async () => {
     await renderDetail({
-      stats: { included: 5, total: 5, medianAge: 36, gender: { male: 3, female: 2, unknown: 0 } },
+      stats: {
+        included: 5,
+        total: 5,
+        medianAge: 36,
+        medianAgeIncluded: 5,
+        gender: { male: 3, female: 2, unknown: 0 },
+      },
     })
 
     expect(screen.queryByText("Neuvedeno")).not.toBeInTheDocument()
     expect(screen.queryByText(/Věk a pohlaví známe/)).not.toBeInTheDocument()
   })
 
-  // Three seats taken, but two by people outside the app: the seats are not
-  // what the threshold counts, so the text says what is.
+  // Three seats taken, but not all with a known age and gender: the seats are
+  // not what the threshold counts, so the text says what is (ADR-0039).
   it.each([
-    [1, "aspoň 1 účastník z aplikace"],
-    [3, "aspoň 3 účastníci z aplikace"],
-    [5, "aspoň 5 účastníků z aplikace"],
+    [1, "aspoň 1 člověk se známým věkem a pohlavím"],
+    [3, "aspoň 3 lidé se známým věkem a pohlavím"],
+    [5, "aspoň 5 lidí se známým věkem a pohlavím"],
   ])("explains who the mix waits for when %i are needed", async (statsMinParticipants, needed) => {
     await renderDetail({ stats: null, takenCount: 3, statsMinParticipants })
 
@@ -352,8 +440,8 @@ describe("EventDetail", () => {
       screen.getByText(
         (text) =>
           text.includes(needed) &&
-          text.includes("s vyplněným věkem a pohlavím") &&
-          text.includes("Lidi mimo aplikaci nepočítáme"),
+          text.includes("Účastníky z aplikace počítáme") &&
+          text.includes("jak je popsal organizátor"),
       ),
     ).toBeInTheDocument()
   })

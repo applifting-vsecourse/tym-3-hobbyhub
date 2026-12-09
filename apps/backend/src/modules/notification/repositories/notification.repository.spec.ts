@@ -103,6 +103,8 @@ describe('NotificationRepository', () => {
           'HOSTED_EVENT_REMINDER',
           'RATING_PROMPT',
           'HOSTED_RATING_PROMPT',
+          'EVENT_PROMOTED',
+          'EVENT_MESSAGE',
         ],
       },
     });

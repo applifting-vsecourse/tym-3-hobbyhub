@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 
+import { eventPhotoOf } from "@/components/hobbyhub/eventPhotoSource"
 import { Loader } from "@/components/hobbyhub/Loader"
 import { ScheduleRow } from "@/components/hobbyhub/ScheduleRow"
 import { Button } from "@/components/ui/button"
@@ -114,13 +115,14 @@ export function EventList({
                 day={eventDate(t, event.startAt, now, i18n.language)}
                 time={eventClock(t, event.startAt, now, i18n.language)}
                 title={event.title}
+                isPromoted={event.isPromoted || event.isTopped}
                 subtitle={eventMeta(t, event, activityLabel(event.activity))}
                 distance={event.distanceKm !== null ? distance.format(event.distanceKm) : undefined}
                 taken={event.takenCount}
                 min={event.minParticipants}
                 max={event.maxParticipants}
                 // The title next to it says what the photo shows.
-                photo={event.imageUrl ? { src: event.imageUrl, alt: "" } : undefined}
+                photo={eventPhotoOf(event.imageUrl)}
                 activity={event.activity.icon}
                 details={eventHostAndPrice(t, event, i18n.language)}
               />

@@ -5,6 +5,7 @@ import { Ellipsis } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import { ROUTES } from "@/app/routes"
+import { eventPhotoOf } from "@/components/hobbyhub/eventPhotoSource"
 import { Loader } from "@/components/hobbyhub/Loader"
 import { PageTab, PageTabs } from "@/components/hobbyhub/PageTabs"
 import { ScheduleRow } from "@/components/hobbyhub/ScheduleRow"
@@ -278,7 +279,8 @@ function MyEventsTabs({
     <PageTabs label={t("myEvents.tabs.label")}>
       <PageTab
         to="/my-events"
-        search={(previous) => ({ ...previous, tab: undefined })}
+        // The private-only filter belongs to "Pořádám" (#301).
+        search={(previous) => ({ ...previous, tab: undefined, private: undefined })}
         isActive={active === "applications"}
       >
         {labels.applications}
@@ -292,7 +294,7 @@ function MyEventsTabs({
       </PageTab>
       <PageTab
         to="/my-events"
-        search={(previous) => ({ ...previous, tab: "interested" as const })}
+        search={(previous) => ({ ...previous, tab: "interested" as const, private: undefined })}
         isActive={active === "interested"}
       >
         {labels.interested}
@@ -483,12 +485,13 @@ function InterestedEvents({
           day={eventDate(t, event.startAt, now, i18n.language)}
           time={eventClock(t, event.startAt, now, i18n.language)}
           title={event.title}
+          isPromoted={event.isPromoted || event.isTopped}
           subtitle={eventMeta(t, event, activityLabel(event.activity))}
           taken={event.takenCount}
           min={event.minParticipants}
           max={event.maxParticipants}
           // The title next to it says what the photo shows.
-          photo={event.imageUrl ? { src: event.imageUrl, alt: "" } : undefined}
+          photo={eventPhotoOf(event.imageUrl)}
           activity={event.activity.icon}
           details={eventHostAndPrice(t, event, i18n.language)}
           className="border-t-0"
@@ -598,7 +601,8 @@ export function MyEventsOverview({
   const hasHostedMenu = hosted.items.some((event) => (event.participantsToRate ?? 0) > 0)
 
   const row = (
-    event: EventListItem & Partial<Pick<HostedEvent, "isHidden" | "participantsToRate">>,
+    event: EventListItem &
+      Partial<Pick<HostedEvent, "isHidden" | "participantsToRate" | "visibility">>,
     application?: MyApplication,
   ) => {
     const status = application?.status
@@ -636,12 +640,14 @@ export function MyEventsOverview({
             day={eventDate(t, event.startAt, now, i18n.language)}
             time={eventClock(t, event.startAt, now, i18n.language)}
             title={event.title}
+            isPromoted={event.isPromoted || event.isTopped}
+            isPrivate={event.visibility === "PRIVATE"}
             subtitle={eventMeta(t, event, activityLabel(event.activity))}
             taken={event.takenCount}
             min={event.minParticipants}
             max={event.maxParticipants}
             // The title next to it says what the photo shows.
-            photo={event.imageUrl ? { src: event.imageUrl, alt: "" } : undefined}
+            photo={eventPhotoOf(event.imageUrl)}
             activity={event.activity.icon}
             // Who runs it says nothing new on the person's own events.
             details={

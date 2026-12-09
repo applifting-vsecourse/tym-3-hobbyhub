@@ -1,4 +1,42 @@
 {
+  "account": {
+    "data": {
+      "description": "Stáhněte si ZIP s vašimi daty: profil, členství ve skupinách, přihlášky a účasti na akcích, hodnocení, předplatné a platby a texty, které jste napsali. Seznam přátel, blokace a upozornění v něm zatím nejsou. Data jiných lidí v něm nejsou.",
+      "download": "Stáhnout moje data",
+      "downloading": "Připravujeme data…",
+      "failed": "Data se nepodařilo stáhnout. Zkuste to prosím znovu.",
+      "title": "Vaše data"
+    },
+    "delete": {
+      "blockedHint": "Akci předejte spoluorganizátorovi nebo ji zrušte, skupině přidejte dalšího správce nebo ji zrušte. Pak účet smažete.",
+      "blockedIntro": "Účet zatím smazat nejde. Nejdřív je potřeba vyřešit:",
+      "blockerEvent": "Akce · {{date}}",
+      "blockerGroup": "Skupina",
+      "blockerPayment": "Probíhající platba za Premium",
+      "blockerPaymentHint": "Platbu ještě nedořešila platební brána. Počkejte, až skončí nebo se vrátí, a zkuste to znovu.",
+      "cancel": "Ponechat účet",
+      "close": "Zavřít",
+      "confirm": "Smazat účet natrvalo",
+      "deleted": "Účet je smazaný. Děkujeme, že jste s námi hráli.",
+      "description": "Účet se smaže hned a natrvalo, i se vším, co jste v aplikaci napsali. Vrátit to nejde.",
+      "exportHint": "Chcete si data nechat? Nejdřív si je stáhněte.",
+      "failed": "Účet se nepodařilo smazat. Zkuste to prosím znovu.",
+      "loadError": "Nepodařilo se ověřit, jestli jde účet smazat.",
+      "loading": "Kontrolujeme, co organizujete",
+      "open": "Smazat účet",
+      "passwordLabel": "Pro potvrzení zadejte své heslo",
+      "passwordRequired": "Zadejte své heslo.",
+      "retry": "Zkusit znovu",
+      "sheetTitle": "Smazat účet natrvalo?",
+      "title": "Smazat účet",
+      "tooManyAttempts": "Příliš mnoho špatných pokusů. Zkuste to znovu za 15 minut.",
+      "warning": "Smaže se profil, členství ve skupinách, přihlášky na akce, hodnocení i akce a skupiny, které organizujete sami. Akce a skupiny, kde je další organizátor nebo správce, přejdou na něj. Odhlásíme vás a se stejnými údaji se už nepřihlásíte.",
+      "word": "SMAZAT",
+      "wordLabel": "Pro potvrzení napište {{word}}",
+      "wordMismatch": "Napište přesně slovo SMAZAT.",
+      "wrongPassword": "Heslo nesouhlasí. Účet zůstal, jak byl."
+    }
+  },
   "admin": {
     "administratorStatus": {
       "ACTIVE": "Aktivní",
@@ -86,6 +124,10 @@
       "group": "Skupina",
       "noParticipants": "Na akci zatím nikdo není.",
       "participants": "Účastníci",
+      "topping": "Topování",
+      "toppingActive": "topováno {{date}}, platí do začátku akce",
+      "toppingEnded": "topováno {{date}}, skončilo začátkem akce",
+      "toppingPaid": "zaplaceno nad měsíční limit",
       "waitlistPosition": "{{status}}, {{position}}. v pořadí"
     },
     "eventStatus": {
@@ -523,6 +565,7 @@
   },
   "common": {
     "close": "Zavřít",
+    "newWindow": "(otevře se v novém okně)",
     "scrollToTop": "Zpět nahoru",
     "unsavedChanges": {
       "description": "Máte rozpracované změny, které nejsou odeslané. Když odejdete, ztratí se.",
@@ -542,6 +585,209 @@
       "goHome": "Na úvodní stránku",
       "title": "Stránka nenalezena"
     }
+  },
+  "eventMessage": {
+    "audience": {
+      "ALL": "Všem účastníkům ({{count}})",
+      "PICKED": "Jen vybraným"
+    },
+    "audienceLabel": "Komu",
+    "failed": "Zprávu se nepodařilo odeslat. Zkuste to prosím znovu.",
+    "intro": "Napište účastníkům, co potřebují vědět. Zprávu uvidí v upozorněních a e-mailem jim přijde, že jim píšete.",
+    "loadError": "Nepodařilo se načíst, komu můžete napsat.",
+    "loading": "Načítáme účastníky",
+    "messageCount": "{{count}} / {{max}}",
+    "messageLabel": "Zpráva",
+    "messagePlaceholder": "Např. Vezměte si sálovky, sraz je u zadního vchodu.",
+    "messageRequired": "Napište zprávu.",
+    "messageTooLong": "Zpráva může mít nejvýš {{count}} znaků.",
+    "open": "Napsat účastníkům",
+    "privacy": "E-mail text zprávy ani název akce neobsahuje, jen upozornění s odkazem do aplikace.",
+    "recipientsLabel": "Příjemci",
+    "recipientsRequired": "Vyberte aspoň jednoho příjemce.",
+    "remaining_few": "Za 24 hodin můžete k akci poslat ještě {{count}} zprávy z {{limit}}.",
+    "remaining_one": "Za 24 hodin můžete k akci poslat ještě {{count}} zprávu z {{limit}}.",
+    "remaining_other": "Za 24 hodin můžete k akci poslat ještě {{count}} zpráv z {{limit}}.",
+    "retry": "Zkusit znovu",
+    "sent_few": "Zpráva odešla {{count}} účastníkům.",
+    "sent_one": "Zpráva odešla {{count}} účastníkovi.",
+    "sent_other": "Zpráva odešla {{count}} účastníkům.",
+    "submit": "Odeslat zprávu",
+    "title": "Zpráva účastníkům",
+    "violations": {
+      "EVENT_CANCELLED": "Akce je zrušená, zprávu účastníkům už poslat nejde.",
+      "EVENT_FINISHED": "Akce už skončila, zprávu účastníkům už poslat nejde.",
+      "EVENT_HIDDEN": "Akci skryl správce, zprávu účastníkům teď poslat nejde.",
+      "EVENT_NOT_PUBLISHED": "Akce je zatím koncept a nemá účastníky. Napsat jim půjde po zveřejnění.",
+      "LIMIT_REACHED": "Za posledních 24 hodin odešlo k akci {{limit}} zpráv. Další můžete poslat {{date}}.",
+      "NO_RECIPIENTS": "Akce zatím nemá žádné schválené účastníky, kterým byste mohli napsat.",
+      "RECIPIENT_NOT_PARTICIPANT": "Někdo z vybraných už mezi účastníky není. Vyberte příjemce znovu."
+    }
+  },
+  "eventPromotion": {
+    "care": {
+      "fewFigure": "< 5",
+      "first": "v seznamech akcí",
+      "firstFigure": "1.",
+      "note": "vidíte jen vy",
+      "promotedOn": "propagováno {{date}}",
+      "reached_few": "lidé z okolí dostali pozvánku",
+      "reached_one": "člověk z okolí dostal pozvánku",
+      "reached_other": "lidí z okolí dostalo pozvánku",
+      "title": "Tahle akce dostává péči navíc",
+      "toppedUntil": "topováno do {{date}}"
+    },
+    "done": "Akce je propagovaná, pozvánky jsou na cestě.",
+    "facts": {
+      "how": "Pozvánka přijde e-mailem a do zvonečku.",
+      "label": "Akce získá označení „Propagovaná akce“.",
+      "who": "Lidé, kteří mají tuhle aktivitu mezi oblíbenými a mají to na akci v dosahu."
+    },
+    "failed": "Akci se nepodařilo propagovat. Zkuste to prosím znovu.",
+    "fewerThanFive": "Méně než 5",
+    "loadError": "Propagaci se nepodařilo načíst.",
+    "loading": "Zjišťujeme, koho akce osloví",
+    "offer": {
+      "figure": "až 50",
+      "returned": "Premium je aktivní. Teď můžete akci propagovat.",
+      "text": "lidí z okolí pozvete na svou akci"
+    },
+    "once": "Každou akci jde propagovat jen jednou. Když ji pak zrušíte, propagace se nevrací.",
+    "open": "Propagovat akci",
+    "openPromoted": "Propagace akce",
+    "paid": {
+      "allSpent": "Tento měsíc jste využili všechny propagace v ceně i ty za příplatek. Další budete mít {{date}} s novým zaplaceným měsícem.",
+      "back": "Zpět",
+      "continue": "Pokračovat k platbě",
+      "failed": "Platbu se nepodařilo zahájit. Zkuste to prosím znovu.",
+      "outcome": {
+        "CANCELLED": "Platbu jste zrušili. Akce není propagovaná a nic jste nezaplatili.",
+        "FAILED": "Platba neprošla, akce není propagovaná. Zkuste to znovu, třeba s jinou kartou.",
+        "REFUNDED": "Platba prošla, ale akci už nešlo propagovat: mezitím začala, zaplnila se, byla zrušena nebo skryta, už je propagovaná, nebo není koho oslovit. Peníze vám vracíme.",
+        "SUCCEEDED": "Zaplaceno. Akce je propagovaná a pozvánky jsou na cestě.",
+        "error": "Výsledek platby se nepodařilo ověřit. Jak dopadla, uvidíte v historii plateb na stránce Premium.",
+        "finishing": "Dokončujeme platbu…",
+        "succeededCounted_few": "Zaplaceno. Akce je propagovaná a pozvánky jdou {{count}} lidem.",
+        "succeededCounted_one": "Zaplaceno. Akce je propagovaná a pozvánka jde {{count}} člověku.",
+        "succeededCounted_other": "Zaplaceno. Akce je propagovaná a pozvánky jdou {{count}} lidem.",
+        "succeededFew": "Zaplaceno. Akce je propagovaná a pozvánky jdou méně než 5 lidem."
+      },
+      "summary": {
+        "cap_few": "Za příplatek jde propagovat nejvýš {{limit}} akce za měsíc, tento měsíc vám zbývají {{count}}.",
+        "cap_one": "Za příplatek jde propagovat nejvýš {{limit}} akce za měsíc, tento měsíc vám zbývá {{count}}.",
+        "cap_other": "Za příplatek jde propagovat nejvýš {{limit}} akce za měsíc, tento měsíc vám zbývá {{count}}.",
+        "event": "Akce",
+        "figureText": "jednorázově, kartou na platební bráně",
+        "label": "Akce získá",
+        "labelValue": "označení „Propagovaná akce“",
+        "reach": "Pozvánku dostane",
+        "reachCounted_few": "{{count}} lidé z okolí",
+        "reachCounted_one": "{{count}} člověk z okolí",
+        "reachCounted_other": "{{count}} lidí z okolí",
+        "reachFew": "méně než 5 lidí z okolí",
+        "refund": "Když akci zrušíte nebo změníte termín či místo, peníze se nevracejí. Kdyby ji během placení už nešlo propagovat, vrátíme je.",
+        "submit": "Zaplatit {{price}}",
+        "title": "Shrnutí platby"
+      },
+      "teaserText": "Tuto akci můžete propagovat hned za {{price}}.",
+      "teaserTitle": "Nechcete čekat?",
+      "tooFew": "Tuto akci by propagace teď poslala méně než 5 lidem. Za příplatek ji proto nenabízíme, nestála by vám za to. Propagace v ceně budete mít znovu {{date}}.",
+      "used": "Propagace v ceně jsou na tento měsíc využité. Další budete mít {{date}}.",
+      "wait": "Počkám na nový měsíc",
+      "willReach": "lidí by dostalo pozvánku na vaši akci"
+    },
+    "promotedOn": "Akci jste propagovali {{date}}. Podruhé to nejde.",
+    "reached": "lidí dostalo pozvánku na vaši akci",
+    "remaining_few": "Do {{date}} vám zbývají {{count}} propagace z {{limit}}.",
+    "remaining_one": "Do {{date}} vám zbývá {{count}} propagace z {{limit}}.",
+    "remaining_other": "Do {{date}} vám zbývá {{count}} propagací z {{limit}}.",
+    "retry": "Zkusit znovu",
+    "soon": "Akce začíná brzy. E-mail nemusí dorazit včas, ve zvonečku bude pozvánka hned.",
+    "submit": "Propagovat akci",
+    "teaser": {
+      "action": "Jak propagace funguje",
+      "dismiss": "Skrýt na týden",
+      "text": "Propagace pošle pozvánku lidem z okolí, kteří mají tuhle aktivitu mezi oblíbenými.",
+      "title": "Sežeňte hráče rychleji"
+    },
+    "title": "Propagace akce",
+    "usage": {
+      "empty": "Zatím jste tento měsíc žádnou akci nepropagovali. Propagovat ji můžete v jejím detailu.",
+      "invited": "{{number}} pozvaných",
+      "invitedFew": "méně než 5 pozvaných",
+      "loadError": "Využití propagací se nepodařilo načíst.",
+      "loading": "Načítáme propagace",
+      "paid": "Zaplacená",
+      "title": "Propagace akcí"
+    },
+    "violations": {
+      "ALREADY_PROMOTED": "Akce už byla propagovaná, podruhé to nejde.",
+      "EVENT_FULL": "Akce je plná, pozvaní by se neměli kam přihlásit.",
+      "EVENT_HIDDEN": "Akci skryl správce, propagovat ji teď nejde.",
+      "EVENT_NOT_PUBLIC": "Propagovat jde jen veřejnou akci.",
+      "EVENT_NOT_PUBLISHED": "Propagovat jde jen zveřejněnou akci.",
+      "EVENT_STARTED": "Akce už začala, propagovat ji nejde.",
+      "LIMIT_REACHED": "Všechny propagace z tohoto předplaceného měsíce jste využili. Další budete mít {{date}} s novým zaplaceným měsícem.",
+      "NO_RECIPIENTS": "Teď není koho oslovit: nikdo další v okolí tuhle aktivitu nemá mezi oblíbenými, nebo už dostal dost pozvánek. Propagaci jsme vám neodečetli."
+    },
+    "willReach": "lidí pozveme na vaši akci"
+  },
+  "eventTopping": {
+    "done": "Akce je topovaná.",
+    "facts": {
+      "first": "Akce bude v seznamu akcí, na úvodní stránce a mezi podobnými akcemi před ostatními.",
+      "label": "Akce získá označení „Propagovaná akce“.",
+      "until": "Platí až do začátku akce."
+    },
+    "failed": "Akci se nepodařilo topovat. Zkuste to prosím znovu.",
+    "isFirst": "je akce v seznamech na prvních místech",
+    "loadError": "Topování se nepodařilo načíst.",
+    "loading": "Načítáme topování",
+    "noPremium": "Topování je součástí HobbyHub Premium: s ním můžete topovat 3 akce měsíčně.",
+    "offer": {
+      "returned": "Premium je aktivní. Teď můžete akci topovat."
+    },
+    "once": "Každou akci jde topovat jen jednou. Když ji pak zrušíte, topování se nevrací.",
+    "open": "Topovat akci",
+    "openTopped": "Topování akce",
+    "paid": {
+      "failed": "Platbu se nepodařilo zahájit. Zkuste to prosím znovu.",
+      "offer": "Všechna topování tohoto měsíce jsou využitá, další budete mít {{date}}. Tuto akci můžete topovat hned za {{price}}.",
+      "once": "Platí se jen za tuto akci a jen jednou. Když ji pak zrušíte, peníze se nevracejí. Kdyby ji během placení už nešlo topovat, peníze vám vrátíme.",
+      "outcome": {
+        "CANCELLED": "Platbu jste zrušili. Akce není topovaná a nic jste nezaplatili.",
+        "FAILED": "Platba neprošla, akce není topovaná. Zkuste to znovu, třeba s jinou kartou.",
+        "REFUNDED": "Platba prošla, ale akci už nešlo topovat: mezitím začala, byla zrušena nebo skryta, už je topovaná, nebo vám skončilo premium. Peníze vám vracíme.",
+        "SUCCEEDED": "Zaplaceno. Akce je topovaná až do svého začátku.",
+        "error": "Výsledek platby se nepodařilo ověřit. Jestli je akce topovaná, uvidíte na stránce Premium v přehledu topování.",
+        "finishing": "Dokončujeme platbu…"
+      },
+      "submit": "Zaplatit {{price}} a topovat"
+    },
+    "remaining_few": "Do {{date}} vám zbývají {{count}} topování z {{limit}}.",
+    "remaining_one": "Do {{date}} vám zbývá {{count}} topování z {{limit}}.",
+    "remaining_other": "Do {{date}} vám zbývá {{count}} topování z {{limit}}.",
+    "retry": "Zkusit znovu",
+    "submit": "Topovat akci",
+    "title": "Topování akce",
+    "toPremium": "Zobrazit Premium",
+    "topped": "Akce je topovaná do svého začátku. Podruhé to nejde.",
+    "until": "do {{date}}",
+    "usage": {
+      "empty": "Žádnou akci právě netopujete. Topovat ji můžete v jejím detailu.",
+      "loadError": "Využití topování se nepodařilo načíst.",
+      "paid": "Zaplacené",
+      "title": "Topování akcí",
+      "until": "Topovaná do začátku, {{date}}"
+    },
+    "violations": {
+      "ALREADY_TOPPED": "Akce už je topovaná, podruhé to nejde.",
+      "EVENT_NOT_TOPPABLE": "Topovat jde jen veřejnou akci, která ještě nezačala.",
+      "INCLUDED_TOPPING_LEFT": "Dokud vám zbývá topování v ceně Premium, použije se to.",
+      "NOT_PREMIUM": "Topování je součástí HobbyHub Premium.",
+      "NO_TOPPING_LEFT": "Všechna topování tohoto měsíce jsou využitá. Další budete mít {{date}}."
+    },
+    "willBeFirst": "bude akce v seznamech na prvních místech"
   },
   "events": {
     "addressVisibility": {
@@ -592,6 +838,9 @@
       "country": "Česko"
     },
     "detail": {
+      "accessNote": {
+        "title": "Jak se dostat dovnitř"
+      },
       "address": {
         "online": "Odkaz po schválení",
         "private": "Přesná adresa po schválení"
@@ -625,6 +874,7 @@
       "missingToMin": "chybí {{count}} do minima",
       "organizedByGroup": "Pořádá skupina",
       "organizer": "Pořádá <profile>{{name}}</profile>",
+      "promoted": "Propagovaná akce",
       "rating": {
         "participantsPrompt_few": "Účastníky můžeš ohodnotit do {{deadline}}. Zbývají {{count}} z {{total}}.",
         "participantsPrompt_one": "Účastníky můžeš ohodnotit do {{deadline}}. Zbývá {{count}} z {{total}}.",
@@ -657,18 +907,22 @@
         "startedText": "Akce už začala, o účast se nedá žádat."
       },
       "stats": {
-        "coverage": "Věk a pohlaví známe u {{included}} z {{total}} přihlášených.",
+        "coverage": "Věk a pohlaví známe u {{included}} z {{total}} lidí na akci.",
         "female": "Ženy",
-        "hidden_few": "Složení ukážeme, až budou na akci aspoň {{count}} účastníci z aplikace s vyplněným věkem a pohlavím. Lidi mimo aplikaci nepočítáme, nic o nich nevíme.",
-        "hidden_one": "Složení ukážeme, až bude na akci aspoň {{count}} účastník z aplikace s vyplněným věkem a pohlavím. Lidi mimo aplikaci nepočítáme, nic o nich nevíme.",
-        "hidden_other": "Složení ukážeme, až bude na akci aspoň {{count}} účastníků z aplikace s vyplněným věkem a pohlavím. Lidi mimo aplikaci nepočítáme, nic o nich nevíme.",
+        "hidden_few": "Složení ukážeme, až budou na akci aspoň {{count}} lidé se známým věkem a pohlavím. Účastníky z aplikace počítáme, až jsou aspoň {{count}} z nich s vyplněným věkem a pohlavím. Lidi mimo aplikaci podle toho, jak je popsal organizátor.",
+        "hidden_one": "Složení ukážeme, až bude na akci aspoň {{count}} člověk se známým věkem a pohlavím. Účastníky z aplikace počítáme, až je aspoň {{count}} z nich s vyplněným věkem a pohlavím. Lidi mimo aplikaci podle toho, jak je popsal organizátor.",
+        "hidden_other": "Složení ukážeme, až bude na akci aspoň {{count}} lidí se známým věkem a pohlavím. Účastníky z aplikace počítáme, až je aspoň {{count}} z nich s vyplněným věkem a pohlavím. Lidi mimo aplikaci podle toho, jak je popsal organizátor.",
         "male": "Muži",
         "medianAgeLabel": "Medián věku",
+        "medianFromApp_few": "Medián věku je jen ze {{count}} účastníků z aplikace, bez lidí mimo aplikaci.",
+        "medianFromApp_one": "Medián věku je jen z {{count}} účastníka z aplikace, bez lidí mimo aplikaci.",
+        "medianFromApp_other": "Medián věku je jen z {{count}} účastníků z aplikace, bez lidí mimo aplikaci.",
         "title": "Složení účastníků",
         "unknown": "Neuvedeno"
       },
       "title": "Detail akce",
       "where": {
+        "approximate": "Na mapě je jen přibližná oblast. Akce se koná někde uvnitř.",
         "loadError": "Místo a kontakty se nepodařilo načíst",
         "loading": "Načítáme místo a kontakty…",
         "mapLabel": "Mapa s místem akce",
@@ -686,7 +940,34 @@
       "locked": "Akce už začala nebo je zrušená, proto se nedá měnit.",
       "lockedTitle": "Akci už nejde upravit"
     },
+    "externalGroups": {
+      "age": "Věk party",
+      "ageHint": "Věk v letech, od {{min}} do {{max}}",
+      "agePlaceholder": "např. 30",
+      "ageUnit": "let",
+      "described_few": "Popsáno {{described}} ze {{count}} míst mimo aplikaci",
+      "described_one": "Popsáno {{described}} z {{count}} místa mimo aplikaci",
+      "described_other": "Popsáno {{described}} z {{count}} míst mimo aplikaci",
+      "empty": "Složení není vyplněné.",
+      "hint": "Kolik je mezi nimi mužů a žen a kolik jim zhruba je. Zájemci to uvidí ve složení účastníků.",
+      "men": "Muži",
+      "summary": "{{count}}× {{gender}}, {{age}} let",
+      "summaryGender": {
+        "FEMALE": "žena",
+        "MALE": "muž"
+      },
+      "title": "Kdo to je (nepovinné)",
+      "undescribed_few": "{{count}} místa zůstanou neuvedená",
+      "undescribed_one": "{{count}} místo zůstane neuvedené",
+      "undescribed_other": "{{count}} míst zůstane neuvedených",
+      "validation": {
+        "ageInvalid": "Věk musí být od {{min}} do {{max}} let",
+        "tooMany": "Ve složení je víc lidí ({{described}}) než míst mimo aplikaci ({{seats}})."
+      },
+      "women": "Ženy"
+    },
     "fields": {
+      "accessNote": "Jak se dostat dovnitř (nepovinné)",
       "activity": "Aktivita",
       "addressSearch": "Najít adresu",
       "addressVisibility": "Kdo uvidí přesnou adresu",
@@ -705,14 +986,17 @@
       "externalOccupiedSpots": "Už obsazeno mimo aplikaci",
       "maxParticipants": "Maximum",
       "minParticipants": "Minimum",
+      "photo": "Fotka akce",
       "placeName": "Název místa (nepovinné)",
       "postalCode": "PSČ",
       "startDate": "Datum",
       "startTime": "Čas od",
       "street": "Ulice a číslo",
-      "title": "Název"
+      "title": "Název",
+      "visibility": "Kdo akci uvidí"
     },
     "form": {
+      "accessNoteHint": "Uvidí to jen schválení účastníci a organizátoři.",
       "activityEmpty": "Zatím tu nejsou žádné aktivity",
       "activityError": "Aktivity se nepodařilo načíst.",
       "activityLoading": "Načítáme aktivity…",
@@ -734,6 +1018,15 @@
       "missingToMinimum_few": "Chybí {{count}} do minima",
       "missingToMinimum_one": "Chybí {{count}} do minima",
       "missingToMinimum_other": "Chybí {{count}} do minima",
+      "photoChange": "Změnit fotku",
+      "photoNone": "Bez fotky (ikona aktivity)",
+      "photoSheetDescription": "Vyberte jednu z připravených grafik, nebo nahrajte vlastní fotku (JPG, PNG nebo WebP).",
+      "photoSheetTitle": "Fotka akce",
+      "pinHint": "Přetáhněte špendlík, nebo klepněte do mapy, na přesné místo akce. Adresu k němu doplníme sami.",
+      "pinHintEmpty": "Klepnutím do mapy položíte špendlík na přesné místo akce. Adresu k němu doplníme sami. Dokud ho nepoložíte, poloha se neukládá.",
+      "pinMapLabel": "Mapa se špendlíkem pro upřesnění místa akce",
+      "pinNoAddress": "K tomuto místu jsme adresu nenašli. Napsaná adresa zůstává, zkontrolujte ji.",
+      "premiumRequired": "Soukromou akci můžete vytvořit jen s HobbyHub Premium. Obnovte si ho, nebo zvolte veřejnou akci.",
       "previewTitle": "Takto uvidí akci ostatní",
       "previousStep": "Zpět na předchozí krok",
       "publish": "Zveřejnit akci",
@@ -747,7 +1040,8 @@
         "who": "Kdo a kolik"
       },
       "title": "Nová akce",
-      "updateFailed": "Změny se nepodařilo uložit. Zkuste to prosím znovu."
+      "updateFailed": "Změny se nepodařilo uložit. Zkuste to prosím znovu.",
+      "visibilityFixed": "Viditelnost se po vytvoření akce nemění."
     },
     "friends": {
       "and": "a",
@@ -770,6 +1064,44 @@
       "loadMoreError": "Další akce se nepodařilo načíst. Zkuste to znovu.",
       "loading": "Načítáme akce přátel…",
       "previewTitle": "Kam jdou přátelé"
+    },
+    "inviteLink": {
+      "changeFailed": "Odkaz se nepodařilo změnit. Zkuste to prosím znovu.",
+      "copy": "Kopírovat odkaz",
+      "create": "Vytvořit nový odkaz",
+      "disable": {
+        "action": "Vypnout",
+        "confirm": "Vypnout odkaz",
+        "done": "Zvací odkaz je vypnutý.",
+        "text": "Odkaz přestane hned a natrvalo fungovat a na akci se nedostane nikdo nový, dokud nevytvoříte jiný. Kdo má místo nebo čekající žádost, o nic nepřijde.",
+        "title": "Vypnout zvací odkaz?"
+      },
+      "facts": {
+        "seats": "Kdo už má místo nebo čekající žádost, o něj výměnou ani vypnutím odkazu nepřijde.",
+        "until": "Odkaz funguje do konce akce.",
+        "who": "V aplikaci odkaz vidí jen organizátoři."
+      },
+      "keep": "Nechat, jak je",
+      "loadError": "Zvací odkaz se nepodařilo načíst.",
+      "loading": "Načítáme odkaz…",
+      "off": {
+        "figure": "Vypnutý",
+        "text": "nikdo nový se na akci nedostane"
+      },
+      "on": {
+        "figure": "Zapnutý",
+        "text": "na akci se dostane každý, kdo má odkaz"
+      },
+      "renew": {
+        "action": "Vyměnit",
+        "confirm": "Vyměnit odkaz",
+        "done": "Máte nový zvací odkaz, starý už nefunguje.",
+        "text": "Odkaz, který už parta dostala, přestane hned a natrvalo fungovat. Kdo má místo nebo čekající žádost, o nic nepřijde.",
+        "title": "Vyměnit odkaz za nový?"
+      },
+      "share": "Poslat do chatu",
+      "shareNote": "Odkaz otevře soukromou akci každému, kdo ho má, i bez účtu. Přihlášení na akci už účet vyžaduje.",
+      "title": "Zvací odkaz"
     },
     "list": {
       "count_few": "{{count}} akce",
@@ -822,7 +1154,7 @@
       },
       "organizedBy": "Pořádá {{name}}",
       "reload": "Načíst znovu",
-      "searchPlaceholder": "Název, místo nebo aktivita",
+      "searchPlaceholder": "Akce, místo, skupina nebo organizátor",
       "seoTitle": "Akce",
       "showAll": "Zobrazit všechny",
       "title": "Akce"
@@ -832,6 +1164,7 @@
       "edit": "Upravit akci"
     },
     "map": {
+      "approximateArea": "Přibližné místo akce",
       "closePreview": "Zavřít náhled",
       "cluster_few": "{{count}} akce",
       "cluster_one": "{{count}} akce",
@@ -842,7 +1175,9 @@
       "loading": "Načítáme mapu…",
       "missing": "chybí {{count}}",
       "pinFull": "{{title}}, minimum splněno",
+      "pinFullPromoted": "{{title}}, minimum splněno, propagovaná akce",
       "pinMissing": "{{title}}, chybí {{count}}",
+      "pinMissingPromoted": "{{title}}, chybí {{count}}, propagovaná akce",
       "unavailable": "Mapu teď nemůžeme zobrazit.",
       "you": "Tvoje poloha"
     },
@@ -866,6 +1201,7 @@
       "title": "Akce"
     },
     "placeholders": {
+      "accessNote": "Např. Zvoňte na Novák, kód od vrátnice 1234, 2. patro.",
       "addressSearch": "Začněte psát ulici a město",
       "city": "Např. Praha 8",
       "contact": "E-mail nebo telefon",
@@ -884,6 +1220,22 @@
       "noTime": "--:--",
       "occupied": "Obsazeno {{taken}} z {{total}}",
       "untitled": "Název akce"
+    },
+    "privateEvent": {
+      "facts": {
+        "approval": "Pozvaní dostanou místo hned. Schvalování můžete přepnout na ruční.",
+        "hidden": "Akce nebude v seznamu, na mapě ani ve vyhledávání.",
+        "link": "Po zveřejnění dostanete zvací odkaz, který pošlete své partě."
+      },
+      "figure": "Jen pro zvané",
+      "final": "Po zveřejnění už nejde změnit, jestli je akce veřejná, nebo soukromá.",
+      "makePrivate": "Vytvořit jako soukromou",
+      "makePublic": "Změnit na veřejnou",
+      "offerKept": "Platba neproběhla. Rozepsaná akce zůstala, jak jste ji nechali.",
+      "offerReturned": "Premium je aktivní. Akce je přepnutá na soukromou, zbývá ji zveřejnit.",
+      "open": "Udělat akci soukromou",
+      "text": "uvidí ji jen lidé se zvacím odkazem",
+      "title": "Soukromá akce"
     },
     "share": {
       "button": "Sdílet do chatu",
@@ -916,6 +1268,15 @@
       "tooLong_few": "Maximálně {{count}} znaky",
       "tooLong_one": "Maximálně {{count}} znak",
       "tooLong_other": "Maximálně {{count}} znaků"
+    },
+    "visibility": {
+      "GROUP_ONLY": "Jen pro skupinu",
+      "PRIVATE": "Soukromá",
+      "PUBLIC": "Veřejná"
+    },
+    "visibilityHint": {
+      "PRIVATE": "Na akci se dostane jen ten, komu pošlete zvací odkaz. Najdete ho po zveřejnění v detailu akce.",
+      "PUBLIC": "Akci najde kdokoli v seznamu i na mapě."
     }
   },
   "footer": {
@@ -1126,6 +1487,9 @@
         "signIn": "Přihlásit se",
         "title": "Členství",
         "withdraw": "Zrušit žádost"
+      },
+      "similar": {
+        "title": "Podobné skupiny"
       },
       "stats": {
         "average": "hráčů v průměru",
@@ -1404,6 +1768,7 @@
     "language": {
       "label": "Jazyk"
     },
+    "premium": "Premium",
     "profile": "Můj profil",
     "settings": "Nastavení",
     "signIn": "Přihlásit se",
@@ -1646,6 +2011,7 @@
         }
       },
       "price": "Cena za místo (Kč)",
+      "privateOnly": "Jen soukromé",
       "radius": "Okruh",
       "radiusOption": "{{km}} km",
       "rangeFrom": "Od",
@@ -1715,6 +2081,11 @@
       "label": "Fotka nebo ilustrace (nepovinné)",
       "upload": "Nahrát fotku"
     },
+    "premiumBadge": "HobbyHub Premium",
+    "premiumButton": {
+      "hint": "(funkce Premium)"
+    },
+    "privateMark": "Soukromá akce",
     "profileCover": {
       "auto": "Podle prvního sportu",
       "change": "Změnit grafiku",
@@ -1769,6 +2140,7 @@
       "sheetTitle": "Vyberte si obrázek",
       "upload": "Nahrát vlastní fotku"
     },
+    "promotedMark": "Propagovaná akce",
     "roster": {
       "free": "Volné místo",
       "missingToMinimum": "Chybí do minima"
@@ -2076,6 +2448,8 @@
         "organizer": "Správce skryl tvoji akci {{title}}",
         "participant": "Akce {{title}} byla odstraněna správcem"
       },
+      "EVENT_MESSAGE": "{{name}} posílá zprávu účastníkům akce {{title}}",
+      "EVENT_PROMOTED": "Propagovaná akce: {{title}} by tě mohla zajímat",
       "EVENT_REMINDER": {
         "started": "Akce {{title}} začala {{when}}",
         "upcoming": "Akce {{title}} začíná {{when}}"
@@ -2099,6 +2473,24 @@
         "group": "{{name}} žádá o členství ve skupině {{title}}"
       },
       "PARTICIPANT_CANCELLED": "{{name}} zrušil(a) svoji účast na akci {{title}}",
+      "PARTNER_MATCH": "Vy a {{name}} chcete hrát spolu, teď jste přátelé",
+      "PREMIUM_CARD_CHANGED": "Karta pro platby za HobbyHub Premium se změnila.",
+      "PREMIUM_ENDING": {
+        "dated": "HobbyHub Premium ti skončí {{date}}. Zrušení můžeš do té doby vzít zpět.",
+        "undated": "HobbyHub Premium ti brzy skončí. Zrušení můžeš do té doby vzít zpět."
+      },
+      "PREMIUM_PAID": {
+        "dated": "Zaplaceno. HobbyHub Premium máš do {{date}}.",
+        "undated": "Zaplaceno. HobbyHub Premium máš aktivní."
+      },
+      "PREMIUM_RENEWAL_FAILED": {
+        "dated": "Platba za další měsíc HobbyHub Premium se nepovedla. Premium ti zůstane do {{date}}.",
+        "undated": "Platba za další měsíc HobbyHub Premium se nepovedla. Premium ti zůstane do konce zaplaceného období."
+      },
+      "PREMIUM_RENEWED": {
+        "dated": "Předplatné se obnovilo, HobbyHub Premium máš do {{date}}.",
+        "undated": "Předplatné HobbyHub Premium se obnovilo."
+      },
       "RATING_PROMPT": {
         "FIRST": "Jak se ti líbila akce {{title}}? Ohodnoť organizátora, můžeš do {{until}}",
         "LAST_CALL": "Poslední den na ohodnocení organizátora akce {{title}}, můžeš do {{until}}"
@@ -2276,6 +2668,9 @@
       "empty": "Zatím tu nejsou žádné žádosti. Objeví se tu, jakmile o účast někdo požádá.",
       "emptyAutomatic": "Na téhle akci se žádosti schvalují samy: kdo požádá, rovnou obsadí volné místo.",
       "external": {
+        "described_few": "Složení popisuje {{count}} lidi. Na menší počet míst nejdřív uprav složení.",
+        "described_one": "Složení popisuje {{count}} člověka. Na menší počet míst nejdřív uprav složení.",
+        "described_other": "Složení popisuje {{count}} lidí. Na menší počet míst nejdřív uprav složení.",
         "hint": "Lidé z tvé party, kteří nemají účet v aplikaci. Počítají se do obsazenosti.",
         "label": "Místa mimo aplikaci",
         "locked_few": "Mimo aplikaci: {{count}} místa. Po začátku akce už počet nejde měnit.",
@@ -2283,9 +2678,21 @@
         "locked_other": "Mimo aplikaci: {{count}} míst. Po začátku akce už počet nejde měnit.",
         "refused": {
           "EVENT_NOT_CHANGEABLE": "Akce už začala nebo skončila, počet míst mimo aplikaci už nejde měnit.",
+          "EXTERNAL_GROUPS_ABOVE_OCCUPIED": "Složení popisuje víc lidí, než kolik by zbylo míst. Nejdřív uprav složení.",
           "MAX_BELOW_OCCUPIED": "Tolik míst už volných není, mezitím se někdo přihlásil."
         },
         "saveFailed": "Počet míst mimo aplikaci se nepodařilo uložit. Zkus to znovu."
+      },
+      "externalGroups": {
+        "locked": "Po začátku akce už složení nejde měnit.",
+        "refused": {
+          "EVENT_NOT_CHANGEABLE": "Akce už začala nebo skončila, složení už nejde měnit.",
+          "EXTERNAL_GROUPS_ABOVE_OCCUPIED": "Ve složení je víc lidí, než je teď míst mimo aplikaci. Počet se mezitím mohl změnit, zkontroluj ho.",
+          "MAX_BELOW_OCCUPIED": "Tolik míst už volných není, mezitím se někdo přihlásil."
+        },
+        "save": "Uložit složení",
+        "saveFailed": "Složení se nepodařilo uložit. Zkus to znovu.",
+        "saved": "Složení je uložené."
       },
       "fillState": {
         "BELOW_MINIMUM": "Pod minimem",
@@ -2402,6 +2809,243 @@
       "text": "Žádost můžeš zrušit, dokud ji organizátor nevyřídí. Přestane ji vidět a o účast můžeš později požádat znovu.",
       "title": "Zrušit žádost o účast?"
     }
+  },
+  "partners": {
+    "allowance_few": "Dnes ještě {{count}} swipy vpravo, denně jich máte {{limit}}.",
+    "allowance_one": "Dnes ještě {{count}} swipe vpravo, denně jich máte {{limit}}.",
+    "allowance_other": "Dnes ještě {{count}} swipů vpravo, denně jich máte {{limit}}.",
+    "card": {
+      "block": "Zablokovat",
+      "distance": {
+        "OVER_30": "přes 30 km",
+        "UP_TO_15": "5–15 km",
+        "UP_TO_30": "15–30 km",
+        "UP_TO_5": "do 5 km"
+      },
+      "gender": {
+        "FEMALE": "Žena",
+        "MALE": "Muž"
+      },
+      "groups_few": "Společné skupiny:",
+      "groups_one": "Společná skupina:",
+      "groups_other": "Společné skupiny:",
+      "menu": "Další možnosti: {{name}}",
+      "profile": "Zobrazit profil",
+      "report": "Nahlásit",
+      "shared": "Společné aktivity"
+    },
+    "empty": {
+      "cta": "Upravit profil",
+      "filtered": "S tímto filtrem tu teď nikdo není. Zkuste filtr změnit, nebo se vraťte později.",
+      "text": "Ve vašem okolí teď nikdo další nehraje to co vy. Zkuste to později, nebo si přidejte aktivity či zvětšete okruh.",
+      "title": "Pro teď nikdo další"
+    },
+    "entry": {
+      "text": "Lidé ve vašem okolí, kteří hrají to co vy",
+      "title": "Najdi parťáka"
+    },
+    "error": "Parťáky se nepodařilo načíst.",
+    "filter": {
+      "apply": "Použít",
+      "button": "Filtr a nastavení",
+      "locked": "Filtrovat podle pohlaví můžete, jen když ukazujete svoje.",
+      "options": {
+        "ALL": "Všechny",
+        "FEMALE": "Jen ženy",
+        "MALE": "Jen muže"
+      },
+      "title": "Filtr a nastavení",
+      "turnOff": "Vypnout Najdi parťáka",
+      "turnOffHint": "Zmizíte z balíčků ostatních. Přátelé zůstanou.",
+      "visibility": "Moje viditelnost",
+      "who": "Koho chci vidět"
+    },
+    "gender": {
+      "hint": "Jen tak můžete filtrovat podle pohlaví.",
+      "label": "Ukázat moje pohlaví ostatním",
+      "missing": "Pohlaví nemáte vyplněné v profilu."
+    },
+    "hint": "Přejeďte doleva nebo doprava, nebo použijte tlačítka",
+    "likeLabel": "Chci hrát spolu: {{name}}",
+    "limit": {
+      "cta": "Získat Premium",
+      "text": "Další přibudou zítra. S Premium můžete hledat bez omezení.",
+      "title_few": "Dnešní {{count}} swipy jsou pryč",
+      "title_one": "Dnešní {{count}} swipe je pryč",
+      "title_other": "Dnešních {{count}} swipů je pryč"
+    },
+    "loading": "Hledáme parťáky",
+    "match": {
+      "badge": "Shoda",
+      "continue": "Hledat dál",
+      "profile": "Zobrazit profil",
+      "text": "Vy a {{name}} jste teď přátelé. Domluvte se na první akci.",
+      "title": "Chcete hrát spolu!"
+    },
+    "noHome": {
+      "cta": "Doplnit adresu",
+      "text": "Podle ní hledáme lidi ve vašem okolí. Ostatní ji neuvidí.",
+      "title": "Chybí vám domovská adresa"
+    },
+    "off": {
+      "cta": "Zapnout",
+      "text": "Parťáky uvidíte, až se sami ukážete ostatním.",
+      "title": "Najdi parťáka je vypnuté"
+    },
+    "offer": {
+      "facts": {
+        "nearby": "Pořád jen lidé z vašeho okolí, kteří hrají to co vy.",
+        "tomorrow": "Bez Premium přibudou další swipy zítra.",
+        "unlimited": "„Chci hrát spolu“ můžete dát komukoli, kolikrát chcete."
+      },
+      "figure": "bez limitu",
+      "returned": "Premium je aktivní. Hledejte parťáky bez limitu.",
+      "text": "swipů vpravo každý den"
+    },
+    "optIn": {
+      "later": "Teď ne",
+      "laterNote": "Vypnout to můžete kdykoli ve filtru. Pak zmizíte z balíčků ostatních.",
+      "never": "Nikdy neuvidí",
+      "neverItems": {
+        "home": "Vaši adresu ani přesnou polohu",
+        "skipped": "Koho jste přeskočili a komu se líbíte"
+      },
+      "seen": "Ostatní uvidí",
+      "seenItems": {
+        "distance": "Přibližnou vzdálenost, například „5–15 km“",
+        "groups": "Společné skupiny",
+        "profile": "Přezdívku, fotku, popis a aktivity s úrovní"
+      },
+      "submit": "Zapnout a začít hledat",
+      "title": "Zapnout Najdi parťáka"
+    },
+    "passLabel": "Přeskočit: {{name}}",
+    "retry": "Zkusit znovu",
+    "settingsError": "Nastavení se nepodařilo uložit. Zkuste to znovu.",
+    "subtitle": "Lidé se společnými zájmy ve vašem okolí",
+    "title": "Najdi parťáka",
+    "unlimited": "Neomezeně s Premium"
+  },
+  "premium": {
+    "active": {
+      "cancel": "Zrušit předplatné",
+      "description": "Premium máte do {{date}}. Pak se samo obnoví a strhne se {{price}}."
+    },
+    "back": "Zpět do nastavení",
+    "benefits": {
+      "channels": "Pozvánka přijde e-mailem i do zvonečku.",
+      "partners": "Neomezené swipování v Najdi parťáka.",
+      "people": "Oslovíte až 50 lidí z okolí, kteří mají stejnou aktivitu mezi oblíbenými.",
+      "promotions": "Každý měsíc můžete propagovat 3 své akce.",
+      "title": "Co premium odemyká"
+    },
+    "cancelSheet": {
+      "confirm": "Zrušit předplatné",
+      "description": "Peníze se nevracejí. Premium vám zůstane do {{date}} a další měsíc se už nestrhne. Do té doby můžete zrušení vzít zpět.",
+      "failed": "Předplatné se nepodařilo zrušit. Zkuste to prosím znovu.",
+      "title": "Zrušit předplatné?"
+    },
+    "cancelled": {
+      "description": "Předplatné je zrušené. Premium vám zůstane do {{date}}, další měsíc se už nestrhne.",
+      "resume": "Obnovit předplatné",
+      "resumeFailed": "Předplatné se nepodařilo obnovit. Zkuste to prosím znovu."
+    },
+    "card": {
+      "change": "Změnit kartu",
+      "current": "Platíte kartou končící {{last4}}.",
+      "startFailed": "Změnu karty se nepodařilo zahájit. Zkuste to prosím znovu."
+    },
+    "featureOffer": {
+      "more": "Co všechno premium umí",
+      "returned": {
+        "cancelled": "Platbu jste zrušili. Premium zatím nemáte, nabídku můžete otevřít znovu.",
+        "failed": "Platba neproběhla. Premium zatím nemáte, nabídku můžete otevřít znovu."
+      },
+      "subscribeWithoutPrice": "Předplatit premium",
+      "terms": "Je to součást HobbyHub Premium za {{price}} měsíčně, předplatné zrušíte kdykoli. Po zaplacení se vrátíte sem.",
+      "termsWithoutPrice": "Je to součást HobbyHub Premium, předplatné zrušíte kdykoli. Po zaplacení se vrátíte sem."
+    },
+    "gateway": {
+      "backToPremium": "Zpět na Premium",
+      "behaviour": {
+        "DECLINED": "Banka platbu zamítne",
+        "RENEWALS_FAIL": "Projde, ale obnova za měsíc selže",
+        "SUCCEEDS": "Platba vždy projde"
+      },
+      "cancel": "Zrušit platbu",
+      "card": "Testovací karta",
+      "failed": "Platbu se nepodařilo provést. Zkuste to prosím znovu.",
+      "loading": "Načítáme platbu",
+      "notFound": "Platba neexistuje, nebo jí vypršel čas. Začněte prosím znovu.",
+      "pay": "Zaplatit {{amount}}",
+      "processing": "Ověřujeme platbu u banky…",
+      "purpose": {
+        "promotion": "HobbyHub – propagace akce",
+        "subscription": "HobbyHub Premium – předplatné na 1 měsíc",
+        "topping": "HobbyHub – topování akce",
+        "verification": "HobbyHub Premium – ověření karty"
+      },
+      "testDescription": "Tahle brána placení jen předvádí. Vyberte testovací kartu a zaplaťte, nebo platbu zrušte.",
+      "testTitle": "Nic se nestrhává",
+      "title": "Testovací platební brána",
+      "verification": "Ověřovací platba: částka se vám hned vrátí."
+    },
+    "loadError": "Předplatné se nepodařilo načíst.",
+    "loading": "Načítáme předplatné",
+    "offer": {
+      "anytime": "Zrušíte kdykoli",
+      "buy": "Předplatit za {{price}} měsíčně",
+      "ended": "Vaše premium skončilo {{date}}.",
+      "price": "{{price}} měsíčně",
+      "startFailed": "Platbu se nepodařilo zahájit. Zkuste to prosím znovu.",
+      "terms": "Platí se kartou na měsíc dopředu a předplatné se samo obnovuje. Zrušit ho můžete kdykoli: premium vám zůstane do konce zaplaceného měsíce, peníze se nevracejí."
+    },
+    "outcome": {
+      "cancelled": "Platbu jste zrušili, nic se nestrhlo.",
+      "cardCancelled": "Změnu karty jste zrušili. Platíte dál původní kartou.",
+      "cardChanged": "Karta je změněná, další měsíc se strhne z karty končící {{last4}}. Ověřovací platbu jsme vám hned vrátili.",
+      "cardFailed": "Kartu se nepodařilo ověřit. Platíte dál původní kartou.",
+      "error": "Platbu se nepodařilo dokončit. Zkuste to prosím znovu.",
+      "failed": "Platba byla zamítnuta a nic se nestrhlo. Zkuste to prosím jinou kartou.",
+      "finishing": "Dokončujeme platbu…",
+      "refunded": "Premium už máte zaplacené z jiné platby, třeba z druhé záložky. Tuto platbu vám vracíme.",
+      "succeeded": "Zaplaceno. Premium máte do {{date}}."
+    },
+    "payments": {
+      "empty": "Zatím jste nic nezaplatili. Každá platba se objeví tady.",
+      "failed": "Zamítnuto",
+      "loadError": "Platby se nepodařilo načíst.",
+      "loading": "Načítáme platby",
+      "paid": "Zaplaceno",
+      "period": "{{from}} – {{to}}",
+      "promotionOf": "Propagace akce {{title}}",
+      "title": "Platby",
+      "toppingOf": "Topování akce {{title}}",
+      "type": {
+        "EVENT_PROMOTION": "Propagace akce",
+        "EVENT_TOPPING": "Topování akce",
+        "INITIAL": "Předplatné na měsíc",
+        "RENEWAL": "Obnovení předplatného"
+      }
+    },
+    "renewalFailed": {
+      "buy": "Předplatit znovu za {{price}} měsíčně",
+      "description": "Platba za další měsíc se nezdařila. Premium vám zůstane do {{date}}, pak skončí."
+    },
+    "retry": "Zkusit znovu",
+    "settings": {
+      "description": "Měsíční předplatné: stav, platby a zrušení.",
+      "manage": "Spravovat předplatné",
+      "title": "HobbyHub Premium"
+    },
+    "state": {
+      "active": "Aktivní",
+      "cancelled": "Zrušeno",
+      "none": "Zatím bez premia",
+      "renewalFailed": "Neobnoví se"
+    },
+    "title": "HobbyHub Premium",
+    "validUntil": "Platí do {{date}}"
   },
   "profile": {
     "cancel": "Zrušit",
@@ -2610,6 +3254,7 @@
       "EVENT_HIDDEN": "Tuto akci teď hodnotit nejde.",
       "EVENT_NOT_HELD": "Akce se neuskutečnila, hodnotit ji nejde.",
       "EVENT_NOT_OVER": "Akce ještě neskončila, hodnotit půjde až po ní.",
+      "EVENT_PRIVATE": "Soukromá akce se nehodnotí.",
       "IS_ORGANIZER": "Vlastní akci hodnotit nejde.",
       "NOT_MAIN_ORGANIZER": "Účastníky hodnotí jen hlavní organizátor.",
       "NO_SEAT": "Hodnotit může jen ten, kdo měl na akci schválené místo.",

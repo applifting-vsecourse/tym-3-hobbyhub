@@ -4,8 +4,11 @@ import {
   eventListFilterViolations,
   eventModerationViolations,
   eventRuleViolations,
+  externalGroupsTotal,
   externalSpotsViolations,
   foldForSearch,
+  inviteLinkViolations,
+  isInviteValid,
   isOrganizerOf,
   moderationConcernsPeople,
   occupancyOf,
@@ -66,28 +69,64 @@ describe('occupancyOf', () => {
 });
 
 describe('canSeeEvent', () => {
-  const nobody = { isGroupMember: false, isInvolved: false };
+  const nobody = { isGroupMember: false, isInvolved: false, hasInvite: false };
 
   it('shows a public event to everyone', () => {
     expect(canSeeEvent('PUBLIC', nobody)).toBe(true);
   });
 
   it.each([
-    ['a member of its group', { isGroupMember: true, isInvolved: false }, true],
-    [
-      'someone holding a seat',
-      { isGroupMember: false, isInvolved: true },
-      true,
-    ],
+    ['a member of its group', { ...nobody, isGroupMember: true }, true],
+    ['someone holding a seat', { ...nobody, isInvolved: true }, true],
     ['anyone else', nobody, false],
   ])('shows a group-only event to %s: %s', (_name, viewer, expected) => {
     expect(canSeeEvent('GROUP_ONLY', viewer)).toBe(expected);
   });
 
-  it('never shows a private event this way, not even to a member', () => {
+  it.each([
+    ['someone on it', { ...nobody, isInvolved: true }, true],
+    ['someone with the invite link', { ...nobody, hasInvite: true }, true],
+    ['a member of some group', { ...nobody, isGroupMember: true }, false],
+    ['anyone else', nobody, false],
+  ])('shows a private event (#301) to %s: %s', (_name, viewer, expected) => {
+    expect(canSeeEvent('PRIVATE', viewer)).toBe(expected);
+  });
+});
+
+describe('the invite link of a private event (#301)', () => {
+  const now = new Date('2030-01-01T12:00:00Z');
+  const event = {
+    visibility: 'PRIVATE' as const,
+    inviteToken: 'secret',
+    endAt: new Date('2030-01-01T13:00:00Z'),
+  };
+
+  it('opens the event with the right token until its end', () => {
+    expect(isInviteValid(event, 'secret', now)).toBe(true);
+  });
+
+  it.each([
+    ['with another token', event, 'old'],
+    ['without a token', event, undefined],
+    ['when the link is off', { ...event, inviteToken: null }, 'secret'],
+    ['once the event is over', { ...event, endAt: now }, 'secret'],
+    [
+      'when the event is not private',
+      { ...event, visibility: 'GROUP_ONLY' as const },
+      'secret',
+    ],
+  ])('does not open it %s', (_name, facts, invite) => {
+    expect(isInviteValid(facts, invite, now)).toBe(false);
+  });
+
+  it('is managed only on a private event that is not over', () => {
+    expect(inviteLinkViolations(event, now)).toEqual([]);
     expect(
-      canSeeEvent('PRIVATE', { isGroupMember: true, isInvolved: true }),
-    ).toBe(false);
+      inviteLinkViolations({ ...event, visibility: 'PUBLIC' }, now),
+    ).toEqual(['EVENT_NOT_PRIVATE']);
+    expect(inviteLinkViolations({ ...event, endAt: now }, now)).toEqual([
+      'EVENT_OVER',
+    ]);
   });
 });
 
@@ -144,6 +183,56 @@ describe('eventRuleViolations', () => {
         now,
       ),
     ).toEqual(['MIN_ABOVE_MAX', 'OCCUPIED_ABOVE_MAX']);
+  });
+
+  // #320: a composition of the seats outside the app may cover them in part.
+  it('accepts groups holding at most the seats outside the app', () => {
+    expect(
+      eventRuleViolations(
+        {
+          ...valid,
+          externalGroups: [
+            { gender: 'MALE', age: 25, count: 3 },
+            { gender: 'FEMALE', age: 30, count: 1 },
+          ],
+        },
+        now,
+      ),
+    ).toEqual([]);
+    expect(
+      eventRuleViolations(
+        { ...valid, externalGroups: [{ gender: 'MALE', age: 25, count: 1 }] },
+        now,
+      ),
+    ).toEqual([]);
+  });
+
+  it('reports groups holding more people than the seats outside the app', () => {
+    expect(
+      eventRuleViolations(
+        {
+          ...valid,
+          externalOccupiedSpots: 4,
+          externalGroups: [
+            { gender: 'MALE', age: 25, count: 3 },
+            { gender: 'FEMALE', age: 30, count: 3 },
+          ],
+        },
+        now,
+      ),
+    ).toEqual(['EXTERNAL_GROUPS_ABOVE_OCCUPIED']);
+  });
+});
+
+describe('externalGroupsTotal', () => {
+  it('adds up the people of every group', () => {
+    expect(externalGroupsTotal([])).toBe(0);
+    expect(
+      externalGroupsTotal([
+        { gender: 'MALE', age: 25, count: 3 },
+        { gender: 'FEMALE', age: 30, count: 2 },
+      ]),
+    ).toBe(5);
   });
 });
 
@@ -463,22 +552,27 @@ describe('externalSpotsViolations', () => {
     maxParticipants: 10,
     approvedCount: 6,
     isHidden: false,
+    externalOccupiedSpots: 2,
+    externalGroups: [],
   };
+  const spots = (
+    externalOccupiedSpots: number,
+  ): { externalOccupiedSpots: number } => ({ externalOccupiedSpots });
 
   it('allows the outside seats up to the seats left by the approved', () => {
-    expect(externalSpotsViolations(event, 4, now)).toEqual([]);
-    expect(externalSpotsViolations(event, 0, now)).toEqual([]);
+    expect(externalSpotsViolations(event, spots(4), now)).toEqual([]);
+    expect(externalSpotsViolations(event, spots(0), now)).toEqual([]);
   });
 
   it('refuses more outside seats than the maximum leaves', () => {
-    expect(externalSpotsViolations(event, 5, now)).toEqual([
+    expect(externalSpotsViolations(event, spots(5), now)).toEqual([
       'MAX_BELOW_OCCUPIED',
     ]);
   });
 
   it('allows a draft too', () => {
     expect(
-      externalSpotsViolations({ ...event, status: 'DRAFT' }, 1, now),
+      externalSpotsViolations({ ...event, status: 'DRAFT' }, spots(1), now),
     ).toEqual([]);
   });
 
@@ -487,9 +581,85 @@ describe('externalSpotsViolations', () => {
     ['cancelled', { status: 'CANCELLED' as const }],
     ['finished', { status: 'FINISHED' as const }],
   ])('refuses an event that has %s', (_, change) => {
-    expect(externalSpotsViolations({ ...event, ...change }, 1, now)).toEqual([
-      'EVENT_NOT_CHANGEABLE',
-    ]);
+    expect(
+      externalSpotsViolations({ ...event, ...change }, spots(1), now),
+    ).toEqual(['EVENT_NOT_CHANGEABLE']);
+  });
+
+  describe('the composition outside the app (#320)', () => {
+    const described = {
+      ...event,
+      approvedCount: 0,
+      externalGroups: [
+        { gender: 'MALE' as const, age: 25, count: 3 },
+        { gender: 'FEMALE' as const, age: 30, count: 2 },
+      ],
+    };
+
+    it('refuses fewer seats than the people the event already describes', () => {
+      expect(externalSpotsViolations(described, spots(3), now)).toEqual([
+        'EXTERNAL_GROUPS_ABOVE_OCCUPIED',
+      ]);
+      expect(externalSpotsViolations(described, spots(5), now)).toEqual([]);
+    });
+
+    it('checks the new composition instead, when one comes along', () => {
+      expect(
+        externalSpotsViolations(
+          described,
+          {
+            externalOccupiedSpots: 3,
+            externalGroups: [{ gender: 'MALE', age: 25, count: 3 }],
+          },
+          now,
+        ),
+      ).toEqual([]);
+      expect(
+        externalSpotsViolations(
+          described,
+          {
+            externalOccupiedSpots: 3,
+            externalGroups: [{ gender: 'MALE', age: 25, count: 4 }],
+          },
+          now,
+        ),
+      ).toEqual(['EXTERNAL_GROUPS_ABOVE_OCCUPIED']);
+    });
+
+    // Groups alone on the participants page: the seats stay as the event has them.
+    it('checks groups sent without a number against the seats the event has', () => {
+      const event = { ...described, externalOccupiedSpots: 5 };
+      expect(
+        externalSpotsViolations(
+          event,
+          { externalGroups: [{ gender: 'MALE', age: 25, count: 5 }] },
+          now,
+        ),
+      ).toEqual([]);
+      expect(
+        externalSpotsViolations(
+          event,
+          { externalGroups: [{ gender: 'MALE', age: 25, count: 6 }] },
+          now,
+        ),
+      ).toEqual(['EXTERNAL_GROUPS_ABOVE_OCCUPIED']);
+    });
+
+    it('does not recheck the maximum when only the groups change', () => {
+      // More approved people than the maximum leaves: an old event, say.
+      const crowded = {
+        ...described,
+        approvedCount: 9,
+        externalOccupiedSpots: 5,
+      };
+      expect(
+        externalSpotsViolations(
+          crowded,
+          { externalGroups: [{ gender: 'FEMALE', age: 30, count: 2 }] },
+          now,
+        ),
+      ).toEqual([]);
+    });
   });
 });
 
@@ -564,6 +734,8 @@ describe('a hidden event (#239)', () => {
     maxParticipants: 10,
     approvedCount: 2,
     isHidden: true,
+    externalOccupiedSpots: 0,
+    externalGroups: [],
   };
 
   it('cannot be edited', () => {
@@ -581,7 +753,9 @@ describe('a hidden event (#239)', () => {
         now,
       ),
     ).toEqual(['EVENT_HIDDEN']);
-    expect(externalSpotsViolations(hidden, 1, now)).toEqual(['EVENT_HIDDEN']);
+    expect(
+      externalSpotsViolations(hidden, { externalOccupiedSpots: 1 }, now),
+    ).toEqual(['EVENT_HIDDEN']);
   });
 
   it('can still be cancelled by its organizer', () => {

@@ -51,6 +51,101 @@ describe('NotificationsService', () => {
     };
   };
 
+  describe('the promotion of an event (#300)', () => {
+    it('invites the people picked, by the organizer', async () => {
+      const { repository, service } = setup();
+
+      await service.notifyEventPromoted({
+        event: { id: 'e1', startAt: now },
+        activity: 'Florbal',
+        city: 'Praha',
+        recipientIds: ['u1', 'u2'],
+        promotedBy: { id: 'organizer' },
+      });
+
+      expect(repository.createForRecipients).toHaveBeenCalledWith({
+        type: 'EVENT_PROMOTED',
+        recipientIds: ['u1', 'u2'],
+        actorId: 'organizer',
+        eventId: 'e1',
+        payload: {
+          startsAt: now.toISOString(),
+          promotion: { activity: 'Florbal', city: 'Praha' },
+        },
+      });
+    });
+
+    it('takes back the waiting e-mails and keeps the bell', async () => {
+      const { repository, emails, service } = setup();
+      repository.findIdsOfEvent.mockResolvedValue(['n1', 'n2']);
+
+      await service.withdrawEventPromotion({ id: 'e1' });
+
+      expect(emails.withdrawFor).toHaveBeenCalledWith(['n1', 'n2']);
+      expect(repository.deleteByIds).not.toHaveBeenCalled();
+    });
+
+    it('takes the bell too once the event is gone for the invited', async () => {
+      const { repository, emails, service } = setup();
+      repository.findIdsOfEvent.mockResolvedValue(['n1']);
+
+      await service.withdrawEventPromotion({ id: 'e1' }, { isEventGone: true });
+
+      expect(emails.withdrawFor).toHaveBeenCalledWith(['n1']);
+      expect(repository.deleteByIds).toHaveBeenCalledWith(['n1']);
+    });
+
+    it('never fails the change of the event', async () => {
+      const { repository, service } = setup();
+      const error = jest
+        .spyOn(Logger.prototype, 'error')
+        .mockImplementation(() => undefined);
+      repository.findIdsOfEvent.mockRejectedValue(new Error('down'));
+
+      await expect(
+        service.withdrawEventPromotion({ id: 'e1' }),
+      ).resolves.toBeUndefined();
+      error.mockRestore();
+    });
+  });
+
+  // #329, ADR-0040: the caller picked the participants; the words go along.
+  describe('a message to the participants', () => {
+    it('tells the people picked, with the words, and e-mails them', async () => {
+      const { repository, emails, service } = setup();
+      repository.createForRecipients.mockResolvedValue(['n1', 'n2']);
+
+      await service.notifyEventMessage({
+        event: { id: 'e1' },
+        message: 'Vezměte si sálovky.',
+        recipientIds: ['p1', 'p2', 'p1'],
+        sentBy: { id: 'organizer' },
+      });
+
+      expect(repository.createForRecipients).toHaveBeenCalledWith({
+        type: 'EVENT_MESSAGE',
+        recipientIds: ['p1', 'p2'],
+        actorId: 'organizer',
+        eventId: 'e1',
+        payload: { message: 'Vezměte si sálovky.' },
+      });
+      expect(emails.queueFor).toHaveBeenCalledWith(['n1', 'n2']);
+    });
+
+    it('never tells the one who wrote it', async () => {
+      const { repository, service } = setup();
+
+      await service.notifyEventMessage({
+        event: { id: 'e1' },
+        message: 'Sraz u zadního vchodu.',
+        recipientIds: ['co-organizer'],
+        sentBy: { id: 'co-organizer' },
+      });
+
+      expect(repository.createForRecipients).not.toHaveBeenCalled();
+    });
+  });
+
   describe('the recipient', () => {
     it('reads their own notifications, a page at a time', async () => {
       const { repository, service } = setup();
@@ -661,6 +756,54 @@ describe('NotificationsService', () => {
 
       expect(error).toHaveBeenCalled();
       error.mockRestore();
+    });
+  });
+
+  // #309, ADR-0042.
+  describe("the owner's premium", () => {
+    it('tells only the owner, with until when premium runs', async () => {
+      const { repository, emails, service } = setup();
+
+      await service.notifyPremium({
+        type: 'PREMIUM_RENEWAL_FAILED',
+        owner: { id: 'u1' },
+        premiumUntil: new Date('2030-02-15T12:00:00Z'),
+      });
+
+      expect(repository.createForRecipients).toHaveBeenCalledWith({
+        type: 'PREMIUM_RENEWAL_FAILED',
+        recipientIds: ['u1'],
+        actorId: null,
+        payload: { premiumUntil: '2030-02-15T12:00:00.000Z' },
+      });
+      expect(emails.queueFor).toHaveBeenCalledWith(['n1']);
+    });
+
+    it('carries nothing for a new card', async () => {
+      const { repository, service } = setup();
+
+      await service.notifyPremium({
+        type: 'PREMIUM_CARD_CHANGED',
+        owner: { id: 'u1' },
+        premiumUntil: null,
+      });
+
+      expect(repository.createForRecipients).toHaveBeenCalledWith(
+        expect.objectContaining({ payload: {} }),
+      );
+    });
+
+    it('never throws, the payment is decided already', async () => {
+      const { repository, service } = setup();
+      repository.createForRecipients.mockRejectedValue(new Error('db'));
+
+      await expect(
+        service.notifyPremium({
+          type: 'PREMIUM_PAID',
+          owner: { id: 'u1' },
+          premiumUntil: null,
+        }),
+      ).resolves.toBeUndefined();
     });
   });
 });

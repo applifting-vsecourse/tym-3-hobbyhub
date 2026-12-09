@@ -6,14 +6,23 @@ import { toast } from "sonner"
 import { AppForm } from "@/components/form/AppForm"
 import { ActivityCombobox } from "@/components/hobbyhub/ActivityCombobox"
 import { Counter } from "@/components/hobbyhub/Counter"
+import { ExternalGroupsField } from "@/components/hobbyhub/ExternalGroupsField"
 import { FilterChip } from "@/components/hobbyhub/FilterChip"
 import { PageTab, PageTabs } from "@/components/hobbyhub/PageTabs"
+import { PersonAvatar } from "@/components/hobbyhub/PersonAvatar"
 import { PhotoPicker } from "@/components/hobbyhub/PhotoPicker"
 import { PopularActivities } from "@/components/hobbyhub/PopularActivities"
+import { PremiumAvatar, PremiumMedal } from "@/components/hobbyhub/PremiumBadge"
+import { PremiumButton } from "@/components/hobbyhub/PremiumButton"
+import { PremiumCard } from "@/components/hobbyhub/PremiumCard"
+import { PremiumCareBand } from "@/components/hobbyhub/PremiumCareBand"
+import { PremiumNotice } from "@/components/hobbyhub/PremiumNotice"
+import { PrivateMark } from "@/components/hobbyhub/PrivateMark"
 import {
   ProfilePicturePicker,
   type ProfilePicture,
 } from "@/components/hobbyhub/ProfilePicturePicker"
+import { PromotedMark } from "@/components/hobbyhub/PromotedMark"
 import { ScrollToTopButton } from "@/components/hobbyhub/ScrollToTopButton"
 import { StatusBadge } from "@/components/hobbyhub/StatusBadge"
 import { ViewToggle, type EventsView } from "@/components/hobbyhub/ViewToggle"
@@ -97,6 +106,25 @@ function UnsavedChangesExample() {
       <p className="typo-small text-muted-foreground">
         Každý formulář přes AppForm se před odchodem ze stránky zeptá, dokud změny nejsou odeslané.
       </p>
+    </AppForm>
+  )
+}
+
+// #320: who the people outside the app are, inside a form of its own here.
+function ExternalGroupsExample() {
+  const form = useForm({
+    defaultValues: {
+      externalGroups: { men: 3, women: 2, age: "28" },
+    },
+  })
+
+  return (
+    <AppForm
+      form={form}
+      isGuarded={false}
+      onSubmit={() => form.reset()}
+    >
+      <ExternalGroupsField seats={6} />
     </AppForm>
   )
 }
@@ -251,6 +279,110 @@ export function ControlSections() {
           <Button variant="link">Zobrazit všechny</Button>
           <Button disabled>Požádat o účast</Button>
         </Example>
+        <Example label="Premium (PremiumButton): vstup do každé prémiové funkce; velikost M, S a zakázané">
+          <PremiumButton>Propagovat akci</PremiumButton>
+          <PremiumButton size="sm">Najít parťáka</PremiumButton>
+          <PremiumButton disabled>Topovat akci</PremiumButton>
+        </Example>
+        <Example label="Členská karta (PremiumCard): zlatá hlavička stránky Premium, pro člena i bez premia">
+          <div className="w-full max-w-md">
+            <PremiumCard
+              title="HobbyHub Premium"
+              state="Aktivní"
+              name="CaffeinatedDuck"
+              detail="Platí do 23. prosince 2026"
+              price="99 Kč měsíčně"
+            />
+          </div>
+        </Example>
+        <Example label="Pás péče (PremiumCareBand): co premium udělalo pro akci, jen pro jejího hlavního organizátora pod časem a místem (#334)">
+          <div className="w-full max-w-2xl">
+            <PremiumCareBand
+              title="Tahle akce dostává péči navíc"
+              note="vidíte jen vy"
+              facts={[
+                {
+                  figure: "14",
+                  text: "lidí z okolí dostalo pozvánku",
+                  detail: "propagováno 6. 12. 2026",
+                },
+                { figure: "1.", text: "v seznamech akcí", detail: "topováno do 7. 12. 2026 6:30" },
+              ]}
+            />
+          </div>
+        </Example>
+        <Example label="Propagovaná akce (PromotedMark): korunka za názvem v seznamech">
+          <p className="typo-title text-foreground">
+            Malá kopaná na umělce
+            <PromotedMark />
+          </p>
+        </Example>
+        <Example label="Soukromá akce (PrivateMark): zámek za názvem v seznamu Pořádám (#301)">
+          <p className="typo-title text-foreground">
+            Parta z čtvrtka
+            <PrivateMark />
+          </p>
+        </Example>
+        <Example label="Premium na tmavém povrchu soupisky (surface dark)">
+          <div className="rounded-xl bg-signal p-4">
+            <PremiumButton surface="dark">Propagovat akci</PremiumButton>
+          </div>
+        </Example>
+        <Example label="Odznak premium (PremiumAvatar): zlatý prstenec a medaile na avataru předplatitele; velikost sm, md a lg na profilu (#303)">
+          <PremiumAvatar
+            isPremium
+            size="sm"
+          >
+            <PersonAvatar
+              name="Tereza Malá"
+              size="md"
+            />
+          </PremiumAvatar>
+          <PremiumAvatar isPremium>
+            <PersonAvatar
+              name="Tereza Malá"
+              size="xl"
+            />
+          </PremiumAvatar>
+          <PremiumAvatar
+            isPremium
+            size="lg"
+          >
+            <PersonAvatar
+              name="Tereza Malá"
+              size="2xl"
+              className="ring-4 ring-background"
+            />
+          </PremiumAvatar>
+        </Example>
+        <Example label="Medaile premium (PremiumMedal): u jména bez avataru, např. organizátor na soupisce (#303)">
+          <p className="rounded-xl bg-signal p-4 typo-small text-signal-soft">
+            Pořádá <span className="text-signal-foreground underline">Tereza Malá</span>{" "}
+            <PremiumMedal
+              size="sm"
+              surface="dark"
+              className="align-middle"
+            />
+          </p>
+        </Example>
+        <Example label="Upozornění premium (PremiumNotice): klidná nabídka funkce pod soupiskou vlastní akce; zavřít ji jde na týden (#303)">
+          <div className="w-full max-w-md">
+            <PremiumNotice
+              title="Sežeňte hráče rychleji"
+              text="Propagace pošle pozvánku lidem z okolí, kteří mají tuhle aktivitu mezi oblíbenými."
+              action={
+                <Button
+                  variant="link"
+                  className="h-auto p-0"
+                >
+                  Jak propagace funguje
+                </Button>
+              }
+              dismissLabel="Skrýt na týden"
+              onDismiss={() => undefined}
+            />
+          </div>
+        </Example>
         <Example label="Zpět nahoru (ScrollToTopButton): do lišty, která zůstává vidět při posouvání dlouhé stránky; na začátek stránky, nebo s targetId k sekci, které lišta patří">
           <ScrollToTopButton />
         </Example>
@@ -356,6 +488,7 @@ export function ControlSections() {
           <UnsavedChangesExample />
           <PhotoPickerExample />
           <ProfilePicturePickerExample />
+          <ExternalGroupsExample />
           <Counter
             label="Minimum"
             value={minimum}

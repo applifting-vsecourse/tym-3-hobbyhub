@@ -2,12 +2,15 @@ import { useTranslation } from "react-i18next"
 
 import { ActivityIcon, isActivityKey } from "@/components/hobbyhub/ActivityIcon"
 import { missingCount } from "@/components/hobbyhub/capacity"
+import { PromotedMark } from "@/components/hobbyhub/PromotedMark"
 import { RosterSeats } from "@/components/hobbyhub/RosterSeats"
 import { StatusBadge } from "@/components/hobbyhub/StatusBadge"
 import { cn } from "@/lib/utils"
 
 type EventCardProps = {
   title: string
+  /** #300, #298: promoted or topped; a gold crown follows the title. */
+  isPromoted?: boolean
   /** Short when label, e.g. "Dnes 19:00". */
   when: string
   /** Place and level, e.g. "ZŠ Kobylisy · pokročilí". */
@@ -33,6 +36,7 @@ type EventCardProps = {
  */
 export function EventCard({
   title,
+  isPromoted = false,
   when,
   meta,
   taken,
@@ -75,7 +79,15 @@ export function EventCard({
       )}
       <div className="flex flex-col gap-1 px-3.5 py-3">
         <div className="flex items-center justify-between gap-3">
-          <h3 className="min-w-0 truncate typo-title text-foreground">{title}</h3>
+          {/* A long title shortens itself, never the crown after it. */}
+          <h3 className="flex min-w-0 typo-title text-foreground">
+            <span className="truncate">{title}</span>
+            {isPromoted ? (
+              <span className="shrink-0 pl-1">
+                <PromotedMark />
+              </span>
+            ) : null}
+          </h3>
           <span className="shrink-0 rounded-full bg-accent px-2.5 py-0.75 typo-small text-accent-foreground">
             {when}
           </span>

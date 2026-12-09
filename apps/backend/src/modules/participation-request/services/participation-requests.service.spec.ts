@@ -3,11 +3,13 @@ import { EventsService } from '@/modules/event/services/events.service';
 import { NotificationsService } from '@/modules/notification/services/notifications.service';
 import {
   ApplicantProfile,
+  ParticipantRecord,
   ParticipationRequest,
   PendingRequestPage,
 } from '@/modules/participation-request/domain/participation-request';
 import { ParticipationRequestRepository } from '@/modules/participation-request/repositories/participation-request.repository';
 import { Identity } from '@/shared/auth/domain/identity';
+import { PremiumStatus } from '@/shared/premium/premium-status';
 import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { mock, MockProxy } from 'jest-mock-extended';
@@ -30,6 +32,7 @@ const anEvent = (overrides: Partial<EventSeatFacts> = {}): EventSeatFacts => ({
   status: 'PUBLISHED',
   visibility: 'PUBLIC',
   groupId: null,
+  inviteToken: null,
   startAt: new Date('2030-01-01T18:00:00Z'),
   endAt: new Date('2030-01-01T20:00:00Z'),
   approvalMode: 'MANUAL',
@@ -83,6 +86,7 @@ describe('ParticipationRequestsService', () => {
     repository: MockProxy<ParticipationRequestRepository>;
     events: MockProxy<EventsService>;
     notifications: MockProxy<NotificationsService>;
+    premium: MockProxy<PremiumStatus>;
     service: ParticipationRequestsService;
   } => {
     const repository = mock<ParticipationRequestRepository>();
@@ -98,20 +102,38 @@ describe('ParticipationRequestsService', () => {
     repository.getRequestsOf.mockResolvedValue(requests);
     repository.getApplicantProfile.mockResolvedValue(profile);
     repository.getSeatStatus.mockResolvedValue(null);
+    const premium = mock<PremiumStatus>();
+    premium.premiumAmong.mockResolvedValue(new Set());
     return {
       repository,
       events,
       notifications,
+      premium,
       service: new ParticipationRequestsService(
         repository,
         events,
         notifications,
         noBlocks(),
+        premium,
       ),
     };
   };
 
   describe('requestToJoin', () => {
+    // #301: the event module decides with the invite link the person came with.
+    it('passes the invite link of a private event on', async () => {
+      const { repository, events, service } = setup();
+      repository.createPending.mockResolvedValue(aRequest());
+
+      await service.requestToJoin(user, 'e1', undefined, now, 'secret');
+      await service.getMyRequestState(user, 'e1', now, 'secret');
+
+      expect(events.getVisibleEventSeatFacts.mock.calls).toEqual([
+        ['e1', 'u1', 'secret'],
+        ['e1', 'u1', 'secret'],
+      ]);
+    });
+
     it('creates a pending request of the signed-in user', async () => {
       const { repository, service } = setup();
       const created = aRequest({ message: 'Ahoj' });
@@ -601,26 +623,33 @@ describe('ParticipationRequestsService', () => {
       it.each(['APPROVED', 'CANCELLED'] as const)(
         'lists the %s seats of the event',
         async (status) => {
-          const { repository, events, service } = setup();
-          const participants = {
-            items: [
-              {
-                id: 'p1',
-                status,
-                userId: 'u1',
-                message: null,
-                changedAt: now,
-                asksAgain: false,
-                person: profile,
-              },
-            ],
-            total: 1,
-          };
-          repository.getParticipants.mockResolvedValue(participants);
+          const { repository, events, premium, service } = setup();
+          const seat = (userId: string): ParticipantRecord => ({
+            id: `p-${userId}`,
+            status,
+            userId,
+            message: null,
+            changedAt: now,
+            asksAgain: false,
+            person: profile,
+          });
+          repository.getParticipants.mockResolvedValue({
+            items: [seat('u1'), seat('u2')],
+            total: 2,
+          });
+          // #303, ADR-0041: the badge by the avatar, asked for the whole page at once.
+          premium.premiumAmong.mockResolvedValue(new Set(['u2']));
 
           await expect(
             service.getParticipants(organizer, 'e1', status, page),
-          ).resolves.toEqual(participants);
+          ).resolves.toEqual({
+            items: [
+              { ...seat('u1'), isPremium: false },
+              { ...seat('u2'), isPremium: true },
+            ],
+            total: 2,
+          });
+          expect(premium.premiumAmong).toHaveBeenCalledWith(['u1', 'u2']);
           expect(events.getOrganizedEvent).toHaveBeenCalledWith(
             'e1',
             organizer,

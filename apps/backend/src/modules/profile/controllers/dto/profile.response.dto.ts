@@ -168,6 +168,12 @@ export class PublicProfileResponseDto {
   })
   isBlockedByMe!: boolean;
 
+  @ApiProperty({
+    description:
+      '#303: whether the person has premium, for the badge on their profile',
+  })
+  isPremium!: boolean;
+
   static fromDomain(profile: PublicProfile): PublicProfileResponseDto {
     return {
       id: profile.id,
@@ -184,6 +190,7 @@ export class PublicProfileResponseDto {
       })),
       ratings: UserRatingScoresResponseDto.fromDomain(profile.ratings),
       isBlockedByMe: profile.isBlockedByMe,
+      isPremium: profile.isPremium,
       ...(profile.upcomingEvents && {
         upcomingEvents: PersonEventPageResponseDto.fromDomain(
           profile.upcomingEvents,

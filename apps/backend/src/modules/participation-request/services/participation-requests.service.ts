@@ -26,6 +26,7 @@ import {
 } from '@/modules/participation-request/domain/participation-request';
 import { ParticipationRequestRepository } from '@/modules/participation-request/repositories/participation-request.repository';
 import { Identity } from '@/shared/auth/domain/identity';
+import { PremiumStatus } from '@/shared/premium/premium-status';
 import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
 import {
   BadRequestException,
@@ -83,6 +84,7 @@ export class ParticipationRequestsService {
     private readonly eventsService: EventsService,
     private readonly notificationsService: NotificationsService,
     private readonly blocks: UserBlockVisibility,
+    private readonly premium: PremiumStatus,
   ) {}
 
   // F-06.3, #177: a page of the person's own applications, the ones still on
@@ -115,8 +117,9 @@ export class ParticipationRequestsService {
     user: Identity,
     eventId: string,
     now: Date = new Date(),
+    invite?: string,
   ): Promise<MyRequestState> {
-    const event = await this.getEvent(eventId, user);
+    const event = await this.getEvent(eventId, user, invite);
     const [requests, seat, applicant, blockedIds] = await Promise.all([
       this.repository.getRequestsOf(eventId, user.id),
       this.repository.getSeatStatus(eventId, user.id),
@@ -134,14 +137,16 @@ export class ParticipationRequestsService {
 
   // F-06.1. With manual approval a new request waits for the organizer
   // (F-05.7); with automatic approval (F-05.5) it is approved at once and takes
-  // the seat. The waitlist (F-05.9) comes later.
+  // the seat. The waitlist (F-05.9) comes later. #301: to a private event only
+  // with its invite link.
   async requestToJoin(
     user: Identity,
     eventId: string,
     message?: string,
     now: Date = new Date(),
+    invite?: string,
   ): Promise<ParticipationRequest> {
-    const event = await this.getEvent(eventId, user);
+    const event = await this.getEvent(eventId, user, invite);
     // F-03.2 (#13): asking to join deliberately needs no verified e-mail, to
     // keep the friction for participants low; the organizer sees the status.
     const [requests, blockedIds] = await Promise.all([
@@ -254,12 +259,23 @@ export class ParticipationRequestsService {
     page: Page,
   ): Promise<ParticipantPage> {
     await this.eventsService.getOrganizedEvent(eventId, user);
-    return this.repository.getParticipants(
+    const { items, total } = await this.repository.getParticipants(
       eventId,
       status,
       page,
       await this.blocks.hiddenFor(user.id),
     );
+    // #303, ADR-0041: the premium badge by each avatar, in one query.
+    const premium = await this.premium.premiumAmong(
+      items.map((item) => item.userId),
+    );
+    return {
+      items: items.map((item) => ({
+        ...item,
+        isPremium: premium.has(item.userId),
+      })),
+      total,
+    };
   }
 
   // F-05.6: the rejected and withdrawn requests, for the event's organizers.
@@ -360,10 +376,12 @@ export class ParticipationRequestsService {
   private async getEvent(
     eventId: string,
     user: Identity,
+    invite?: string,
   ): Promise<EventSeatFacts> {
     const event = await this.eventsService.getVisibleEventSeatFacts(
       eventId,
       user.id,
+      invite,
     );
     if (!event) throw new NotFoundException('Event not found');
     return event;

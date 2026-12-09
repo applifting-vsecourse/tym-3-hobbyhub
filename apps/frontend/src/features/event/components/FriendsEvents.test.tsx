@@ -39,6 +39,7 @@ const anEvent = (id: string, title: string) => ({
   level: null,
   latitude: null,
   longitude: null,
+  approximateRadiusM: null,
   distanceKm: null,
   activity: { id: "a1", name: "Florbal", icon: "florbal" },
   minParticipants: 4,
@@ -47,6 +48,8 @@ const anEvent = (id: string, title: string) => ({
   organizerName: "Hostitel",
   group: null,
   contributionAmount: null,
+  isPromoted: false,
+  isTopped: false,
 })
 
 const libor = { id: "f1", name: "Libor", image: null }

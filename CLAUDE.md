@@ -65,6 +65,10 @@ A DTO is the HTTP contract of its own module. One that several modules use (`Act
 
 Who acts comes from the session (`@User()`), never from the request body: the organizer of an event, the user asking to join one.
 
+### A component does one thing
+
+Split a component when you can name a second thing it does: a sheet or dialog of its own, a block with its own state, a long branch per state of the page. Logic without markup goes to a hook, plain functions to `lib/`. ESLint warns when a function in a `.tsx` file passes 150 lines (`max-lines-per-function`, blank lines and comments not counted). Don't add to a component that already warns: split it, or put the new part in its own file. Don't silence the warning with a disable comment.
+
 ### UI controls come from the kit
 
 Need a control that isn't in `src/components/ui/`? Add it with `pnpm dlx shadcn@latest add <name>` — don't hand-roll one in a feature folder, even where a native input would do the job. One accessibility implementation to reason about beats a per-control judgement call.

@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next"
 
 import { ROUTES } from "@/app/routes"
 import { CountdownCard } from "@/components/hobbyhub/CountdownCard"
+import { eventPhotoOf } from "@/components/hobbyhub/eventPhotoSource"
 import { thisWeekendRange, todayRange } from "@/components/hobbyhub/filterDateRanges"
 import { RADIUS_OPTIONS_KM } from "@/components/hobbyhub/FiltersSheet"
 import { GroupRow } from "@/components/hobbyhub/GroupRow"
@@ -258,7 +259,7 @@ function EventStrip({
   card: (event: LandingEvent) => ReactNode
 }) {
   return (
-    <ul className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 md:grid md:snap-none md:grid-cols-2 md:gap-4 md:overflow-visible md:pb-0 xl:grid-cols-4 2xl:grid-cols-5">
+    <ul className="relative flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 md:grid md:snap-none md:grid-cols-2 md:gap-4 md:overflow-visible md:pb-0 xl:grid-cols-4 2xl:grid-cols-5">
       {events.map((event, index) => (
         <li
           key={event.id}
@@ -418,6 +419,7 @@ export function LandingRows({
     max: event.maxParticipants,
     friends: friendsOf(event),
     viewerState: event.viewerState,
+    isPromoted: event.isPromoted || event.isTopped,
   })
   const day = (event: LandingEvent) => landingDay(t, event.startAt, now, locale)
 
@@ -443,7 +445,7 @@ export function LandingRows({
           organizerName={event.organizerName}
           organizerScore={event.organizerScore}
           // The title next to it says what the photo shows.
-          photo={event.imageUrl ? { src: event.imageUrl, alt: "" } : undefined}
+          photo={eventPhotoOf(event.imageUrl)}
         />
       )
     }

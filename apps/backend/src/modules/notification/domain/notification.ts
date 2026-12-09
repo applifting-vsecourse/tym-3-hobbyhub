@@ -29,6 +29,16 @@ export const NOTIFICATION_TYPES = [
   'HOSTED_RATING_PROMPT',
   'FRIEND_REQUEST',
   'FRIEND_REQUEST_ACCEPTED',
+  'EVENT_PROMOTED',
+  // #309, ADR-0042: the recipient's own premium.
+  'PREMIUM_PAID',
+  'PREMIUM_RENEWED',
+  'PREMIUM_RENEWAL_FAILED',
+  'PREMIUM_ENDING',
+  'PREMIUM_CARD_CHANGED',
+  'PARTNER_MATCH',
+  // #329, ADR-0040: an organizer wrote to the approved participants.
+  'EVENT_MESSAGE',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
@@ -52,6 +62,8 @@ export const NOTIFICATION_TYPES_BY_KIND = {
     // #228: a friend request and its acceptance are requests too.
     'FRIEND_REQUEST',
     'FRIEND_REQUEST_ACCEPTED',
+    // #302: both chose "Chci hrát spolu" and are friends now.
+    'PARTNER_MATCH',
   ],
   events: [
     'EVENT_CHANGED',
@@ -63,9 +75,23 @@ export const NOTIFICATION_TYPES_BY_KIND = {
     'HOSTED_EVENT_REMINDER',
     'RATING_PROMPT',
     'HOSTED_RATING_PROMPT',
+    // #300: a paid invitation to an event the person may like.
+    'EVENT_PROMOTED',
+    // #329: an organizer wrote to the participants.
+    'EVENT_MESSAGE',
   ],
   groups: ['GROUP_INVITATION'],
-  other: ['ONBOARDING_SERIES', 'MONTHLY_RECOMMENDATION', 'REPORT_RESOLVED'],
+  other: [
+    'ONBOARDING_SERIES',
+    'MONTHLY_RECOMMENDATION',
+    'REPORT_RESOLVED',
+    // #309: the recipient's own premium.
+    'PREMIUM_PAID',
+    'PREMIUM_RENEWED',
+    'PREMIUM_RENEWAL_FAILED',
+    'PREMIUM_ENDING',
+    'PREMIUM_CARD_CHANGED',
+  ],
 } as const satisfies Record<NotificationKind, readonly NotificationType[]>;
 
 export const notificationTypesOf = (
@@ -111,6 +137,7 @@ export type NotificationPayload = {
   decision?: Decision;
   // REQUEST_DECIDED: the organizer's or the admins' words, if any (#153).
   // PARTICIPANT_CANCELLED: the participant's words, always there.
+  // EVENT_MESSAGE: the organizer's message to the participants (#329).
   message?: string;
   // EVENT_CHANGED
   changes?: EventChange[];
@@ -120,7 +147,8 @@ export type NotificationPayload = {
   // EVENT_REMINDER, HOSTED_EVENT_REMINDER
   reminder?: EventReminderKind;
   // EVENT_REMINDER, HOSTED_EVENT_REMINDER: the start the reminder was for, an
-  // ISO date (JSON has no dates).
+  // ISO date (JSON has no dates). EVENT_PROMOTED: the start the invitation
+  // was for.
   startsAt?: string;
   // HOSTED_EVENT_REMINDER
   occupancy?: ReminderOccupancy;
@@ -128,7 +156,24 @@ export type NotificationPayload = {
   prompt?: RatingPromptKind;
   // RATING_PROMPT, HOSTED_RATING_PROMPT: the last moment to rate, an ISO date.
   deadline?: string;
+  // EVENT_PROMOTED, for its e-mail only: what is played and in which city;
+  // null for an online event. Never more of the address (ADR-0034).
+  promotion?: { activity: string; city: string | null };
+  // PREMIUM_PAID, PREMIUM_RENEWED, PREMIUM_RENEWAL_FAILED, PREMIUM_ENDING: the
+  // end of the paid period, an ISO date, for the bell only (ADR-0042). Never
+  // the amount nor the card.
+  premiumUntil?: string;
 };
+
+// #309, ADR-0042: what happened to the recipient's own premium.
+export type PremiumNotificationType = Extract<
+  NotificationType,
+  | 'PREMIUM_PAID'
+  | 'PREMIUM_RENEWED'
+  | 'PREMIUM_RENEWAL_FAILED'
+  | 'PREMIUM_ENDING'
+  | 'PREMIUM_CARD_CHANGED'
+>;
 
 export type NotificationPerson = { id: string; name: string };
 export type NotificationEvent = { id: string; title: string };

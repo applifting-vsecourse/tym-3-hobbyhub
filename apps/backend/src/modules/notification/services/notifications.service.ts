@@ -9,6 +9,7 @@ import {
   NotificationPage,
   NotificationPayload,
   Page,
+  PremiumNotificationType,
   RatingPromptKind,
   recipientsExcept,
   ReminderOccupancy,
@@ -270,6 +271,73 @@ export class NotificationsService {
     });
   }
 
+  // #300, ADR-0034: an organizer with premium promotes a public event; the
+  // caller picked the people. The organizer is the actor, so nobody blocked
+  // from them hears of it, now or later. The activity and the city are for the
+  // e-mail.
+  notifyEventPromoted(input: {
+    event: AnEvent & { startAt: Date };
+    activity: string;
+    city: string | null;
+    recipientIds: readonly string[];
+    promotedBy: Who;
+  }): Promise<void> {
+    return this.record({
+      type: 'EVENT_PROMOTED',
+      recipientIds: recipientsExcept(input.recipientIds, input.promotedBy.id),
+      actorId: input.promotedBy.id,
+      eventId: input.event.id,
+      payload: {
+        startsAt: input.event.startAt.toISOString(),
+        promotion: { activity: input.activity, city: input.city },
+      },
+    });
+  }
+
+  // #329, ADR-0040: an organizer (co-organizers included) wrote to the
+  // approved participants; the caller picked them and left out the people a
+  // block stands between. The words go in the payload for the bell; the
+  // e-mail leaves them out, like every organizer's words.
+  notifyEventMessage(input: {
+    event: AnEvent;
+    message: string;
+    recipientIds: readonly string[];
+    sentBy: Who;
+  }): Promise<void> {
+    return this.record({
+      type: 'EVENT_MESSAGE',
+      recipientIds: recipientsExcept(input.recipientIds, input.sentBy.id),
+      actorId: input.sentBy.id,
+      eventId: input.event.id,
+      payload: { message: input.message },
+    });
+  }
+
+  // #300, ADR-0034: the event was called off, hidden or moved, so the
+  // invitations still waiting in the e-mail queue do not go. When there is
+  // nothing left to come to (called off, hidden) the bell loses them too; who
+  // signed up hears of that on their own. Never throws, like the rest.
+  async withdrawEventPromotion(
+    event: AnEvent,
+    { isEventGone = false }: { isEventGone?: boolean } = {},
+  ): Promise<void> {
+    try {
+      const ids = await this.repository.findIdsOfEvent(
+        event.id,
+        'EVENT_PROMOTED',
+      );
+      if (ids.length === 0) return;
+      // First the e-mails: they are found by the notifications.
+      await this.emails.withdrawFor(ids);
+      if (isEventGone) await this.repository.deleteByIds(ids);
+    } catch (error) {
+      this.logger.error(
+        `Could not withdraw the promotion of event ${event.id}`,
+        error instanceof Error ? error.stack : String(error),
+      );
+    }
+  }
+
   // #240, ADR-0023: a report the user filed was dealt with. It names neither
   // the target nor the outcome, so it gives away no block between two people
   // and nothing of what the administrator did. Nobody is the actor.
@@ -417,6 +485,26 @@ export class NotificationsService {
     });
   }
 
+  // #302, ADR-0044: both of a pair chose "Chci hrát spolu" and became friends.
+  // Each hears of the other; only the bell, no e-mail.
+  async notifyPartnerMatch(input: {
+    pair: readonly [Who, Who];
+  }): Promise<void> {
+    const [one, other] = input.pair;
+    await Promise.all([
+      this.record({
+        type: 'PARTNER_MATCH',
+        recipientIds: recipientsExcept([one.id], other.id),
+        actorId: other.id,
+      }),
+      this.record({
+        type: 'PARTNER_MATCH',
+        recipientIds: recipientsExcept([other.id], one.id),
+        actorId: one.id,
+      }),
+    ]);
+  }
+
   // #228: a withdrawn request takes its notification away (ADR-0026). An
   // e-mail already queued stays: it names nobody and leads to the tab.
   async removeFriendRequestNotifications(
@@ -430,6 +518,25 @@ export class NotificationsService {
         error instanceof Error ? error.stack : String(error),
       );
     }
+  }
+
+  // #309, ADR-0042: something happened to the owner's own premium. Nobody
+  // caused it and only the owner hears of it. The caller tells only once per
+  // payment, card or period; `premiumUntil` is the end of the paid period,
+  // none for a new card.
+  async notifyPremium(input: {
+    type: PremiumNotificationType;
+    owner: Who;
+    premiumUntil: Date | null;
+  }): Promise<void> {
+    await this.record({
+      type: input.type,
+      recipientIds: [input.owner.id],
+      actorId: null,
+      payload: input.premiumUntil
+        ? { premiumUntil: input.premiumUntil.toISOString() }
+        : {},
+    });
   }
 
   // #228: the recipient decided the request, wherever: its notification is

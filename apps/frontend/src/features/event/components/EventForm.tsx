@@ -1,5 +1,14 @@
-import { useId, useMemo, useState, type ComponentProps, type ReactNode } from "react"
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
+import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import type { TFunction } from "i18next"
 import { ChevronLeft, Loader2, MapPin } from "lucide-react"
 import { useForm, useFormContext, useWatch, type FieldErrors } from "react-hook-form"
@@ -10,6 +19,20 @@ import { AppForm } from "@/components/form/AppForm"
 import { ActivityCombobox } from "@/components/hobbyhub/ActivityCombobox"
 import { AddressSearch } from "@/components/hobbyhub/AddressSearch"
 import { Counter } from "@/components/hobbyhub/Counter"
+import {
+  eventPhotoOf,
+  eventPhotoSrc,
+  isSendableEventPhoto,
+} from "@/components/hobbyhub/eventPhotoSource"
+import {
+  EMPTY_COMPOSITION,
+  ExternalGroupsField,
+  externalGroupsInputOf,
+  externalGroupsSchema,
+  externalGroupValuesOf,
+  refineExternalGroupsTotal,
+} from "@/components/hobbyhub/ExternalGroupsField"
+import { ProfileCoverPicker } from "@/components/hobbyhub/ProfileCoverPicker"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import {
@@ -25,11 +48,15 @@ import { Label } from "@/components/ui/label"
 import { Separator } from "@/components/ui/separator"
 import { Textarea } from "@/components/ui/textarea"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { useDebouncedValue } from "@/hooks/useDebouncedValue"
 import { DESKTOP_QUERY, useMediaQuery } from "@/hooks/useMediaQuery"
 import { useRevalidateOnLanguageChange } from "@/hooks/useRevalidateOnLanguageChange"
 import {
+  approximatePosition,
   geocodeAddress,
   hasAddressSuggestions,
+  plain,
+  reverseGeocode,
   type AddressSuggestion,
 } from "@/lib/addressSuggestions"
 import { cn } from "@/lib/utils"
@@ -37,14 +64,23 @@ import { cn } from "@/lib/utils"
 import {
   APPROVAL_MODES,
   EVENT_LIMITS,
+  NEW_EVENT_VISIBILITIES,
   VENUE_TYPES,
   type Event,
-  type UpdateEventInput,
+  type EventFormInput,
+  type NewEventVisibility,
 } from "@/features/event/api/eventSchemas"
+import { EventLocationPicker } from "@/features/event/components/EventLocationPicker"
 import { EventPreview } from "@/features/event/components/EventPreview"
+import {
+  EventVisibilityField,
+  type PrivateEventOfferSlot,
+} from "@/features/event/components/EventVisibilityField"
 import { contactKind } from "@/features/event/lib/contact"
 import { combineDateTime, splitDateTime } from "@/features/event/lib/eventDateTime"
 
+// How long the town of the address must stay as it is before the map looks for it.
+const TOWN_LOOKUP_DELAY_MS = 400
 const CUSTOM_DURATION = "custom"
 // The lengths offered as chips, in minutes; the first one is preselected.
 const DURATION_PRESETS = [60, 120, 180, 240] as const
@@ -119,14 +155,23 @@ const createSchema = (t: TFunction, now: () => Date, approvedCount: number, isOn
         postalCode: address(EVENT_LIMITS.postalCodeMax, t("events.validation.postalCodeRequired")),
         country: address(EVENT_LIMITS.countryMax, t("events.validation.countryRequired")),
         placeName: text(EVENT_LIMITS.placeNameMax),
+        accessNote: text(EVENT_LIMITS.accessNoteMax),
         // The position of the address picked from the suggestions; `addressKey`
         // says which address it belongs to, so a hand-edited one drops it.
         latitude: z.number().nullable(),
         longitude: z.number().nullable(),
         positionOf: z.string(),
+        // Where the pin was put by hand on a place with no address: the town the
+        // form had then (`plain`). The pin stays while the town does; another
+        // town is another place, and drops it like any other edit of the address.
+        pinTown: z.string().nullable(),
+        // #319: an id of the app's covers, an own picture as a data URL, or none.
+        // A seeded photo (an address) is kept as it is and not sent again.
+        imageUrl: z.string().nullable(),
         minParticipants: people.min(1),
         maxParticipants: people.min(1),
         externalOccupiedSpots: people,
+        externalGroups: externalGroupsSchema(t),
         contributionAmount: z
           .string()
           .trim()
@@ -150,6 +195,7 @@ const createSchema = (t: TFunction, now: () => Date, approvedCount: number, isOn
         ),
         venueType: z.enum(VENUE_TYPES),
         addressVisibility: z.enum(ADDRESS_VISIBILITIES),
+        visibility: z.enum(NEW_EVENT_VISIBILITIES),
         approvalMode: z.enum(APPROVAL_MODES),
       })
       // Rules between fields. Each lands on the field the organizer has to change.
@@ -199,6 +245,8 @@ const createSchema = (t: TFunction, now: () => Date, approvedCount: number, isOn
             }),
           })
         }
+        // #320: the groups describe the seats outside the app, never more.
+        refineExternalGroupsTotal(ctx, values.externalGroups, values.externalOccupiedSpots, t)
         if (values.contributionNote.length > 0 && values.contributionAmount === "") {
           ctx.addIssue({
             code: "custom",
@@ -226,12 +274,16 @@ const defaultValues = (t: TFunction): FormValues => ({
   postalCode: "",
   country: t("events.defaults.country"),
   placeName: "",
+  accessNote: "",
   latitude: null,
   longitude: null,
   positionOf: "",
+  pinTown: null,
+  imageUrl: null,
   minParticipants: 2,
   maxParticipants: 4,
   externalOccupiedSpots: 0,
+  externalGroups: { ...EMPTY_COMPOSITION },
   contributionAmount: "",
   contributionNote: "",
   description: "",
@@ -241,6 +293,7 @@ const defaultValues = (t: TFunction): FormValues => ({
   venueType: "PLACE",
   // #218: safer by default; the organizer makes an address public on purpose.
   addressVisibility: "afterApproval",
+  visibility: "PUBLIC",
   approvalMode: "MANUAL",
 })
 
@@ -263,8 +316,10 @@ const valuesOfEvent = (event: Event): FormValues => {
     postalCode: event.location?.postalCode ?? "",
     country: event.location?.country ?? "",
     placeName: event.location?.placeName ?? "",
+    accessNote: event.accessNote ?? "",
     latitude: event.location?.latitude ?? null,
     longitude: event.location?.longitude ?? null,
+    pinTown: null,
     positionOf:
       event.location?.latitude != null
         ? addressKey({
@@ -276,29 +331,43 @@ const valuesOfEvent = (event: Event): FormValues => {
     minParticipants: event.minParticipants,
     maxParticipants: event.maxParticipants,
     externalOccupiedSpots: event.externalOccupiedSpots,
+    externalGroups: externalGroupValuesOf(event.externalGroups),
     contributionAmount: event.contributionAmount === null ? "" : String(event.contributionAmount),
     contributionNote: event.contributionNote ?? "",
     description: event.description,
     equipment: event.equipment ?? "",
     externalChatUrl: event.externalChatUrl ?? "",
     contact: event.contact ?? "",
+    imageUrl: event.imageUrl,
     venueType: event.venueType,
     addressVisibility: event.isAddressPublic ? "public" : "afterApproval",
+    // Never sent for an edit (#301): the form only says what the event is.
+    visibility: event.visibility === "PRIVATE" ? "PRIVATE" : "PUBLIC",
     approvalMode: event.approvalMode,
   }
 }
 
 // An address that was typed, or finished by hand after a street was picked, has no
 // position yet: it is looked up when the event is sent, so it gets onto the map too.
+/** Whether the position in the form belongs to the address in it. */
+const isPositioned = (
+  values: Pick<
+    FormValues,
+    "latitude" | "positionOf" | "pinTown" | "street" | "city" | "postalCode"
+  >,
+): boolean =>
+  values.latitude !== null &&
+  (values.positionOf === addressKey(values) ||
+    (values.pinTown !== null && values.pinTown === plain(values.city)))
+
 const withPosition = async (values: FormValues, language: string): Promise<FormValues> => {
-  const isLocated = values.latitude !== null && values.positionOf === addressKey(values)
-  if (values.venueType === "ONLINE" || isLocated) return values
+  if (values.venueType === "ONLINE" || isPositioned(values)) return values
   const position = await geocodeAddress(values, language)
   return position ? { ...values, ...position, positionOf: addressKey(values) } : values
 }
 
 // Optional fields left empty are not sent at all. Dates are validated by then.
-const toInput = (values: FormValues): UpdateEventInput => {
+const toInput = (values: FormValues): EventFormInput => {
   const start = combineDateTime(values.startDate, values.startTime)
   const minutes =
     values.durationChoice === CUSTOM_DURATION
@@ -308,6 +377,7 @@ const toInput = (values: FormValues): UpdateEventInput => {
   const end = new Date(start.getTime() + minutes * 60_000)
 
   return {
+    visibility: values.visibility,
     title: values.title.trim(),
     activityId: values.activityId,
     description: values.description.trim(),
@@ -328,7 +398,7 @@ const toInput = (values: FormValues): UpdateEventInput => {
             placeName: values.placeName.trim() || undefined,
             ...(values.latitude !== null &&
               values.longitude !== null &&
-              values.positionOf === addressKey(values) && {
+              isPositioned(values) && {
                 latitude: values.latitude,
                 longitude: values.longitude,
               }),
@@ -336,12 +406,18 @@ const toInput = (values: FormValues): UpdateEventInput => {
     minParticipants: values.minParticipants,
     maxParticipants: values.maxParticipants,
     externalOccupiedSpots: values.externalOccupiedSpots,
+    // #320: always the whole composition, so a removed group is gone.
+    externalGroups: externalGroupsInputOf(values.externalGroups),
     contributionAmount:
       values.contributionAmount.trim() === ""
         ? undefined
         : Number(values.contributionAmount.trim().replace(",", ".")),
     contributionNote: values.contributionNote.trim() || undefined,
     externalChatUrl: values.externalChatUrl.trim() || undefined,
+    ...(values.imageUrl === null || isSendableEventPhoto(values.imageUrl)
+      ? { imageUrl: values.imageUrl }
+      : {}),
+    accessNote: values.venueType === "ONLINE" ? undefined : values.accessNote.trim() || undefined,
     contact: values.contact.trim() || undefined,
   }
 }
@@ -364,12 +440,15 @@ const STEP_FIELDS: Record<Step, (keyof FormValues)[]> = {
     "postalCode",
     "country",
     "placeName",
+    "accessNote",
     "addressVisibility",
   ],
   who: [
     "minParticipants",
     "maxParticipants",
     "externalOccupiedSpots",
+    "externalGroups",
+    "visibility",
     "approvalMode",
     "contributionAmount",
     "contributionNote",
@@ -394,7 +473,11 @@ type EventFormProps = {
   readonly onRetryActivities: () => void
   readonly isSubmitting: boolean
   readonly errorMessage?: string | null
-  readonly onSubmit: (values: UpdateEventInput) => void | Promise<void>
+  readonly onSubmit: (values: EventFormInput) => void | Promise<void>
+  /** #301: offers a private event; only with premium, the server decides again. */
+  readonly canBePrivate?: boolean
+  /** #303: the offer of premium in its place, brought by the page. */
+  readonly privateEventOffer?: PrivateEventOfferSlot
   /** The event being edited (F-05.10); without it the form creates a new one. */
   readonly event?: Event
   /** Round back button of the first phone step (a link to the previous page). */
@@ -403,9 +486,34 @@ type EventFormProps = {
   readonly cancelAction?: ReactNode
   /** Overridable for tests. */
   readonly now?: () => Date
+  /**
+   * #303: the new event as it was typed before leaving to pay for premium,
+   * and whether it is to be private now that premium is paid.
+   */
+  readonly restoredDraft?: { readonly values: unknown; readonly isPrivate: boolean }
 }
 
 const realNow = () => new Date()
+
+/**
+ * #303: a typed event kept in the tab while paying, laid over the defaults.
+ * Only the form's own fields, each only when it has the type of its default
+ * (or the default is null), so a stale or tampered draft cannot break the form.
+ */
+const restoreValues = (draft: unknown, defaults: FormValues): FormValues | null => {
+  if (typeof draft !== "object" || draft === null) return null
+  const source = draft as Record<string, unknown>
+  const values: Record<string, unknown> = { ...defaults }
+  for (const [key, fallback] of Object.entries(defaults)) {
+    const value = source[key]
+    if (value === undefined) continue
+    // A list is an object too: a draft from before a field changed shape
+    // (the groups outside the app, #320) keeps the default instead.
+    if (Array.isArray(value) !== Array.isArray(fallback)) continue
+    if (fallback === null || value === null || typeof value === typeof fallback) values[key] = value
+  }
+  return values as FormValues
+}
 
 export function EventForm({
   activities,
@@ -415,10 +523,13 @@ export function EventForm({
   isSubmitting,
   errorMessage,
   onSubmit,
+  canBePrivate = false,
+  privateEventOffer,
   event,
   backLink,
   cancelAction,
   now = realNow,
+  restoredDraft,
 }: EventFormProps) {
   const { t, i18n } = useTranslation()
   const isDesktop = useMediaQuery(DESKTOP_QUERY)
@@ -436,7 +547,25 @@ export function EventForm({
   const title = t(isEditing ? "events.form.editTitle" : "events.form.title")
   const submitLabel = t(isEditing ? "events.form.save" : "events.form.publish")
   useRevalidateOnLanguageChange(form)
-  const [stepIndex, setStepIndex] = useState(0)
+  const [stepIndex, setStepIndex] = useState(() =>
+    // #303: back from paying, on the step where the event was made private.
+    restoredDraft && !isDesktop ? STEPS.indexOf("who") : 0,
+  )
+  // #303: the typed event comes back as typed, still unsaved: the defaults
+  // stay, so the form knows it has changes and keeps guarding them.
+  const restoredOnce = useRef(false)
+  useEffect(() => {
+    if (!restoredDraft || restoredOnce.current) return
+    restoredOnce.current = true
+    const values = restoreValues(restoredDraft.values, defaultValues(t))
+    if (!values) return
+    form.reset(
+      restoredDraft.isPrivate
+        ? { ...values, visibility: "PRIVATE", approvalMode: "AUTOMATIC" }
+        : values,
+      { keepDefaultValues: true },
+    )
+  }, [form, restoredDraft, t])
   const step = STEPS[stepIndex] ?? "what"
   const isLastStep = stepIndex === STEPS.length - 1
 
@@ -465,6 +594,7 @@ export function EventForm({
     isActivitiesError,
     onRetryActivities,
   }
+  const whoProps = { editedVisibility: event?.visibility, canBePrivate, privateEventOffer }
 
   const error = errorMessage ? (
     <Alert variant="destructive">
@@ -506,6 +636,7 @@ export function EventForm({
                     <StepFields
                       step={section}
                       {...activityProps}
+                      {...whoProps}
                     />
                   </div>
                 </section>
@@ -572,6 +703,7 @@ export function EventForm({
             <StepFields
               step={step}
               {...activityProps}
+              {...whoProps}
             />
             {step === "who" ? <MissingToMinimum /> : null}
             {step === "details" ? <PreviewFromForm activities={activities} /> : null}
@@ -621,14 +753,33 @@ type ActivityFieldProps = {
   readonly onRetryActivities: () => void
 }
 
-function StepFields({ step, ...activityProps }: ActivityFieldProps & { readonly step: Step }) {
+type WhoFieldsProps = {
+  /** Who may see the event being edited; undefined for a new one. */
+  readonly editedVisibility?: Event["visibility"]
+  readonly canBePrivate: boolean
+  readonly privateEventOffer?: PrivateEventOfferSlot
+}
+
+function StepFields({
+  step,
+  editedVisibility,
+  canBePrivate,
+  privateEventOffer,
+  ...activityProps
+}: ActivityFieldProps & WhoFieldsProps & { readonly step: Step }) {
   switch (step) {
     case "what":
       return <WhatFields {...activityProps} />
     case "who":
-      return <WhoFields />
+      return (
+        <WhoFields
+          editedVisibility={editedVisibility}
+          canBePrivate={canBePrivate}
+          privateEventOffer={privateEventOffer}
+        />
+      )
     case "details":
-      return <DetailsFields />
+      return <DetailsFields activities={activityProps.activities} />
   }
 }
 
@@ -798,6 +949,25 @@ function WhatFields({
             label={t("events.fields.placeName")}
             placeholder={t("events.placeholders.placeName")}
           />
+          {/* #318: how to get in, for the approved only, whatever the address visibility. */}
+          <FormField
+            control={form.control}
+            name="accessNote"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t("events.fields.accessNote")}</FormLabel>
+                <FormControl>
+                  <Textarea
+                    rows={3}
+                    placeholder={t("events.placeholders.accessNote")}
+                    {...field}
+                  />
+                </FormControl>
+                <FormDescription>{t("events.form.accessNoteHint")}</FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
           {/* #218: instead of a type of place, who sees the exact address. */}
           <ChipChoiceField
             name="addressVisibility"
@@ -822,17 +992,17 @@ function AddressPicker() {
   const form = useFormContext<FormValues>()
   const [pickedLabel, setPickedLabel] = useState("")
   // A street was picked and its house number is still to be typed.
-  const [pickedStreet, setPickedStreet] = useState<Pick<
-    AddressSuggestion,
-    "label" | "street" | "city" | "postalCode"
-  > | null>(null)
-  const [street, city, postalCode, latitude, positionOf] = useWatch({
+  const [pickedStreet, setPickedStreet] = useState<AddressSuggestion | null>(null)
+  // Counts the moves of the pin, so only the answer to the last one is used.
+  const lastMove = useRef(0)
+  const { i18n } = useTranslation()
+  const [street, city, postalCode, latitude, longitude, positionOf, pinTown] = useWatch({
     control: form.control,
-    name: ["street", "city", "postalCode", "latitude", "positionOf"],
+    name: ["street", "city", "postalCode", "latitude", "longitude", "positionOf", "pinTown"],
   })
-  if (!hasAddressSuggestions()) return null
-
-  const isLocated = latitude !== null && positionOf === addressKey({ street, city, postalCode })
+  const isLocated = isPositioned({ street, city, postalCode, latitude, positionOf, pinTown })
+  // The pin was put by hand on a place the geocoder knows no address of.
+  const isAddressUnknown = isLocated && pinTown !== null && pinTown === plain(city)
   // The picked street stays shown until its house number is typed or another place is.
   const isStreetShown =
     !isLocated &&
@@ -840,6 +1010,32 @@ function AddressPicker() {
     street.trim() === pickedStreet.street &&
     city === pickedStreet.city &&
     postalCode === pickedStreet.postalCode
+  // An address with no position yet (a street, one typed by hand, an event saved
+  // without one) still gets a map, looking at its town, so the pin can be put down.
+  // Asked once the town has stopped changing, and the map keeps looking at the
+  // last answer meanwhile instead of being taken down and drawn again.
+  const wantedTown = useDebouncedValue(`${city.trim()}|${postalCode.trim()}`, TOWN_LOOKUP_DELAY_MS)
+  const [wantedCity = "", wantedPostalCode = ""] = wantedTown.split("|")
+  const town = useQuery({
+    queryKey: ["geo", "town", i18n.language, wantedCity, wantedPostalCode],
+    queryFn: ({ signal }) =>
+      approximatePosition(
+        { street: "", city: wantedCity, postalCode: wantedPostalCode },
+        i18n.language,
+        signal,
+      ),
+    enabled: hasAddressSuggestions() && !isLocated && !isStreetShown && wantedCity.length >= 3,
+    staleTime: 5 * 60 * 1000,
+    placeholderData: keepPreviousData,
+  })
+  if (!hasAddressSuggestions()) return null
+
+  const center =
+    isLocated && latitude !== null && longitude !== null
+      ? { latitude, longitude }
+      : isStreetShown && pickedStreet
+        ? { latitude: pickedStreet.latitude, longitude: pickedStreet.longitude }
+        : (town.data ?? null)
   const options = { shouldDirty: true, shouldTouch: true, shouldValidate: true }
 
   /** Fills the address fields; `position` is where the address is, or null while it has no house number. */
@@ -854,6 +1050,47 @@ function AddressPicker() {
     form.setValue("latitude", position?.latitude ?? null, options)
     form.setValue("longitude", position?.longitude ?? null, options)
     form.setValue("positionOf", position ? addressKey(address) : "", options)
+    form.setValue("pinTown", null, options)
+  }
+
+  /**
+   * The pin was dragged or the map clicked: the place is saved at once, and the
+   * address is changed to the one found there, so the two never disagree.
+   */
+  const movePin = (next: { latitude: number; longitude: number }) => {
+    const move = ++lastMove.current
+    const keyThen = addressKey(form.getValues())
+    form.setValue("latitude", next.latitude, options)
+    form.setValue("longitude", next.longitude, options)
+    form.setValue("positionOf", keyThen, options)
+    form.setValue("pinTown", null, options)
+    reverseGeocode(next, i18n.language)
+      .then((found) => {
+        // Another move, a picked address or typing in the fields came in the meantime.
+        if (move !== lastMove.current || addressKey(form.getValues()) !== keyThen) return
+        if (found && found.street !== "") {
+          fillAddress(found, next)
+          setPickedLabel(found.label)
+          setPickedStreet(null)
+          return
+        }
+        // A park or a field has no address, only a town (or nothing). The pin
+        // stays where it was put, and with it the town the form has: the street
+        // and the postcode written are kept. A different town is another place:
+        // the town is taken from the finding, the street and postcode go.
+        const values = form.getValues()
+        if (found && plain(found.city) !== plain(values.city)) {
+          form.setValue("city", found.city, options)
+          if (found.country) form.setValue("country", found.country, options)
+          form.setValue("street", "", options)
+          form.setValue("postalCode", "", options)
+        }
+        const town = form.getValues("city")
+        form.setValue("positionOf", addressKey(form.getValues()), options)
+        form.setValue("pinTown", plain(town), options)
+      })
+      // The geocoder cannot be reached: the pin is saved, the address stays as it is.
+      .catch(() => undefined)
   }
 
   return (
@@ -866,6 +1103,7 @@ function AddressPicker() {
         // A street alone fills what it knows; the house number is left to type, and
         // the event is not on the map until the address is whole.
         onSelectStreet={(address) => {
+          lastMove.current += 1
           fillAddress({ ...address, street: `${address.street} ` }, null)
           setPickedStreet(address)
         }}
@@ -875,6 +1113,7 @@ function AddressPicker() {
           form.setFocus("street")
         }}
         onSelect={(address) => {
+          lastMove.current += 1
           fillAddress(address, address)
           setPickedLabel(address.label)
           setPickedStreet(null)
@@ -893,17 +1132,55 @@ function AddressPicker() {
           t(isStreetShown ? "events.form.addressStreetPicked" : "events.form.addressHint")
         )}
       </p>
+      {center ? (
+        <>
+          <EventLocationPicker
+            position={
+              isLocated && latitude !== null && longitude !== null ? { latitude, longitude } : null
+            }
+            center={center}
+            onChange={movePin}
+          />
+          <p className="typo-small text-muted-foreground">
+            {isLocated ? t("events.form.pinHint") : t("events.form.pinHintEmpty")}
+          </p>
+          {isAddressUnknown ? (
+            <p
+              role="status"
+              className="typo-small text-muted-foreground"
+            >
+              {t("events.form.pinNoAddress")}
+            </p>
+          ) : null}
+        </>
+      ) : null}
     </div>
   )
 }
 
-function WhoFields() {
+function WhoFields({ editedVisibility, canBePrivate, privateEventOffer }: WhoFieldsProps) {
   const { t } = useTranslation()
   const form = useFormContext<FormValues>()
-  const [maxParticipants, approvalMode] = useWatch({
-    control: form.control,
-    name: ["maxParticipants", "approvalMode"],
-  })
+  const [maxParticipants, externalOccupiedSpots, externalGroups, visibility, approvalMode] =
+    useWatch({
+      control: form.control,
+      name: [
+        "maxParticipants",
+        "externalOccupiedSpots",
+        "externalGroups",
+        "visibility",
+        "approvalMode",
+      ],
+    })
+
+  // #301: whoever gets the invite link was invited, so a private event starts
+  // with automatic approval; the organizer can still change it right below.
+  const chooseVisibility = (value: NewEventVisibility) => {
+    form.setValue("visibility", value, { shouldDirty: true })
+    form.setValue("approvalMode", value === "PRIVATE" ? "AUTOMATIC" : "MANUAL", {
+      shouldDirty: true,
+    })
+  }
 
   return (
     <>
@@ -925,6 +1202,30 @@ function WhoFields() {
         max={Math.max(maxParticipants, 0)}
         description={t("events.form.externalHint")}
       />
+      {/* #320: who they are, once there is someone outside the app to describe. */}
+      {externalOccupiedSpots > 0 || externalGroups.men + externalGroups.women > 0 ? (
+        <ExternalGroupsField seats={externalOccupiedSpots} />
+      ) : null}
+      {editedVisibility ? (
+        <div className="flex flex-col gap-2">
+          <p className="typo-label-lg text-foreground">{t("events.fields.visibility")}</p>
+          <p className="typo-body text-foreground">{t(`events.visibility.${editedVisibility}`)}</p>
+          <p className="typo-small text-muted-foreground">{t("events.form.visibilityFixed")}</p>
+        </div>
+      ) : // #303: shown without premium too, where the button offers premium.
+      // A chosen PRIVATE stays in sight even if premium runs out meanwhile.
+      canBePrivate || privateEventOffer || visibility === "PRIVATE" ? (
+        <EventVisibilityField
+          value={visibility}
+          onValueChange={chooseVisibility}
+          canBePrivate={canBePrivate}
+          offer={privateEventOffer}
+          // The event goes along to the payment and back, as it is typed.
+          getDraft={() => form.getValues()}
+          // Leaving for the gateway loses nothing, so the form does not ask.
+          onLeave={() => form.reset(form.getValues())}
+        />
+      ) : null}
       <ChipChoiceField
         name="approvalMode"
         label={t("events.fields.approvalMode")}
@@ -951,12 +1252,35 @@ function WhoFields() {
   )
 }
 
-function DetailsFields() {
+function DetailsFields({ activities }: { readonly activities: ActivityOption[] }) {
   const { t } = useTranslation()
   const form = useFormContext<FormValues>()
+  const activityId = useWatch({ control: form.control, name: "activityId" })
+  const activityIcon = activities.find((candidate) => candidate.id === activityId)?.icon
 
   return (
     <>
+      <FormField
+        control={form.control}
+        name="imageUrl"
+        render={({ field }) => (
+          // Chosen from the app's pictures or uploaded, as the cover of a profile.
+          <ProfileCoverPicker
+            value={field.value}
+            firstActivityIcon={activityIcon}
+            onChange={(value) => form.setValue("imageUrl", value, { shouldDirty: true })}
+            isNoneBlank
+            resolveSrc={eventPhotoSrc}
+            texts={{
+              label: t("events.fields.photo"),
+              change: t("events.form.photoChange"),
+              sheetTitle: t("events.form.photoSheetTitle"),
+              sheetDescription: t("events.form.photoSheetDescription"),
+              auto: t("events.form.photoNone"),
+            }}
+          />
+        )}
+      />
       <FormField
         control={form.control}
         name="description"
@@ -1034,6 +1358,7 @@ function PreviewFromForm({ activities }: { readonly activities: ActivityOption[]
     minParticipants,
     maxParticipants,
     externalOccupiedSpots,
+    imageUrl,
   ] = useWatch({
     control,
     name: [
@@ -1046,6 +1371,7 @@ function PreviewFromForm({ activities }: { readonly activities: ActivityOption[]
       "minParticipants",
       "maxParticipants",
       "externalOccupiedSpots",
+      "imageUrl",
     ],
   })
   const activity = activities.find((candidate) => candidate.id === activityId)
@@ -1059,13 +1385,18 @@ function PreviewFromForm({ activities }: { readonly activities: ActivityOption[]
       taken={externalOccupiedSpots}
       min={minParticipants}
       max={maxParticipants}
+      photo={eventPhotoOf(imageUrl)}
     />
   )
 }
 
 type TextFieldProps = Omit<ComponentProps<typeof Input>, "name"> & {
   // The position is no text: it comes from the suggested address.
-  readonly name: Exclude<keyof FormValues, "latitude" | "longitude">
+  // Nor is the composition outside the app (#320), fields of its own.
+  readonly name: Exclude<
+    keyof FormValues,
+    "latitude" | "longitude" | "imageUrl" | "pinTown" | "externalGroups"
+  >
   readonly label: string
   readonly description?: string
 }

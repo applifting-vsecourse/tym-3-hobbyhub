@@ -31,6 +31,19 @@ type ProfileCoverPickerProps = {
    */
   isCompact?: boolean
   className?: string
+  /**
+   * The same picker serves other pictures (the photo of an event): its own words
+   * instead of the profile's, and for "no choice" either the default cover or a
+   * plain band, when nothing is drawn without a choice.
+   */
+  texts?: Partial<Record<"label" | "change" | "sheetTitle" | "sheetDescription" | "auto", string>>
+  isNoneBlank?: boolean
+  /**
+   * What to draw for a value that is neither a cover's id nor an own picture,
+   * such as the address of an older, seeded photo of an event. It is shown as
+   * the current choice; `undefined` draws the default as for any unknown value.
+   */
+  resolveSrc?: (value: string) => string | undefined
 }
 
 /**
@@ -44,8 +57,47 @@ export function ProfileCoverPicker({
   onChange,
   isCompact = false,
   className,
+  texts,
+  isNoneBlank = false,
+  resolveSrc,
 }: ProfileCoverPickerProps) {
   const { t } = useTranslation()
+  const label = {
+    label: texts?.label ?? t("hobbyhub.profileCover.label"),
+    change: texts?.change ?? t("hobbyhub.profileCover.change"),
+    sheetTitle: texts?.sheetTitle ?? t("hobbyhub.profileCover.sheetTitle"),
+    sheetDescription: texts?.sheetDescription ?? t("hobbyhub.profileCover.sheetDescription"),
+    auto: texts?.auto ?? t("hobbyhub.profileCover.auto"),
+  }
+  const isBlank = isNoneBlank && value === null
+  // The current choice when it is a picture of its own: uploaded, or an older address.
+  const ownSrc =
+    value && !isCoverId(value)
+      ? (resolveSrc?.(value) ?? (isOwnCover(value) ? value : undefined))
+      : undefined
+  const preview = (previewClassName?: string) =>
+    ownSrc ? (
+      <img
+        src={ownSrc}
+        alt=""
+        className={cn("h-28 w-full rounded-xl bg-accent object-cover md:h-36", previewClassName)}
+      />
+    ) : isBlank ? (
+      <div
+        className={cn(
+          "flex h-28 w-full items-center justify-center rounded-xl bg-muted typo-small text-muted-foreground md:h-36",
+          previewClassName,
+        )}
+      >
+        {label.auto}
+      </div>
+    ) : (
+      <ProfileCover
+        cover={value}
+        firstActivityIcon={firstActivityIcon}
+        className={previewClassName}
+      />
+    )
   const labelId = useId()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [isOpen, setIsOpen] = useState(false)
@@ -84,19 +136,16 @@ export function ProfileCoverPicker({
         isCompact ? (
           <button
             type="button"
-            aria-label={t("hobbyhub.profileCover.change")}
+            aria-label={label.change}
             className="group relative block w-full rounded-xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
           >
-            <ProfileCover
-              cover={value}
-              firstActivityIcon={firstActivityIcon}
-            />
+            {preview()}
             <span className="absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full bg-background px-3 py-2 typo-label text-foreground max-md:min-h-11">
               <Pencil
                 aria-hidden="true"
                 className="size-4"
               />
-              {t("hobbyhub.profileCover.change")}
+              {label.change}
             </span>
           </button>
         ) : (
@@ -105,12 +154,12 @@ export function ProfileCoverPicker({
             variant="outline"
             className="max-md:h-11"
           >
-            {t("hobbyhub.profileCover.change")}
+            {label.change}
           </Button>
         )
       }
-      title={t("hobbyhub.profileCover.sheetTitle")}
-      description={t("hobbyhub.profileCover.sheetDescription")}
+      title={label.sheetTitle}
+      description={label.sheetDescription}
       footer={
         <div className="flex flex-col gap-2">
           <Button
@@ -135,10 +184,10 @@ export function ProfileCoverPicker({
       }
     >
       <ul className="grid grid-cols-2 gap-3 pb-2 md:grid-cols-3">
-        {isOwnCover(value) ? (
+        {ownSrc && value ? (
           <li>
             <CoverTile
-              src={value}
+              src={ownSrc}
               name={t("hobbyhub.profileCover.own")}
               isSelected
               onSelect={() => choose(value)}
@@ -147,8 +196,8 @@ export function ProfileCoverPicker({
         ) : null}
         <li>
           <CoverTile
-            src={COVERS[defaultCover]}
-            name={t("hobbyhub.profileCover.auto")}
+            src={isNoneBlank ? undefined : COVERS[defaultCover]}
+            name={label.auto}
             isSelected={value === null}
             onSelect={() => choose(null)}
           />
@@ -189,18 +238,14 @@ export function ProfileCoverPicker({
         id={labelId}
         className="typo-label-lg text-foreground"
       >
-        {t("hobbyhub.profileCover.label")}
+        {label.label}
       </p>
       <div
         role="group"
         aria-labelledby={labelId}
         className="flex flex-col gap-3"
       >
-        <ProfileCover
-          cover={value}
-          firstActivityIcon={firstActivityIcon}
-          className="h-24 md:h-28"
-        />
+        {preview("h-24 md:h-28")}
         {sheet}
       </div>
     </div>
@@ -208,7 +253,8 @@ export function ProfileCoverPicker({
 }
 
 type CoverTileProps = {
-  src: string
+  /** Without a picture the tile is a plain band: the choice that draws nothing. */
+  src: string | undefined
   name: string
   isSelected: boolean
   onSelect: () => void
@@ -225,11 +271,15 @@ function CoverTile({ src, name, isSelected, onSelect }: CoverTileProps) {
         isSelected ? "border-ring bg-accent" : "border-input bg-card hover:bg-accent",
       )}
     >
-      <img
-        src={src}
-        alt=""
-        className="aspect-[3/1] w-full rounded-md object-cover"
-      />
+      {src ? (
+        <img
+          src={src}
+          alt=""
+          className="aspect-[3/1] w-full rounded-md object-cover"
+        />
+      ) : (
+        <span className="block aspect-[3/1] w-full rounded-md bg-muted" />
+      )}
       <span className="flex items-center justify-between gap-1 px-1 typo-caption text-foreground">
         {name}
         {isSelected ? (

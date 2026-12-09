@@ -49,6 +49,7 @@ const event = (overrides: Partial<EventListItem> = {}): EventListItem => ({
   level: "Pokročilí",
   latitude: null,
   longitude: null,
+  approximateRadiusM: null,
   distanceKm: null,
   activity: { id: "a1", name: "Florbal", icon: "florbal" },
   minParticipants: 8,
@@ -57,6 +58,8 @@ const event = (overrides: Partial<EventListItem> = {}): EventListItem => ({
   organizerName: "Jana Nováková",
   group: null,
   contributionAmount: null,
+  isPromoted: false,
+  isTopped: false,
   ...overrides,
 })
 

@@ -16,6 +16,7 @@ vi.mock("mapbox-gl", () => {
       this.handlers.set(name, handler)
       if (name === "load") queueMicrotask(handler)
     }
+    off = vi.fn()
     addControl = vi.fn()
     getZoom() {
       return 10
@@ -94,6 +95,7 @@ const event = (overrides: Partial<EventListItem> = {}): EventListItem => ({
   level: null,
   latitude: 50.1297,
   longitude: 14.4421,
+  approximateRadiusM: null,
   distanceKm: null,
   activity: { id: "a1", name: "Florbal", icon: "florbal" },
   minParticipants: 8,
@@ -102,6 +104,8 @@ const event = (overrides: Partial<EventListItem> = {}): EventListItem => ({
   organizerName: "Jana Nováková",
   group: null,
   contributionAmount: null,
+  isPromoted: false,
+  isTopped: false,
   ...overrides,
 })
 
@@ -141,6 +145,15 @@ describe("EventsMap", () => {
     expect(screen.queryByRole("button", { name: /Online šachy/ })).not.toBeInTheDocument()
   })
 
+  // #298: a topped event says so, in its pin's name too.
+  it("names a topped event's pin as promoted", async () => {
+    await renderMap([event({ isTopped: true })])
+
+    expect(
+      await screen.findByRole("button", { name: "Čtvrteční florbal, chybí 2, propagovaná akce" }),
+    ).toBeInTheDocument()
+  })
+
   it("groups events that are close together into one pin with their count", async () => {
     await renderMap([
       event({ id: "a", title: "Akce A" }),
@@ -167,6 +180,34 @@ describe("EventsMap", () => {
     expect(
       await screen.findByRole("link", { name: "Detail akce Čtvrteční florbal" }),
     ).toBeInTheDocument()
+  })
+
+  // ADR-0033: a hidden address is only an area, drawn for the open event.
+  it("draws the area of the selected event whose address is hidden", async () => {
+    await renderMap(
+      [
+        event({
+          isAddressPublic: false,
+          placeName: null,
+          latitude: 50.135,
+          longitude: 14.445313,
+          approximateRadiusM: 800,
+        }),
+      ],
+      { selectedId: "e1" },
+    )
+
+    expect(await screen.findByRole("img", { name: "Přibližné místo akce" })).toBeInTheDocument()
+  })
+
+  it("draws no area for an exact place, nor for an event that is not open", async () => {
+    await renderMap([
+      event({ id: "exact" }),
+      event({ id: "hidden", latitude: 50.135, longitude: 14.445313, approximateRadiusM: 800 }),
+    ])
+
+    await screen.findByRole("button", { name: "2 akce" })
+    expect(screen.queryByRole("img", { name: "Přibližné místo akce" })).not.toBeInTheDocument()
   })
 
   it("says so when no event has a place on the map", async () => {

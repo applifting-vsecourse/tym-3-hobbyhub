@@ -10,6 +10,7 @@ import { FriendshipService } from '@/modules/friendship/services/friendship.serv
 import { MyGroup } from '@/modules/group/domain/group';
 import { GroupsService } from '@/modules/group/services/groups.service';
 import { Identity } from '@/shared/auth/domain/identity';
+import { PremiumStatus } from '@/shared/premium/premium-status';
 import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
 import { NotFoundException } from '@nestjs/common';
 import { mock } from 'jest-mock-extended';
@@ -35,6 +36,7 @@ describe('FriendEventsService (#226)', () => {
     repository: ReturnType<typeof mock<EventRepository>>;
     eventsService: ReturnType<typeof mock<EventsService>>;
     friendship: ReturnType<typeof mock<FriendshipService>>;
+    premium: ReturnType<typeof mock<PremiumStatus>>;
     service: FriendEventsService;
   } => {
     const repository = mock<EventRepository>();
@@ -45,16 +47,20 @@ describe('FriendEventsService (#226)', () => {
     const blocks = mock<UserBlockVisibility>();
     blocks.hiddenFor.mockResolvedValue(['blocked']);
     repository.getPeopleOnEvents.mockResolvedValue(new Map());
+    const premium = mock<PremiumStatus>();
+    premium.isPremium.mockResolvedValue(false);
     return {
       repository,
       eventsService,
       friendship,
+      premium,
       service: new FriendEventsService(
         repository,
         eventsService,
         friendship,
         groups,
         blocks,
+        premium,
       ),
     };
   };
@@ -135,6 +141,25 @@ describe('FriendEventsService (#226)', () => {
   });
 
   describe('getEventDetail', () => {
+    // #301, ADR-0035: never through a friend, not even on its own detail.
+    it('shows no friends on a private event, and passes the invite on', async () => {
+      const { eventsService, friendship, service } = setup();
+      eventsService.getEventDetail.mockResolvedValue(
+        aDetail({ visibility: 'PRIVATE' }),
+      );
+
+      await expect(
+        service.getEventDetail('e1', viewer, now, 'secret'),
+      ).resolves.toMatchObject({ friends: [] });
+      expect(eventsService.getEventDetail).toHaveBeenCalledWith(
+        'e1',
+        viewer,
+        'secret',
+        now,
+      );
+      expect(friendship.friendIdsShowingEvents).not.toHaveBeenCalled();
+    });
+
     it('gives a visitor no friends at all', async () => {
       const { eventsService, friendship, service } = setup();
       eventsService.getEventDetail.mockResolvedValue(aDetail());
@@ -143,6 +168,23 @@ describe('FriendEventsService (#226)', () => {
 
       expect(detail).not.toHaveProperty('friends');
       expect(friendship.friendIdsShowingEvents).not.toHaveBeenCalled();
+    });
+
+    // #303, ADR-0041: the premium badge by the organizer's name.
+    it('says whether the organizer has premium, to the signed-in only', async () => {
+      const { eventsService, premium, service } = setup();
+      eventsService.getEventDetail.mockResolvedValue(
+        aDetail({ organizerId: 'org' }),
+      );
+      premium.isPremium.mockResolvedValue(true);
+
+      await expect(
+        service.getEventDetail('e1', viewer, now),
+      ).resolves.toMatchObject({ isOrganizerPremium: true });
+      expect(premium.isPremium).toHaveBeenCalledWith('org', now);
+
+      const visitor = await service.getEventDetail('e1', undefined, now);
+      expect(visitor).not.toHaveProperty('isOrganizerPremium');
     });
 
     it.each([

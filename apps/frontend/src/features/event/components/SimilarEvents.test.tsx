@@ -41,6 +41,7 @@ const item = (id: string, title: string) => ({
   level: null,
   latitude: null,
   longitude: null,
+  approximateRadiusM: null,
   distanceKm: null,
   activity: { id: "a1", name: "Florbal", icon: "floorball" },
   minParticipants: 4,
@@ -49,6 +50,8 @@ const item = (id: string, title: string) => ({
   organizerName: "Jana",
   group: null,
   contributionAmount: null,
+  isPromoted: false,
+  isTopped: false,
   hiddenReason: null,
 })
 
@@ -79,7 +82,7 @@ describe("SimilarEvents", () => {
       "/events/e2",
     )
     expect(screen.getByRole("link", { name: /Páteční florbal/ })).toBeInTheDocument()
-    expect(api.get).toHaveBeenCalledWith("events/e1/similar")
+    expect(api.get).toHaveBeenCalledWith("events/e1/similar", {})
   })
 
   it("shows nothing when there are no similar events", async () => {

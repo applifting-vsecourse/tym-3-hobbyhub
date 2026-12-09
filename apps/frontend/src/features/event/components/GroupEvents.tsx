@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router"
 import { Loader2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
+import { eventPhotoOf } from "@/components/hobbyhub/eventPhotoSource"
 import { Loader } from "@/components/hobbyhub/Loader"
 import { ScheduleRow } from "@/components/hobbyhub/ScheduleRow"
 import { StatusBadge } from "@/components/hobbyhub/StatusBadge"
@@ -96,12 +97,13 @@ export function GroupEvents({
                   day={eventDate(t, event.startAt, now, i18n.language)}
                   time={eventClock(t, event.startAt, now, i18n.language)}
                   title={event.title}
+                  isPromoted={event.isPromoted || event.isTopped}
                   subtitle={eventMeta(t, event, activityLabel(event.activity))}
                   taken={event.takenCount}
                   min={event.minParticipants}
                   max={event.maxParticipants}
                   // The title next to it says what the photo shows.
-                  photo={event.imageUrl ? { src: event.imageUrl, alt: "" } : undefined}
+                  photo={eventPhotoOf(event.imageUrl)}
                   activity={event.activity.icon}
                   badge={
                     event.status === "CANCELLED" || event.visibility === "GROUP_ONLY" ? (

@@ -1,5 +1,9 @@
 import { EventInterestsService } from '@/modules/event-interest/services/event-interests.service';
-import { EventFilter, EventListItem } from '@/modules/event/domain/event';
+import {
+  EventFilter,
+  EventListItem,
+  OrganizedEventFilter,
+} from '@/modules/event/domain/event';
 import { EventsService } from '@/modules/event/services/events.service';
 import { EventApplicationFacts } from '@/modules/participation-request/domain/participation-request';
 import { ParticipationRequestsService } from '@/modules/participation-request/services/participation-requests.service';
@@ -189,13 +193,14 @@ describe('MyEventsService', () => {
       );
     });
 
-    it('passes the filter on as it came', async () => {
-      const narrowed: EventFilter = {
+    it('passes the filter on as it came, the private ones only too (#301)', async () => {
+      const narrowed: OrganizedEventFilter = {
         activityIds: ['a1'],
         search: 'florbal',
         location: 'Praha',
         dateFrom: '2030-01-01',
         dateTo: '2030-01-31',
+        onlyPrivate: true,
       };
       events.getOrganizedEvents.mockResolvedValue({ items: [], total: 0 });
 

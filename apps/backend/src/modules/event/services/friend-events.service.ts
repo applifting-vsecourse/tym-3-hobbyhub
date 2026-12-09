@@ -1,5 +1,6 @@
 import {
   EventDetailWithFriends,
+  EventFriend,
   EventPeriod,
   EventViewerScope,
   FRIEND_EVENTS_PAGE_SIZE,
@@ -13,6 +14,7 @@ import { EventsService } from '@/modules/event/services/events.service';
 import { FriendshipService } from '@/modules/friendship/services/friendship.service';
 import { GroupsService } from '@/modules/group/services/groups.service';
 import { Identity } from '@/shared/auth/domain/identity';
+import { PremiumStatus } from '@/shared/premium/premium-status';
 import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
 import { Injectable } from '@nestjs/common';
 
@@ -29,6 +31,7 @@ export class FriendEventsService {
     private readonly friendshipService: FriendshipService,
     private readonly groupsService: GroupsService,
     private readonly blocks: UserBlockVisibility,
+    private readonly premium: PremiumStatus,
   ) {}
 
   /**
@@ -95,17 +98,38 @@ export class FriendEventsService {
    * The detail with the checks of `EventsService.getEventDetail`, and for a
    * signed-in viewer the friends who go to or organize it and allowed it:
    * by „budoucí akce“ until it ends, by „historie akcí“ after. A cancelled
-   * event, or one that did not take place, has none.
+   * event, or one that did not take place, has none; nor does a private one,
+   * which is never shown through a friend (#301, ADR-0035).
    */
   async getEventDetail(
     id: string,
     viewer: Identity | undefined,
     now: Date = new Date(),
+    invite?: string,
   ): Promise<EventDetailWithFriends> {
-    const event = await this.eventsService.getEventDetail(id, viewer);
+    const event = await this.eventsService.getEventDetail(
+      id,
+      viewer,
+      invite,
+      now,
+    );
     if (!viewer) return { event };
+    const [isOrganizerPremium, friends] = await Promise.all([
+      // #303, ADR-0041: the badge by the organizer's name, for the signed-in.
+      this.premium.isPremium(event.organizerId, now),
+      this.friendsOn(event, viewer, now),
+    ]);
+    return { event, friends, isOrganizerPremium };
+  }
+
+  private async friendsOn(
+    event: EventDetailWithFriends['event'],
+    viewer: Identity,
+    now: Date,
+  ): Promise<EventFriend[]> {
+    if (event.visibility === 'PRIVATE') return [];
     const period = friendPeriodOf(event, now);
-    if (!period) return { event, friends: [] };
+    if (!period) return [];
     const friendIds = await this.friendshipService.friendIdsShowingEvents(
       viewer.id,
       period,
@@ -114,7 +138,7 @@ export class FriendEventsService {
       [event.id],
       friendIds,
     );
-    return { event, friends: friendsOn.get(event.id) ?? [] };
+    return friendsOn.get(event.id) ?? [];
   }
 
   private async scopeOf(viewer: Identity): Promise<EventViewerScope> {

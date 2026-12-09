@@ -3,6 +3,7 @@ import { X } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import { EventCard } from "@/components/hobbyhub/EventCard"
+import { eventPhotoOf } from "@/components/hobbyhub/eventPhotoSource"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
@@ -47,12 +48,13 @@ export function SelectedEventCard({
       >
         <EventCard
           title={event.title}
+          isPromoted={event.isPromoted || event.isTopped}
           when={eventWhen(t, event.startAt, now, i18n.language)}
           meta={eventMeta(t, event, activityLabel)}
           taken={event.takenCount}
           min={event.minParticipants}
           max={event.maxParticipants}
-          photo={event.imageUrl ? { src: event.imageUrl, alt: "" } : undefined}
+          photo={eventPhotoOf(event.imageUrl)}
           activity={event.activity.icon}
         />
       </Link>

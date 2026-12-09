@@ -25,6 +25,18 @@ export const notificationTypeSchema = z.enum([
   "HOSTED_RATING_PROMPT",
   "FRIEND_REQUEST",
   "FRIEND_REQUEST_ACCEPTED",
+  // #300: a paid invitation to an event the recipient may like.
+  "EVENT_PROMOTED",
+  // #309, ADR-0042: the recipient's own premium.
+  "PREMIUM_PAID",
+  "PREMIUM_RENEWED",
+  "PREMIUM_RENEWAL_FAILED",
+  "PREMIUM_ENDING",
+  "PREMIUM_CARD_CHANGED",
+  // #302: both chose "Chci hrát spolu" in Najdi parťáka and are friends now.
+  "PARTNER_MATCH",
+  // #329: an organizer wrote to the participants; the words are in `message`.
+  "EVENT_MESSAGE",
 ])
 
 // #175: the kinds the notification page filters by, as the server names them
@@ -70,12 +82,18 @@ export const notificationSchema = z.object({
   group: z.object({ id: z.string(), name: z.string() }).nullable(),
   friendRequest: z.object({ id: z.string(), status: friendRequestStatusSchema }).nullable(),
   decision: decisionSchema.nullable(),
+  /**
+   * The words of the organizer (REQUEST_DECIDED, EVENT_MESSAGE) or of the
+   * participant who cancelled. Plain text: never rendered as HTML.
+   */
   message: z.string().nullable(),
   changes: z.array(eventChangeSchema),
   /** EVENT_HIDDEN: why an administrator hid it; only the organizers' copy has it (#239). */
   reason: z.string().nullable(),
   reminder: reminderSchema.nullable(),
   ratingPrompt: ratingPromptSchema.nullable().default(null),
+  /** #309: until when the recipient's premium runs; never the amount nor the card. */
+  premiumUntil: z.coerce.date().nullable().default(null),
 })
 
 export const notificationPageSchema = z.object({

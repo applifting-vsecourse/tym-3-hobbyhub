@@ -74,11 +74,19 @@ export class HostedEventResponseDto extends EventListItemResponseDto {
   })
   participantsToRate!: number;
 
+  @ApiProperty({
+    enum: ['PUBLIC', 'GROUP_ONLY', 'PRIVATE'],
+    description:
+      'Who may see the event; PRIVATE only with its invite link (#301)',
+  })
+  visibility!: MyHostedEvent['visibility'];
+
   static fromHosted(event: MyHostedEvent): HostedEventResponseDto {
     return {
       ...EventListItemResponseDto.fromDomain(event),
       isHidden: event.isHidden,
       participantsToRate: event.participantsToRate,
+      visibility: event.visibility,
     };
   }
 }

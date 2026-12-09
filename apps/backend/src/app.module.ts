@@ -1,10 +1,13 @@
 import { ConfigModule } from '@applifting-io/nestjs-decorated-config';
 import { Module } from '@nestjs/common';
 import { ScheduleModule } from '@nestjs/schedule';
+import { AccountModule } from './modules/account/account.module';
 import { ActivityModule } from './modules/activity/activity.module';
 import { AdministratorModule } from './modules/administrator/administrator.module';
 import { CancellationReasonModule } from './modules/cancellation-reason/cancellation-reason.module';
 import { EventInterestModule } from './modules/event-interest/event-interest.module';
+import { EventMessageModule } from './modules/event-message/event-message.module';
+import { EventPromotionModule } from './modules/event-promotion/event-promotion.module';
 import { EventModule } from './modules/event/event.module';
 import { FriendshipModule } from './modules/friendship/friendship.module';
 import { GroupModule } from './modules/group/group.module';
@@ -15,10 +18,12 @@ import { MyEventsModule } from './modules/my-events/my-events.module';
 import { NotificationModule } from './modules/notification/notification.module';
 import { OnboardingModule } from './modules/onboarding/onboarding.module';
 import { ParticipationRequestModule } from './modules/participation-request/participation-request.module';
+import { PartnerModule } from './modules/partner/partner.module';
 import { ProfileModule } from './modules/profile/profile.module';
 import { RatingModule } from './modules/rating/rating.module';
 import { ReportReasonModule } from './modules/report-reason/report-reason.module';
 import { ReportModule } from './modules/report/report.module';
+import { SubscriptionModule } from './modules/subscription/subscription.module';
 import { UserBlockModule } from './modules/user-block/user-block.module';
 import { WelcomeModule } from './modules/welcome/welcome.module';
 import { AdminAuthModule } from './shared/admin-auth/admin-auth.module';
@@ -42,10 +47,16 @@ const imports = [
   OnboardingModule,
   ProfileModule,
   UserBlockModule,
+  AccountModule,
   EventModule,
   ParticipationRequestModule,
   // #231, ADR-0030: the "Zajímá mě" list.
   EventInterestModule,
+  // #300, ADR-0034: paid promotion of an event.
+  EventPromotionModule,
+  PartnerModule,
+  // #329, ADR-0040: messages from the organizers to the participants.
+  EventMessageModule,
   MyEventsModule,
   MembershipRequestModule,
   NotificationModule,
@@ -56,6 +67,8 @@ const imports = [
   RatingModule,
   // #215: the pre-filtered rows of the landing page.
   LandingModule,
+  // #297, ADR-0032: HobbyHub Premium and the mock payment gateway.
+  SubscriptionModule,
 ];
 
 @Module({

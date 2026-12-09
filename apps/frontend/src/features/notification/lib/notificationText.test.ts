@@ -20,6 +20,7 @@ const aNotification = (overrides: Partial<Notification> = {}): Notification => (
   reason: null,
   reminder: null,
   ratingPrompt: null,
+  premiumUntil: null,
   ...overrides,
 })
 
@@ -53,6 +54,16 @@ describe("notificationText", () => {
       "a moved time and place",
       aNotification({ type: "EVENT_CHANGED", changes: ["TIME", "PLACE"] }),
       "Akce Čtvrteční florbal má nový čas i místo",
+    ],
+    [
+      "a promoted event",
+      aNotification({ type: "EVENT_PROMOTED" }),
+      "Propagovaná akce: Čtvrteční florbal by tě mohla zajímat",
+    ],
+    [
+      "a message from the organizer (#329)",
+      aNotification({ type: "EVENT_MESSAGE", message: "Vezměte si sálovky." }),
+      "Honza_K posílá zprávu účastníkům akce Čtvrteční florbal",
     ],
     [
       "a cancelled event",
@@ -254,6 +265,13 @@ describe("notificationTarget", () => {
   })
 
   // #240: the reporter has no page of their reports; there is nowhere to go.
+  it("sends a participant to the event an organizer wrote about (#329)", () => {
+    expect(notificationTarget(aNotification({ type: "EVENT_MESSAGE" }))).toEqual({
+      kind: "event",
+      eventId: "e1",
+    })
+  })
+
   it("leads a dealt-with report nowhere", () => {
     expect(
       notificationTarget(aNotification({ type: "REPORT_RESOLVED", actor: null, event: null })),
@@ -322,4 +340,45 @@ describe("friend requests", () => {
       expect(notificationTarget(aboutFriendship(type))).toEqual({ kind: "profile", userId: "u2" })
     },
   )
+})
+
+// #309, ADR-0042: the recipient's own premium; never the amount nor the card.
+describe("premium", () => {
+  const aboutPremium = (type: Notification["type"], premiumUntil: Date | null) =>
+    aNotification({ type, actor: null, event: null, premiumUntil })
+  const until = new Date(2030, 1, 15, 12, 0)
+
+  it.each([
+    ["PREMIUM_PAID", "Zaplaceno. HobbyHub Premium máš do 15. února 2030."],
+    ["PREMIUM_RENEWED", "Předplatné se obnovilo, HobbyHub Premium máš do 15. února 2030."],
+    [
+      "PREMIUM_RENEWAL_FAILED",
+      "Platba za další měsíc HobbyHub Premium se nepovedla. Premium ti zůstane do 15. února 2030.",
+    ],
+    [
+      "PREMIUM_ENDING",
+      "HobbyHub Premium ti skončí 15. února 2030. Zrušení můžeš do té doby vzít zpět.",
+    ],
+  ] as const)("says until when premium runs for %s", (type, text) => {
+    expect(notificationText(i18n.t, aboutPremium(type, until), { locale: "cs" })).toBe(text)
+  })
+
+  it("does without the date, and says nothing of the card", () => {
+    expect(notificationText(i18n.t, aboutPremium("PREMIUM_RENEWED", null))).toBe(
+      "Předplatné HobbyHub Premium se obnovilo.",
+    )
+    expect(notificationText(i18n.t, aboutPremium("PREMIUM_CARD_CHANGED", null))).toBe(
+      "Karta pro platby za HobbyHub Premium se změnila.",
+    )
+  })
+
+  it.each([
+    "PREMIUM_PAID",
+    "PREMIUM_RENEWED",
+    "PREMIUM_RENEWAL_FAILED",
+    "PREMIUM_ENDING",
+    "PREMIUM_CARD_CHANGED",
+  ] as const)("leads to the page of premium for %s", (type) => {
+    expect(notificationTarget(aboutPremium(type, until))).toEqual({ kind: "premium" })
+  })
 })

@@ -44,12 +44,14 @@ export const eventKeys = {
   map: (filters: EventListFilters) => [...eventKeys.lists(), "map", filters] as const,
   // Detail (F-02.4). Keyed by viewer too: a group-only event (F-07.2) shows to
   // its group's members only, so signing out must not leave it in the cache.
+  // And by the invite link, which opens a private one (#301).
   details: () => [...eventKeys.all(), "detail"] as const,
   detail: (id: string) => [...eventKeys.details(), id] as const,
-  detailFor: (id: string, viewerId: string | null) => [...eventKeys.detail(id), viewerId] as const,
+  detailFor: (id: string, viewerId: string | null, invite?: string) =>
+    [...eventKeys.detail(id), viewerId, invite ?? null] as const,
   // The few events like the one in a detail; they follow who asks (blocks).
-  similarFor: (id: string, viewerId: string | null) =>
-    [...eventKeys.all(), "similar", id, viewerId] as const,
+  similarFor: (id: string, viewerId: string | null, invite?: string) =>
+    [...eventKeys.all(), "similar", id, viewerId, invite ?? null] as const,
   // F-07.2: the events of a group on its page. Members get the group-only and
   // past ones too, so whether the viewer is one is part of the key.
   groupEvents: (
@@ -62,6 +64,10 @@ export const eventKeys = {
   // user, so a switch of account never shows the previous one's data.
   participantInfo: (id: string, userId: string) =>
     [...eventKeys.all(), "participant-info", id, userId] as const,
+  // The invite link of a private event (#301): for its organizers, so keyed by
+  // user like the rest of what one person sees.
+  inviteLink: (id: string, userId: string) =>
+    [...eventKeys.all(), "invite-link", id, userId] as const,
   // The organizer's full view (F-05.10).
   managed: (id: string) => [...eventKeys.all(), "managed", id] as const,
   // #226: the upcoming events of my friends („Akce přátel“), keyed by viewer

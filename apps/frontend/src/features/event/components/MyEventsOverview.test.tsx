@@ -29,6 +29,7 @@ const event = (overrides: Partial<EventListItem> = {}): EventListItem => ({
   level: null,
   latitude: null,
   longitude: null,
+  approximateRadiusM: null,
   distanceKm: null,
   activity: { id: "a1", name: "Florbal", icon: "florbal" },
   minParticipants: 8,
@@ -37,6 +38,8 @@ const event = (overrides: Partial<EventListItem> = {}): EventListItem => ({
   organizerName: "Jana Nováková",
   group: null,
   contributionAmount: null,
+  isPromoted: false,
+  isTopped: false,
   ...overrides,
 })
 
@@ -66,9 +69,13 @@ type Options = {
 // Through a router: the tabs and the rows are links.
 const renderOverview = (
   applications: MyEventsList<MyApplication> = list([]),
-  hosted: MyEventsList<EventListItem & { isHidden?: boolean; participantsToRate?: number }> = list(
-    [],
-  ),
+  hosted: MyEventsList<
+    EventListItem & {
+      isHidden?: boolean
+      participantsToRate?: number
+      visibility?: "PUBLIC" | "GROUP_ONLY" | "PRIVATE"
+    }
+  > = list([]),
   {
     tab = "applications",
     interested = list([]),
@@ -206,6 +213,41 @@ describe("MyEventsOverview", () => {
 
     expect(screen.getByRole("link", { name: /Skrytá/ })).toHaveTextContent("Skrytá správcem")
     expect(screen.getByRole("link", { name: /Viditelná/ })).not.toHaveTextContent("Skrytá správcem")
+  })
+
+  // #300: paid promotion is labelled wherever the event is listed.
+  it("puts a crown after the title of a promoted event, and says so", async () => {
+    await renderOverview(
+      list([]),
+      list([
+        event({ id: "h1", title: "Propagovaná", isPromoted: true }),
+        event({ id: "h2", title: "Obyčejná" }),
+      ]),
+      { tab: "hosted" },
+    )
+
+    expect(
+      screen.getByRole("link", { name: /^Dnes 19:00 Propagovaná Propagovaná akce / }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: /Obyčejná/ })).not.toHaveTextContent("Propagovaná akce")
+  })
+
+  // #301: the organizer sees which of their events only the invited get to.
+  it("puts a lock after the title of a private event, and says so", async () => {
+    await renderOverview(
+      list([]),
+      list([
+        { ...event({ id: "h1", title: "Parta" }), visibility: "PRIVATE" as const },
+        { ...event({ id: "h2", title: "Veřejná" }), visibility: "PUBLIC" as const },
+      ]),
+      { tab: "hosted" },
+    )
+
+    expect(
+      screen.getByRole("link", { name: /^Dnes 19:00 Parta Soukromá akce / }),
+    ).toBeInTheDocument()
+    expect(screen.getByTitle("Soukromá akce")).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: /Veřejná/ })).not.toHaveTextContent("Soukromá akce")
   })
 
   // #235: the organizer is pointed to the participants they may still rate.

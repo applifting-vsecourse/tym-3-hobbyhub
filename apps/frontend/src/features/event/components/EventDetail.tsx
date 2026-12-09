@@ -7,6 +7,8 @@ import MapPinIcon from "@/assets/ui-icons/map-pin.svg?react"
 import { ActivityIcon, isActivityKey } from "@/components/hobbyhub/ActivityIcon"
 import { missingCount } from "@/components/hobbyhub/capacity"
 import { EventPhoto } from "@/components/hobbyhub/EventPhoto"
+import { eventPhotoSrc } from "@/components/hobbyhub/eventPhotoSource"
+import { PremiumMedal } from "@/components/hobbyhub/PremiumBadge"
 import { RatingScore } from "@/components/hobbyhub/RatingScore"
 import { RosterSeats } from "@/components/hobbyhub/RosterSeats"
 import { StatusBadge } from "@/components/hobbyhub/StatusBadge"
@@ -32,9 +34,17 @@ type EventDetailProps = {
   joinAction: ReactNode
   /** Edit and cancel, for the organizer of an event that has not started. */
   organizerActions?: ReactNode
+  /**
+   * #301: the invite link of a private event, among the organizer's tools,
+   * when the page does not put it beside the promotion inside `organizerActions`.
+   */
+  inviteLink?: ReactNode
   /** Names the organizer as a link to their profile: only signed-in people can open it. */
   isOrganizerLinked?: boolean
-  /** Copy the public link; shown to everyone while the event can still be joined (not once it is full). */
+  /**
+   * Copy the public link; shown to everyone while the event can still be joined
+   * (not once it is full). A private event has `inviteLink` instead.
+   */
   shareAction?: ReactNode
   /**
    * "Zajímá mě" (#231): save the event to one's list, or take it off. The page
@@ -69,6 +79,21 @@ type EventDetailProps = {
    * rating period is on; then that they have rated. Under the event's state.
    */
   ratingPrompt?: ReactNode
+  /**
+   * #334: what premium did for the event (promoted, topped), for its main
+   * organizer only; under the time and the place.
+   */
+  careBand?: ReactNode
+  /**
+   * The "Propagovaná akce" badge, for everyone who sees a promoted or topped
+   * event (#300, #298); false for the main organizer, whom `careBand` tells.
+   */
+  isPromotedBadgeShown?: boolean
+  /**
+   * #303: the quiet offer of premium for the main organizer, under the roster
+   * card (never inside it: no card in a card).
+   */
+  premiumTeaser?: ReactNode
   /** Injectable so "today" and "over" are stable in tests. */
   now?: Date
 }
@@ -103,6 +128,7 @@ export function EventDetail({
   activityLabel,
   joinAction,
   organizerActions,
+  inviteLink,
   isOrganizerLinked = false,
   shareAction,
   interestAction,
@@ -112,12 +138,16 @@ export function EventDetail({
   publicPlace,
   reportAction,
   ratingPrompt,
+  careBand,
+  isPromotedBadgeShown = true,
+  premiumTeaser,
   now = new Date(),
 }: EventDetailProps) {
   const { t, i18n } = useTranslation()
   const locale = i18n.language
   const state = eventState(event, now)
   const isHidden = event.hiddenReason !== null
+  const photoSrc = eventPhotoSrc(event.imageUrl)
   const missing = missingCount({ taken: event.takenCount, min: event.minParticipants })
   const { stats } = event
   const day = eventDay(t, event.startAt, now, locale)
@@ -182,6 +212,14 @@ export function EventDetail({
             {/* F-07.2: says why someone outside the group cannot find it. */}
             {event.visibility === "GROUP_ONLY" ? (
               <StatusBadge status="neutral">{t("events.detail.groupOnly")}</StatusBadge>
+            ) : null}
+            {/* #300, #298: paid promotion is labelled for everyone (visibility matrix). */}
+            {isPromotedBadgeShown && (event.isPromoted || event.isTopped) ? (
+              <StatusBadge status="neutral">{t("events.detail.promoted")}</StatusBadge>
+            ) : null}
+            {/* #301: only the people on it and those with the invite link get here. */}
+            {event.visibility === "PRIVATE" ? (
+              <StatusBadge status="neutral">{t("events.visibility.PRIVATE")}</StatusBadge>
             ) : null}
             {isHidden ? (
               <StatusBadge status="neutral">{t("events.detail.hidden.badge")}</StatusBadge>
@@ -256,14 +294,15 @@ export function EventDetail({
             ) : null}
           </ul>
         </div>
+        {careBand}
       </header>
 
       {/* One column from `lg`; on a phone its two parts take their own places. */}
       <div className="contents lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:flex lg:flex-col lg:gap-4">
-        {event.imageUrl ? (
+        {photoSrc ? (
           // Decorative: the title says what the event is.
           <EventPhoto
-            src={event.imageUrl}
+            src={photoSrc}
             alt=""
             rounding="xl"
             className="h-48 max-lg:order-first md:h-72 lg:aspect-video lg:h-auto"
@@ -331,6 +370,17 @@ export function EventDetail({
                   ),
                 }}
               />
+              {/* #303, ADR-0041: no avatar here, so the medal of the badge alone. */}
+              {event.isOrganizerPremium ? (
+                <>
+                  {" "}
+                  <PremiumMedal
+                    size="sm"
+                    surface="dark"
+                    className="align-middle"
+                  />
+                </>
+              ) : null}
             </p>
             {event.group ? (
               <p className="typo-small text-signal-soft">
@@ -345,8 +395,10 @@ export function EventDetail({
               </p>
             ) : null}
             {organizerActions}
+            {isHidden ? null : inviteLink}
           </div>
         </aside>
+        {premiumTeaser}
       </div>
 
       <div className="flex flex-col gap-8 lg:col-start-1 lg:row-start-2">
@@ -416,6 +468,13 @@ export function EventDetail({
                     included: stats.included,
                     total: stats.total,
                   })}
+                </p>
+              ) : null}
+              {/* ADR-0039: the median never mixes app participants with the
+                  people outside the app; this is when it leaves the latter out. */}
+              {stats.medianAge !== null && stats.medianAgeIncluded < stats.included ? (
+                <p className="typo-small text-muted-foreground">
+                  {t("events.detail.stats.medianFromApp", { count: stats.medianAgeIncluded })}
                 </p>
               ) : null}
             </>

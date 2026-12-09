@@ -3,6 +3,7 @@ import {
   ApprovalMode,
   EventStatus,
   EventVisibility,
+  Gender,
   ParticipationStatus,
   User,
   VenueType,
@@ -396,6 +397,8 @@ type Example = {
   min: number;
   max: number;
   external?: number;
+  // #320, ADR-0039: who the people outside the app are, at most `external`.
+  externalGroups?: { gender: Gender; age: number; count: number }[];
   contribution?: number;
   venueType?: VenueType;
   // #218: a place's address is public unless the example says otherwise.
@@ -409,6 +412,8 @@ type Example = {
   // exist to check that the listing leaves them out.
   status?: EventStatus;
   visibility?: EventVisibility;
+  // #301: opens the private example at /events/<id>?invite=<token>.
+  inviteToken?: string;
   isHidden?: boolean;
   seats?: Seat[];
 };
@@ -754,6 +759,33 @@ export async function seedEvents(
       },
       seats: approved(4),
     },
+    // #320, ADR-0039: the organizer described the friends they bring, so the
+    // detail shows the composition before anyone joined from the app.
+    {
+      title: 'Volejbal s partou z práce',
+      description:
+        'Hrajeme s kolegy každý týden, tentokrát nám chybí pár lidí do dvou plných šestek.',
+      activity: 'Volejbal',
+      level: 'Mírně pokročilí',
+      startAt: at(5, 18, 30),
+      min: 8,
+      max: 12,
+      external: 5,
+      externalGroups: [
+        { gender: Gender.MALE, age: 25, count: 3 },
+        { gender: Gender.FEMALE, age: 30, count: 2 },
+      ],
+      contribution: 60,
+      place: {
+        city: 'Praha',
+        district: 'Praha 6',
+        street: 'Zátopkova 100/2',
+        postalCode: '16000',
+        placeName: 'Hala Strahov',
+        latitude: 50.0805,
+        longitude: 14.3889,
+      },
+    },
     // Not in the listing: each differs from a listed event in exactly one way.
     {
       title: 'Interní trénink skupiny',
@@ -772,6 +804,28 @@ export async function seedEvents(
         latitude: 50.1297,
         longitude: 14.4421,
       },
+    },
+    {
+      title: 'Soukromý florbal party',
+      description: 'Jen pro lidi, kterým organizátor poslal zvací odkaz.',
+      activity: 'Florbal',
+      level: 'Pokročilí',
+      startAt: at(4, 20),
+      min: 6,
+      max: 10,
+      visibility: EventVisibility.PRIVATE,
+      inviteToken: 'ukazkova-pozvanka',
+      isAddressPublic: false,
+      contact: '+420 777 123 456',
+      place: {
+        ...prague8,
+        street: 'Chabařovická 1',
+        postalCode: '18200',
+        placeName: 'ZŠ Kobylisy',
+        latitude: 50.1297,
+        longitude: 14.4421,
+      },
+      seats: approved(2),
     },
     {
       title: 'Koncept: cyklovýlet',
@@ -971,6 +1025,7 @@ export async function seedEvents(
         equipment: example.equipment,
         status,
         visibility: example.visibility ?? EventVisibility.PUBLIC,
+        inviteToken: example.inviteToken,
         isHidden: example.isHidden ?? false,
         // ADR-0022: hidden means since when and why (CHECK in the migration).
         // The seed hides it without an administrator, like events hidden
@@ -995,6 +1050,7 @@ export async function seedEvents(
         minParticipants: example.min,
         maxParticipants: example.max,
         externalOccupiedSpots: example.external ?? 0,
+        externalGroups: { create: example.externalGroups ?? [] },
         fillDeadlineHours: 3,
         freeCancellationHours: 12,
         contributionAmount: example.contribution,

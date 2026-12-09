@@ -24,6 +24,7 @@ import { ProfileRepository } from '@/modules/profile/repositories/profile.reposi
 import { ProfileService } from '@/modules/profile/services/profile.service';
 import { RatingsService } from '@/modules/rating/services/ratings.service';
 import { Identity } from '@/shared/auth/domain/identity';
+import { PremiumStatus } from '@/shared/premium/premium-status';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { mock, MockProxy } from 'jest-mock-extended';
 import { UserBlockVisibility } from './user-block-visibility';
@@ -69,6 +70,7 @@ describe('blocks between two people (#239)', () => {
           mock<NotificationsService>(),
           mock<GroupsService>(),
           blockedFromViewer(),
+          mock<PremiumStatus>(),
         ),
       };
     };
@@ -142,6 +144,7 @@ describe('blocks between two people (#239)', () => {
         blockedFromViewer(),
         mock<RatingsService>(),
         mock<FriendEventsService>(),
+        mock<PremiumStatus>(),
       );
 
       await expect(
@@ -284,6 +287,7 @@ describe('a block by a user (#65)', () => {
       events,
       notifications,
       viewerBlocked(),
+      mock<PremiumStatus>(),
     );
 
     await expect(

@@ -3,6 +3,7 @@ import {
   APPROVAL_MODES,
   ApprovalMode,
   contactKindOf,
+  EVENT_ACCESS_NOTE_MAX_LENGTH,
   EVENT_CHAT_URL_MAX_LENGTH,
   EVENT_CITY_MAX_LENGTH,
   EVENT_CONTACT_MAX_LENGTH,
@@ -11,13 +12,21 @@ import {
   EVENT_COUNTRY_MAX_LENGTH,
   EVENT_DESCRIPTION_MAX_LENGTH,
   EVENT_EQUIPMENT_MAX_LENGTH,
+  EVENT_IMAGE_MAX_LENGTH,
+  EVENT_IMAGE_PATTERN,
   EVENT_PARTICIPANTS_LIMIT,
   EVENT_PLACE_NAME_MAX_LENGTH,
   EVENT_POSTAL_CODE_MAX_LENGTH,
   EVENT_STREET_MAX_LENGTH,
   EVENT_TITLE_MAX_LENGTH,
   EVENT_TITLE_MIN_LENGTH,
+  NEW_EVENT_VISIBILITIES,
+  NewEventVisibility,
 } from '@/modules/event/domain/event';
+import {
+  ExternalGroupDto,
+  ExternalGroupsField,
+} from '@/shared/dto/external-group.dto';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import {
@@ -34,9 +43,12 @@ import {
   IsOptional,
   IsString,
   IsUrl,
+  Matches,
   Max,
+  MaxLength,
   Min,
   Validate,
+  ValidateIf,
   ValidateNested,
   ValidatorConstraint,
   ValidatorConstraintInterface,
@@ -140,6 +152,16 @@ export class CreateEventLocationDto {
 }
 
 export class CreateEventDto {
+  // #301, ADR-0035. Only for a new event: an edit does not take it.
+  @ApiPropertyOptional({
+    enum: NEW_EVENT_VISIBILITIES,
+    default: 'PUBLIC',
+    description:
+      'PRIVATE: only its organizers, people with a seat and whoever has the invite link see it; needs HobbyHub Premium',
+  })
+  @IsIn(NEW_EVENT_VISIBILITIES)
+  visibility: NewEventVisibility = 'PUBLIC';
+
   @ApiProperty({
     example: 'Čtvrteční florbal',
     minLength: EVENT_TITLE_MIN_LENGTH,
@@ -231,6 +253,11 @@ export class CreateEventDto {
   @Max(EVENT_PARTICIPANTS_LIMIT)
   externalOccupiedSpots!: number;
 
+  @ExternalGroupsField(
+    'Left out on a new event: none. Left out on an edit: the event keeps its own, which then have to fit.',
+  )
+  externalGroups?: ExternalGroupDto[];
+
   @ApiPropertyOptional({
     example: 80,
     minimum: 0,
@@ -263,6 +290,30 @@ export class CreateEventDto {
   @CharLength(0, EVENT_CHAT_URL_MAX_LENGTH)
   @IsUrl({ protocols: ['http', 'https'], require_protocol: true })
   externalChatUrl?: string;
+
+  @ApiPropertyOptional({
+    nullable: true,
+    maxLength: EVENT_IMAGE_MAX_LENGTH,
+    description:
+      "The photo of the event: an id of one of the app's covers or a WebP data URL (data:image/webp;base64,…), at most 2 MB; null (an edit) removes it, leaving it out keeps it",
+  })
+  @ValidateIf((_object, value) => value !== undefined && value !== null)
+  @IsString()
+  @MaxLength(EVENT_IMAGE_MAX_LENGTH)
+  @Matches(EVENT_IMAGE_PATTERN)
+  imageUrl?: string | null;
+
+  @ApiPropertyOptional({
+    example: 'Zvoňte na Novák, kód od vrátnice 1234, 2. patro.',
+    maxLength: EVENT_ACCESS_NOTE_MAX_LENGTH,
+    description:
+      'How to get in, shown to approved participants and the organizers only',
+  })
+  @Transform(trimToUndefined)
+  @IsOptional()
+  @IsString()
+  @CharLength(0, EVENT_ACCESS_NOTE_MAX_LENGTH)
+  accessNote?: string;
 
   @ApiPropertyOptional({
     example: '+420 777 123 456',

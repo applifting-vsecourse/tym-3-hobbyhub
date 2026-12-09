@@ -16,6 +16,11 @@ export const groupKeys = {
   lists: () => [...groupKeys.all(), "list"] as const,
   mine: () => [...groupKeys.lists(), "mine"] as const,
   nearby: () => [...groupKeys.lists(), "nearby"] as const,
+  // #305: under the lists, so joining a group refreshes it with them; per
+  // viewer, who never sees their own groups or those run by people blocked
+  // from them.
+  similar: (id: string, viewerId: string | null) =>
+    [...groupKeys.lists(), "similar", id, viewerId] as const,
   // A signed-in viewer does not see their own groups, a visitor sees them all.
   // The filters are part of the key: each narrowing is its own list.
   discover: (viewerId: string | null, filters: DiscoverGroupsFilters) =>

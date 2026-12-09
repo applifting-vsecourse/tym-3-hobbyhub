@@ -128,6 +128,8 @@ export const participantSchema = z.object({
   /** CANCELLED only: they have asked to join again since. */
   asksAgain: z.boolean(),
   person: applicantProfileSchema,
+  /** #303, ADR-0041: whether the person has premium, for the badge. */
+  isPremium: z.boolean().optional(),
 })
 
 export const participantPageSchema = z.object({
@@ -160,5 +162,10 @@ export type DecidedRequest = z.infer<typeof decidedRequestSchema>
 export type Participant = z.infer<typeof participantSchema>
 export type ParticipationRequest = z.infer<typeof participationRequestSchema>
 export type MyRequestState = z.infer<typeof myRequestStateSchema>
-export type RequestToJoinInput = { eventId: string; message?: string }
+export type RequestToJoinInput = {
+  eventId: string
+  message?: string
+  /** The invite link of a private event (#301). */
+  invite?: string
+}
 export type ApprovalMode = "MANUAL" | "AUTOMATIC"

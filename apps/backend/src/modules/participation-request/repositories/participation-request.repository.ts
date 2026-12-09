@@ -17,6 +17,7 @@ import {
   aheadFirstOrder,
   allOf,
   eventFilterConditions,
+  visibleTo,
 } from '@/modules/event/repositories/event-list.sql';
 import {
   ApplicantProfile,
@@ -29,7 +30,7 @@ import {
   EventStateViolation,
   eventStateViolation,
   JoinRuleViolation,
-  ParticipantPage,
+  ParticipantRecordPage,
   ParticipationRequest,
   PendingRequestPage,
   SeatStatus,
@@ -204,6 +205,8 @@ export class ParticipationRequestRepository {
   // soonest first; everything else (over, rejected, signed off, called off)
   // follows, latest first. Which is which mirrors `applicationStatusOf`: on a
   // published event, a seat or a waiting request makes it APPROVED or PENDING.
+  // A group-only or a private event only while the person may see it
+  // (`visibleTo`): a withdrawn or rejected one is gone with the access.
   // The database sorts, so offset paging stays stable across pages.
   async getApplicationFacts(
     userId: string,
@@ -225,7 +228,7 @@ export class ParticipationRequestRepository {
     ];
     const where = allOf([
       Prisma.sql`e."status" IN ('PUBLISHED', 'CANCELLED', 'FINISHED')`,
-      Prisma.sql`e."visibility" = 'PUBLIC'`,
+      visibleTo(userId),
       Prisma.sql`NOT e."isHidden"`,
       Prisma.sql`(${ownRequest()} OR ${ownSeat(storySeats)})`,
       ...eventFilterConditions(filter),
@@ -387,7 +390,7 @@ export class ParticipationRequestRepository {
     status: SeatStatus,
     page: Page,
     hiddenUserIds: string[] = [],
-  ): Promise<ParticipantPage> {
+  ): Promise<ParticipantRecordPage> {
     if (status === 'APPROVED') {
       return this.getSeats(eventId, page, hiddenUserIds);
     }
@@ -400,7 +403,7 @@ export class ParticipationRequestRepository {
     eventId: string,
     page: Page,
     hiddenUserIds: string[],
-  ): Promise<ParticipantPage> {
+  ): Promise<ParticipantRecordPage> {
     const where = {
       eventId,
       status: ParticipationStatus.APPROVED,
@@ -457,7 +460,7 @@ export class ParticipationRequestRepository {
     eventId: string,
     page: Page,
     hiddenUserIds: string[],
-  ): Promise<ParticipantPage> {
+  ): Promise<ParticipantRecordPage> {
     const where = {
       eventId,
       status: ParticipationStatus.CANCELLED,

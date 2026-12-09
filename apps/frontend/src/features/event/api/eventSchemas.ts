@@ -1,5 +1,6 @@
 import { z } from "zod"
 
+import { externalGroupSchema, type ExternalGroup } from "@/lib/externalGroups"
 import { ratingScoreSchema } from "@/lib/ratingScore"
 
 // Mirrors the server-side DTO, so the form can tell the user before sending.
@@ -17,6 +18,7 @@ export const EVENT_LIMITS = {
   placeNameMax: 200,
   chatUrlMax: 500,
   contactMax: 200,
+  accessNoteMax: 500,
   participantsLimit: 500,
 } as const
 
@@ -29,6 +31,11 @@ export type ApprovalMode = (typeof APPROVAL_MODES)[number]
 // public is `isAddressPublic`. A new event is always at a place: ONLINE waits
 // for a PO decision (ADR-0006).
 export const VENUE_TYPES = ["PLACE", "ONLINE"] as const
+
+// #301, ADR-0035: what the organizer of a new event picks. GROUP_ONLY does not
+// come from the form.
+export const NEW_EVENT_VISIBILITIES = ["PUBLIC", "PRIVATE"] as const
+export type NewEventVisibility = (typeof NEW_EVENT_VISIBILITIES)[number]
 
 export const eventLocationSchema = z.object({
   street: z.string(),
@@ -45,6 +52,7 @@ export const eventSchema = z.object({
   title: z.string(),
   description: z.string(),
   equipment: z.string().nullable(),
+  imageUrl: z.string().nullable(),
   status: z.enum(["DRAFT", "PUBLISHED", "CANCELLED", "FINISHED", "NOT_HELD"]),
   visibility: z.enum(["PUBLIC", "GROUP_ONLY", "PRIVATE"]),
   venueType: z.enum(VENUE_TYPES),
@@ -58,6 +66,8 @@ export const eventSchema = z.object({
   minParticipants: z.number(),
   maxParticipants: z.number(),
   externalOccupiedSpots: z.number(),
+  /** #320: who the people outside the app are; only the organizers get them. */
+  externalGroups: z.array(externalGroupSchema),
   approvedCount: z.number(),
   occupiedSpots: z.number(),
   missingToMinimum: z.number(),
@@ -66,6 +76,7 @@ export const eventSchema = z.object({
   contributionAmount: z.number().nullable(),
   contributionNote: z.string().nullable(),
   externalChatUrl: z.string().nullable(),
+  accessNote: z.string().nullable(),
   contact: z.string().nullable(),
   location: eventLocationSchema.nullable(),
   activity: z.object({ id: z.string(), name: z.string(), icon: z.string() }),
@@ -89,6 +100,8 @@ export type Event = z.infer<typeof eventSchema>
 export type EventLocation = z.infer<typeof eventLocationSchema>
 
 export type CreateEventInput = {
+  /** #301: PRIVATE needs premium; who may see an event never changes later. */
+  visibility: NewEventVisibility
   title: string
   activityId: string
   description: string
@@ -113,11 +126,17 @@ export type CreateEventInput = {
   minParticipants: number
   maxParticipants: number
   externalOccupiedSpots: number
+  /** #320: replaces the whole composition outside the app. */
+  externalGroups?: ExternalGroup[]
   contributionAmount?: number
   contributionNote?: string
   /** Shown to approved participants only. */
   externalChatUrl?: string
+  /** How to get in: only the organizers and the approved participants see it. */
+  accessNote?: string
   contact?: string
+  /** An id of the app's covers or an own WebP data URL; null (an edit) removes the photo, left out keeps it. */
+  imageUrl?: string | null
 }
 
 /**
@@ -125,7 +144,12 @@ export type CreateEventInput = {
  * created yet, but one that exists can be edited, and keeps its kind. A new
  * event is always at a place, so the API refuses the field there.
  */
-export type UpdateEventInput = CreateEventInput & { venueType: Event["venueType"] }
+export type UpdateEventInput = Omit<CreateEventInput, "visibility"> & {
+  venueType: Event["venueType"]
+}
+
+/** What the form hands over: each page sends the part its endpoint takes. */
+export type EventFormInput = CreateEventInput & UpdateEventInput
 
 export const eventListItemSchema = z.object({
   id: z.string(),
@@ -142,9 +166,12 @@ export const eventListItemSchema = z.object({
   district: z.string().nullable(),
   city: z.string().nullable(),
   level: z.string().nullable(),
-  // A public address with a known position only; a hidden one is never located.
+  // Where the event goes on a map: exact for a public address, the middle of an
+  // area for a hidden one (ADR-0033); null without a known position.
   latitude: z.number().nullable(),
   longitude: z.number().nullable(),
+  /** Set when the position is only approximate: the radius in metres of the area holding the place. */
+  approximateRadiusM: z.number().nullable(),
   /** Straight-line km from the visitor; only when the list was asked for by position. */
   distanceKm: z.number().nullable(),
   // Key of the icon in `ACTIVITIES`; unknown keys are possible.
@@ -158,6 +185,13 @@ export const eventListItemSchema = z.object({
   group: z.object({ id: z.string(), name: z.string() }).nullable(),
   /** Per seat in CZK, information only. */
   contributionAmount: z.number().nullable(),
+  /**
+   * #300: its organizer paid to have it sent to people; every page that shows
+   * it says so (visibility matrix).
+   */
+  isPromoted: z.boolean(),
+  /** #298: topped by its organizer, so first in the lists; marked as paid promotion too. */
+  isTopped: z.boolean(),
 })
 
 export const eventListSchema = z.object({
@@ -171,11 +205,19 @@ export const eventListSchema = z.object({
 export type EventListItem = z.infer<typeof eventListItemSchema>
 
 export const participantStatsSchema = z.object({
-  /** Registered approved participants the figures rest on. */
+  /**
+   * People the figures rest on (ADR-0039): those outside the app the organizer
+   * described, and registered participants once there are three of them.
+   */
   included: z.number(),
   /** All taken seats, including people outside the app. */
   total: z.number(),
   medianAge: z.number().nullable(),
+  /**
+   * How many of `included` the median rests on: the registered participants
+   * once there are three, the people outside the app until then, never both.
+   */
+  medianAgeIncluded: z.number(),
   /** Adds up to `total`: people without a known gender count as unknown. */
   gender: z.object({ male: z.number(), female: z.number(), unknown: z.number() }).nullable(),
 })
@@ -190,6 +232,11 @@ export const eventFriendSchema = z.object({
 export type EventFriend = z.infer<typeof eventFriendSchema>
 
 export const eventDetailSchema = eventListItemSchema.extend({
+  /**
+   * #303, ADR-0041: whether the main organizer has premium, for the badge by
+   * their name. Only for the signed-in; absent for a visitor.
+   */
+  isOrganizerPremium: z.boolean().optional(),
   description: z.string(),
   equipment: z.string().nullable(),
   contributionNote: z.string().nullable(),
@@ -197,8 +244,11 @@ export const eventDetailSchema = eventListItemSchema.extend({
   approvalMode: z.enum(APPROVAL_MODES),
   /** Lets the page offer editing to the organizer. */
   organizerId: z.string(),
-  /** GROUP_ONLY (F-07.2): only its group's members and those holding a seat see it. */
-  visibility: z.enum(["PUBLIC", "GROUP_ONLY"]),
+  /**
+   * GROUP_ONLY (F-07.2): only its group's members and those holding a seat see
+   * it. PRIVATE (#301): those on it and whoever has the invite link.
+   */
+  visibility: z.enum(["PUBLIC", "GROUP_ONLY", "PRIVATE"]),
   cancellationReason: z.string().nullable(),
   cancellationNote: z.string().nullable(),
   /** Hidden by the server until enough participants are included. */
@@ -261,6 +311,7 @@ export const participantInfoSchema = z.object({
     .refine((url) => /^https?:\/\//i.test(url))
     .nullable(),
   contact: z.string().nullable(),
+  accessNote: z.string().nullable(),
 })
 
 export type ParticipantInfo = z.infer<typeof participantInfoSchema>

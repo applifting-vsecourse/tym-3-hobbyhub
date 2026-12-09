@@ -28,6 +28,18 @@ const PLACE_COLUMNS = [
   Prisma.sql`e."locationDistrict"`,
 ];
 
+// #306: the organizer's name (the nickname the event shows, `name` is always
+// a copy of `displayUsername`) and the name of the event's group. The search
+// only narrows the list it is given, so it never finds an event the list
+// itself would leave out. Co-organizers are not searched yet.
+const PEOPLE_COLUMNS = [
+  Prisma.sql`(SELECT u."name" FROM "user" u WHERE u."id" = e."organizerId")`,
+  // `isPubliclyVisible` of the group as SQL, kept in step by hand: the list card
+  // hides a private or cancelled group, so the search must not reveal it (#306).
+  Prisma.sql`(SELECT g."name" FROM "group" g
+    WHERE g."id" = e."groupId" AND g."visibility" = 'PUBLIC' AND g."status" = 'ACTIVE')`,
+];
+
 // #239, ADR-0022: nobody of these organizes the event, neither as its
 // organizer nor as a co-organizer.
 export const notOrganizedBy = (userIds: string[]): Prisma.Sql =>
@@ -36,16 +48,19 @@ export const notOrganizedBy = (userIds: string[]): Prisma.Sql =>
     WHERE c."A" = e."id" AND c."B" IN (${Prisma.join(userIds)})))`;
 
 // F-07.2: `canSeeEvent` as SQL, for a list of one person's own that may hold
-// a group-only event (#231): a public event, or a group-only one of a group
-// they are in, that they organize, or that they hold or await a seat on
-// (`INVOLVED_PARTICIPATION_STATUSES`, a pending request). Kept in step with
-// `canSeeEvent` and `EventsService.canSee` by hand. Drafts, private and
-// hidden events are the caller's to leave out.
+// a group-only (#231) or a private event (#301): a public event, a group-only
+// one of a group they are in, or any they organize, or hold or await a seat on
+// (`INVOLVED_PARTICIPATION_STATUSES`, a pending request). An invite link opens
+// the detail only, never a list. Kept in step with `canSeeEvent` and
+// `EventsService.canSee` by hand. Drafts and hidden events are the caller's to
+// leave out.
 export const visibleTo = (userId: string): Prisma.Sql =>
-  Prisma.sql`(e."visibility" = 'PUBLIC' OR (e."visibility" = 'GROUP_ONLY' AND (
-    EXISTS (SELECT 1 FROM "group_membership" gm
-      WHERE gm."groupId" = e."groupId" AND gm."userId" = ${userId})
-    OR e."organizerId" = ${userId}
+  Prisma.sql`(e."visibility" = 'PUBLIC'
+    OR (e."visibility" = 'GROUP_ONLY' AND EXISTS (
+      SELECT 1 FROM "group_membership" gm
+      WHERE gm."groupId" = e."groupId" AND gm."userId" = ${userId}))
+    OR (e."visibility" IN ('GROUP_ONLY', 'PRIVATE') AND (
+    e."organizerId" = ${userId}
     OR EXISTS (SELECT 1 FROM "_EventCoOrganizers" c
       WHERE c."A" = e."id" AND c."B" = ${userId})
     OR EXISTS (SELECT 1 FROM "participation" p
@@ -86,7 +101,12 @@ export const eventFilterConditions = ({
   ...searchWords(search).map(
     (word) =>
       Prisma.sql`(${containsInAny(
-        [Prisma.sql`e."title"`, ...PLACE_COLUMNS, Prisma.sql`a."name"`],
+        [
+          Prisma.sql`e."title"`,
+          ...PLACE_COLUMNS,
+          Prisma.sql`a."name"`,
+          ...PEOPLE_COLUMNS,
+        ],
         word,
       )})`,
   ),

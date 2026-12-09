@@ -10,6 +10,7 @@ import { createFileRoute } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 import { z } from "zod"
 
+import type { FiltersSheetField } from "@/components/hobbyhub/FiltersSheet"
 import { Seo } from "@/components/Seo"
 import { useFiltersPanel } from "@/hooks/useFiltersPanel"
 import { useSearchText } from "@/hooks/useSearchText"
@@ -43,10 +44,20 @@ import {
 import { ApplicationSheet, type ApplicationSheetState } from "./-my-events/ApplicationSheet"
 
 // The filters of the event list, and the tab: "Přihlášky" is the default and
-// has no param; anything unknown falls back to it.
+// has no param; anything unknown falls back to it. #301: "Pořádám" can also be
+// narrowed to the private events.
 const myEventsSearchSchema = eventsSearchSchema.extend({
   tab: z.enum(["hosted", "interested"]).optional().catch(undefined),
+  private: z
+    .union([z.boolean(), z.literal("true")])
+    .transform((value) => value === true || value === "true")
+    .optional()
+    .catch(undefined),
 })
+
+/** What the filters offer on every tab; "Pořádám" adds the private events (#301). */
+const SHARED_FIELDS: FiltersSheetField[] = ["activity", "when", "location"]
+const HOSTED_FIELDS: FiltersSheetField[] = [...SHARED_FIELDS, "private"]
 
 export const Route = createFileRoute("/_ProtectedPages/my-events")({
   component: MyEventsPage,
@@ -89,7 +100,12 @@ function MyEventsPage() {
   const userId = session?.user.id ?? ""
   const navigate = Route.useNavigate()
   const search = Route.useSearch()
-  const { filters, isRangeReversed } = filtersFromSearch(search)
+  const isHostedTab = search.tab === "hosted"
+  // A private-only filter left in a link means nothing on the other tabs.
+  const { filters, isRangeReversed } = filtersFromSearch(
+    isHostedTab ? search : { ...search, private: undefined },
+  )
+  const fields = isHostedTab ? HOSTED_FIELDS : SHARED_FIELDS
   // The previous list stays on screen while the next one loads, so typing does not flash.
   const applications = useInfiniteQuery({
     ...myApplicationsQueryOptions(userId, filters),
@@ -144,6 +160,7 @@ function MyEventsPage() {
             filters={filters}
             onFiltersChange={onFiltersChange}
             panel={filtersPanel}
+            fields={fields}
             activityOptions={activityOptions.options}
             activitiesState={activityOptions.state}
             sortNote={t("myEvents.sortNote")}
@@ -173,6 +190,7 @@ function MyEventsPage() {
                 isRangeReversed={isRangeReversed}
                 searchText={searchText}
                 onSearchTextChange={setSearchText}
+                fields={fields}
                 activityOptions={activityOptions.options}
                 activitiesState={activityOptions.state}
                 sortNote={t("myEvents.sortNote")}

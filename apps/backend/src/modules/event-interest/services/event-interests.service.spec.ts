@@ -18,6 +18,7 @@ const facts = (override: Partial<EventSeatFacts> = {}): EventSeatFacts => ({
   status: 'PUBLISHED',
   visibility: 'PUBLIC',
   groupId: null,
+  inviteToken: null,
   startAt: new Date('2030-01-02T10:00:00Z'),
   endAt: new Date('2030-01-02T12:00:00Z'),
   approvalMode: 'MANUAL',
@@ -235,5 +236,25 @@ describe('EventInterestsService', () => {
         hiddenOrganizerIds: ['blocked'],
       });
     });
+  });
+
+  // #301, ADR-0035
+  it('never saves or watches a private event, even for someone on it', async () => {
+    events.getVisibleEventSeatFacts.mockResolvedValue(
+      facts({ visibility: 'PRIVATE' }),
+    );
+
+    await expect(service.getState(user, 'e1', now)).resolves.toMatchObject({
+      violations: ['EVENT_PRIVATE'],
+      watchViolations: ['EVENT_PRIVATE'],
+    });
+    await expect(service.save(user, 'e1', now)).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+    await expect(service.watch(user, 'e1', now)).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+    expect(repository.save).not.toHaveBeenCalled();
+    expect(repository.watch).not.toHaveBeenCalled();
   });
 });

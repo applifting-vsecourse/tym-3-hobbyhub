@@ -8,8 +8,14 @@ import { seedEventInterests } from './seed-event-interests';
 import { seedEvents, seedLookups } from './seed-events';
 import { seedGroups } from './seed-groups';
 import { seedMembershipRequests } from './seed-membership-requests';
+import {
+  isSeededPlayer,
+  resetExamplePromotions,
+  seedPlayers,
+} from './seed-players';
 import { seedRatings } from './seed-ratings';
 import { seedReports } from './seed-reports';
+import { seedSubscriptions } from './seed-subscriptions';
 
 export const seedDatabase = async (
   prisma: PrismaService,
@@ -33,16 +39,21 @@ export const seedDatabase = async (
     await seedLookups(prisma);
     // Databases seeded before #238 still have the old admin as a `User`
     // ("Admin (Delete in Prod)"); it does not take part in example events.
-    const users = await prisma.user.findMany({
+    const allUsers = await prisma.user.findMany({
       where: { email: { not: config.superadminEmail } },
       orderBy: { createdAt: 'asc' },
     });
+    // #300: the players are there to be invited, not to fill the examples.
+    const users = allUsers.filter((user) => !isSeededPlayer(user));
     await seedEvents(prisma, users);
     await seedGroups(prisma, users);
     await seedMembershipRequests(prisma, users);
     await seedReports(prisma, users);
     await seedRatings(prisma, users);
     await seedEventInterests(prisma, users);
+    await seedSubscriptions(prisma, users);
+    await seedPlayers(prisma, auth);
+    await resetExamplePromotions(prisma);
     return;
   }
 
@@ -125,6 +136,11 @@ export const seedDatabase = async (
   await seedReports(prisma, exampleUsers);
   await seedRatings(prisma, exampleUsers);
   await seedEventInterests(prisma, exampleUsers);
+  await seedSubscriptions(prisma, exampleUsers);
+
+  console.log('Creating players to promote events to');
+
+  await seedPlayers(prisma, auth);
 };
 
 // ADR-0010, #238: the administrator is its own account, not a `User`.

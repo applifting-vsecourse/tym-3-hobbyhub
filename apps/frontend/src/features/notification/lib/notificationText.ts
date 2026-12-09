@@ -17,12 +17,24 @@ export type NotificationTarget =
   | { kind: "group"; groupId: string }
   | { kind: "profile"; userId: string }
   | { kind: "myEvents" }
+  | { kind: "premium" }
   | null
+
+/** #309, ADR-0042: what happened to the recipient's own premium. */
+const PREMIUM_TYPES: readonly Notification["type"][] = [
+  "PREMIUM_PAID",
+  "PREMIUM_RENEWED",
+  "PREMIUM_RENEWAL_FAILED",
+  "PREMIUM_ENDING",
+  "PREMIUM_CARD_CHANGED",
+]
 
 export function notificationTarget(notification: Notification): NotificationTarget {
   const { type, event, group, actor } = notification
-  // #228: a friend request and its acceptance lead to the other person.
-  if (type === "FRIEND_REQUEST" || type === "FRIEND_REQUEST_ACCEPTED") {
+  if (PREMIUM_TYPES.includes(type)) return { kind: "premium" }
+  // #228: a friend request and its acceptance lead to the other person; so
+  // does a match in Najdi parťáka (#302).
+  if (type === "FRIEND_REQUEST" || type === "FRIEND_REQUEST_ACCEPTED" || type === "PARTNER_MATCH") {
     return actor ? { kind: "profile", userId: actor.id } : null
   }
   // #239: a hidden event exists only for its organizers, whose copy carries
@@ -114,6 +126,12 @@ export function notificationText(
     // #232: nobody named; who left is none of the watcher's business.
     case "SPOT_AVAILABLE":
       return t("notifications.text.SPOT_AVAILABLE", { title })
+    // #300: says it is paid for, as the visibility matrix asks.
+    case "EVENT_PROMOTED":
+      return t("notifications.text.EVENT_PROMOTED", { title })
+    // #329: who wrote and where; the words follow under the sentence.
+    case "EVENT_MESSAGE":
+      return t("notifications.text.EVENT_MESSAGE", { name, title })
     // #240: neither what was reported nor what the administrator did.
     case "REPORT_RESOLVED":
       return t("notifications.text.REPORT_RESOLVED")
@@ -155,10 +173,26 @@ export function notificationText(
       const until = startsWhen(t, ratingPrompt.deadline, now, locale)
       return t(`notifications.text.${type}.${ratingPrompt.kind}`, { title, until })
     }
+    // #309: until when premium runs, never the amount nor the card.
+    case "PREMIUM_PAID":
+    case "PREMIUM_RENEWED":
+    case "PREMIUM_RENEWAL_FAILED":
+    case "PREMIUM_ENDING": {
+      const { premiumUntil } = notification
+      return premiumUntil
+        ? t(`notifications.text.${type}.dated`, {
+            date: new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(premiumUntil),
+          })
+        : t(`notifications.text.${type}.undated`)
+    }
+    case "PREMIUM_CARD_CHANGED":
+      return t("notifications.text.PREMIUM_CARD_CHANGED")
     case "FRIEND_REQUEST":
       return t("notifications.text.FRIEND_REQUEST", { name })
     case "FRIEND_REQUEST_ACCEPTED":
       return t("notifications.text.FRIEND_REQUEST_ACCEPTED", { name })
+    case "PARTNER_MATCH":
+      return t("notifications.text.PARTNER_MATCH", { name })
     default:
       // Types without a trigger yet (F-05.8, F-05.9, F-07.4…): a plain line
       // rather than nothing, should a row of theirs ever appear.

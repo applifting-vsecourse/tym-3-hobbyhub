@@ -4,6 +4,9 @@ import { useTranslation } from "react-i18next"
 
 import { FiltersPanel } from "@/components/hobbyhub/FiltersPanel"
 import { EMPTY_FILTERS, FiltersSheet, type EventFilters } from "@/components/hobbyhub/FiltersSheet"
+import { PremiumAllowance } from "@/components/hobbyhub/PremiumAllowance"
+import { PremiumButton } from "@/components/hobbyhub/PremiumButton"
+import { ResponsiveSheet } from "@/components/hobbyhub/ResponsiveSheet"
 import { SearchField } from "@/components/hobbyhub/SearchField"
 import { ShareEventSheet } from "@/components/hobbyhub/ShareEventSheet"
 import { Button } from "@/components/ui/button"
@@ -95,6 +98,35 @@ export function ShareEventDemo({ trigger }: { trigger: ReactNode }) {
   )
 }
 
+/** The sheet of a premium feature: the gold header and the uses left. */
+function PremiumSheetDemo() {
+  const [isOpen, setIsOpen] = useState(false)
+
+  return (
+    <ResponsiveSheet
+      isOpen={isOpen}
+      onOpenChange={setIsOpen}
+      trigger={<PremiumButton>Propagovat akci</PremiumButton>}
+      title="Propagace akce"
+      premium={{ figure: "7", text: "lidí pozveme na vaši akci" }}
+      footer={
+        <Button
+          className="w-full"
+          onClick={() => setIsOpen(false)}
+        >
+          Propagovat akci
+        </Button>
+      }
+    >
+      <PremiumAllowance
+        remaining={2}
+        limit={3}
+        label="Do 23. prosince vám zbývají 2 propagace z 3."
+      />
+    </ResponsiveSheet>
+  )
+}
+
 export function SheetSection() {
   return (
     <ShowcaseSection
@@ -110,6 +142,9 @@ export function SheetSection() {
       </Example>
       <Example label="Sdílet do chatu">
         <ShareEventDemo trigger={<Button variant="outline">Sdílet akci</Button>} />
+      </Example>
+      <Example label="Prémiová funkce (premium): zlatá hlavička a zbývající použití (PremiumAllowance)">
+        <PremiumSheetDemo />
       </Example>
     </ShowcaseSection>
   )

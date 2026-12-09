@@ -29,12 +29,18 @@ export class FriendSearchItemResponseDto {
   @ApiProperty({ enum: FRIEND_RELATIONS })
   relation!: FriendRelation;
 
+  @ApiProperty({
+    description: '#303: whether the person has premium, for the badge',
+  })
+  isPremium!: boolean;
+
   static fromDomain(result: FriendSearchResult): FriendSearchItemResponseDto {
     return {
       id: result.id,
       name: result.name,
       image: result.image,
       relation: result.relation,
+      isPremium: result.isPremium,
     };
   }
 }

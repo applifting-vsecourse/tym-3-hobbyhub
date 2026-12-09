@@ -2,9 +2,11 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import mapboxgl from "mapbox-gl"
 import { useTranslation } from "react-i18next"
 
+import { ApproximateArea } from "@/components/hobbyhub/ApproximateArea"
 import { missingCount } from "@/components/hobbyhub/capacity"
 import { EventClusterPin, EventPin } from "@/components/hobbyhub/EventPin"
-import { DARK_STYLE, isDark, LIGHT_STYLE, MapMarker } from "@/components/hobbyhub/mapShared"
+import { FALLBACK_CENTER, FALLBACK_ZOOM, MapMarker } from "@/components/hobbyhub/mapShared"
+import { useMapboxMap } from "@/components/hobbyhub/useMapboxMap"
 import { env } from "@/config/env"
 
 import type { NearPoint } from "@/features/event/api/eventKeys"
@@ -19,11 +21,6 @@ import {
   type MapBounds,
 } from "@/features/event/lib/clusterEvents"
 
-import "mapbox-gl/dist/mapbox-gl.css"
-
-// Prague, until there is something to fit.
-const FALLBACK_CENTER: [number, number] = [14.4378, 50.0755]
-const FALLBACK_ZOOM = 10
 // Pins closer than this on screen become one cluster. Zoomed out they are small
 // icons side by side; from `COMPACT_BELOW_ZOOM` on they are wide pills with the name.
 const COMPACT_BELOW_ZOOM = 13
@@ -111,10 +108,7 @@ export function EventsMap({
 }: EventsMapProps) {
   const { t } = useTranslation()
   const containerRef = useRef<HTMLDivElement>(null)
-  const [map, setMap] = useState<mapboxgl.Map | null>(null)
   const [zoom, setZoom] = useState(FALLBACK_ZOOM)
-  // No WebGL, or Mapbox refused the token: the map cannot be drawn.
-  const [isBroken, setIsBroken] = useState(false)
   // The map's own handlers are set up once and must call the latest callbacks.
   const onBoundsChangeRef = useRef(onBoundsChange)
   const onSelectRef = useRef(onSelect)
@@ -186,81 +180,41 @@ export function EventsMap({
     [groups, isCompact, isSpread, selected?.id],
   )
 
-  // The map itself: created once, removed with the component.
-  useEffect(() => {
-    const token = env.VITE_MAPBOX_TOKEN
-    const container = containerRef.current
-    if (!token || !container) return
-    mapboxgl.accessToken = token
-    let created: mapboxgl.Map
-    try {
-      created = new mapboxgl.Map({
-        container,
-        style: isDark() ? DARK_STYLE : LIGHT_STYLE,
-        center: FALLBACK_CENTER,
-        zoom: FALLBACK_ZOOM,
-        attributionControl: false,
+  // The map itself, with what only this one listens to.
+  const { map, isBroken } = useMapboxMap(containerRef, {
+    center: FALLBACK_CENTER,
+    zoom: FALLBACK_ZOOM,
+    onCreate: (created) => {
+      created.addControl(new mapboxgl.NavigationControl({ showCompass: false }), "top-right")
+      created.on("zoomend", () => setZoom(created.getZoom()))
+      created.on("moveend", (event) => {
+        const moved = event as { auto?: boolean; asked?: boolean }
+        if (moved.auto) return onBoundsChangeRef.current(null)
+        // Only the visitor's own gesture narrows the list. Mapbox also ends a move
+        // when the container is resized (the map appears on a phone, the window
+        // changes), and that must not turn into a filter.
+        if (!event.originalEvent && !moved.asked) return
+        const bounds = created.getBounds()
+        if (!bounds) return
+        onBoundsChangeRef.current({
+          west: bounds.getWest(),
+          south: bounds.getSouth(),
+          east: bounds.getEast(),
+          north: bounds.getNorth(),
+        })
       })
-    } catch {
-      // Throws "Failed to initialize WebGL" where it is switched off or unsupported;
-      // the list beside the map must carry on.
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- reacting to the failed external system
-      setIsBroken(true)
-      return
-    }
-    let isLoaded = false
-    // An error before the style is there means the map will stay grey (a bad token,
-    // no network); later ones are single tiles failing, which the map shrugs off.
-    created.on("error", () => {
-      if (!isLoaded) setIsBroken(true)
-    })
-    created.addControl(new mapboxgl.AttributionControl({ compact: true }))
-    created.addControl(new mapboxgl.NavigationControl({ showCompass: false }), "top-right")
-    created.on("load", () => {
-      isLoaded = true
-      setZoom(created.getZoom())
-      setMap(created)
-    })
-    created.on("zoomend", () => setZoom(created.getZoom()))
-    created.on("moveend", (event) => {
-      const moved = event as { auto?: boolean; asked?: boolean }
-      if (moved.auto) return onBoundsChangeRef.current(null)
-      // Only the visitor's own gesture narrows the list. Mapbox also ends a move
-      // when the container is resized (the map appears on a phone, the window
-      // changes), and that must not turn into a filter.
-      if (!event.originalEvent && !moved.asked) return
-      const bounds = created.getBounds()
-      if (!bounds) return
-      onBoundsChangeRef.current({
-        west: bounds.getWest(),
-        south: bounds.getSouth(),
-        east: bounds.getEast(),
-        north: bounds.getNorth(),
+      // Only a click on the bare map deselects; markers sit in the same container.
+      created.on("click", (event) => {
+        if (event.originalEvent.target instanceof HTMLCanvasElement) onSelectRef.current(null)
       })
-    })
-    // Only a click on the bare map deselects; markers sit in the same container.
-    created.on("click", (event) => {
-      if (event.originalEvent.target instanceof HTMLCanvasElement) onSelectRef.current(null)
-    })
 
-    // Follow the theme switcher, which flips `.dark` on the root.
-    const observer = new MutationObserver(() =>
-      created.setStyle(isDark() ? DARK_STYLE : LIGHT_STYLE),
-    )
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] })
-
-    // The map starts hidden on phones (the list is shown first); redraw it at
-    // its real size once it appears or the window changes.
-    const resizeObserver = new ResizeObserver(() => created.resize())
-    resizeObserver.observe(container)
-
-    return () => {
-      observer.disconnect()
-      resizeObserver.disconnect()
-      created.remove()
-      setMap(null)
-    }
-  }, [])
+      // The map starts hidden on phones (the list is shown first); redraw it at
+      // its real size once it appears or the window changes.
+      const resizeObserver = new ResizeObserver(() => created.resize())
+      resizeObserver.observe(created.getContainer())
+      return () => resizeObserver.disconnect()
+    },
+  })
 
   // New events (a filter changed): fit them. On the visitor ("nearest first") the
   // map stays put, but the list stops following the old area. "Show all" always
@@ -321,6 +275,16 @@ export function EventsMap({
           {t("events.map.unavailable")}
         </p>
       )}
+      {/* ADR-0033: a hidden address is only an area; the open event shows it. */}
+      {map && selected?.approximateRadiusM ? (
+        <ApproximateArea
+          key={selected.id}
+          map={map}
+          latitude={selected.latitude}
+          longitude={selected.longitude}
+          radiusM={selected.approximateRadiusM}
+        />
+      ) : null}
       {map
         ? pins.map((pin) => {
             const { event } = pin
@@ -335,15 +299,23 @@ export function EventsMap({
                 longitude={pin.longitude}
                 anchor="center"
                 offsetX={pin.offsetX}
+                // #298: a topped event is drawn over the pins around it.
+                isRaised={event?.isTopped ?? false}
               >
                 <button
                   type="button"
                   aria-label={
                     event
-                      ? t(missing > 0 ? "events.map.pinMissing" : "events.map.pinFull", {
-                          title: event.title,
-                          count: missing,
-                        })
+                      ? t(
+                          event.isPromoted || event.isTopped
+                            ? missing > 0
+                              ? "events.map.pinMissingPromoted"
+                              : "events.map.pinFullPromoted"
+                            : missing > 0
+                              ? "events.map.pinMissing"
+                              : "events.map.pinFull",
+                          { title: event.title, count: missing },
+                        )
                       : t("events.map.cluster", { count: pin.group.events.length })
                   }
                   className="cursor-pointer rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
@@ -360,6 +332,7 @@ export function EventsMap({
                         event.id === selected?.id ? "selected" : missing > 0 ? "missing" : "full"
                       }
                       isCompact={pin.isCompact}
+                      isPromoted={event.isPromoted || event.isTopped}
                     />
                   ) : (
                     <EventClusterPin

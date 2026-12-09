@@ -1,5 +1,5 @@
 import { useId, useMemo, useState, type Dispatch, type ReactNode, type SetStateAction } from "react"
-import { X } from "lucide-react"
+import { Lock, X } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import {
@@ -53,6 +53,8 @@ export type EventFilters = {
   hasUpcomingEvent: boolean
   /** Groups: the order of the list. */
   groupSort: GroupSortFilter
+  /** #301: the organizer's own events, only the private ones. */
+  onlyPrivate: boolean
 }
 
 export const EMPTY_FILTERS: EventFilters = {
@@ -73,6 +75,7 @@ export const EMPTY_FILTERS: EventFilters = {
   approvalMode: "",
   hasUpcomingEvent: false,
   groupSort: "newest",
+  onlyPrivate: false,
 }
 
 /** The longest text the location field takes; the server refuses more. */
@@ -91,6 +94,8 @@ export type FiltersSheetField =
   | "approval"
   | "upcomingEvent"
   | "groupSort"
+  // Only for the organizer's own events (#301).
+  | "private"
 
 /** True when both ends are set and the start is past the end. Empty or missing means open. */
 export const isNumberRangeReversed = (from: string | number = "", to: string | number = "") =>
@@ -510,6 +515,22 @@ export function FiltersFields({
               setDraft((current) => ({ ...current, location: event.target.value }))
             }
           />
+        </div>
+      ) : null}
+      {fields.includes("private") ? (
+        <div className="flex flex-wrap gap-2">
+          <FilterChip
+            pressed={draft.onlyPrivate}
+            onPressedChange={(isPressed) =>
+              setDraft((current) => ({ ...current, onlyPrivate: isPressed }))
+            }
+          >
+            <Lock
+              aria-hidden
+              className="size-4"
+            />
+            {t("hobbyhub.filters.privateOnly")}
+          </FilterChip>
         </div>
       ) : null}
       {fields.includes("freeSpots") ? (

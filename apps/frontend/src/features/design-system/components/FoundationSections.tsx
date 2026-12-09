@@ -34,6 +34,17 @@ const COLOR_GROUPS = [
     label: "Stav: chyba, nevratná akce",
     tokens: ["destructive", "destructive-foreground", "destructive-soft", "destructive-ink"],
   },
+  {
+    label: "Premium (inverse na tmavém povrchu soupisky)",
+    tokens: [
+      "premium",
+      "premium-foreground",
+      "premium-inverse",
+      "premium-inverse-foreground",
+      "premium-surface",
+      "premium-surface-foreground",
+    ],
+  },
 ]
 
 function Swatch({ token }: { token: string }) {

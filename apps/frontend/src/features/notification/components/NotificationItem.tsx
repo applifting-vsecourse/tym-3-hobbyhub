@@ -142,6 +142,16 @@ function TargetLink({
           {children}
         </Link>
       )
+    case "premium":
+      return (
+        <Link
+          to="/premium"
+          className={className}
+          onClick={onClick}
+        >
+          {children}
+        </Link>
+      )
   }
 }
 
