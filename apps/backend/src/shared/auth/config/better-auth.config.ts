@@ -68,11 +68,19 @@ export const betterAuthCoreConfig: BetterAuthOptions = {
   // F-03.4: repeated failed sign-ins are cut off by the auth service itself.
   // Kept in the database so the count survives restarts and is shared
   // between instances; on in every environment, not only production.
+  // The one place for the users' limits: the provider spreads this config
+  // after its own options, so a `rateLimit` set there would be replaced
+  // (#195, checked by better-auth.provider.spec.ts).
   rateLimit: {
     enabled: true,
     storage: 'database',
+    window: 60,
+    max: 100,
     customRules: {
       '/sign-in/email': { window: 15 * 60, max: 5 },
+      // Against bulk account creation: every sign-up sends a verification
+      // e-mail, which counts against the daily limit (EMAIL_DAILY_LIMIT).
+      '/sign-up/email': { window: 60, max: 3 },
       // F-03.2: the once-a-minute wait is kept per address around the send
       // itself (verification/send-once-a-minute.ts); this is only the coarse
       // cap on top, per IP (or one shared bucket where no IP is known),
