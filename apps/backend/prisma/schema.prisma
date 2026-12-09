@@ -1042,15 +1042,19 @@ model RateLimit {
 // ---------------------------------------------------------------------------
 
 model Administrator {
-  id            String         @id
-  name          String
-  email         String
-  emailVerified Boolean        @default(false)
-  image         String?        @db.Text
-  createdAt     DateTime
-  updatedAt     DateTime
-  sessions      AdminSession[]
-  accounts      AdminAccount[]
+  id               String           @id
+  name             String
+  email            String
+  emailVerified    Boolean          @default(false)
+  image            String?          @db.Text
+  createdAt        DateTime
+  updatedAt        DateTime
+  sessions         AdminSession[]
+  accounts         AdminAccount[]
+  // ADR-0046: BetterAuth's `twoFactor` plugin. True once the first code from
+  // the authenticator app confirmed the setup.
+  twoFactorEnabled Boolean          @default(false)
+  twoFactors       AdminTwoFactor[]
 
   // ADR-0024: who invited them; null for the first one (seed, admin:create).
   createdById               String?
@@ -1089,6 +1093,23 @@ model AdminSession {
   @@unique([token])
   @@index([userId])
   @@map("admin_session")
+}
+
+// ADR-0046: the administrator's TOTP secret and backup codes, both encrypted
+// with BETTER_AUTH_SECRET by the plugin. `verified` is false between asking
+// for the QR code and confirming it with the first code.
+model AdminTwoFactor {
+  id                      String        @id
+  secret                  String        @db.Text
+  backupCodes             String        @db.Text
+  verified                Boolean       @default(true)
+  failedVerificationCount Int           @default(0)
+  lockedUntil             DateTime?
+  userId                  String
+  administrator           Administrator @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("admin_two_factor")
 }
 
 model AdminAccount {
@@ -1346,22 +1367,22 @@ model Payment {
 
   // #307, ADR-0036: a payment is an accounting record that outlives the
   // account; deleting the user leaves it with no user.
-  user              User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  user              User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
   userId            String?
   type              PaymentType
   status            PaymentStatus
   amount            Int
-  currency          String        @db.VarChar(3)
+  currency          String          @db.VarChar(3)
   periodStart       DateTime?
   periodEnd         DateTime?
-  gatewayCheckoutId String?       @db.VarChar(100)
-  gatewayPaymentId  String?       @db.VarChar(100)
-  createdAt         DateTime      @default(now())
+  gatewayCheckoutId String?         @db.VarChar(100)
+  gatewayPaymentId  String?         @db.VarChar(100)
+  createdAt         DateTime        @default(now())
   decidedAt         DateTime?
   // #299, ADR-0038: the event an EVENT_TOPPING pays for, #334, ADR-0043: or
   // an EVENT_PROMOTION, and only there (CHECK payment_event_when_for_event).
   // Kept as history if the event goes.
-  event             Event?        @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  event             Event?          @relation(fields: [eventId], references: [id], onDelete: SetNull)
   eventId           String?
   // The topping it paid for, once decided.
   topping           EventTopping?

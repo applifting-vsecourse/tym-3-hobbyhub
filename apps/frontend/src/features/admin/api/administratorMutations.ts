@@ -52,5 +52,9 @@ export const useResendInvitation = () =>
 export const useDeactivateAdministrator = () =>
   useAdministratorMutation((id: string) => adminApi.post(`administrators/${id}/deactivate`).json())
 
+/** ADR-0046: a colleague lost their authenticator app and backup codes. */
+export const useResetAdministratorMfa = () =>
+  useAdministratorMutation((id: string) => adminApi.post(`administrators/${id}/mfa-reset`).json())
+
 export const useReactivateAdministrator = () =>
   useAdministratorMutation((id: string) => adminApi.post(`administrators/${id}/reactivate`).json())

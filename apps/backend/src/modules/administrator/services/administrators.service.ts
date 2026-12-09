@@ -5,6 +5,8 @@ import {
   deactivationViolations,
   InvitationViolation,
   invitationViolations,
+  MfaResetViolation,
+  mfaResetViolations,
   normalizeAdministratorEmail,
   ReactivationViolation,
   reactivationViolations,
@@ -25,17 +27,20 @@ type Violation =
   | InvitationViolation
   | ResendViolation
   | DeactivationViolation
-  | ReactivationViolation;
+  | ReactivationViolation
+  | MfaResetViolation;
 
 const VIOLATION_MESSAGES: Record<Violation, string> = {
   ALREADY_ADMINISTRATOR: 'This address already belongs to an administrator',
   DEACTIVATED_ADMINISTRATOR:
     'This administrator was deactivated; give their access back instead',
   NOT_INVITED: 'Only an invited administrator gets the invitation again',
-  SELF: 'An administrator cannot deactivate themselves',
+  SELF: 'An administrator cannot do this to themselves',
   ALREADY_DEACTIVATED: 'The administrator is deactivated already',
   LAST_ACTIVE: 'The last active administrator cannot be deactivated',
   NOT_DEACTIVATED: 'Only a deactivated administrator gets access back',
+  MFA_NOT_ENABLED:
+    'The administrator has no two-factor authentication to reset',
 };
 
 // The same shape as the other modules' refusals: messages and their codes.
@@ -174,6 +179,26 @@ export class AdministratorsService {
       throw refused(['NOT_DEACTIVATED']);
     }
     await this.invitations.send(administrator);
+    return this.getAdministrator(id);
+  }
+
+  // ADR-0046: a colleague lost their authenticator app and backup codes.
+  async resetMfa(
+    actor: AdminIdentity,
+    id: string,
+    now = new Date(),
+  ): Promise<AdministratorListItem> {
+    const administrator = await this.getAdministrator(id);
+    const violations = mfaResetViolations(administrator, actor.id);
+    if (violations.length > 0) throw refused(violations);
+    const reset = await this.repository.resetMfa({
+      id,
+      name: administrator.name,
+      adminId: actor.id,
+      now,
+    });
+    // Reset by someone else meanwhile.
+    if (!reset) throw refused(['MFA_NOT_ENABLED']);
     return this.getAdministrator(id);
   }
 

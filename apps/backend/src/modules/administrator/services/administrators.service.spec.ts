@@ -19,6 +19,7 @@ const anAdministrator = (
   email: 'petr@example.com',
   createdAt: new Date('2026-11-01T10:00:00Z'),
   status: 'ACTIVE',
+  mfaEnabled: true,
   createdBy: { id: 'a1', name: 'Jana' },
   deactivatedAt: null,
   deactivatedBy: null,
@@ -206,6 +207,49 @@ describe('AdministratorsService', () => {
       expect(repository.deactivate).toHaveBeenCalledWith(
         expect.objectContaining({ keepOneActive: false }),
       );
+    });
+  });
+
+  // ADR-0046.
+  describe('resetMfa', () => {
+    it("resets a colleague's MFA in the name of the actor", async () => {
+      const { repository, service } = setup();
+      const reset = anAdministrator({ mfaEnabled: false });
+      repository.getAdministrator
+        .mockResolvedValueOnce(anAdministrator())
+        .mockResolvedValueOnce(reset);
+      repository.resetMfa.mockResolvedValue(true);
+      const now = new Date('2026-12-08T10:00:00Z');
+
+      await expect(service.resetMfa(actor, 'a2', now)).resolves.toBe(reset);
+      expect(repository.resetMfa).toHaveBeenCalledWith({
+        id: 'a2',
+        name: 'Petr',
+        adminId: 'a1',
+        now,
+      });
+    });
+
+    it("refuses one's own MFA without writing anything", async () => {
+      const { repository, service } = setup();
+      repository.getAdministrator.mockResolvedValue(
+        anAdministrator({ id: 'a1' }),
+      );
+
+      await expect(
+        violationsOf(service.resetMfa(actor, 'a1')),
+      ).resolves.toEqual(['SELF']);
+      expect(repository.resetMfa).not.toHaveBeenCalled();
+    });
+
+    it('says MFA_NOT_ENABLED when a colleague reset it meanwhile', async () => {
+      const { repository, service } = setup();
+      repository.getAdministrator.mockResolvedValue(anAdministrator());
+      repository.resetMfa.mockResolvedValue(false);
+
+      await expect(
+        violationsOf(service.resetMfa(actor, 'a2')),
+      ).resolves.toEqual(['MFA_NOT_ENABLED']);
     });
   });
 

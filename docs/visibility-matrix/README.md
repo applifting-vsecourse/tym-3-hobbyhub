@@ -51,6 +51,7 @@ Správce aplikace ([#70][70], [#71][71], [#72][72]) je v každé tabulce samosta
 
 - **Soukromý obsah nevidí automaticky.** Slovní hodnocení a zprávy mezi uživateli vidí jen na základě nahlášení ([#64][64], [#73][73]) a jen to, co nahlášení popisuje. V tabulkách „jen na report“.
 - **Každý přístup superadmina k soukromému obsahu se zaznamenává.**
+- **Údaje o správcích** vidí jen správci, v seznamu správců: kdo koho pozval a odebral a jestli má zapnuté dvoufázové ověření ([ADR-0024](../adr/adr-0024.md), [ADR-0046](../adr/adr-0046.md)). Tajný klíč autentizační aplikace a záložní kódy neukáže server nikomu, ani správci samotnému; ten je vidí jednou, při nastavení.
 
 ## Zablokovaný uživatel
 
