@@ -7,8 +7,8 @@ import {
   EventVisibility,
 } from '@/modules/event/domain/event';
 import { AdminPage } from '@/shared/admin-auth/domain/administration';
+import { EventResponseDto } from '@/shared/dto/event.response.dto';
 import { ApiProperty } from '@nestjs/swagger';
-import { EventResponseDto } from './event.response.dto';
 
 const EVENT_STATUSES: EventStatus[] = [
   'DRAFT',

@@ -1,8 +1,8 @@
-import { EventFilterQuery } from '@/modules/event/controllers/dto/event-filter.query';
 import {
   MY_EVENTS_DEFAULT_LIMIT,
   MY_EVENTS_MAX_LIMIT,
 } from '@/modules/my-events/domain/my-events';
+import { EventFilterQuery } from '@/shared/dto/event-filter.query';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsInt, IsOptional, Max, Min } from 'class-validator';

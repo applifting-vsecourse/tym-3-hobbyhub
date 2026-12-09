@@ -71,6 +71,10 @@ pnpm backend seed                  # re-seed the database
 pnpm dev:down                      # stop the database container
 ```
 
+## Merging to `main`
+
+A pull request needs one approval, a green `verify` check and a branch up to date with `main`; GitHub enforces it and the `review-PR` skill follows it.
+
 ## Deployment
 
 The whole app ships as one Docker Compose stack — Postgres, the backend, and the frontend (built to static files, served by nginx). See [`docker-compose.yml`](docker-compose.yml).

@@ -4,6 +4,16 @@ import { OptionalUser, User } from '@/shared/auth/decorators/user.decorator';
 import { Identity } from '@/shared/auth/domain/identity';
 import { AuthenticatedUserGuard } from '@/shared/auth/guards/authenticated-user.guard';
 import { OptionalUserGuard } from '@/shared/auth/guards/optional-user.guard';
+import { eventFilterOf } from '@/shared/dto/event-filter.query';
+import {
+  EventDetailResponseDto,
+  EventListResponseDto,
+  SimilarEventsResponseDto,
+} from '@/shared/dto/event-list-item.response.dto';
+import {
+  EventResponseDto,
+  ParticipantEventInfoResponseDto,
+} from '@/shared/dto/event.response.dto';
 import {
   Body,
   Controller,
@@ -25,16 +35,6 @@ import {
 } from '@nestjs/swagger';
 import { CancelEventDto } from './dto/cancel-event.dto';
 import { CreateEventDto } from './dto/create-event.dto';
-import { eventFilterOf } from './dto/event-filter.query';
-import {
-  EventDetailResponseDto,
-  EventListResponseDto,
-  SimilarEventsResponseDto,
-} from './dto/event-list-item.response.dto';
-import {
-  EventResponseDto,
-  ParticipantEventInfoResponseDto,
-} from './dto/event.response.dto';
 import { ListEventsQuery } from './dto/list-events.query';
 import { UpdateEventDto } from './dto/update-event.dto';
 import { UpdateExternalSpotsDto } from './dto/update-external-spots.dto';

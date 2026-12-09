@@ -4,8 +4,8 @@ import {
   FriendsEventPage,
   PersonEventPage,
 } from '@/modules/event/domain/event';
+import { EventListItemResponseDto } from '@/shared/dto/event-list-item.response.dto';
 import { ApiProperty } from '@nestjs/swagger';
-import { EventListItemResponseDto } from './event-list-item.response.dto';
 
 // #226: a friend on an event, with only what their public profile shows.
 export class EventFriendResponseDto {

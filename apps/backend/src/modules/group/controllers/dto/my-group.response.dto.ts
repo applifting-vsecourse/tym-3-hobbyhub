@@ -1,6 +1,6 @@
 import { GroupRole, MyGroup } from '@/modules/group/domain/group';
+import { GroupResponseDto } from '@/shared/dto/group.response.dto';
 import { ApiProperty } from '@nestjs/swagger';
-import { GroupResponseDto } from './group.response.dto';
 
 export class MyGroupResponseDto extends GroupResponseDto {
   @ApiProperty({ enum: ['OWNER', 'ADMIN', 'MEMBER'] })

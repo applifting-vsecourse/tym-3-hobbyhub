@@ -1,5 +1,5 @@
-import { ActivityResponseDto } from '@/modules/activity/controllers/dto/activity.response.dto';
 import { Group, GroupRole } from '@/modules/group/domain/group';
+import { ActivityResponseDto } from '@/shared/dto/activity.response.dto';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class GroupResponseDto {

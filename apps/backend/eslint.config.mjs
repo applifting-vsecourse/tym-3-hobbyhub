@@ -1,7 +1,12 @@
+import { readdirSync } from "node:fs"
 import js from "@eslint/js"
 import eslintConfigPrettier from "eslint-config-prettier"
 import globals from "globals"
 import tseslint from "typescript-eslint"
+
+const modules = readdirSync(new URL("./src/modules", import.meta.url), { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name)
 
 export default tseslint.config(
   { ignores: ["dist/**", "coverage/**", "node_modules/**", "prisma/**", "src/generated/**"] },
@@ -65,5 +70,32 @@ export default tseslint.config(
       ],
     },
   },
+  ...modules.map((name) => ({
+    // A DTO is the HTTP contract of its own module. One that several modules
+    // use lives in `src/shared/dto/`; a module never imports another module's
+    // DTOs. A later config replaces the rule, so the relative-import ban is
+    // restated.
+    files: [`src/modules/${name}/**/*.ts`],
+    ignores: [`src/modules/${name}/**/*.spec.ts`],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              regex: "^\\.\\./",
+              message:
+                "Use the `@/` alias instead of climbing out of the folder with `../`. Relative imports are fine for siblings (`./`).",
+            },
+            {
+              group: ["@/modules/*/controllers/dto/**", `!@/modules/${name}/controllers/dto/**`],
+              message:
+                "A DTO is the HTTP contract of its own module. Move one that several modules use to `src/shared/dto/`.",
+            },
+          ],
+        },
+      ],
+    },
+  })),
   eslintConfigPrettier,
 )
