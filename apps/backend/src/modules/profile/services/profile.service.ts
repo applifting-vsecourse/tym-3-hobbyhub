@@ -38,6 +38,11 @@ import {
   nicknameViolation,
 } from '@/shared/auth/registration/nickname';
 import { Gender, Language } from '@/shared/auth/registration/registration';
+import {
+  COVER_MAX_SIDE_PX,
+  normalizedOrThrow,
+  PHOTO_MAX_SIDE_PX,
+} from '@/shared/image/normalize-image';
 import { PremiumStatus } from '@/shared/premium/premium-status';
 import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
 import {
@@ -197,7 +202,14 @@ export class ProfileService {
       const violations = coverViolations(data.cover);
       if (violations.length > 0) throw new BadRequestException(violations);
     }
-    const { bio, image, cover } = data;
+    // #370: what is stored is what the server decoded and wrote itself.
+    const image = data.image
+      ? await normalizedOrThrow(data.image, PHOTO_MAX_SIDE_PX)
+      : data.image;
+    const cover = data.cover
+      ? await normalizedOrThrow(data.cover, COVER_MAX_SIDE_PX)
+      : data.cover;
+    const { bio } = data;
     const result = await this.profileRepository.updatePublic(user.id, {
       ...(bio !== undefined && { bio }),
       ...(image !== undefined && { image }),

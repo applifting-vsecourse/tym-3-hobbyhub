@@ -2,7 +2,7 @@ import {
   PROFILE_IMAGE_MAX_BYTES,
   PROFILE_IMAGE_PREFIX,
 } from '@/modules/profile/domain/profile';
-import sharp from 'sharp';
+import { sharp } from '@/shared/image/sharp';
 
 // The profile photo is shown at most a few hundred pixels wide.
 const AVATAR_SIZE_PX = 512;
