@@ -2,11 +2,15 @@ import { useEffect, useState, type ReactNode } from "react"
 import mapboxgl from "mapbox-gl"
 import { createPortal } from "react-dom"
 
-// What the big map of events and the small map of one place have in common, kept
-// apart from both so the small one does not pull in the big one.
+// What the maps have in common, kept apart from all of them so the small one does
+// not pull in the big one.
 
 export const LIGHT_STYLE = "mapbox://styles/mapbox/light-v11"
 export const DARK_STYLE = "mapbox://styles/mapbox/dark-v11"
+
+// Prague, until there is something to fit.
+export const FALLBACK_CENTER: [number, number] = [14.4378, 50.0755]
+export const FALLBACK_ZOOM = 10
 
 export const isDark = () => document.documentElement.classList.contains("dark")
 

@@ -744,6 +744,9 @@
     "loadError": "Topování se nepodařilo načíst.",
     "loading": "Načítáme topování",
     "noPremium": "Topování je součástí HobbyHub Premium: s ním můžete topovat 3 akce měsíčně.",
+    "offer": {
+      "returned": "Premium je aktivní. Teď můžete akci topovat."
+    },
     "once": "Každou akci jde topovat jen jednou. Když ji pak zrušíte, topování se nevrací.",
     "open": "Topovat akci",
     "openTopped": "Topování akce",
@@ -938,34 +941,30 @@
       "lockedTitle": "Akci už nejde upravit"
     },
     "externalGroups": {
-      "add": "Přidat skupinu",
-      "age": "Věk",
+      "age": "Věk party",
       "ageHint": "Věk v letech, od {{min}} do {{max}}",
       "agePlaceholder": "např. 30",
-      "count": "Počet lidí",
+      "ageUnit": "let",
       "described_few": "Popsáno {{described}} ze {{count}} míst mimo aplikaci",
       "described_one": "Popsáno {{described}} z {{count}} místa mimo aplikaci",
       "described_other": "Popsáno {{described}} z {{count}} míst mimo aplikaci",
       "empty": "Složení není vyplněné.",
-      "gender": "Pohlaví",
-      "genderOption": {
-        "FEMALE": "Žena",
-        "MALE": "Muž"
-      },
-      "group": "Skupina {{number}}",
-      "hint": "Kolik je mezi nimi mužů a žen a kolik jim zhruba je let. Zájemci to uvidí ve složení účastníků. Kdo tu nebude, ukáže se jako neuvedený.",
-      "remove": "Odebrat skupinu {{number}}",
+      "hint": "Kolik je mezi nimi mužů a žen a kolik jim zhruba je. Zájemci to uvidí ve složení účastníků.",
+      "men": "Muži",
       "summary": "{{count}}× {{gender}}, {{age}} let",
       "summaryGender": {
         "FEMALE": "žena",
         "MALE": "muž"
       },
       "title": "Kdo to je (nepovinné)",
+      "undescribed_few": "{{count}} místa zůstanou neuvedená",
+      "undescribed_one": "{{count}} místo zůstane neuvedené",
+      "undescribed_other": "{{count}} míst zůstane neuvedených",
       "validation": {
         "ageInvalid": "Věk musí být od {{min}} do {{max}} let",
-        "genderRequired": "Chybí pohlaví",
         "tooMany": "Ve složení je víc lidí ({{described}}) než míst mimo aplikaci ({{seats}})."
-      }
+      },
+      "women": "Ženy"
     },
     "fields": {
       "accessNote": "Jak se dostat dovnitř (nepovinné)",
@@ -2868,7 +2867,9 @@
     }
   },
   "partners": {
-    "allowance": "Dnes ještě {{left}} z {{limit}} swipů vpravo.",
+    "allowance_few": "Dnes ještě {{count}} swipy vpravo, denně jich máte {{limit}}.",
+    "allowance_one": "Dnes ještě {{count}} swipe vpravo, denně jich máte {{limit}}.",
+    "allowance_other": "Dnes ještě {{count}} swipů vpravo, denně jich máte {{limit}}.",
     "card": {
       "block": "Zablokovat",
       "distance": {
@@ -2925,7 +2926,9 @@
     "limit": {
       "cta": "Získat Premium",
       "text": "Další přibudou zítra. S Premium můžete hledat bez omezení.",
-      "title": "Dnešních {{limit}} swipů je pryč"
+      "title_few": "Dnešní {{count}} swipy jsou pryč",
+      "title_one": "Dnešní {{count}} swipe je pryč",
+      "title_other": "Dnešních {{count}} swipů je pryč"
     },
     "loading": "Hledáme parťáky",
     "match": {
@@ -2944,6 +2947,16 @@
       "cta": "Zapnout",
       "text": "Parťáky uvidíte, až se sami ukážete ostatním.",
       "title": "Najdi parťáka je vypnuté"
+    },
+    "offer": {
+      "facts": {
+        "nearby": "Pořád jen lidé z vašeho okolí, kteří hrají to co vy.",
+        "tomorrow": "Bez Premium přibudou další swipy zítra.",
+        "unlimited": "„Chci hrát spolu“ můžete dát komukoli, kolikrát chcete."
+      },
+      "figure": "bez limitu",
+      "returned": "Premium je aktivní. Hledejte parťáky bez limitu.",
+      "text": "swipů vpravo každý den"
     },
     "optIn": {
       "later": "Teď ne",

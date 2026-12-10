@@ -68,6 +68,14 @@ const renderFinder = async () => {
         activityLabel={(activity) => activity.name}
         renderSafety={renderSafety}
         premiumBenefits={<p>Výhody premium</p>}
+        renderPremiumOffer={({ isOpen }) =>
+          isOpen ? (
+            <div
+              role="dialog"
+              aria-label="Nabídka premium"
+            />
+          ) : null
+        }
       />
     </QueryClientProvider>,
   )
@@ -93,7 +101,7 @@ describe("PartnerFinder (#302)", () => {
     // Review of #302: no count of events, the history is for friends only.
     expect(article).not.toHaveTextContent(/akc/)
     expect(screen.getByText("Přejeďte doleva nebo doprava, nebo použijte tlačítka")).toBeVisible()
-    expect(screen.getByText(/Dnes ještě 20 z 20 swipů vpravo/)).toBeVisible()
+    expect(screen.getByText(/Dnes ještě 20 swipů vpravo, denně jich máte 20/)).toBeVisible()
   })
 
   it("sends a like from the button and moves to the next card", async () => {
@@ -105,7 +113,8 @@ describe("PartnerFinder (#302)", () => {
 
     expect(post).toHaveBeenCalledWith("partners/u2/swipe", { json: { direction: "LIKE" } })
     expect(await screen.findByRole("article", { name: "Jan" })).toBeVisible()
-    expect(screen.getByText(/Dnes ještě 19 z 20 swipů vpravo/)).toBeVisible()
+    expect(screen.getByText(/Dnes ještě 19 swipů vpravo/)).toBeVisible()
+    expect(screen.queryByRole("dialog", { name: "Nabídka premium" })).not.toBeInTheDocument()
   })
 
   it("shows the match when the other one wanted to play too", async () => {
@@ -133,9 +142,38 @@ describe("PartnerFinder (#302)", () => {
 
     expect(await screen.findByRole("heading", { name: "Dnešních 20 swipů je pryč" })).toBeVisible()
     expect(screen.getByText("Výhody premium")).toBeVisible()
-    expect(screen.getByRole("link", { name: /Získat Premium/ })).toHaveAttribute("href", "/premium")
     // No one's data behind the blur.
     expect(screen.queryByText("Petra")).not.toBeInTheDocument()
+    // Coming back at the limit does not push the offer; the button opens it.
+    expect(screen.queryByRole("dialog", { name: "Nabídka premium" })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: /Získat Premium/ }))
+    expect(screen.getByRole("dialog", { name: "Nabídka premium" })).toBeInTheDocument()
+  })
+
+  it("offers premium the moment a like uses today's last one", async () => {
+    serve(SETTINGS, { cards: [card("u2", "Petra"), card("u3", "Jan")] })
+    post.mockReturnValue(reply({ result: "LIKED", allowance: { ...ALLOWANCE, likesLeft: 0 } }))
+    await renderFinder()
+
+    await userEvent.click(await screen.findByRole("button", { name: "Chci hrát spolu: Petra" }))
+
+    expect(await screen.findByRole("dialog", { name: "Nabídka premium" })).toBeInTheDocument()
+  })
+
+  it("offers premium only after the match the last like made", async () => {
+    serve(SETTINGS, { cards: [card("u2", "Petra"), card("u3", "Jan")] })
+    post.mockImplementation(() => {
+      serve(SETTINGS, { cards: [card("u3", "Jan")], allowance: { ...ALLOWANCE, likesLeft: 0 } })
+      return reply({ result: "MATCHED", allowance: { ...ALLOWANCE, likesLeft: 0 } })
+    })
+    await renderFinder()
+
+    await userEvent.click(await screen.findByRole("button", { name: "Chci hrát spolu: Petra" }))
+    expect(await screen.findByRole("heading", { name: "Chcete hrát spolu!" })).toBeVisible()
+    expect(screen.queryByRole("dialog", { name: "Nabídka premium" })).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole("button", { name: "Hledat dál" }))
+    expect(await screen.findByRole("dialog", { name: "Nabídka premium" })).toBeInTheDocument()
   })
 
   it("asks for consent first and loads no deck while switched off", async () => {

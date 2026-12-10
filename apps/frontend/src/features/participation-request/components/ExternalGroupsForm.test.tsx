@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { screen, waitFor, within } from "@testing-library/react"
+import { screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -63,32 +63,27 @@ const renderForm = async (
   return userEvent.setup()
 }
 
-const group = (number: number) => screen.getByRole("group", { name: `Skupina ${number}` })
-
-const fillGroup = async (
+const setCount = async (
   user: ReturnType<typeof userEvent.setup>,
-  number: number,
-  { count, gender, age }: { count: number; gender: "Muž" | "Žena"; age: string },
+  label: "Muži" | "Ženy",
+  count: number,
 ) => {
-  const row = group(number)
-  const counter = within(row).getByRole("textbox", { name: "Počet lidí" })
+  const counter = screen.getByRole("textbox", { name: label })
   await user.clear(counter)
   await user.type(counter, String(count))
-  await user.click(within(row).getByRole("radio", { name: gender }))
-  await user.type(within(row).getByLabelText("Věk"), age)
+  await user.tab()
 }
 
 describe("ExternalGroupsForm", () => {
   // Review of #358: the number is not sent, so one changed meanwhile stays.
-  it("saves the groups without the number of seats and refreshes the event", async () => {
+  it("saves the men and women with one age, without the number of seats", async () => {
     updateExternalSpots.mockResolvedValue(undefined)
     const onChange = vi.fn().mockResolvedValue(undefined)
     const user = await renderForm({ onChange })
 
-    await user.click(screen.getByRole("button", { name: "Přidat skupinu" }))
-    await fillGroup(user, 1, { count: 3, gender: "Muž", age: "25" })
-    await user.click(screen.getByRole("button", { name: "Přidat skupinu" }))
-    await fillGroup(user, 2, { count: 2, gender: "Žena", age: "30" })
+    await setCount(user, "Muži", 3)
+    await setCount(user, "Ženy", 2)
+    await user.type(screen.getByLabelText("Věk party"), "25")
     expect(screen.getByText("Popsáno 5 z 5 míst mimo aplikaci")).toBeInTheDocument()
     await user.click(screen.getByRole("button", { name: "Uložit složení" }))
 
@@ -96,7 +91,7 @@ describe("ExternalGroupsForm", () => {
       expect(updateExternalSpots).toHaveBeenCalledWith("e1", {
         externalGroups: [
           { count: 3, gender: "MALE", age: 25 },
-          { count: 2, gender: "FEMALE", age: 30 },
+          { count: 2, gender: "FEMALE", age: 25 },
         ],
       }),
     )
@@ -104,27 +99,29 @@ describe("ExternalGroupsForm", () => {
     expect(onChange).toHaveBeenCalled()
   })
 
-  it("refuses more people than the seats outside the app, and a group without gender or age", async () => {
+  it("keeps the two counters within the seats and asks for an adult age", async () => {
     const user = await renderForm({ event: anEvent({ externalOccupied: 4 }) })
 
-    await user.click(screen.getByRole("button", { name: "Přidat skupinu" }))
-    await fillGroup(user, 1, { count: 4, gender: "Muž", age: "25" })
-    await user.click(screen.getByRole("button", { name: "Přidat skupinu" }))
-    const second = group(2)
-    await user.clear(within(second).getByRole("textbox", { name: "Počet lidí" }))
-    await user.type(within(second).getByRole("textbox", { name: "Počet lidí" }), "2")
-    await user.type(within(second).getByLabelText("Věk"), "12")
+    await setCount(user, "Muži", 3)
+    await setCount(user, "Ženy", 3)
+    expect(screen.getByRole("textbox", { name: "Ženy" })).toHaveValue("1")
+    expect(screen.getByRole("button", { name: "Ženy: více" })).toBeDisabled()
+    await user.type(screen.getByLabelText("Věk party"), "12")
     await user.click(screen.getByRole("button", { name: "Uložit složení" }))
 
-    expect(
-      await screen.findByText("Ve složení je víc lidí (6) než míst mimo aplikaci (4)."),
-    ).toBeInTheDocument()
-    expect(within(second).getByText("Chybí pohlaví")).toBeInTheDocument()
-    expect(within(second).getByText("Věk musí být od 18 do 99 let")).toBeInTheDocument()
+    expect(await screen.findByText("Věk musí být od 18 do 99 let")).toBeInTheDocument()
     expect(updateExternalSpots).not.toHaveBeenCalled()
   })
 
-  it("starts with the saved groups and saves them without a removed one", async () => {
+  it("says how many seats stay unspecified", async () => {
+    const user = await renderForm()
+
+    await setCount(user, "Muži", 2)
+
+    expect(screen.getByText("3 místa zůstanou neuvedená")).toBeInTheDocument()
+  })
+
+  it("starts with the saved groups, other ages as their average", async () => {
     updateExternalSpots.mockResolvedValue(undefined)
     const user = await renderForm({
       event: anEvent({
@@ -135,15 +132,36 @@ describe("ExternalGroupsForm", () => {
       }),
     })
 
-    expect(within(group(1)).getByLabelText("Věk")).toHaveValue("25")
-    await user.click(screen.getByRole("button", { name: "Odebrat skupinu 1" }))
+    expect(screen.getByRole("textbox", { name: "Muži" })).toHaveValue("3")
+    expect(screen.getByRole("textbox", { name: "Ženy" })).toHaveValue("2")
+    expect(screen.getByLabelText("Věk party")).toHaveValue("27")
+    await setCount(user, "Muži", 0)
     await user.click(screen.getByRole("button", { name: "Uložit složení" }))
 
     await waitFor(() =>
       expect(updateExternalSpots).toHaveBeenCalledWith("e1", {
-        externalGroups: [{ count: 2, gender: "FEMALE", age: 30 }],
+        externalGroups: [{ count: 2, gender: "FEMALE", age: 27 }],
       }),
     )
+  })
+
+  it("does not save more people than seats, when the seats went down meanwhile", async () => {
+    const user = await renderForm({
+      event: anEvent({
+        externalOccupied: 4,
+        externalGroups: [
+          { gender: "MALE", age: 25, count: 3 },
+          { gender: "FEMALE", age: 25, count: 3 },
+        ],
+      }),
+    })
+
+    expect(
+      screen.getByText("Ve složení je víc lidí (6) než míst mimo aplikaci (4)."),
+    ).toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: "Uložit složení" }))
+
+    expect(updateExternalSpots).not.toHaveBeenCalled()
   })
 
   it("says why the server refused the groups", async () => {
@@ -176,6 +194,6 @@ describe("ExternalGroupsForm", () => {
   it("shows nothing for an event without anyone outside the app", async () => {
     await renderForm({ event: anEvent({ externalOccupied: 0 }) })
 
-    expect(screen.queryByRole("button", { name: "Přidat skupinu" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("textbox", { name: "Muži" })).not.toBeInTheDocument()
   })
 })

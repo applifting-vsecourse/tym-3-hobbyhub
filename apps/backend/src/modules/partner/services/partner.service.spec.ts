@@ -47,7 +47,7 @@ describe('PartnerService', () => {
   } => {
     const repository = mock<PartnerRepository>();
     repository.findUser.mockResolvedValue(row);
-    repository.countLikesSince.mockResolvedValue(3);
+    repository.countLikesSince.mockResolvedValue(1);
     repository.findCandidates.mockResolvedValue([candidate]);
     repository.loadCards.mockResolvedValue([card]);
     repository.swipe.mockResolvedValue({ kind: 'LIKED' });
@@ -131,7 +131,7 @@ describe('PartnerService', () => {
       const deck = await service.getDeck(me, {}, now);
       expect(deck.cards).toEqual([card]);
       expect(deck.allowance).toEqual({
-        likesLeft: PARTNER_FREE_LIKES_PER_DAY - 3,
+        likesLeft: PARTNER_FREE_LIKES_PER_DAY - 1,
         likesPerDay: PARTNER_FREE_LIKES_PER_DAY,
         resetsAt: new Date('2030-01-10T23:00:00Z'),
       });

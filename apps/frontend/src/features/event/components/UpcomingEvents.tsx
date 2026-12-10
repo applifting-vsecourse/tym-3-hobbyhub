@@ -63,7 +63,7 @@ export function UpcomingEvents({
     // show two full rows of six, the last two wait for the fourth column. A phone
     // swipes through the six in one strip, the next card peeking in from the right
     // (#216; a deliberate exception to "no carousels" in DESIGN.md).
-    <ul className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 [--seat-delay:900ms] md:grid md:snap-none md:grid-cols-2 md:gap-4 md:overflow-visible md:pb-0 lg:grid-cols-3 2xl:grid-cols-4">
+    <ul className="relative flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 [--seat-delay:900ms] md:grid md:snap-none md:grid-cols-2 md:gap-4 md:overflow-visible md:pb-0 lg:grid-cols-3 2xl:grid-cols-4">
       {events.map((event, index) => (
         <li
           key={event.id}

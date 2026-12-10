@@ -1,14 +1,12 @@
-import { useEffect, useRef, useState } from "react"
-import mapboxgl from "mapbox-gl"
+import { useRef } from "react"
 import { useTranslation } from "react-i18next"
 
 import { ApproximateArea } from "@/components/hobbyhub/ApproximateArea"
 import { EventPin, type EventPinState } from "@/components/hobbyhub/EventPin"
-import { DARK_STYLE, isDark, LIGHT_STYLE, MapMarker } from "@/components/hobbyhub/mapShared"
+import { MapMarker } from "@/components/hobbyhub/mapShared"
+import { useMapboxMap } from "@/components/hobbyhub/useMapboxMap"
 import { env } from "@/config/env"
 import { cn } from "@/lib/utils"
-
-import "mapbox-gl/dist/mapbox-gl.css"
 
 const ZOOM = 15
 // An area of about 1.5 km across fits even the low map of a phone.
@@ -45,50 +43,13 @@ export function EventLocationMap({
 }: EventLocationMapProps) {
   const { t } = useTranslation()
   const containerRef = useRef<HTMLDivElement>(null)
-  const [map, setMap] = useState<mapboxgl.Map | null>(null)
-  const [isBroken, setIsBroken] = useState(false)
   const token = env.VITE_MAPBOX_TOKEN
-
-  useEffect(() => {
-    const container = containerRef.current
-    if (!token || !container) return
-    mapboxgl.accessToken = token
-    let created: mapboxgl.Map
-    try {
-      created = new mapboxgl.Map({
-        container,
-        style: isDark() ? DARK_STYLE : LIGHT_STYLE,
-        center: [longitude, latitude],
-        zoom: approximateRadiusM ? APPROXIMATE_ZOOM : ZOOM,
-        interactive: false,
-        attributionControl: false,
-      })
-    } catch {
-      // No WebGL: the address and the navigation link are enough.
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- reacting to the failed external system
-      setIsBroken(true)
-      return
-    }
-    let isLoaded = false
-    created.on("error", () => {
-      if (!isLoaded) setIsBroken(true)
-    })
-    created.addControl(new mapboxgl.AttributionControl({ compact: true }))
-    created.on("load", () => {
-      isLoaded = true
-      setMap(created)
-    })
-    // Follow the theme switcher, which flips `.dark` on the root.
-    const observer = new MutationObserver(() =>
-      created.setStyle(isDark() ? DARK_STYLE : LIGHT_STYLE),
-    )
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] })
-    return () => {
-      observer.disconnect()
-      created.remove()
-      setMap(null)
-    }
-  }, [token, latitude, longitude, approximateRadiusM])
+  // No WebGL or a refused token: the address and the navigation link are enough.
+  const { map, isBroken } = useMapboxMap(containerRef, {
+    center: [longitude, latitude],
+    zoom: approximateRadiusM ? APPROXIMATE_ZOOM : ZOOM,
+    isInteractive: false,
+  })
 
   if (!token || isBroken) return null
 
