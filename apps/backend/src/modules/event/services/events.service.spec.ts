@@ -7,6 +7,7 @@ import {
   EventFacts,
   EventSeatFacts,
   GROUP_EVENTS_PAGE_SIZE,
+  LandingEventSelection,
   UpdateEventData,
 } from '@/modules/event/domain/event';
 import { EventRepository } from '@/modules/event/repositories/event.repository';
@@ -167,6 +168,19 @@ describe('EventsService', () => {
     expect(
       (error as BadRequestException).getResponse() as { violations: unknown },
     ).toMatchObject({ violations: ['EMAIL_NOT_VERIFIED'] });
+    expect(repository.createPublishedEvent).not.toHaveBeenCalled();
+  });
+
+  // #370: the photo is decoded on the server, nonsense behind the prefix is out.
+  it('refuses an event photo that is not an image and saves nothing', async () => {
+    const { repository, service } = setup();
+
+    await expect(
+      service.createEvent({ id: 'u1', emailVerified: true } as Identity, {
+        ...input(),
+        imageUrl: 'data:image/webp;base64,AAAA',
+      }),
+    ).rejects.toBeInstanceOf(BadRequestException);
     expect(repository.createPublishedEvent).not.toHaveBeenCalled();
   });
 
@@ -1496,6 +1510,33 @@ describe('EventsService', () => {
         service.getManagedEvent({ id: 'stranger' } as Identity, 'e1'),
       ).rejects.toBeInstanceOf(NotFoundException);
       expect(repository.getEventById).not.toHaveBeenCalled();
+    });
+  });
+
+  // #373: a landing row that fails is null so the others still show, but the
+  // reason is logged.
+  describe('getLandingEventIds', () => {
+    it('gives null for a failed row, logs why and keeps the other rows', async () => {
+      const { repository, service } = setup();
+      const failure = new Error('db down');
+      repository.getLandingEventIds
+        .mockRejectedValueOnce(failure)
+        .mockResolvedValueOnce(['e1']);
+      const logError = jest
+        .spyOn(Logger.prototype, 'error')
+        .mockImplementation(() => undefined);
+
+      const rows = await service.getLandingEventIds([
+        { order: 'soonest', limit: 5 },
+        { order: 'soonest', limit: 5 },
+      ] as LandingEventSelection[]);
+
+      expect(rows).toEqual([null, ['e1']]);
+      expect(logError).toHaveBeenCalledWith(
+        expect.stringContaining('Landing row'),
+        failure.stack,
+      );
+      logError.mockRestore();
     });
   });
 
