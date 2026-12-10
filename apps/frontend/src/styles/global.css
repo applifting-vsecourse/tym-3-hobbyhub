@@ -101,6 +101,20 @@
   --animate-loader-roll-shadow: loader-roll-shadow 2s ease-in-out infinite;
   --animate-loader-seat: loader-seat 2.5s ease-in-out infinite both;
   --animate-loader-found: loader-found 2.4s ease-in-out infinite;
+  /* The caret of the kit's InputOTP (ADR-0046), only under motion-safe. */
+  --animate-caret-blink: caret-blink 1.2s ease-out infinite;
+
+  @keyframes caret-blink {
+    0%,
+    70%,
+    100% {
+      opacity: 1;
+    }
+    20%,
+    50% {
+      opacity: 0;
+    }
+  }
 
   @keyframes loader-bounce {
     from {

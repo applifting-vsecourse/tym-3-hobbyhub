@@ -68,6 +68,47 @@
       "thatIsYou": "To jste vy",
       "title": "Správci"
     },
+    "auditLog": {
+      "action": "Zásah",
+      "actions": {
+        "ADMINISTRATOR_DEACTIVATED": "Odebrání přístupu správci",
+        "ADMINISTRATOR_INVITATION_RESENT": "Nová pozvánka správci",
+        "ADMINISTRATOR_INVITED": "Pozvání správce",
+        "ADMINISTRATOR_REACTIVATED": "Vrácení přístupu správci",
+        "EVENT_HIDDEN": "Skrytí akce",
+        "EVENT_RESTORED": "Obnovení akce",
+        "REPORT_ASSIGNED": "Převzetí nebo předání nahlášení",
+        "REPORT_REOPENED": "Znovuotevření nahlášení",
+        "REPORT_RESOLVED": "Vyřešení nahlášení",
+        "USERS_BLOCKED": "Blokace dvojice",
+        "USERS_UNBLOCKED": "Zrušení blokace dvojice"
+      },
+      "admin": "Správce",
+      "createdAt": "Kdy",
+      "description": "Popis",
+      "empty": "Tady se objeví každý zásah správce: kdo, kdy a co změnil.",
+      "filter": {
+        "admin": "Kdo zasáhl",
+        "anyAdmin": "Všichni správci",
+        "anyTarget": "Čehokoli",
+        "target": "Čeho se týká",
+        "targets": {
+          "ADMINISTRATOR": "Správců",
+          "EVENT": "Akcí",
+          "REPORT": "Nahlášení",
+          "USER": "Uživatelů"
+        }
+      },
+      "noMatch": "Tomuto filtru neodpovídá žádný zásah.",
+      "target": "Čeho se týká",
+      "targets": {
+        "ADMINISTRATOR": "Správce",
+        "EVENT": "Akce",
+        "REPORT": "Nahlášení",
+        "USER": "Uživatel"
+      },
+      "title": "Záznam zásahů"
+    },
     "blocks": {
       "actions": "Akce",
       "alreadyBlocked": "Tito dva už jsou proti sobě zablokovaní.",
@@ -219,6 +260,64 @@
     },
     "loadFailed": "Data se nepodařilo načíst.",
     "loading": "Načítáme…",
+    "mfa": {
+      "column": "Dvoufázové ověření",
+      "errors": {
+        "locked": "Příliš mnoho chybných kódů. Účet je na 15 minut zamčený.",
+        "setupFailed": "Dvoufázové ověření se nepodařilo spustit. Zkus to znovu.",
+        "verifyFailed": "Kód se nepodařilo ověřit. Zkus to znovu.",
+        "wrongBackupCode": "Tenhle záložní kód neplatí, nebo už byl použitý.",
+        "wrongCode": "Kód nesedí. Zadej ten, který aplikace ukazuje právě teď.",
+        "wrongPassword": "Heslo nesedí."
+      },
+      "fields": {
+        "backup": "Záložní kód",
+        "totp": "Kód z aplikace"
+      },
+      "off": "Nenastavené",
+      "on": "Zapnuté",
+      "reset": {
+        "action": "Zrušit ověření",
+        "cancel": "Ponechat",
+        "confirm": "Zrušit ověření",
+        "done": "{{name}} si při příštím přihlášení nastaví ověření znovu.",
+        "failed": "Ověření se nepodařilo zrušit. Zkus to znovu.",
+        "text": "Hodí se, když {{name}} ztratil(a) telefon i záložní kódy. Hned se odhlásí a při dalším přihlášení heslem si ověření nastaví znovu. Zásah se zapíše do záznamu zásahů.",
+        "title": "Zrušit dvoufázové ověření správci {{name}}?"
+      },
+      "setup": {
+        "backupText": "Každý kód platí jednou. Použiješ je, když nebudeš mít telefon u sebe. Ulož si je mimo telefon, znovu se ti neukážou.",
+        "backupTitle": "2. Ulož si záložní kódy",
+        "confirm": "Zapnout dvoufázové ověření",
+        "confirmTitle": "3. Potvrď kódem z aplikace",
+        "continue": "Pokračovat",
+        "copied": "Záložní kódy jsou ve schránce.",
+        "copy": "Zkopírovat kódy",
+        "copyFailed": "Kódy se nepodařilo zkopírovat, opiš si je.",
+        "description": "Do administrace se pustíš až s kódem z autentizační aplikace (Google Authenticator, Microsoft Authenticator, 1Password…). Nejdřív znovu zadej heslo.",
+        "keyLabel": "Nebo opiš klíč:",
+        "qrLabel": "QR kód pro autentizační aplikaci",
+        "scanText": "Otevři autentizační aplikaci a přidej nový účet naskenováním kódu.",
+        "scanTitle": "1. Naskenuj QR kód",
+        "signOut": "Odhlásit se",
+        "title": "Nastav dvoufázové ověření"
+      },
+      "signIn": {
+        "again": "Přihlásit se znovu",
+        "description": "Zadej 6místný kód z autentizační aplikace.",
+        "expiredText": "Na zadání kódu je 10 minut. Přihlas se znovu heslem.",
+        "expiredTitle": "Přihlášení vypršelo",
+        "footer": "Kód se mění každých 30 sekund.",
+        "submit": "Ověřit a přihlásit",
+        "title": "Ověření kódem"
+      },
+      "useBackupCode": "Nemám telefon, použiju záložní kód",
+      "useTotp": "Použít kód z aplikace",
+      "validation": {
+        "backup": "Zadej jeden ze záložních kódů.",
+        "totp": "Zadej 6 číslic z aplikace."
+      }
+    },
     "moderation": {
       "cancel": "Zrušit",
       "changedMeanwhile": "Akci mezitím změnil jiný správce. Údaje níže jsou aktuální.",
@@ -245,6 +344,7 @@
     },
     "nav": {
       "administrators": "Správci",
+      "auditLog": "Záznam zásahů",
       "events": "Akce",
       "groups": "Skupiny",
       "label": "Navigace administrace",

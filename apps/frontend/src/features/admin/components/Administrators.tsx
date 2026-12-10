@@ -12,12 +12,14 @@ import {
   useInviteAdministrator,
   useReactivateAdministrator,
   useResendInvitation,
+  useResetAdministratorMfa,
 } from "@/features/admin/api/administratorMutations"
 import { administratorsQueryOptions } from "@/features/admin/api/adminQueryOptions"
 import type { Administrator, AdministratorStatus } from "@/features/admin/api/adminSchemas"
 import { AdminState } from "@/features/admin/components/AdminState"
 import { DeactivateAdministratorSheet } from "@/features/admin/components/DeactivateAdministratorSheet"
 import { InviteAdministratorSheet } from "@/features/admin/components/InviteAdministratorSheet"
+import { ResetMfaSheet } from "@/features/admin/components/ResetMfaSheet"
 import { useAdminSession } from "@/features/admin/hooks/useAdminSession"
 import { useAdminFormat } from "@/features/admin/lib/format"
 
@@ -43,8 +45,10 @@ export function Administrators() {
   const resend = useResendInvitation()
   const deactivate = useDeactivateAdministrator()
   const reactivate = useReactivateAdministrator()
+  const resetMfa = useResetAdministratorMfa()
   const [isInviting, setIsInviting] = useState(false)
   const [toDeactivate, setToDeactivate] = useState<Administrator | null>(null)
+  const [toResetMfa, setToResetMfa] = useState<Administrator | null>(null)
 
   const activeCount = (query.data ?? []).filter((admin) => admin.status === "ACTIVE").length
   // Why "Odebrat" is not offered; null when it is.
@@ -92,6 +96,20 @@ export function Administrators() {
             }
           >
             {t("admin.administrators.resend")}
+          </Button>
+        ) : null}
+        {/* ADR-0046: a colleague's lost second factor; never one's own. */}
+        {admin.mfaEnabled && admin.id !== me?.id ? (
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-11 md:h-9"
+            onClick={() => {
+              resetMfa.reset()
+              setToResetMfa(admin)
+            }}
+          >
+            {t("admin.mfa.reset.action")}
           </Button>
         ) : null}
         {blockedBy ? (
@@ -157,6 +175,18 @@ export function Administrators() {
               ),
             },
             {
+              key: "mfa",
+              header: t("admin.mfa.column"),
+              cell: (admin) =>
+                admin.status === "ACTIVE" ? (
+                  <Badge variant={admin.mfaEnabled ? "success" : "pending"}>
+                    {admin.mfaEnabled ? t("admin.mfa.on") : t("admin.mfa.off")}
+                  </Badge>
+                ) : (
+                  t("admin.none")
+                ),
+            },
+            {
               key: "createdBy",
               header: t("admin.administrators.createdBy"),
               cell: (admin) =>
@@ -197,6 +227,20 @@ export function Administrators() {
           setIsInviting(false)
           toast.success(t("admin.administrators.invited", { email: invited.email }))
         }}
+      />
+      <ResetMfaSheet
+        administrator={toResetMfa}
+        isPending={resetMfa.isPending}
+        error={resetMfa.error}
+        onClose={() => setToResetMfa(null)}
+        onConfirm={(admin) =>
+          resetMfa.mutate(admin.id, {
+            onSuccess: () => {
+              setToResetMfa(null)
+              toast.success(t("admin.mfa.reset.done", admin))
+            },
+          })
+        }
       />
       <DeactivateAdministratorSheet
         administrator={toDeactivate}

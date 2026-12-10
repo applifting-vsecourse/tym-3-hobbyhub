@@ -46,6 +46,7 @@ describe("AdminShell", () => {
       "/admin/events",
       "/admin/groups",
       "/admin/administrators",
+      "/admin/audit-log",
     ])
     expect(screen.queryByRole("navigation", { name: "Hlavní navigace" })).not.toBeInTheDocument()
     expect(screen.getByRole("main")).toHaveTextContent("obsah")

@@ -6,6 +6,7 @@ import {
   administratorStatusOf,
 } from '@/modules/administrator/domain/administrator';
 import { RESET_PASSWORD_IDENTIFIER_PREFIX } from '@/shared/admin-auth/password-links';
+import { recordAuditLogEntry } from '@/shared/audit-log/audit-log';
 import { Injectable } from '@nestjs/common';
 
 // BetterAuth keeps the password on the `credential` account.
@@ -17,6 +18,7 @@ const select = {
   email: true,
   createdAt: true,
   deactivatedAt: true,
+  twoFactorEnabled: true,
   createdBy: { select: { id: true, name: true } },
   deactivatedBy: { select: { id: true, name: true } },
   accounts: { where: { providerId: CREDENTIAL }, select: { id: true } },
@@ -24,8 +26,13 @@ const select = {
 
 type Row = Prisma.AdministratorGetPayload<{ select: typeof select }>;
 
-const toListItem = ({ accounts, ...row }: Row): AdministratorListItem => ({
+const toListItem = ({
+  accounts,
+  twoFactorEnabled,
+  ...row
+}: Row): AdministratorListItem => ({
   ...row,
+  mfaEnabled: twoFactorEnabled,
   status: administratorStatusOf({
     hasPassword: accounts.length > 0,
     deactivatedAt: row.deactivatedAt,
@@ -75,6 +82,7 @@ export class AdministratorRepository {
 
   // An account without a password: BetterAuth creates the credential when
   // the invitation link is used. Null when the address was taken meanwhile.
+  // The inviting administrator goes to the audit log (#70).
   async createInvited(data: {
     email: string;
     name: string;
@@ -82,17 +90,27 @@ export class AdministratorRepository {
     now: Date;
   }): Promise<AdministratorListItem | null> {
     try {
-      const row = await this.prisma.administrator.create({
-        data: {
-          id: randomUUID(),
-          email: data.email,
-          name: data.name,
-          emailVerified: false,
-          createdAt: data.now,
-          updatedAt: data.now,
-          createdById: data.createdById,
-        },
-        select,
+      const row = await this.prisma.$transaction(async (tx) => {
+        const created = await tx.administrator.create({
+          data: {
+            id: randomUUID(),
+            email: data.email,
+            name: data.name,
+            emailVerified: false,
+            createdAt: data.now,
+            updatedAt: data.now,
+            createdById: data.createdById,
+          },
+          select,
+        });
+        await recordAuditLogEntry(tx, {
+          adminId: data.createdById,
+          action: 'ADMINISTRATOR_INVITED',
+          targetType: 'ADMINISTRATOR',
+          targetId: created.id,
+          description: created.name,
+        });
+        return created;
       });
       return toListItem(row);
     } catch (error) {
@@ -106,14 +124,27 @@ export class AdministratorRepository {
     }
   }
 
-  // Every link to set a password stops working: a new invitation replaces
-  // the old one, a deactivation takes them all away.
-  async revokePasswordLinks(administratorId: string): Promise<void> {
-    await this.prisma.adminVerification.deleteMany({
-      where: {
-        value: administratorId,
-        identifier: { startsWith: RESET_PASSWORD_IDENTIFIER_PREFIX },
-      },
+  // A new invitation replaces the old one: every link to set a password
+  // stops working, and the administrator who sent it goes to the audit log.
+  async renewInvitation(data: {
+    id: string;
+    name: string;
+    adminId: string;
+  }): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
+      await tx.adminVerification.deleteMany({
+        where: {
+          value: data.id,
+          identifier: { startsWith: RESET_PASSWORD_IDENTIFIER_PREFIX },
+        },
+      });
+      await recordAuditLogEntry(tx, {
+        adminId: data.adminId,
+        action: 'ADMINISTRATOR_INVITATION_RESENT',
+        targetType: 'ADMINISTRATOR',
+        targetId: data.id,
+        description: data.name,
+      });
     });
   }
 
@@ -125,6 +156,7 @@ export class AdministratorRepository {
    */
   async deactivate(data: {
     id: string;
+    name: string;
     deactivatedById: string;
     keepOneActive: boolean;
     now: Date;
@@ -146,6 +178,13 @@ export class AdministratorRepository {
         },
       });
       if (count === 0) return false;
+      await recordAuditLogEntry(tx, {
+        adminId: data.deactivatedById,
+        action: 'ADMINISTRATOR_DEACTIVATED',
+        targetType: 'ADMINISTRATOR',
+        targetId: data.id,
+        description: data.name,
+      });
       await tx.adminSession.deleteMany({ where: { userId: data.id } });
       await tx.adminVerification.deleteMany({
         where: {
@@ -158,19 +197,73 @@ export class AdministratorRepository {
   }
 
   /**
+   * ADR-0046: the lost second factor goes, with every session, so the next
+   * sign-in with the password asks to set MFA up again. Null-safe for the
+   * script: `adminId` is missing when `admin:reset-mfa` does it on the server.
+   */
+  async resetMfa(data: {
+    id: string;
+    name: string;
+    adminId: string | null;
+    now: Date;
+  }): Promise<boolean> {
+    return this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.administrator.updateMany({
+        where: { id: data.id, twoFactorEnabled: true },
+        data: { twoFactorEnabled: false, updatedAt: data.now },
+      });
+      if (count === 0) return false;
+      await tx.adminTwoFactor.deleteMany({ where: { userId: data.id } });
+      await tx.adminSession.deleteMany({ where: { userId: data.id } });
+      if (data.adminId) {
+        await recordAuditLogEntry(tx, {
+          adminId: data.adminId,
+          action: 'ADMINISTRATOR_MFA_RESET',
+          targetType: 'ADMINISTRATOR',
+          targetId: data.id,
+          description: data.name,
+        });
+      }
+      return true;
+    });
+  }
+
+  /**
    * Back from deactivation without the old password: it is deleted, with any
    * session and link, so only a new invitation lets them in (ADR-0024).
+   * `deactivatedBy` goes with `deactivatedAt` (the CHECK wants both or
+   * neither); who deactivated them stays in the audit log (#70, #372).
    */
-  async reactivate(id: string, now: Date): Promise<boolean> {
+  async reactivate(data: {
+    id: string;
+    name: string;
+    adminId: string;
+    now: Date;
+  }): Promise<boolean> {
+    const { id, now } = data;
     return this.prisma.$transaction(async (tx) => {
       const { count } = await tx.administrator.updateMany({
         where: { id, deactivatedAt: { not: null } },
-        data: { deactivatedAt: null, deactivatedById: null, updatedAt: now },
+        // ADR-0046: the old second factor goes with the old password.
+        data: {
+          deactivatedAt: null,
+          deactivatedById: null,
+          twoFactorEnabled: false,
+          updatedAt: now,
+        },
       });
       if (count === 0) return false;
+      await recordAuditLogEntry(tx, {
+        adminId: data.adminId,
+        action: 'ADMINISTRATOR_REACTIVATED',
+        targetType: 'ADMINISTRATOR',
+        targetId: id,
+        description: data.name,
+      });
       await tx.adminAccount.deleteMany({
         where: { userId: id, providerId: CREDENTIAL },
       });
+      await tx.adminTwoFactor.deleteMany({ where: { userId: id } });
       await tx.adminSession.deleteMany({ where: { userId: id } });
       await tx.adminVerification.deleteMany({
         where: {

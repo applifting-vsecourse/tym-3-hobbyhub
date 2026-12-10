@@ -4,6 +4,7 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { AccountModule } from './modules/account/account.module';
 import { ActivityModule } from './modules/activity/activity.module';
 import { AdministratorModule } from './modules/administrator/administrator.module';
+import { AuditLogModule } from './modules/audit-log/audit-log.module';
 import { CancellationReasonModule } from './modules/cancellation-reason/cancellation-reason.module';
 import { EventInterestModule } from './modules/event-interest/event-interest.module';
 import { EventMessageModule } from './modules/event-message/event-message.module';
@@ -38,6 +39,7 @@ const imports = [
   // ADR-0010, #238: the administrators' sign-in, mounted in main.ts.
   AdminAuthModule,
   AdministratorModule,
+  AuditLogModule,
   WelcomeModule,
   ActivityModule,
   CancellationReasonModule,

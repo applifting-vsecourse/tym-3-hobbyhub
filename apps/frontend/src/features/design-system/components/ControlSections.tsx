@@ -44,6 +44,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp"
 import { Label } from "@/components/ui/label"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Switch } from "@/components/ui/switch"
@@ -481,6 +482,27 @@ export function ControlSections() {
               id="ds-note"
               placeholder="Přijď se podívat, nikdo tě nebude zkoušet z úrovně."
             />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="ds-otp">Kód z aplikace</Label>
+            <InputOTP
+              id="ds-otp"
+              maxLength={6}
+              inputMode="numeric"
+              defaultValue="1234"
+            >
+              <InputOTPGroup>
+                {[0, 1, 2, 3, 4, 5].map((index) => (
+                  <InputOTPSlot
+                    key={index}
+                    index={index}
+                  />
+                ))}
+              </InputOTPGroup>
+            </InputOTP>
+            <p className="typo-small text-muted-foreground">
+              Jednorázový kód (InputOTP), zatím jen dvoufázové ověření správců.
+            </p>
           </div>
           <ActivityComboboxExample />
           <ActivityFilterExample />

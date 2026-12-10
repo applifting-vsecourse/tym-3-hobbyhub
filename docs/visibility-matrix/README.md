@@ -51,6 +51,7 @@ Správce aplikace ([#70][70], [#71][71], [#72][72]) je v každé tabulce samosta
 
 - **Soukromý obsah nevidí automaticky.** Slovní hodnocení a zprávy mezi uživateli vidí jen na základě nahlášení ([#64][64], [#73][73]) a jen to, co nahlášení popisuje. V tabulkách „jen na report“.
 - **Každý přístup superadmina k soukromému obsahu se zaznamenává.**
+- **Údaje o správcích** vidí jen správci, v seznamu správců: kdo koho pozval a odebral a jestli má zapnuté dvoufázové ověření ([ADR-0024](../adr/adr-0024.md), [ADR-0046](../adr/adr-0046.md)). Tajný klíč autentizační aplikace a záložní kódy neukáže server nikomu, ani správci samotnému; ten je vidí jednou, při nastavení.
 
 ## Zablokovaný uživatel
 
@@ -300,6 +301,19 @@ Uživatel nahlásí akci nebo jiného uživatele a správce nahlášení vyřizu
 - **Nahlašující vidí jen to, co sám poslal**: potvrzení o přijetí a hlášku, že už má na tentýž cíl nahlášení otevřené. Seznam svých nahlášení v aplikaci nemá.
 - **Upozornění o vyřízení** dostane nahlašující jednou, do zvonečku i e-mailem. Nenese cíl, kategorii, výsledek ani poznámku správce, aby neprozradilo blokaci dvojice ani to, co správce udělal.
 - **Nahlásit jde jen to, co nahlašující vidí.** Akce nebo profil, které pro něj neexistují, vrací při nahlášení 404 jako v detailu.
+
+## Záznam zásahů správců
+
+Každý zásah správce se zapisuje do audit logu: kdo, kdy a co změnil ([#70][70], [ADR-0010](../adr/adr-0010.md)). Zapisuje se skrytí a obnovení akce, blokace dvojice a její zrušení, kroky nahlášení a správa správců (pozvání, nová pozvánka, odebrání a vrácení přístupu). Uživatelé ani návštěvníci do něj nevidí.
+
+| Pole                                                      | Kdokoli v aplikaci | Superadmin | Zdroj                                     |
+| --------------------------------------------------------- | ------------------ | ---------- | ----------------------------------------- |
+| Že zásah proběhl, kdo ho udělal a kdy                     | ❌                 | ✅         | [#70][70], [ADR-0010](../adr/adr-0010.md) |
+| Čeho se týká (akce, uživatel, nahlášení, správce) a popis | ❌                 | ✅         | [#70][70], [ADR-0022](../adr/adr-0022.md) |
+
+- **Superadmin vidí celý záznam, i zásahy kolegů.** Role správce je jedna (ADR-0010), proto žádné „jen své“.
+- **Popis** je důvod, který správce zadal (skrytí akce, blokace dvojice, poznámka k vyřešení), nebo jméno toho, koho se zásah týká (správce, komu bylo nahlášení předáno). Zůstává i po smazání uživatele ([ADR-0036](../adr/adr-0036.md)).
+- **Kdo koho odebral** zůstává v záznamu i po vrácení přístupu, kdy se u správce `deactivatedBy` vyprázdní.
 
 [po]: review-2026-11-05.md
 [6]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/6

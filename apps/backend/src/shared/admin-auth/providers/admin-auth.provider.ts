@@ -16,8 +16,15 @@ import { Inject, Provider } from '@nestjs/common';
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { APIError } from 'better-auth/api';
+import { twoFactor } from 'better-auth/plugins';
+// The `twoFactor` plugin's endpoints carry zod schemas in their types; the
+// exported `createAdminAuth` can name them only through this direct import.
+import type {} from 'zod/v4/core';
 
 export const ADMIN_AUTH_BASE_PATH = '/api/admin-auth';
+
+// ADR-0046: what the authenticator app shows next to the codes.
+export const ADMIN_TOTP_ISSUER = 'HobbyHub Administrace';
 
 // Like the users' F-03.5 cooldown, counted apart from it: the reset e-mail is
 // critical and skips the per-recipient cap (ADR-0018), so without this only
@@ -27,7 +34,9 @@ const adminPasswordResetCooldown = new ResendCooldown();
 // ADR-0010, #238: the administrator's sign-in, a second BetterAuth instance on
 // its own tables, cookie and path. Nothing here touches `User`: an admin
 // session never opens the users' endpoints, a user session never opens the
-// administration. MFA (#70) is the `twoFactor` plugin on this instance.
+// administration. MFA (#70, ADR-0046) is the `twoFactor` plugin: a TOTP app
+// and backup codes, set up at the first sign-in (`AdministratorGuard` lets
+// nobody without it further).
 //
 // `emailOutbox` is missing only where nothing is e-mailed (`admin:create`).
 export const createAdminAuth = (
@@ -56,6 +65,21 @@ export const createAdminAuth = (
     account: { modelName: 'adminAccount' },
     verification: { modelName: 'adminVerification' },
     trustedOrigins: [config.frontendUrl],
+    // ADR-0046: an administrator never turns MFA off themselves; a colleague
+    // or `admin:reset-mfa` resets it. No e-mail or SMS codes either.
+    disabledPaths: [
+      '/two-factor/disable',
+      '/two-factor/send-otp',
+      '/two-factor/verify-otp',
+    ],
+    plugins: [
+      twoFactor({
+        issuer: ADMIN_TOTP_ISSUER,
+        // Prisma client delegate, see `schema.prisma`.
+        twoFactorTable: 'adminTwoFactor',
+        backupCodeOptions: { amount: 10, storeBackupCodes: 'encrypted' },
+      }),
+    ],
     emailAndPassword: {
       enabled: true,
       // Administrators come from the seed and `admin:create`, never sign up.
@@ -113,6 +137,10 @@ export const createAdminAuth = (
         // Like the users' F-03.5 caps.
         '/request-password-reset': { window: 60, max: 30 },
         '/reset-password': { window: 15 * 60, max: 10 },
+        // ADR-0046: on top of the plugin's lock after 10 wrong codes.
+        '/two-factor/verify-totp': { window: 15 * 60, max: 10 },
+        '/two-factor/verify-backup-code': { window: 15 * 60, max: 10 },
+        '/two-factor/enable': { window: 15 * 60, max: 10 },
       },
     },
   });

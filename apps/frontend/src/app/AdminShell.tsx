@@ -19,6 +19,7 @@ const SECTIONS = [
   { to: ROUTES.adminEvents, label: "admin.nav.events" },
   { to: ROUTES.adminGroups, label: "admin.nav.groups" },
   { to: ROUTES.adminAdministrators, label: "admin.nav.administrators" },
+  { to: ROUTES.adminAuditLog, label: "admin.nav.auditLog" },
 ] as const
 
 /**
