@@ -240,3 +240,30 @@ describe('registrationBeforeHook (update-user)', () => {
     ).resolves.toBeUndefined();
   });
 });
+
+// #365: the sign-up body goes on to BetterAuth as it came, so a photo set by
+// the client would become a link to someone else's server.
+describe('registrationBeforeHook (sign-up)', () => {
+  const run = registrationBeforeHook as unknown as (
+    ctx: unknown,
+  ) => Promise<{ context: { body: Record<string, unknown> } }>;
+
+  it('creates the account without a photo, whatever the client sent', async () => {
+    const result = await run({
+      path: '/sign-up/email',
+      body: {
+        email: 'jana@example.com',
+        password: 'secret-password',
+        username: 'Jana.N',
+        gender: 'FEMALE',
+        birthYear: 1990,
+        termsAccepted: true,
+        adulthoodConfirmed: true,
+        image: 'https://tracker.example/pixel.png',
+      },
+      ...adapter(false),
+    });
+    expect(result.context.body.image).toBeNull();
+    expect(result.context.body.email).toBe('jana@example.com');
+  });
+});
