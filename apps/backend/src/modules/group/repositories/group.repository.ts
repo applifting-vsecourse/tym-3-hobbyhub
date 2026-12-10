@@ -311,21 +311,31 @@ export class GroupRepository {
     return memberships.map((membership) => membership.userId);
   }
 
-  async removeMember(groupId: string, userId: string): Promise<void> {
-    await this.prisma.groupMembership.deleteMany({
-      where: { groupId, userId },
+  // #366: the delete matches the role the service saw, so a membership that
+  // became the owner's meanwhile (a hand-over) is not deleted by an action
+  // decided for a plain member. `false` when nothing matched: the member is
+  // gone or has another role now.
+  async removeMember(
+    groupId: string,
+    userId: string,
+    role: GroupRole | { not: GroupRole },
+  ): Promise<boolean> {
+    const { count } = await this.prisma.groupMembership.deleteMany({
+      where: { groupId, userId, role },
     });
+    return count > 0;
   }
 
-  // `null` when the member left or was removed after the service checked
-  // the roles.
+  // `null` when the member left, was removed or has another role than
+  // `currentRole`, the one the service checked the action against.
   async setMemberRole(
     groupId: string,
     userId: string,
     role: AssignableGroupRole,
+    currentRole: GroupRole,
   ): Promise<GroupMember | null> {
     const { count } = await this.prisma.groupMembership.updateMany({
-      where: { groupId, userId },
+      where: { groupId, userId, role: currentRole },
       data: { role },
     });
     if (count === 0) return null;

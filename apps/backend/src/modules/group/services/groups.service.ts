@@ -36,6 +36,7 @@ import { emailNotVerifiedException } from '@/shared/auth/errors/email-not-verifi
 import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -43,6 +44,9 @@ import {
 
 const targetNotMemberException = (): NotFoundException =>
   new NotFoundException('The user is not a member of this group');
+
+const rolesChangedException = (): ConflictException =>
+  new ConflictException('The roles in the group changed meanwhile, try again');
 
 const notAllowedException = (): ForbiddenException =>
   new ForbiddenException('Your role in the group does not allow this');
@@ -237,10 +241,19 @@ export class GroupsService {
     user: Identity,
     targetUserId: string,
   ): Promise<void> {
-    await this.assertMemberAction(groupId, user, targetUserId, {
-      kind: 'remove',
-    });
-    await this.groupRepository.removeMember(groupId, targetUserId);
+    const targetRole = await this.assertMemberAction(
+      groupId,
+      user,
+      targetUserId,
+      { kind: 'remove' },
+    );
+    // #366: only the member as the check saw them is removed.
+    const removed = await this.groupRepository.removeMember(
+      groupId,
+      targetUserId,
+      targetRole,
+    );
+    if (!removed) throw rolesChangedException();
   }
 
   async changeMemberRole(
@@ -249,17 +262,20 @@ export class GroupsService {
     targetUserId: string,
     role: AssignableGroupRole,
   ): Promise<GroupMember> {
-    await this.assertMemberAction(groupId, user, targetUserId, {
-      kind: 'setRole',
-      role,
-    });
+    const targetRole = await this.assertMemberAction(
+      groupId,
+      user,
+      targetUserId,
+      { kind: 'setRole', role },
+    );
     const member = await this.groupRepository.setMemberRole(
       groupId,
       targetUserId,
       role,
+      targetRole,
     );
-    // The member left, or another admin removed them, since the check.
-    if (!member) throw targetNotMemberException();
+    // #366: the member left, was removed or got another role since the check.
+    if (!member) throw rolesChangedException();
     return member;
   }
 
@@ -291,7 +307,7 @@ export class GroupsService {
     user: Identity,
     targetUserId: string,
     action: MemberAction,
-  ): Promise<void> {
+  ): Promise<GroupRole> {
     const [actorRole, targetRole] = await Promise.all([
       this.groupRepository.getMemberRole(groupId, user.id),
       this.groupRepository.getMemberRole(groupId, targetUserId),
@@ -309,6 +325,7 @@ export class GroupsService {
       );
     }
     if (violations.includes('NOT_ALLOWED')) throw notAllowedException();
+    return targetRole;
   }
 
   // The signed-in user leaves; who leaves comes from the session. The owner
@@ -321,7 +338,11 @@ export class GroupsService {
     if (role === 'OWNER') {
       throw new BadRequestException('The owner cannot leave the group');
     }
-    await this.groupRepository.removeMember(groupId, userId);
+    // #366: whoever became the owner since the check is not deleted.
+    const left = await this.groupRepository.removeMember(groupId, userId, {
+      not: 'OWNER',
+    });
+    if (!left) throw rolesChangedException();
   }
 
   async listMyGroups(user: Identity): Promise<MyGroup[]> {

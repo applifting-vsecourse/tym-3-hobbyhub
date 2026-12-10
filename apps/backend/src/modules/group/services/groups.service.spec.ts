@@ -14,6 +14,7 @@ import { Identity } from '@/shared/auth/domain/identity';
 import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   NotFoundException,
 } from '@nestjs/common';
@@ -69,6 +70,7 @@ describe('GroupsService', () => {
     isActivityAvailable = true,
   ): { repository: MockProxy<GroupRepository>; service: GroupsService } => {
     const repository = mock<GroupRepository>();
+    repository.removeMember.mockResolvedValue(true);
     const activities = mock<ActivitiesService>();
     activities.isAvailable.mockResolvedValue(isActivityAvailable);
     const friendship = mock<FriendshipService>();
@@ -370,7 +372,11 @@ describe('GroupsService', () => {
 
       await service.removeMember('g1', user, 'other');
 
-      expect(repository.removeMember).toHaveBeenCalledWith('g1', 'other');
+      expect(repository.removeMember).toHaveBeenCalledWith(
+        'g1',
+        'other',
+        'MEMBER',
+      );
     });
 
     it('refuses an admin removing another admin', async () => {
@@ -431,6 +437,7 @@ describe('GroupsService', () => {
         'g1',
         'other',
         'ADMIN',
+        'MEMBER',
       );
     });
 
@@ -444,14 +451,24 @@ describe('GroupsService', () => {
       expect(repository.setMemberRole).not.toHaveBeenCalled();
     });
 
-    it('reports a member removed after the check as not found', async () => {
+    it('reports a role that changed after the check as a conflict', async () => {
       const { repository, service } = setup();
       repository.getMemberRole.mockImplementation(roles('OWNER', 'MEMBER'));
       repository.setMemberRole.mockResolvedValue(null);
 
       await expect(
         service.changeMemberRole('g1', user, 'other', 'ADMIN'),
-      ).rejects.toBeInstanceOf(NotFoundException);
+      ).rejects.toBeInstanceOf(ConflictException);
+    });
+
+    it('reports a removal that matched nobody as a conflict', async () => {
+      const { repository, service } = setup();
+      repository.getMemberRole.mockImplementation(roles('ADMIN', 'MEMBER'));
+      repository.removeMember.mockResolvedValue(false);
+
+      await expect(
+        service.removeMember('g1', user, 'other'),
+      ).rejects.toBeInstanceOf(ConflictException);
     });
 
     it('reports a new owner who left after the check as not found', async () => {
@@ -505,7 +522,9 @@ describe('GroupsService', () => {
 
     await service.leaveGroup('g1', 'u1');
 
-    expect(repository.removeMember).toHaveBeenCalledWith('g1', 'u1');
+    expect(repository.removeMember).toHaveBeenCalledWith('g1', 'u1', {
+      not: 'OWNER',
+    });
   });
 
   it('lets an admin leave too', async () => {
@@ -514,7 +533,19 @@ describe('GroupsService', () => {
 
     await service.leaveGroup('g1', 'u1');
 
-    expect(repository.removeMember).toHaveBeenCalledWith('g1', 'u1');
+    expect(repository.removeMember).toHaveBeenCalledWith('g1', 'u1', {
+      not: 'OWNER',
+    });
+  });
+
+  it('reports a leave that matched nobody as a conflict', async () => {
+    const { repository, service } = setup();
+    repository.getMemberRole.mockResolvedValue('MEMBER');
+    repository.removeMember.mockResolvedValue(false);
+
+    await expect(service.leaveGroup('g1', 'u1')).rejects.toBeInstanceOf(
+      ConflictException,
+    );
   });
 
   it('keeps the owner in the group', async () => {

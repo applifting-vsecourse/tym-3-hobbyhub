@@ -142,7 +142,82 @@ describeDb('group membership', () => {
     const stranger = await createUser();
 
     await expect(
-      repository.setMemberRole(groupId, stranger, 'ADMIN'),
+      repository.setMemberRole(groupId, stranger, 'ADMIN', 'MEMBER'),
     ).resolves.toBeNull();
+  });
+
+  // #366: the write matches the role the service saw. A removal decided for a
+  // plain member must not delete the one who became the owner meanwhile.
+  describe('writes that match the role the service saw', () => {
+    const ownerAndMember = async (): Promise<{
+      owner: string;
+      member: string;
+    }> => {
+      const owner = await createUser();
+      const member = await createUser();
+      await prisma.groupMembership.createMany({
+        data: [
+          { groupId, userId: owner, role: GroupRole.OWNER },
+          { groupId, userId: member, role: GroupRole.MEMBER },
+        ],
+      });
+      return { owner, member };
+    };
+
+    it('does not remove the new owner when a hand-over was faster', async () => {
+      const { owner, member } = await ownerAndMember();
+      await repository.transferOwnership(groupId, owner, member);
+
+      // The admin's removal was decided while `member` was a plain member.
+      await expect(
+        repository.removeMember(groupId, member, GroupRole.MEMBER),
+      ).resolves.toBe(false);
+
+      await expect(repository.getMemberRole(groupId, member)).resolves.toBe(
+        'OWNER',
+      );
+    });
+
+    it('ends up with exactly one owner when a hand-over and a removal run at once', async () => {
+      const { owner, member } = await ownerAndMember();
+
+      await Promise.all([
+        repository.transferOwnership(groupId, owner, member),
+        repository.removeMember(groupId, member, GroupRole.MEMBER),
+      ]);
+
+      const owners = await prisma.groupMembership.count({
+        where: { groupId, role: GroupRole.OWNER },
+      });
+      // Either the member was removed first and the hand-over reported it, or
+      // the hand-over won and the removal matched nobody: the owner is never
+      // lost along with the member.
+      expect(owners).toBe(1);
+    });
+
+    it('does not change a role that is no longer the one the service saw', async () => {
+      const { owner, member } = await ownerAndMember();
+      await repository.transferOwnership(groupId, owner, member);
+
+      await expect(
+        repository.setMemberRole(groupId, member, 'ADMIN', GroupRole.MEMBER),
+      ).resolves.toBeNull();
+
+      await expect(repository.getMemberRole(groupId, member)).resolves.toBe(
+        'OWNER',
+      );
+    });
+
+    it('does not let the owner leave through the leave path', async () => {
+      const { owner } = await ownerAndMember();
+
+      await expect(
+        repository.removeMember(groupId, owner, { not: GroupRole.OWNER }),
+      ).resolves.toBe(false);
+
+      await expect(repository.getMemberRole(groupId, owner)).resolves.toBe(
+        'OWNER',
+      );
+    });
   });
 });
