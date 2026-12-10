@@ -173,6 +173,9 @@ export function notificationText(
       const until = startsWhen(t, ratingPrompt.deadline, now, locale)
       return t(`notifications.text.${type}.${ratingPrompt.kind}`, { title, until })
     }
+    // #296: leads to the group, where the invitation is accepted or declined.
+    case "GROUP_INVITATION":
+      return t("notifications.text.GROUP_INVITATION", { name, title })
     // #309: until when premium runs, never the amount nor the card.
     case "PREMIUM_PAID":
     case "PREMIUM_RENEWED":

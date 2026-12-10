@@ -4,7 +4,8 @@ import { EmailOutbox } from './email-outbox.interface';
 
 // An outbox without the queue: hands each e-mail to the adapter right away.
 // For the seed, whose sign-ups would otherwise leave rows the running
-// backend's poller then sends to the seeded @example.com addresses.
+// backend's poller then sends to the seeded @example.com addresses. It takes
+// part in no transaction: what it sent stays sent.
 export class ImmediateEmailOutbox implements EmailOutbox {
   constructor(private readonly emailService: EmailService) {}
 

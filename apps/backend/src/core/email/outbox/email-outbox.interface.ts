@@ -1,3 +1,4 @@
+import { Prisma } from '@/generated/prisma/client';
 import { Inject } from '@nestjs/common';
 import { OutgoingEmail } from './email-delivery';
 
@@ -7,7 +8,14 @@ import { OutgoingEmail } from './email-delivery';
  * after a temporary failure. Resolves once the e-mail is safely queued.
  */
 export interface EmailOutbox {
-  enqueue(emails: readonly OutgoingEmail[]): Promise<void>;
+  /**
+   * With `tx`, the e-mails are queued in that transaction: they wait only if
+   * it commits, and it fails if they cannot be queued (#296, ADR-0045).
+   */
+  enqueue(
+    emails: readonly OutgoingEmail[],
+    tx?: Prisma.TransactionClient,
+  ): Promise<void>;
   /**
    * #300, ADR-0034: takes back the e-mails of these notifications that still
    * wait in the queue. One already sent, or being sent, stays.

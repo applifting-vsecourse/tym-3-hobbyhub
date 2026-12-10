@@ -7,10 +7,12 @@ type GroupAdminPanelProps = {
   groupId: string
   /** Waiting requests; undefined while loading. */
   pendingCount: number | undefined
+  /** Opens the invitation sheet (#296); left out for a cancelled group. */
+  onInvite?: () => void
 }
 
 /** What only the group's admins see on its page (F-07.3): the way to the requests. */
-export function GroupAdminPanel({ groupId, pendingCount }: GroupAdminPanelProps) {
+export function GroupAdminPanel({ groupId, pendingCount, onInvite }: GroupAdminPanelProps) {
   const { t } = useTranslation()
 
   return (
@@ -47,6 +49,14 @@ export function GroupAdminPanel({ groupId, pendingCount }: GroupAdminPanelProps)
           {t("groups.manage.requestsLink", { count: pendingCount ?? 0 })}
         </Link>
       </Button>
+      {onInvite ? (
+        <Button
+          variant="outline"
+          onClick={onInvite}
+        >
+          {t("groups.invitation.invite.open")}
+        </Button>
+      ) : null}
     </section>
   )
 }
