@@ -59,7 +59,7 @@ describe('ReportsService', () => {
     repository.create.mockResolvedValue({ id: 'r1', createdAt: NOW });
     repository.getDetail.mockResolvedValue(aDetail);
     repository.assign.mockResolvedValue(true);
-    repository.reopen.mockResolvedValue(true);
+    repository.reopen.mockResolvedValue('REOPENED');
     repository.resolve.mockResolvedValue({
       reporterId: 'u1',
       notifyReporter: true,
@@ -394,6 +394,23 @@ describe('ReportsService', () => {
       });
       expect(repository.reopen).not.toHaveBeenCalled();
     });
+
+    it.each(['CHANGED', 'ANOTHER_OPEN'] as const)(
+      'turns %s into a conflict',
+      async (outcome) => {
+        const { service, repository } = setup();
+        repository.getState.mockResolvedValue({
+          status: 'RESOLVED',
+          assigneeId: 'a2',
+        });
+        repository.reopen.mockResolvedValue(outcome);
+
+        await expect(service.reopen(admin, 'r1')).rejects.toMatchObject({
+          status: 409,
+          response: { violations: [outcome] },
+        });
+      },
+    );
   });
 
   describe('the reports of a user and of an event', () => {

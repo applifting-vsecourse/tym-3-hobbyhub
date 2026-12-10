@@ -325,6 +325,7 @@
       "refused": {
         "ALREADY_ASSIGNED": "The chosen administrator has the report already.",
         "ALREADY_RESOLVED": "The report is resolved already.",
+        "ANOTHER_OPEN": "The reporter has since filed a new report about the same target and it is still open. Carry on with that one.",
         "ASSIGNEE_NOT_ACTIVE": "The chosen administrator no longer has access to the administration.",
         "CHANGED": "A colleague changed the report meanwhile. The page shows where it stands now.",
         "NOT_RESOLVED": "The report is not resolved; there is nothing to reopen."
