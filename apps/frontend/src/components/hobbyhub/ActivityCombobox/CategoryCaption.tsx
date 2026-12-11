@@ -1,5 +1,5 @@
-import type { CategoryGroup } from "@/components/hobbyhub/ActivityCombobox/activityOptions"
 import { CategoryIcon, isCategoryKey } from "@/components/hobbyhub/ActivityIcon"
+import type { CategoryGroup } from "@/lib/activityOptions"
 
 /** The name of the category over its activities, kept quiet. */
 export function CategoryCaption({ category }: { readonly category: CategoryGroup }) {

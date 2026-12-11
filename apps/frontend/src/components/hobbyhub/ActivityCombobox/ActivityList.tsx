@@ -1,11 +1,6 @@
 import { useTranslation } from "react-i18next"
 
 import type { ActivityComboboxOption } from "@/components/hobbyhub/ActivityCombobox"
-import {
-  matchesSearch,
-  type ActivityChoice,
-  type CategoryGroup,
-} from "@/components/hobbyhub/ActivityCombobox/activityOptions"
 import { ActivityRow } from "@/components/hobbyhub/ActivityCombobox/ActivityRow"
 import { CategoryColumns } from "@/components/hobbyhub/ActivityCombobox/CategoryColumns"
 import { CategorySteps } from "@/components/hobbyhub/ActivityCombobox/CategorySteps"
@@ -17,6 +12,7 @@ import {
   CommandInput,
   CommandList,
 } from "@/components/ui/command"
+import { matchesSearch, type ActivityChoice, type CategoryGroup } from "@/lib/activityOptions"
 import { cn } from "@/lib/utils"
 
 type ActivityListProps = {

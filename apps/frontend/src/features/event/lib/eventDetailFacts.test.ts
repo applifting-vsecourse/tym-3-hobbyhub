@@ -2,12 +2,8 @@ import type { TFunction } from "i18next"
 import { describe, expect, it } from "vitest"
 
 import type { EventDetail as EventDetailData } from "@/features/event/api/eventSchemas"
-import {
-  eventState,
-  practicalFacts,
-  statFigures,
-} from "@/features/event/components/EventDetail/eventDetailFacts"
 import { formatContribution } from "@/features/event/lib/eventDateTime"
+import { eventState, practicalFacts, statFigures } from "@/features/event/lib/eventDetailFacts"
 
 const t = ((key: string) => key) as unknown as TFunction
 const NOW = new Date(2026, 9, 22, 8, 0)

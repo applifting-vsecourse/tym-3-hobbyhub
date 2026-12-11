@@ -1,10 +1,10 @@
 import { ChevronRightIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
-import type { CategoryGroup } from "@/components/hobbyhub/ActivityCombobox/activityOptions"
-import { CATEGORY_ROW } from "@/components/hobbyhub/ActivityCombobox/activityOptions"
 import { CategoryIcon, isCategoryKey } from "@/components/hobbyhub/ActivityIcon"
 import { CommandItem } from "@/components/ui/command"
+import type { CategoryGroup } from "@/lib/activityOptions"
+import { CATEGORY_ROW } from "@/lib/activityOptions"
 import { cn } from "@/lib/utils"
 
 type CategoryRowProps = {

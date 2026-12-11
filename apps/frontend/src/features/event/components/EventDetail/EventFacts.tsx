@@ -1,4 +1,4 @@
-import type { EventFact } from "@/features/event/components/EventDetail/eventDetailFacts"
+import type { EventFact } from "@/features/event/lib/eventDetailFacts"
 
 /** The practical facts under the description, label beside value. */
 export function EventFacts({ facts }: { readonly facts: EventFact[] }) {

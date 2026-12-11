@@ -8,10 +8,10 @@ import {
 } from "@/components/hobbyhub/ActivityCombobox"
 import { FilterChip } from "@/components/hobbyhub/FilterChip"
 import type { FilterActivitiesState } from "@/components/hobbyhub/FiltersSheet"
-import { activityLabelOf } from "@/components/hobbyhub/FiltersSheet/filterChoices"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
+import { activityLabelOf } from "@/lib/filterChoices"
 
 type ActivityFilterProps = {
   readonly options: ActivityComboboxOption[]

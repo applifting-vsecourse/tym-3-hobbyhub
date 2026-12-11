@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import {
-  activityLabelOf,
-  datePresets,
-  groupSortChoices,
-  isSameRange,
-} from "@/components/hobbyhub/FiltersSheet/filterChoices"
+import { activityLabelOf, datePresets, groupSortChoices, isSameRange } from "@/lib/filterChoices"
 
 const WEEK = { dateFrom: "2026-12-09", dateTo: "2026-12-13" }
 const WEEKEND = { dateFrom: "2026-12-12", dateTo: "2026-12-13" }

@@ -7,9 +7,9 @@ import {
   thisWeekRange,
   type DateRange,
 } from "@/components/hobbyhub/filterDateRanges"
-import { datePresets, isSameRange } from "@/components/hobbyhub/FiltersSheet/filterChoices"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { datePresets, isSameRange } from "@/lib/filterChoices"
 
 type DateFilterProps = {
   readonly value: DateRange

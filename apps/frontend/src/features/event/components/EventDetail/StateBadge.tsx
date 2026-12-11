@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next"
 
 import { StatusBadge } from "@/components/hobbyhub/StatusBadge"
 
-import type { EventState } from "@/features/event/components/EventDetail/eventDetailFacts"
+import type { EventState } from "@/features/event/lib/eventDetailFacts"
 
 export function StateBadge({ state }: { readonly state: Exclude<EventState, "open"> }) {
   const { t } = useTranslation()

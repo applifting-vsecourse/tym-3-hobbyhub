@@ -16,7 +16,7 @@ import {
   toggleChosen,
   unknownOptionsOf,
   wholeCategoryOf,
-} from "@/components/hobbyhub/ActivityCombobox/activityOptions"
+} from "@/lib/activityOptions"
 
 const BALL: ActivityComboboxCategory = { id: "c-ball", name: "Míčové", icon: "ball", order: 2 }
 const MIND: ActivityComboboxCategory = { id: "c-mind", name: "Deskové", icon: "mind", order: 1 }

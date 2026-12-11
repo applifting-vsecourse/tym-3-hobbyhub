@@ -5,8 +5,8 @@ import type {
   FiltersSheetField,
   RANGE_LIMITS,
 } from "@/components/hobbyhub/FiltersSheet"
-import { RANGE_FIELDS } from "@/components/hobbyhub/FiltersSheet/filterChoices"
 import { RangeField } from "@/components/hobbyhub/FiltersSheet/RangeField"
+import { RANGE_FIELDS } from "@/lib/filterChoices"
 
 type RangeFiltersProps = {
   readonly draft: EventFilters

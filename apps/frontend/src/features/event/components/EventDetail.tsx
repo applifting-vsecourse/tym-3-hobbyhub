@@ -5,10 +5,6 @@ import { EventPhoto } from "@/components/hobbyhub/EventPhoto"
 import { eventPhotoSrc } from "@/components/hobbyhub/eventPhotoSource"
 
 import type { EventDetail as EventDetailData } from "@/features/event/api/eventSchemas"
-import {
-  eventState,
-  practicalFacts,
-} from "@/features/event/components/EventDetail/eventDetailFacts"
 import { EventFacts } from "@/features/event/components/EventDetail/EventFacts"
 import { EventHeading } from "@/features/event/components/EventDetail/EventHeading"
 import { EventRatingSection } from "@/features/event/components/EventDetail/EventRatingSection"
@@ -17,6 +13,7 @@ import { EventStateNotes } from "@/features/event/components/EventDetail/EventSt
 import { EventStatsSection } from "@/features/event/components/EventDetail/EventStatsSection"
 import { EventWhenWhere } from "@/features/event/components/EventDetail/EventWhenWhere"
 import { FriendsOnEvent } from "@/features/event/components/FriendsOnEvent"
+import { eventState, practicalFacts } from "@/features/event/lib/eventDetailFacts"
 
 type EventDetailProps = {
   event: EventDetailData

@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next"
 
 import type { EventDetail as EventDetailData } from "@/features/event/api/eventSchemas"
-import type { EventState } from "@/features/event/components/EventDetail/eventDetailFacts"
+import type { EventState } from "@/features/event/lib/eventDetailFacts"
 
 type EventStateNotesProps = {
   readonly event: EventDetailData

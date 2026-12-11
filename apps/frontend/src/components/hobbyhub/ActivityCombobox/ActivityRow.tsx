@@ -1,10 +1,10 @@
 import { CheckIcon } from "lucide-react"
 
 import type { ActivityComboboxOption } from "@/components/hobbyhub/ActivityCombobox"
-import type { ActivityChoice } from "@/components/hobbyhub/ActivityCombobox/activityOptions"
 import { isActivityKey } from "@/components/hobbyhub/ActivityIcon"
 import { ActivityToken } from "@/components/hobbyhub/ActivityToken"
 import { CommandItem } from "@/components/ui/command"
+import type { ActivityChoice } from "@/lib/activityOptions"
 import { cn } from "@/lib/utils"
 
 type ActivityRowProps = {

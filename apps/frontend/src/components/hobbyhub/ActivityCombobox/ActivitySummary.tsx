@@ -1,13 +1,13 @@
 import { useTranslation } from "react-i18next"
 
 import type { ActivityComboboxOption } from "@/components/hobbyhub/ActivityCombobox"
-import type { CategoryGroup } from "@/components/hobbyhub/ActivityCombobox/activityOptions"
 import {
   ActivityIcon,
   CategoryIcon,
   isActivityKey,
   isCategoryKey,
 } from "@/components/hobbyhub/ActivityIcon"
+import type { CategoryGroup } from "@/lib/activityOptions"
 
 type ActivitySummaryProps = {
   readonly selected: ActivityComboboxOption[]

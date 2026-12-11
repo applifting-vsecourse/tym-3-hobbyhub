@@ -5,8 +5,8 @@ import { ActivityIcon, isActivityKey } from "@/components/hobbyhub/ActivityIcon"
 import { StatusBadge } from "@/components/hobbyhub/StatusBadge"
 
 import type { EventDetail as EventDetailData } from "@/features/event/api/eventSchemas"
-import type { EventState } from "@/features/event/components/EventDetail/eventDetailFacts"
 import { StateBadge } from "@/features/event/components/EventDetail/StateBadge"
+import type { EventState } from "@/features/event/lib/eventDetailFacts"
 
 type EventHeadingProps = {
   readonly event: EventDetailData

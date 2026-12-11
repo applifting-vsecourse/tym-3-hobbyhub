@@ -1,7 +1,7 @@
 import type { ActivityComboboxOption } from "@/components/hobbyhub/ActivityCombobox"
-import type { ActivityChoice } from "@/components/hobbyhub/ActivityCombobox/activityOptions"
 import { ActivityRow } from "@/components/hobbyhub/ActivityCombobox/ActivityRow"
 import { CommandGroup } from "@/components/ui/command"
+import type { ActivityChoice } from "@/lib/activityOptions"
 
 /** Unknown ids and options outside any category, listed above the categories. */
 export function LooseActivities({

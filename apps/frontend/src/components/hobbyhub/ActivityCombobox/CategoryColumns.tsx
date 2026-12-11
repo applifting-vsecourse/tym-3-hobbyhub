@@ -1,16 +1,12 @@
 import { useTranslation } from "react-i18next"
 
 import type { ActivityComboboxOption } from "@/components/hobbyhub/ActivityCombobox"
-import {
-  chosenCountIn,
-  type ActivityChoice,
-  type CategoryGroup,
-} from "@/components/hobbyhub/ActivityCombobox/activityOptions"
 import { CategoryActivities } from "@/components/hobbyhub/ActivityCombobox/CategoryActivities"
 import { CategoryCaption } from "@/components/hobbyhub/ActivityCombobox/CategoryCaption"
 import { CategoryRow } from "@/components/hobbyhub/ActivityCombobox/CategoryRow"
 import { LooseActivities } from "@/components/hobbyhub/ActivityCombobox/LooseActivities"
 import { CommandGroup } from "@/components/ui/command"
+import { chosenCountIn, type ActivityChoice, type CategoryGroup } from "@/lib/activityOptions"
 
 type CategoryColumnsProps = {
   readonly categories: CategoryGroup[]

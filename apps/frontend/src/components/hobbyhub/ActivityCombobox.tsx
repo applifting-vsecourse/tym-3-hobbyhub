@@ -2,16 +2,6 @@ import { useId, useMemo, type ComponentProps } from "react"
 import { useTranslation } from "react-i18next"
 
 import { ActivityList } from "@/components/hobbyhub/ActivityCombobox/ActivityList"
-import {
-  groupByCategory,
-  isListedByCategory,
-  sortOptions,
-  toggleCategory,
-  toggleChosen,
-  unknownOptionsOf,
-  wholeCategoryOf,
-  type ActivityChoice,
-} from "@/components/hobbyhub/ActivityCombobox/activityOptions"
 import { ActivitySummary } from "@/components/hobbyhub/ActivityCombobox/ActivitySummary"
 import { useActivityBrowser } from "@/components/hobbyhub/ActivityCombobox/useActivityBrowser"
 import { isCategoryKey } from "@/components/hobbyhub/ActivityIcon"
@@ -28,6 +18,16 @@ import {
 } from "@/components/ui/drawer"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { DESKTOP_QUERY, useMediaQuery } from "@/hooks/useMediaQuery"
+import {
+  groupByCategory,
+  isListedByCategory,
+  sortOptions,
+  toggleCategory,
+  toggleChosen,
+  unknownOptionsOf,
+  wholeCategoryOf,
+  type ActivityChoice,
+} from "@/lib/activityOptions"
 import { cn } from "@/lib/utils"
 
 /** Main category of an activity (ADR-0020), as the activity lookup sends it. */

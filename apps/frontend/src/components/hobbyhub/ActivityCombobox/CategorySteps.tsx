@@ -2,17 +2,17 @@ import { ChevronLeftIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import type { ActivityComboboxOption } from "@/components/hobbyhub/ActivityCombobox"
-import {
-  BACK_ROW,
-  chosenCountIn,
-  type ActivityChoice,
-  type CategoryGroup,
-} from "@/components/hobbyhub/ActivityCombobox/activityOptions"
 import { CategoryActivities } from "@/components/hobbyhub/ActivityCombobox/CategoryActivities"
 import { CategoryRow } from "@/components/hobbyhub/ActivityCombobox/CategoryRow"
 import { LooseActivities } from "@/components/hobbyhub/ActivityCombobox/LooseActivities"
 import { CategoryIcon, isCategoryKey } from "@/components/hobbyhub/ActivityIcon"
 import { CommandGroup, CommandItem } from "@/components/ui/command"
+import {
+  BACK_ROW,
+  chosenCountIn,
+  type ActivityChoice,
+  type CategoryGroup,
+} from "@/lib/activityOptions"
 
 type CategoryStepsProps = {
   readonly categories: CategoryGroup[]

@@ -1,11 +1,7 @@
 import { useState } from "react"
 
 import type { ActivityComboboxOption } from "@/components/hobbyhub/ActivityCombobox"
-import {
-  CATEGORY_ROW,
-  startCategoryOf,
-  type CategoryGroup,
-} from "@/components/hobbyhub/ActivityCombobox/activityOptions"
+import { CATEGORY_ROW, startCategoryOf, type CategoryGroup } from "@/lib/activityOptions"
 
 /**
  * Where the open list is: the search, the category whose activities are shown

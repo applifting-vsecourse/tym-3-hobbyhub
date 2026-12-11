@@ -2,14 +2,14 @@ import type { ReactNode } from "react"
 import { CheckIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
+import { ActivityRow } from "@/components/hobbyhub/ActivityCombobox/ActivityRow"
+import { CommandGroup, CommandItem } from "@/components/ui/command"
 import {
   ALL_ROW,
   isWholeCategory,
   type ActivityChoice,
   type CategoryGroup,
-} from "@/components/hobbyhub/ActivityCombobox/activityOptions"
-import { ActivityRow } from "@/components/hobbyhub/ActivityCombobox/ActivityRow"
-import { CommandGroup, CommandItem } from "@/components/ui/command"
+} from "@/lib/activityOptions"
 import { cn } from "@/lib/utils"
 
 type CategoryActivitiesProps = {

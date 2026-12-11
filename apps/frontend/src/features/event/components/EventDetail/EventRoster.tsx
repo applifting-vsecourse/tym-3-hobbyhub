@@ -6,8 +6,8 @@ import { RosterSeats } from "@/components/hobbyhub/RosterSeats"
 import { YourSeat } from "@/components/hobbyhub/YourSeat"
 
 import type { EventDetail as EventDetailData } from "@/features/event/api/eventSchemas"
-import type { EventState } from "@/features/event/components/EventDetail/eventDetailFacts"
 import { RosterOrganizer } from "@/features/event/components/EventDetail/RosterOrganizer"
+import type { EventState } from "@/features/event/lib/eventDetailFacts"
 
 type EventRosterProps = {
   readonly event: EventDetailData

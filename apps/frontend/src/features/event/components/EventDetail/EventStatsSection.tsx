@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next"
 
 import type { EventDetail as EventDetailData } from "@/features/event/api/eventSchemas"
-import { statFigures } from "@/features/event/components/EventDetail/eventDetailFacts"
+import { statFigures } from "@/features/event/lib/eventDetailFacts"
 
 type EventStatsSectionProps = {
   readonly stats: EventDetailData["stats"]
