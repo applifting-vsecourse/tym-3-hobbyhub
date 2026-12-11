@@ -4,12 +4,15 @@ import { sharp } from './sharp';
 /** Longest side, in pixels, of a profile photo; a cover or event photo may be wider. */
 export const PHOTO_MAX_SIDE_PX = 512;
 export const COVER_MAX_SIDE_PX = 1440;
-const WEBP_QUALITY = 85;
+// The server may encode heavier than the browser did, so a result over the limit
+// is tried again, lighter, before the photo is refused.
+const WEBP_QUALITIES = [85, 70, 55];
 const DATA_URL_PREFIX = 'data:image/';
 const WEBP_PREFIX = 'data:image/webp;base64,';
 // A decompression bomb is a tiny file with a huge canvas; refuse those before
-// sharp allocates for them.
-const MAX_INPUT_PIXELS = 50_000_000;
+// sharp allocates for them. The browser sends at most 1440 px on a side (about
+// 2 MP), so 4 MP leaves room and keeps one request near 16 MB of pixels.
+const MAX_INPUT_PIXELS = 4_000_000;
 
 // The most a profile photo, cover or event photo may weigh after the conversion.
 export const IMAGE_MAX_BYTES = 2 * 1024 * 1024;
@@ -36,15 +39,19 @@ export async function normalizeImage(
   }
   try {
     const source = Buffer.from(image.slice(WEBP_PREFIX.length), 'base64');
-    const webp = await sharp(source, { limitInputPixels: MAX_INPUT_PIXELS })
+    const resized = sharp(source, { limitInputPixels: MAX_INPUT_PIXELS })
       .rotate()
-      .resize(maxSidePx, maxSidePx, { fit: 'inside', withoutEnlargement: true })
-      .webp({ quality: WEBP_QUALITY })
-      .toBuffer();
-    if (webp.length > maxBytes) {
-      return { ok: false, violation: 'IMAGE_TOO_LARGE' };
+      .resize(maxSidePx, maxSidePx, {
+        fit: 'inside',
+        withoutEnlargement: true,
+      });
+    for (const quality of WEBP_QUALITIES) {
+      const webp = await resized.clone().webp({ quality }).toBuffer();
+      if (webp.length <= maxBytes) {
+        return { ok: true, image: `${WEBP_PREFIX}${webp.toString('base64')}` };
+      }
     }
-    return { ok: true, image: `${WEBP_PREFIX}${webp.toString('base64')}` };
+    return { ok: false, violation: 'IMAGE_TOO_LARGE' };
   } catch {
     return { ok: false, violation: 'IMAGE_FORMAT' };
   }

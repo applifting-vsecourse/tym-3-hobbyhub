@@ -309,7 +309,7 @@ export class EventsService {
     // The write repeats the checks that other requests can change meanwhile.
     const result = await this.eventRepository.updateEvent(
       id,
-      await this.withNormalizedImage(data),
+      await this.withNormalizedImage(data, event.imageUrl),
       now,
     );
     if (!result.ok) {
@@ -507,11 +507,14 @@ export class EventsService {
   }
 
   // #370: the photo is stored as the server decoded and wrote it, not as the
-  // client sent it; an id of one of the app's covers passes as it is.
+  // client sent it; an id of one of the app's covers passes as it is. The
+  // photo the event already has is left alone: the edit form sends it back
+  // with every change, and writing it again would wear it down each time.
   private async withNormalizedImage<T extends { imageUrl?: string | null }>(
     data: T,
+    current: string | null = null,
   ): Promise<T> {
-    if (!data.imageUrl) return data;
+    if (!data.imageUrl || data.imageUrl === current) return data;
     const result = await normalizeImage(
       data.imageUrl,
       COVER_MAX_SIDE_PX,

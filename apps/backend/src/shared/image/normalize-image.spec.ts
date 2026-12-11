@@ -52,6 +52,42 @@ describe('normalizeImage', () => {
     expect(result).toEqual({ ok: false, violation: 'IMAGE_TOO_LARGE' });
   });
 
+  it('tries a lighter quality before it calls a picture too large', async () => {
+    const noisy = await sharp({
+      create: {
+        width: 400,
+        height: 400,
+        channels: 3,
+        background: { r: 0, g: 0, b: 0 },
+        noise: { type: 'gaussian', mean: 128, sigma: 40 },
+      },
+    })
+      .webp({ quality: 100 })
+      .toBuffer();
+    const heavy = (await sharp(noisy).webp({ quality: 85 }).toBuffer()).length;
+    const light = (await sharp(noisy).webp({ quality: 55 }).toBuffer()).length;
+    const limit = Math.floor((heavy + light) / 2);
+
+    const result = await normalizeImage(asDataUrl(noisy), 512, limit);
+
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(
+        Buffer.from(result.image.slice(result.image.indexOf(',') + 1), 'base64')
+          .length,
+      ).toBeLessThanOrEqual(limit);
+    }
+  });
+
+  it('refuses a canvas larger than a browser would ever send', async () => {
+    const result = await normalizeImage(
+      asDataUrl(await picture(5000, 1000)),
+      512,
+      MAX_BYTES,
+    );
+    expect(result).toEqual({ ok: false, violation: 'IMAGE_FORMAT' });
+  });
+
   it('refuses nonsense behind the WebP prefix', async () => {
     const nonsense = asDataUrl(Buffer.from('this is not a picture at all'));
     expect(await normalizeImage(nonsense, 512, MAX_BYTES)).toEqual({

@@ -948,6 +948,30 @@ describe('EventsService', () => {
       );
     });
 
+    // The form sends the photo back with every edit; it must not be re-encoded.
+    it('leaves the photo as it is when the edit sends the same one', async () => {
+      const { repository, service } = setup();
+      const photo = 'data:image/webp;base64,AAAA';
+      const event = anEvent({ imageUrl: photo });
+      repository.getEventById.mockResolvedValue(event);
+      repository.updateEvent.mockResolvedValue({
+        ok: true,
+        event,
+        freeSpotsBefore: event.freeSpots,
+      });
+
+      await service.updateEvent(organizer, 'e1', {
+        ...input(),
+        imageUrl: photo,
+      });
+
+      expect(repository.updateEvent).toHaveBeenCalledWith(
+        'e1',
+        expect.objectContaining({ imageUrl: photo }),
+        expect.any(Date),
+      );
+    });
+
     // #320: an edit without groups keeps the event's, which must still fit.
     it('refuses fewer seats outside the app than the kept groups hold', async () => {
       const { repository, service } = setup();
