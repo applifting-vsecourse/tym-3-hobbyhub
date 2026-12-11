@@ -17,10 +17,10 @@ import {
   myToppingsQueryOptions,
   ToppingRefusedError,
 } from "@/features/event-topping/api/eventToppingRequests"
-import { formatDate } from "@/features/event-topping/components/TopEventAction/formatDate"
 import { ToppingState } from "@/features/event-topping/components/TopEventAction/ToppingState"
 import { useStartToppingCheckout } from "@/features/event-topping/hooks/useStartToppingCheckout"
 import { useTopEvent } from "@/features/event-topping/hooks/useTopEvent"
+import { formatDate } from "@/features/event-topping/lib/formatDate"
 
 type TopEventActionProps = {
   readonly event: { id: string; startAt: Date; isTopped: boolean }

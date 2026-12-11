@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { friendsEventsQueryOptions } from "@/features/event/api/friendsEventsQueryOptions"
 import { EventsLoadError } from "@/features/event/components/EventsLoadError"
 import { FriendsEventRows } from "@/features/event/components/FriendsEventRows"
-import type { FriendsEventsProps } from "@/features/event/components/FriendsEvents/friendsEventsProps"
+import type { FriendsEventsProps } from "@/features/event/components/friendsEventsProps"
 
 /**
  * Akce přátel (#226): the upcoming events my friends go to or organize,

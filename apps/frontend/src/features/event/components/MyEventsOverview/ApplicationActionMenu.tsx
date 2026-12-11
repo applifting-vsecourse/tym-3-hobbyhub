@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 
 import type { MyApplication } from "@/features/event/api/myEventsSchemas"
-import type { ApplicationAction } from "@/features/event/components/MyEventsOverview/applicationAction"
+import type { ApplicationAction } from "@/features/event/components/applicationAction"
 
 /** Translation keys of the menu items; a renamed key fails the type-check. */
 const ACTION_LABELS = {

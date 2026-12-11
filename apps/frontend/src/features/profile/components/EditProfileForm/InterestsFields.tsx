@@ -1,8 +1,8 @@
 import { useFormContext } from "react-hook-form"
 import { useTranslation } from "react-i18next"
 
+import type { ActivityOption } from "@/components/hobbyhub/activityOption"
 import { ActivityPicker, type LevelOption } from "@/components/hobbyhub/ActivityPicker"
-import type { ActivityOption } from "@/components/hobbyhub/ActivityPicker/activityOption"
 import { FormField, FormItem, FormMessage } from "@/components/ui/form"
 
 import { ProfileSection } from "@/features/profile/components/ProfileSection"

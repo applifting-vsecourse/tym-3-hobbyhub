@@ -1,5 +1,5 @@
 import { ActivityIcon, isActivityKey } from "@/components/hobbyhub/ActivityIcon"
-import type { ActivityOption } from "@/components/hobbyhub/ActivityPicker/activityOption"
+import type { ActivityOption } from "@/components/hobbyhub/activityOption"
 
 export function ActivityName({ activity, label }: { activity: ActivityOption; label: string }) {
   return (

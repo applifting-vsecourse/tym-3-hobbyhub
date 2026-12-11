@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next"
 import { FiltersPanel } from "@/components/hobbyhub/FiltersPanel"
 import { EMPTY_FILTERS, type EventFilters } from "@/components/hobbyhub/FiltersSheet"
 
-import { describeFilters } from "@/features/design-system/components/describeFilters"
+import { describeFilters } from "@/features/design-system/lib/describeFilters"
 
 /** The same filters open beside the results on a large screen, folded into a strip on demand. */
 export function FiltersPanelDemo() {

@@ -10,7 +10,7 @@ import type {
   EventPromotionState,
   PromotionViolation,
 } from "@/features/event-promotion/api/eventPromotionSchemas"
-import { formatLongDate } from "@/features/event-promotion/components/PromoteEventAction/formatLongDate"
+import { formatLongDate } from "@/features/event-promotion/lib/formatLongDate"
 
 const FACTS: { icon: LucideIcon; key: "who" | "how" | "label" }[] = [
   { icon: Heart, key: "who" },

@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next"
 import { eventKeys } from "@/features/event/api/eventKeys"
 import type { EventListItem } from "@/features/event/api/eventSchemas"
 import type { MyApplication } from "@/features/event/api/myEventsSchemas"
-import type { ApplicationAction } from "@/features/event/components/MyEventsOverview/applicationAction"
+import type { ApplicationAction } from "@/features/event/components/applicationAction"
 import { eventClock, eventDate, eventPlaceAndLevel } from "@/features/event/lib/eventLabels"
 import { CancelParticipationSheet } from "@/features/participation-request/components/CancelParticipationSheet"
 

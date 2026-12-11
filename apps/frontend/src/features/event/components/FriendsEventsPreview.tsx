@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 
 import { friendsEventsQueryOptions } from "@/features/event/api/friendsEventsQueryOptions"
 import { FriendsEventRows } from "@/features/event/components/FriendsEventRows"
-import type { FriendsEventsProps } from "@/features/event/components/FriendsEvents/friendsEventsProps"
+import type { FriendsEventsProps } from "@/features/event/components/friendsEventsProps"
 
 /** #226: how many of the nearest events stand above the friends list. */
 export const FRIENDS_EVENTS_PREVIEW = 3

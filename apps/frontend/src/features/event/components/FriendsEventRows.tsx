@@ -5,7 +5,7 @@ import { eventPhotoOf } from "@/components/hobbyhub/eventPhotoSource"
 import { ScheduleRow } from "@/components/hobbyhub/ScheduleRow"
 
 import type { FriendsEvent } from "@/features/event/api/eventSchemas"
-import type { FriendsEventsProps } from "@/features/event/components/FriendsEvents/friendsEventsProps"
+import type { FriendsEventsProps } from "@/features/event/components/friendsEventsProps"
 import { FriendsOnEvent } from "@/features/event/components/FriendsOnEvent"
 import { eventClock, eventDate, eventMeta } from "@/features/event/lib/eventLabels"
 

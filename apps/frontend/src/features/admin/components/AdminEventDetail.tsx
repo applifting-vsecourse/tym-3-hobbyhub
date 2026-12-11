@@ -5,7 +5,7 @@ import { AdminTable } from "@/components/hobbyhub/AdminTable"
 
 import { adminEventQueryOptions } from "@/features/admin/api/adminQueryOptions"
 import type { AdminEventDetail as Detail } from "@/features/admin/api/adminSchemas"
-import { AdminEventReports } from "@/features/admin/components/AdminEventReports"
+import { AdminEventReports } from "@/features/admin/components/AdminEventDetail/AdminEventReports"
 import { AdminFacts } from "@/features/admin/components/AdminFacts"
 import { AdminLink } from "@/features/admin/components/AdminLink"
 import { AdminSection } from "@/features/admin/components/AdminSection"

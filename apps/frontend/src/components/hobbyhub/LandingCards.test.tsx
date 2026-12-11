@@ -1,13 +1,13 @@
 import { act, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import { CardSeats } from "@/components/hobbyhub/CardSeats"
+import { CardSeats } from "@/components/hobbyhub/CardFoot/CardSeats"
 import { CountdownCard, timeUntil } from "@/components/hobbyhub/CountdownCard"
 import { FreeSeatsLabel } from "@/components/hobbyhub/FreeSeatsLabel"
 import { FriendsGoing } from "@/components/hobbyhub/FriendsGoing"
 import { OrganizerCard } from "@/components/hobbyhub/OrganizerCard"
 import { TicketCard } from "@/components/hobbyhub/TicketCard"
-import { TicketTime } from "@/components/hobbyhub/TicketTime"
+import { TicketTime } from "@/components/hobbyhub/TicketCard/TicketTime"
 
 const seats = { taken: 3, min: 4, max: 6 }
 

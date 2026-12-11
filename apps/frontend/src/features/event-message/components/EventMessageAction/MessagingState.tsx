@@ -6,7 +6,7 @@ import type {
   EventMessageViolation,
   EventMessagingState,
 } from "@/features/event-message/api/eventMessageSchemas"
-import { firstReason } from "@/features/event-message/components/EventMessageAction/firstReason"
+import { firstReason } from "@/features/event-message/lib/firstReason"
 
 export function MessagingState({
   state,

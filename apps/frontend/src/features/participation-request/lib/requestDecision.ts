@@ -110,3 +110,5 @@ export function decisionRefusalMessage(t: TFunction, violations: DecisionRuleVio
       return t(`participationRequests.manage.refused.${refusal}`)
   }
 }
+
+export type RequestDecision = "approve" | "reject"

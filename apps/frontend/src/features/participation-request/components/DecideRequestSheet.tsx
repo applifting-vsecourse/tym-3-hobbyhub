@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 
 import type { PendingRequest } from "@/features/participation-request/api/participationRequestSchemas"
 import { DecideForm } from "@/features/participation-request/components/DecideRequestSheet/DecideForm"
-import type { RequestDecision } from "@/features/participation-request/components/DecideRequestSheet/requestDecision"
+import type { RequestDecision } from "@/features/participation-request/lib/requestDecision"
 
 type DecideRequestSheetProps = {
   /** The request being decided and how; null when the sheet is closed. */

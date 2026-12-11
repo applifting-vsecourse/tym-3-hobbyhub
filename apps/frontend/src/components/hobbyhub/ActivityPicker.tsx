@@ -3,8 +3,8 @@ import { X } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import { ActivityCombobox } from "@/components/hobbyhub/ActivityCombobox"
+import type { ActivityOption } from "@/components/hobbyhub/activityOption"
 import { ActivityName } from "@/components/hobbyhub/ActivityPicker/ActivityName"
-import type { ActivityOption } from "@/components/hobbyhub/ActivityPicker/activityOption"
 import { PopularActivities } from "@/components/hobbyhub/PopularActivities"
 import { Button } from "@/components/ui/button"
 import {

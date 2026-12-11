@@ -11,11 +11,11 @@ import {
   useResolveReport,
 } from "@/features/admin/api/reportMutations"
 import type { AdminReportDetail as Detail } from "@/features/admin/api/reportSchemas"
+import { AssignReportSheet } from "@/features/admin/components/AdminReportDetail/AssignReportSheet"
+import { ResolveReportSheet } from "@/features/admin/components/AdminReportDetail/ResolveReportSheet"
 import { AdminSection } from "@/features/admin/components/AdminSection"
-import { AssignReportSheet } from "@/features/admin/components/AssignReportSheet"
-import { reportStepErrorOf } from "@/features/admin/components/reportSteps"
-import { ResolveReportSheet } from "@/features/admin/components/ResolveReportSheet"
 import { useAdminSession } from "@/features/admin/hooks/useAdminSession"
+import { reportStepErrorOf } from "@/features/admin/lib/reportSteps"
 
 /**
  * #240, #73: take the report over, hand it on, resolve it with a note, or

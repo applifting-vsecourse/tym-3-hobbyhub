@@ -17,7 +17,7 @@ import {
   REPORT_RESOLUTION_NOTE_MAX_LENGTH,
   REPORT_RESOLUTION_NOTE_MIN_LENGTH,
 } from "@/features/admin/api/reportSchemas"
-import { reportStepErrorOf, type StepSheetProps } from "@/features/admin/components/reportSteps"
+import { reportStepErrorOf, type StepSheetProps } from "@/features/admin/lib/reportSteps"
 
 const createResolveSchema = (t: TFunction) =>
   z.object({

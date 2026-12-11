@@ -5,7 +5,7 @@ import { FriendsGoing } from "@/components/hobbyhub/FriendsGoing"
 import type { LandingCardBase } from "@/components/hobbyhub/landingCard"
 import { PromotedMark } from "@/components/hobbyhub/PromotedMark"
 import { Icon } from "@/components/hobbyhub/TicketCard/Icon"
-import { TicketTime } from "@/components/hobbyhub/TicketTime"
+import { TicketTime } from "@/components/hobbyhub/TicketCard/TicketTime"
 import { cn } from "@/lib/utils"
 
 export type TicketCardProps = LandingCardBase & {

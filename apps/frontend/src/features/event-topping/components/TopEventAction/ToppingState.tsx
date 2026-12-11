@@ -5,7 +5,7 @@ import { PremiumAllowance } from "@/components/hobbyhub/PremiumAllowance"
 import { PremiumFacts } from "@/components/hobbyhub/PremiumFacts"
 
 import type { ToppingAllowance } from "@/features/event-topping/api/eventToppingSchemas"
-import { formatDate } from "@/features/event-topping/components/TopEventAction/formatDate"
+import { formatDate } from "@/features/event-topping/lib/formatDate"
 
 const FACTS: { icon: LucideIcon; key: "first" | "until" | "label" }[] = [
   { icon: ArrowUpToLine, key: "first" },

@@ -12,7 +12,6 @@ import { DecisionRefusedError } from "@/features/participation-request/api/decid
 import type { PendingRequest } from "@/features/participation-request/api/participationRequestSchemas"
 import { pendingRequestsQueryOptions } from "@/features/participation-request/api/pendingRequestsQueryOptions"
 import { DecideRequestSheet } from "@/features/participation-request/components/DecideRequestSheet"
-import type { RequestDecision } from "@/features/participation-request/components/DecideRequestSheet/requestDecision"
 import {
   useApproveRequest,
   useRejectRequest,
@@ -23,6 +22,7 @@ import {
   decisionRefusalMessage,
   isFull,
   type ManagedEvent,
+  type RequestDecision,
 } from "@/features/participation-request/lib/requestDecision"
 
 type PendingRequestsProps = {

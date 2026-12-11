@@ -1,5 +1,5 @@
+import { CardSeats } from "@/components/hobbyhub/CardFoot/CardSeats"
 import { ViewerStateBadge } from "@/components/hobbyhub/CardFoot/ViewerStateBadge"
-import { CardSeats } from "@/components/hobbyhub/CardSeats"
 import { FreeSeatsLabel } from "@/components/hobbyhub/FreeSeatsLabel"
 import type { LandingCardBase } from "@/components/hobbyhub/landingCard"
 import { cn } from "@/lib/utils"

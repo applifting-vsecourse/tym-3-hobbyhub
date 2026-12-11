@@ -17,8 +17,8 @@ import type {
   InterestedEvent,
   MyApplication,
 } from "@/features/event/api/myEventsSchemas"
+import type { ApplicationAction } from "@/features/event/components/applicationAction"
 import { EventsLoadError } from "@/features/event/components/EventsLoadError"
-import type { ApplicationAction } from "@/features/event/components/MyEventsOverview/applicationAction"
 import { ApplicationActionMenu } from "@/features/event/components/MyEventsOverview/ApplicationActionMenu"
 import { BADGES } from "@/features/event/components/MyEventsOverview/badges"
 import { InterestedEmpty } from "@/features/event/components/MyEventsOverview/InterestedEmpty"

@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/select"
 
 import { administratorsQueryOptions } from "@/features/admin/api/adminQueryOptions"
-import { reportStepErrorOf, type StepSheetProps } from "@/features/admin/components/reportSteps"
+import { reportStepErrorOf, type StepSheetProps } from "@/features/admin/lib/reportSteps"
 
 const createAssignSchema = (t: TFunction) =>
   z.object({ administratorId: z.string().min(1, t("admin.reports.assign.pickRequired")) })

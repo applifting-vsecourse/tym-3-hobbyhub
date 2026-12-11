@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next"
 import { EMPTY_FILTERS, FiltersSheet, type EventFilters } from "@/components/hobbyhub/FiltersSheet"
 import { SearchField } from "@/components/hobbyhub/SearchField"
 
-import { describeFilters } from "@/features/design-system/components/describeFilters"
+import { describeFilters } from "@/features/design-system/lib/describeFilters"
 
 // Made-up counts so the button label reacts to the draft, as it will with real data.
 function sampleCount(filters: EventFilters) {

@@ -13,13 +13,13 @@ import {
   eventMessagingQueryOptions,
 } from "@/features/event-message/api/eventMessageRequests"
 import type { EventMessageViolation } from "@/features/event-message/api/eventMessageSchemas"
-import { firstReason } from "@/features/event-message/components/EventMessageAction/firstReason"
 import { MessagingState } from "@/features/event-message/components/EventMessageAction/MessagingState"
 import {
   EventMessageForm,
   type EventMessageValues,
 } from "@/features/event-message/components/EventMessageForm"
 import { useSendEventMessage } from "@/features/event-message/hooks/useSendEventMessage"
+import { firstReason } from "@/features/event-message/lib/firstReason"
 
 /**
  * #329, ADR-0040: "Zpráva účastníkům" beside the participants: the organizer,

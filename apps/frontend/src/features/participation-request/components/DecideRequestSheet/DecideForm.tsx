@@ -18,7 +18,7 @@ import {
 import { Textarea } from "@/components/ui/textarea"
 
 import { PARTICIPATION_REQUEST_DECISION_MESSAGE_MAX } from "@/features/participation-request/api/participationRequestSchemas"
-import type { RequestDecision } from "@/features/participation-request/components/DecideRequestSheet/requestDecision"
+import type { RequestDecision } from "@/features/participation-request/lib/requestDecision"
 
 // Characters as the server and the database count them: code points.
 const charCount = (value: string) => [...value].length
