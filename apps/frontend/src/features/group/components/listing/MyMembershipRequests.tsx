@@ -15,7 +15,7 @@ import type {
   MyMembershipRequest,
   MyMembershipRequestSection,
 } from "@/features/group/api/membershipRequestSchemas"
-import { GroupGrid } from "@/features/group/components/GroupGrid"
+import { GroupGrid } from "@/features/group/components/listing/GroupGrid"
 import { useWithdrawMembershipRequest } from "@/features/group/hooks/useMembershipRequestMutations"
 
 const BADGES: Record<MyMembershipRequest["status"], Status> = {

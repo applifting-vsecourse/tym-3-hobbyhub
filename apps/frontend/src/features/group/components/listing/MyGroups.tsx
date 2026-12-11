@@ -9,7 +9,7 @@ import {
   nearbyGroupsQueryOptions,
 } from "@/features/group/api/groupListQueryOptions"
 import { GroupCard, type ActivityLabel } from "@/features/group/components/GroupCard"
-import { GroupGrid } from "@/features/group/components/GroupGrid"
+import { GroupGrid } from "@/features/group/components/listing/GroupGrid"
 
 const linkClassName = "text-primary underline-offset-4 hover:underline"
 

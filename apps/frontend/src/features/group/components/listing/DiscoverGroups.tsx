@@ -12,7 +12,7 @@ import type { DiscoverGroupsFilters } from "@/features/group/api/groupKeys"
 import { discoverGroupsQueryOptions } from "@/features/group/api/groupListQueryOptions"
 import type { Group } from "@/features/group/api/groupSchemas"
 import { GroupCard, type ActivityLabel } from "@/features/group/components/GroupCard"
-import { GroupGrid } from "@/features/group/components/GroupGrid"
+import { GroupGrid } from "@/features/group/components/listing/GroupGrid"
 
 type DiscoverGroupsProps = {
   /** The signed-in user, or null for a visitor, who sees every public group. */
