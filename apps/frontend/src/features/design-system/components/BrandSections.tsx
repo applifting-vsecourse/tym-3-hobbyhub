@@ -10,7 +10,8 @@ import {
 import { ActivityToken } from "@/components/hobbyhub/ActivityToken"
 import { Logo } from "@/components/hobbyhub/Logo"
 
-import { Example, ShowcaseSection } from "@/features/design-system/components/ShowcaseSection"
+import { Example } from "@/features/design-system/components/Example"
+import { ShowcaseSection } from "@/features/design-system/components/ShowcaseSection"
 
 export function BrandSections() {
   const { t } = useTranslation()

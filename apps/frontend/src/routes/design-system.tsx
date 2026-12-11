@@ -9,7 +9,7 @@ import { BrandSections } from "@/features/design-system/components/BrandSections
 import { ControlSections } from "@/features/design-system/components/ControlSections"
 import { DomainSections } from "@/features/design-system/components/DomainSections"
 import { FoundationSections } from "@/features/design-system/components/FoundationSections"
-import { SheetSection } from "@/features/design-system/components/SheetDemos"
+import { SheetSection } from "@/features/design-system/components/SheetSection"
 
 export const Route = createFileRoute("/design-system")({
   component: DesignSystemPage,

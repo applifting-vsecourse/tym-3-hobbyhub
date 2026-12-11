@@ -1,23 +1,22 @@
-import { useState } from "react"
 import { toast } from "sonner"
 
 import deskovkyPhoto from "@/assets/event-photos/deskovky.jpg"
 import florbalPhoto from "@/assets/event-photos/florbal.jpg"
 import volejbalPhoto from "@/assets/event-photos/volejbal.jpg"
 import vyletPhoto from "@/assets/event-photos/vylet.jpg"
-import { AddressSearch } from "@/components/hobbyhub/AddressSearch"
 import { AdminTable } from "@/components/hobbyhub/AdminTable"
 import { ApproximateAreaMark } from "@/components/hobbyhub/ApproximateAreaMark"
-import { BottomNav } from "@/components/hobbyhub/BottomNav"
 import { ChatShare } from "@/components/hobbyhub/ChatShare"
 import { CountdownCard } from "@/components/hobbyhub/CountdownCard"
 import { EventCard } from "@/components/hobbyhub/EventCard"
+import { EventClusterPin } from "@/components/hobbyhub/EventClusterPin"
 import { EventDetailCard } from "@/components/hobbyhub/EventDetailCard"
 import { EventPhoto } from "@/components/hobbyhub/EventPhoto"
-import { EventClusterPin, EventPin } from "@/components/hobbyhub/EventPin"
-import { FreeSeatsLabel, RosterSummary } from "@/components/hobbyhub/FreeSeats"
+import { EventPin } from "@/components/hobbyhub/EventPin"
+import { FreeSeatsLabel } from "@/components/hobbyhub/FreeSeatsLabel"
 import { FriendsGoing } from "@/components/hobbyhub/FriendsGoing"
-import { GroupClusterPin, GroupPin } from "@/components/hobbyhub/GroupPin"
+import { GroupClusterPin } from "@/components/hobbyhub/GroupClusterPin"
+import { GroupPin } from "@/components/hobbyhub/GroupPin"
 import { GroupRow } from "@/components/hobbyhub/GroupRow"
 import { Hero } from "@/components/hobbyhub/Hero"
 import { JoinRequestCard } from "@/components/hobbyhub/JoinRequestCard"
@@ -27,18 +26,22 @@ import { OrganizerCard } from "@/components/hobbyhub/OrganizerCard"
 import { RatingScore } from "@/components/hobbyhub/RatingScore"
 import { RosterRow } from "@/components/hobbyhub/RosterRow"
 import { RosterSeats } from "@/components/hobbyhub/RosterSeats"
+import { RosterSummary } from "@/components/hobbyhub/RosterSummary"
 import { ScheduleRow } from "@/components/hobbyhub/ScheduleRow"
 import { Seat } from "@/components/hobbyhub/Seat"
 import { SeatMeter } from "@/components/hobbyhub/SeatMeter"
-import { StarRatingInput } from "@/components/hobbyhub/StarRatingInput"
 import { StatusBadge } from "@/components/hobbyhub/StatusBadge"
 import { TicketCard } from "@/components/hobbyhub/TicketCard"
 import { YourSeat } from "@/components/hobbyhub/YourSeat"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 
-import { ShareEventDemo } from "@/features/design-system/components/SheetDemos"
-import { Example, ShowcaseSection } from "@/features/design-system/components/ShowcaseSection"
+import { AddressSearchExample } from "@/features/design-system/components/DomainSections/AddressSearchExample"
+import { BottomNavExample } from "@/features/design-system/components/DomainSections/BottomNavExample"
+import { RatingInputDemo } from "@/features/design-system/components/DomainSections/RatingInputDemo"
+import { Example } from "@/features/design-system/components/Example"
+import { ShareEventDemo } from "@/features/design-system/components/ShareEventDemo"
+import { ShowcaseSection } from "@/features/design-system/components/ShowcaseSection"
 
 const ADMIN_TABLE_EXAMPLE = [
   { name: "Jana Nováková", email: "jana@example.com", isBlocked: false },
@@ -62,57 +65,6 @@ const LOADER_VARIANTS: { variant: LoaderVariant; usage: string }[] = [
 ]
 
 const notify = (message: string) => () => toast(message)
-
-function AddressSearchExample() {
-  const [address, setAddress] = useState("")
-  return (
-    <div className="w-full max-w-sm">
-      <AddressSearch
-        isStreetAllowed
-        value={address}
-        onSelect={(picked) => setAddress(picked.label)}
-        placeholder="Najít adresu"
-      />
-    </div>
-  )
-}
-
-function BottomNavExample() {
-  return (
-    <div className="w-full max-w-sm overflow-hidden rounded-lg border border-border bg-background">
-      <BottomNav
-        active="discover"
-        isSignedIn
-        hasNewRequests
-      />
-    </div>
-  )
-}
-
-function RatingInputDemo() {
-  const [stars, setStars] = useState<number | null>(null)
-  return (
-    <Example
-      label="Zadání hvězdiček"
-      className="flex-col items-start gap-2"
-    >
-      <span
-        id="rating-input-demo"
-        className="typo-label-lg text-foreground"
-      >
-        Jak se ti akce líbila?
-      </span>
-      <StarRatingInput
-        value={stars}
-        onValueChange={setStars}
-        aria-labelledby="rating-input-demo"
-      />
-      <span className="typo-small text-muted-foreground">
-        {stars === null ? "Nic nevybráno" : `Vybráno ${stars} z 5`}
-      </span>
-    </Example>
-  )
-}
 
 // Two hours from when the page was opened, so the countdown runs.
 const COUNTDOWN_DEMO_START = new Date(Date.now() + 2 * 60 * 60 * 1000)
