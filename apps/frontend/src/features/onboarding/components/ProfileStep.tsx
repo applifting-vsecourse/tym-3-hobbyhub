@@ -17,11 +17,9 @@ import { useRevalidateOnLanguageChange } from "@/hooks/useRevalidateOnLanguageCh
 import { PhotoError, toWebpDataUrl, type PhotoProblem } from "@/lib/webpImage"
 
 import type { Onboarding, SaveProfileInput } from "@/features/onboarding/api/onboardingSchemas"
-import {
-  OnboardingStepLayout,
-  SaveError,
-  StepActions,
-} from "@/features/onboarding/components/OnboardingStepLayout"
+import { OnboardingStepLayout } from "@/features/onboarding/components/OnboardingStepLayout"
+import { SaveError } from "@/features/onboarding/components/SaveError"
+import { StepActions } from "@/features/onboarding/components/StepActions"
 import { BIO_MAX_LENGTH } from "@/features/onboarding/lib/onboardingLimits"
 
 // Built per render so validation messages follow the current language.

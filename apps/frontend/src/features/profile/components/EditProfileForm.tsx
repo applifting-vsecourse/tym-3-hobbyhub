@@ -7,7 +7,8 @@ import { useTranslation } from "react-i18next"
 
 import { ROUTES } from "@/app/routes"
 import { AppForm } from "@/components/form/AppForm"
-import type { ActivityOption, LevelOption } from "@/components/hobbyhub/ActivityPicker"
+import type { LevelOption } from "@/components/hobbyhub/ActivityPicker"
+import type { ActivityOption } from "@/components/hobbyhub/ActivityPicker/activityOption"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { useNicknameAvailability } from "@/hooks/useNicknameAvailability"
@@ -19,13 +20,11 @@ import {
   nicknameRefusalOf,
 } from "@/features/profile/api/nicknameRefusal"
 import type { Profile } from "@/features/profile/api/profileSchemas"
-import {
-  FriendVisibilityFields,
-  InterestsFields,
-  LocationFields,
-  PrivateFields,
-  PublicFields,
-} from "@/features/profile/components/EditProfileFields"
+import { FriendVisibilityFields } from "@/features/profile/components/FriendVisibilityFields"
+import { InterestsFields } from "@/features/profile/components/InterestsFields"
+import { LocationFields } from "@/features/profile/components/LocationFields"
+import { PrivateFields } from "@/features/profile/components/PrivateFields"
+import { PublicFields } from "@/features/profile/components/PublicFields"
 import {
   useUpdateInterests,
   useUpdateLocation,

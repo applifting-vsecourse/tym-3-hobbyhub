@@ -54,11 +54,9 @@ import {
   type RequestSheetStep,
 } from "@/features/participation-request/components/ParticipationRequestSheet"
 import { decisionMessageOf, ownSeatView } from "@/features/participation-request/lib/joinPanel"
-import {
-  PromoteEventOffer,
-  PromotionTeaser,
-  TopEventOffer,
-} from "@/features/premium/components/PremiumFeatureOffers"
+import { PromoteEventOffer } from "@/features/premium/components/PromoteEventOffer"
+import { PromotionTeaser } from "@/features/premium/components/PromotionTeaser"
+import { TopEventOffer } from "@/features/premium/components/TopEventOffer"
 import { useSubscription } from "@/features/premium/hooks/usePremium"
 import {
   clearPremiumReturn,
