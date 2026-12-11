@@ -75,25 +75,25 @@ list_branch_only() { comm -13 <(echo "$base_migrations") <(list_worktree); }
 prisma() { (cd apps/backend && pnpm exec prisma "$@"); }
 
 # Drops the local database, replays every migration in the folder and checks
-# that the result is schema.prisma. `migrate reset` also runs the seed; a seed
-# failure alone does not fail the check, a migration failure does.
-# Returns 1 when the migrations themselves are at fault (the fallback may
-# help); stops the script when the replay could not run at all.
+# that the result is schema.prisma. Returns 1 when the migrations themselves
+# are at fault (the fallback may help). Any other failure of the reset stops
+# the script: the database was then not replayed from scratch, and checking it
+# as it is could pass on a database migrated long ago.
 replay_and_diff() {
-  local status_output diff_status=0
+  local reset_log diff_status=0
+  reset_log="$(mktemp)"
   step "Replaying every migration into an empty local database"
-  if ! prisma migrate reset --force; then
-    echo "  (reset reported an error; checking whether every migration applied)"
-  fi
-  if ! status_output="$(prisma migrate status 2>&1)"; then
-    echo "$status_output"
-    if grep -qE 'migrations? have failed' <<< "$status_output"; then
+  # `migrate reset` also runs the seed (prisma.config.ts).
+  if ! prisma migrate reset --force 2>&1 | tee "$reset_log"; then
+    if grep -qiE 'migration failed to apply|P3018' "$reset_log"; then
+      rm -f "$reset_log"
       echo "  FAILED: a migration does not apply (see the error above)"
       return 1
     fi
-    die "the migrations could not be replayed, though none of them failed (see above). Fix that, then run the script again; renamed migrations stay renamed."
+    rm -f "$reset_log"
+    die "prisma migrate reset failed, and not on a migration (see above): Postgres down, Prisma refusing the reset, or the seed failing. Nothing is verified. Fix that, then run the script again; renamed migrations stay renamed."
   fi
-  echo "$status_output"
+  rm -f "$reset_log"
 
   step "Checking that the migrated database matches schema.prisma"
   # --exit-code: 0 = no diff, 2 = diff, 1 = error
@@ -234,6 +234,23 @@ fi
 
 tmp_root="${TMPDIR:-/tmp}"
 backup_dir="$(mktemp -d "${tmp_root%/}/rebase-migrations.XXXXXX")"
+
+# Lists every hand-written statement of the deleted migrations that no
+# migration has now. Runs right after Prisma generated the new migration and,
+# as a trap, whenever the script ends before that, so a failing later step
+# never hides what was lost.
+missing=0
+lost_sql_reported=0
+report_lost_sql() {
+  (( lost_sql_reported )) && return 0
+  lost_sql_reported=1
+  [[ -n "$branch_only" ]] || return 0
+  step "Looking for hand-written SQL that no migration has now"
+  node scripts/find-missing-migration-sql.js "$MIGRATIONS_DIR" "$backup_dir"/*/migration.sql || missing=$?
+  echo "  (copies of the deleted migrations: $backup_dir)"
+}
+trap report_lost_sql EXIT
+
 if [[ -n "$branch_only" ]]; then
   step "Deleting branch-only migrations (copies in $backup_dir)"
   while IFS= read -r dir; do
@@ -263,6 +280,7 @@ if [[ -n "$new_migration" ]]; then
 else
   echo "  Prisma created no migration: schema.prisma already matches $BASE_REF after the deletions."
 fi
+report_lost_sql
 
 step "Seeding"
 pnpm --filter backend seed
@@ -275,12 +293,7 @@ echo "  database schema == schema.prisma"
 final_checks
 
 # ---------- 4. report what Prisma could not write ----------
-step "Looking for hand-written SQL the new migration lacks"
-missing=0
-if [[ -n "$branch_only" ]]; then
-  node scripts/find-missing-migration-sql.js "$MIGRATIONS_DIR" "$backup_dir"/*/migration.sql || missing=$?
-  (( missing == 0 || missing == 3 )) || die "could not compare the migrations"
-fi
+(( missing == 0 || missing == 3 )) || die "could not compare the migrations (see above)"
 
 if (( missing == 0 )); then
   step "Done"
@@ -302,9 +315,10 @@ else
   where="a new migration: pnpm backend prisma:migrations:generate $NAME"
 fi
 cat <<MSG
-The statements listed above were in the deleted migrations and no migration
-has them now; Prisma cannot generate them. For each one still needed, copy it from
-the old SQL in $backup_dir into
+The hand-written statements listed under "Looking for hand-written SQL" were
+in the deleted migrations and no migration has them now; Prisma cannot
+generate them. For each one still needed, copy it from the old SQL in
+$backup_dir into
   $where
 adjusted to the tables as they are now. Then run this script again: it renames
 nothing and only replays and checks the migrations.

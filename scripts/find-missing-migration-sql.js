@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ============================================================
-// List the SQL statements of old migrations that no migration in
-// the migrations folder contains any more.
+// List the hand-written SQL statements of old migrations that no
+// migration in the migrations folder contains any more.
 //
 // `prisma migrate dev` writes only what schema.prisma describes.
 // CHECK constraints, partial indexes, views, functions and data
@@ -9,7 +9,8 @@
 // has to regenerate a branch migration, they are gone. This prints
 // each of them, so they can be added back to the new migration.
 // A statement some migration in the folder still has (the new one,
-// or one on main that did the same) is not missing.
+// or one on main that did the same) is not missing, and neither is
+// DDL Prisma writes itself: the new migration has it in its own form.
 //
 // Usage:
 //   node scripts/find-missing-migration-sql.js <migrations-dir> <old.sql>...
@@ -103,7 +104,29 @@ function checkExpressions(statement) {
   return expressions;
 }
 
-// One line saying what the statement is, in the words a reviewer looks for.
+// The text inside the parentheses that open at `open`, nested ones included.
+function balanced(text, open) {
+  let depth = 0;
+  for (let end = open; end < text.length; end += 1) {
+    if (text[end] === '(') depth += 1;
+    if (text[end] === ')') depth -= 1;
+    if (depth === 0) return text.slice(open + 1, end);
+  }
+  return text.slice(open + 1);
+}
+
+// An index on an expression (`lower("name")`) rather than on plain columns.
+function isExpressionIndex(statement) {
+  const on = statement.match(
+    /^CREATE (?:UNIQUE )?INDEX .*? ON \S+?\s*(?:USING \S+\s*)?\(/i,
+  );
+  return on !== null && balanced(statement, on[0].length - 1).includes('(');
+}
+
+// One line saying what a hand-written statement is, in the words a reviewer
+// looks for; null for the DDL Prisma writes itself from schema.prisma (tables,
+// columns, keys, plain indexes, enums), which the new migration has in its own
+// form, e.g. a CREATE TABLE and a later ADD COLUMN merged into one CREATE TABLE.
 function describe(statement) {
   const checks = checkExpressions(statement);
   if (checks.length > 0) {
@@ -118,18 +141,55 @@ function describe(statement) {
   );
   if (partialIndex)
     return `partial index ${partialIndex[1]} WHERE ${preview(partialIndex[2])}`;
+  if (isExpressionIndex(statement))
+    return `expression index: ${preview(statement)}`;
   const view = statement.match(
-    /^CREATE (?:OR REPLACE )?(?:MATERIALIZED )?VIEW (\S+)/i,
+    /^(CREATE (?:OR REPLACE )?|DROP )(?:MATERIALIZED )?VIEW (?:IF EXISTS )?(\S+)/i,
   );
-  if (view) return `view ${view[1]}`;
+  if (view)
+    return `${/^DROP/i.test(view[1]) ? 'drop of view' : 'view'} ${view[2]}`;
   const routine = statement.match(
-    /^CREATE (?:OR REPLACE )?(FUNCTION|PROCEDURE|TRIGGER) (\S+?)(?:\(|\s|$)/i,
+    /^(CREATE (?:OR REPLACE )?|DROP )(FUNCTION|PROCEDURE|TRIGGER) (?:IF EXISTS )?(\S+?)(?:\(|\s|$)/i,
   );
-  if (routine) return `${routine[1].toLowerCase()} ${routine[2]}`;
+  if (routine) {
+    const kind = routine[2].toLowerCase();
+    return `${/^DROP/i.test(routine[1]) ? `drop of ${kind}` : kind} ${routine[3]}`;
+  }
+  // Prisma drops and re-adds instead of renaming; a rename keeps the data.
+  if (
+    /^ALTER TABLE \S+ RENAME (COLUMN |TO )|^ALTER TYPE \S+ RENAME VALUE/i.test(
+      statement,
+    )
+  ) {
+    return `rename: ${preview(statement)}`;
+  }
+  // Prisma converts a column type only as "col"::text::"new_type".
+  const using = statement.match(/\bUSING (\(.*)$/i);
+  if (
+    using &&
+    /\bALTER COLUMN\b/i.test(statement) &&
+    !/^\("[^"]+"::text::"[^"]+"\)$/.test(using[1])
+  ) {
+    return `type conversion: ${preview(statement)}`;
+  }
   if (/^DO\b/i.test(statement)) return `DO block: ${preview(statement)}`;
-  if (/^(INSERT|UPDATE|DELETE|WITH)\b/i.test(statement))
+  if (/^CREATE (TEMP|TEMPORARY) TABLE\b/i.test(statement)) {
     return `data step: ${preview(statement)}`;
-  return `statement: ${preview(statement)}`;
+  }
+  if (/^(INSERT|UPDATE|DELETE|WITH|MERGE|TRUNCATE|COPY)\b/i.test(statement)) {
+    return `data step: ${preview(statement)}`;
+  }
+  if (
+    /^(CREATE EXTENSION|COMMENT ON|GRANT|REVOKE|CREATE POLICY)\b/i.test(
+      statement,
+    )
+  ) {
+    return `statement: ${preview(statement)}`;
+  }
+  if (/\b(ENABLE|DISABLE|FORCE) ROW LEVEL SECURITY\b/i.test(statement)) {
+    return `statement: ${preview(statement)}`;
+  }
+  return null;
 }
 
 function main() {
@@ -150,19 +210,19 @@ function main() {
   );
   let missingCount = 0;
   for (const oldFile of oldFiles) {
-    const missing = splitStatements(fs.readFileSync(oldFile, 'utf8')).filter(
-      (statement) => !known.has(statement),
-    );
+    const missing = splitStatements(fs.readFileSync(oldFile, 'utf8'))
+      .filter((statement) => !known.has(statement))
+      .map(describe)
+      .filter(Boolean);
     if (missing.length === 0) continue;
     missingCount += missing.length;
     console.log(`From ${oldFile}:`);
-    for (const statement of missing)
-      console.log(`  missing ${describe(statement)}`);
+    for (const description of missing) console.log(`  missing ${description}`);
   }
 
   if (missingCount === 0) {
     console.log(
-      'Every statement of the old migrations is still in a migration.',
+      'Every hand-written statement of the old migrations is still in a migration.',
     );
     return;
   }
