@@ -184,6 +184,15 @@ export default [
     },
   },
   {
+    // One component per file, named after it (CLAUDE.md). A test keeps its
+    // small harness components next to the test that drives them.
+    files: ["src/**/*.tsx"],
+    ignores: ["src/**/*.test.tsx", "src/test/**"],
+    rules: {
+      "react/no-multi-comp": "warn",
+    },
+  },
+  {
     // User-facing text lives in src/i18n/locales, not in components. A warning
     // for now: untranslated screens are moved over one PR at a time.
     files: ["src/**/*.tsx"],
