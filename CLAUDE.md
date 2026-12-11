@@ -63,7 +63,7 @@ Who acts comes from the session (`@User()`), never from the request body: the or
 
 ### Folders follow topics
 
-A folder of components that grows past about ten splits into lowercase topic folders, keeping at its top only what several topics use: `components/hobbyhub/` (`seats/`, `map/`…) and the `event`, `admin` and `group` features are split (`features/event/components/form/`); a flat feature folder past the mark (today `auth`, `participation-request`, `friendship`) is split by the PR that next adds a component to it. A PascalCase folder holds one component's own parts, next to its file; `components/Header/` and `components/Error/` are older exceptions. Imports name the file, never an `index.ts`.
+A folder of components that grows past about ten splits into lowercase topic folders, keeping at its top only what several topics use or what fits none of them (`Loader`, `Logo`, `AdminTable`, `ShareEventSheet` with its `ChatShare`; a demo on `/design-system` is not a use): `components/hobbyhub/` (`seats/`, `map/`…) and the `event`, `admin` and `group` features are split (`features/event/components/form/`); a flat feature folder past the mark (today `auth`, `participation-request`, `friendship`) is split by the PR that next adds a component to it. A PascalCase folder holds one component's own parts, next to its file; `components/Header/` and `components/Error/` are older exceptions. Imports name the file, never an `index.ts`.
 
 ### A component does one thing
 
