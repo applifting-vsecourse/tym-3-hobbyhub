@@ -16,6 +16,7 @@ import {
   DecidedStatus,
   DecisionRuleViolation,
   decisionRuleViolations,
+  emailsOrganizersOfNewRequest,
   EventApplicationFacts,
   JoinRuleViolation,
   joinRuleViolations,
@@ -183,9 +184,11 @@ export class ParticipationRequestsService {
     if (!request) throw violationsError(['ALREADY_REQUESTED']);
     // F-09.2: the organizers have a decision to make (ADR-0015). A seat taken
     // at once (automatic approval) is no request to decide, so it is not one.
+    // #371: asked again right after withdrawing, without another e-mail.
     await this.notificationsService.notifyNewParticipationRequest({
       event,
       applicant: user,
+      withEmail: emailsOrganizersOfNewRequest(requests, now),
     });
     return request;
   }
