@@ -1,21 +1,14 @@
 import { useQuery } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
 
-import { AdminTable } from "@/components/hobbyhub/AdminTable"
-import { Badge } from "@/components/ui/badge"
-
-import {
-  adminUserEventsQueryOptions,
-  adminUserQueryOptions,
-} from "@/features/admin/api/adminQueryOptions"
-import type { AdminEvent, AdminUserEvents } from "@/features/admin/api/adminSchemas"
-import { EventBadges } from "@/features/admin/components/AdminEvents"
-import { AdminFacts, AdminSection } from "@/features/admin/components/AdminFacts"
-import { AdminLink } from "@/features/admin/components/AdminLink"
+import { adminUserQueryOptions } from "@/features/admin/api/adminQueryOptions"
+import { AdminFacts } from "@/features/admin/components/AdminFacts"
+import { AdminSection } from "@/features/admin/components/AdminSection"
 import { AdminState } from "@/features/admin/components/AdminState"
-import { AdminUserReports } from "@/features/admin/components/AdminTargetReports"
 import { AdminUserBlocks } from "@/features/admin/components/AdminUserBlocks"
-import { UserStatusBadge } from "@/features/admin/components/AdminUsers"
+import { UserEvents } from "@/features/admin/components/AdminUserDetail/UserEvents"
+import { AdminUserReports } from "@/features/admin/components/AdminUserReports"
+import { UserStatusBadge } from "@/features/admin/components/UserStatusBadge"
 import { useAdminFormat } from "@/features/admin/lib/format"
 
 /** #238: an account with its whole profile (visibility matrix: Superadmin). */
@@ -84,81 +77,5 @@ export function AdminUserDetail({ userId }: { userId: string }) {
 
       <UserEvents userId={userId} />
     </div>
-  )
-}
-
-function UserEvents({ userId }: { userId: string }) {
-  const { t } = useTranslation()
-  const query = useQuery(adminUserEventsQueryOptions(userId))
-
-  return (
-    <>
-      <AdminSection title={t("admin.user.organized")}>
-        {query.data ? (
-          <EventRows
-            label={t("admin.user.organized")}
-            rows={query.data.organized}
-            empty={t("admin.user.noOrganized")}
-          />
-        ) : (
-          <AdminState query={query} />
-        )}
-      </AdminSection>
-      <AdminSection title={t("admin.user.participations")}>
-        {query.data ? (
-          <EventRows
-            label={t("admin.user.participations")}
-            rows={query.data.participations}
-            empty={t("admin.user.noParticipations")}
-          />
-        ) : (
-          <AdminState query={query} />
-        )}
-      </AdminSection>
-    </>
-  )
-}
-
-type EventRow = AdminEvent & {
-  participationStatus?: AdminUserEvents["participations"][number]["participationStatus"]
-}
-
-function EventRows({ label, rows, empty }: { label: string; rows: EventRow[]; empty: string }) {
-  const { t } = useTranslation()
-  const format = useAdminFormat()
-  if (rows.length === 0) return <p className="typo-body text-muted-foreground">{empty}</p>
-
-  return (
-    <AdminTable<EventRow>
-      label={label}
-      rows={rows}
-      rowKey={(event) => event.id}
-      primary={{
-        key: "title",
-        header: t("admin.events.name"),
-        cell: (event) => <AdminLink to={{ kind: "event", id: event.id }}>{event.title}</AdminLink>,
-      }}
-      columns={[
-        {
-          key: "state",
-          header: t("admin.events.state"),
-          cell: (event) => (
-            <span className="inline-flex flex-wrap gap-1">
-              <EventBadges event={event} />
-              {event.participationStatus ? (
-                <Badge variant="outline">
-                  {t(`admin.participationStatus.${event.participationStatus}`)}
-                </Badge>
-              ) : null}
-            </span>
-          ),
-        },
-        {
-          key: "startAt",
-          header: t("admin.events.startAt"),
-          cell: (event) => format.dateTime(event.startAt),
-        },
-      ]}
-    />
   )
 }

@@ -1,42 +1,12 @@
 import { useTranslation } from "react-i18next"
 
 import { AdminTable } from "@/components/hobbyhub/AdminTable"
-import { Badge } from "@/components/ui/badge"
 
-import type {
-  AdminReportListItem,
-  AdminReportSummary,
-  ReportStatus,
-} from "@/features/admin/api/reportSchemas"
+import type { AdminReportListItem, AdminReportSummary } from "@/features/admin/api/reportSchemas"
 import { AdminLink } from "@/features/admin/components/AdminLink"
+import { ReportStatusBadge } from "@/features/admin/components/ReportStatusBadge"
+import { ReportTargetLink } from "@/features/admin/components/ReportTargetLink"
 import { useAdminFormat } from "@/features/admin/lib/format"
-
-const STATUS_VARIANT = {
-  NEW: "pending",
-  IN_PROGRESS: "secondary",
-  RESOLVED: "success",
-} as const satisfies Record<ReportStatus, string>
-
-/** #240: new waits for someone, in progress is in someone's hands, resolved is done. */
-export function ReportStatusBadge({ status }: { status: ReportStatus }) {
-  const { t } = useTranslation()
-  return <Badge variant={STATUS_VARIANT[status]}>{t(`admin.reports.status.${status}`)}</Badge>
-}
-
-/** What a report is about, as a link to its detail in the administration. */
-export function ReportTargetLink({ target }: { target: AdminReportSummary["target"] }) {
-  const { t } = useTranslation()
-  return (
-    <span className="flex flex-col">
-      <AdminLink to={{ kind: target.type === "EVENT" ? "event" : "user", id: target.id }}>
-        {target.name}
-      </AdminLink>
-      <span className="typo-caption text-muted-foreground">
-        {t(`admin.reports.targetType.${target.type}`)}
-      </span>
-    </span>
-  )
-}
 
 type AdminReportsTableProps = {
   label: string

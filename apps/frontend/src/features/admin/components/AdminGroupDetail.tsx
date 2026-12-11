@@ -3,18 +3,14 @@ import { useTranslation } from "react-i18next"
 
 import { AdminTable } from "@/components/hobbyhub/AdminTable"
 
-import {
-  adminGroupQueryOptions,
-  adminGroupRequestsQueryOptions,
-} from "@/features/admin/api/adminQueryOptions"
-import type {
-  AdminGroupRequest,
-  AdminGroupDetail as Detail,
-} from "@/features/admin/api/adminSchemas"
-import { AdminFacts, AdminSection } from "@/features/admin/components/AdminFacts"
-import { GroupBadges } from "@/features/admin/components/AdminGroups"
+import { adminGroupQueryOptions } from "@/features/admin/api/adminQueryOptions"
+import type { AdminGroupDetail as Detail } from "@/features/admin/api/adminSchemas"
+import { AdminFacts } from "@/features/admin/components/AdminFacts"
+import { PendingRequests } from "@/features/admin/components/AdminGroupDetail/PendingRequests"
 import { AdminLink } from "@/features/admin/components/AdminLink"
+import { AdminSection } from "@/features/admin/components/AdminSection"
 import { AdminState } from "@/features/admin/components/AdminState"
+import { GroupBadges } from "@/features/admin/components/GroupBadges"
 import { useAdminFormat } from "@/features/admin/lib/format"
 
 /** #238: a group with everyone in it, private ones too (visibility matrix: Superadmin). */
@@ -74,45 +70,5 @@ export function AdminGroupDetail({ groupId }: { groupId: string }) {
 
       <PendingRequests groupId={groupId} />
     </div>
-  )
-}
-
-function PendingRequests({ groupId }: { groupId: string }) {
-  const { t } = useTranslation()
-  const format = useAdminFormat()
-  const query = useQuery(adminGroupRequestsQueryOptions(groupId))
-  const title = t("admin.group.requests")
-
-  return (
-    <AdminSection title={title}>
-      {!query.data ? (
-        <AdminState query={query} />
-      ) : query.data.length === 0 ? (
-        <p className="typo-body text-muted-foreground">{t("admin.group.noRequests")}</p>
-      ) : (
-        <AdminTable<AdminGroupRequest>
-          label={title}
-          rows={query.data}
-          rowKey={(request) => request.id}
-          primary={{
-            key: "name",
-            header: t("admin.users.name"),
-            cell: (request) => request.applicant.name,
-          }}
-          columns={[
-            {
-              key: "message",
-              header: t("admin.group.message"),
-              cell: (request) => request.message ?? t("admin.none"),
-            },
-            {
-              key: "requestedAt",
-              header: t("admin.group.requestedAt"),
-              cell: (request) => format.dateTime(request.requestedAt),
-            },
-          ]}
-        />
-      )}
-    </AdminSection>
   )
 }
