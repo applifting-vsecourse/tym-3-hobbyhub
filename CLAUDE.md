@@ -61,6 +61,10 @@ Where a check goes:
 
 Who acts comes from the session (`@User()`), never from the request body: the organizer of an event, the user asking to join one.
 
+### Folders follow topics
+
+Past about ten components, a folder of components (`components/hobbyhub/`, `features/<name>/components/`) splits into lowercase topic folders (`components/hobbyhub/seats/`, `features/event/components/form/`) and keeps at its top only what several topics use; a PascalCase folder is always one component's own parts, next to its file, and imports name the file, never an `index.ts`.
+
 ### A component does one thing
 
 Split a component when you can name a second thing it does: a sheet or dialog of its own, a block with its own state, a long branch per state of the page. Logic without markup goes to a hook, plain functions to `lib/`. ESLint warns when a function in a `.tsx` file passes 150 lines (`max-lines-per-function`, blank lines and comments not counted). Don't add to a component that already warns: split it, or put the new part in its own file. Don't silence the warning with a disable comment.
