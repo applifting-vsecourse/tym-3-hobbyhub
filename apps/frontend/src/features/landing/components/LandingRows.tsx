@@ -1,6 +1,5 @@
-import { useId, type CSSProperties, type ReactNode } from "react"
-import { Link, type LinkProps } from "@tanstack/react-router"
-import { ArrowRight, RefreshCw } from "lucide-react"
+import type { ReactNode } from "react"
+import type { LinkProps } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 
 import { ROUTES } from "@/app/routes"
@@ -8,35 +7,25 @@ import { CountdownCard } from "@/components/hobbyhub/CountdownCard"
 import { eventPhotoOf } from "@/components/hobbyhub/eventPhotoSource"
 import { thisWeekendRange, todayRange } from "@/components/hobbyhub/filterDateRanges"
 import { RADIUS_OPTIONS_KM } from "@/components/hobbyhub/FiltersSheet"
-import { GroupRow } from "@/components/hobbyhub/GroupRow"
 import { Loader } from "@/components/hobbyhub/Loader"
 import { OrganizerCard } from "@/components/hobbyhub/OrganizerCard"
-import { RosterSeats } from "@/components/hobbyhub/RosterSeats"
 import { TicketCard } from "@/components/hobbyhub/TicketCard"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { Button } from "@/components/ui/button"
-import { Label } from "@/components/ui/label"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
-import { cn } from "@/lib/utils"
 
 import type {
   Landing,
-  LandingActivity,
   LandingEvent,
-  LandingGroup,
   LandingRow,
   LandingRowKind,
 } from "@/features/landing/api/landingSchemas"
 import { HowItWorks } from "@/features/landing/components/HowItWorks"
+import type { ActivityLabel } from "@/features/landing/components/LandingRows/activityLabel"
+import { CityPicker } from "@/features/landing/components/LandingRows/CityPicker"
+import { EventStrip } from "@/features/landing/components/LandingRows/EventStrip"
+import { GroupsInvitation } from "@/features/landing/components/LandingRows/GroupsInvitation"
+import { GroupStrip } from "@/features/landing/components/LandingRows/GroupStrip"
+import { LoadError } from "@/features/landing/components/LandingRows/LoadError"
+import { RowSection } from "@/features/landing/components/LandingRows/RowSection"
 import { landingDay, landingPlace, landingTime } from "@/features/landing/lib/landingLabels"
-
-type ActivityLabel = (activity: LandingActivity) => string
 
 type LandingRowsProps = {
   landing: Landing | undefined
@@ -51,8 +40,6 @@ type LandingRowsProps = {
   /** Injectable so "today" is stable in tests. */
   now?: Date
 }
-
-type SeeAll = { label: string; link: LinkProps } | null
 
 /** The nearest radius the event list offers that still covers the travel radius. */
 const radiusOption = (radiusKm: number | null) =>
@@ -99,269 +86,6 @@ function seeAllOf(kind: LandingRowKind, landing: Landing, now: Date): LinkProps 
     case "friends":
       return null
   }
-}
-
-/** The visitor's choice of a city, under the title of "Ve tvém okolí". */
-function CityPicker({
-  city,
-  cities,
-  onChange,
-}: {
-  city: string
-  cities: Landing["cities"]
-  onChange: (city: string) => void
-}) {
-  const { t } = useTranslation()
-  const id = useId()
-  const options = cities.some((option) => option.city === city)
-    ? cities
-    : [{ city, eventCount: 0 }, ...cities]
-
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      <Label
-        htmlFor={id}
-        className="typo-small text-muted-foreground"
-      >
-        {t("landing.rows.near.cityLabel")}
-      </Label>
-      <Select
-        value={city}
-        onValueChange={onChange}
-      >
-        <SelectTrigger
-          id={id}
-          className="w-auto min-w-36"
-        >
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {options.map((option) => (
-            <SelectItem
-              key={option.city}
-              value={option.city}
-            >
-              {option.eventCount > 0
-                ? t("landing.rows.near.cityOption", { city: option.city, count: option.eventCount })
-                : option.city}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </div>
-  )
-}
-
-/** A failed load: what happened and a way to try again (DESIGN.md: every list has an error state). */
-function LoadError({
-  title,
-  message,
-  onRetry,
-}: {
-  title: string
-  message?: string
-  onRetry: () => void
-}) {
-  const { t } = useTranslation()
-  return (
-    <Alert variant="destructive">
-      <AlertTitle>{title}</AlertTitle>
-      <AlertDescription className="flex items-center justify-between gap-3">
-        <span>{message}</span>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={onRetry}
-        >
-          <RefreshCw className="size-4" />
-          {t("events.list.reload")}
-        </Button>
-      </AlertDescription>
-    </Alert>
-  )
-}
-
-/** A row's heading, its line under it, its cards and "Zobrazit vše". */
-function RowSection({
-  title,
-  subtitle,
-  seeAll,
-  index,
-  children,
-}: {
-  title: string
-  subtitle: ReactNode
-  seeAll: SeeAll
-  index: number
-  children: ReactNode
-}) {
-  const headingId = useId()
-  return (
-    <section
-      aria-labelledby={headingId}
-      className="flex reveal flex-col gap-4"
-      style={{ "--reveal-index": Math.min(index, 2) } as CSSProperties}
-    >
-      <div className="flex items-end justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <h2
-            id={headingId}
-            className="typo-h2"
-          >
-            {title}
-          </h2>
-          {typeof subtitle === "string" ? (
-            <p className="typo-small text-muted-foreground">{subtitle}</p>
-          ) : (
-            subtitle
-          )}
-        </div>
-        {seeAll ? (
-          <Button
-            asChild
-            variant="link"
-            className="group shrink-0 max-md:hidden"
-          >
-            <Link {...seeAll.link}>
-              {seeAll.label}
-              <ArrowRight
-                aria-hidden
-                className="transition-transform duration-200 motion-safe:group-hover:translate-x-1"
-              />
-            </Link>
-          </Button>
-        ) : null}
-      </div>
-      {children}
-      {seeAll ? (
-        <Button
-          asChild
-          variant="outline"
-          className="md:hidden"
-        >
-          <Link {...seeAll.link}>{seeAll.label}</Link>
-        </Button>
-      ) : null}
-    </section>
-  )
-}
-
-/**
- * The events of a row. A phone swipes through them in one strip with the next
- * card peeking in (the landing rows are DESIGN.md's carousel exception); from
- * `md` a grid, four across on a large screen.
- */
-function EventStrip({
-  events,
-  card,
-}: {
-  events: LandingEvent[]
-  card: (event: LandingEvent) => ReactNode
-}) {
-  return (
-    <ul className="relative flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 md:grid md:snap-none md:grid-cols-2 md:gap-4 md:overflow-visible md:pb-0 xl:grid-cols-4 2xl:grid-cols-5">
-      {events.map((event, index) => (
-        <li
-          key={event.id}
-          // Five fill a row only on a large screen; two or four columns show four.
-          className={cn(
-            "w-[85%] shrink-0 snap-start md:w-auto md:shrink",
-            index >= 4 && "md:max-2xl:hidden",
-          )}
-        >
-          <Link
-            to="/events/$eventId"
-            params={{ eventId: event.id }}
-            className="group block h-full rounded-xl transition-transform duration-200 ease-out outline-none focus-visible:ring-[3px] focus-visible:ring-ring motion-safe:hover:-translate-y-0.5"
-          >
-            {card(event)}
-          </Link>
-        </li>
-      ))}
-    </ul>
-  )
-}
-
-/** The groups of a row, as the group list shows them: rows, three across on a large screen. */
-function GroupStrip({
-  groups,
-  activityLabel,
-}: {
-  groups: LandingGroup[]
-  activityLabel: ActivityLabel
-}) {
-  const { t } = useTranslation()
-  return (
-    <ul className="grid md:grid-cols-2 md:gap-x-8 xl:grid-cols-3">
-      {groups.map((group) => (
-        <li key={group.id}>
-          <Link
-            to="/groups/$groupId"
-            params={{ groupId: group.id }}
-            className="-mx-3 block rounded-lg px-3 transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring"
-          >
-            <GroupRow
-              title={group.name}
-              subtitle={[
-                group.locationName,
-                activityLabel(group.activity),
-                t("groups.detail.members", { count: group.memberCount }),
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-              activity={group.activity.icon}
-              schedule={group.usualSchedule}
-              badge={
-                group.recentMemberCount
-                  ? t("landing.rows.trendingGroups.recent", { count: group.recentMemberCount })
-                  : undefined
-              }
-            />
-          </Link>
-        </li>
-      ))}
-    </ul>
-  )
-}
-
-/** The landing page's invitation to groups, for a visitor (DESIGN.md's dashed accent surface). */
-export function GroupsInvitation() {
-  const { t } = useTranslation()
-  return (
-    <section
-      aria-labelledby="groups-heading"
-      className="flex reveal flex-col gap-3"
-    >
-      <h2
-        id="groups-heading"
-        className="typo-h3"
-      >
-        {t("landing.groups.title")}
-      </h2>
-      <div className="flex flex-col gap-6 rounded-xl border border-dashed border-primary bg-accent p-5 text-accent-foreground md:flex-row md:items-center md:justify-center md:gap-12 md:px-12 md:py-10">
-        <div
-          aria-hidden
-          className="shrink-0"
-        >
-          <RosterSeats
-            size="lg"
-            isInviting
-            taken={4}
-            capacity={5}
-          />
-        </div>
-        <div className="flex flex-col gap-3">
-          <p className="typo-title">{t("landing.groups.seatTitle")}</p>
-          <p className="max-w-xl typo-body">{t("landing.groups.text")}</p>
-          <div className="pt-2 *:max-md:w-full">
-            <Button asChild>
-              <Link to={ROUTES.groups}>{t("landing.groups.browse")}</Link>
-            </Button>
-          </div>
-        </div>
-      </div>
-    </section>
-  )
 }
 
 /**
