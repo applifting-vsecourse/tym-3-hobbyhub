@@ -174,7 +174,7 @@ function EventDetailPage() {
     { event, userId: user?.id ?? null, ownView, isOwnViewKnown: myRequestQuery.isSuccess },
     now,
   )
-  const { isHidden, isPrivate, isMainOrganizer, hasInfoRight, hasOrganizerActions } = rights
+  const { isHidden, isPrivate, isMainOrganizer, hasInfoRight, organizerActions } = rights
   const infoQuery = useQuery({
     ...participantInfoQueryOptions(eventId, user?.id ?? ""),
     enabled: hasInfoRight,
@@ -400,9 +400,9 @@ function EventDetailPage() {
             joinAction={joinAction}
             isOrganizerLinked={Boolean(user)}
             shareAction={isPrivate ? undefined : <ShareEventAction event={eventQuery.data} />}
-            // #301: beside the promotion when the organizer's tools are there;
-            // a co-organizer, or anyone once it started, gets it on its own.
-            inviteLink={hasOrganizerActions ? undefined : inviteAction}
+            // #301: beside the promotion when the organizer's tools are there,
+            // on its own once the event started.
+            inviteLink={organizerActions.isShown ? undefined : inviteAction}
             interestAction={interestAction}
             freeSpotWatch={freeSpotWatch}
             isPromotedBadgeShown={!premium.isCareBandShown}
@@ -436,10 +436,10 @@ function EventDetailPage() {
             }
             premiumTeaser={premium.hasPromotionTeaser ? <PromotionTeaser /> : undefined}
             organizerActions={
-              hasOrganizerActions && user ? (
+              organizerActions.isShown && user ? (
                 <OrganizerActions
                   event={eventQuery.data}
-                  canEdit={!isHidden}
+                  access={organizerActions}
                   surface="dark"
                   promoteAction={
                     inviteAction || premium.canPromote || premium.canOfferPromotion ? (

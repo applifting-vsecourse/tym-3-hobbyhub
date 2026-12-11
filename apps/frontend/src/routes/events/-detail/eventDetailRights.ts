@@ -1,5 +1,9 @@
 import type { EventInterestState } from "@/features/event-interest/api/eventInterestSchemas"
 import type { EventDetail } from "@/features/event/api/eventSchemas"
+import {
+  organizerActionsOf,
+  type OrganizerActionsAccess,
+} from "@/features/event/lib/organizerActions"
 import type { OwnSeatView } from "@/features/participation-request/lib/joinPanel"
 import type { Subscription } from "@/features/premium/api/premiumSchemas"
 
@@ -49,8 +53,11 @@ export type EventDetailRights = {
   canReport: boolean
   /** #234, #235: someone who had a seat, or the main organizer, once it is over. */
   canHaveRating: boolean
-  /** F-05.10: edit and cancel, until the start. */
-  hasOrganizerActions: boolean
+  /**
+   * F-05.10, ADR-0005: the organizer's tools until the start. Any of the
+   * organizers edits (not a hidden event, #239), only the main one cancels.
+   */
+  organizerActions: OrganizerActionsAccess
   /** #301: the invite link of a private event, for any of its organizers until it ends. */
   canShareInvite: boolean
   /** #298: an event the public list can show. */
@@ -66,7 +73,7 @@ const NO_RIGHTS: EventDetailRights = {
   hasInfoRight: false,
   canReport: false,
   canHaveRating: false,
-  hasOrganizerActions: false,
+  organizerActions: { isShown: false, canEdit: false, canCancel: false },
   canShareInvite: false,
   isToppable: false,
   hasInterestState: false,
@@ -102,7 +109,7 @@ export function eventDetailRights(
       (hasSeat || isMainOrganizer) &&
       (event.status === "PUBLISHED" || event.status === "FINISHED") &&
       event.endAt <= now,
-    hasOrganizerActions: isMainOrganizer && event.status === "PUBLISHED" && event.startAt > now,
+    organizerActions: organizerActionsOf({ event, isMainOrganizer, isOrganizer, now }),
     canShareInvite: isPrivate && isSignedIn && isOrganizer && event.endAt > now,
     isToppable: !isHidden && event.visibility === "PUBLIC",
     hasInterestState: isSignedIn && !isHidden && !isPrivate,
@@ -137,7 +144,7 @@ export function eventPremiumRights(
   subscription: Pick<Subscription, "isPremium" | "teaserHiddenUntil"> | undefined,
   now: Date,
 ): EventPremiumRights {
-  const { isMainOrganizer, isHidden, isPrivate, isToppable, hasOrganizerActions } = rights
+  const { isMainOrganizer, isHidden, isPrivate, isToppable, organizerActions } = rights
   const hasPremium = subscription?.isPremium ?? false
   const isPremiumMissing = subscription !== undefined && !hasPremium
   const canOfferPromotion = isMainOrganizer && isPremiumMissing && !isPrivate && !isHidden
@@ -148,7 +155,7 @@ export function eventPremiumRights(
     canOfferPromotion,
     hasPromotionTeaser:
       canOfferPromotion &&
-      hasOrganizerActions &&
+      organizerActions.isShown &&
       (teaserHiddenUntil == null || teaserHiddenUntil <= now),
     canTop: isToppable && hasPremium,
     canOfferTopping: isMainOrganizer && isToppable && isPremiumMissing,

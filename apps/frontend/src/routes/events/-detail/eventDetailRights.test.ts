@@ -58,7 +58,18 @@ const rightsOf = (role: Role, event: EventForRights | undefined, isOwnViewKnown 
 
 describe("eventDetailRights", () => {
   it("gives nobody anything while the event loads", () => {
-    expect(Object.values(rightsOf(ROLES.mainOrganizer, undefined)).some(Boolean)).toBe(false)
+    expect(rightsOf(ROLES.mainOrganizer, undefined)).toEqual({
+      isHidden: false,
+      isPrivate: false,
+      isMainOrganizer: false,
+      hasInfoRight: false,
+      canReport: false,
+      canHaveRating: false,
+      organizerActions: { isShown: false, canEdit: false, canCancel: false },
+      canShareInvite: false,
+      isToppable: false,
+      hasInterestState: false,
+    })
   })
 
   it.each([
@@ -129,15 +140,51 @@ describe("eventDetailRights", () => {
     expect(rightsOf(ROLES.coOrganizer, upcoming).isMainOrganizer).toBe(false)
   })
 
-  it("gives edit and cancel to the main organizer only, until the start", () => {
-    expect(rightsOf(ROLES.mainOrganizer, upcoming).hasOrganizerActions).toBe(true)
-    expect(rightsOf(ROLES.mainOrganizer, hidden).hasOrganizerActions).toBe(true)
-    expect(rightsOf(ROLES.coOrganizer, upcoming).hasOrganizerActions).toBe(false)
-    expect(rightsOf(ROLES.participant, upcoming).hasOrganizerActions).toBe(false)
-    expect(rightsOf(ROLES.mainOrganizer, running).hasOrganizerActions).toBe(false)
-    expect(
-      rightsOf(ROLES.mainOrganizer, { ...upcoming, status: "CANCELLED" }).hasOrganizerActions,
-    ).toBe(false)
+  const NO_ORGANIZER_ACTIONS = { isShown: false, canEdit: false, canCancel: false }
+
+  it("lets the main organizer edit and cancel until the start", () => {
+    expect(rightsOf(ROLES.mainOrganizer, upcoming).organizerActions).toEqual({
+      isShown: true,
+      canEdit: true,
+      canCancel: true,
+    })
+  })
+
+  // ADR-0005: a co-organizer edits, but only the main organizer cancels.
+  it("lets a co-organizer edit but not cancel", () => {
+    expect(rightsOf(ROLES.coOrganizer, upcoming).organizerActions).toEqual({
+      isShown: true,
+      canEdit: true,
+      canCancel: false,
+    })
+  })
+
+  // #239: a hidden event can only be cancelled, so a co-organizer has nothing.
+  it("lets the main organizer only cancel a hidden event", () => {
+    expect(rightsOf(ROLES.mainOrganizer, hidden).organizerActions).toEqual({
+      isShown: true,
+      canEdit: false,
+      canCancel: true,
+    })
+    expect(rightsOf(ROLES.coOrganizer, hidden).organizerActions).toEqual(NO_ORGANIZER_ACTIONS)
+  })
+
+  it.each([
+    ["visitor", ROLES.visitor],
+    ["signed-in stranger", ROLES.stranger],
+    ["applicant", ROLES.applicant],
+    ["participant", ROLES.participant],
+  ])("gives a %s no organizer's tools", (_, role) => {
+    expect(rightsOf(role, upcoming).organizerActions).toEqual(NO_ORGANIZER_ACTIONS)
+  })
+
+  it("gives no organizer's tools once the event started or was cancelled", () => {
+    for (const role of [ROLES.mainOrganizer, ROLES.coOrganizer]) {
+      expect(rightsOf(role, running).organizerActions).toEqual(NO_ORGANIZER_ACTIONS)
+      expect(rightsOf(role, { ...upcoming, status: "CANCELLED" }).organizerActions).toEqual(
+        NO_ORGANIZER_ACTIONS,
+      )
+    }
   })
 
   it("gives the invite link of a private event to its organizers until it ends", () => {
