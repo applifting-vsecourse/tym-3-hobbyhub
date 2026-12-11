@@ -262,13 +262,14 @@ export class EventsService {
     }
   }
 
-  // F-05.10: only the organizer changes an event, and only until it starts.
+  // F-05.10: any of the organizers changes an event (ADR-0005), and only
+  // until it starts.
   async updateEvent(
     user: Identity,
     id: string,
     data: UpdateEventData,
   ): Promise<Event> {
-    const event = await this.getEventOfOrganizer(user, id);
+    const event = await this.getManagedEvent(user, id);
     const now = new Date();
     const violations = [
       ...eventChangeViolations(
@@ -340,7 +341,8 @@ export class EventsService {
     id: string,
     data: CancelEventData,
   ): Promise<Event> {
-    const event = await this.getEventOfOrganizer(user, id);
+    // ADR-0005: only the main organizer calls an event off.
+    const event = await this.getEventOfMainOrganizer(user, id);
     const now = new Date();
     const violations = eventChangeViolations(event, { kind: 'cancel' }, now);
     if (violations.length > 0) {
@@ -482,11 +484,13 @@ export class EventsService {
     return this.getEvent(id);
   }
 
-  // The event for its organizer to read or change; anyone else is refused.
-  async getEventOfOrganizer(user: Identity, id: string): Promise<Event> {
-    const event = await this.getEvent(id);
+  // ADR-0005: the whole event for what only its main organizer does (cancel,
+  // top, promote). Anyone who does not organize it gets the same 404 as for a
+  // missing event; a co-organizer, who sees the event anyway, is refused.
+  async getEventOfMainOrganizer(user: Identity, id: string): Promise<Event> {
+    const event = await this.getManagedEvent(user, id);
     if (event.organizerId !== user.id) {
-      throw new ForbiddenException('Only the organizer can manage the event');
+      throw new ForbiddenException('Only the main organizer can do this');
     }
     return event;
   }
