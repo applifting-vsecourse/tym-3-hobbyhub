@@ -175,6 +175,15 @@ export default [
     },
   },
   {
+    // A component does one thing; a long one is a sign it does several (CLAUDE.md).
+    // A warning, so CI passes while the old ones are split one PR at a time.
+    files: ["src/**/*.tsx"],
+    ignores: ["src/**/*.test.tsx"],
+    rules: {
+      "max-lines-per-function": ["warn", { max: 150, skipBlankLines: true, skipComments: true }],
+    },
+  },
+  {
     // User-facing text lives in src/i18n/locales, not in components. A warning
     // for now: untranslated screens are moved over one PR at a time.
     files: ["src/**/*.tsx"],

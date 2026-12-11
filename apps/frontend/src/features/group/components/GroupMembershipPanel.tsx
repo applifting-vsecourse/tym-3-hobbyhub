@@ -5,15 +5,8 @@ import { useTranslation } from "react-i18next"
 import { ROUTES } from "@/app/routes"
 import { StatusBadge } from "@/components/hobbyhub/StatusBadge"
 import { Button } from "@/components/ui/button"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
 
+import { LeaveGroupSheet } from "@/features/group/components/LeaveGroupSheet"
 import type { GroupMembershipState } from "@/features/group/hooks/useGroupMembershipState"
 
 type GroupMembershipPanelProps = {
@@ -53,7 +46,7 @@ export function GroupMembershipPanel({
       await membership.leave()
       setIsLeaveOpen(false)
     } catch {
-      // The dialog stays open and shows `leaveFailed`.
+      // The sheet stays open and shows `leaveFailed`.
     }
   }
 
@@ -237,41 +230,14 @@ export function GroupMembershipPanel({
         {t("groups.detail.membership.title")}
       </h2>
       {content}
-      <Dialog
-        open={isLeaveOpen}
+      <LeaveGroupSheet
+        isOpen={isLeaveOpen}
         onOpenChange={setIsLeaveOpen}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t("groups.detail.membership.leaveTitle")}</DialogTitle>
-            <DialogDescription>
-              {t("groups.detail.membership.leaveText", { name: groupName })}
-            </DialogDescription>
-          </DialogHeader>
-          {membership.leaveFailed ? (
-            <p
-              role="alert"
-              className="typo-small text-destructive"
-            >
-              {t("groups.detail.membership.leaveFailed")}
-            </p>
-          ) : null}
-          <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => setIsLeaveOpen(false)}
-            >
-              {t("groups.detail.membership.leaveStay")}
-            </Button>
-            <Button
-              disabled={membership.isLeaving}
-              onClick={() => void confirmLeave()}
-            >
-              {t("groups.detail.membership.leaveConfirm")}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        groupName={groupName}
+        isLeaving={membership.isLeaving}
+        hasFailed={membership.leaveFailed}
+        onConfirm={() => void confirmLeave()}
+      />
     </aside>
   )
 }

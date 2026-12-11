@@ -4,18 +4,14 @@ import mapboxgl from "mapbox-gl"
 import { useTranslation } from "react-i18next"
 
 import { GroupClusterPin, GroupPin } from "@/components/hobbyhub/GroupPin"
-import { DARK_STYLE, isDark, LIGHT_STYLE, MapMarker } from "@/components/hobbyhub/mapShared"
+import { FALLBACK_CENTER, FALLBACK_ZOOM, MapMarker } from "@/components/hobbyhub/mapShared"
+import { useMapboxMap } from "@/components/hobbyhub/useMapboxMap"
 import { env } from "@/config/env"
 import { cn } from "@/lib/utils"
 
 import type { Group } from "@/features/group/api/groupSchemas"
 import { clusterGroups, type LocatedGroup } from "@/features/group/lib/clusterGroups"
 
-import "mapbox-gl/dist/mapbox-gl.css"
-
-// Prague, until there is something to fit.
-const FALLBACK_CENTER: [number, number] = [14.4378, 50.0755]
-const FALLBACK_ZOOM = 10
 const FIT_MAX_ZOOM = 13
 
 const isLocated = (group: Group): group is LocatedGroup =>
@@ -53,42 +49,15 @@ type GroupsMapProps = {
 export function GroupsMap({ groups, className, isFallbackShown = true }: GroupsMapProps) {
   const { t } = useTranslation()
   const containerRef = useRef<HTMLDivElement>(null)
-  const [map, setMap] = useState<mapboxgl.Map | null>(null)
-  const [isBroken, setIsBroken] = useState(false)
   const [zoom, setZoom] = useState(FALLBACK_ZOOM)
   const located = groups.filter(isLocated)
-
-  useEffect(() => {
-    const token = env.VITE_MAPBOX_TOKEN
-    const container = containerRef.current
-    if (!token || !container) return
-    mapboxgl.accessToken = token
-    let created: mapboxgl.Map
-    try {
-      created = new mapboxgl.Map({
-        container,
-        style: isDark() ? DARK_STYLE : LIGHT_STYLE,
-        center: FALLBACK_CENTER,
-        zoom: FALLBACK_ZOOM,
-        attributionControl: false,
-      })
-    } catch {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- reacting to the failed external system
-      setIsBroken(true)
-      return
-    }
-    const observer = new MutationObserver(() =>
-      created.setStyle(isDark() ? DARK_STYLE : LIGHT_STYLE),
-    )
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] })
-    setMap(created)
-    created.on("zoomend", () => setZoom(created.getZoom()))
-    return () => {
-      observer.disconnect()
-      created.remove()
-      setMap(null)
-    }
-  }, [])
+  const { map, isBroken } = useMapboxMap(containerRef, {
+    center: FALLBACK_CENTER,
+    zoom: FALLBACK_ZOOM,
+    onCreate: (created) => {
+      created.on("zoomend", () => setZoom(created.getZoom()))
+    },
+  })
 
   const clusters = clusterGroups(located, zoom)
 

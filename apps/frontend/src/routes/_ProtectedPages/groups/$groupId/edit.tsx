@@ -86,7 +86,7 @@ function EditGroupPage() {
   return (
     <>
       <Seo title={t("groups.form.editTitle")} />
-      <section className="mx-auto w-full max-w-2xl px-page py-6 md:py-12">
+      <section className="mx-auto w-full max-w-column-2xl px-page py-6 md:py-12">
         <BackLink
           to="/groups/$groupId"
           params={{ groupId }}
