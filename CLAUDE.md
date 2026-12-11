@@ -65,6 +65,8 @@ Who acts comes from the session (`@User()`), never from the request body: the or
 
 Split a component when you can name a second thing it does: a sheet or dialog of its own, a block with its own state, a long branch per state of the page. Logic without markup goes to a hook, plain functions to `lib/`. ESLint warns when a function in a `.tsx` file passes 150 lines (`max-lines-per-function`, blank lines and comments not counted). Don't add to a component that already warns: split it, or put the new part in its own file. Don't silence the warning with a disable comment.
 
+One component per file, named after it (`react/no-multi-comp` is an error; tests may keep their harness components). A part used only by one component goes to a folder named after that component, next to it (`MyEventsOverview.tsx` + `MyEventsOverview/LoadMore.tsx`); a part several components use sits next to them. Code a child shares with its parent goes to a `.ts` file in that folder — a child never imports from its parent. In `src/routes/`, that folder starts with `-` so the router skips it.
+
 ### UI controls come from the kit
 
 Need a control that isn't in `src/components/ui/`? Add it with `pnpm dlx shadcn@latest add <name>` — don't hand-roll one in a feature folder, even where a native input would do the job. One accessibility implementation to reason about beats a per-control judgement call.

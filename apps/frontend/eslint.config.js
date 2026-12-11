@@ -189,6 +189,26 @@ export default [
     files: ["src/**/*.tsx"],
     ignores: ["src/**/*.test.tsx", "src/test/**"],
     rules: {
+      "react/no-multi-comp": "error",
+    },
+  },
+  {
+    // Temporary: these files still hold several components because open PRs
+    // change them. Delete this block once they are split:
+    // - EventForm, EventDetail: split in #397 — delete the line once it is merged.
+    // - FiltersSheet: #397 leaves FiltersFields next to FiltersSheet; split it
+    //   after #397 and #396 are merged.
+    // - ActivityIcon (CategoryIcon), PremiumBadge (PremiumMedal, PremiumAvatar):
+    //   #397 imports CategoryIcon and PremiumMedal from these paths; split them
+    //   after #397 is merged.
+    files: [
+      "src/features/event/components/EventForm.tsx",
+      "src/features/event/components/EventDetail.tsx",
+      "src/components/hobbyhub/FiltersSheet.tsx",
+      "src/components/hobbyhub/ActivityIcon.tsx",
+      "src/components/hobbyhub/PremiumBadge.tsx",
+    ],
+    rules: {
       "react/no-multi-comp": "warn",
     },
   },
