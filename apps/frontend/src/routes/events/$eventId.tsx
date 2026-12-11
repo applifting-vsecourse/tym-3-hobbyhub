@@ -70,6 +70,14 @@ import { RateOrganizerPrompt } from "@/features/rating/components/RateOrganizerP
 import { RateParticipantsPrompt } from "@/features/rating/components/RateParticipantsPrompt"
 import { ReportAction } from "@/features/report/components/ReportAction"
 
+import {
+  eventDetailRights,
+  eventPremiumRights,
+  freeSpotWatchOffer,
+  interestOffer,
+  type ToggleOffer,
+} from "./-detail/eventDetailRights"
+
 // #301: the invite link of a private event; #298: `top` offers topping right
 // after the event was created; #299: `checkout` is the signed result the
 // payment gateway sends the user back with after paying for a topping;
@@ -94,6 +102,34 @@ const pinOf = (event: EventDetailData) => ({
       ? ("missing" as const)
       : ("full" as const),
 })
+
+// #231: "Zajímá mě" as the rules offer it; a visitor is sent to sign in.
+function interestActionOf(offer: ToggleOffer, from: string, onToggle: (isSaved: boolean) => void) {
+  if (offer === null) return undefined
+  if (offer.kind === "signIn") return <InterestAction signInFrom={from} />
+  return (
+    <InterestAction
+      isSaved={offer.isOn}
+      onToggle={() => onToggle(!offer.isOn)}
+    />
+  )
+}
+
+// #232: "Hlídat volné místo" as the rules offer it; a visitor is sent to sign in.
+function freeSpotWatchOf(
+  offer: ToggleOffer,
+  from: string,
+  onToggle: (isWatching: boolean) => void,
+) {
+  if (offer === null) return undefined
+  if (offer.kind === "signIn") return <FreeSpotWatch signInFrom={from} />
+  return (
+    <FreeSpotWatch
+      isWatching={offer.isOn}
+      onToggle={() => onToggle(!offer.isOn)}
+    />
+  )
+}
 
 // Public detail (F-02.4). A visitor is sent to sign up and brought back here;
 // a signed-in user asks to join right on the page (F-06.1).
@@ -131,68 +167,23 @@ function EventDetailPage() {
   })
 
   const ownView = myRequestQuery.data ? ownSeatView(myRequestQuery.data) : null
-  // F-06.5: the exact place and the contacts go to the organizer and to people
-  // with a seat, while the event is on. The server decides again.
   const event = eventQuery.data
-  // #239: an event an administrator hid is shown only to its organizers, and
-  // it is not run until it is back: no seats, no requests, no contacts.
-  const isHidden = event?.hiddenReason != null
-  // #301: not saved, not watched, not rated; shared by its organizers only.
-  const isPrivate = event?.visibility === "PRIVATE"
-  const hasInfoRight =
-    !isHidden &&
-    user !== null &&
-    (ownView === "approved" || ownView === "organizer") &&
-    event?.status === "PUBLISHED" &&
-    event.endAt > new Date()
-  // #240: anyone signed in may report an event they do not organize. Wait
-  // for their own request: it is what tells a co-organizer apart.
-  const canReport =
-    user !== null &&
-    event !== undefined &&
-    !isHidden &&
-    user.id !== event.organizerId &&
-    myRequestQuery.isSuccess &&
-    ownView !== "organizer"
+  const now = new Date()
+  // Who may see and do what: the rules of the visibility matrix (#343).
+  const rights = eventDetailRights(
+    { event, userId: user?.id ?? null, ownView, isOwnViewKnown: myRequestQuery.isSuccess },
+    now,
+  )
+  const { isHidden, isPrivate, isMainOrganizer, hasInfoRight, hasOrganizerActions } = rights
   const infoQuery = useQuery({
     ...participantInfoQueryOptions(eventId, user?.id ?? ""),
     enabled: hasInfoRight,
   })
-  // #234: someone who had a seat may rate the organizer once the event is
-  // over, #235: the main organizer the participants. Asked only then, since
-  // the answer is 404 for anyone else; the server says whether the period is
-  // still on and what was sent.
-  const isMainOrganizer = user !== null && user.id === event?.organizerId
-  // #300: promoting is for the main organizer with premium; everyone else does
-  // not see it. Asked only for them.
+  // #300: premium is asked for only for the main organizer; nobody else sees
+  // its tools.
   const subscription = useSubscription({ isEnabled: isMainOrganizer })
-  const hasPremium = subscription?.isPremium ?? false
-  const canPromote = isMainOrganizer && hasPremium
-  // #334: what premium did for the event, for its main organizer, instead of
-  // the badge everyone else sees. The count of people reached needs premium.
-  const isCareBandShown =
-    isMainOrganizer &&
-    event !== undefined &&
-    !isHidden &&
-    (event.isTopped || (event.isPromoted && hasPremium))
-  // #303: without premium the same button offers it; only once it is known,
-  // so a member never sees the offer flash by. Not on a private or hidden
-  // event, which is not promoted.
-  const canOfferPromotion =
-    isMainOrganizer && subscription !== undefined && !hasPremium && !isPrivate && !isHidden
-  // F-05.10: edit and cancel only for the organizer, and only until the start.
-  const hasOrganizerActions =
-    isMainOrganizer && event?.status === "PUBLISHED" && event.startAt > new Date()
-  // #303, ADR-0041: the card under the roster, unless it was closed this week.
-  const teaserHiddenUntil = subscription?.teaserHiddenUntil
-  const hasPromotionTeaser =
-    canOfferPromotion &&
-    hasOrganizerActions &&
-    (teaserHiddenUntil == null || teaserHiddenUntil <= new Date())
-  // #298: topping is for a public event the list can show. With premium it
-  // tops; without, the same button offers premium, once that is known (#303).
-  const isToppable = !isHidden && event?.visibility === "PUBLIC"
-  const canOfferTopping = isMainOrganizer && isToppable && subscription !== undefined && !hasPremium
+  const premium = eventPremiumRights(event, rights, subscription, now)
+  const { hasPremium, canOfferTopping } = premium
   // Right after creating the event, someone without premium is not pushed
   // the offer: the button among the tools stays. Only the flag goes.
   useEffect(() => {
@@ -225,34 +216,27 @@ function EventDetailPage() {
       toast.error(t("premium.featureOffer.returned.failed"), { id })
     }
   }, [premiumReturn, t])
-  // #301: the invite link of a private event, for any of its organizers until
-  // it ends.
   const inviteAction =
-    isPrivate && user !== null && ownView === "organizer" && event.endAt > new Date() ? (
+    rights.canShareInvite && user && event ? (
       <InviteLinkAction
         event={event}
         userId={user.id}
         surface="dark"
       />
     ) : undefined
-  const canHaveRating =
-    !isHidden &&
-    !isPrivate &&
-    user !== null &&
-    (ownView === "approved" || isMainOrganizer) &&
-    event !== undefined &&
-    (event.status === "PUBLISHED" || event.status === "FINISHED") &&
-    event.endAt <= new Date()
+  // #234, #235: asked only when the rights allow it, since the answer is 404
+  // for anyone else; the server says whether the period is still on and what
+  // was sent.
   const ratingQuery = useQuery({
     ...eventRatingStateQueryOptions(eventId, user?.id ?? ""),
-    enabled: canHaveRating,
+    enabled: rights.canHaveRating,
   })
 
   // #231: "Zajímá mě". The signed-in person's own state comes from its own
   // query, never from the public detail, which is the same for everyone.
   const interestQuery = useQuery({
     ...eventInterestQueryOptions(eventId, user?.id ?? ""),
-    enabled: user !== null && event !== undefined && !isHidden && !isPrivate,
+    enabled: rights.hasInterestState,
   })
   const toggleInterest = useToggleEventInterest(eventId, user?.id ?? "")
 
@@ -294,43 +278,21 @@ function EventDetailPage() {
   }
 
   const from = encodeRedirectUri(location)
-  // #231: offered while the event may still be saved (published, not started,
-  // not one's own, as the server says), and to take off an event saved
-  // earlier whatever happened to it since. A visitor is sent to sign in for
-  // an event that has not started.
-  const interest = interestQuery.data
-  const interestAction =
-    !event || isPrivate ? undefined : user ? (
-      interest && (interest.isSaved || interest.violations.length === 0) ? (
-        <InterestAction
-          isSaved={interest.isSaved}
-          onToggle={() => toggleInterest.mutate(!interest.isSaved)}
-        />
-      ) : undefined
-    ) : !isSessionPending && event.status === "PUBLISHED" && event.startAt > new Date() ? (
-      <InterestAction signInFrom={from} />
-    ) : undefined
-  // #232: offered on a full event while being full is the one thing keeping
-  // the person from asking to join (as the server says), and to switch off
-  // while they watch, even once a seat freed up. A visitor is sent to sign in
-  // for a full event that has not started.
-  const freeSpotWatch =
-    !event || isPrivate ? undefined : user ? (
-      interest &&
-      (interest.watchViolations.length === 0 ||
-        (interest.isWatching &&
-          interest.watchViolations.every((violation) => violation === "EVENT_NOT_FULL"))) ? (
-        <FreeSpotWatch
-          isWatching={interest.isWatching}
-          onToggle={() => toggleWatch.mutate({ eventId, shouldWatch: !interest.isWatching })}
-        />
-      ) : undefined
-    ) : !isSessionPending &&
-      event.status === "PUBLISHED" &&
-      event.startAt > new Date() &&
-      event.takenCount >= event.maxParticipants ? (
-      <FreeSpotWatch signInFrom={from} />
-    ) : undefined
+  const interestViewer = {
+    event,
+    rights,
+    userId: user?.id ?? null,
+    isSessionPending,
+    interest: interestQuery.data,
+  }
+  const interestAction = interestActionOf(interestOffer(interestViewer, now), from, (isSaved) =>
+    toggleInterest.mutate(isSaved),
+  )
+  const freeSpotWatch = freeSpotWatchOf(
+    freeSpotWatchOffer(interestViewer, now),
+    from,
+    (isWatching) => toggleWatch.mutate({ eventId, shouldWatch: isWatching }),
+  )
   // Asking is not taking: with manual approval the seat comes only once the
   // organizer says yes; with automatic approval the server takes it at once.
   const joinLabel = t(
@@ -443,10 +405,10 @@ function EventDetailPage() {
             inviteLink={hasOrganizerActions ? undefined : inviteAction}
             interestAction={interestAction}
             freeSpotWatch={freeSpotWatch}
-            isPromotedBadgeShown={!isCareBandShown}
+            isPromotedBadgeShown={!premium.isCareBandShown}
             careBand={
               // #334: the main organizer sees what premium did for the event.
-              isCareBandShown && user ? (
+              premium.isCareBandShown && user ? (
                 <EventCareBand
                   event={eventQuery.data}
                   userId={user.id}
@@ -457,14 +419,14 @@ function EventDetailPage() {
             ratingPrompt={
               // Quiet while loading and when it fails: the notification and
               // the overview of one's events lead to the rating too.
-              !canHaveRating || !ratingQuery.data ? undefined : isMainOrganizer ? (
+              !rights.canHaveRating || !ratingQuery.data ? undefined : isMainOrganizer ? (
                 <RateParticipantsPrompt state={ratingQuery.data} />
               ) : (
                 <RateOrganizerPrompt state={ratingQuery.data} />
               )
             }
             reportAction={
-              canReport ? (
+              rights.canReport ? (
                 <ReportAction
                   target={{ type: "EVENT", id: eventId }}
                   targetName={eventQuery.data.title}
@@ -472,7 +434,7 @@ function EventDetailPage() {
                 />
               ) : undefined
             }
-            premiumTeaser={hasPromotionTeaser ? <PromotionTeaser /> : undefined}
+            premiumTeaser={premium.hasPromotionTeaser ? <PromotionTeaser /> : undefined}
             organizerActions={
               hasOrganizerActions && user ? (
                 <OrganizerActions
@@ -480,13 +442,13 @@ function EventDetailPage() {
                   canEdit={!isHidden}
                   surface="dark"
                   promoteAction={
-                    inviteAction || canPromote || canOfferPromotion ? (
+                    inviteAction || premium.canPromote || premium.canOfferPromotion ? (
                       // The premium tools together: the invite link of a
                       // private event (#301), then the promotion (#300), or
                       // its offer to someone without premium (#303).
                       <>
                         {inviteAction}
-                        {canPromote ? (
+                        {premium.canPromote ? (
                           <PromoteEventAction
                             event={eventQuery.data}
                             userId={user.id}
@@ -494,7 +456,7 @@ function EventDetailPage() {
                             onPromoted={() => void refreshEvent()}
                             isInitiallyOpen={hasJustPaid && !hasJustPaidToTop}
                           />
-                        ) : canOfferPromotion ? (
+                        ) : premium.canOfferPromotion ? (
                           <PromoteEventOffer surface="dark" />
                         ) : null}
                       </>
@@ -503,7 +465,7 @@ function EventDetailPage() {
                   topAction={
                     // #298, ADR-0037: only an event the public list can show.
                     // Without premium the same offer as promoting (#303).
-                    isToppable && hasPremium ? (
+                    premium.canTop ? (
                       <TopEventAction
                         event={eventQuery.data}
                         userId={user.id}
