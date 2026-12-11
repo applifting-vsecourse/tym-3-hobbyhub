@@ -7,8 +7,10 @@ import {
   IsOptional,
   IsSemVer,
   IsUrl,
+  Matches,
   Max,
   Min,
+  ValidateIf,
 } from 'class-validator';
 
 /**
@@ -92,6 +94,17 @@ export class Config {
 
   @Env('PORT', { expose: true, defaultValue: 4050 })
   readonly port!: number;
+
+  // ADR-0045: with a Stripe key the app pays through Stripe Checkout, without
+  // one through the mock gateway. Only a test-mode key: nothing is charged,
+  // and a live key refuses to start the backend.
+  // An empty value (as in .env.example) is no key.
+  @Env('STRIPE_SECRET_KEY')
+  @ValidateIf((config: Config) => Boolean(config.stripeSecretKey))
+  @Matches(/^(sk|rk)_test_/, {
+    message: 'STRIPE_SECRET_KEY must be a test-mode key',
+  })
+  readonly stripeSecretKey?: string;
 
   @Env('RESEND_API_KEY')
   @IsOptional()
