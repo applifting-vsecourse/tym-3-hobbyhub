@@ -1,39 +1,46 @@
 ---
 name: rebase-migrations
-description: Squash all branch-only Prisma migrations into one fresh migration generated against main's schema. Use when CI's "Check migrations order" fails, after merging main into a feature branch that adds migrations, or when a branch has a noisy chain of incremental migrations before merging.
+description: Move all branch-only Prisma migrations after main's newest migration with their SQL unchanged, verify that every migration replays into schema.prisma, and fall back to regenerating them only when that fails. Use when CI's "Check migrations order" fails, after merging main into a feature branch that adds migrations, or when a branch has a noisy chain of incremental migrations before merging.
 ---
 
 # Rebase migrations
 
-Goal: replace every migration folder that exists on this branch but not on `main` with **one** migration diffed from `main`'s schema to the current `schema.prisma`. `schema.prisma` already describes the desired end state, so a chain of incremental migrations only records how the branch got there.
+Goal: every migration folder that exists on this branch but not on `main` sorts after `main`'s newest migration, still carries all of its SQL, and the whole chain replays into `schema.prisma`.
+
+Most migrations here carry SQL that Prisma cannot write: CHECK constraints, partial indexes, views, data steps. Regenerating a migration from `schema.prisma` drops all of it without a word, so the script renames first and regenerates only when renaming is proven not to be enough.
 
 All of the work is in a plain shell script so that teammates without an agent can run it too:
 
 ```bash
-scripts/rebase-migrations.sh <migration-name>
+scripts/rebase-migrations.sh [<migration-name>]
 ```
 
-`<migration-name>` is kebab-case, ideally with the feature key, e.g. `f-03-event-schema`. If the user did not give one, ask before running.
+`<migration-name>` (kebab-case, e.g. `f-03-event-schema`) only names the migration the fallback generates; without it the fallback reuses the name of the newest branch-only migration.
 
 ## What the script does
 
-1. Pre-flight: refuses to run on `main`, fetches `origin/main`, lists branch-only migration folders and stops if any migration that is also on `main` was modified (migrations on `main` are frozen).
-2. Asks for confirmation, then deletes the branch-only folders.
-3. Resets the local database with `prisma migrate reset --skip-seed`, which replays only `main`'s migrations.
-4. Runs `prisma migrate dev --name <name>`: Prisma replays the history into a shadow database, diffs it against `schema.prisma` and writes exactly the missing SQL under a fresh timestamp newer than anything on `main`.
-5. Seeds the database and verifies with `prisma migrate diff --exit-code` that the applied migrations now match `schema.prisma`.
-6. Runs `scripts/check-migrations-order.sh` as a final check.
+1. Pre-flight: refuses to run on `main`, fetches `origin/main`, lists the branch-only migration folders and stops if any migration that is also on `main` was modified (migrations on `main` are frozen). Shows the planned renames and asks for confirmation.
+2. Rename: when a branch-only migration does not sort after `main`'s newest one, every branch-only migration gets a fresh timestamp (in its original order); the SQL stays byte for byte.
+3. Verify: `prisma migrate reset` drops the local database and replays every migration from scratch (then seeds), `prisma migrate status` confirms all of them applied and `prisma migrate diff --exit-code` confirms the result equals `schema.prisma`. Both pass → type-check, order check, **Done**.
+4. Fallback, only when step 3 fails (typically a newer migration on `main` changes the same table). Asks for confirmation, copies the branch-only migrations to a temp folder, deletes them, resets the database to `main`'s migrations and runs `prisma migrate dev --name <name>`, then seeds and verifies as above.
+5. Lists every statement of the deleted migrations that no migration has now, e.g. `missing CHECK ("stars" BETWEEN 1 AND 5) ("rating_stars_range" on "rating")`, `missing partial index ...`, `missing view ...`, `missing data step: ...`, and exits with code 3 instead of reporting Done.
 
-Pass `--yes` to skip the confirmation and `--dry-run` to only print what would be deleted.
+Pass `--yes` to skip the confirmations, `--dry-run` to only print the plan and `--regenerate` to skip renaming and go straight to the fallback (e.g. to squash a noisy chain of migrations; it still lists what was lost).
+
+## Before running it as an agent
+
+The script runs `prisma migrate reset`, and Prisma refuses that command when an AI agent invokes it unless the user explicitly consented. Ask the user first, saying it drops and re-seeds the **local** database (`localhost:5433`, never production), and follow Prisma's own instructions for passing their answer. Without a clear yes, give the user the command to run themselves. When the reset is refused, the script stops with "could not be replayed, though none of them failed" and does not fall back: never treat that as a reason to regenerate.
 
 ## After it finishes
 
-- Review the generated `migration.sql` with the user before anything is committed. **Do not commit automatically.**
-- If Prisma reports "Already in sync", the schema matches `main` after the deletions and there is nothing to migrate. Say so instead of inventing a migration.
-- If the verify step fails, the migration does not produce the schema. Show the full output and stop.
-- Suggest committing the removed and the new migration together, e.g. `chore(backend): squash <topic> migrations`.
+- **Done after renaming:** nothing to review in the SQL; suggest committing the renamed folders, e.g. `chore(backend): přeřazení migrací za main`. **Do not commit automatically.**
+- **Exit code 3 (hand-written SQL missing):** show the user the list. For each statement still needed, copy it from the old SQL in the printed temp folder into the new migration (or into a new one from `pnpm backend prisma:migrations:generate <name>` when Prisma generated none), adjusted to the tables as they are now. Statements that `main` already made unnecessary are left out. Then run the script again: it renames nothing and only replays and verifies.
+- **Done after the fallback** (nothing missing): review the generated `migration.sql` with the user and suggest committing the removed and the new migration together.
+- If Prisma reports "Already in sync" and nothing is missing, the schema matches `main` after the deletions and there is nothing to migrate. Say so instead of inventing a migration.
+- If the final verify step fails, the migration does not produce the schema. Show the full output and stop.
 
 ## Never
 
 - Edit a migration folder that exists on `main`. Write a new migration instead.
-- Rename a migration folder to fix ordering when `main`'s newer migrations touch the same tables, columns, enums or foreign keys. Regenerate with this skill instead.
+- Regenerate a branch migration by hand (delete + `prisma migrate dev`) to fix its order. The hand-written SQL disappears silently; this script at least lists it.
+- Treat the fallback's output as finished while it lists missing statements.
