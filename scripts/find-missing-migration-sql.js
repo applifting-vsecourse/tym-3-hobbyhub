@@ -11,6 +11,8 @@
 // A statement some migration in the folder still has (the new one,
 // or one on main that did the same) is not missing, and neither is
 // DDL Prisma writes itself: the new migration has it in its own form.
+// Dropping or renaming a hand-written CHECK or index counts as
+// hand-written.
 //
 // Usage:
 //   node scripts/find-missing-migration-sql.js <migrations-dir> <old.sql>...
@@ -123,11 +125,39 @@ function isExpressionIndex(statement) {
   return on !== null && balanced(statement, on[0].length - 1).includes('(');
 }
 
+// Names of the constraints and indexes some statement creates by hand: CHECK
+// constraints, partial and expression indexes. Dropping or renaming one of
+// them is hand-written too, though the statement itself looks like Prisma's.
+function handWrittenNames(statements) {
+  const names = new Set();
+  for (const statement of statements) {
+    for (const match of statement.matchAll(
+      /CONSTRAINT ("[^"]+"|\S+) CHECK\b/gi,
+    )) {
+      names.add(match[1]);
+    }
+    const index = statement.match(
+      /^CREATE (?:UNIQUE )?INDEX (?:IF NOT EXISTS )?("[^"]+"|\S+)/i,
+    );
+    if (index && (/ WHERE /i.test(statement) || isExpressionIndex(statement)))
+      names.add(index[1]);
+  }
+  return names;
+}
+
+// Prisma's own names end like this; a dropped name found nowhere else and
+// ending otherwise was most likely written by hand.
+const PRISMA_NAME = /_(pkey|fkey|key|idx)"?$/;
+
+function isHandWrittenName(name, names) {
+  return names.has(name) || !PRISMA_NAME.test(name);
+}
+
 // One line saying what a hand-written statement is, in the words a reviewer
 // looks for; null for the DDL Prisma writes itself from schema.prisma (tables,
 // columns, keys, plain indexes, enums), which the new migration has in its own
 // form, e.g. a CREATE TABLE and a later ADD COLUMN merged into one CREATE TABLE.
-function describe(statement) {
+function describe(statement, names) {
   const checks = checkExpressions(statement);
   if (checks.length > 0) {
     const constraint = statement.match(
@@ -189,6 +219,17 @@ function describe(statement) {
   if (/\b(ENABLE|DISABLE|FORCE) ROW LEVEL SECURITY\b/i.test(statement)) {
     return `statement: ${preview(statement)}`;
   }
+  if (
+    /^(SELECT|CREATE SEQUENCE|ALTER SEQUENCE|DROP SEQUENCE)\b/i.test(statement)
+  ) {
+    return `statement: ${preview(statement)}`;
+  }
+  const dropped = statement.match(
+    /^(?:ALTER TABLE \S+ (?:DROP|RENAME) CONSTRAINT|DROP INDEX|ALTER INDEX)(?: IF EXISTS)? ("[^"]+"|\S+)/i,
+  );
+  if (dropped && isHandWrittenName(dropped[1], names)) {
+    return `${/RENAME|ALTER INDEX/i.test(statement) ? 'rename' : 'drop'} of ${dropped[1]}: ${preview(statement)}`;
+  }
   return null;
 }
 
@@ -208,17 +249,21 @@ function main() {
       .filter((file) => fs.existsSync(file))
       .flatMap((file) => splitStatements(fs.readFileSync(file, 'utf8'))),
   );
+  const oldStatements = oldFiles.map((file) =>
+    splitStatements(fs.readFileSync(file, 'utf8')),
+  );
+  const names = handWrittenNames([...known, ...oldStatements.flat()]);
   let missingCount = 0;
-  for (const oldFile of oldFiles) {
-    const missing = splitStatements(fs.readFileSync(oldFile, 'utf8'))
+  oldFiles.forEach((oldFile, i) => {
+    const missing = oldStatements[i]
       .filter((statement) => !known.has(statement))
-      .map(describe)
+      .map((statement) => describe(statement, names))
       .filter(Boolean);
-    if (missing.length === 0) continue;
+    if (missing.length === 0) return;
     missingCount += missing.length;
     console.log(`From ${oldFile}:`);
     for (const description of missing) console.log(`  missing ${description}`);
-  }
+  });
 
   if (missingCount === 0) {
     console.log(

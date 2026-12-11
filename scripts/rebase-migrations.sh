@@ -83,7 +83,7 @@ replay_and_diff() {
   local reset_log diff_status=0
   reset_log="$(mktemp)"
   step "Replaying every migration into an empty local database"
-  # `migrate reset` also runs the seed (prisma.config.ts).
+  # Prisma 7's `migrate reset` does not seed; the caller seeds afterwards.
   if ! prisma migrate reset --force 2>&1 | tee "$reset_log"; then
     if grep -qiE 'migration failed to apply|P3018' "$reset_log"; then
       rm -f "$reset_log"
@@ -91,7 +91,7 @@ replay_and_diff() {
       return 1
     fi
     rm -f "$reset_log"
-    die "prisma migrate reset failed, and not on a migration (see above): Postgres down, Prisma refusing the reset, or the seed failing. Nothing is verified. Fix that, then run the script again; renamed migrations stay renamed."
+    die "prisma migrate reset failed, and not on a migration (see above): Postgres down or Prisma refusing the reset. Nothing is verified. Fix that, then run the script again; renamed migrations stay renamed."
   fi
   rm -f "$reset_log"
 
@@ -195,6 +195,9 @@ if (( ! REGENERATE )); then
   fi
 
   if replay_and_diff; then
+    step "Seeding"
+    pnpm --filter backend seed \
+      || die "the migrations replay into schema.prisma, but the seed failed (see above), so the local database is empty. Fix the seed and run \`pnpm backend seed\`; renamed migrations stay renamed."
     final_checks
     step "Done"
     if (( ${#renames[@]} > 0 )); then
@@ -261,9 +264,10 @@ if [[ -n "$branch_only" ]]; then
 fi
 
 step "Resetting local database to $BASE_REF's migrations"
-# The seed runs with a client generated from the CURRENT schema, so it may fail
-# here when the branch adds models (their tables do not exist yet). That is
-# expected; the seed runs again below.
+# Prisma only needs the database at main's migrations to generate the next one.
+# A failed reset (Postgres down, Prisma refusing it) is fine only when the
+# database already is exactly there; `migrate status` checks that. The seed
+# runs once the new migration is applied.
 if ! prisma migrate reset --force; then
   echo "  (reset reported an error; checking whether the database itself is fine)"
 fi
