@@ -61,7 +61,7 @@ describe('EventPromotionsService', () => {
     events.getOrganizedEvent.mockResolvedValue({
       organizerIds: ['organizer', 'co-organizer'],
     } as EventFacts);
-    events.getEventOfOrganizer.mockResolvedValue(event);
+    events.getEventOfMainOrganizer.mockResolvedValue(event);
     const premium = mock<PremiumStatus>();
     premium.paidPeriodAt.mockResolvedValue(period);
     const blocks = mock<UserBlockVisibility>();
@@ -257,7 +257,7 @@ describe('EventPromotionsService', () => {
 
   it('refuses a co-organizer, and does not exist for anyone else', async () => {
     const { events, service } = setup();
-    events.getEventOfOrganizer.mockRejectedValue(new ForbiddenException());
+    events.getEventOfMainOrganizer.mockRejectedValue(new ForbiddenException());
     await expect(
       service.promote({ id: 'co-organizer' } as Identity, 'e1', now),
     ).rejects.toThrow(ForbiddenException);

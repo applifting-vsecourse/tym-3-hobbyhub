@@ -118,8 +118,11 @@ export class EventToppingsService {
     eventId: string,
     now: Date = new Date(),
   ): Promise<ToppingAllowance> {
-    // 404 for no such event, 403 for anyone but the main organizer.
-    const event = await this.eventsService.getEventOfOrganizer(user, eventId);
+    // 404 for anyone who does not organize it, 403 for a co-organizer.
+    const event = await this.eventsService.getEventOfMainOrganizer(
+      user,
+      eventId,
+    );
     const month = await this.premium.paidPeriodAt(user.id, now);
     const [allowance, isTopped] = await Promise.all([
       this.allowanceIn(user.id, month),
@@ -156,8 +159,11 @@ export class EventToppingsService {
     // The guard checks only the session, like buying premium: a blocked or
     // deleted account must not start paying.
     await this.subscriptions.assertAccountOpen(user);
-    // 404 for no such event, 403 for anyone but the main organizer.
-    const event = await this.eventsService.getEventOfOrganizer(user, eventId);
+    // 404 for anyone who does not organize it, 403 for a co-organizer.
+    const event = await this.eventsService.getEventOfMainOrganizer(
+      user,
+      eventId,
+    );
     const [allowance, isTopped] = await Promise.all([
       this.getAllowance(user.id, now),
       this.eventRepository.isTopped(eventId),

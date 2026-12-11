@@ -9,11 +9,12 @@ import type { CancelEventInput, EventDetail } from "@/features/event/api/eventSc
 import { CancelEventDialog } from "@/features/event/components/actions/CancelEventDialog"
 import { useCancellationReasons } from "@/features/event/hooks/useCancellationReasons"
 import { useCancelEvent } from "@/features/event/hooks/useUpdateEvent"
+import type { OrganizerActionsAccess } from "@/features/event/lib/organizerActions"
 
 type OrganizerActionsProps = {
   readonly event: Pick<EventDetail, "id">
-  /** False while an administrator keeps the event hidden: it can only be cancelled (#239). */
-  readonly canEdit?: boolean
+  /** Who may do what (ADR-0005, #239): see `organizerActionsOf`. */
+  readonly access: Pick<OrganizerActionsAccess, "canEdit" | "canCancel">
   /** On the dark roster surface of the detail (#224) the outlines turn light. */
   readonly surface?: "default" | "dark"
   /** #300: "Propagovat akci", on a row of its own; the page decides who gets it. */
@@ -22,10 +23,10 @@ type OrganizerActionsProps = {
   readonly topAction?: ReactNode
 }
 
-/** Edit and cancel of an event that has not started; the page decides when to show it. */
+/** Edit and cancel of an event that has not started; the page decides who gets which. */
 export function OrganizerActions({
   event,
-  canEdit = true,
+  access: { canEdit, canCancel },
   surface = "default",
   promoteAction,
   topAction,
@@ -62,17 +63,19 @@ export function OrganizerActions({
           </Link>
         </Button>
       ) : null}
-      <Button
-        type="button"
-        variant="outline"
-        className={onSurface}
-        onClick={() => {
-          cancelEvent.reset()
-          setIsCancelOpen(true)
-        }}
-      >
-        {t("events.manage.cancel")}
-      </Button>
+      {canCancel ? (
+        <Button
+          type="button"
+          variant="outline"
+          className={onSurface}
+          onClick={() => {
+            cancelEvent.reset()
+            setIsCancelOpen(true)
+          }}
+        >
+          {t("events.manage.cancel")}
+        </Button>
+      ) : null}
       {promoteAction}
       {topAction}
       <CancelEventDialog
