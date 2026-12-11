@@ -5,12 +5,10 @@ import { describe, expect, it, vi } from "vitest"
 import { renderWithRouter } from "@/test/renderWithRouter"
 
 import type { GivenRating, ReceivedRating } from "@/features/rating/api/ratingSchemas"
-import {
-  GivenRatings,
-  MyRatingsTabs,
-  ReceivedRatings,
-  type RatingsList,
-} from "@/features/rating/components/MyRatings"
+import { GivenRatings } from "@/features/rating/components/GivenRatings"
+import { MyRatingsTabs } from "@/features/rating/components/MyRatingsTabs"
+import type { RatingsList } from "@/features/rating/components/ratingsList"
+import { ReceivedRatings } from "@/features/rating/components/ReceivedRatings"
 
 const list = <T,>(items: T[], overrides: Partial<RatingsList<T>> = {}): RatingsList<T> => ({
   items,
