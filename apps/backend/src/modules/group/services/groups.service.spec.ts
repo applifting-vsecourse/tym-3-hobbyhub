@@ -461,6 +461,33 @@ describe('GroupsService', () => {
       ).rejects.toBeInstanceOf(ConflictException);
     });
 
+    // Two admins remove the same member: the second finds the job done.
+    it('treats removing a member who is already gone as done', async () => {
+      const { repository, service } = setup();
+      repository.getMemberRole
+        .mockResolvedValueOnce('ADMIN')
+        .mockResolvedValueOnce('MEMBER')
+        .mockResolvedValueOnce(null);
+      repository.removeMember.mockResolvedValue(false);
+
+      await expect(
+        service.removeMember('g1', user, 'other'),
+      ).resolves.toBeUndefined();
+    });
+
+    it('reports a member who left during a role change as not found', async () => {
+      const { repository, service } = setup();
+      repository.getMemberRole
+        .mockResolvedValueOnce('OWNER')
+        .mockResolvedValueOnce('MEMBER')
+        .mockResolvedValueOnce(null);
+      repository.setMemberRole.mockResolvedValue(null);
+
+      await expect(
+        service.changeMemberRole('g1', user, 'other', 'ADMIN'),
+      ).rejects.toBeInstanceOf(NotFoundException);
+    });
+
     it('reports a removal that matched nobody as a conflict', async () => {
       const { repository, service } = setup();
       repository.getMemberRole.mockImplementation(roles('ADMIN', 'MEMBER'));
@@ -536,6 +563,16 @@ describe('GroupsService', () => {
     expect(repository.removeMember).toHaveBeenCalledWith('g1', 'u1', {
       not: 'OWNER',
     });
+  });
+
+  it('treats a second leave of the same group as done', async () => {
+    const { repository, service } = setup();
+    repository.getMemberRole
+      .mockResolvedValueOnce('MEMBER')
+      .mockResolvedValueOnce(null);
+    repository.removeMember.mockResolvedValue(false);
+
+    await expect(service.leaveGroup('g1', 'u1')).resolves.toBeUndefined();
   });
 
   it('reports a leave that matched nobody as a conflict', async () => {

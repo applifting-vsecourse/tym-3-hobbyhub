@@ -237,6 +237,10 @@ export class GroupsController {
   @ApiResponse({ status: 401, description: 'Not signed in' })
   @ApiResponse({ status: 403, description: 'The role does not allow it' })
   @ApiResponse({ status: 404, description: 'Group or member not found' })
+  @ApiResponse({
+    status: 409,
+    description: 'The roles in the group changed meanwhile, try again',
+  })
   async changeMemberRole(
     @User() user: Identity,
     @Param('id') id: string,
@@ -261,6 +265,10 @@ export class GroupsController {
   @ApiResponse({ status: 401, description: 'Not signed in' })
   @ApiResponse({ status: 403, description: 'The role does not allow it' })
   @ApiResponse({ status: 404, description: 'Group or member not found' })
+  @ApiResponse({
+    status: 409,
+    description: 'The roles in the group changed meanwhile, try again',
+  })
   async removeMember(
     @User() user: Identity,
     @Param('id') id: string,
@@ -299,6 +307,10 @@ export class GroupsController {
   @ApiResponse({ status: 400, description: 'The owner cannot leave' })
   @ApiResponse({ status: 401, description: 'Not signed in' })
   @ApiResponse({ status: 404, description: 'Not a member of the group' })
+  @ApiResponse({
+    status: 409,
+    description: 'The owner changed meanwhile, try again',
+  })
   async leave(@User() user: Identity, @Param('id') id: string): Promise<void> {
     await this.groupsService.leaveGroup(id, user.id);
   }

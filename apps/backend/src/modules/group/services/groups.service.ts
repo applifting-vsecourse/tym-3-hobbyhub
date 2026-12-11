@@ -253,7 +253,9 @@ export class GroupsService {
       targetUserId,
       targetRole,
     );
-    if (!removed) throw rolesChangedException();
+    if (!removed && !(await this.hasLeft(groupId, targetUserId))) {
+      throw rolesChangedException();
+    }
   }
 
   async changeMemberRole(
@@ -274,8 +276,12 @@ export class GroupsService {
       role,
       targetRole,
     );
-    // #366: the member left, was removed or got another role since the check.
-    if (!member) throw rolesChangedException();
+    // #366: the member left or got another role since the check.
+    if (!member) {
+      throw (await this.hasLeft(groupId, targetUserId))
+        ? targetNotMemberException()
+        : rolesChangedException();
+    }
     return member;
   }
 
@@ -342,7 +348,17 @@ export class GroupsService {
     const left = await this.groupRepository.removeMember(groupId, userId, {
       not: 'OWNER',
     });
-    if (!left) throw rolesChangedException();
+    if (!left && !(await this.hasLeft(groupId, userId))) {
+      throw rolesChangedException();
+    }
+  }
+
+  // #366: a write that matched nobody. When the member is gone the state that
+  // was asked for already holds (two admins removing the same person, a
+  // double click on "leave"), which is no conflict; only a member who is still
+  // there with another role is.
+  private async hasLeft(groupId: string, userId: string): Promise<boolean> {
+    return (await this.groupRepository.getMemberRole(groupId, userId)) === null;
   }
 
   async listMyGroups(user: Identity): Promise<MyGroup[]> {
