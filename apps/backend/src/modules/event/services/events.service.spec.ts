@@ -154,6 +154,28 @@ describe('EventsService', () => {
     };
   };
 
+  // An event organized by `u1` (the main organizer, as in `anEvent`) and the
+  // co-organizer `co`.
+  const organized = (
+    ...args: Parameters<typeof setup>
+  ): ReturnType<typeof setup> => {
+    const context = setup(...args);
+    context.repository.getEventFacts.mockResolvedValue({
+      id: 'e1',
+      status: 'PUBLISHED',
+      visibility: 'PUBLIC',
+      groupId: null,
+      inviteToken: null,
+      startAt: inAnHour(),
+      endAt: new Date(inAnHour().getTime() + 3600 * 1000),
+      approvalMode: 'MANUAL',
+      organizerIds: ['u1', 'co'],
+      freeSpots: 8,
+      isHidden: false,
+    });
+    return context;
+  };
+
   it('refuses to publish for an unverified e-mail and saves nothing', async () => {
     const { repository, service } = setup();
 
@@ -928,7 +950,7 @@ describe('EventsService', () => {
     const organizer = { id: 'u1' } as Identity;
 
     it('saves the changes of the organizer', async () => {
-      const { repository, service } = setup();
+      const { repository, service } = organized();
       const event = anEvent();
       repository.getEventById.mockResolvedValue(event);
       repository.updateEvent.mockResolvedValue({
@@ -974,7 +996,7 @@ describe('EventsService', () => {
 
     // #320: an edit without groups keeps the event's, which must still fit.
     it('refuses fewer seats outside the app than the kept groups hold', async () => {
-      const { repository, service } = setup();
+      const { repository, service } = organized();
       repository.getEventById.mockResolvedValue(
         anEvent({
           externalOccupiedSpots: 4,
@@ -992,7 +1014,7 @@ describe('EventsService', () => {
     });
 
     it('accepts fewer seats with new groups that fit into them', async () => {
-      const { repository, service } = setup();
+      const { repository, service } = organized();
       const event = anEvent({
         externalOccupiedSpots: 4,
         externalGroups: [{ gender: 'FEMALE', age: 30, count: 4 }],
@@ -1018,20 +1040,39 @@ describe('EventsService', () => {
       );
     });
 
-    it('refuses someone who is not the organizer', async () => {
-      const { repository, service } = setup();
+    // #368: the same 404 as a missing event, so nobody learns it is there.
+    it('answers 404 to someone who does not organize it', async () => {
+      const { repository, service } = organized();
       repository.getEventById.mockResolvedValue(anEvent());
 
       await expect(
-        service.updateEvent({ id: 'u2' } as Identity, 'e1', input()),
-      ).rejects.toBeInstanceOf(ForbiddenException);
+        service.updateEvent({ id: 'stranger' } as Identity, 'e1', input()),
+      ).rejects.toBeInstanceOf(NotFoundException);
+      expect(repository.getEventById).not.toHaveBeenCalled();
       expect(repository.updateEvent).not.toHaveBeenCalled();
+    });
+
+    // ADR-0005: a co-organizer edits the event like the main organizer.
+    it('saves the changes of a co-organizer', async () => {
+      const { repository, service } = organized();
+      const event = anEvent();
+      repository.getEventById.mockResolvedValue(event);
+      repository.updateEvent.mockResolvedValue({
+        ok: true,
+        event,
+        freeSpotsBefore: event.freeSpots,
+      });
+
+      await expect(
+        service.updateEvent({ id: 'co' } as Identity, 'e1', input()),
+      ).resolves.toEqual(event);
+      expect(repository.updateEvent).toHaveBeenCalled();
     });
 
     // F-09.3, ADR-0015: the approved participants hear about a moved time or
     // place; the people waiting for a decision do not, they have no seat yet.
     it('tells the approved participants when the time or the place moved', async () => {
-      const { repository, notifications, service } = setup();
+      const { repository, notifications, service } = organized();
       const event = anEvent();
       const moved = anEvent({
         startAt: new Date(event.startAt.getTime() + 3600 * 1000),
@@ -1061,7 +1102,7 @@ describe('EventsService', () => {
 
     // #232: a larger maximum, or fewer seats taken outside the app.
     it('tells the watchers when the edit frees a seat on a full event', async () => {
-      const { repository, notifications, service } = setup();
+      const { repository, notifications, service } = organized();
       const event = anEvent({ freeSpots: 0 });
       const larger = anEvent({ maxParticipants: 14, freeSpots: 2 });
       repository.getEventById.mockResolvedValue(event);
@@ -1096,7 +1137,7 @@ describe('EventsService', () => {
     });
 
     it('tells nobody about an edit that kept the time and the place', async () => {
-      const { repository, notifications, service } = setup();
+      const { repository, notifications, service } = organized();
       const event = anEvent();
       repository.getEventById.mockResolvedValue(event);
       repository.updateEvent.mockResolvedValue({
@@ -1112,8 +1153,8 @@ describe('EventsService', () => {
     });
 
     it('reports a missing event as not found', async () => {
-      const { repository, service } = setup();
-      repository.getEventById.mockResolvedValue(null);
+      const { repository, service } = organized();
+      repository.getEventFacts.mockResolvedValue(null);
 
       await expect(
         service.updateEvent(organizer, 'nope', input()),
@@ -1121,7 +1162,7 @@ describe('EventsService', () => {
     });
 
     it('refuses an event that has started', async () => {
-      const { repository, service } = setup();
+      const { repository, service } = organized();
       repository.getEventById.mockResolvedValue(
         anEvent({ startAt: new Date(Date.now() - 1000) }),
       );
@@ -1133,7 +1174,7 @@ describe('EventsService', () => {
     });
 
     it('refuses a cancelled event', async () => {
-      const { repository, service } = setup();
+      const { repository, service } = organized();
       repository.getEventById.mockResolvedValue(
         anEvent({ status: 'CANCELLED' }),
       );
@@ -1144,7 +1185,7 @@ describe('EventsService', () => {
     });
 
     it('refuses a capacity below the occupied seats', async () => {
-      const { repository, service } = setup();
+      const { repository, service } = organized();
       repository.getEventById.mockResolvedValue(
         anEvent({ approvedCount: 6, occupiedSpots: 10 }),
       );
@@ -1160,7 +1201,7 @@ describe('EventsService', () => {
     });
 
     it('applies the rules of a new event to the change', async () => {
-      const { repository, service } = setup();
+      const { repository, service } = organized();
       repository.getEventById.mockResolvedValue(anEvent());
 
       await expect(
@@ -1172,7 +1213,7 @@ describe('EventsService', () => {
     });
 
     it('edits an online event without an address', async () => {
-      const { repository, service } = setup();
+      const { repository, service } = organized();
       const event = anEvent({ venueType: 'ONLINE', location: null });
       repository.getEventById.mockResolvedValue(event);
       repository.updateEvent.mockResolvedValue({
@@ -1191,7 +1232,7 @@ describe('EventsService', () => {
     });
 
     it('refuses an address sent as null for an event at a place', async () => {
-      const { repository, service } = setup();
+      const { repository, service } = organized();
       repository.getEventById.mockResolvedValue(anEvent());
 
       await expect(
@@ -1204,7 +1245,7 @@ describe('EventsService', () => {
     });
 
     it('refuses an address for an online event', async () => {
-      const { repository, service } = setup();
+      const { repository, service } = organized();
       repository.getEventById.mockResolvedValue(
         anEvent({ venueType: 'ONLINE', location: null }),
       );
@@ -1219,7 +1260,7 @@ describe('EventsService', () => {
     });
 
     it('refuses turning an online event into a place', async () => {
-      const { repository, service } = setup();
+      const { repository, service } = organized();
       repository.getEventById.mockResolvedValue(
         anEvent({ venueType: 'ONLINE', location: null }),
       );
@@ -1231,7 +1272,7 @@ describe('EventsService', () => {
     });
 
     it('refuses an event at a place without an address', async () => {
-      const { repository, service } = setup();
+      const { repository, service } = organized();
       repository.getEventById.mockResolvedValue(anEvent());
 
       await expect(
@@ -1243,7 +1284,7 @@ describe('EventsService', () => {
     });
 
     it('reports a change that stopped being allowed during the write', async () => {
-      const { repository, service } = setup();
+      const { repository, service } = organized();
       repository.getEventById.mockResolvedValue(anEvent());
       repository.updateEvent.mockResolvedValue({
         ok: false,
@@ -1256,7 +1297,7 @@ describe('EventsService', () => {
     });
 
     it('refuses a new activity that is retired', async () => {
-      const { repository, service } = setup(false);
+      const { repository, service } = organized(false);
       repository.getEventById.mockResolvedValue(anEvent());
 
       await expect(
@@ -1276,7 +1317,7 @@ describe('EventsService', () => {
     };
 
     it('cancels a published event of the organizer', async () => {
-      const { repository, service } = setup();
+      const { repository, service } = organized();
       const cancelled = anEvent({ status: 'CANCELLED' });
       repository.getEventById.mockResolvedValue(anEvent());
       repository.cancelEvent.mockResolvedValue({ ok: true, event: cancelled });
@@ -1293,7 +1334,7 @@ describe('EventsService', () => {
 
     // F-09.3, ADR-0015: both the people with a seat and the ones still waiting.
     it('tells the participants and the waiting applicants', async () => {
-      const { repository, notifications, service } = setup();
+      const { repository, notifications, service } = organized();
       const cancelled = anEvent({ status: 'CANCELLED' });
       repository.getEventById.mockResolvedValue(anEvent());
       repository.cancelEvent.mockResolvedValue({ ok: true, event: cancelled });
@@ -1317,12 +1358,25 @@ describe('EventsService', () => {
       );
     });
 
-    it('refuses someone who is not the organizer', async () => {
-      const { repository, service } = setup();
+    // #368: the same 404 as a missing event, so nobody learns it is there.
+    it('answers 404 to someone who does not organize it', async () => {
+      const { repository, service } = organized();
       repository.getEventById.mockResolvedValue(anEvent());
 
       await expect(
-        service.cancelEvent({ id: 'u2' } as Identity, 'e1', data),
+        service.cancelEvent({ id: 'stranger' } as Identity, 'e1', data),
+      ).rejects.toBeInstanceOf(NotFoundException);
+      expect(repository.cancelEvent).not.toHaveBeenCalled();
+    });
+
+    // ADR-0005: only the main organizer calls an event off; a co-organizer
+    // sees the event, so a 403 tells them nothing new.
+    it('refuses a co-organizer', async () => {
+      const { repository, service } = organized();
+      repository.getEventById.mockResolvedValue(anEvent());
+
+      await expect(
+        service.cancelEvent({ id: 'co' } as Identity, 'e1', data),
       ).rejects.toBeInstanceOf(ForbiddenException);
       expect(repository.cancelEvent).not.toHaveBeenCalled();
     });
@@ -1332,7 +1386,7 @@ describe('EventsService', () => {
       ['is already cancelled', { status: 'CANCELLED' as const }],
       ['is a draft', { status: 'DRAFT' as const }],
     ])('refuses an event that %s', async (_, override) => {
-      const { repository, service } = setup();
+      const { repository, service } = organized();
       repository.getEventById.mockResolvedValue(anEvent(override));
 
       await expect(
@@ -1342,7 +1396,7 @@ describe('EventsService', () => {
     });
 
     it('reports a cancel that lost the race to another one', async () => {
-      const { repository, service } = setup();
+      const { repository, service } = organized();
       repository.getEventById.mockResolvedValue(anEvent());
       repository.cancelEvent.mockResolvedValue({
         ok: false,
@@ -1355,7 +1409,7 @@ describe('EventsService', () => {
     });
 
     it('refuses a reason that does not exist', async () => {
-      const { repository, service } = setup(true, false);
+      const { repository, service } = organized(true, false);
       repository.getEventById.mockResolvedValue(anEvent());
 
       await expect(
