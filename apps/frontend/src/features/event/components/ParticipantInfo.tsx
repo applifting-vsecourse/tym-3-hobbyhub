@@ -1,47 +1,18 @@
-import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
 import ChatIcon from "@/assets/ui-icons/chat.svg?react"
 import MailIcon from "@/assets/ui-icons/mail.svg?react"
 import PhoneIcon from "@/assets/ui-icons/phone.svg?react"
-import { Button } from "@/components/ui/button"
 
 import type { ParticipantInfo as ParticipantInfoData } from "@/features/event/api/eventSchemas"
 import { EventPlace, type EventPlacePin } from "@/features/event/components/EventPlace"
+import { ContactLink } from "@/features/event/components/ParticipantInfo/ContactLink"
 import { contactHref, contactKind } from "@/features/event/lib/contact"
 
 type ParticipantInfoProps = {
   info: ParticipantInfoData
   /** The pin on the small map: the same as on the big one. */
   pin: EventPlacePin
-}
-
-function ContactLink({
-  href,
-  icon,
-  label,
-  isExternal = false,
-}: {
-  href: string
-  icon: ReactNode
-  label: string
-  isExternal?: boolean
-}) {
-  return (
-    <Button
-      asChild
-      variant="outline"
-      className="justify-start"
-    >
-      <a
-        href={href}
-        {...(isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      >
-        {icon}
-        <span className="truncate">{label}</span>
-      </a>
-    </Button>
-  )
 }
 
 /**

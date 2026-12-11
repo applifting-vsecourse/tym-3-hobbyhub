@@ -1,15 +1,13 @@
 import { useEffect, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
-import { ArrowUpToLine, BadgeCheck, CalendarClock, Loader2, type LucideIcon } from "lucide-react"
+import { Loader2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 
 import { ROUTES } from "@/app/routes"
 import { Loader } from "@/components/hobbyhub/Loader"
-import { PremiumAllowance } from "@/components/hobbyhub/PremiumAllowance"
 import { PremiumButton } from "@/components/hobbyhub/PremiumButton"
-import { PremiumFacts } from "@/components/hobbyhub/PremiumFacts"
 import { ResponsiveSheet } from "@/components/hobbyhub/ResponsiveSheet"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -19,7 +17,8 @@ import {
   myToppingsQueryOptions,
   ToppingRefusedError,
 } from "@/features/event-topping/api/eventToppingRequests"
-import type { ToppingAllowance } from "@/features/event-topping/api/eventToppingSchemas"
+import { formatDate } from "@/features/event-topping/components/TopEventAction/formatDate"
+import { ToppingState } from "@/features/event-topping/components/TopEventAction/ToppingState"
 import { useStartToppingCheckout } from "@/features/event-topping/hooks/useStartToppingCheckout"
 import { useTopEvent } from "@/features/event-topping/hooks/useTopEvent"
 
@@ -34,12 +33,6 @@ type TopEventActionProps = {
   /** What the button sits on: the page, or the dark roster surface. */
   readonly surface?: "light" | "dark"
 }
-
-const FACTS: { icon: LucideIcon; key: "first" | "until" | "label" }[] = [
-  { icon: ArrowUpToLine, key: "first" },
-  { icon: CalendarClock, key: "until" },
-  { icon: BadgeCheck, key: "label" },
-]
 
 /**
  * #298, ADR-0037: "Topovat akci" among the organizer's tools, and the premium
@@ -198,78 +191,6 @@ export function TopEventAction({
           )}
         </div>
       </ResponsiveSheet>
-    </>
-  )
-}
-
-const formatDate = (language: string | undefined, date: Date | undefined) =>
-  date ? new Intl.DateTimeFormat(language, { dateStyle: "long" }).format(date) : ""
-
-function ToppingState({
-  allowance,
-  isTopped,
-  price,
-}: {
-  allowance: ToppingAllowance | null
-  isTopped: boolean
-  /** #299: one more topping once the month's are spent, formatted. */
-  price: string
-}) {
-  const { t, i18n } = useTranslation()
-
-  if (!allowance) {
-    return <p className="typo-body text-foreground">{t("eventTopping.noPremium")}</p>
-  }
-
-  const renewsOn = formatDate(i18n.resolvedLanguage, allowance.renewsAt)
-  const allowanceRow = (
-    <div className="border-t border-border pt-4">
-      <PremiumAllowance
-        remaining={allowance.remaining}
-        limit={allowance.limit}
-        label={t("eventTopping.remaining", {
-          count: allowance.remaining,
-          limit: allowance.limit,
-          date: renewsOn,
-        })}
-      />
-    </div>
-  )
-
-  if (isTopped) {
-    return (
-      <>
-        <p className="typo-body text-foreground">{t("eventTopping.topped")}</p>
-        {allowanceRow}
-      </>
-    )
-  }
-
-  const facts = (
-    <PremiumFacts
-      facts={FACTS.map(({ icon, key }) => ({ icon, text: t(`eventTopping.facts.${key}`) }))}
-    />
-  )
-
-  // #299, ADR-0038: the month's are spent; one more is paid for.
-  if (allowance.remaining <= 0) {
-    return (
-      <>
-        <p className="typo-body text-foreground">
-          {t("eventTopping.paid.offer", { date: renewsOn, price })}
-        </p>
-        {facts}
-        {allowanceRow}
-        <p className="typo-small text-muted-foreground">{t("eventTopping.paid.once")}</p>
-      </>
-    )
-  }
-
-  return (
-    <>
-      {facts}
-      {allowanceRow}
-      <p className="typo-small text-muted-foreground">{t("eventTopping.once")}</p>
     </>
   )
 }
