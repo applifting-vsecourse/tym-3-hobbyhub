@@ -1,0 +1,79 @@
+import { useFormContext, useWatch } from "react-hook-form"
+import { useTranslation } from "react-i18next"
+
+import { ExternalGroupsField } from "@/components/hobbyhub/ExternalGroupsField"
+
+import { APPROVAL_MODES } from "@/features/event/api/eventSchemas"
+import { ChipChoiceField } from "@/features/event/components/EventForm/ChipChoiceField"
+import { CounterField } from "@/features/event/components/EventForm/CounterField"
+import { TextField } from "@/features/event/components/EventForm/TextField"
+import {
+  VisibilityChoice,
+  type VisibilityChoiceProps,
+} from "@/features/event/components/EventForm/VisibilityChoice"
+import type { EventFormValues } from "@/features/event/lib/eventFormSchema"
+
+export type WhoFieldsProps = VisibilityChoiceProps
+
+export function WhoFields({ editedVisibility, canBePrivate, privateEventOffer }: WhoFieldsProps) {
+  const { t } = useTranslation()
+  const form = useFormContext<EventFormValues>()
+  const [maxParticipants, externalOccupiedSpots, externalGroups, approvalMode] = useWatch({
+    control: form.control,
+    name: ["maxParticipants", "externalOccupiedSpots", "externalGroups", "approvalMode"],
+  })
+
+  return (
+    <>
+      <CounterField
+        name="minParticipants"
+        label={t("events.fields.minParticipants")}
+        min={1}
+      />
+      <CounterField
+        name="maxParticipants"
+        label={t("events.fields.maxParticipants")}
+        min={1}
+      />
+      <CounterField
+        name="externalOccupiedSpots"
+        label={t("events.fields.externalOccupiedSpots")}
+        min={0}
+        // Lowering the maximum afterwards is caught by validation instead.
+        max={Math.max(maxParticipants, 0)}
+        description={t("events.form.externalHint")}
+      />
+      {/* #320: who they are, once there is someone outside the app to describe. */}
+      {externalOccupiedSpots > 0 || externalGroups.men + externalGroups.women > 0 ? (
+        <ExternalGroupsField seats={externalOccupiedSpots} />
+      ) : null}
+      <VisibilityChoice
+        editedVisibility={editedVisibility}
+        canBePrivate={canBePrivate}
+        privateEventOffer={privateEventOffer}
+      />
+      <ChipChoiceField
+        name="approvalMode"
+        label={t("events.fields.approvalMode")}
+        options={APPROVAL_MODES}
+        optionLabel={(mode) => t(`events.approvalMode.${mode}`)}
+        description={t(`events.approvalModeHint.${approvalMode}`)}
+      />
+      <TextField
+        name="contributionAmount"
+        type="number"
+        inputMode="decimal"
+        min={0}
+        step="0.01"
+        label={t("events.fields.contributionAmount")}
+        placeholder={t("events.placeholders.contributionAmount")}
+        description={t("events.form.contributionHint")}
+      />
+      <TextField
+        name="contributionNote"
+        label={t("events.fields.contributionNote")}
+        placeholder={t("events.placeholders.contributionNote")}
+      />
+    </>
+  )
+}
