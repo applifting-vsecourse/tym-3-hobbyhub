@@ -5,7 +5,7 @@ import { ChevronRight } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import { Loader } from "@/components/hobbyhub/Loader"
-import { PremiumAllowance } from "@/components/hobbyhub/PremiumAllowance"
+import { PremiumAllowance } from "@/components/hobbyhub/premium/PremiumAllowance"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 

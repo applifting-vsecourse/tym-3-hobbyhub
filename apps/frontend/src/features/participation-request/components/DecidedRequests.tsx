@@ -1,7 +1,7 @@
 import { useInfiniteQuery } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
 
-import { JoinRequestCard } from "@/components/hobbyhub/JoinRequestCard"
+import { JoinRequestCard } from "@/components/hobbyhub/cards/JoinRequestCard"
 
 import { decidedRequestsQueryOptions } from "@/features/participation-request/api/decidedRequestsQueryOptions"
 import {

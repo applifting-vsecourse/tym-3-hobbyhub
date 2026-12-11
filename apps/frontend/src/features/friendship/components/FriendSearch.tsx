@@ -3,8 +3,8 @@ import { Loader2, RefreshCw, UserPlus } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 
+import { SearchField } from "@/components/hobbyhub/fields/SearchField"
 import { Loader } from "@/components/hobbyhub/Loader"
-import { SearchField } from "@/components/hobbyhub/SearchField"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 

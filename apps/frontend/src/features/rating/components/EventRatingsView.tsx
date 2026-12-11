@@ -2,9 +2,9 @@ import { useId } from "react"
 import { Link } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 
-import { PersonAvatar } from "@/components/hobbyhub/PersonAvatar"
-import { RatingStars } from "@/components/hobbyhub/RatingScore"
-import { ScrollToTopButton } from "@/components/hobbyhub/ScrollToTopButton"
+import { ScrollToTopButton } from "@/components/hobbyhub/navigation/ScrollToTopButton"
+import { PersonAvatar } from "@/components/hobbyhub/profile/PersonAvatar"
+import { RatingStars } from "@/components/hobbyhub/rating/RatingScore"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { RATING_STARS_MAX } from "@/lib/ratingScore"
 

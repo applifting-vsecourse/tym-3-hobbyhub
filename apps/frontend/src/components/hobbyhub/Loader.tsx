@@ -6,8 +6,8 @@ import FreeSeat from "@/assets/loaders/free-seat.svg?react"
 import NewPlayer from "@/assets/loaders/new-player.svg?react"
 import Player from "@/assets/loaders/player.svg?react"
 import Wheel from "@/assets/loaders/wheel.svg?react"
-import { ActivityIcon } from "@/components/hobbyhub/ActivityIcon"
-import { Seat } from "@/components/hobbyhub/Seat"
+import { ActivityIcon } from "@/components/hobbyhub/activity/ActivityIcon"
+import { Seat } from "@/components/hobbyhub/seats/Seat"
 import { cn } from "@/lib/utils"
 
 /** Loaders appear only after 300 ms of waiting; quick responses never flash one. */

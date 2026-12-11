@@ -13,7 +13,7 @@ import { activityName } from "@/features/activity/activityName"
 import { activitiesQueryOptions } from "@/features/activity/api/activitiesQueryOptions"
 import { VerifyEmailSheet } from "@/features/auth/components/VerifyEmailSheet"
 import type { CreateGroupInput } from "@/features/group/api/groupSchemas"
-import { GroupForm } from "@/features/group/components/GroupForm"
+import { GroupForm } from "@/features/group/components/manage/GroupForm"
 import { useCreateGroup } from "@/features/group/hooks/useCreateGroup"
 
 export const Route = createFileRoute("/_ProtectedPages/groups/new")({

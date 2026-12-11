@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next"
 
 import { ROUTES } from "@/app/routes"
 import { AppForm } from "@/components/form/AppForm"
-import type { ActivityOption, LevelOption } from "@/components/hobbyhub/ActivityPicker"
+import type { ActivityOption, LevelOption } from "@/components/hobbyhub/activity/ActivityPicker"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { useNicknameAvailability } from "@/hooks/useNicknameAvailability"

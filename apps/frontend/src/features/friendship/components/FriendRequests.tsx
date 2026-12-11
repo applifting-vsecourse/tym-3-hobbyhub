@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next"
 
 import { ROUTES } from "@/app/routes"
 import { Loader } from "@/components/hobbyhub/Loader"
-import { PersonAvatar } from "@/components/hobbyhub/PersonAvatar"
+import { PersonAvatar } from "@/components/hobbyhub/profile/PersonAvatar"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { useNow } from "@/hooks/useNow"

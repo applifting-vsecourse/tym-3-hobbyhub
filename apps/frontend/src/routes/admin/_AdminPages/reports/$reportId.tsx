@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router"
 
-import { AdminReportDetail } from "@/features/admin/components/AdminReportDetail"
+import { AdminReportDetail } from "@/features/admin/components/reports/AdminReportDetail"
 
 export const Route = createFileRoute("/admin/_AdminPages/reports/$reportId")({
   component: Page,

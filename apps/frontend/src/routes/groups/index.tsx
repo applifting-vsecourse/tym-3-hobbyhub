@@ -5,9 +5,9 @@ import { z } from "zod"
 
 import { AppShell } from "@/app/AppShell"
 import { ROUTES } from "@/app/routes"
-import type { FiltersSheetField } from "@/components/hobbyhub/FiltersSheet"
+import type { FiltersSheetField } from "@/components/hobbyhub/filters/FiltersSheet"
 import { Loader } from "@/components/hobbyhub/Loader"
-import type { EventsView } from "@/components/hobbyhub/ViewToggle"
+import type { EventsView } from "@/components/hobbyhub/navigation/ViewToggle"
 import { Seo } from "@/components/Seo"
 import { Button } from "@/components/ui/button"
 import { useFiltersPanel } from "@/hooks/useFiltersPanel"
@@ -17,12 +17,12 @@ import { cn } from "@/lib/utils"
 import { activityName } from "@/features/activity/activityName"
 import { useActivityOptions } from "@/features/activity/hooks/useActivityOptions"
 import { useSession } from "@/features/auth/hooks/useSession"
-import { EventFiltersBar } from "@/features/event/components/EventFiltersBar"
+import { EventFiltersBar } from "@/features/event/components/listing/EventFiltersBar"
 import {
   EventFiltersPanel,
   isPanelOpen,
   panelFiltersButton,
-} from "@/features/event/components/EventFiltersPanel"
+} from "@/features/event/components/listing/EventFiltersPanel"
 import {
   eventsListSearchSchema,
   filtersFromSearch,
@@ -30,11 +30,11 @@ import {
   searchWithFilters,
   type EventFilterChange,
 } from "@/features/event/lib/eventsSearch"
-import { DiscoverGroups } from "@/features/group/components/DiscoverGroups"
 import type { ActivityLabel } from "@/features/group/components/GroupCard"
-import { GroupTabs } from "@/features/group/components/GroupTabs"
-import { MyGroups } from "@/features/group/components/MyGroups"
-import { MyMembershipRequests } from "@/features/group/components/MyMembershipRequests"
+import { DiscoverGroups } from "@/features/group/components/listing/DiscoverGroups"
+import { GroupTabs } from "@/features/group/components/listing/GroupTabs"
+import { MyGroups } from "@/features/group/components/listing/MyGroups"
+import { MyMembershipRequests } from "@/features/group/components/listing/MyMembershipRequests"
 
 // Mapbox is large; the list does not wait for it.
 const GroupsMap = lazy(() =>

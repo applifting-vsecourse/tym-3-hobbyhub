@@ -1,4 +1,4 @@
-import { AVATAR_KINDS } from "@/components/hobbyhub/ActivityAvatar"
+import { AVATAR_KINDS } from "@/components/hobbyhub/profile/ActivityAvatar"
 
 import { memberAvatar } from "@/features/group/lib/memberAvatar"
 

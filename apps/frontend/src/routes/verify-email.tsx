@@ -6,7 +6,7 @@ import { z } from "zod"
 
 import { AppShell } from "@/app/AppShell"
 import { ROUTES } from "@/app/routes"
-import { ActivityAvatar } from "@/components/hobbyhub/ActivityAvatar"
+import { ActivityAvatar } from "@/components/hobbyhub/profile/ActivityAvatar"
 import { StatusBadge } from "@/components/hobbyhub/StatusBadge"
 import { Seo } from "@/components/Seo"
 import { Button } from "@/components/ui/button"

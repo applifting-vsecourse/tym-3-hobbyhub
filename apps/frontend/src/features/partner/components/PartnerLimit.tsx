@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
-import { PremiumButton } from "@/components/hobbyhub/PremiumButton"
+import { PremiumButton } from "@/components/hobbyhub/premium/PremiumButton"
 
 import type { PartnerAllowance } from "@/features/partner/api/partnerSchemas"
 

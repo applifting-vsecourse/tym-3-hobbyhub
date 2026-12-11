@@ -15,7 +15,7 @@ import { AppSettingsSection } from "@/features/auth/components/AppSettingsSectio
 import { ChangePassword } from "@/features/auth/components/ChangePassword"
 import { VerifyEmailPrompt } from "@/features/auth/components/VerifyEmailPrompt"
 import { useSession } from "@/features/auth/hooks/useSession"
-import { MyUpcomingEvents } from "@/features/event/components/MyUpcomingEvents"
+import { MyUpcomingEvents } from "@/features/event/components/my-events/MyUpcomingEvents"
 import { ProfilePrompt } from "@/features/onboarding/components/ProfilePrompt"
 import { PremiumSettingsLink } from "@/features/premium/components/PremiumSettingsLink"
 import { useIsPremium } from "@/features/premium/hooks/usePremium"

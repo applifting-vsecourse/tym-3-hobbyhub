@@ -12,8 +12,8 @@ import {
 } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
-import { PremiumButton } from "@/components/hobbyhub/PremiumButton"
-import { PremiumNotice } from "@/components/hobbyhub/PremiumNotice"
+import { PremiumButton } from "@/components/hobbyhub/premium/PremiumButton"
+import { PremiumNotice } from "@/components/hobbyhub/premium/PremiumNotice"
 import { Button } from "@/components/ui/button"
 
 import { PremiumOfferSheet } from "@/features/premium/components/PremiumOfferSheet"

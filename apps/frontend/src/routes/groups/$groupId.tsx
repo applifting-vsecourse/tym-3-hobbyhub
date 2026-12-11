@@ -24,15 +24,15 @@ import {
   groupMembersQueryOptions,
   pendingMembershipRequestsQueryOptions,
 } from "@/features/group/api/membershipRequestQueryOptions"
-import { GroupAdminPanel } from "@/features/group/components/GroupAdminPanel"
-import { GroupDetail } from "@/features/group/components/GroupDetail"
-import { GroupMembershipPanel } from "@/features/group/components/GroupMembershipPanel"
-import { GroupMembersPreview } from "@/features/group/components/GroupMembersPreview"
+import { GroupAdminPanel } from "@/features/group/components/detail/GroupAdminPanel"
+import { GroupDetail } from "@/features/group/components/detail/GroupDetail"
+import { GroupMembershipPanel } from "@/features/group/components/detail/GroupMembershipPanel"
+import { GroupMembersPreview } from "@/features/group/components/detail/GroupMembersPreview"
 import {
   MembershipRequestSheet,
   type MembershipSheetStep,
-} from "@/features/group/components/MembershipRequestSheet"
-import { SimilarGroups } from "@/features/group/components/SimilarGroups"
+} from "@/features/group/components/detail/MembershipRequestSheet"
+import { SimilarGroups } from "@/features/group/components/detail/SimilarGroups"
 import { useGroupMembershipState } from "@/features/group/hooks/useGroupMembershipState"
 
 const groupSearchSchema = z.object({

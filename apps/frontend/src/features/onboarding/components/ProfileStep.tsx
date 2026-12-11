@@ -6,11 +6,11 @@ import { useTranslation } from "react-i18next"
 import { z } from "zod"
 
 import { AppForm } from "@/components/form/AppForm"
-import { avatarPicture, illustrationOf } from "@/components/hobbyhub/PersonAvatar"
+import { avatarPicture, illustrationOf } from "@/components/hobbyhub/profile/PersonAvatar"
 import {
   ProfilePicturePicker,
   type ProfilePicture,
-} from "@/components/hobbyhub/ProfilePicturePicker"
+} from "@/components/hobbyhub/profile/ProfilePicturePicker"
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Textarea } from "@/components/ui/textarea"
 import { useRevalidateOnLanguageChange } from "@/hooks/useRevalidateOnLanguageChange"
