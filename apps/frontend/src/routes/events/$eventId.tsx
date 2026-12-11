@@ -44,6 +44,7 @@ import { ParticipantInfo } from "@/features/event/components/ParticipantInfo"
 import { ShareEventAction } from "@/features/event/components/ShareEventAction"
 import { SimilarEvents } from "@/features/event/components/SimilarEvents"
 import { eventClock, eventDate, eventPlaceAndLevel } from "@/features/event/lib/eventLabels"
+import { organizerActionsOf } from "@/features/event/lib/organizerActions"
 import { myRequestQueryOptions } from "@/features/participation-request/api/myRequestQueryOptions"
 import { participationRequestKeys } from "@/features/participation-request/api/participationRequestKeys"
 import { JoinRequestAction } from "@/features/participation-request/components/JoinRequestAction"
@@ -180,14 +181,17 @@ function EventDetailPage() {
   // event, which is not promoted.
   const canOfferPromotion =
     isMainOrganizer && subscription !== undefined && !hasPremium && !isPrivate && !isHidden
-  // F-05.10: edit and cancel only for the organizer, and only until the start.
-  const hasOrganizerActions =
-    isMainOrganizer && event?.status === "PUBLISHED" && event.startAt > new Date()
+  // F-05.10, ADR-0005: a co-organizer edits too; only the main one cancels.
+  const organizerAccess = organizerActionsOf({
+    event,
+    isMainOrganizer,
+    isOrganizer: ownView === "organizer",
+  })
   // #303, ADR-0041: the card under the roster, unless it was closed this week.
   const teaserHiddenUntil = subscription?.teaserHiddenUntil
   const hasPromotionTeaser =
     canOfferPromotion &&
-    hasOrganizerActions &&
+    organizerAccess.isShown &&
     (teaserHiddenUntil == null || teaserHiddenUntil <= new Date())
   // #298: topping is for a public event the list can show. With premium it
   // tops; without, the same button offers premium, once that is known (#303).
@@ -438,9 +442,9 @@ function EventDetailPage() {
             joinAction={joinAction}
             isOrganizerLinked={Boolean(user)}
             shareAction={isPrivate ? undefined : <ShareEventAction event={eventQuery.data} />}
-            // #301: beside the promotion when the organizer's tools are there;
-            // a co-organizer, or anyone once it started, gets it on its own.
-            inviteLink={hasOrganizerActions ? undefined : inviteAction}
+            // #301: beside the promotion when the organizer's tools are there,
+            // on its own once the event started.
+            inviteLink={organizerAccess.isShown ? undefined : inviteAction}
             interestAction={interestAction}
             freeSpotWatch={freeSpotWatch}
             isPromotedBadgeShown={!isCareBandShown}
@@ -474,10 +478,10 @@ function EventDetailPage() {
             }
             premiumTeaser={hasPromotionTeaser ? <PromotionTeaser /> : undefined}
             organizerActions={
-              hasOrganizerActions && user ? (
+              organizerAccess.isShown && user ? (
                 <OrganizerActions
                   event={eventQuery.data}
-                  canEdit={!isHidden}
+                  access={organizerAccess}
                   surface="dark"
                   promoteAction={
                     inviteAction || canPromote || canOfferPromotion ? (
