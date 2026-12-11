@@ -21,15 +21,15 @@ scripts/rebase-migrations.sh [<migration-name>]
 
 1. Pre-flight: refuses to run on `main`, fetches `origin/main`, lists the branch-only migration folders and stops if any migration that is also on `main` was modified (migrations on `main` are frozen). Shows the planned renames and asks for confirmation.
 2. Rename: when a branch-only migration does not sort after `main`'s newest one, every branch-only migration gets a fresh timestamp (in its original order); the SQL stays byte for byte.
-3. Verify: `prisma migrate reset` drops the local database and replays every migration from scratch (then seeds), `prisma migrate status` confirms all of them applied and `prisma migrate diff --exit-code` confirms the result equals `schema.prisma`. Both pass → type-check, order check, **Done**.
+3. Verify: `prisma migrate reset` drops the local database and replays every migration from scratch (then seeds) and `prisma migrate diff --exit-code` confirms the result equals `schema.prisma`. Both pass → type-check, order check, **Done**. When the reset fails on something other than a migration (Postgres down, Prisma refusing the reset, the seed), the script stops: nothing was verified, and it never falls back for that.
 4. Fallback, only when step 3 fails (typically a newer migration on `main` changes the same table). Asks for confirmation, copies the branch-only migrations to a temp folder, deletes them, resets the database to `main`'s migrations and runs `prisma migrate dev --name <name>`, then seeds and verifies as above.
-5. Lists every statement of the deleted migrations that no migration has now, e.g. `missing CHECK ("stars" BETWEEN 1 AND 5) ("rating_stars_range" on "rating")`, `missing partial index ...`, `missing view ...`, `missing data step: ...`, and exits with code 3 instead of reporting Done.
+5. Right after Prisma generated the migration, and before any later step can stop the script, lists every hand-written statement of the deleted migrations that no migration has now, e.g. `missing CHECK ("stars" BETWEEN 1 AND 5) ("rating_stars_range" on "rating")`, `missing partial index ...`, `missing view ...`, `missing data step: ...`, `missing rename: ...`. DDL Prisma writes itself (tables, columns, keys, plain indexes, enums) is not listed: the new migration has it in its own form. With anything listed, the script ends with exit code 3 instead of reporting Done.
 
 Pass `--yes` to skip the confirmations, `--dry-run` to only print the plan and `--regenerate` to skip renaming and go straight to the fallback (e.g. to squash a noisy chain of migrations; it still lists what was lost).
 
 ## Before running it as an agent
 
-The script runs `prisma migrate reset`, and Prisma refuses that command when an AI agent invokes it unless the user explicitly consented. Ask the user first, saying it drops and re-seeds the **local** database (`localhost:5433`, never production), and follow Prisma's own instructions for passing their answer. Without a clear yes, give the user the command to run themselves. When the reset is refused, the script stops with "could not be replayed, though none of them failed" and does not fall back: never treat that as a reason to regenerate.
+The script runs `prisma migrate reset`, and Prisma refuses that command when an AI agent invokes it unless the user explicitly consented. Ask the user first, saying it drops and re-seeds the **local** database (`localhost:5433`, never production), and follow Prisma's own instructions for passing their answer. Without a clear yes, give the user the command to run themselves. When the reset is refused, the script stops with "prisma migrate reset failed, and not on a migration" and does not fall back: never treat that as a reason to regenerate.
 
 ## After it finishes
 
