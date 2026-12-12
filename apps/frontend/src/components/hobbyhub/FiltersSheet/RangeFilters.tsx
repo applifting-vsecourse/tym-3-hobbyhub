@@ -1,11 +1,7 @@
 import { useTranslation } from "react-i18next"
 
-import type {
-  EventFilters,
-  FiltersSheetField,
-  RANGE_LIMITS,
-} from "@/components/hobbyhub/FiltersSheet"
 import { RangeField } from "@/components/hobbyhub/FiltersSheet/RangeField"
+import type { EventFilters, FiltersSheetField, RANGE_LIMITS } from "@/lib/eventFilters"
 import { RANGE_FIELDS } from "@/lib/filterChoices"
 
 type RangeFiltersProps = {

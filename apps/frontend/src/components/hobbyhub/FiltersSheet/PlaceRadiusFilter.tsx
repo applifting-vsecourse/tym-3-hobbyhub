@@ -4,9 +4,9 @@ import { useTranslation } from "react-i18next"
 
 import { AddressSearch } from "@/components/hobbyhub/AddressSearch"
 import { FilterChip } from "@/components/hobbyhub/FilterChip"
-import type { PlaceFilter } from "@/components/hobbyhub/FiltersSheet"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
+import type { PlaceFilter } from "@/lib/eventFilters"
 
 type PlaceRadiusFilterProps = {
   readonly place: PlaceFilter | null

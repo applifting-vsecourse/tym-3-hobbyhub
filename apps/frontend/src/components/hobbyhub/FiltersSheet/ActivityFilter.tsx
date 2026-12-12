@@ -7,10 +7,10 @@ import {
   type ActivityComboboxOption,
 } from "@/components/hobbyhub/ActivityCombobox"
 import { FilterChip } from "@/components/hobbyhub/FilterChip"
-import type { FilterActivitiesState } from "@/components/hobbyhub/FiltersSheet"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
+import type { FilterActivitiesState } from "@/lib/eventFilters"
 import { activityLabelOf } from "@/lib/filterChoices"
 
 type ActivityFilterProps = {

@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next"
 
-import type { EventFilters, FiltersSheetField } from "@/components/hobbyhub/FiltersSheet"
 import { ChipChoiceFilter } from "@/components/hobbyhub/FiltersSheet/ChipChoiceFilter"
 import { ToggleChips } from "@/components/hobbyhub/FiltersSheet/ToggleChips"
+import type { EventFilters, FiltersSheetField } from "@/lib/eventFilters"
 import { APPROVAL_CHOICES, groupSortChoices } from "@/lib/filterChoices"
 
 type GroupFiltersProps = {

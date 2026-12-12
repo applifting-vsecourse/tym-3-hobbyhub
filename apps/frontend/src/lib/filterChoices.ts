@@ -1,10 +1,6 @@
 import type { ActivityComboboxOption } from "@/components/hobbyhub/ActivityCombobox"
 import type { DateRange } from "@/components/hobbyhub/filterDateRanges"
-import type {
-  EventFilters,
-  GroupApprovalFilter,
-  GroupSortFilter,
-} from "@/components/hobbyhub/FiltersSheet"
+import type { EventFilters, GroupApprovalFilter, GroupSortFilter } from "@/lib/eventFilters"
 
 /** How a group takes people in; "" is either way. */
 export const APPROVAL_CHOICES = ["", "OPEN", "APPROVAL"] as const satisfies GroupApprovalFilter[]
