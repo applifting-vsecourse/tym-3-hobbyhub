@@ -38,6 +38,7 @@ import { Button } from "@/components/ui/button"
 
 import { AddressSearchExample } from "@/features/design-system/components/DomainSections/AddressSearchExample"
 import { BottomNavExample } from "@/features/design-system/components/DomainSections/BottomNavExample"
+import { CookieBannerSection } from "@/features/design-system/components/DomainSections/CookieBannerSection"
 import { RatingInputDemo } from "@/features/design-system/components/DomainSections/RatingInputDemo"
 import { Example } from "@/features/design-system/components/Example"
 import { ShareEventDemo } from "@/features/design-system/components/ShareEventDemo"
@@ -536,6 +537,8 @@ export function DomainSections() {
       >
         <BottomNavExample />
       </ShowcaseSection>
+
+      <CookieBannerSection />
 
       <ShowcaseSection
         id="tabulka-administrace"

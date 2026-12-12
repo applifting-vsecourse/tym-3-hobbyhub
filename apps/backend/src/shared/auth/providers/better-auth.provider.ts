@@ -12,8 +12,10 @@ import {
   VerifyEmail,
 } from '@/core/email/templates/verify-email';
 import { PrismaService } from '@/core/prisma/prisma.service';
+import { LegalDocumentsService } from '@/modules/legal-document/services/legal-documents.service';
 import { betterAuthCoreConfig } from '@/shared/auth/config/better-auth.config';
 import { googleSignUp } from '@/shared/auth/registration/google-signup.plugin';
+import { ReadCurrentLegalVersions } from '@/shared/auth/registration/registration';
 import {
   registrationBeforeHook,
   registrationDatabaseHooks,
@@ -32,9 +34,14 @@ const createAuth = (
   prismaService: PrismaService,
   config: Config,
   emailOutbox: EmailOutbox,
+  legalDocuments: LegalDocumentsService,
   // eslint-disable-next-line @typescript-eslint/explicit-function-return-type
-) =>
-  betterAuth({
+) => {
+  // Read at the moment an account is created, so a new version applies from its
+  // first day without a restart.
+  const currentLegalVersions: ReadCurrentLegalVersions = () =>
+    legalDocuments.getCurrentVersions();
+  return betterAuth({
     // Without this better-auth can only guess its own URL from the request,
     // which breaks callbacks and links built outside a request (e.g. the seed).
     baseURL: config.backendUrl,
@@ -86,7 +93,7 @@ const createAuth = (
     hooks: {
       before: registrationBeforeHook,
     },
-    databaseHooks: registrationDatabaseHooks,
+    databaseHooks: registrationDatabaseHooks(currentLegalVersions),
     // On in every environment, not just production (BetterAuth's default).
     // Sign-up gets a much tighter limit against bulk account creation.
     rateLimit: {
@@ -128,8 +135,12 @@ const createAuth = (
         });
       },
     },
-    plugins: [...(betterAuthCoreConfig.plugins ?? []), googleSignUp()],
+    plugins: [
+      ...(betterAuthCoreConfig.plugins ?? []),
+      googleSignUp(currentLegalVersions),
+    ],
   });
+};
 
 export type BetterAuth = ReturnType<typeof createAuth>;
 
@@ -139,8 +150,9 @@ export const betterAuthProvider: Provider = {
     prismaService: PrismaService,
     config: Config,
     emailOutbox: EmailOutbox,
-  ) => createAuth(prismaService, config, emailOutbox),
-  inject: [PrismaService, Config, EMAIL_OUTBOX],
+    legalDocuments: LegalDocumentsService,
+  ) => createAuth(prismaService, config, emailOutbox, legalDocuments),
+  inject: [PrismaService, Config, EMAIL_OUTBOX, LegalDocumentsService],
 };
 
 export const InjectBetterAuth = Inject('BetterAuth');

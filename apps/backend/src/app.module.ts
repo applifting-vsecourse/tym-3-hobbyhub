@@ -12,6 +12,7 @@ import { EventModule } from './modules/event/event.module';
 import { FriendshipModule } from './modules/friendship/friendship.module';
 import { GroupModule } from './modules/group/group.module';
 import { LandingModule } from './modules/landing/landing.module';
+import { LegalDocumentModule } from './modules/legal-document/legal-document.module';
 import { LevelModule } from './modules/level/level.module';
 import { MembershipRequestModule } from './modules/membership-request/membership-request.module';
 import { MyEventsModule } from './modules/my-events/my-events.module';
@@ -44,6 +45,8 @@ const imports = [
   EventModule,
   GroupModule,
   LevelModule,
+  // #2, ADR-0047: the terms of use and the privacy policy.
+  LegalDocumentModule,
   OnboardingModule,
   ProfileModule,
   UserBlockModule,

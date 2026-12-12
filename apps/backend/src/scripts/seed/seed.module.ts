@@ -4,6 +4,8 @@ import { EmailService } from '@/core/email/interfaces/email-service.interface';
 import { EMAIL_OUTBOX } from '@/core/email/outbox/email-outbox.interface';
 import { ImmediateEmailOutbox } from '@/core/email/outbox/immediate-email-outbox';
 import { PrismaService } from '@/core/prisma/prisma.service';
+import { LegalDocumentRepository } from '@/modules/legal-document/repositories/legal-document.repository';
+import { LegalDocumentsService } from '@/modules/legal-document/services/legal-documents.service';
 import { adminAuthProvider } from '@/shared/admin-auth/providers/admin-auth.provider';
 import { betterAuthProvider } from '@/shared/auth/providers/better-auth.provider';
 import { Config } from '@/shared/config/config.service';
@@ -32,6 +34,9 @@ import { SeedService } from './seed.service';
         new ImmediateEmailOutbox(emailService),
       inject: ['EmailService'],
     },
+    // The sign-up records the versions of the legal documents (ADR-0047).
+    LegalDocumentRepository,
+    LegalDocumentsService,
     betterAuthProvider,
     adminAuthProvider,
     SeedService,

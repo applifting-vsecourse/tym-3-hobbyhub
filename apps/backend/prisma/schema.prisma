@@ -131,6 +131,14 @@ enum EventVisibility {
   @@map("event_visibility")
 }
 
+// #2, ADR-0047.
+enum LegalDocumentType {
+  TERMS
+  PRIVACY
+
+  @@map("legal_document_type")
+}
+
 enum ApprovalMode {
   MANUAL
   AUTOMATIC
@@ -1180,6 +1188,10 @@ model User {
   onboardingStepsDone      Int                @default(0)
   termsAcceptedAt          DateTime?
   termsVersion             String?            @db.VarChar(20)
+  // #2, ADR-0047: the privacy policy shown at sign-up, at `termsAcceptedAt`;
+  // null for accounts made before it existed. Both are the names of versions,
+  // not foreign keys: "2026-10" of the first accounts never had a text.
+  privacyVersion           String?            @db.VarChar(20)
   // #174: when the user confirmed at sign-up that they are 18 or older; null
   // for accounts created before the confirmation existed (ADR-0016).
   adulthoodConfirmedAt     DateTime?
@@ -1465,4 +1477,24 @@ model Report {
   @@index([reporterId])
   @@index([assigneeId])
   @@map("report")
+}
+
+// #2, ADR-0047: one version of the terms of use or of the privacy policy. Rows
+// are only ever added, by a migration: a version someone agreed to must not
+// change or disappear. Valid from `effectiveFrom` (a day in Europe/Prague)
+// until a newer one is. The format of the texts is in `legalBlocks.ts` on the
+// frontend. CHECK legal_document_not_blank in the migration.
+model LegalDocument {
+  id            String            @id @default(cuid())
+  type          LegalDocumentType
+  version       String            @db.VarChar(20)
+  effectiveFrom DateTime          @db.Date
+  // The Czech text is the binding one.
+  contentCs     String            @db.Text
+  contentEn     String            @db.Text
+  createdAt     DateTime          @default(now())
+
+  @@unique([type, version])
+  @@unique([type, effectiveFrom])
+  @@map("legal_document")
 }

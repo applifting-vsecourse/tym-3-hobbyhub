@@ -294,6 +294,7 @@ export class AccountRepository {
       },
       { field: 'terms_accepted_at', value: user.termsAcceptedAt },
       { field: 'terms_version', value: user.termsVersion },
+      { field: 'privacy_version', value: user.privacyVersion },
       { field: 'adulthood_confirmed_at', value: user.adulthoodConfirmedAt },
       ...user.interests.map((interest) => ({
         field: 'activity',

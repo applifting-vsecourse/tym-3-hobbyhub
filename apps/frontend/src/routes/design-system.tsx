@@ -36,6 +36,7 @@ const CONTENTS = [
   { id: "hodnoceni", label: "Hodnocení" },
   { id: "mapa", label: "Mapa" },
   { id: "navigace", label: "Navigace" },
+  { id: "cookie-lista", label: "Cookie lišta" },
   { id: "loadery", label: "Loadery" },
 ]
 

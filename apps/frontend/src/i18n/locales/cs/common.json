@@ -513,7 +513,7 @@
       "privacyNote": "Stačí rok, přesné datum nechceme. Soukromý údaj, nikdo další ho neuvidí. Slouží k ověření věku 18+ a k souhrnným statistikám akcí.",
       "signInLink": "Už mám účet · Přihlásit se",
       "submit": "Vytvořit účet a pokračovat",
-      "terms": "Souhlasím s <terms>podmínkami a zásadami ochrany údajů</terms>.",
+      "terms": "Souhlasím s <terms>podmínkami používání</terms> a seznámil(a) jsem se se <privacy>zásadami ochrany osobních údajů</privacy>.",
       "title": "Rychlá registrace"
     },
     "validation": {
@@ -2311,6 +2311,39 @@
     "label": "Jazyk",
     "saveFailed": "Jazyk se nepodařilo uložit. Zkuste to prosím znovu."
   },
+  "legal": {
+    "cookies": {
+      "accept": "Souhlasím",
+      "description": "Nezbytné cookies potřebujeme, aby aplikace fungovala. O těch ostatních rozhodujete vy:",
+      "more": "Víc v zásadách ochrany osobních údajů",
+      "reject": "Odmítnout",
+      "title": "Nepovinné cookies"
+    },
+    "loadError": "Dokument se nepodařilo načíst.",
+    "loading": "Načítáme dokument…",
+    "olderVersion": "Čtete starší verzi, která už neplatí.",
+    "privacy": {
+      "description": "Jaké osobní údaje HobbyHub zpracovává, proč, jak dlouho a jaká máte práva.",
+      "title": "Zásady ochrany osobních údajů"
+    },
+    "retry": "Zkusit znovu",
+    "settings": {
+      "title": "Právní dokumenty"
+    },
+    "showCurrent": "Zobrazit platnou verzi",
+    "terms": {
+      "description": "Pravidla HobbyHubu: odpovědnost za setkání, věková hranice 18 let a pravidla chování.",
+      "title": "Podmínky používání"
+    },
+    "validFrom": "Verze {{version}}, platí od {{date}}",
+    "versionNotFound": "Tuto verzi dokumentu neznáme.",
+    "versions": {
+      "current": "Verze {{version}}, platí od {{date}} (platná)",
+      "older": "Verze {{version}}, platila od {{date}}",
+      "title": "Všechny verze"
+    },
+    "wasValidFrom": "Verze {{version}}, platila od {{date}}"
+  },
   "myEvents": {
     "actions": {
       "hostedLabel": "Možnosti akce: {{title}}",
@@ -3326,10 +3359,6 @@
       "system": "Podle systému"
     },
     "title": "Nastavení"
-  },
-  "terms": {
-    "placeholder": "Znění podmínek připravujeme. Provozovatel HobbyHubu ho doplní před spuštěním.",
-    "title": "Podmínky používání"
   },
   "userBlocks": {
     "block": "Zablokovat",

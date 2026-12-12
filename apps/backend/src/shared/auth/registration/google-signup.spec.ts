@@ -94,6 +94,7 @@ describe('googleUserRecord', () => {
       },
       'data:image/webp;base64,AAAA',
       NOW,
+      { termsVersion: '2026-12', privacyVersion: '2027-01' },
     );
 
     expect(record).toMatchObject({
@@ -108,6 +109,8 @@ describe('googleUserRecord', () => {
       preferredLanguage: 'EN',
       image: 'data:image/webp;base64,AAAA',
       termsAcceptedAt: NOW,
+      termsVersion: '2026-12',
+      privacyVersion: '2027-01',
       adulthoodConfirmedAt: NOW,
     });
   });

@@ -7,6 +7,7 @@ export const ROUTES = {
   verifyEmail: "/verify-email",
   designSystem: "/design-system",
   terms: "/terms",
+  privacy: "/privacy",
   groups: "/groups",
   newGroup: "/groups/new",
   events: "/events",
