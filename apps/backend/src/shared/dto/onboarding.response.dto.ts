@@ -1,6 +1,6 @@
-import { ActivityResponseDto } from '@/modules/activity/controllers/dto/activity.response.dto';
-import { LevelResponseDto } from '@/modules/level/controllers/dto/level.response.dto';
 import { Onboarding } from '@/modules/onboarding/domain/onboarding';
+import { ActivityResponseDto } from '@/shared/dto/activity.response.dto';
+import { LevelResponseDto } from '@/shared/dto/level.response.dto';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class InterestResponseDto {

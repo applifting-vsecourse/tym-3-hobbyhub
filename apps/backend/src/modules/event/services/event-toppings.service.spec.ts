@@ -66,7 +66,7 @@ describe('EventToppingsService', () => {
     repository.isTopped.mockResolvedValue(isTopped);
     repository.topEvent.mockResolvedValue({ ok: true });
     repository.createToppingPayment.mockResolvedValue({ id: 'pay1' });
-    eventsService.getEventOfOrganizer.mockResolvedValue(event);
+    eventsService.getEventOfMainOrganizer.mockResolvedValue(event);
     gateway.createCheckout.mockResolvedValue({
       checkoutId: 'cs1',
       redirectUrl: 'https://gateway/cs1',
@@ -114,7 +114,7 @@ describe('EventToppingsService', () => {
 
   it('leaves the check of who organizes to the events service', async () => {
     const { service, eventsService, repository } = setup();
-    eventsService.getEventOfOrganizer.mockRejectedValue(
+    eventsService.getEventOfMainOrganizer.mockRejectedValue(
       new ForbiddenException(),
     );
 
@@ -262,7 +262,7 @@ describe('EventToppingsService', () => {
 
     it('leaves the check of who organizes to the events service', async () => {
       const { service, eventsService, repository } = setup({ used: 3 });
-      eventsService.getEventOfOrganizer.mockRejectedValue(
+      eventsService.getEventOfMainOrganizer.mockRejectedValue(
         new ForbiddenException(),
       );
 

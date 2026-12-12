@@ -1,8 +1,8 @@
-import { eventFilterOf } from '@/modules/event/controllers/dto/event-filter.query';
 import { MyEventsService } from '@/modules/my-events/services/my-events.service';
 import { User } from '@/shared/auth/decorators/user.decorator';
 import { Identity } from '@/shared/auth/domain/identity';
 import { AuthenticatedUserGuard } from '@/shared/auth/guards/authenticated-user.guard';
+import { eventFilterOf } from '@/shared/dto/event-filter.query';
 import { Controller, Get, Query, UseGuards, UsePipes } from '@nestjs/common';
 import {
   ApiCookieAuth,

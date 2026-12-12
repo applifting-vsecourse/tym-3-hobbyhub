@@ -7,6 +7,10 @@ import {
   EVENT_LIST_MAX_STARTS_WITHIN_HOURS,
   EVENT_PARTICIPANTS_LIMIT,
 } from '@/modules/event/domain/event';
+import {
+  blankToUndefined,
+  EventFilterQuery,
+} from '@/shared/dto/event-filter.query';
 import { applyDecorators } from '@nestjs/common';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
@@ -21,7 +25,6 @@ import {
   Min,
   ValidateIf,
 } from 'class-validator';
-import { blankToUndefined, EventFilterQuery } from './event-filter.query';
 
 // "?priceFrom=" is no value, not 0 CZK.
 const optionalNumber = (
