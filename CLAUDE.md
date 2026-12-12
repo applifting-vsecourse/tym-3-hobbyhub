@@ -21,7 +21,7 @@ The worked example is events: `Event` model → seed → repository → service 
 Prisma migrations live in `apps/backend/prisma/migrations/`. Production runs `prisma migrate deploy` on every push to `main`: it applies every migration folder not yet recorded in the database, in timestamp order, and does not check that order against what is already applied.
 
 - **Never edit a migration that is already on `main`.** It is frozen and CI enforces it (`Check migrations on base branch are unchanged`). Editing its SQL changes nothing in production and forces a database reset for everyone locally. Need to fix or extend it? Write a new migration with `pnpm backend prisma:migrations:run`.
-- **A migration added in a PR must sort after every migration on `main`.** CI enforces this (`Check migrations order`). When it fails, or after merging `main` into a branch that adds migrations, run `scripts/rebase-migrations.sh <name>` (agents: the `rebase-migrations` skill): it deletes the branch-only migrations and lets Prisma regenerate one from `main`'s schema. Renaming the folder is only safe when `main`'s newer migrations touch unrelated tables; two migrations generated from different schema states can merge cleanly and still fail on deploy.
+- **A migration added in a PR must sort after every migration on `main`.** CI enforces this (`Check migrations order`). When it fails, or after merging `main` into a branch that adds migrations, run `scripts/rebase-migrations.sh` (agents: the `rebase-migrations` skill): it renames the branch-only migrations to fresh timestamps with their SQL unchanged, replays every migration into an empty local database and checks the result against `schema.prisma`. Only when that fails — a newer migration on `main` changes the same table — does it delete them and let Prisma regenerate one, and then it lists the hand-written SQL (CHECKs, partial indexes, views, data steps) Prisma could not write; add those back by hand and run the script again. Never regenerate a migration by hand to fix its order: Prisma writes only what `schema.prisma` knows and drops the rest without a word.
 
 ## Architecture decisions (ADR)
 
@@ -58,6 +58,10 @@ Where a check goes:
 - **Rules between fields of one entity** (end after start, min ≤ max) → a pure function in `domain/`, called by the service. The form checks the same ones before sending; the server is the one that counts.
 - **Rules that need data from elsewhere** (the activity exists, the user may do this) → the service.
 - **The database** keeps the same limits as CHECK constraints in the migration — the last line of defence, kept in step by hand and covered by `event-schema.spec.ts` (`DB_TESTS=1 pnpm backend test event-schema`).
+
+A DTO is the HTTP contract of its own module. One that several modules use (`ActivityResponseDto`, `EventListItemResponseDto`) lives in `src/shared/dto/`; ESLint refuses an import from another module's `controllers/dto`.
+
+`src/shared/` is the one place besides `repositories/` that may touch Prisma, and only for a read several modules share that would otherwise make them depend on each other in a circle: `UserBlockVisibility` (who must not see whom) is the example. Anything else that queries goes in a repository.
 
 Who acts comes from the session (`@User()`), never from the request body: the organizer of an event, the user asking to join one.
 

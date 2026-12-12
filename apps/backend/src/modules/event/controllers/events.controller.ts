@@ -5,6 +5,16 @@ import { OptionalUser, User } from '@/shared/auth/decorators/user.decorator';
 import { Identity } from '@/shared/auth/domain/identity';
 import { AuthenticatedUserGuard } from '@/shared/auth/guards/authenticated-user.guard';
 import { OptionalUserGuard } from '@/shared/auth/guards/optional-user.guard';
+import { eventFilterOf } from '@/shared/dto/event-filter.query';
+import {
+  EventDetailResponseDto,
+  EventListResponseDto,
+  SimilarEventsResponseDto,
+} from '@/shared/dto/event-list-item.response.dto';
+import {
+  EventResponseDto,
+  ParticipantEventInfoResponseDto,
+} from '@/shared/dto/event.response.dto';
 import {
   ApiEventInvite,
   EventInvite,
@@ -31,17 +41,7 @@ import {
 } from '@nestjs/swagger';
 import { CancelEventDto } from './dto/cancel-event.dto';
 import { CreateEventDto } from './dto/create-event.dto';
-import { eventFilterOf } from './dto/event-filter.query';
-import {
-  EventDetailResponseDto,
-  EventListResponseDto,
-  SimilarEventsResponseDto,
-} from './dto/event-list-item.response.dto';
 import { ToppingAllowanceResponseDto } from './dto/event-topping.response.dto';
-import {
-  EventResponseDto,
-  ParticipantEventInfoResponseDto,
-} from './dto/event.response.dto';
 import { InviteLinkResponseDto } from './dto/invite-link.response.dto';
 import { ListEventsQuery } from './dto/list-events.query';
 import { ToppingCheckoutResponseDto } from './dto/topping-checkout.dto';
@@ -281,7 +281,10 @@ export class EventsController {
   @Patch(':id')
   @UseGuards(AuthenticatedUserGuard)
   @ApiCookieAuth()
-  @ApiOperation({ summary: 'Edit an event that has not started (F-05.10)' })
+  @ApiOperation({
+    summary:
+      'Edit an event that has not started, by any of its organizers (F-05.10, ADR-0005)',
+  })
   @ApiResponse({ status: 200, type: EventResponseDto })
   @ApiResponse({
     status: 400,
@@ -289,8 +292,10 @@ export class EventsController {
       'Invalid input, broken rule, event already started, capacity below the occupied seats, or groups outside the app holding more people than their seats (#320)',
   })
   @ApiResponse({ status: 401, description: 'Not signed in' })
-  @ApiResponse({ status: 403, description: 'Not the organizer' })
-  @ApiResponse({ status: 404, description: 'Event not found' })
+  @ApiResponse({
+    status: 404,
+    description: 'Event not found, or not one of its organizers',
+  })
   async update(
     @User() user: Identity,
     @Param('id') id: string,
@@ -335,15 +340,21 @@ export class EventsController {
   @UseGuards(AuthenticatedUserGuard)
   @ApiCookieAuth()
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Cancel a published event that has not started' })
+  @ApiOperation({
+    summary:
+      'Cancel a published event that has not started, by its main organizer (ADR-0005)',
+  })
   @ApiResponse({ status: 200, type: EventResponseDto })
   @ApiResponse({
     status: 400,
     description: 'Unknown reason, or the event cannot be cancelled',
   })
   @ApiResponse({ status: 401, description: 'Not signed in' })
-  @ApiResponse({ status: 403, description: 'Not the organizer' })
-  @ApiResponse({ status: 404, description: 'Event not found' })
+  @ApiResponse({ status: 403, description: 'A co-organizer, not the main one' })
+  @ApiResponse({
+    status: 404,
+    description: 'Event not found, or not one of its organizers',
+  })
   async cancel(
     @User() user: Identity,
     @Param('id') id: string,
@@ -374,8 +385,11 @@ export class EventsController {
       'Refused; `violations` says why: NOT_PREMIUM, NO_TOPPING_LEFT, ALREADY_TOPPED, EVENT_NOT_TOPPABLE',
   })
   @ApiResponse({ status: 401, description: 'Not signed in' })
-  @ApiResponse({ status: 403, description: 'Not the main organizer' })
-  @ApiResponse({ status: 404, description: 'Event not found' })
+  @ApiResponse({ status: 403, description: 'A co-organizer, not the main one' })
+  @ApiResponse({
+    status: 404,
+    description: 'Event not found, or not one of its organizers',
+  })
   async topEvent(
     @User() user: Identity,
     @Param('id') id: string,
@@ -402,8 +416,11 @@ export class EventsController {
       'Refused; `violations` says why: NOT_PREMIUM, INCLUDED_TOPPING_LEFT, ALREADY_TOPPED, EVENT_NOT_TOPPABLE',
   })
   @ApiResponse({ status: 401, description: 'Not signed in' })
-  @ApiResponse({ status: 403, description: 'Not the main organizer' })
-  @ApiResponse({ status: 404, description: 'Event not found' })
+  @ApiResponse({ status: 403, description: 'A co-organizer, not the main one' })
+  @ApiResponse({
+    status: 404,
+    description: 'Event not found, or not one of its organizers',
+  })
   startToppingCheckout(
     @User() user: Identity,
     @Param('id') id: string,

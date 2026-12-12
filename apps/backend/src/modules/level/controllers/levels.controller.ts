@@ -1,7 +1,7 @@
 import { LevelsService } from '@/modules/level/services/levels.service';
+import { LevelResponseDto } from '@/shared/dto/level.response.dto';
 import { Controller, Get } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { LevelResponseDto } from './dto/level.response.dto';
 
 // Public lookup data, like the activities: forms need it before anyone signs in.
 @ApiTags('levels')

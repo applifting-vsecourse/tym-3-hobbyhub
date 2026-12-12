@@ -1,5 +1,5 @@
-import { blankToUndefined } from '@/modules/event/controllers/dto/event-filter.query';
 import { LANDING_CITY_MAX_LENGTH } from '@/modules/landing/domain/landing';
+import { blankToUndefined } from '@/shared/dto/event-filter.query';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsOptional, IsString, MaxLength } from 'class-validator';

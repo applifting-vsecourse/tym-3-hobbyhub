@@ -78,30 +78,21 @@ if (( ${#misplaced[@]} == 0 )); then
   exit 0
 fi
 
-suggested_ts="$(date -u +%Y%m%d%H%M%S)"
 cat <<MSG
 
 Migrations on $BASE_REF are frozen and are applied in timestamp order, so a
-new migration must sort after '$last_base'. Your migration was generated
-without the newer migrations on $BASE_REF, so its SQL may no longer match.
+new migration must sort after '$last_base'.
 
-Fix (always correct): merge $BASE_REF into this branch, then regenerate:
+Fix: merge $BASE_REF into this branch, then run
 
-  scripts/rebase-migrations.sh <migration-name>
+  scripts/rebase-migrations.sh
 
-It deletes the branch-only migrations, resets the local database to $BASE_REF's
-migrations and lets Prisma write exactly the missing SQL under a fresh
-timestamp. Agents can use the 'rebase-migrations' skill in .agents/skills/.
-
-Shortcut (only if the newer migrations on $BASE_REF touch different tables,
-columns, enums and foreign keys than yours): rename the folder.
-MSG
-for migration in "${misplaced[@]}"; do
-  name="${migration#*_}"
-  echo "  git mv $MIGRATIONS_DIR/$migration $MIGRATIONS_DIR/${suggested_ts}_$name"
-done
-cat <<MSG
-Then run \`pnpm backend db:reset\` so Prisma does not see the old folder name
-as an applied-but-missing migration.
+It renames the branch-only migrations to fresh timestamps with their SQL
+unchanged, replays every migration into an empty local database and checks
+the result against schema.prisma. Only when that fails (a newer migration on
+$BASE_REF changes the same table) does it let Prisma regenerate them, and then
+it lists the hand-written SQL (CHECKs, partial indexes, views, data steps) the
+regenerated migration lacks. Agents can use the 'rebase-migrations' skill in
+.agents/skills/.
 MSG
 exit 1
