@@ -3,8 +3,8 @@ import {
   EventFriend,
   EventListItem,
 } from '@/modules/event/domain/event';
-import { EventDetailResponseDto } from './event-list-item.response.dto';
-import { FriendsEventPageResponseDto } from './friend-events.response.dto';
+import { EventDetailResponseDto } from '@/shared/dto/event-list-item.response.dto';
+import { FriendsEventPageResponseDto } from '@/shared/dto/friend-events.response.dto';
 
 const anItem = {
   id: 'e1',

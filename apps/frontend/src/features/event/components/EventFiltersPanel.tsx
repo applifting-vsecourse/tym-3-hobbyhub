@@ -1,7 +1,7 @@
 import type { ActivityComboboxOption } from "@/components/hobbyhub/ActivityCombobox"
 import { FiltersPanel } from "@/components/hobbyhub/FiltersPanel"
-import type { FilterActivitiesState, FiltersSheetField } from "@/components/hobbyhub/FiltersSheet"
 import type { FiltersPanelState } from "@/hooks/useFiltersPanel"
+import type { FilterActivitiesState, FiltersSheetField } from "@/lib/eventFilters"
 
 import { fromPanelFilters, toPanelFilters } from "@/features/event/components/EventFiltersBar"
 import {

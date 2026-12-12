@@ -5,14 +5,14 @@ import { useTranslation } from "react-i18next"
 
 import type { ActivityComboboxOption } from "@/components/hobbyhub/ActivityCombobox"
 import { FilterChip } from "@/components/hobbyhub/FilterChip"
+import { FiltersSheet } from "@/components/hobbyhub/FiltersSheet"
+import { SearchField } from "@/components/hobbyhub/SearchField"
 import {
   EMPTY_FILTERS,
-  FiltersSheet,
   type EventFilters,
   type FilterActivitiesState,
   type FiltersSheetField,
-} from "@/components/hobbyhub/FiltersSheet"
-import { SearchField } from "@/components/hobbyhub/SearchField"
+} from "@/lib/eventFilters"
 
 import { formatContribution } from "@/features/event/lib/eventDateTime"
 import {

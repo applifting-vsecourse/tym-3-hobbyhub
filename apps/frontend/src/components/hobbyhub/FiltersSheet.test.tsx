@@ -1,7 +1,8 @@
 import { render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 
-import { EMPTY_FILTERS, FiltersSheet } from "@/components/hobbyhub/FiltersSheet"
+import { FiltersSheet } from "@/components/hobbyhub/FiltersSheet"
+import { EMPTY_FILTERS } from "@/lib/eventFilters"
 
 // jsdom has no matchMedia; pretend to be a desktop so the sheet renders as a dialog.
 beforeAll(() => {

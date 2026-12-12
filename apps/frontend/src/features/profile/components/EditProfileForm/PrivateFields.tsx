@@ -18,15 +18,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { GENDER_LABELS } from "@/lib/gender"
 
 import { GENDERS } from "@/features/profile/api/profileSchemas"
 import { ProfileSection } from "@/features/profile/components/ProfileSection"
 import type { EditProfileValues } from "@/features/profile/lib/editProfile"
-
-const GENDER_LABELS = {
-  MALE: "auth.gender.male",
-  FEMALE: "auth.gender.female",
-} as const
 
 /** Soukromé údaje — gender and year of birth from the sign-up, never shown to anyone else. */
 export function PrivateFields() {

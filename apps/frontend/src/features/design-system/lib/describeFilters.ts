@@ -1,6 +1,6 @@
 import type { TFunction } from "i18next"
 
-import type { EventFilters } from "@/components/hobbyhub/FiltersSheet"
+import type { EventFilters } from "@/lib/eventFilters"
 
 export function describeFilters(filters: EventFilters, t: TFunction) {
   const parts = [

@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
 
 import type { ActivityComboboxOption } from "@/components/hobbyhub/ActivityCombobox"
-import type { FilterActivitiesState } from "@/components/hobbyhub/FiltersSheet"
+import type { FilterActivitiesState } from "@/lib/eventFilters"
 
 import { activityName } from "@/features/activity/activityName"
 import { activitiesQueryOptions } from "@/features/activity/api/activitiesQueryOptions"

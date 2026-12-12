@@ -10,10 +10,10 @@ import { createFileRoute } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 import { z } from "zod"
 
-import type { FiltersSheetField } from "@/components/hobbyhub/FiltersSheet"
 import { Seo } from "@/components/Seo"
 import { useFiltersPanel } from "@/hooks/useFiltersPanel"
 import { useSearchText } from "@/hooks/useSearchText"
+import type { FiltersSheetField } from "@/lib/eventFilters"
 
 import { activityName } from "@/features/activity/activityName"
 import { useActivityOptions } from "@/features/activity/hooks/useActivityOptions"

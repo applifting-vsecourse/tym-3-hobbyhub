@@ -1,11 +1,11 @@
-import { ActivityResponseDto } from '@/modules/activity/controllers/dto/activity.response.dto';
-import { ExternalGroupDto } from '@/modules/event/controllers/dto/external-group.dto';
 import {
   Event,
   EventLocation,
   ParticipantEventInfo,
   VENUE_TYPES,
 } from '@/modules/event/domain/event';
+import { ActivityResponseDto } from '@/shared/dto/activity.response.dto';
+import { ExternalGroupDto } from '@/shared/dto/external-group.dto';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class EventLocationResponseDto {

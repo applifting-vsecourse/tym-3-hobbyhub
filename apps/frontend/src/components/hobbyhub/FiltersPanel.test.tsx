@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 
 import { FiltersPanel } from "@/components/hobbyhub/FiltersPanel"
-import { EMPTY_FILTERS } from "@/components/hobbyhub/FiltersSheet"
+import { EMPTY_FILTERS } from "@/lib/eventFilters"
 
 const renderPanel = (props: Partial<Parameters<typeof FiltersPanel>[0]> = {}) => {
   const onApply = vi.fn()

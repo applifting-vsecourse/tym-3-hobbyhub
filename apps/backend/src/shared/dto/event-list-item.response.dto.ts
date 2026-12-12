@@ -1,4 +1,3 @@
-import { ActivityResponseDto } from '@/modules/activity/controllers/dto/activity.response.dto';
 import {
   EventDetail,
   EventDetailWithFriends,
@@ -8,9 +7,10 @@ import {
   ParticipantStats,
   VENUE_TYPES,
 } from '@/modules/event/domain/event';
-import { RatingScoreResponseDto } from '@/modules/rating/controllers/dto/rating.response.dto';
+import { ActivityResponseDto } from '@/shared/dto/activity.response.dto';
+import { EventLocationResponseDto } from '@/shared/dto/event.response.dto';
+import { RatingScoreResponseDto } from '@/shared/dto/rating.response.dto';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { EventLocationResponseDto } from './event.response.dto';
 
 class EventGroupResponseDto {
   @ApiProperty()

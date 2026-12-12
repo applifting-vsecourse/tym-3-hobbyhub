@@ -2,11 +2,11 @@ import { lazy, Suspense, type ReactNode } from "react"
 import { getRouteApi } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 
-import type { FiltersSheetField } from "@/components/hobbyhub/FiltersSheet"
 import { Loader } from "@/components/hobbyhub/Loader"
 import type { EventsView } from "@/components/hobbyhub/ViewToggle"
 import { useFiltersPanel } from "@/hooks/useFiltersPanel"
 import { useSearchText } from "@/hooks/useSearchText"
+import type { FiltersSheetField } from "@/lib/eventFilters"
 
 import { useActivityOptions } from "@/features/activity/hooks/useActivityOptions"
 import { EventFiltersBar } from "@/features/event/components/EventFiltersBar"

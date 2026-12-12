@@ -20,12 +20,12 @@ import {
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import type { NicknameAvailability } from "@/hooks/useNicknameAvailability"
+import { BIO_MAX_LENGTH } from "@/lib/bio"
 import { NICKNAME_MAX_LENGTH } from "@/lib/nickname"
 import { PhotoError, toWebpDataUrl, type PhotoProblem } from "@/lib/webpImage"
 
 import type { EditProfileValues } from "@/features/profile/lib/editProfile"
 import { firstSportIcon } from "@/features/profile/lib/firstSport"
-import { BIO_MAX_LENGTH } from "@/features/profile/lib/profileLimits"
 import { imageOfAvatar, pictureOf } from "@/features/profile/lib/profilePicture"
 
 /**
