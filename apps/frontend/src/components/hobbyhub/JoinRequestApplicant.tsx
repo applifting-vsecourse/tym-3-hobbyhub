@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 
 import { PersonAvatar } from "@/components/hobbyhub/PersonAvatar"
-import { PremiumAvatar } from "@/components/hobbyhub/PremiumBadge"
+import { PremiumAvatar } from "@/components/hobbyhub/PremiumAvatar"
 import { StatusBadge } from "@/components/hobbyhub/StatusBadge"
 
 export type JoinRequestApplicantProps = {

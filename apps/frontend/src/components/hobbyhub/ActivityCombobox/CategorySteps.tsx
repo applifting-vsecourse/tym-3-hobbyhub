@@ -5,7 +5,8 @@ import type { ActivityComboboxOption } from "@/components/hobbyhub/ActivityCombo
 import { CategoryActivities } from "@/components/hobbyhub/ActivityCombobox/CategoryActivities"
 import { CategoryRow } from "@/components/hobbyhub/ActivityCombobox/CategoryRow"
 import { LooseActivities } from "@/components/hobbyhub/ActivityCombobox/LooseActivities"
-import { CategoryIcon, isCategoryKey } from "@/components/hobbyhub/ActivityIcon"
+import { isCategoryKey } from "@/components/hobbyhub/ActivityIcon"
+import { CategoryIcon } from "@/components/hobbyhub/CategoryIcon"
 import { CommandGroup, CommandItem } from "@/components/ui/command"
 import {
   BACK_ROW,

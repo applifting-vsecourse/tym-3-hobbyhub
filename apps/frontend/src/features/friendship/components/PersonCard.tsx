@@ -2,7 +2,7 @@ import type { ReactNode } from "react"
 import { Link } from "@tanstack/react-router"
 
 import { PersonAvatar } from "@/components/hobbyhub/PersonAvatar"
-import { PremiumAvatar } from "@/components/hobbyhub/PremiumBadge"
+import { PremiumAvatar } from "@/components/hobbyhub/PremiumAvatar"
 
 type PersonCardProps = {
   /** `isPremium` (#303): the premium badge on the avatar, where the list knows it. */

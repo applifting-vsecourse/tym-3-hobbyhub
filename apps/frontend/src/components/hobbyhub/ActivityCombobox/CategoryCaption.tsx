@@ -1,4 +1,5 @@
-import { CategoryIcon, isCategoryKey } from "@/components/hobbyhub/ActivityIcon"
+import { isCategoryKey } from "@/components/hobbyhub/ActivityIcon"
+import { CategoryIcon } from "@/components/hobbyhub/CategoryIcon"
 import type { CategoryGroup } from "@/lib/activityOptions"
 
 /** The name of the category over its activities, kept quiet. */
