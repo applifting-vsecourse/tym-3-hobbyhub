@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next"
 import { z } from "zod"
 
 import { AppForm } from "@/components/form/AppForm"
-import { PersonAvatar } from "@/components/hobbyhub/PersonAvatar"
+import { PersonAvatar } from "@/components/hobbyhub/profile/PersonAvatar"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Checkbox } from "@/components/ui/checkbox"
 import {

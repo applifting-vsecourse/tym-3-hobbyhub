@@ -1,6 +1,6 @@
 import type { TFunction } from "i18next"
 
-import { isActivityKey } from "@/components/hobbyhub/ActivityIcon"
+import { isActivityKey } from "@/components/hobbyhub/activity/ActivityIcon"
 
 import type { Activity } from "@/features/activity/api/activitySchemas"
 

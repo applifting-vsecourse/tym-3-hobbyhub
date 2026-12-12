@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next"
 import { z } from "zod"
 
 import { AppForm } from "@/components/form/AppForm"
-import { JoinRequestApplicant } from "@/components/hobbyhub/JoinRequestApplicant"
+import { JoinRequestApplicant } from "@/components/hobbyhub/cards/JoinRequestApplicant"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import {
   FormControl,

@@ -1,5 +1,5 @@
-import type { ActivityComboboxOption } from "@/components/hobbyhub/ActivityCombobox"
-import type { DateRange } from "@/components/hobbyhub/filterDateRanges"
+import type { ActivityComboboxOption } from "@/components/hobbyhub/activity/ActivityCombobox"
+import type { DateRange } from "@/components/hobbyhub/filters/filterDateRanges"
 import type { EventFilters, GroupApprovalFilter, GroupSortFilter } from "@/lib/eventFilters"
 
 /** How a group takes people in; "" is either way. */

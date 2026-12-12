@@ -1,7 +1,7 @@
 import { useState } from "react"
 
-import { PremiumAllowance } from "@/components/hobbyhub/PremiumAllowance"
-import { PremiumButton } from "@/components/hobbyhub/PremiumButton"
+import { PremiumAllowance } from "@/components/hobbyhub/premium/PremiumAllowance"
+import { PremiumButton } from "@/components/hobbyhub/premium/PremiumButton"
 import { ResponsiveSheet } from "@/components/hobbyhub/ResponsiveSheet"
 import { Button } from "@/components/ui/button"
 

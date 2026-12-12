@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 
-import { PersonAvatar } from "@/components/hobbyhub/PersonAvatar"
+import { PersonAvatar } from "@/components/hobbyhub/profile/PersonAvatar"
 import { relativeTime } from "@/lib/relativeTime"
 
 import type { ReceivedFriendRequest } from "@/features/friendship/api/friendshipSchemas"

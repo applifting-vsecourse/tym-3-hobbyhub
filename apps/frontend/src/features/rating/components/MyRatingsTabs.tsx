@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next"
 
-import { PageTab } from "@/components/hobbyhub/PageTab"
-import { PageTabs } from "@/components/hobbyhub/PageTabs"
+import { PageTab } from "@/components/hobbyhub/navigation/PageTab"
+import { PageTabs } from "@/components/hobbyhub/navigation/PageTabs"
 
 /** The three parts of "Moje hodnocení"; the first one has no param in the URL. */
 export type MyRatingsTab = "organizer" | "participant" | "given"

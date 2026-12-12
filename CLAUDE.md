@@ -65,6 +65,10 @@ A DTO is the HTTP contract of its own module. One that several modules use (`Act
 
 Who acts comes from the session (`@User()`), never from the request body: the organizer of an event, the user asking to join one.
 
+### Folders follow topics
+
+A folder of components that grows past about ten splits into lowercase topic folders, keeping at its top only what several topics use or what fits none of them (`Loader`, `Logo`, `AdminTable`, `ShareEventSheet` with its `ChatShare`; a demo on `/design-system` is not a use): `components/hobbyhub/` (`seats/`, `map/`…) and the `event`, `admin` and `group` features are split (`features/event/components/form/`); a flat feature folder past the mark (today `auth`, `participation-request`, `friendship`) is split by the PR that next adds a component to it. A PascalCase folder holds one component's own parts, next to its file; `components/Header/` and `components/Error/` are older exceptions. Imports name the file, never an `index.ts`.
+
 ### A component does one thing
 
 Split a component when you can name a second thing it does: a sheet or dialog of its own, a block with its own state, a long branch per state of the page. Logic without markup goes to a hook, plain functions to `lib/`. ESLint warns when a function in a `.tsx` file passes 150 lines (`max-lines-per-function`, blank lines and comments not counted). Don't add to a component that already warns: split it, or put the new part in its own file. Don't silence the warning with a disable comment.

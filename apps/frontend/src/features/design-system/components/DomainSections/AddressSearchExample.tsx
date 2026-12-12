@@ -1,6 +1,6 @@
 import { useState } from "react"
 
-import { AddressSearch } from "@/components/hobbyhub/AddressSearch"
+import { AddressSearch } from "@/components/hobbyhub/fields/AddressSearch"
 
 export function AddressSearchExample() {
   const [address, setAddress] = useState("")

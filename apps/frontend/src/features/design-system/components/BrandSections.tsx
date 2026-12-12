@@ -1,10 +1,14 @@
 import { useTranslation } from "react-i18next"
 
-import { ActivityAvatar, AVATAR_KINDS } from "@/components/hobbyhub/ActivityAvatar"
-import { ACTIVITY_KEYS, ActivityIcon, CATEGORY_KEYS } from "@/components/hobbyhub/ActivityIcon"
-import { ActivityToken } from "@/components/hobbyhub/ActivityToken"
-import { CategoryIcon } from "@/components/hobbyhub/CategoryIcon"
+import {
+  ACTIVITY_KEYS,
+  ActivityIcon,
+  CATEGORY_KEYS,
+} from "@/components/hobbyhub/activity/ActivityIcon"
+import { ActivityToken } from "@/components/hobbyhub/activity/ActivityToken"
+import { CategoryIcon } from "@/components/hobbyhub/activity/CategoryIcon"
 import { Logo } from "@/components/hobbyhub/Logo"
+import { ActivityAvatar, AVATAR_KINDS } from "@/components/hobbyhub/profile/ActivityAvatar"
 
 import { Example } from "@/features/design-system/components/Example"
 import { ShowcaseSection } from "@/features/design-system/components/ShowcaseSection"

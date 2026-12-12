@@ -1,4 +1,4 @@
-import { ActivityIcon } from "@/components/hobbyhub/ActivityIcon"
+import { ActivityIcon } from "@/components/hobbyhub/activity/ActivityIcon"
 
 export function DiceIllustration() {
   return (

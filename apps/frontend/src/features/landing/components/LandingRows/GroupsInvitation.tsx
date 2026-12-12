@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 
 import { ROUTES } from "@/app/routes"
-import { RosterSeats } from "@/components/hobbyhub/RosterSeats"
+import { RosterSeats } from "@/components/hobbyhub/seats/RosterSeats"
 import { Button } from "@/components/ui/button"
 
 /** The landing page's invitation to groups, for a visitor (DESIGN.md's dashed accent surface). */

@@ -3,26 +3,26 @@ import { getRouteApi } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 
 import { Loader } from "@/components/hobbyhub/Loader"
-import type { EventsView } from "@/components/hobbyhub/ViewToggle"
+import type { EventsView } from "@/components/hobbyhub/navigation/ViewToggle"
 import { useFiltersPanel } from "@/hooks/useFiltersPanel"
 import { useSearchText } from "@/hooks/useSearchText"
 import type { FiltersSheetField } from "@/lib/eventFilters"
 
 import { useActivityOptions } from "@/features/activity/hooks/useActivityOptions"
-import { EventFiltersBar } from "@/features/event/components/EventFiltersBar"
+import { EventFiltersBar } from "@/features/event/components/listing/EventFiltersBar"
 import {
   EventFiltersPanel,
   isPanelOpen,
   panelFiltersButton,
-} from "@/features/event/components/EventFiltersPanel"
+} from "@/features/event/components/listing/EventFiltersPanel"
 import {
   filtersFromSearch,
   nonEmpty,
   searchWithFilters,
   type EventFilterChange,
 } from "@/features/event/lib/eventsSearch"
-import { DiscoverGroups } from "@/features/group/components/DiscoverGroups"
 import type { ActivityLabel } from "@/features/group/components/GroupCard"
+import { DiscoverGroups } from "@/features/group/components/listing/DiscoverGroups"
 
 // Mapbox is large; the list does not wait for it.
 const GroupsMap = lazy(() =>

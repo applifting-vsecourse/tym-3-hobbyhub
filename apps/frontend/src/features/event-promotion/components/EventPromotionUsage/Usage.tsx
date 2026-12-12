@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router"
 import { ChevronRight } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
-import { PremiumAllowance } from "@/components/hobbyhub/PremiumAllowance"
+import { PremiumAllowance } from "@/components/hobbyhub/premium/PremiumAllowance"
 
 import type { PromotionUsage } from "@/features/event-promotion/api/eventPromotionSchemas"
 

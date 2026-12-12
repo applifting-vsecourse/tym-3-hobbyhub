@@ -1,8 +1,8 @@
 import { Link } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 
-import { PersonAvatar } from "@/components/hobbyhub/PersonAvatar"
-import { RatingScore } from "@/components/hobbyhub/RatingScore"
+import { PersonAvatar } from "@/components/hobbyhub/profile/PersonAvatar"
+import { RatingScore } from "@/components/hobbyhub/rating/RatingScore"
 import { RATING_MIN_COUNT_TO_SHOW, type RatingScore as Score } from "@/lib/ratingScore"
 
 import type { ReceivedRating, ReceivedRatingPage } from "@/features/rating/api/ratingSchemas"

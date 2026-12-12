@@ -1,7 +1,7 @@
 import type {
   ActivityComboboxCategory,
   ActivityComboboxOption,
-} from "@/components/hobbyhub/ActivityCombobox"
+} from "@/components/hobbyhub/activity/ActivityCombobox"
 
 /** The activities of one main category, as the list groups them. */
 export type CategoryGroup = {

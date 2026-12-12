@@ -1,6 +1,6 @@
 import { useState } from "react"
 
-import { StarRatingInput } from "@/components/hobbyhub/StarRatingInput"
+import { StarRatingInput } from "@/components/hobbyhub/rating/StarRatingInput"
 
 import { Example } from "@/features/design-system/components/Example"
 

@@ -2,8 +2,8 @@ import type { TFunction } from "i18next"
 import { BadgeCheck, Bell, Clock, Heart, type LucideIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
-import { PremiumAllowance } from "@/components/hobbyhub/PremiumAllowance"
-import { PremiumFacts } from "@/components/hobbyhub/PremiumFacts"
+import { PremiumAllowance } from "@/components/hobbyhub/premium/PremiumAllowance"
+import { PremiumFacts } from "@/components/hobbyhub/premium/PremiumFacts"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 
 import type {

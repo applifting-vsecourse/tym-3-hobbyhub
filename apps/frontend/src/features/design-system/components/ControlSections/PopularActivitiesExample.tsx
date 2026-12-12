@@ -1,6 +1,6 @@
 import { useState } from "react"
 
-import { PopularActivities } from "@/components/hobbyhub/PopularActivities"
+import { PopularActivities } from "@/components/hobbyhub/activity/PopularActivities"
 
 import { ACTIVITY_OPTIONS } from "@/features/design-system/components/ControlSections/activityOptions"
 

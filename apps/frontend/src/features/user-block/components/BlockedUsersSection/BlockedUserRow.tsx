@@ -3,7 +3,7 @@ import { Loader2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 
-import { PersonAvatar } from "@/components/hobbyhub/PersonAvatar"
+import { PersonAvatar } from "@/components/hobbyhub/profile/PersonAvatar"
 import { Button } from "@/components/ui/button"
 
 import type { BlockedUser } from "@/features/user-block/api/userBlockSchemas"

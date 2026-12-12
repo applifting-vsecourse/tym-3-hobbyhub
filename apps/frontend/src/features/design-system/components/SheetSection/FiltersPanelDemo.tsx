@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
-import { FiltersPanel } from "@/components/hobbyhub/FiltersPanel"
+import { FiltersPanel } from "@/components/hobbyhub/filters/FiltersPanel"
 import { EMPTY_FILTERS, type EventFilters } from "@/lib/eventFilters"
 
 import { describeFilters } from "@/features/design-system/lib/describeFilters"

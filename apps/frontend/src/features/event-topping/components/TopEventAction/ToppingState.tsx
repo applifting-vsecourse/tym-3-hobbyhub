@@ -1,8 +1,8 @@
 import { ArrowUpToLine, BadgeCheck, CalendarClock, type LucideIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
-import { PremiumAllowance } from "@/components/hobbyhub/PremiumAllowance"
-import { PremiumFacts } from "@/components/hobbyhub/PremiumFacts"
+import { PremiumAllowance } from "@/components/hobbyhub/premium/PremiumAllowance"
+import { PremiumFacts } from "@/components/hobbyhub/premium/PremiumFacts"
 
 import type { ToppingAllowance } from "@/features/event-topping/api/eventToppingSchemas"
 import { formatDate } from "@/features/event-topping/lib/formatDate"

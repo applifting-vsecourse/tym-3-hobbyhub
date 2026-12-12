@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next"
 
-import { PremiumAllowance } from "@/components/hobbyhub/PremiumAllowance"
+import { PremiumAllowance } from "@/components/hobbyhub/premium/PremiumAllowance"
 
 import type { EventPromotionState } from "@/features/event-promotion/api/eventPromotionSchemas"
 import { formatLongDate } from "@/features/event-promotion/lib/formatLongDate"

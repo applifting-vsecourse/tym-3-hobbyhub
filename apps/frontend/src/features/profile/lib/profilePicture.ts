@@ -1,5 +1,5 @@
-import { avatarPicture, illustrationOf } from "@/components/hobbyhub/PersonAvatar"
-import type { ProfilePicture } from "@/components/hobbyhub/ProfilePicturePicker"
+import { avatarPicture, illustrationOf } from "@/components/hobbyhub/profile/PersonAvatar"
+import type { ProfilePicture } from "@/components/hobbyhub/profile/ProfilePicturePicker"
 
 /** What the picker shows for the stored picture: an illustration or the photo. */
 export function pictureOf(image: string | null): ProfilePicture | null {

@@ -1,6 +1,6 @@
 import { useState } from "react"
 
-import { ActivityCombobox } from "@/components/hobbyhub/ActivityCombobox"
+import { ActivityCombobox } from "@/components/hobbyhub/activity/ActivityCombobox"
 import { Label } from "@/components/ui/label"
 
 import { ACTIVITY_OPTIONS } from "@/features/design-system/components/ControlSections/activityOptions"

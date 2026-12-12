@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 
 import { AdminTable, type AdminColumn } from "@/components/hobbyhub/AdminTable"
-import { SearchField } from "@/components/hobbyhub/SearchField"
+import { SearchField } from "@/components/hobbyhub/fields/SearchField"
 
 import { ADMIN_SEARCH_MAX_LENGTH } from "@/features/admin/api/adminSchemas"
 import { AdminPager } from "@/features/admin/components/AdminPager"
