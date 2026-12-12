@@ -13,8 +13,8 @@ import {
   externalGroupsSchema,
   externalGroupValuesOf,
   refineExternalGroupsTotal,
-} from "@/components/hobbyhub/ExternalGroupsField"
-import { ExternalGroupsSummary } from "@/components/hobbyhub/ExternalGroupsSummary"
+} from "@/components/hobbyhub/fields/ExternalGroupsField"
+import { ExternalGroupsSummary } from "@/components/hobbyhub/fields/ExternalGroupsSummary"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { useRevalidateOnLanguageChange } from "@/hooks/useRevalidateOnLanguageChange"

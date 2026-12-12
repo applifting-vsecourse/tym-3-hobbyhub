@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next"
 
-import { PremiumCard } from "@/components/hobbyhub/PremiumCard"
+import { PremiumCard } from "@/components/hobbyhub/premium/PremiumCard"
 import { formatMoney } from "@/lib/formatMoney"
 
 import type { Subscription } from "@/features/premium/api/premiumSchemas"

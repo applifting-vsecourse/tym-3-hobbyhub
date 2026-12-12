@@ -1,6 +1,6 @@
 import { useState } from "react"
 
-import { FilterChip } from "@/components/hobbyhub/FilterChip"
+import { FilterChip } from "@/components/hobbyhub/filters/FilterChip"
 
 const FILTERS = ["Chybí lidé", "Vítáni nováčci", "Tento týden"]
 

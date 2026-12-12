@@ -1,4 +1,4 @@
-import { BottomNav } from "@/components/hobbyhub/BottomNav"
+import { BottomNav } from "@/components/hobbyhub/navigation/BottomNav"
 
 export function BottomNavExample() {
   return (

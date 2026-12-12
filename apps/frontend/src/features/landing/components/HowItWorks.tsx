@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 
 import { ROUTES } from "@/app/routes"
-import { ActivityAvatar } from "@/components/hobbyhub/ActivityAvatar"
+import { ActivityAvatar } from "@/components/hobbyhub/profile/ActivityAvatar"
 import { StatusBadge } from "@/components/hobbyhub/StatusBadge"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"

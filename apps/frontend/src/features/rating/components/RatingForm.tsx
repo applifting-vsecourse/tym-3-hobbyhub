@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next"
 import { z } from "zod"
 
 import { AppForm } from "@/components/form/AppForm"
-import { StarRatingInput } from "@/components/hobbyhub/StarRatingInput"
+import { StarRatingInput } from "@/components/hobbyhub/rating/StarRatingInput"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { FormField, FormItem, FormMessage } from "@/components/ui/form"

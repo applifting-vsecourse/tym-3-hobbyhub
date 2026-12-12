@@ -2,8 +2,8 @@ import type { ReactNode } from "react"
 import { useInfiniteQuery } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
 
-import { missingCount } from "@/components/hobbyhub/capacity"
-import { RosterSeats } from "@/components/hobbyhub/RosterSeats"
+import { missingCount } from "@/components/hobbyhub/seats/capacity"
+import { RosterSeats } from "@/components/hobbyhub/seats/RosterSeats"
 import { StatusBadge, type Status } from "@/components/hobbyhub/StatusBadge"
 
 import { pendingRequestsQueryOptions } from "@/features/participation-request/api/pendingRequestsQueryOptions"

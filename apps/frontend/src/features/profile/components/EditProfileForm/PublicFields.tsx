@@ -2,13 +2,13 @@ import { useState } from "react"
 import { useFormContext, useWatch } from "react-hook-form"
 import { useTranslation } from "react-i18next"
 
-import type { ActivityOption } from "@/components/hobbyhub/activityOption"
-import { NicknameAvailabilityHint } from "@/components/hobbyhub/NicknameAvailabilityHint"
-import { ProfileCoverPicker } from "@/components/hobbyhub/ProfileCoverPicker"
+import type { ActivityOption } from "@/components/hobbyhub/activity/activityOption"
+import { NicknameAvailabilityHint } from "@/components/hobbyhub/profile/NicknameAvailabilityHint"
+import { ProfileCoverPicker } from "@/components/hobbyhub/profile/ProfileCoverPicker"
 import {
   ProfilePicturePicker,
   type ProfilePicture,
-} from "@/components/hobbyhub/ProfilePicturePicker"
+} from "@/components/hobbyhub/profile/ProfilePicturePicker"
 import {
   FormControl,
   FormDescription,

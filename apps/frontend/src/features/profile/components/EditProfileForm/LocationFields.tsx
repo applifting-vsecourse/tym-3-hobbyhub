@@ -2,7 +2,7 @@ import { Lock } from "lucide-react"
 import { useFormContext } from "react-hook-form"
 import { useTranslation } from "react-i18next"
 
-import { AddressSearch } from "@/components/hobbyhub/AddressSearch"
+import { AddressSearch } from "@/components/hobbyhub/fields/AddressSearch"
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { hasAddressSuggestions, type AddressSuggestion } from "@/lib/addressSuggestions"
 

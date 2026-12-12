@@ -1,6 +1,6 @@
 import type { TFunction } from "i18next"
 
-import type { Capacity } from "@/components/hobbyhub/capacity"
+import type { Capacity } from "@/components/hobbyhub/seats/capacity"
 import type { ExternalGroup } from "@/lib/externalGroups"
 
 import type {

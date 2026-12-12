@@ -21,10 +21,10 @@ import {
   groupMembersQueryOptions,
   pendingMembershipRequestsQueryOptions,
 } from "@/features/group/api/membershipRequestQueryOptions"
-import { GroupManageTabs } from "@/features/group/components/GroupManageTabs"
-import { GroupMemberList } from "@/features/group/components/GroupMemberList"
-import { GroupSummary } from "@/features/group/components/GroupSummary"
-import { MembershipRequestList } from "@/features/group/components/MembershipRequestList"
+import { GroupManageTabs } from "@/features/group/components/manage/GroupManageTabs"
+import { GroupMemberList } from "@/features/group/components/manage/GroupMemberList"
+import { GroupSummary } from "@/features/group/components/manage/GroupSummary"
+import { MembershipRequestList } from "@/features/group/components/manage/MembershipRequestList"
 
 const membersSearchSchema = z.object({
   // "Členové" is the default and has no param; anything unknown falls back to it.

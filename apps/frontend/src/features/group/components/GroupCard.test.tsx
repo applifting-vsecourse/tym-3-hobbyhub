@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest"
 
 import type { Group } from "@/features/group/api/groupSchemas"
 import { GroupCard } from "@/features/group/components/GroupCard"
-import { GroupGrid } from "@/features/group/components/GroupGrid"
+import { GroupGrid } from "@/features/group/components/listing/GroupGrid"
 
 const aGroup = (overrides: Partial<Group> = {}): Group => ({
   id: "g1",

@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from "react"
 import mapboxgl from "mapbox-gl"
 import { useTranslation } from "react-i18next"
 
-import { GroupClusterPin } from "@/components/hobbyhub/GroupClusterPin"
-import { FALLBACK_CENTER, FALLBACK_ZOOM, MapMarker } from "@/components/hobbyhub/mapShared"
-import { useMapboxMap } from "@/components/hobbyhub/useMapboxMap"
+import { GroupClusterPin } from "@/components/hobbyhub/map/GroupClusterPin"
+import { FALLBACK_CENTER, FALLBACK_ZOOM, MapMarker } from "@/components/hobbyhub/map/mapShared"
+import { useMapboxMap } from "@/components/hobbyhub/map/useMapboxMap"
 import { env } from "@/config/env"
 import { cn } from "@/lib/utils"
 

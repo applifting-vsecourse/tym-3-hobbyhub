@@ -4,7 +4,7 @@ import { z } from "zod"
 import {
   externalGroupsSchema,
   refineExternalGroupsTotal,
-} from "@/components/hobbyhub/ExternalGroupsField"
+} from "@/components/hobbyhub/fields/ExternalGroupsField"
 
 import {
   APPROVAL_MODES,

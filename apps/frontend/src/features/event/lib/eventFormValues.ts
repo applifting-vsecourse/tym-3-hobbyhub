@@ -1,11 +1,11 @@
 import type { TFunction } from "i18next"
 
-import { isSendableEventPhoto } from "@/components/hobbyhub/eventPhotoSource"
+import { isSendableEventPhoto } from "@/components/hobbyhub/cards/eventPhotoSource"
 import {
   EMPTY_COMPOSITION,
   externalGroupsInputOf,
   externalGroupValuesOf,
-} from "@/components/hobbyhub/ExternalGroupsField"
+} from "@/components/hobbyhub/fields/ExternalGroupsField"
 import { geocodeAddress, plain } from "@/lib/addressSuggestions"
 
 import type { Event, EventFormInput } from "@/features/event/api/eventSchemas"

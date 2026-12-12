@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 
-import { PhotoPicker } from "@/components/hobbyhub/PhotoPicker"
+import { PhotoPicker } from "@/components/hobbyhub/fields/PhotoPicker"
 
 export function PhotoPickerExample() {
   const [photo, setPhoto] = useState<string>()

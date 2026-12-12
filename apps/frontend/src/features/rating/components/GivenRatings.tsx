@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 
-import { PersonAvatar } from "@/components/hobbyhub/PersonAvatar"
+import { PersonAvatar } from "@/components/hobbyhub/profile/PersonAvatar"
 import { StatusBadge } from "@/components/hobbyhub/StatusBadge"
 
 import type { GivenRating } from "@/features/rating/api/ratingSchemas"

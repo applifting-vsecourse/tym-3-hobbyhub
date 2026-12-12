@@ -1,7 +1,7 @@
 import { useId } from "react"
 import { useTranslation } from "react-i18next"
 
-import { ScrollToTopButton } from "@/components/hobbyhub/ScrollToTopButton"
+import { ScrollToTopButton } from "@/components/hobbyhub/navigation/ScrollToTopButton"
 
 import type { RatingInput, RatingTarget } from "@/features/rating/api/ratingSchemas"
 import { TargetRow } from "@/features/rating/components/EventRatingsView/TargetRow"

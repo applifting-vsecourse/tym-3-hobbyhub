@@ -25,13 +25,16 @@ import {
   myHostedEventsQueryOptions,
   myInterestedEventsQueryOptions,
 } from "@/features/event/api/myEventsQueryOptions"
-import { EventFiltersBar } from "@/features/event/components/EventFiltersBar"
+import { EventFiltersBar } from "@/features/event/components/listing/EventFiltersBar"
 import {
   EventFiltersPanel,
   isPanelOpen,
   panelFiltersButton,
-} from "@/features/event/components/EventFiltersPanel"
-import { MyEventsOverview, type MyEventsList } from "@/features/event/components/MyEventsOverview"
+} from "@/features/event/components/listing/EventFiltersPanel"
+import {
+  MyEventsOverview,
+  type MyEventsList,
+} from "@/features/event/components/my-events/MyEventsOverview"
 import {
   eventsSearchSchema,
   filtersFromSearch,

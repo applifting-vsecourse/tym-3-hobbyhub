@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
-import { PremiumButton } from "@/components/hobbyhub/PremiumButton"
+import { PremiumButton } from "@/components/hobbyhub/premium/PremiumButton"
 
 import { PromotionOfferSheet } from "@/features/premium/components/PromotionOfferSheet"
 

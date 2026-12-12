@@ -1,4 +1,4 @@
-import { Seat } from "@/components/hobbyhub/Seat"
+import { Seat } from "@/components/hobbyhub/seats/Seat"
 
 export function SeatsIllustration() {
   return (

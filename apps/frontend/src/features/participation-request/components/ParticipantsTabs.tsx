@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next"
 
-import { PageTab } from "@/components/hobbyhub/PageTab"
-import { PageTabs } from "@/components/hobbyhub/PageTabs"
+import { PageTab } from "@/components/hobbyhub/navigation/PageTab"
+import { PageTabs } from "@/components/hobbyhub/navigation/PageTabs"
 
 export const PARTICIPANTS_TABS = ["requests", "participants"] as const
 export type ParticipantsTab = (typeof PARTICIPANTS_TABS)[number]

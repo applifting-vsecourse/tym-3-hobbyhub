@@ -1,8 +1,8 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
-import { FiltersSheet } from "@/components/hobbyhub/FiltersSheet"
-import { SearchField } from "@/components/hobbyhub/SearchField"
+import { SearchField } from "@/components/hobbyhub/fields/SearchField"
+import { FiltersSheet } from "@/components/hobbyhub/filters/FiltersSheet"
 import { EMPTY_FILTERS, type EventFilters } from "@/lib/eventFilters"
 
 import { describeFilters } from "@/features/design-system/lib/describeFilters"

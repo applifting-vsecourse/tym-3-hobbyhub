@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next"
 
-import { RatingStars } from "@/components/hobbyhub/RatingStars"
+import { RatingStars } from "@/components/hobbyhub/rating/RatingStars"
 import { RATING_STARS_MAX } from "@/lib/ratingScore"
 
 /** Stars with their number in words for a screen reader. */

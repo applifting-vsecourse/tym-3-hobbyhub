@@ -1,8 +1,8 @@
 import { Link } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 
-import { PersonAvatar } from "@/components/hobbyhub/PersonAvatar"
-import { RatingStars } from "@/components/hobbyhub/RatingStars"
+import { PersonAvatar } from "@/components/hobbyhub/profile/PersonAvatar"
+import { RatingStars } from "@/components/hobbyhub/rating/RatingStars"
 import { RATING_STARS_MAX } from "@/lib/ratingScore"
 
 import type { RatingTarget } from "@/features/rating/api/ratingSchemas"

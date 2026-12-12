@@ -3,12 +3,12 @@ import type { LinkProps } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 
 import { ROUTES } from "@/app/routes"
-import { CountdownCard } from "@/components/hobbyhub/CountdownCard"
-import { eventPhotoOf } from "@/components/hobbyhub/eventPhotoSource"
-import { thisWeekendRange, todayRange } from "@/components/hobbyhub/filterDateRanges"
+import { CountdownCard } from "@/components/hobbyhub/cards/CountdownCard"
+import { eventPhotoOf } from "@/components/hobbyhub/cards/eventPhotoSource"
+import { OrganizerCard } from "@/components/hobbyhub/cards/OrganizerCard"
+import { TicketCard } from "@/components/hobbyhub/cards/TicketCard"
+import { thisWeekendRange, todayRange } from "@/components/hobbyhub/filters/filterDateRanges"
 import { Loader } from "@/components/hobbyhub/Loader"
-import { OrganizerCard } from "@/components/hobbyhub/OrganizerCard"
-import { TicketCard } from "@/components/hobbyhub/TicketCard"
 import { RADIUS_OPTIONS_KM } from "@/lib/eventFilters"
 
 import type {

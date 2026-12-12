@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 
-import { GroupPin } from "@/components/hobbyhub/GroupPin"
+import { GroupPin } from "@/components/hobbyhub/map/GroupPin"
 
 import type { LocatedGroup } from "@/features/group/lib/clusterGroups"
 

@@ -2,8 +2,8 @@ import { useQuery } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
 
 import { ROUTES } from "@/app/routes"
-import { PageTab } from "@/components/hobbyhub/PageTab"
-import { PageTabs } from "@/components/hobbyhub/PageTabs"
+import { PageTab } from "@/components/hobbyhub/navigation/PageTab"
+import { PageTabs } from "@/components/hobbyhub/navigation/PageTabs"
 import { Badge } from "@/components/ui/badge"
 
 import {

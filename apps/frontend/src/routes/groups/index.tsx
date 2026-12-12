@@ -5,7 +5,7 @@ import { z } from "zod"
 
 import { AppShell } from "@/app/AppShell"
 import { Loader } from "@/components/hobbyhub/Loader"
-import type { EventsView } from "@/components/hobbyhub/ViewToggle"
+import type { EventsView } from "@/components/hobbyhub/navigation/ViewToggle"
 import { Seo } from "@/components/Seo"
 import { cn } from "@/lib/utils"
 import { DiscoverTab } from "@/routes/groups/-index/DiscoverTab"
@@ -15,9 +15,9 @@ import { activityName } from "@/features/activity/activityName"
 import { useSession } from "@/features/auth/hooks/useSession"
 import { eventsListSearchSchema } from "@/features/event/lib/eventsSearch"
 import type { ActivityLabel } from "@/features/group/components/GroupCard"
-import { GroupTabs } from "@/features/group/components/GroupTabs"
-import { MyGroups } from "@/features/group/components/MyGroups"
-import { MyMembershipRequests } from "@/features/group/components/MyMembershipRequests"
+import { GroupTabs } from "@/features/group/components/listing/GroupTabs"
+import { MyGroups } from "@/features/group/components/listing/MyGroups"
+import { MyMembershipRequests } from "@/features/group/components/listing/MyMembershipRequests"
 
 // "Objevit" is always the first tab and the default, so it has no param (like the
 // event pages); anything unknown falls back to it. The filters of the list are

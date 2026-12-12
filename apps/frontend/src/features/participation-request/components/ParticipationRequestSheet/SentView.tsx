@@ -1,4 +1,4 @@
-import { RosterSeats } from "@/components/hobbyhub/RosterSeats"
+import { RosterSeats } from "@/components/hobbyhub/seats/RosterSeats"
 import { StatusBadge } from "@/components/hobbyhub/StatusBadge"
 
 import {

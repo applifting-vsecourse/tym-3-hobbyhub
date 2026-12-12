@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 import type {
   ActivityComboboxCategory,
   ActivityComboboxOption,
-} from "@/components/hobbyhub/ActivityCombobox"
+} from "@/components/hobbyhub/activity/ActivityCombobox"
 import {
   chosenCountIn,
   groupByCategory,
