@@ -972,7 +972,7 @@ describe('EventsService', () => {
 
     // The form sends the photo back with every edit; it must not be re-encoded.
     it('leaves the photo as it is when the edit sends the same one', async () => {
-      const { repository, service } = setup();
+      const { repository, service } = organized();
       const photo = 'data:image/webp;base64,AAAA';
       const event = anEvent({ imageUrl: photo });
       repository.getEventById.mockResolvedValue(event);
