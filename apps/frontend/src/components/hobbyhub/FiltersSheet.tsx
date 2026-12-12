@@ -1,16 +1,15 @@
 import { useId, useMemo, useState, type Dispatch, type ReactNode, type SetStateAction } from "react"
-import { Lock, X } from "lucide-react"
+import { Lock } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
-import {
-  ActivityCombobox,
-  type ActivityComboboxOption,
-} from "@/components/hobbyhub/ActivityCombobox"
-import { AddressSearch } from "@/components/hobbyhub/AddressSearch"
-import { FilterChip } from "@/components/hobbyhub/FilterChip"
-import { thisWeekendRange, thisWeekRange } from "@/components/hobbyhub/filterDateRanges"
+import type { ActivityComboboxOption } from "@/components/hobbyhub/ActivityCombobox"
+import { ActivityFilter } from "@/components/hobbyhub/FiltersSheet/ActivityFilter"
+import { DateFilter } from "@/components/hobbyhub/FiltersSheet/DateFilter"
+import { GroupFilters } from "@/components/hobbyhub/FiltersSheet/GroupFilters"
+import { PlaceRadiusFilter } from "@/components/hobbyhub/FiltersSheet/PlaceRadiusFilter"
+import { RangeFilters } from "@/components/hobbyhub/FiltersSheet/RangeFilters"
+import { ToggleChips } from "@/components/hobbyhub/FiltersSheet/ToggleChips"
 import { ResponsiveSheet } from "@/components/hobbyhub/ResponsiveSheet"
-import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -25,125 +24,6 @@ import {
   type FilterActivitiesState,
   type FiltersSheetField,
 } from "@/lib/eventFilters"
-
-type RangeKind = "price" | "duration" | "capacity"
-
-type RangePreset = { key: string; from: string; to: string }
-
-/**
- * The ready-made choices of each range (#214): most people pick one of these
- * instead of typing numbers. The edges are inclusive and meet, so every event
- * falls into at least one choice. Price in CZK, duration in hours.
- */
-const RANGE_PRESETS = {
-  price: [
-    { key: "free", from: "", to: "0" },
-    { key: "upTo100", from: "", to: "100" },
-    { key: "upTo300", from: "", to: "300" },
-    { key: "from300", from: "300", to: "" },
-  ],
-  duration: [
-    { key: "upTo1", from: "", to: "1" },
-    { key: "from1To2", from: "1", to: "2" },
-    { key: "from2To4", from: "2", to: "4" },
-    { key: "from4", from: "4", to: "" },
-  ],
-  capacity: [
-    { key: "upTo6", from: "", to: "6" },
-    { key: "from7To12", from: "7", to: "12" },
-    { key: "from13", from: "13", to: "" },
-  ],
-} as const satisfies Record<RangeKind, readonly RangePreset[]>
-
-type RangeFieldProps = {
-  kind: RangeKind
-  label: string
-  from: string
-  to: string
-  step: string
-  onChange: (range: { from: string; to: string }) => void
-}
-
-/**
- * One range as a row of ready-made choices; "Vlastní" opens a "from" and a "to"
- * field for anything else. A range typed by hand (or read from a link) that no
- * choice matches opens the fields by itself, so it can always be seen and fixed.
- */
-function RangeField({ kind, label, from, to, step, onChange }: RangeFieldProps) {
-  const { t } = useTranslation()
-  const rangeId = useId()
-  const presets: readonly RangePreset[] = RANGE_PRESETS[kind]
-  const matches = (preset: RangePreset) => preset.from === from && preset.to === to
-  const hasCustomValue = (from !== "" || to !== "") && !presets.some(matches)
-  const [isCustomOpen, setIsCustomOpen] = useState(false)
-  // Typing opens the fields for good: they must not vanish when the text is
-  // cleared or happens to equal a choice.
-  const isCustomShown = isCustomOpen || hasCustomValue
-  const type = (next: { from: string; to: string }) => {
-    setIsCustomOpen(true)
-    onChange(next)
-  }
-
-  return (
-    <fieldset className="flex flex-col gap-2">
-      <legend className="mb-2 typo-small text-foreground">{label}</legend>
-      <div className="flex flex-wrap gap-2">
-        {presets.map((preset) => (
-          <FilterChip
-            key={preset.key}
-            pressed={matches(preset)}
-            onPressedChange={(isPressed) => {
-              setIsCustomOpen(false)
-              onChange(isPressed ? { from: preset.from, to: preset.to } : { from: "", to: "" })
-            }}
-          >
-            {t(`hobbyhub.filters.preset.${kind}.${preset.key}`)}
-          </FilterChip>
-        ))}
-        <FilterChip
-          pressed={isCustomShown}
-          onPressedChange={(isPressed) => {
-            setIsCustomOpen(isPressed)
-            if (!isPressed) onChange({ from: "", to: "" })
-          }}
-        >
-          {t("hobbyhub.filters.preset.custom")}
-        </FilterChip>
-      </div>
-      {isCustomShown ? (
-        <div className="grid grid-cols-2 gap-3">
-          {(["from", "to"] as const).map((end) => (
-            <div
-              key={end}
-              className="flex min-w-0 flex-col gap-1.5"
-            >
-              <Label htmlFor={`${rangeId}-${end}`}>
-                {t(end === "from" ? "hobbyhub.filters.rangeFrom" : "hobbyhub.filters.rangeTo")}
-              </Label>
-              <Input
-                id={`${rangeId}-${end}`}
-                type="number"
-                inputMode={RANGE_LIMITS[kind].isInteger ? "numeric" : "decimal"}
-                min={0}
-                max={RANGE_LIMITS[kind].max}
-                step={step}
-                aria-label={`${label}: ${t(end === "from" ? "hobbyhub.filters.rangeFrom" : "hobbyhub.filters.rangeTo")}`}
-                value={end === "from" ? from : to}
-                onChange={(event) =>
-                  type(
-                    end === "from"
-                      ? { from: event.target.value, to }
-                      : { from, to: event.target.value },
-                  )
-                }
-              />
-            </div>
-          ))}
-        </div>
-      ) : null}
-    </fieldset>
-  )
-}
 
 const DEMO_ACTIVITY_KEYS = ["florbal", "deskove-hry", "volejbal", "tenis"] as const
 
@@ -186,197 +66,48 @@ export function FiltersFields({
 }: FiltersFieldsProps) {
   const { t } = useTranslation()
   const locationId = useId()
-  const placeId = useId()
-  const activityId = useId()
-  const dateFromId = useId()
-  const dateToId = useId()
   const { isDateReversed, isNumberReversed, isNumberInvalid } = filterDraftErrors(draft)
-  const week = thisWeekRange()
-  const weekend = thisWeekendRange()
-  // On a Sunday the week is the weekend; one chip then, so only one can be pressed.
-  const presets = [
-    ...(week.dateFrom === weekend.dateFrom && week.dateTo === weekend.dateTo
-      ? []
-      : [{ key: "week", range: week }]),
-    { key: "weekend", range: weekend },
-  ] as const
+  const update = (patch: Partial<EventFilters>) => setDraft((current) => ({ ...current, ...patch }))
+  // A place picked where there was none comes with a radius; clearing it keeps the radius.
+  const choosePlace = (place: EventFilters["place"]) =>
+    setDraft((current) => ({
+      ...current,
+      place,
+      radiusKm: place && !current.place ? DEFAULT_RADIUS_KM : current.radiusKm,
+    }))
 
   return (
     <div className="flex flex-col gap-3">
       {fields.includes("activity") ? (
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor={activityId}>{t("hobbyhub.filters.activity")}</Label>
-          {activitiesState?.isLoading ? (
-            <p
-              role="status"
-              className="typo-small text-muted-foreground"
-            >
-              {t("hobbyhub.filters.activitiesLoading")}
-            </p>
-          ) : activitiesState?.error && options.length === 0 ? (
-            <Alert variant="destructive">
-              <AlertDescription className="flex items-center justify-between gap-3">
-                <span>{t("hobbyhub.filters.activitiesError")}</span>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={activitiesState.onRetry}
-                >
-                  {t("hobbyhub.filters.activitiesRetry")}
-                </Button>
-              </AlertDescription>
-            </Alert>
-          ) : options.length === 0 ? (
-            <p className="typo-small text-muted-foreground">
-              {t("hobbyhub.filters.activitiesEmpty")}
-            </p>
-          ) : (
-            <ActivityCombobox
-              id={activityId}
-              isMultiple
-              options={options}
-              value={draft.activities}
-              onValueChange={(activities) => setDraft((current) => ({ ...current, activities }))}
-              placeholder={t("hobbyhub.filters.activityPlaceholder")}
-            />
-          )}
-          {/* The chosen ones as tags, each removed by one tap before the results are shown. */}
-          {draft.activities.length > 0 ? (
-            <div
-              role="group"
-              aria-label={t("hobbyhub.filters.chosenActivities")}
-              className="flex flex-wrap gap-2 pt-1.5"
-            >
-              {draft.activities.map((id) => (
-                <FilterChip
-                  key={id}
-                  pressed
-                  onPressedChange={() =>
-                    setDraft((current) => ({
-                      ...current,
-                      activities: current.activities.filter((chosen) => chosen !== id),
-                    }))
-                  }
-                >
-                  {options.find((option) => option.id === id)?.label ??
-                    t("hobbyhub.activityCombobox.unknown")}
-                  <X
-                    aria-hidden
-                    className="size-4 text-muted-foreground"
-                  />
-                </FilterChip>
-              ))}
-            </div>
-          ) : null}
-        </div>
+        <ActivityFilter
+          options={options}
+          activitiesState={activitiesState}
+          value={draft.activities}
+          onValueChange={(activities) => update({ activities })}
+          onRemove={(id) =>
+            setDraft((current) => ({
+              ...current,
+              activities: current.activities.filter((chosen) => chosen !== id),
+            }))
+          }
+        />
       ) : null}
-
       {fields.includes("when") ? (
-        <div className="flex flex-col gap-3">
-          <div className="flex flex-wrap gap-2">
-            {presets.map(({ key, range }) => (
-              <FilterChip
-                key={key}
-                pressed={draft.dateFrom === range.dateFrom && draft.dateTo === range.dateTo}
-                onPressedChange={(isPressed) =>
-                  setDraft((current) => ({
-                    ...current,
-                    dateFrom: isPressed ? range.dateFrom : "",
-                    dateTo: isPressed ? range.dateTo : "",
-                  }))
-                }
-              >
-                {t(`hobbyhub.filters.${key}`)}
-              </FilterChip>
-            ))}
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="flex min-w-0 flex-col gap-1.5">
-              <Label htmlFor={dateFromId}>{t("hobbyhub.filters.dateFrom")}</Label>
-              <Input
-                id={dateFromId}
-                type="date"
-                value={draft.dateFrom}
-                onChange={(event) =>
-                  setDraft((current) => ({ ...current, dateFrom: event.target.value }))
-                }
-              />
-            </div>
-            <div className="flex min-w-0 flex-col gap-1.5">
-              <Label htmlFor={dateToId}>{t("hobbyhub.filters.dateTo")}</Label>
-              <Input
-                id={dateToId}
-                type="date"
-                value={draft.dateTo}
-                onChange={(event) =>
-                  setDraft((current) => ({ ...current, dateTo: event.target.value }))
-                }
-              />
-            </div>
-          </div>
-          {isDateReversed ? (
-            <p
-              role="alert"
-              className="typo-small text-destructive"
-            >
-              {t("hobbyhub.filters.dateRangeReversed")}
-            </p>
-          ) : null}
-        </div>
+        <DateFilter
+          value={draft}
+          onChange={update}
+          isReversed={isDateReversed}
+        />
       ) : null}
-
       {fields.includes("place") ? (
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor={placeId}>{t("hobbyhub.filters.place")}</Label>
-          <div className="flex items-center gap-2">
-            <AddressSearch
-              id={placeId}
-              value={draft.place?.label ?? ""}
-              placeholder={t("hobbyhub.filters.placePlaceholder")}
-              className="min-w-0 flex-1"
-              onSelect={({ label, latitude, longitude }) =>
-                setDraft((current) => ({
-                  ...current,
-                  place: { label, latitude, longitude },
-                  // A picked place always comes with a radius.
-                  radiusKm: current.place ? current.radiusKm : DEFAULT_RADIUS_KM,
-                }))
-              }
-              // A street without a house number is a place to measure from too.
-              isStreetAllowed
-            />
-            {draft.place ? (
-              <Button
-                variant="ghost"
-                size="icon"
-                className="size-11 shrink-0 md:size-9"
-                aria-label={t("hobbyhub.filters.placeClear")}
-                onClick={() => setDraft((current) => ({ ...current, place: null }))}
-              >
-                <X aria-hidden />
-              </Button>
-            ) : null}
-          </div>
-          {draft.place ? (
-            <div
-              role="group"
-              aria-label={t("hobbyhub.filters.radius")}
-              className="flex flex-wrap gap-2 pt-1.5"
-            >
-              {RADIUS_OPTIONS_KM.map((km) => (
-                <FilterChip
-                  key={km}
-                  pressed={draft.radiusKm === km}
-                  onPressedChange={() => setDraft((current) => ({ ...current, radiusKm: km }))}
-                >
-                  {t("hobbyhub.filters.radiusOption", { km })}
-                </FilterChip>
-              ))}
-            </div>
-          ) : null}
-        </div>
+        <PlaceRadiusFilter
+          place={draft.place}
+          radiusKm={draft.radiusKm}
+          radiusOptions={RADIUS_OPTIONS_KM}
+          onPlaceChange={choosePlace}
+          onRadiusChange={(radiusKm) => update({ radiusKm })}
+        />
       ) : null}
-
       {fields.includes("location") ? (
         <div className="flex flex-col gap-1.5">
           <Label htmlFor={locationId}>{t("hobbyhub.filters.location")}</Label>
@@ -385,139 +116,59 @@ export function FiltersFields({
             maxLength={FILTER_TEXT_MAX_LENGTH}
             placeholder={t("hobbyhub.filters.locationPlaceholder")}
             value={draft.location}
-            onChange={(event) =>
-              setDraft((current) => ({ ...current, location: event.target.value }))
-            }
+            onChange={(event) => update({ location: event.target.value })}
           />
         </div>
       ) : null}
       {fields.includes("private") ? (
-        <div className="flex flex-wrap gap-2">
-          <FilterChip
-            pressed={draft.onlyPrivate}
-            onPressedChange={(isPressed) =>
-              setDraft((current) => ({ ...current, onlyPrivate: isPressed }))
-            }
-          >
-            <Lock
-              aria-hidden
-              className="size-4"
-            />
-            {t("hobbyhub.filters.privateOnly")}
-          </FilterChip>
-        </div>
+        <ToggleChips
+          chips={[
+            {
+              key: "private",
+              label: (
+                <>
+                  <Lock
+                    aria-hidden
+                    className="size-4"
+                  />
+                  {t("hobbyhub.filters.privateOnly")}
+                </>
+              ),
+              isPressed: draft.onlyPrivate,
+              onPressedChange: (isPressed) => update({ onlyPrivate: isPressed }),
+            },
+          ]}
+        />
       ) : null}
       {fields.includes("freeSpots") ? (
-        <div className="flex flex-wrap gap-2">
-          <FilterChip
-            pressed={draft.freeSpotsOnly}
-            onPressedChange={(isPressed) =>
-              setDraft((current) => ({ ...current, freeSpotsOnly: isPressed }))
-            }
-          >
-            {t("hobbyhub.filters.freeSpots")}
-          </FilterChip>
-          <FilterChip
-            pressed={draft.lastMinute}
-            onPressedChange={(isPressed) =>
-              setDraft((current) => ({ ...current, lastMinute: isPressed }))
-            }
-          >
-            {t("hobbyhub.filters.lastMinute")}
-          </FilterChip>
-        </div>
-      ) : null}
-
-      {fields.includes("price") ? (
-        <RangeField
-          kind="price"
-          label={t("hobbyhub.filters.price")}
-          from={draft.priceFrom}
-          to={draft.priceTo}
-          step="1"
-          onChange={({ from, to }) =>
-            setDraft((current) => ({ ...current, priceFrom: from, priceTo: to }))
-          }
+        <ToggleChips
+          chips={[
+            {
+              key: "freeSpots",
+              label: t("hobbyhub.filters.freeSpots"),
+              isPressed: draft.freeSpotsOnly,
+              onPressedChange: (isPressed) => update({ freeSpotsOnly: isPressed }),
+            },
+            {
+              key: "lastMinute",
+              label: t("hobbyhub.filters.lastMinute"),
+              isPressed: draft.lastMinute,
+              onPressedChange: (isPressed) => update({ lastMinute: isPressed }),
+            },
+          ]}
         />
       ) : null}
-
-      {fields.includes("duration") ? (
-        <RangeField
-          kind="duration"
-          label={t("hobbyhub.filters.duration")}
-          from={draft.hoursFrom}
-          to={draft.hoursTo}
-          step="0.5"
-          onChange={({ from, to }) =>
-            setDraft((current) => ({ ...current, hoursFrom: from, hoursTo: to }))
-          }
-        />
-      ) : null}
-
-      {fields.includes("capacity") ? (
-        <RangeField
-          kind="capacity"
-          label={t("hobbyhub.filters.capacity")}
-          from={draft.capacityFrom}
-          to={draft.capacityTo}
-          step="1"
-          onChange={({ from, to }) =>
-            setDraft((current) => ({ ...current, capacityFrom: from, capacityTo: to }))
-          }
-        />
-      ) : null}
-      {fields.includes("approval") ? (
-        <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 typo-small text-foreground">
-            {t("hobbyhub.filters.approval")}
-          </legend>
-          <div className="flex flex-wrap gap-2">
-            {(["", "OPEN", "APPROVAL"] as const).map((mode) => (
-              <FilterChip
-                key={mode || "all"}
-                pressed={draft.approvalMode === mode}
-                onPressedChange={() => setDraft((current) => ({ ...current, approvalMode: mode }))}
-              >
-                {mode ? t(`groups.approval.${mode}`) : t("hobbyhub.filters.approvalAll")}
-              </FilterChip>
-            ))}
-          </div>
-        </fieldset>
-      ) : null}
-
-      {fields.includes("upcomingEvent") ? (
-        <div className="flex flex-wrap gap-2">
-          <FilterChip
-            pressed={draft.hasUpcomingEvent}
-            onPressedChange={(isPressed) =>
-              setDraft((current) => ({ ...current, hasUpcomingEvent: isPressed }))
-            }
-          >
-            {t("hobbyhub.filters.upcomingEvent")}
-          </FilterChip>
-        </div>
-      ) : null}
-
-      {fields.includes("groupSort") ? (
-        <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 typo-small text-foreground">{t("hobbyhub.filters.sort")}</legend>
-          <div className="flex flex-wrap gap-2">
-            {/* Nearest needs a place to measure from. */}
-            {(draft.place
-              ? (["newest", "members", "nearest"] as const)
-              : (["newest", "members"] as const)
-            ).map((sort) => (
-              <FilterChip
-                key={sort}
-                pressed={draft.groupSort === sort}
-                onPressedChange={() => setDraft((current) => ({ ...current, groupSort: sort }))}
-              >
-                {t(`hobbyhub.filters.sortBy.${sort}`)}
-              </FilterChip>
-            ))}
-          </div>
-        </fieldset>
-      ) : null}
+      <RangeFilters
+        draft={draft}
+        fields={fields}
+        limits={RANGE_LIMITS}
+        onChange={update}
+      />
+      <GroupFilters
+        draft={draft}
+        fields={fields}
+        onChange={update}
+      />
       {isNumberReversed || isNumberInvalid ? (
         <p
           role="alert"
