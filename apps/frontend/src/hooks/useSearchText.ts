@@ -15,7 +15,18 @@ export function useSearchText(
   onCommit: (text: string) => void,
 ): [string, (text: string) => void] {
   const [text, setText] = useState(committed)
-  const lastSent = useRef(committed)
+  // The last text sent, and the address as of the previous render: state, so
+  // the field can follow the address while rendering, in the same pass, rather
+  // than from an effect one render later (which showed the old text for a frame).
+  const [lastSent, setLastSent] = useState(committed)
+  const [previousCommitted, setPreviousCommitted] = useState(committed)
+  if (committed !== previousCommitted) {
+    setPreviousCommitted(committed)
+    if (committed !== lastSent) {
+      setLastSent(committed)
+      setText(committed)
+    }
+  }
   // The latest callback, so a new one each render does not restart the pause.
   const onCommitRef = useRef(onCommit)
   useEffect(() => {
@@ -23,16 +34,10 @@ export function useSearchText(
   })
 
   useEffect(() => {
-    if (committed === lastSent.current) return
-    lastSent.current = committed
-    setText(committed)
-  }, [committed])
-
-  useEffect(() => {
     const next = text.trim()
     if (next === committed) return
     const timer = setTimeout(() => {
-      lastSent.current = next
+      setLastSent(next)
       onCommitRef.current(next)
     }, SEARCH_DEBOUNCE_MS)
     return () => clearTimeout(timer)

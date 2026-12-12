@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 
 import { FiltersPanel } from "@/components/hobbyhub/FiltersPanel"
-import { EMPTY_FILTERS } from "@/components/hobbyhub/FiltersSheet"
+import { EMPTY_FILTERS } from "@/lib/eventFilters"
 
 // The suggestions come from the geocoder; here a button picks a place.
 vi.mock("@/components/hobbyhub/AddressSearch", () => ({
