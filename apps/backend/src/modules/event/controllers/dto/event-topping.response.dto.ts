@@ -3,8 +3,8 @@ import {
   ToppingAllowance,
 } from '@/modules/event/domain/event-topping';
 import { ToppingOverview } from '@/modules/event/services/event-toppings.service';
+import { EventListItemResponseDto } from '@/shared/dto/event-list-item.response.dto';
 import { ApiProperty } from '@nestjs/swagger';
-import { EventListItemResponseDto } from './event-list-item.response.dto';
 
 // #298, ADR-0037: the toppings of the signed-in user's paid premium month.
 export class ToppingAllowanceResponseDto {

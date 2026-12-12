@@ -1,10 +1,10 @@
 import { onboardingValidationPipe } from '@/modules/onboarding/controllers/onboarding-validation.pipe';
-import { BadRequestException } from '@nestjs/common';
 import {
   SaveActivitiesDto,
   SaveLocationDto,
   SaveProfileDto,
-} from './save-onboarding.dto';
+} from '@/shared/dto/save-onboarding.dto';
+import { BadRequestException } from '@nestjs/common';
 
 // What the endpoint does with a request body before the handler sees it.
 const validate = <T>(

@@ -1,6 +1,6 @@
 import { GroupPage } from '@/modules/group/domain/group';
+import { GroupResponseDto } from '@/shared/dto/group.response.dto';
 import { ApiProperty } from '@nestjs/swagger';
-import { GroupResponseDto } from './group.response.dto';
 
 export class GroupPageResponseDto {
   @ApiProperty({ type: [GroupResponseDto] })

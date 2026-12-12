@@ -1,6 +1,4 @@
-import { EventListItemResponseDto } from '@/modules/event/controllers/dto/event-list-item.response.dto';
 import { LandingCity } from '@/modules/event/domain/event';
-import { GroupResponseDto } from '@/modules/group/controllers/dto/group.response.dto';
 import {
   Landing,
   LANDING_ROW_KINDS,
@@ -10,7 +8,9 @@ import {
   LandingNear,
   LandingRow,
 } from '@/modules/landing/domain/landing';
-import { RatingScoreResponseDto } from '@/modules/rating/controllers/dto/rating.response.dto';
+import { EventListItemResponseDto } from '@/shared/dto/event-list-item.response.dto';
+import { GroupResponseDto } from '@/shared/dto/group.response.dto';
+import { RatingScoreResponseDto } from '@/shared/dto/rating.response.dto';
 import { ApiProperty } from '@nestjs/swagger';
 
 // A friend who allowed friends to see their upcoming events: the public
