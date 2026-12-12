@@ -2,6 +2,7 @@ import { FriendEventsService } from '@/modules/event/services/friend-events.serv
 import { User } from '@/shared/auth/decorators/user.decorator';
 import { Identity } from '@/shared/auth/domain/identity';
 import { AuthenticatedUserGuard } from '@/shared/auth/guards/authenticated-user.guard';
+import { FriendsEventPageResponseDto } from '@/shared/dto/friend-events.response.dto';
 import { Controller, Get, Query, UseGuards, UsePipes } from '@nestjs/common';
 import {
   ApiCookieAuth,
@@ -10,7 +11,6 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { FriendEventsQuery } from './dto/friend-events.query';
-import { FriendsEventPageResponseDto } from './dto/friend-events.response.dto';
 import { eventsValidationPipe } from './events-validation.pipe';
 
 // #226: „Akce přátel“ in the section Přátelé. Under /friends, where the client

@@ -1,9 +1,5 @@
 import { CharLength } from '@/core/validation/char-length.decorator';
 import {
-  ExternalGroupDto,
-  ExternalGroupsField,
-} from '@/modules/event/controllers/dto/external-group.dto';
-import {
   APPROVAL_MODES,
   ApprovalMode,
   contactKindOf,
@@ -27,6 +23,10 @@ import {
   NEW_EVENT_VISIBILITIES,
   NewEventVisibility,
 } from '@/modules/event/domain/event';
+import {
+  ExternalGroupDto,
+  ExternalGroupsField,
+} from '@/shared/dto/external-group.dto';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import {
