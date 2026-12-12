@@ -59,6 +59,10 @@ Where a check goes:
 - **Rules that need data from elsewhere** (the activity exists, the user may do this) → the service.
 - **The database** keeps the same limits as CHECK constraints in the migration — the last line of defence, kept in step by hand and covered by `event-schema.spec.ts` (`DB_TESTS=1 pnpm backend test event-schema`).
 
+A DTO is the HTTP contract of its own module. One that several modules use (`ActivityResponseDto`, `EventListItemResponseDto`) lives in `src/shared/dto/`; ESLint refuses an import from another module's `controllers/dto`.
+
+`src/shared/` is the one place besides `repositories/` that may touch Prisma, and only for a read several modules share that would otherwise make them depend on each other in a circle: `UserBlockVisibility` (who must not see whom) is the example. Anything else that queries goes in a repository.
+
 Who acts comes from the session (`@User()`), never from the request body: the organizer of an event, the user asking to join one.
 
 ### A component does one thing
