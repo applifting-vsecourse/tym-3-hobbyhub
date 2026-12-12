@@ -65,6 +65,9 @@ export const registrationBeforeHook = createAuthMiddleware(async (ctx) => {
           gender: result.gender,
           birthYear: result.birthYear,
           preferredLanguage: result.preferredLanguage,
+          // #365: a photo is never taken from the sign-up body, or the client
+          // could point it at a foreign server that then sees every viewer.
+          image: null,
         },
       },
     };
