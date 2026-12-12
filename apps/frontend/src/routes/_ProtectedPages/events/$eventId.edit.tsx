@@ -16,8 +16,8 @@ import { activityName } from "@/features/activity/activityName"
 import { activitiesQueryOptions } from "@/features/activity/api/activitiesQueryOptions"
 import type { Event, EventFormInput, UpdateEventInput } from "@/features/event/api/eventSchemas"
 import { manageEventQueryOptions } from "@/features/event/api/manageEventQueryOptions"
-import { ChangeWarningDialog } from "@/features/event/components/ChangeWarningDialog"
-import { EventForm } from "@/features/event/components/EventForm"
+import { ChangeWarningDialog } from "@/features/event/components/form/ChangeWarningDialog"
+import { EventForm } from "@/features/event/components/form/EventForm"
 import { useUpdateEvent } from "@/features/event/hooks/useUpdateEvent"
 
 export const Route = createFileRoute("/_ProtectedPages/events/$eventId/edit")({

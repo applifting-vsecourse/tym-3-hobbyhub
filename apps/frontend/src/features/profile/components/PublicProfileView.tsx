@@ -1,9 +1,9 @@
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
-import { PersonAvatar } from "@/components/hobbyhub/PersonAvatar"
-import { PremiumAvatar } from "@/components/hobbyhub/PremiumBadge"
-import { ProfileCover } from "@/components/hobbyhub/ProfileCover"
+import { PremiumAvatar } from "@/components/hobbyhub/premium/PremiumBadge"
+import { PersonAvatar } from "@/components/hobbyhub/profile/PersonAvatar"
+import { ProfileCover } from "@/components/hobbyhub/profile/ProfileCover"
 
 import type { PublicProfile } from "@/features/profile/api/profileSchemas"
 import { ActivityChip } from "@/features/profile/components/ActivityChip"

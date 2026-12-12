@@ -2,12 +2,16 @@ import { useState, type ReactNode } from "react"
 import type { TFunction } from "i18next"
 import { useTranslation } from "react-i18next"
 
-import { FiltersPanel } from "@/components/hobbyhub/FiltersPanel"
-import { EMPTY_FILTERS, FiltersSheet, type EventFilters } from "@/components/hobbyhub/FiltersSheet"
-import { PremiumAllowance } from "@/components/hobbyhub/PremiumAllowance"
-import { PremiumButton } from "@/components/hobbyhub/PremiumButton"
+import { SearchField } from "@/components/hobbyhub/fields/SearchField"
+import { FiltersPanel } from "@/components/hobbyhub/filters/FiltersPanel"
+import {
+  EMPTY_FILTERS,
+  FiltersSheet,
+  type EventFilters,
+} from "@/components/hobbyhub/filters/FiltersSheet"
+import { PremiumAllowance } from "@/components/hobbyhub/premium/PremiumAllowance"
+import { PremiumButton } from "@/components/hobbyhub/premium/PremiumButton"
 import { ResponsiveSheet } from "@/components/hobbyhub/ResponsiveSheet"
-import { SearchField } from "@/components/hobbyhub/SearchField"
 import { ShareEventSheet } from "@/components/hobbyhub/ShareEventSheet"
 import { Button } from "@/components/ui/button"
 

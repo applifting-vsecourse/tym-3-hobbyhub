@@ -7,14 +7,14 @@ import {
   ActivityPicker,
   type ActivityOption,
   type LevelOption,
-} from "@/components/hobbyhub/ActivityPicker"
-import { AddressSearch } from "@/components/hobbyhub/AddressSearch"
-import { NicknameAvailabilityHint } from "@/components/hobbyhub/NicknameAvailabilityHint"
-import { ProfileCoverPicker } from "@/components/hobbyhub/ProfileCoverPicker"
+} from "@/components/hobbyhub/activity/ActivityPicker"
+import { AddressSearch } from "@/components/hobbyhub/fields/AddressSearch"
+import { NicknameAvailabilityHint } from "@/components/hobbyhub/profile/NicknameAvailabilityHint"
+import { ProfileCoverPicker } from "@/components/hobbyhub/profile/ProfileCoverPicker"
 import {
   ProfilePicturePicker,
   type ProfilePicture,
-} from "@/components/hobbyhub/ProfilePicturePicker"
+} from "@/components/hobbyhub/profile/ProfilePicturePicker"
 import {
   FormControl,
   FormDescription,

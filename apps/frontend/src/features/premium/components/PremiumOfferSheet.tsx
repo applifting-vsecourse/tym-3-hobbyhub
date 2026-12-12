@@ -3,7 +3,7 @@ import { Loader2, type LucideIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import { ROUTES } from "@/app/routes"
-import { PremiumFacts } from "@/components/hobbyhub/PremiumFacts"
+import { PremiumFacts } from "@/components/hobbyhub/premium/PremiumFacts"
 import { ResponsiveSheet } from "@/components/hobbyhub/ResponsiveSheet"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"

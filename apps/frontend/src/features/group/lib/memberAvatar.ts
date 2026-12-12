@@ -1,4 +1,4 @@
-import { AVATAR_KINDS, type AvatarKind } from "@/components/hobbyhub/ActivityAvatar"
+import { AVATAR_KINDS, type AvatarKind } from "@/components/hobbyhub/profile/ActivityAvatar"
 
 /**
  * People are drawn as illustrations, never photos (DESIGN.md), so each member

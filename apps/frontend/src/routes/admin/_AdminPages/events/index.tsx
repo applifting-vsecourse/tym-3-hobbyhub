@@ -1,7 +1,7 @@
 import { useCallback } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 
-import { AdminEvents } from "@/features/admin/components/AdminEvents"
+import { AdminEvents } from "@/features/admin/components/events/AdminEvents"
 import { adminListSearchSchema, toAdminListSearch } from "@/features/admin/lib/listSearch"
 
 export const Route = createFileRoute("/admin/_AdminPages/events/")({

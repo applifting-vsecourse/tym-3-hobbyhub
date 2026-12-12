@@ -1,5 +1,5 @@
-import { isActivityKey } from "@/components/hobbyhub/ActivityIcon"
-import { ActivityToken } from "@/components/hobbyhub/ActivityToken"
+import { isActivityKey } from "@/components/hobbyhub/activity/ActivityIcon"
+import { ActivityToken } from "@/components/hobbyhub/activity/ActivityToken"
 
 type ActivityChipProps = {
   icon: string

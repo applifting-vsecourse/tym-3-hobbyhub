@@ -3,7 +3,7 @@ import { useInfiniteQuery } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 
-import { JoinRequestCard } from "@/components/hobbyhub/JoinRequestCard"
+import { JoinRequestCard } from "@/components/hobbyhub/cards/JoinRequestCard"
 import { Loader } from "@/components/hobbyhub/Loader"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"

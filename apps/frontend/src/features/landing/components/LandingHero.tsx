@@ -4,7 +4,7 @@ import { ArrowRight } from "lucide-react"
 import { Trans, useTranslation } from "react-i18next"
 
 import { ROUTES } from "@/app/routes"
-import { ActivityAvatar, type AvatarKind } from "@/components/hobbyhub/ActivityAvatar"
+import { ActivityAvatar, type AvatarKind } from "@/components/hobbyhub/profile/ActivityAvatar"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 

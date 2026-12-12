@@ -15,7 +15,7 @@ import { activitiesQueryOptions } from "@/features/activity/api/activitiesQueryO
 import { VerifyEmailSheet } from "@/features/auth/components/VerifyEmailSheet"
 import { PremiumRequiredError } from "@/features/event/api/createEvent"
 import type { EventFormInput } from "@/features/event/api/eventSchemas"
-import { EventForm } from "@/features/event/components/EventForm"
+import { EventForm } from "@/features/event/components/form/EventForm"
 import { useCreateEvent } from "@/features/event/hooks/useCreateEvent"
 import { PrivateEventOffer } from "@/features/premium/components/PremiumFeatureOffers"
 import { useIsPremium } from "@/features/premium/hooks/usePremium"

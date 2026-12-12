@@ -4,7 +4,7 @@ import { Loader2, RefreshCw } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import { Loader } from "@/components/hobbyhub/Loader"
-import { PremiumCard } from "@/components/hobbyhub/PremiumCard"
+import { PremiumCard } from "@/components/hobbyhub/premium/PremiumCard"
 import { ResponsiveSheet } from "@/components/hobbyhub/ResponsiveSheet"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"

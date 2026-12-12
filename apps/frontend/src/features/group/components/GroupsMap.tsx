@@ -3,9 +3,9 @@ import { Link } from "@tanstack/react-router"
 import mapboxgl from "mapbox-gl"
 import { useTranslation } from "react-i18next"
 
-import { GroupClusterPin, GroupPin } from "@/components/hobbyhub/GroupPin"
-import { FALLBACK_CENTER, FALLBACK_ZOOM, MapMarker } from "@/components/hobbyhub/mapShared"
-import { useMapboxMap } from "@/components/hobbyhub/useMapboxMap"
+import { GroupClusterPin, GroupPin } from "@/components/hobbyhub/map/GroupPin"
+import { FALLBACK_CENTER, FALLBACK_ZOOM, MapMarker } from "@/components/hobbyhub/map/mapShared"
+import { useMapboxMap } from "@/components/hobbyhub/map/useMapboxMap"
 import { env } from "@/config/env"
 import { cn } from "@/lib/utils"
 

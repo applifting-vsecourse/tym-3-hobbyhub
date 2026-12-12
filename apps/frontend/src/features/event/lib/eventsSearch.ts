@@ -9,7 +9,7 @@ import {
   type GroupApprovalFilter,
   type GroupSortFilter,
   type PlaceFilter,
-} from "@/components/hobbyhub/FiltersSheet"
+} from "@/components/hobbyhub/filters/FiltersSheet"
 
 /** #215: "Last minute" in the event list is an event that starts within this many hours. */
 export const LAST_MINUTE_HOURS = 4

@@ -17,7 +17,7 @@ const suggestion = {
 }
 
 // The geocoder is not under test: the picker offers one fixed address.
-vi.mock("@/components/hobbyhub/AddressSearch", () => ({
+vi.mock("@/components/hobbyhub/fields/AddressSearch", () => ({
   AddressSearch: ({
     value,
     placeholder,
