@@ -184,6 +184,35 @@ export default [
     },
   },
   {
+    // One component per file, named after it (CLAUDE.md). A test keeps its
+    // small harness components next to the test that drives them.
+    files: ["src/**/*.tsx"],
+    ignores: ["src/**/*.test.tsx", "src/test/**"],
+    rules: {
+      "react/no-multi-comp": "error",
+    },
+  },
+  {
+    // Temporary: these files still hold several components because open PRs
+    // change them. Delete this block once they are split:
+    // - EventForm, EventDetail: split in #397 — delete the line once it is merged.
+    // - FiltersSheet: #397 leaves FiltersFields next to FiltersSheet; split it
+    //   after #397 and #396 are merged.
+    // - ActivityIcon (CategoryIcon), PremiumBadge (PremiumMedal, PremiumAvatar):
+    //   #397 imports CategoryIcon and PremiumMedal from these paths; split them
+    //   after #397 is merged.
+    files: [
+      "src/features/event/components/EventForm.tsx",
+      "src/features/event/components/EventDetail.tsx",
+      "src/components/hobbyhub/FiltersSheet.tsx",
+      "src/components/hobbyhub/ActivityIcon.tsx",
+      "src/components/hobbyhub/PremiumBadge.tsx",
+    ],
+    rules: {
+      "react/no-multi-comp": "warn",
+    },
+  },
+  {
     // User-facing text lives in src/i18n/locales, not in components. A warning
     // for now: untranslated screens are moved over one PR at a time.
     files: ["src/**/*.tsx"],

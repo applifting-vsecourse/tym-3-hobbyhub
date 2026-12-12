@@ -1,27 +1,17 @@
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { ChevronDown, Plus } from "lucide-react"
-import { useForm } from "react-hook-form"
 import { toast } from "sonner"
 
-import { AppForm } from "@/components/form/AppForm"
-import { ActivityCombobox } from "@/components/hobbyhub/ActivityCombobox"
 import { Counter } from "@/components/hobbyhub/Counter"
-import { ExternalGroupsField } from "@/components/hobbyhub/ExternalGroupsField"
-import { FilterChip } from "@/components/hobbyhub/FilterChip"
-import { PageTab, PageTabs } from "@/components/hobbyhub/PageTabs"
+import { PageTab } from "@/components/hobbyhub/PageTab"
+import { PageTabs } from "@/components/hobbyhub/PageTabs"
 import { PersonAvatar } from "@/components/hobbyhub/PersonAvatar"
-import { PhotoPicker } from "@/components/hobbyhub/PhotoPicker"
-import { PopularActivities } from "@/components/hobbyhub/PopularActivities"
 import { PremiumAvatar, PremiumMedal } from "@/components/hobbyhub/PremiumBadge"
 import { PremiumButton } from "@/components/hobbyhub/PremiumButton"
 import { PremiumCard } from "@/components/hobbyhub/PremiumCard"
 import { PremiumCareBand } from "@/components/hobbyhub/PremiumCareBand"
 import { PremiumNotice } from "@/components/hobbyhub/PremiumNotice"
 import { PrivateMark } from "@/components/hobbyhub/PrivateMark"
-import {
-  ProfilePicturePicker,
-  type ProfilePicture,
-} from "@/components/hobbyhub/ProfilePicturePicker"
 import { PromotedMark } from "@/components/hobbyhub/PromotedMark"
 import { ScrollToTopButton } from "@/components/hobbyhub/ScrollToTopButton"
 import { StatusBadge } from "@/components/hobbyhub/StatusBadge"
@@ -49,8 +39,17 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 
-import { SearchWithFilters } from "@/features/design-system/components/SheetDemos"
-import { Example, ShowcaseSection } from "@/features/design-system/components/ShowcaseSection"
+import { ActivityComboboxExample } from "@/features/design-system/components/ControlSections/ActivityComboboxExample"
+import { ActivityFilterExample } from "@/features/design-system/components/ControlSections/ActivityFilterExample"
+import { ExternalGroupsExample } from "@/features/design-system/components/ControlSections/ExternalGroupsExample"
+import { FilterExample } from "@/features/design-system/components/ControlSections/FilterExample"
+import { PhotoPickerExample } from "@/features/design-system/components/ControlSections/PhotoPickerExample"
+import { PopularActivitiesExample } from "@/features/design-system/components/ControlSections/PopularActivitiesExample"
+import { ProfilePicturePickerExample } from "@/features/design-system/components/ControlSections/ProfilePicturePickerExample"
+import { UnsavedChangesExample } from "@/features/design-system/components/ControlSections/UnsavedChangesExample"
+import { Example } from "@/features/design-system/components/Example"
+import { SearchWithFilters } from "@/features/design-system/components/SearchWithFilters"
+import { ShowcaseSection } from "@/features/design-system/components/ShowcaseSection"
 
 const BUTTON_TYPES = [
   { variant: "default", label: "Primární" },
@@ -59,178 +58,6 @@ const BUTTON_TYPES = [
   { variant: "ghost", label: "Duch" },
   { variant: "destructive", label: "Destruktivní" },
 ] as const
-
-const FILTERS = ["Chybí lidé", "Vítáni nováčci", "Tento týden"]
-
-const BALL = { id: "micove-sporty", name: "Míčové sporty", icon: "micove-sporty", order: 1 }
-const PRECISION = { id: "presnost", name: "Přesnost a míření", icon: "presnost", order: 3 }
-const BOARD = {
-  id: "deskovky",
-  name: "Deskové a karetní hry",
-  icon: "deskove-a-karetni-hry",
-  order: 11,
-}
-
-const ACTIVITY_OPTIONS = [
-  { id: "florbal", label: "Florbal", icon: "florbal", category: BALL },
-  { id: "volejbal", label: "Volejbal", icon: "volejbal", category: BALL },
-  { id: "lukostrelba", label: "Lukostřelba", icon: "lukostrelba", category: PRECISION },
-  { id: "sipky", label: "Šipky", icon: "sipky", category: PRECISION },
-  { id: "sachy", label: "Šachy", icon: "sachy", category: BOARD },
-  { id: "deskove-hry", label: "Deskové hry", icon: "deskove-hry", category: BOARD },
-]
-
-const POPULAR_EXAMPLE = ACTIVITY_OPTIONS.map((option, index) => ({
-  id: option.id,
-  name: option.label,
-  icon: option.icon,
-  category: option.category,
-  popularityRank: index + 1,
-}))
-
-function UnsavedChangesExample() {
-  const form = useForm({ defaultValues: { note: "" } })
-
-  return (
-    <AppForm
-      form={form}
-      onSubmit={() => form.reset()}
-      className="flex flex-col gap-1.5"
-    >
-      <Label htmlFor="ds-unsaved">Rozpracované změny</Label>
-      <Input
-        id="ds-unsaved"
-        placeholder="Napište něco a zkuste odejít na jinou stránku"
-        {...form.register("note")}
-      />
-      <p className="typo-small text-muted-foreground">
-        Každý formulář přes AppForm se před odchodem ze stránky zeptá, dokud změny nejsou odeslané.
-      </p>
-    </AppForm>
-  )
-}
-
-// #320: who the people outside the app are, inside a form of its own here.
-function ExternalGroupsExample() {
-  const form = useForm({
-    defaultValues: {
-      externalGroups: { men: 3, women: 2, age: "28" },
-    },
-  })
-
-  return (
-    <AppForm
-      form={form}
-      isGuarded={false}
-      onSubmit={() => form.reset()}
-    >
-      <ExternalGroupsField seats={6} />
-    </AppForm>
-  )
-}
-
-function ActivityComboboxExample() {
-  const [activity, setActivity] = useState("")
-
-  return (
-    <div className="flex flex-col gap-1.5">
-      <Label htmlFor="ds-activity">Aktivita</Label>
-      <ActivityCombobox
-        id="ds-activity"
-        options={ACTIVITY_OPTIONS}
-        value={activity}
-        onValueChange={setActivity}
-        placeholder="Vyberte aktivitu"
-      />
-    </div>
-  )
-}
-
-function ActivityFilterExample() {
-  const [activities, setActivities] = useState<string[]>(["florbal"])
-
-  return (
-    <div className="flex flex-col gap-1.5">
-      <Label htmlFor="ds-activities">Aktivity ve filtru (jde vybrat i celou kategorii)</Label>
-      <ActivityCombobox
-        id="ds-activities"
-        isMultiple
-        options={ACTIVITY_OPTIONS}
-        value={activities}
-        onValueChange={setActivities}
-        placeholder="Všechny aktivity"
-      />
-    </div>
-  )
-}
-
-function PopularActivitiesExample() {
-  const [chosen, setChosen] = useState<string[]>(["volejbal"])
-
-  return (
-    <PopularActivities
-      activities={POPULAR_EXAMPLE}
-      activityLabel={(activity) => activity.name}
-      chosenIds={chosen}
-      onToggle={(id) =>
-        setChosen((current) =>
-          current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
-        )
-      }
-    />
-  )
-}
-
-function FilterExample() {
-  const [active, setActive] = useState<string[]>(["Chybí lidé"])
-
-  return (
-    <div className="flex flex-wrap gap-2">
-      {FILTERS.map((filter) => (
-        <FilterChip
-          key={filter}
-          pressed={active.includes(filter)}
-          onPressedChange={(isPressed) =>
-            setActive((current) =>
-              isPressed ? [...current, filter] : current.filter((item) => item !== filter),
-            )
-          }
-        >
-          {filter}
-        </FilterChip>
-      ))}
-    </div>
-  )
-}
-
-function PhotoPickerExample() {
-  const [photo, setPhoto] = useState<string>()
-
-  // Release the object URL when it is replaced or the page unmounts.
-  useEffect(() => {
-    return () => {
-      if (photo) URL.revokeObjectURL(photo)
-    }
-  }, [photo])
-
-  return (
-    <PhotoPicker
-      value={photo}
-      onFileSelect={(file) => setPhoto(URL.createObjectURL(file))}
-    />
-  )
-}
-
-function ProfilePicturePickerExample() {
-  const [picture, setPicture] = useState<ProfilePicture | null>(null)
-
-  return (
-    <ProfilePicturePicker
-      value={picture}
-      onChange={setPicture}
-    />
-  )
-}
 
 export function ControlSections() {
   const [view, setView] = useState<EventsView>("map")

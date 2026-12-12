@@ -1,28 +1,17 @@
 import { useQuery } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
 
-import { Badge } from "@/components/ui/badge"
-
 import { adminUsersQueryOptions } from "@/features/admin/api/adminQueryOptions"
 import type { AdminUser } from "@/features/admin/api/adminSchemas"
 import { AdminLink } from "@/features/admin/components/AdminLink"
 import { AdminList } from "@/features/admin/components/AdminList"
+import { UserStatusBadge } from "@/features/admin/components/UserStatusBadge"
 import { useAdminFormat } from "@/features/admin/lib/format"
 
 type ListProps = {
   search: string
   offset: number
   onChange: (next: { search: string; offset: number }) => void
-}
-
-/** Whether the account may be used; anything but ACTIVE stands out. */
-export function UserStatusBadge({ status }: { status: AdminUser["status"] }) {
-  const { t } = useTranslation()
-  return (
-    <Badge variant={status === "ACTIVE" ? "secondary" : "destructive"}>
-      {t(`admin.userStatus.${status}`)}
-    </Badge>
-  )
 }
 
 export function AdminUsers({ search, offset, onChange }: ListProps) {

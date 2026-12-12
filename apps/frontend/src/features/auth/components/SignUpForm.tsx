@@ -40,7 +40,8 @@ import {
   nicknameProblem,
 } from "@/lib/nickname"
 
-import { OrDivider, type GoogleRegistration } from "@/features/auth/components/GoogleButton"
+import { type GoogleRegistration } from "@/features/auth/components/GoogleButton"
+import { OrDivider } from "@/features/auth/components/OrDivider"
 import { PasswordInput } from "@/features/auth/components/PasswordInput"
 
 const GENDERS = ["MALE", "FEMALE"] as const

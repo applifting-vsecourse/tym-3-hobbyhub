@@ -1,42 +1,28 @@
 import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import type { TFunction } from "i18next"
-import { BadgeCheck, Bell, Clock, Heart, Info, Loader2, type LucideIcon } from "lucide-react"
+import { Loader2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 
 import { Loader } from "@/components/hobbyhub/Loader"
-import { PremiumAllowance } from "@/components/hobbyhub/PremiumAllowance"
 import { PremiumButton } from "@/components/hobbyhub/PremiumButton"
-import { PremiumFacts } from "@/components/hobbyhub/PremiumFacts"
 import { ResponsiveSheet } from "@/components/hobbyhub/ResponsiveSheet"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { formatMoney } from "@/lib/formatMoney"
 
 import { eventPromotionQueryOptions } from "@/features/event-promotion/api/eventPromotionRequests"
-import type {
-  EventPromotionState,
-  PromotionViolation,
-} from "@/features/event-promotion/api/eventPromotionSchemas"
+import type { EventPromotionState } from "@/features/event-promotion/api/eventPromotionSchemas"
+import { PaidOffer } from "@/features/event-promotion/components/PromoteEventAction/PaidOffer"
+import { PaidSummary } from "@/features/event-promotion/components/PromoteEventAction/PaidSummary"
+import type { PromoteEventActionProps } from "@/features/event-promotion/components/PromoteEventAction/promoteEventActionProps"
+import { PromotionState } from "@/features/event-promotion/components/PromoteEventAction/PromotionState"
 import { usePromoteEvent } from "@/features/event-promotion/hooks/usePromoteEvent"
 import { useStartPromotionCheckout } from "@/features/event-promotion/hooks/useStartPromotionCheckout"
 
 /** An e-mail may wait in the queue this long when the day's limit is used up. */
 const LATE_EMAIL_MS = 24 * 60 * 60 * 1000
-
-type PromoteEventActionProps = {
-  event: { id: string; title: string; startAt: Date; isPromoted: boolean }
-  userId: string
-  /** What the button sits on: the page, or the dark roster surface. */
-  surface?: "light" | "dark"
-  /** The event now says it is promoted; the page refreshes it. */
-  onPromoted?: () => void
-  /** Injectable so "soon" is stable in tests. */
-  now?: Date
-  /** #303: open at once, for someone who just paid for premium to promote. */
-  isInitiallyOpen?: boolean
-}
 
 /** #334: the two steps of buying one more promotion, once the month's are used. */
 type PaidStep = "offer" | "summary"
@@ -248,176 +234,4 @@ function reachOf(t: TFunction, state: EventPromotionState): { figure?: string; t
     figure: reachFigure(t, state),
     text: t(promotedAt ? "eventPromotion.reached" : "eventPromotion.willReach"),
   }
-}
-
-const formatLongDate = (language: string | undefined, date: Date) =>
-  new Intl.DateTimeFormat(language, { dateStyle: "long" }).format(date)
-
-/**
- * #334, step 1: the included promotions are used up, and here is one more.
- * The limit of paid ones is not the point here; the summary mentions it.
- */
-function PaidOffer({ state, price }: { state: EventPromotionState; price: string }) {
-  const { t, i18n } = useTranslation()
-  return (
-    <>
-      <PremiumAllowance
-        remaining={state.remaining}
-        limit={state.limit}
-        label={t("eventPromotion.paid.used", {
-          date: formatLongDate(i18n.resolvedLanguage, state.periodEndsAt),
-        })}
-      />
-      <div className="flex flex-col gap-1 border-t border-border pt-4">
-        <h3 className="typo-title text-foreground">{t("eventPromotion.paid.teaserTitle")}</h3>
-        <p className="typo-body text-foreground">
-          {t("eventPromotion.paid.teaserText", { price })}
-        </p>
-      </div>
-    </>
-  )
-}
-
-/** #334, step 2: what is paid for, before leaving for the gateway. */
-function PaidSummary({
-  event,
-  state,
-}: {
-  event: PromoteEventActionProps["event"]
-  state: EventPromotionState
-}) {
-  const { t, i18n } = useTranslation()
-  const when = new Intl.DateTimeFormat(i18n.resolvedLanguage, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(event.startAt)
-  const { recipients } = state
-  const rows = [
-    { term: t("eventPromotion.paid.summary.event"), value: `${event.title}, ${when}` },
-    {
-      term: t("eventPromotion.paid.summary.reach"),
-      value:
-        recipients.size === "COUNTED"
-          ? t("eventPromotion.paid.summary.reachCounted", { count: recipients.count })
-          : t("eventPromotion.paid.summary.reachFew"),
-    },
-    {
-      term: t("eventPromotion.paid.summary.label"),
-      value: t("eventPromotion.paid.summary.labelValue"),
-    },
-  ]
-
-  return (
-    <>
-      <dl className="flex flex-col divide-y divide-border">
-        {rows.map(({ term, value }) => (
-          <div
-            key={term}
-            className="flex justify-between gap-4 py-3"
-          >
-            <dt className="typo-body text-muted-foreground">{term}</dt>
-            <dd className="text-right typo-body text-foreground">{value}</dd>
-          </div>
-        ))}
-      </dl>
-      <Alert>
-        <Info aria-hidden />
-        <AlertDescription>{t("eventPromotion.paid.summary.refund")}</AlertDescription>
-      </Alert>
-      <p className="typo-small text-muted-foreground">
-        {t("eventPromotion.paid.summary.cap", {
-          count: state.paid.remaining,
-          limit: state.paid.limit,
-        })}
-      </p>
-    </>
-  )
-}
-
-const FACTS: { icon: LucideIcon; key: "who" | "how" | "label" }[] = [
-  { icon: Heart, key: "who" },
-  { icon: Bell, key: "how" },
-  { icon: BadgeCheck, key: "label" },
-]
-
-/**
- * #334: with the included promotions used, the reason says whether paying
- * would help: not when the paid ones are used too, or too few are reached.
- */
-const violationText = (
-  t: TFunction,
-  violation: PromotionViolation,
-  state: EventPromotionState,
-  date: string,
-): string => {
-  if (violation === "LIMIT_REACHED") {
-    if (state.paid.violations.includes("PAID_LIMIT_REACHED")) {
-      return t("eventPromotion.paid.allSpent", { date })
-    }
-    if (state.paid.violations.includes("TOO_FEW_RECIPIENTS")) {
-      return t("eventPromotion.paid.tooFew", { date })
-    }
-  }
-  return t(`eventPromotion.violations.${violation}`, { date })
-}
-
-function PromotionState({ state, isSoon }: { state: EventPromotionState; isSoon: boolean }) {
-  const { t, i18n } = useTranslation()
-  const { promotedAt, violations } = state
-  const formatDate = (date: Date) => formatLongDate(i18n.resolvedLanguage, date)
-  const allowance = (
-    <div className="border-t border-border pt-4">
-      <PremiumAllowance
-        remaining={state.remaining}
-        limit={state.limit}
-        label={t("eventPromotion.remaining", {
-          count: state.remaining,
-          limit: state.limit,
-          date: formatDate(state.periodEndsAt),
-        })}
-      />
-    </div>
-  )
-
-  if (promotedAt) {
-    return (
-      <>
-        <p className="typo-body text-foreground">
-          {t("eventPromotion.promotedOn", { date: formatDate(promotedAt) })}
-        </p>
-        {allowance}
-      </>
-    )
-  }
-
-  if (violations.length > 0) {
-    return (
-      <>
-        <ul className="flex flex-col gap-2 typo-body text-foreground">
-          {violations.map((violation) => (
-            <li key={violation}>
-              {violationText(t, violation, state, formatDate(state.periodEndsAt))}
-            </li>
-          ))}
-        </ul>
-        {allowance}
-      </>
-    )
-  }
-
-  return (
-    <>
-      <PremiumFacts
-        facts={FACTS.map(({ icon, key }) => ({ icon, text: t(`eventPromotion.facts.${key}`) }))}
-      />
-      {isSoon ? (
-        <Alert>
-          <Clock aria-hidden />
-          <AlertDescription>{t("eventPromotion.soon")}</AlertDescription>
-        </Alert>
-      ) : null}
-      {allowance}
-      <p className="typo-small text-muted-foreground">{t("eventPromotion.once")}</p>
-    </>
-  )
 }

@@ -12,7 +12,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 
 import { inviteLinkQueryOptions } from "@/features/event/api/inviteLink"
-import { EventShareSheet, type SharedEvent } from "@/features/event/components/ShareEventAction"
+import { EventShareSheet, type SharedEvent } from "@/features/event/components/EventShareSheet"
 import { useChangeInviteLink } from "@/features/event/hooks/useInviteLink"
 import { eventUrl } from "@/features/event/lib/eventUrl"
 

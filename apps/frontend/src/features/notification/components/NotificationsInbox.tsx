@@ -1,4 +1,3 @@
-import { useId, type ReactNode } from "react"
 import { useInfiniteQuery } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
@@ -12,6 +11,7 @@ import type { NotificationKind } from "@/features/notification/api/notificationS
 import { notificationsQueryOptions } from "@/features/notification/api/notificationsQueryOptions"
 import { NotificationKindFilter } from "@/features/notification/components/NotificationKindFilter"
 import { NotificationList } from "@/features/notification/components/NotificationList"
+import { InboxSection } from "@/features/notification/components/NotificationsInbox/InboxSection"
 import { useMarkAllNotificationsRead } from "@/features/notification/hooks/useMarkRead"
 
 type NotificationsInboxProps = {
@@ -19,34 +19,6 @@ type NotificationsInboxProps = {
   kind?: NotificationKind
   /** Injectable so "před 5 min" is stable in tests. */
   now?: Date
-}
-
-function InboxSection({
-  title,
-  badge,
-  children,
-}: {
-  title: string
-  badge?: ReactNode
-  children: ReactNode
-}) {
-  const headingId = useId()
-  return (
-    <section
-      aria-labelledby={headingId}
-      className="flex flex-col gap-2"
-    >
-      <h2
-        id={headingId}
-        className="flex items-center gap-2 px-3 typo-h3 text-foreground"
-      >
-        {title}
-        {/* Keeps the title and the count apart in the heading's name. */}
-        {badge ? <> {badge}</> : null}
-      </h2>
-      {children}
-    </section>
-  )
 }
 
 /**

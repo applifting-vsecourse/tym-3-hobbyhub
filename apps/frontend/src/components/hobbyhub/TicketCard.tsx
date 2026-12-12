@@ -1,32 +1,12 @@
-import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
-import { ActivityIcon, isActivityKey } from "@/components/hobbyhub/ActivityIcon"
-import { CardSeats, FreeSeatsLabel } from "@/components/hobbyhub/FreeSeats"
-import { FriendsGoing, type FriendGoing } from "@/components/hobbyhub/FriendsGoing"
+import { CardFoot } from "@/components/hobbyhub/CardFoot"
+import { FriendsGoing } from "@/components/hobbyhub/FriendsGoing"
+import type { LandingCardBase } from "@/components/hobbyhub/landingCard"
 import { PromotedMark } from "@/components/hobbyhub/PromotedMark"
-import { StatusBadge } from "@/components/hobbyhub/StatusBadge"
+import { Icon } from "@/components/hobbyhub/TicketCard/Icon"
+import { TicketTime } from "@/components/hobbyhub/TicketCard/TicketTime"
 import { cn } from "@/lib/utils"
-
-export type ViewerState = "JOINED" | "PENDING" | null
-
-type LandingCardBase = {
-  title: string
-  /** Icon key of the activity (`ACTIVITIES`); unknown keys show no icon. */
-  activity?: string
-  taken: number
-  /** People needed for the event to happen. */
-  min: number
-  /** Seats on the roster. */
-  max: number
-  /** The viewer's friends going who allowed it (ADR-0026). */
-  friends?: FriendGoing[]
-  /** What the viewer already is on the event: a seat, or a request. */
-  viewerState?: ViewerState
-  /** #300, #298: promoted or topped; the gold crown after the title. */
-  isPromoted?: boolean
-  className?: string
-}
 
 export type TicketCardProps = LandingCardBase & {
   /** Short day, e.g. "Dnes", "Zítra", "so 21. 11.". */
@@ -35,81 +15,6 @@ export type TicketCardProps = LandingCardBase & {
   time: string
   /** Approximate place, e.g. "Hala Letná, Praha 7". */
   place: string
-}
-
-/** "Jdeš" or "Žádost odeslána" in place of the free seats, once the viewer is in. */
-export function ViewerStateBadge({ state }: { state: ViewerState }) {
-  const { t } = useTranslation()
-  if (state === "JOINED") {
-    return <StatusBadge status="approved">{t("hobbyhub.viewerState.joined")}</StatusBadge>
-  }
-  if (state === "PENDING") {
-    return <StatusBadge status="pending">{t("hobbyhub.viewerState.pending")}</StatusBadge>
-  }
-  return null
-}
-
-/** The foot of a landing card: the roster, then the viewer's state or the free seats. */
-export function CardFoot({
-  taken,
-  min,
-  max,
-  viewerState,
-  className,
-}: Pick<LandingCardBase, "taken" | "min" | "max" | "viewerState" | "className">) {
-  return (
-    // The seats keep their one line; when the words do not fit beside them
-    // (a narrow card, a longer language), they move under the seats rather
-    // than squeezing them or running out of the card.
-    <div
-      className={cn(
-        "mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 pt-2",
-        className,
-      )}
-    >
-      <CardSeats
-        taken={taken}
-        min={min}
-        max={max}
-        className="shrink-0 flex-nowrap"
-      />
-      {viewerState ? (
-        <ViewerStateBadge state={viewerState} />
-      ) : (
-        <FreeSeatsLabel
-          taken={taken}
-          max={max}
-          className="whitespace-nowrap"
-        />
-      )}
-    </div>
-  )
-}
-
-// "5:00 PM" is too wide for the stub: the clock stays big, the part of the
-// day ("PM", "dop.") goes small under it. A 24-hour time has none.
-const DAY_PERIOD = /^(\d{1,2}[:.]\d{2})\s*(\S.*)$/u
-
-/** The start time on the stub, on one line whatever the language. */
-export function TicketTime({ time }: { time: string }) {
-  const [, clock, period] = DAY_PERIOD.exec(time) ?? []
-  return clock && period ? (
-    <span className="flex flex-col items-center">
-      <span className="typo-h3 whitespace-nowrap">{clock}</span>
-      <span className="typo-caption">{period}</span>
-    </span>
-  ) : (
-    <span className="typo-h3 whitespace-nowrap">{time}</span>
-  )
-}
-
-function Icon({ activity, className }: { activity?: string; className?: string }): ReactNode {
-  return activity && isActivityKey(activity) ? (
-    <ActivityIcon
-      activity={activity}
-      className={className}
-    />
-  ) : null
 }
 
 /**
@@ -185,5 +90,3 @@ export function TicketCard({
     </article>
   )
 }
-
-export type { LandingCardBase }

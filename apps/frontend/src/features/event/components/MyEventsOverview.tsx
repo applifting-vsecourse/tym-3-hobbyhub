@@ -1,33 +1,32 @@
-import { useEffect, useRef, type ReactNode } from "react"
+import type { ReactNode } from "react"
 import { Link } from "@tanstack/react-router"
-import type { ParseKeys } from "i18next"
-import { Ellipsis } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import { ROUTES } from "@/app/routes"
 import { eventPhotoOf } from "@/components/hobbyhub/eventPhotoSource"
 import { Loader } from "@/components/hobbyhub/Loader"
-import { PageTab, PageTabs } from "@/components/hobbyhub/PageTabs"
 import { ScheduleRow } from "@/components/hobbyhub/ScheduleRow"
-import { StatusBadge, type Status } from "@/components/hobbyhub/StatusBadge"
+import { StatusBadge } from "@/components/hobbyhub/StatusBadge"
 import { Button } from "@/components/ui/button"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
 import { useNow } from "@/hooks/useNow"
 import { cn } from "@/lib/utils"
 
 import type { EventListItem } from "@/features/event/api/eventSchemas"
 import type {
-  ApplicationStatus,
   HostedEvent,
   InterestedEvent,
   MyApplication,
 } from "@/features/event/api/myEventsSchemas"
+import type { ApplicationAction } from "@/features/event/components/applicationAction"
 import { EventsLoadError } from "@/features/event/components/EventsLoadError"
+import { ApplicationActionMenu } from "@/features/event/components/MyEventsOverview/ApplicationActionMenu"
+import { BADGES } from "@/features/event/components/MyEventsOverview/badges"
+import { InterestedEmpty } from "@/features/event/components/MyEventsOverview/InterestedEmpty"
+import { InterestedEvents } from "@/features/event/components/MyEventsOverview/InterestedEvents"
+import { LoadMore } from "@/features/event/components/MyEventsOverview/LoadMore"
+import type { MyEventsTab } from "@/features/event/components/MyEventsOverview/myEventsTab"
+import { MyEventsTabs } from "@/features/event/components/MyEventsOverview/MyEventsTabs"
+import { RateParticipantsMenu } from "@/features/event/components/MyEventsOverview/RateParticipantsMenu"
 import { NoMatchingEvents } from "@/features/event/components/NoMatchingEvents"
 import {
   eventClock,
@@ -36,23 +35,6 @@ import {
   eventMeta,
   eventPrice,
 } from "@/features/event/lib/eventLabels"
-
-const BADGES: Record<ApplicationStatus, Status> = {
-  PENDING: "pending",
-  APPROVED: "approved",
-  REJECTED: "rejected",
-  WITHDRAWN: "neutral",
-  EVENT_CANCELLED: "rejected",
-}
-
-/** The lists of the overview; the first one has no param in the URL. */
-export type MyEventsTab = "applications" | "hosted" | "interested"
-
-/**
- * The one way out of an application, offered in the row's menu (#171):
- * withdrawing a request the organizer has not decided, or cancelling a seat.
- */
-export type ApplicationAction = "withdraw" | "cancel"
 
 /** Only while the event has not started: after that the server would refuse both. */
 export function applicationActionOf(
@@ -64,12 +46,6 @@ export function applicationActionOf(
   if (status === "APPROVED") return "cancel"
   return null
 }
-
-/** Translation keys of the menu items; a renamed key fails the type-check. */
-const ACTION_LABELS = {
-  withdraw: "participationRequests.pending.withdraw",
-  cancel: "participationRequests.approved.cancel",
-} as const satisfies Record<ApplicationAction, ParseKeys>
 
 /** What the overview needs to know about one of its two lists. */
 export type MyEventsList<T> = {
@@ -124,416 +100,6 @@ type MyEventsOverviewProps = {
    * its event starts.
    */
   now?: Date
-}
-
-/**
- * The row's menu with the one thing the row offers: its way out before the
- * event starts (#171), or the rating of the organizer once it is over (#234).
- * Never both: the first ends where the second begins.
- *
- * The dialog of an action opens only once the menu has closed and handed focus
- * back to its button: opened from `onSelect`, the closing menu and the opening
- * dialog fight over focus and the body's `pointer-events`, which can leave the
- * page unclickable. Non-modal, the menu does not lock the page at all, so
- * nothing is left to restore. The rating is a page, so its item is a link.
- */
-function ApplicationActionMenu({
-  application,
-  action,
-  onAction,
-}: {
-  application: MyApplication
-  action: ApplicationAction | null
-  onAction?: (action: ApplicationAction, application: MyApplication) => void
-}) {
-  const { t } = useTranslation()
-  const isChosenRef = useRef(false)
-
-  return (
-    <DropdownMenu modal={false}>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="shrink-0"
-          aria-label={t("myEvents.actions.label", { title: application.event.title })}
-        >
-          <Ellipsis className="size-5" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent
-        align="end"
-        onCloseAutoFocus={() => {
-          // Runs once the menu is gone, as focus goes back to its button, so
-          // the dialog returns focus to the button when it closes.
-          if (!isChosenRef.current || !action) return
-          isChosenRef.current = false
-          onAction?.(action, application)
-        }}
-      >
-        {action ? (
-          <DropdownMenuItem
-            onSelect={() => {
-              isChosenRef.current = true
-            }}
-          >
-            {t(ACTION_LABELS[action])}
-          </DropdownMenuItem>
-        ) : null}
-        {application.canRateOrganizer ? (
-          <DropdownMenuItem asChild>
-            <Link
-              to="/events/$eventId/ratings"
-              params={{ eventId: application.event.id }}
-            >
-              {t("myEvents.rate")}
-            </Link>
-          </DropdownMenuItem>
-        ) : null}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  )
-}
-
-/**
- * #235: the menu of an event the person organized, while they may still rate
- * its participants. The rating is a page, so its item is a link.
- */
-function RateParticipantsMenu({ event }: { event: EventListItem }) {
-  const { t } = useTranslation()
-
-  return (
-    <DropdownMenu modal={false}>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="shrink-0"
-          aria-label={t("myEvents.actions.hostedLabel", { title: event.title })}
-        >
-          <Ellipsis className="size-5" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        <DropdownMenuItem asChild>
-          <Link
-            to="/events/$eventId/ratings"
-            params={{ eventId: event.id }}
-          >
-            {t("myEvents.rateParticipants")}
-          </Link>
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  )
-}
-
-/** The next page loads by itself when the button scrolls into view; the button also works alone. */
-function LoadMore({ isLoading, onLoadMore }: { isLoading: boolean; onLoadMore: () => void }) {
-  const { t } = useTranslation()
-  const buttonRef = useRef<HTMLButtonElement>(null)
-  // The observer outlives renders; it always calls the latest callback.
-  const onLoadMoreRef = useRef(onLoadMore)
-  useEffect(() => {
-    onLoadMoreRef.current = onLoadMore
-  })
-
-  useEffect(() => {
-    const button = buttonRef.current
-    if (!button || isLoading || typeof IntersectionObserver === "undefined") return
-    const observer = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) onLoadMoreRef.current()
-    })
-    observer.observe(button)
-    return () => observer.disconnect()
-  }, [isLoading])
-
-  return (
-    <Button
-      ref={buttonRef}
-      variant="outline"
-      className="mt-4 self-center"
-      disabled={isLoading}
-      onClick={onLoadMore}
-    >
-      {t("myEvents.loadMore")}
-    </Button>
-  )
-}
-
-/**
- * "Přihlášky" / "Pořádám" / "Zajímá mě": links, because the tab lives in the
- * URL (`/my-events`, `?tab=hosted`, `?tab=interested`). Switching keeps the
- * filters.
- */
-function MyEventsTabs({
-  active,
-  labels,
-}: {
-  active: MyEventsTab
-  labels: Record<MyEventsTab, string>
-}) {
-  const { t } = useTranslation()
-
-  return (
-    <PageTabs label={t("myEvents.tabs.label")}>
-      <PageTab
-        to="/my-events"
-        // The private-only filter belongs to "Pořádám" (#301).
-        search={(previous) => ({ ...previous, tab: undefined, private: undefined })}
-        isActive={active === "applications"}
-      >
-        {labels.applications}
-      </PageTab>
-      <PageTab
-        to="/my-events"
-        search={(previous) => ({ ...previous, tab: "hosted" as const })}
-        isActive={active === "hosted"}
-      >
-        {labels.hosted}
-      </PageTab>
-      <PageTab
-        to="/my-events"
-        search={(previous) => ({ ...previous, tab: "interested" as const, private: undefined })}
-        isActive={active === "interested"}
-      >
-        {labels.interested}
-      </PageTab>
-    </PageTabs>
-  )
-}
-
-/** #231: what the "Zajímá mě" list is for, while nothing is on it. */
-function InterestedEmpty() {
-  const { t } = useTranslation()
-
-  return (
-    <div className="flex flex-col items-start gap-3">
-      <h2 className="typo-h3 text-foreground">{t("myEvents.interested.empty.title")}</h2>
-      <p className="max-w-prose typo-body text-muted-foreground">
-        {t("myEvents.interested.empty.description")}
-      </p>
-      <Button
-        asChild
-        variant="outline"
-        className="w-full sm:w-auto"
-      >
-        <Link to={ROUTES.events}>{t("myEvents.interested.empty.find")}</Link>
-      </Button>
-    </div>
-  )
-}
-
-/**
- * #232: the row of an event still ahead may switch the watching for a free
- * seat: off while it is on, on while the server says it may be (full, and
- * nothing else keeps the person from asking to join).
- */
-export function watchActionOf(event: InterestedEvent, now: Date): "watch" | "unwatch" | null {
-  if (event.state !== "UPCOMING" || event.startAt <= now) return null
-  if (event.watchesFreeSpot) return "unwatch"
-  return event.canWatchFreeSpot ? "watch" : null
-}
-
-/**
- * The states of one's own application that a saved event's row shows instead
- * of the seats: the event stays on "Zajímá mě" once the person applies, so the
- * row has to say they did. Someone who signed off may ask again, so they see
- * the seats.
- */
-const SHOWN_APPLICATIONS = ["APPROVED", "PENDING", "REJECTED"] as const
-
-/**
- * #231: where a saved event stands, under its title. Still on: the person's
- * own application if they have one (the badge of "Přihlášky"), else whether it
- * can be joined (full, or how many seats are left), or that it is under way.
- * Over or called off: just that. #232: and that the person watches it for a
- * seat.
- */
-function InterestedBadges({ event, now }: { event: InterestedEvent; now: Date }) {
-  const { t } = useTranslation()
-
-  return event.state === "UPCOMING" && event.startAt > now && event.watchesFreeSpot ? (
-    <div className="flex flex-wrap gap-2">
-      <InterestedBadge
-        event={event}
-        now={now}
-      />
-      <StatusBadge status="neutral">{t("myEvents.interested.watching")}</StatusBadge>
-    </div>
-  ) : (
-    <InterestedBadge
-      event={event}
-      now={now}
-    />
-  )
-}
-
-function InterestedBadge({ event, now }: { event: InterestedEvent; now: Date }) {
-  const { t } = useTranslation()
-
-  if (event.state === "CANCELLED") {
-    return <StatusBadge status="rejected">{t("myEvents.interested.state.CANCELLED")}</StatusBadge>
-  }
-  if (event.state === "PAST") {
-    return <StatusBadge status="neutral">{t("myEvents.interested.state.PAST")}</StatusBadge>
-  }
-  const application = SHOWN_APPLICATIONS.find((status) => status === event.applicationStatus)
-  if (application) {
-    return (
-      <StatusBadge status={BADGES[application]}>{t(`myEvents.status.${application}`)}</StatusBadge>
-    )
-  }
-  if (event.startAt <= now) {
-    return <StatusBadge status="neutral">{t("myEvents.interested.state.STARTED")}</StatusBadge>
-  }
-  // Neutral either way, "Plno" too: elsewhere a full event is the goal met
-  // (green on its card), but to someone who would like to go it is no good
-  // news, and green in this row is kept for their own approved application.
-  const free = event.maxParticipants - event.takenCount
-  return (
-    <StatusBadge status="neutral">
-      {free > 0
-        ? t("myEvents.interested.freeSpots", { count: free })
-        : t("myEvents.interested.full")}
-    </StatusBadge>
-  )
-}
-
-/**
- * #231: what a saved event's row offers: taking it off the list, and #232
- * switching the watching for a free seat while the event is ahead.
- */
-function InterestedRowMenu({
-  event,
-  now,
-  onRemove,
-  onToggleWatch,
-}: {
-  event: InterestedEvent
-  now: Date
-  onRemove: (event: InterestedEvent) => void
-  onToggleWatch?: (event: InterestedEvent, shouldWatch: boolean) => void
-}) {
-  const { t } = useTranslation()
-  const watchAction = onToggleWatch ? watchActionOf(event, now) : null
-
-  return (
-    <DropdownMenu modal={false}>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="shrink-0"
-          aria-label={t("myEvents.interested.actionsLabel", { title: event.title })}
-        >
-          <Ellipsis className="size-5" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        {watchAction ? (
-          <DropdownMenuItem onSelect={() => onToggleWatch?.(event, watchAction === "watch")}>
-            {t(
-              watchAction === "watch" ? "myEvents.interested.watch" : "myEvents.interested.unwatch",
-            )}
-          </DropdownMenuItem>
-        ) : null}
-        <DropdownMenuItem onSelect={() => onRemove(event)}>
-          {t("myEvents.interested.remove")}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  )
-}
-
-/**
- * #231: the saved events, the ones still on first; what is over or was called
- * off sits apart under its own heading, quieter, and can still be opened and
- * taken off the list.
- */
-function InterestedEvents({
-  events,
-  now,
-  activityLabel,
-  onRemove,
-  onToggleWatch,
-}: {
-  events: InterestedEvent[]
-  now: Date
-  activityLabel: (activity: EventListItem["activity"]) => string
-  onRemove?: (event: InterestedEvent) => void
-  onToggleWatch?: (event: InterestedEvent, shouldWatch: boolean) => void
-}) {
-  const { t, i18n } = useTranslation()
-  const upcoming = events.filter((event) => event.state === "UPCOMING")
-  const past = events.filter((event) => event.state !== "UPCOMING")
-
-  const row = (event: InterestedEvent) => (
-    <li
-      key={event.id}
-      className="flex items-center gap-1 border-t border-border"
-    >
-      <Link
-        to="/events/$eventId"
-        params={{ eventId: event.id }}
-        className={cn(
-          "-ml-3 block min-w-0 flex-1 rounded-lg pr-1 pl-3 transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50",
-          event.state !== "UPCOMING" && "opacity-60",
-        )}
-      >
-        <ScheduleRow
-          day={eventDate(t, event.startAt, now, i18n.language)}
-          time={eventClock(t, event.startAt, now, i18n.language)}
-          title={event.title}
-          isPromoted={event.isPromoted || event.isTopped}
-          subtitle={eventMeta(t, event, activityLabel(event.activity))}
-          taken={event.takenCount}
-          min={event.minParticipants}
-          max={event.maxParticipants}
-          // The title next to it says what the photo shows.
-          photo={eventPhotoOf(event.imageUrl)}
-          activity={event.activity.icon}
-          details={eventHostAndPrice(t, event, i18n.language)}
-          className="border-t-0"
-          badge={
-            <InterestedBadges
-              event={event}
-              now={now}
-            />
-          }
-        />
-      </Link>
-      {/* Next to the link, not inside it: a button in an anchor is not valid HTML. */}
-      {onRemove ? (
-        <InterestedRowMenu
-          event={event}
-          now={now}
-          onRemove={onRemove}
-          onToggleWatch={onToggleWatch}
-        />
-      ) : null}
-    </li>
-  )
-
-  return (
-    <div className="flex flex-col gap-8">
-      {upcoming.length > 0 ? <ul>{upcoming.map(row)}</ul> : null}
-      {past.length > 0 ? (
-        <section
-          aria-labelledby="interested-past-heading"
-          className="flex flex-col gap-3"
-        >
-          <h2
-            id="interested-past-heading"
-            className="typo-h3 text-foreground"
-          >
-            {t("myEvents.interested.pastHeading")}
-          </h2>
-          <ul>{past.map(row)}</ul>
-        </section>
-      ) : null}
-    </div>
-  )
 }
 
 /**
