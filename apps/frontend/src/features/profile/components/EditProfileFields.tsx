@@ -35,6 +35,8 @@ import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import type { NicknameAvailability } from "@/hooks/useNicknameAvailability"
 import { hasAddressSuggestions, type AddressSuggestion } from "@/lib/addressSuggestions"
+import { BIO_MAX_LENGTH } from "@/lib/bio"
+import { GENDER_LABELS } from "@/lib/gender"
 import { NICKNAME_MAX_LENGTH } from "@/lib/nickname"
 import { PhotoError, toWebpDataUrl, type PhotoProblem } from "@/lib/webpImage"
 
@@ -43,13 +45,7 @@ import { ProfileSection } from "@/features/profile/components/ProfileSection"
 import { RemoveLocation } from "@/features/profile/components/RemoveLocation"
 import type { EditProfileValues } from "@/features/profile/lib/editProfile"
 import { firstSportIcon } from "@/features/profile/lib/firstSport"
-import { BIO_MAX_LENGTH } from "@/features/profile/lib/profileLimits"
 import { imageOfAvatar, pictureOf } from "@/features/profile/lib/profilePicture"
-
-const GENDER_LABELS = {
-  MALE: "auth.gender.male",
-  FEMALE: "auth.gender.female",
-} as const
 
 /**
  * Vzhled profilu — edited where it is seen: the cover with the picture over its

@@ -9,6 +9,7 @@ import {
   canSeeEvent,
   CreateEventData,
   Event,
+  EVENT_IMAGE_MAX_BYTES,
   EventAttendee,
   EventChangeViolation,
   eventChangeViolations,
@@ -54,6 +55,10 @@ import {
 } from '@/shared/admin-auth/domain/administration';
 import { Identity } from '@/shared/auth/domain/identity';
 import { emailNotVerifiedException } from '@/shared/auth/errors/email-not-verified.exception';
+import {
+  COVER_MAX_SIDE_PX,
+  normalizeImage,
+} from '@/shared/image/normalize-image';
 import { premiumRequiredException } from '@/shared/premium/premium-required.exception';
 import { PremiumStatus } from '@/shared/premium/premium-status';
 import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
@@ -199,7 +204,7 @@ export class EventsService {
       );
     }
     return this.eventRepository.createPublishedEvent({
-      ...data,
+      ...(await this.withNormalizedImage(data)),
       // F-05.1: the organizer is whoever is signed in, never the request body.
       organizerId: user.id,
       publishedAt: now,
@@ -303,7 +308,11 @@ export class EventsService {
       );
     }
     // The write repeats the checks that other requests can change meanwhile.
-    const result = await this.eventRepository.updateEvent(id, data, now);
+    const result = await this.eventRepository.updateEvent(
+      id,
+      await this.withNormalizedImage(data, event.imageUrl),
+      now,
+    );
     if (!result.ok) {
       throw new BadRequestException(
         CHANGE_VIOLATION_MESSAGES[result.violation],
@@ -501,6 +510,30 @@ export class EventsService {
     return event;
   }
 
+  // #370: the photo is stored as the server decoded and wrote it, not as the
+  // client sent it; an id of one of the app's covers passes as it is. The
+  // photo the event already has is left alone: the edit form sends it back
+  // with every change, and writing it again would wear it down each time.
+  private async withNormalizedImage<T extends { imageUrl?: string | null }>(
+    data: T,
+    current: string | null = null,
+  ): Promise<T> {
+    if (!data.imageUrl || data.imageUrl === current) return data;
+    const result = await normalizeImage(
+      data.imageUrl,
+      COVER_MAX_SIDE_PX,
+      EVENT_IMAGE_MAX_BYTES,
+    );
+    if (!result.ok) {
+      throw new BadRequestException(
+        result.violation === 'IMAGE_TOO_LARGE'
+          ? 'The photo is too large'
+          : 'The photo is not a valid WebP image',
+      );
+    }
+    return { ...data, imageUrl: result.image };
+  }
+
   // #215: the ids of the landing rows, one list per selection and in its
   // order, without the events of people blocked from the viewer (#239). A row
   // whose query fails is null, so the others still show.
@@ -514,7 +547,13 @@ export class EventsService {
       selections.map((selection) =>
         this.eventRepository
           .getLandingEventIds(now, selection, hidden, viewer?.id)
-          .catch((): null => null),
+          .catch((error: unknown) => {
+            this.logger.error(
+              `Landing row (order ${selection.order}) failed`,
+              error instanceof Error ? error.stack : String(error),
+            );
+            return null;
+          }),
       ),
     );
   }
