@@ -6,10 +6,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { renderWithRouter } from "@/test/renderWithRouter"
 
-import {
-  FriendsEvents,
-  FriendsEventsPreview,
-} from "@/features/event/components/friends/FriendsEvents"
+import { FriendsEvents } from "@/features/event/components/friends/FriendsEvents"
+import { FriendsEventsPreview } from "@/features/event/components/friends/FriendsEventsPreview"
 
 const { get } = vi.hoisted(() => ({ get: vi.fn() }))
 vi.mock("@/lib/api-client", async (importOriginal) => ({

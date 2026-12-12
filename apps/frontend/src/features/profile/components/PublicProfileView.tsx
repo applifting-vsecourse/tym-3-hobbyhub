@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
-import { PremiumAvatar } from "@/components/hobbyhub/premium/PremiumBadge"
+import { PremiumAvatar } from "@/components/hobbyhub/premium/PremiumAvatar"
 import { PersonAvatar } from "@/components/hobbyhub/profile/PersonAvatar"
 import { ProfileCover } from "@/components/hobbyhub/profile/ProfileCover"
 

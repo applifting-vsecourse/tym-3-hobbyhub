@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next"
 
-import { PageTab, PageTabs } from "@/components/hobbyhub/navigation/PageTabs"
+import { PageTab } from "@/components/hobbyhub/navigation/PageTab"
+import { PageTabs } from "@/components/hobbyhub/navigation/PageTabs"
 
 export type GroupTab = "mine" | "discover" | "requests"
 

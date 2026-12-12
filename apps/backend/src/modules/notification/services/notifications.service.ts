@@ -94,19 +94,25 @@ export class NotificationsService {
   // -------------------------------------------------------------------------
 
   // F-09.2: every organizer of the event, co-organizers included (ADR-0005).
+  // #371: without the e-mail when the place asking says so; the bell still
+  // tells them.
   notifyNewParticipationRequest(input: {
     event: AnEvent & { organizerIds: readonly string[] };
     applicant: Who;
+    withEmail?: boolean;
   }): Promise<void> {
-    return this.record({
-      type: 'NEW_REQUESTS',
-      recipientIds: recipientsExcept(
-        input.event.organizerIds,
-        input.applicant.id,
-      ),
-      actorId: input.applicant.id,
-      eventId: input.event.id,
-    });
+    return this.record(
+      {
+        type: 'NEW_REQUESTS',
+        recipientIds: recipientsExcept(
+          input.event.organizerIds,
+          input.applicant.id,
+        ),
+        actorId: input.applicant.id,
+        eventId: input.event.id,
+      },
+      input.withEmail ?? true,
+    );
   }
 
   // F-06.4: every organizer of the event, with the participant's words, which
@@ -560,7 +566,7 @@ export class NotificationsService {
     }
   }
 
-  private async record(data: NewNotification): Promise<void> {
+  private async record(data: NewNotification, withEmail = true): Promise<void> {
     if (data.recipientIds.length === 0) return;
     let ids: string[];
     try {
@@ -586,6 +592,7 @@ export class NotificationsService {
       );
       return;
     }
+    if (!withEmail) return;
     try {
       // F-09.5: the e-mails are made of the rows just written (ADR-0018).
       await this.emails.queueFor(ids);

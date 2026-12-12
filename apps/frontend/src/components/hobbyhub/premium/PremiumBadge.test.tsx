@@ -1,7 +1,8 @@
 import { render, screen } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 
-import { PremiumAvatar, PremiumMedal } from "@/components/hobbyhub/premium/PremiumBadge"
+import { PremiumAvatar } from "@/components/hobbyhub/premium/PremiumAvatar"
+import { PremiumMedal } from "@/components/hobbyhub/premium/PremiumBadge"
 
 // #303, ADR-0041: the premium badge on the avatar.
 

@@ -3,9 +3,8 @@ import { createRootRouteWithContext, Outlet } from "@tanstack/react-router"
 
 import "@/styles/global.css"
 
-import { AppShell } from "@/app/AppShell"
-import { NotFound } from "@/components/Error/NotFound"
 import { Toaster } from "@/components/ui/sonner"
+import { RootNotFound } from "@/routes/-root/RootNotFound"
 
 import { useAccountLanguage } from "@/features/auth/hooks/useAccountLanguage"
 
@@ -17,14 +16,6 @@ export const Route = createRootRouteWithContext<{
   // inside a layout that already has the shell (router's defaultNotFoundComponent).
   notFoundComponent: RootNotFound,
 })
-
-function RootNotFound() {
-  return (
-    <AppShell>
-      <NotFound />
-    </AppShell>
-  )
-}
 
 function RootComponent() {
   // #262: a signed-in user gets the account's language on every page.

@@ -2,8 +2,9 @@ import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 
 import { ActivityIcon, isActivityKey } from "@/components/hobbyhub/activity/ActivityIcon"
+import { CardFoot } from "@/components/hobbyhub/cards/CardFoot"
 import { FriendsGoing } from "@/components/hobbyhub/cards/FriendsGoing"
-import { CardFoot, type LandingCardBase } from "@/components/hobbyhub/cards/TicketCard"
+import type { LandingCardBase } from "@/components/hobbyhub/cards/landingCard"
 import { PromotedMark } from "@/components/hobbyhub/premium/PromotedMark"
 import { cn } from "@/lib/utils"
 

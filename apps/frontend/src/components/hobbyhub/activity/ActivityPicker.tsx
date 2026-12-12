@@ -2,11 +2,9 @@ import { useMemo, useState } from "react"
 import { X } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
-import {
-  ActivityCombobox,
-  type ActivityComboboxCategory,
-} from "@/components/hobbyhub/activity/ActivityCombobox"
-import { ActivityIcon, isActivityKey } from "@/components/hobbyhub/activity/ActivityIcon"
+import { ActivityCombobox } from "@/components/hobbyhub/activity/ActivityCombobox"
+import type { ActivityOption } from "@/components/hobbyhub/activity/activityOption"
+import { ActivityName } from "@/components/hobbyhub/activity/ActivityPicker/ActivityName"
 import { PopularActivities } from "@/components/hobbyhub/activity/PopularActivities"
 import { Button } from "@/components/ui/button"
 import {
@@ -17,35 +15,12 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 
-export type ActivityOption = {
-  id: string
-  name: string
-  icon: string
-  /** From the activity lookup: groups the select by category. */
-  category?: ActivityComboboxCategory
-  /** From the activity lookup: the most popular come first as tags. */
-  popularityRank?: number | null
-}
 export type LevelOption = { id: string; name: string }
 
 // A Radix item needs a non-empty value; this one takes the level back.
 const NO_LEVEL = "NONE"
 
 export type PickedActivity = { activityId: string; levelId: string | null }
-
-function ActivityName({ activity, label }: { activity: ActivityOption; label: string }) {
-  return (
-    <span className="flex items-center gap-2">
-      {isActivityKey(activity.icon) ? (
-        <ActivityIcon
-          activity={activity.icon}
-          className="size-5"
-        />
-      ) : null}
-      {label}
-    </span>
-  )
-}
 
 type ActivityPickerProps = {
   activities: ActivityOption[]

@@ -1,7 +1,8 @@
 import { screen, within } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 
-import { PageTab, PageTabs } from "@/components/hobbyhub/navigation/PageTabs"
+import { PageTab } from "@/components/hobbyhub/navigation/PageTab"
+import { PageTabs } from "@/components/hobbyhub/navigation/PageTabs"
 import { renderWithRouter } from "@/test/renderWithRouter"
 
 describe("PageTabs", () => {

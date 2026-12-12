@@ -1,6 +1,7 @@
 import { ActivityIcon, isActivityKey } from "@/components/hobbyhub/activity/ActivityIcon"
+import { CardFoot } from "@/components/hobbyhub/cards/CardFoot"
 import { FriendsGoing } from "@/components/hobbyhub/cards/FriendsGoing"
-import { CardFoot, type LandingCardBase } from "@/components/hobbyhub/cards/TicketCard"
+import type { LandingCardBase } from "@/components/hobbyhub/cards/landingCard"
 import { PromotedMark } from "@/components/hobbyhub/premium/PromotedMark"
 import { RatingScore } from "@/components/hobbyhub/rating/RatingScore"
 import { cn } from "@/lib/utils"

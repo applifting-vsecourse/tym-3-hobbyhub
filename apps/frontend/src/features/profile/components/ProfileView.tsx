@@ -4,7 +4,7 @@ import { Cake, CalendarClock, CalendarOff, History, Lock, MapPin, Pencil } from 
 import { Trans, useTranslation } from "react-i18next"
 
 import { ROUTES } from "@/app/routes"
-import { PremiumAvatar } from "@/components/hobbyhub/premium/PremiumBadge"
+import { PremiumAvatar } from "@/components/hobbyhub/premium/PremiumAvatar"
 import { PersonAvatar } from "@/components/hobbyhub/profile/PersonAvatar"
 import { ProfileCover } from "@/components/hobbyhub/profile/ProfileCover"
 import { Button } from "@/components/ui/button"

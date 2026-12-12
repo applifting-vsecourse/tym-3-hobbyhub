@@ -10,11 +10,9 @@ import { Slider } from "@/components/ui/slider"
 import { hasAddressSuggestions, type AddressSuggestion } from "@/lib/addressSuggestions"
 
 import type { Onboarding, SaveLocationInput } from "@/features/onboarding/api/onboardingSchemas"
-import {
-  OnboardingStepLayout,
-  SaveError,
-  StepActions,
-} from "@/features/onboarding/components/OnboardingStepLayout"
+import { OnboardingStepLayout } from "@/features/onboarding/components/OnboardingStepLayout"
+import { SaveError } from "@/features/onboarding/components/SaveError"
+import { StepActions } from "@/features/onboarding/components/StepActions"
 import {
   TRAVEL_RADIUS_DEFAULT_KM,
   TRAVEL_RADIUS_MAX_KM,

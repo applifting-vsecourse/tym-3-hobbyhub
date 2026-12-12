@@ -6,10 +6,10 @@ import {
   ActivityIcon,
   ALL_ACTIVITY_KEYS,
   CATEGORY_KEYS,
-  CategoryIcon,
   isActivityKey,
   isCategoryKey,
 } from "@/components/hobbyhub/activity/ActivityIcon"
+import { CategoryIcon } from "@/components/hobbyhub/activity/CategoryIcon"
 import { resources } from "@/i18n/resources"
 
 // The catalogue from ADR-0020: 14 categories, 98 activities, 16 of them drawn.

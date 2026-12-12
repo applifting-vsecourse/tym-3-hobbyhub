@@ -1,12 +1,10 @@
 import { useState, type ReactNode } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
-import { RefreshCw } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import { ROUTES } from "@/app/routes"
 import { Loader } from "@/components/hobbyhub/Loader"
-import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 
 import {
@@ -18,6 +16,8 @@ import type { Gender, PartnerCard } from "@/features/partner/api/partnerSchemas"
 import type { ActivityLabel } from "@/features/partner/components/PartnerCardView"
 import { PartnerDeck, type RenderSafety } from "@/features/partner/components/PartnerDeck"
 import { PartnerFilterSheet } from "@/features/partner/components/PartnerFilterSheet"
+import { ErrorState } from "@/features/partner/components/PartnerFinder/ErrorState"
+import { Notice } from "@/features/partner/components/PartnerFinder/Notice"
 import { PartnerLimit } from "@/features/partner/components/PartnerLimit"
 import { PartnerMatch } from "@/features/partner/components/PartnerMatch"
 import { PartnerOptInSheet } from "@/features/partner/components/PartnerOptInSheet"
@@ -36,38 +36,6 @@ type PartnerFinderProps = {
     isOpen: boolean
     onOpenChange: (open: boolean) => void
   }) => ReactNode
-}
-
-function ErrorState({ onRetry }: { onRetry: () => void }) {
-  const { t } = useTranslation()
-  return (
-    <Alert variant="destructive">
-      <AlertDescription className="flex items-center justify-between gap-3">
-        <span>{t("partners.error")}</span>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="max-md:h-11"
-          onClick={onRetry}
-        >
-          <RefreshCw className="size-4" />
-          {t("partners.retry")}
-        </Button>
-      </AlertDescription>
-    </Alert>
-  )
-}
-
-/** A state without cards: what it means and the one thing to do about it. */
-function Notice({ title, text, action }: { title: string; text: string; action?: ReactNode }) {
-  return (
-    <section className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border px-5 py-10 text-center">
-      <h2 className="typo-h3 text-foreground">{title}</h2>
-      <p className="max-w-prose typo-body text-muted-foreground">{text}</p>
-      {action}
-    </section>
-  )
 }
 
 /**

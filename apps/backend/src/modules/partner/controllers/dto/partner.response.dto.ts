@@ -1,5 +1,3 @@
-import { ActivityResponseDto } from '@/modules/activity/controllers/dto/activity.response.dto';
-import { LevelResponseDto } from '@/modules/level/controllers/dto/level.response.dto';
 import {
   PARTNER_DISTANCE_BANDS,
   PartnerAllowance,
@@ -13,6 +11,8 @@ import type {
   PartnerSwipe,
 } from '@/modules/partner/services/partner.service';
 import { Gender, GENDERS } from '@/shared/auth/registration/registration';
+import { ActivityResponseDto } from '@/shared/dto/activity.response.dto';
+import { LevelResponseDto } from '@/shared/dto/level.response.dto';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class PartnerSettingsResponseDto {

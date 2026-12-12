@@ -4,13 +4,14 @@ import {
   ACTIVITY_KEYS,
   ActivityIcon,
   CATEGORY_KEYS,
-  CategoryIcon,
 } from "@/components/hobbyhub/activity/ActivityIcon"
 import { ActivityToken } from "@/components/hobbyhub/activity/ActivityToken"
+import { CategoryIcon } from "@/components/hobbyhub/activity/CategoryIcon"
 import { Logo } from "@/components/hobbyhub/Logo"
 import { ActivityAvatar, AVATAR_KINDS } from "@/components/hobbyhub/profile/ActivityAvatar"
 
-import { Example, ShowcaseSection } from "@/features/design-system/components/ShowcaseSection"
+import { Example } from "@/features/design-system/components/Example"
+import { ShowcaseSection } from "@/features/design-system/components/ShowcaseSection"
 
 export function BrandSections() {
   const { t } = useTranslation()

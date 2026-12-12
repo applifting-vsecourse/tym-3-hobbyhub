@@ -6,8 +6,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { renderWithRouter } from "@/test/renderWithRouter"
 
 import type { Event } from "@/features/event/api/eventSchemas"
-import { EventForm, type ActivityOption } from "@/features/event/components/form/EventForm"
+import { EventForm } from "@/features/event/components/form/EventForm"
 import type { PrivateEventOfferSlot } from "@/features/event/components/form/EventVisibilityField"
+import type { ActivityOption } from "@/features/event/lib/eventFormValues"
 
 // The address suggestions need a map token; the tests give one and answer the geocoder themselves.
 vi.mock("@/config/env", () => ({

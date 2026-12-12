@@ -15,7 +15,7 @@ import { inviteLinkQueryOptions } from "@/features/event/api/inviteLink"
 import {
   EventShareSheet,
   type SharedEvent,
-} from "@/features/event/components/actions/ShareEventAction"
+} from "@/features/event/components/actions/EventShareSheet"
 import { useChangeInviteLink } from "@/features/event/hooks/useInviteLink"
 import { eventUrl } from "@/features/event/lib/eventUrl"
 

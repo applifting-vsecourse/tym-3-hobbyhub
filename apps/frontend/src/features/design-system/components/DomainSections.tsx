@@ -1,4 +1,3 @@
-import { useState } from "react"
 import { toast } from "sonner"
 
 import deskovkyPhoto from "@/assets/event-photos/deskovky.jpg"
@@ -17,19 +16,19 @@ import { OrganizerCard } from "@/components/hobbyhub/cards/OrganizerCard"
 import { ScheduleRow } from "@/components/hobbyhub/cards/ScheduleRow"
 import { TicketCard } from "@/components/hobbyhub/cards/TicketCard"
 import { ChatShare } from "@/components/hobbyhub/ChatShare"
-import { AddressSearch } from "@/components/hobbyhub/fields/AddressSearch"
 import { Hero } from "@/components/hobbyhub/Hero"
 import { Loader, type LoaderVariant } from "@/components/hobbyhub/Loader"
 import { ApproximateAreaMark } from "@/components/hobbyhub/map/ApproximateAreaMark"
-import { EventClusterPin, EventPin } from "@/components/hobbyhub/map/EventPin"
-import { GroupClusterPin, GroupPin } from "@/components/hobbyhub/map/GroupPin"
+import { EventClusterPin } from "@/components/hobbyhub/map/EventClusterPin"
+import { EventPin } from "@/components/hobbyhub/map/EventPin"
+import { GroupClusterPin } from "@/components/hobbyhub/map/GroupClusterPin"
+import { GroupPin } from "@/components/hobbyhub/map/GroupPin"
 import { MapPin } from "@/components/hobbyhub/map/MapPin"
-import { BottomNav } from "@/components/hobbyhub/navigation/BottomNav"
 import { RatingScore } from "@/components/hobbyhub/rating/RatingScore"
-import { StarRatingInput } from "@/components/hobbyhub/rating/StarRatingInput"
-import { FreeSeatsLabel, RosterSummary } from "@/components/hobbyhub/seats/FreeSeats"
+import { FreeSeatsLabel } from "@/components/hobbyhub/seats/FreeSeatsLabel"
 import { RosterRow } from "@/components/hobbyhub/seats/RosterRow"
 import { RosterSeats } from "@/components/hobbyhub/seats/RosterSeats"
+import { RosterSummary } from "@/components/hobbyhub/seats/RosterSummary"
 import { Seat } from "@/components/hobbyhub/seats/Seat"
 import { SeatMeter } from "@/components/hobbyhub/seats/SeatMeter"
 import { YourSeat } from "@/components/hobbyhub/seats/YourSeat"
@@ -37,8 +36,12 @@ import { StatusBadge } from "@/components/hobbyhub/StatusBadge"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 
-import { ShareEventDemo } from "@/features/design-system/components/SheetDemos"
-import { Example, ShowcaseSection } from "@/features/design-system/components/ShowcaseSection"
+import { AddressSearchExample } from "@/features/design-system/components/DomainSections/AddressSearchExample"
+import { BottomNavExample } from "@/features/design-system/components/DomainSections/BottomNavExample"
+import { RatingInputDemo } from "@/features/design-system/components/DomainSections/RatingInputDemo"
+import { Example } from "@/features/design-system/components/Example"
+import { ShareEventDemo } from "@/features/design-system/components/ShareEventDemo"
+import { ShowcaseSection } from "@/features/design-system/components/ShowcaseSection"
 
 const ADMIN_TABLE_EXAMPLE = [
   { name: "Jana Nováková", email: "jana@example.com", isBlocked: false },
@@ -62,57 +65,6 @@ const LOADER_VARIANTS: { variant: LoaderVariant; usage: string }[] = [
 ]
 
 const notify = (message: string) => () => toast(message)
-
-function AddressSearchExample() {
-  const [address, setAddress] = useState("")
-  return (
-    <div className="w-full max-w-sm">
-      <AddressSearch
-        isStreetAllowed
-        value={address}
-        onSelect={(picked) => setAddress(picked.label)}
-        placeholder="Najít adresu"
-      />
-    </div>
-  )
-}
-
-function BottomNavExample() {
-  return (
-    <div className="w-full max-w-sm overflow-hidden rounded-lg border border-border bg-background">
-      <BottomNav
-        active="discover"
-        isSignedIn
-        hasNewRequests
-      />
-    </div>
-  )
-}
-
-function RatingInputDemo() {
-  const [stars, setStars] = useState<number | null>(null)
-  return (
-    <Example
-      label="Zadání hvězdiček"
-      className="flex-col items-start gap-2"
-    >
-      <span
-        id="rating-input-demo"
-        className="typo-label-lg text-foreground"
-      >
-        Jak se ti akce líbila?
-      </span>
-      <StarRatingInput
-        value={stars}
-        onValueChange={setStars}
-        aria-labelledby="rating-input-demo"
-      />
-      <span className="typo-small text-muted-foreground">
-        {stars === null ? "Nic nevybráno" : `Vybráno ${stars} z 5`}
-      </span>
-    </Example>
-  )
-}
 
 // Two hours from when the page was opened, so the countdown runs.
 const COUNTDOWN_DEMO_START = new Date(Date.now() + 2 * 60 * 60 * 1000)

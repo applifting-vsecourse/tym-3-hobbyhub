@@ -6,13 +6,13 @@ import { useTranslation } from "react-i18next"
 import type { ActivityComboboxOption } from "@/components/hobbyhub/activity/ActivityCombobox"
 import { SearchField } from "@/components/hobbyhub/fields/SearchField"
 import { FilterChip } from "@/components/hobbyhub/filters/FilterChip"
+import { FiltersSheet } from "@/components/hobbyhub/filters/FiltersSheet"
 import {
   EMPTY_FILTERS,
-  FiltersSheet,
   type EventFilters,
   type FilterActivitiesState,
   type FiltersSheetField,
-} from "@/components/hobbyhub/filters/FiltersSheet"
+} from "@/lib/eventFilters"
 
 import { formatContribution } from "@/features/event/lib/eventDateTime"
 import {

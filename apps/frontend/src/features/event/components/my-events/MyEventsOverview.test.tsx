@@ -6,12 +6,12 @@ import { renderWithRouter } from "@/test/renderWithRouter"
 
 import type { EventListItem } from "@/features/event/api/eventSchemas"
 import type { InterestedEvent, MyApplication } from "@/features/event/api/myEventsSchemas"
+import type { ApplicationAction } from "@/features/event/components/my-events/applicationAction"
 import {
   MyEventsOverview,
-  type ApplicationAction,
   type MyEventsList,
-  type MyEventsTab,
 } from "@/features/event/components/my-events/MyEventsOverview"
+import type { MyEventsTab } from "@/features/event/components/my-events/MyEventsOverview/myEventsTab"
 
 const NOW = new Date(2026, 9, 22, 8, 0)
 

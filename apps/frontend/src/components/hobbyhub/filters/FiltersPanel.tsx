@@ -5,15 +5,17 @@ import { useTranslation } from "react-i18next"
 import FiltersIcon from "@/assets/ui-icons/filters.svg?react"
 import type { ActivityComboboxOption } from "@/components/hobbyhub/activity/ActivityCombobox"
 import {
-  EMPTY_FILTERS,
-  filterDraftErrors,
   FiltersFields,
   useActivityChoices,
+} from "@/components/hobbyhub/filters/FiltersSheet/FiltersFields"
+import { Button } from "@/components/ui/button"
+import {
+  EMPTY_FILTERS,
+  filterDraftErrors,
   type EventFilters,
   type FilterActivitiesState,
   type FiltersSheetField,
-} from "@/components/hobbyhub/filters/FiltersSheet"
-import { Button } from "@/components/ui/button"
+} from "@/lib/eventFilters"
 import { cn } from "@/lib/utils"
 
 type FiltersPanelProps = {

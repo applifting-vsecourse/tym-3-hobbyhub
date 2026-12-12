@@ -14,15 +14,13 @@ import {
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Textarea } from "@/components/ui/textarea"
 import { useRevalidateOnLanguageChange } from "@/hooks/useRevalidateOnLanguageChange"
+import { BIO_MAX_LENGTH } from "@/lib/bio"
 import { PhotoError, toWebpDataUrl, type PhotoProblem } from "@/lib/webpImage"
 
 import type { Onboarding, SaveProfileInput } from "@/features/onboarding/api/onboardingSchemas"
-import {
-  OnboardingStepLayout,
-  SaveError,
-  StepActions,
-} from "@/features/onboarding/components/OnboardingStepLayout"
-import { BIO_MAX_LENGTH } from "@/features/onboarding/lib/onboardingLimits"
+import { OnboardingStepLayout } from "@/features/onboarding/components/OnboardingStepLayout"
+import { SaveError } from "@/features/onboarding/components/SaveError"
+import { StepActions } from "@/features/onboarding/components/StepActions"
 
 // Built per render so validation messages follow the current language.
 const createSchema = (t: TFunction) =>

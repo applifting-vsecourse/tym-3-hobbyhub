@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 import { Link } from "@tanstack/react-router"
 
-import { PremiumAvatar } from "@/components/hobbyhub/premium/PremiumBadge"
+import { PremiumAvatar } from "@/components/hobbyhub/premium/PremiumAvatar"
 import { PersonAvatar } from "@/components/hobbyhub/profile/PersonAvatar"
 
 type PersonCardProps = {
