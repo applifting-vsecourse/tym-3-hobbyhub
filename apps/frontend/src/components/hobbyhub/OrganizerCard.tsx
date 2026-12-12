@@ -1,8 +1,9 @@
 import { ActivityIcon, isActivityKey } from "@/components/hobbyhub/ActivityIcon"
+import { CardFoot } from "@/components/hobbyhub/CardFoot"
 import { FriendsGoing } from "@/components/hobbyhub/FriendsGoing"
+import type { LandingCardBase } from "@/components/hobbyhub/landingCard"
 import { PromotedMark } from "@/components/hobbyhub/PromotedMark"
 import { RatingScore } from "@/components/hobbyhub/RatingScore"
-import { CardFoot, type LandingCardBase } from "@/components/hobbyhub/TicketCard"
 import { cn } from "@/lib/utils"
 
 export type OrganizerCardProps = LandingCardBase & {

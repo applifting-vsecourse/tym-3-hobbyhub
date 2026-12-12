@@ -18,11 +18,9 @@ import { BIO_MAX_LENGTH } from "@/lib/bio"
 import { PhotoError, toWebpDataUrl, type PhotoProblem } from "@/lib/webpImage"
 
 import type { Onboarding, SaveProfileInput } from "@/features/onboarding/api/onboardingSchemas"
-import {
-  OnboardingStepLayout,
-  SaveError,
-  StepActions,
-} from "@/features/onboarding/components/OnboardingStepLayout"
+import { OnboardingStepLayout } from "@/features/onboarding/components/OnboardingStepLayout"
+import { SaveError } from "@/features/onboarding/components/SaveError"
+import { StepActions } from "@/features/onboarding/components/StepActions"
 
 // Built per render so validation messages follow the current language.
 const createSchema = (t: TFunction) =>

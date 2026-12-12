@@ -9,7 +9,8 @@ import { AuthLayout } from "@/components/AuthLayout"
 import { Seo } from "@/components/Seo"
 
 import { authSessionQueryOptions } from "@/features/auth/api/authSessionQueryOptions"
-import { GoogleButton, OrDivider } from "@/features/auth/components/GoogleButton"
+import { GoogleButton } from "@/features/auth/components/GoogleButton"
+import { OrDivider } from "@/features/auth/components/OrDivider"
 import { SignInForm, type SignInFormValues } from "@/features/auth/components/SignInForm"
 import { useSignIn } from "@/features/auth/hooks/useSignIn"
 import {

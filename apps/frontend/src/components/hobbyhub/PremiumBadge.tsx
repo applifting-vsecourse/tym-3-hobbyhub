@@ -1,18 +1,8 @@
-import type { ReactNode } from "react"
 import { Crown } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
+import { MEDAL_SIZES, type MedalSize } from "@/lib/premiumMedalSizes"
 import { cn } from "@/lib/utils"
-
-const MEDAL_SIZES = {
-  sm: { medal: "size-4.5", crown: "size-2.5", ring: "ring-2 ring-offset-2" },
-  md: { medal: "size-5.5", crown: "size-3", ring: "ring-2 ring-offset-2" },
-  // The profile's avatar keeps its own 4 px ring of the page's colour, so the
-  // gold one starts outside it.
-  lg: { medal: "size-8", crown: "size-4.5", ring: "ring-3 ring-offset-4" },
-} as const
-
-type MedalSize = keyof typeof MEDAL_SIZES
 
 type PremiumMedalProps = {
   size?: MedalSize
@@ -49,42 +39,6 @@ export function PremiumMedal({ size = "md", surface = "light", className }: Prem
         strokeWidth={2.5}
       />
       <span className="sr-only">{label}</span>
-    </span>
-  )
-}
-
-type PremiumAvatarProps = {
-  /** Without premium the avatar is shown as it is. */
-  isPremium: boolean
-  /** The person's avatar, usually `PersonAvatar`. */
-  children: ReactNode
-  /** The medal grows with the avatar: `sm` for 40 px, `md` for 56 px, `lg` for the profile. */
-  size?: MedalSize
-  className?: string
-}
-
-/**
- * Odznak premium (#303, ADR-0041): a gold ring around the avatar of someone
- * with HobbyHub Premium and the medal on its corner. It sits on the avatar,
- * not after the name, so it is never taken for `PromotedMark`, the crown of a
- * promoted event. Every signed-in viewer sees it (visibility matrix).
- */
-export function PremiumAvatar({ isPremium, children, size = "md", className }: PremiumAvatarProps) {
-  if (!isPremium) return children
-
-  return (
-    <span
-      className={cn(
-        "relative inline-flex shrink-0 rounded-full ring-premium ring-offset-background",
-        MEDAL_SIZES[size].ring,
-        className,
-      )}
-    >
-      {children}
-      <PremiumMedal
-        size={size}
-        className="absolute -right-1 -bottom-1 ring-2 ring-background"
-      />
     </span>
   )
 }

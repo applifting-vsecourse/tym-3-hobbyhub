@@ -1,16 +1,13 @@
 import { useTranslation } from "react-i18next"
 
 import { ActivityAvatar, AVATAR_KINDS } from "@/components/hobbyhub/ActivityAvatar"
-import {
-  ACTIVITY_KEYS,
-  ActivityIcon,
-  CATEGORY_KEYS,
-  CategoryIcon,
-} from "@/components/hobbyhub/ActivityIcon"
+import { ACTIVITY_KEYS, ActivityIcon, CATEGORY_KEYS } from "@/components/hobbyhub/ActivityIcon"
 import { ActivityToken } from "@/components/hobbyhub/ActivityToken"
+import { CategoryIcon } from "@/components/hobbyhub/CategoryIcon"
 import { Logo } from "@/components/hobbyhub/Logo"
 
-import { Example, ShowcaseSection } from "@/features/design-system/components/ShowcaseSection"
+import { Example } from "@/features/design-system/components/Example"
+import { ShowcaseSection } from "@/features/design-system/components/ShowcaseSection"
 
 export function BrandSections() {
   const { t } = useTranslation()

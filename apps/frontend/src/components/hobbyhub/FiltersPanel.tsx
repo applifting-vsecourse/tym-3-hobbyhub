@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next"
 
 import FiltersIcon from "@/assets/ui-icons/filters.svg?react"
 import type { ActivityComboboxOption } from "@/components/hobbyhub/ActivityCombobox"
-import { FiltersFields, useActivityChoices } from "@/components/hobbyhub/FiltersSheet"
+import { FiltersFields, useActivityChoices } from "@/components/hobbyhub/FiltersSheet/FiltersFields"
 import { Button } from "@/components/ui/button"
 import {
   EMPTY_FILTERS,

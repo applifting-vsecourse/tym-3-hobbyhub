@@ -17,7 +17,7 @@ import { PremiumRequiredError } from "@/features/event/api/createEvent"
 import type { EventFormInput } from "@/features/event/api/eventSchemas"
 import { EventForm } from "@/features/event/components/EventForm"
 import { useCreateEvent } from "@/features/event/hooks/useCreateEvent"
-import { PrivateEventOffer } from "@/features/premium/components/PremiumFeatureOffers"
+import { PrivateEventOffer } from "@/features/premium/components/PrivateEventOffer"
 import { useIsPremium } from "@/features/premium/hooks/usePremium"
 import {
   clearPremiumReturn,

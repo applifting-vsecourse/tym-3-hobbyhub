@@ -5,7 +5,7 @@ import { Trans, useTranslation } from "react-i18next"
 
 import { ROUTES } from "@/app/routes"
 import { PersonAvatar } from "@/components/hobbyhub/PersonAvatar"
-import { PremiumAvatar } from "@/components/hobbyhub/PremiumBadge"
+import { PremiumAvatar } from "@/components/hobbyhub/PremiumAvatar"
 import { ProfileCover } from "@/components/hobbyhub/ProfileCover"
 import { Button } from "@/components/ui/button"
 

@@ -4,29 +4,11 @@ import { useTranslation } from "react-i18next"
 
 import { ROUTES } from "@/app/routes"
 import { ActivityAvatar } from "@/components/hobbyhub/ActivityAvatar"
-import { Seat } from "@/components/hobbyhub/Seat"
 import { StatusBadge } from "@/components/hobbyhub/StatusBadge"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
-function SeatsOf({ taken, free }: { taken: number; free: number }) {
-  return (
-    <span className="flex gap-1">
-      {Array.from({ length: taken }, (_, index) => (
-        <Seat
-          key={`t${index}`}
-          state="taken"
-        />
-      ))}
-      {Array.from({ length: free }, (_, index) => (
-        <Seat
-          key={`f${index}`}
-          state="free"
-        />
-      ))}
-    </span>
-  )
-}
+import { SeatsOf } from "@/features/landing/components/HowItWorks/SeatsOf"
 
 // The picture of each step: a free seat, then the viewer's own seat taken,
 // then the crew that stays. Decorative; the text says it all.

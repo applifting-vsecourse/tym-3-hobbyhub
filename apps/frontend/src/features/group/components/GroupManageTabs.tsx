@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next"
 
-import { PageTab, PageTabs } from "@/components/hobbyhub/PageTabs"
+import { PageTab } from "@/components/hobbyhub/PageTab"
+import { PageTabs } from "@/components/hobbyhub/PageTabs"
 
 export type GroupManageTab = "members" | "requests"
 

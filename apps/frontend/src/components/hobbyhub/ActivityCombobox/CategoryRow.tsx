@@ -1,7 +1,8 @@
 import { ChevronRightIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
-import { CategoryIcon, isCategoryKey } from "@/components/hobbyhub/ActivityIcon"
+import { isCategoryKey } from "@/components/hobbyhub/ActivityIcon"
+import { CategoryIcon } from "@/components/hobbyhub/CategoryIcon"
 import { CommandItem } from "@/components/ui/command"
 import type { CategoryGroup } from "@/lib/activityOptions"
 import { CATEGORY_ROW } from "@/lib/activityOptions"

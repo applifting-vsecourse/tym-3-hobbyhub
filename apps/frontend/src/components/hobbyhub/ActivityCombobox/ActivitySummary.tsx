@@ -1,12 +1,8 @@
 import { useTranslation } from "react-i18next"
 
 import type { ActivityComboboxOption } from "@/components/hobbyhub/ActivityCombobox"
-import {
-  ActivityIcon,
-  CategoryIcon,
-  isActivityKey,
-  isCategoryKey,
-} from "@/components/hobbyhub/ActivityIcon"
+import { ActivityIcon, isActivityKey, isCategoryKey } from "@/components/hobbyhub/ActivityIcon"
+import { CategoryIcon } from "@/components/hobbyhub/CategoryIcon"
 import type { CategoryGroup } from "@/lib/activityOptions"
 
 type ActivitySummaryProps = {
