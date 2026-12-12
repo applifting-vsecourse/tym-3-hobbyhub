@@ -1,11 +1,11 @@
 import type { TFunction } from "i18next"
 import { z } from "zod"
 
+import { BIO_MAX_LENGTH } from "@/lib/bio"
 import { BIRTH_YEAR_MESSAGES, birthYearProblem } from "@/lib/birthYear"
 import { NICKNAME_LIMITS, NICKNAME_MESSAGES, nicknameProblem } from "@/lib/nickname"
 
 import { GENDERS, type Profile } from "@/features/profile/api/profileSchemas"
-import { BIO_MAX_LENGTH } from "@/features/profile/lib/profileLimits"
 
 // Built per render so validation messages follow the current language.
 // `savedNickname` is the nickname the profile has now: kept as it is, it is
