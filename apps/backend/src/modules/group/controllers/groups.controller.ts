@@ -4,6 +4,11 @@ import { Identity } from '@/shared/auth/domain/identity';
 import { AuthenticatedUserGuard } from '@/shared/auth/guards/authenticated-user.guard';
 import { OptionalUserGuard } from '@/shared/auth/guards/optional-user.guard';
 import {
+  GroupMembershipResponseDto,
+  GroupResponseDto,
+  GroupStatsResponseDto,
+} from '@/shared/dto/group.response.dto';
+import {
   Body,
   Controller,
   Delete,
@@ -30,11 +35,6 @@ import {
   GroupMemberResponseDto,
 } from './dto/group-member.response.dto';
 import { GroupPageResponseDto } from './dto/group-page.response.dto';
-import {
-  GroupMembershipResponseDto,
-  GroupResponseDto,
-  GroupStatsResponseDto,
-} from './dto/group.response.dto';
 import { MyGroupResponseDto } from './dto/my-group.response.dto';
 import { NearbyGroupsResponseDto } from './dto/nearby-groups.response.dto';
 import { SimilarGroupsResponseDto } from './dto/similar-groups.response.dto';
