@@ -1,7 +1,6 @@
-// F-03.1 registration rules on top of BetterAuth's email sign-up: the nickname
-// (#212), gender, year of birth (18+, F-10.3), confirmation of adulthood and
-// consent to the terms. Only the year is collected, never the full date (#174,
-// ADR-0016). The frontend checks the same, but only the server can be trusted.
+// Registration rules on top of BetterAuth's email sign-up: the nickname,
+// gender, year of birth (18+), confirmation of adulthood and consent to the
+// terms. Only the year is collected, never the full date (ADR-0016). The frontend checks the same, but only the server can be trusted.
 
 import { NicknameViolation, nicknameViolation } from './nickname';
 
@@ -14,7 +13,7 @@ export const OLDEST_BIRTH_YEAR = 1900;
 export const GENDERS = ['MALE', 'FEMALE'] as const;
 export type Gender = (typeof GENDERS)[number];
 
-// #262: the language the app speaks to the user, kept with the account so it
+// The language the app speaks to the user, kept with the account so it
 // follows them to every device (and, later, to the e-mails). A new account
 // gets the language its sign-up was filled in; accounts from before have the
 // database default, Czech.
@@ -63,7 +62,7 @@ export function ageInYear(birthYear: number, year: number): number {
 }
 
 /**
- * The F-03.1 rule for the year of birth. A year 1900 to this year; and the
+ * The rule for the year of birth. A year 1900 to this year; and the
  * person must turn 18 this year at the latest. Someone who turns 18 later this
  * year passes too: without the day nobody can tell, and the confirmation of
  * adulthood at sign-up covers that edge (ADR-0016).
@@ -94,7 +93,6 @@ export type RegistrationResult =
     }
   | { ok: false; code: RegistrationErrorCode };
 
-/** Checks the F-03.1 fields of a sign-up body. */
 export function validateRegistration(
   body: Record<string, unknown>,
   today: Date,
@@ -128,7 +126,7 @@ export function validateRegistration(
   }
 
   // Optional: a client that does not send it gets the default. The app's own
-  // form always sends the language it is showing (#262).
+  // form always sends the language it is showing.
   if (!LANGUAGES.includes(preferredLanguage as Language)) {
     return { ok: false, code: 'INVALID_LANGUAGE' };
   }
@@ -144,7 +142,7 @@ export function validateRegistration(
 
 /**
  * What an account created by sign-up records about the consents: which terms
- * the user agreed to, and when they confirmed being 18 or older (#174).
+ * the user agreed to, and when they confirmed being 18 or older.
  * Only called once `validateRegistration` has accepted both.
  */
 export function consentsAtSignUp(now: Date): {
