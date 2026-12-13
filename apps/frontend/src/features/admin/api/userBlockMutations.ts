@@ -38,7 +38,7 @@ function useUserBlockMutation<TInput, TResult>(send: (input: TInput) => Promise<
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (input: TInput) => withRefusal(() => send(input)),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: [...adminKeys.all(), "user"] }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: adminKeys.userDetails() }),
   })
 }
 

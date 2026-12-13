@@ -40,8 +40,8 @@ function useEventModeration<TInput>(eventId: string, send: (input: TInput) => Pr
       Promise.all([
         queryClient.invalidateQueries({ queryKey: adminKeys.event(eventId) }),
         // Every page of every search of the list, and the users' event lists.
-        queryClient.invalidateQueries({ queryKey: [...adminKeys.all(), "events"] }),
-        queryClient.invalidateQueries({ queryKey: [...adminKeys.all(), "user"] }),
+        queryClient.invalidateQueries({ queryKey: adminKeys.eventLists() }),
+        queryClient.invalidateQueries({ queryKey: adminKeys.userDetails() }),
       ]),
   })
 }
