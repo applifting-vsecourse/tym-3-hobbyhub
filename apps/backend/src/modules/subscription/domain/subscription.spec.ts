@@ -16,7 +16,7 @@ import {
   teaserHiddenUntil,
 } from './subscription';
 
-// #297, ADR-0032.
+// ADR-0032.
 
 const NOW = new Date('2030-01-15T12:00:00Z');
 const later = (ms: number): Date => new Date(NOW.getTime() + ms);
@@ -178,7 +178,7 @@ describe('checkoutViolations', () => {
     ).toEqual(['ALREADY_SUBSCRIBED']);
   });
 
-  // Review #310: the hourly job has not marked it expired yet, or a renewal
+  // The hourly job has not marked it expired yet, or a renewal
   // got stuck pending; premium does not run, so it can be bought.
   it('lets someone buy whose period ended while still marked active', () => {
     expect(
@@ -256,7 +256,7 @@ describe('cardChangeViolations', () => {
   });
 });
 
-// #309, ADR-0042.
+// ADR-0042.
 describe('isEndingNoticeDue', () => {
   const cancelled = (
     extra: Partial<Subscription> & { endingNoticeFor?: Date | null } = {},
@@ -308,7 +308,7 @@ describe('isEndingNoticeDue', () => {
   });
 });
 
-// #303, ADR-0041.
+// ADR-0041.
 describe('teaserHiddenUntil', () => {
   it('shows the offer to someone who never closed it', () => {
     expect(teaserHiddenUntil(null, NOW)).toBeNull();

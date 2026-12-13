@@ -22,7 +22,7 @@ const errorMessageOf = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
 
 /**
- * #297, ADR-0032 (ADR-0021): every hour, and on start, charges the next month
+ * ADR-0032 (ADR-0021): every hour, and on start, charges the next month
  * of the subscriptions that end within the hour, so premium never drops out
  * between two periods. A failed charge ends the renewals; premium still runs
  * to the end of what was paid. Cancelled subscriptions that ran out, and
@@ -99,7 +99,7 @@ export class SubscriptionRenewalsService implements OnApplicationBootstrap {
     }
   }
 
-  // #309, ADR-0042: premium of a cancelled subscription ends within days;
+  // ADR-0042: premium of a cancelled subscription ends within days;
   // each owner is told once per period. A closed account hears nothing. The
   // notice is marked before it is written: told at most once, never twice.
   private async noticeEndings(now: Date): Promise<void> {
@@ -193,11 +193,11 @@ export class SubscriptionRenewalsService implements OnApplicationBootstrap {
         currency: payment.currency,
       });
     }
-    // #309: told only by the pass that decided it.
+    // Told only by the pass that decided it.
     if (decided === 'APPLIED') {
       if (charge.outcome === 'SUCCEEDED') {
         // The period the decision wrote: no read that could fail after the
-        // money was taken (review of #341).
+        // money was taken.
         await this.notifications.notifyPremium({
           type: 'PREMIUM_RENEWED',
           owner: { id: candidate.userId },

@@ -14,7 +14,7 @@ export const REFUND_RETRY_AFTER_MS = 10 * 60 * 1000;
 const errorMessageOf = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
 
-// #297, ADR-0032: returns payments that went through but pay for nothing — a
+// ADR-0032: returns payments that went through but pay for nothing — a
 // card verification, a second checkout for a period paid already, a renewal
 // the user cancelled while it was charged. A payment waits as REFUND_PENDING
 // until the gateway takes the refund; one the gateway refused is tried again

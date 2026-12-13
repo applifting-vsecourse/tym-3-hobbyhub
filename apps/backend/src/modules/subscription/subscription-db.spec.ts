@@ -1,4 +1,4 @@
-// #297, ADR-0032: subscriptions and payments against a real PostgreSQL: the
+// ADR-0032: subscriptions and payments against a real PostgreSQL: the
 // CHECK constraints of the migration, a payment decided only once, the
 // renewal claimed only once, and the single source of truth. On request:
 //   DB_TESTS=1 pnpm backend test subscription-db
@@ -21,7 +21,7 @@ import {
 
 const describeDb = process.env.DB_TESTS ? describe : describe.skip;
 
-describeDb('subscriptions in the database (#297)', () => {
+describeDb('subscriptions in the database', () => {
   const prisma = new PrismaService();
   const repository = new SubscriptionRepository(prisma);
   const premium = new PremiumStatus(prisma);
@@ -29,7 +29,7 @@ describeDb('subscriptions in the database (#297)', () => {
   const userIds: string[] = [];
 
   afterEach(async () => {
-    // A payment outlives its user (#307, ADR-0036), so it goes first.
+    // A payment outlives its user (ADR-0036), so it goes first.
     await prisma.payment.deleteMany({ where: { userId: { in: userIds } } });
     await prisma.user.deleteMany({ where: { id: { in: userIds } } });
     userIds.length = 0;
@@ -181,7 +181,7 @@ describeDb('subscriptions in the database (#297)', () => {
       await expect(repository.listPayments(userId)).resolves.toHaveLength(1);
     });
 
-    // Review of #340: the result of paying for a topping, brought to /premium,
+    // The result of paying for a topping, brought to /premium,
     // is not decided as a payment for premium.
     it('does not find a payment for topping an event', async () => {
       const userId = await aUser();
@@ -229,7 +229,7 @@ describeDb('subscriptions in the database (#297)', () => {
       await expect(repository.findSubscription(other)).resolves.toBeNull();
     });
 
-    // Review #310: two tabs, both paid; the second adds no month.
+    // Two tabs, both paid; the second adds no month.
     it('marks a second checkout for refund instead of adding a month', async () => {
       const userId = await aUser();
       const [first, second] = [
@@ -314,7 +314,7 @@ describeDb('subscriptions in the database (#297)', () => {
       await expect(repository.listPayments(userId)).resolves.toHaveLength(1);
     });
 
-    // Review of #341: the subscription stopped renewing while the new card
+    // The subscription stopped renewing while the new card
     // was being paid for; the old card stays and nothing says it changed.
     it('saves no card for a subscription that no longer renews', async () => {
       const userId = await aUser();
@@ -356,7 +356,7 @@ describeDb('subscriptions in the database (#297)', () => {
       const base = { userId, amount: 100, currency: 'CZK', decidedAt: now };
       await expect(
         prisma.payment.create({
-          // Without a period, which only a payment for premium has (#299),
+          // Without a period, which only a payment for premium has,
           // so only the rule under test refuses it.
           data: {
             ...base,
@@ -435,7 +435,7 @@ describeDb('subscriptions in the database (#297)', () => {
       });
     });
 
-    // Review #310: cancelled between the claim and the charge's result.
+    // Cancelled between the claim and the charge's result.
     it('keeps a cancellation made while the renewal was charged, and refunds it', async () => {
       const userId = await aUser();
       await pay(userId, await pendingPayment(userId));
@@ -460,7 +460,7 @@ describeDb('subscriptions in the database (#297)', () => {
     });
   });
 
-  // #309, ADR-0042: a cancelled subscription is told once per period end.
+  // ADR-0042: a cancelled subscription is told once per period end.
   describe('telling of the end of premium', () => {
     const DAY = 24 * 60 * 60 * 1000;
     const aSubscription = async (

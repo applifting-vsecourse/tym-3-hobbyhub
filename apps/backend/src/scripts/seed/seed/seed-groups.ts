@@ -109,7 +109,7 @@ const EXAMPLE_GROUPS: ExampleGroup[] = [
     members: [3],
   },
   {
-    // Cancelled groups stay out of every list (F-07.8).
+    // Cancelled groups stay out of every list.
     name: 'Zimní plavání v Podolí',
     activity: 'Plavání',
     description: 'Otužování skončilo s jarem.',

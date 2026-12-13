@@ -19,15 +19,15 @@ import { APIError } from 'better-auth/api';
 
 export const ADMIN_AUTH_BASE_PATH = '/api/admin-auth';
 
-// Like the users' F-03.5 cooldown, counted apart from it: the reset e-mail is
+// Like the users' cooldown, counted apart from it: the reset e-mail is
 // critical and skips the per-recipient cap (ADR-0018), so without this only
 // the per-IP cap would stop a flood to one administrator's address.
 const adminPasswordResetCooldown = new ResendCooldown();
 
-// ADR-0010, #238: the administrator's sign-in, a second BetterAuth instance on
+// ADR-0010: the administrator's sign-in, a second BetterAuth instance on
 // its own tables, cookie and path. Nothing here touches `User`: an admin
 // session never opens the users' endpoints, a user session never opens the
-// administration. MFA (#70) is the `twoFactor` plugin on this instance.
+// administration. MFA is the `twoFactor` plugin on this instance.
 //
 // `emailOutbox` is missing only where nothing is e-mailed (`admin:create`).
 export const createAdminAuth = (
@@ -100,7 +100,7 @@ export const createAdminAuth = (
     advanced: {
       cookiePrefix: 'hobbyhub-admin',
     },
-    // The users' F-03.4 limit, in a table of its own: the limiter keys on IP
+    // The users' sign-in limit, in a table of its own: the limiter keys on IP
     // and path, and the paths are the same as the users'.
     rateLimit: {
       enabled: true,
@@ -110,7 +110,7 @@ export const createAdminAuth = (
       max: 100,
       customRules: {
         '/sign-in/email': { window: 15 * 60, max: 5 },
-        // Like the users' F-03.5 caps.
+        // Like the users' caps.
         '/request-password-reset': { window: 60, max: 30 },
         '/reset-password': { window: 15 * 60, max: 10 },
       },
