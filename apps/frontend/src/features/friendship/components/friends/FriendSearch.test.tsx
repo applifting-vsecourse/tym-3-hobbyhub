@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import { renderWithRouter } from "@/test/renderWithRouter"
 
 import type { FriendSearchItem } from "@/features/friendship/api/friendshipSchemas"
-import { FriendSearch } from "@/features/friendship/components/FriendSearch"
+import { FriendSearch } from "@/features/friendship/components/friends/FriendSearch"
 
 const { get, post } = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }))
 vi.mock("@/lib/api-client", async (importOriginal) => ({

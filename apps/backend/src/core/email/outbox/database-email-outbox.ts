@@ -1,3 +1,4 @@
+import { Prisma } from '@/generated/prisma/client';
 import { Injectable } from '@nestjs/common';
 import { OutgoingEmail } from './email-delivery';
 import { EmailDeliveryRepository } from './email-delivery.repository';
@@ -9,8 +10,11 @@ import { EmailOutbox } from './email-outbox.interface';
 export class DatabaseEmailOutbox implements EmailOutbox {
   constructor(private readonly repository: EmailDeliveryRepository) {}
 
-  enqueue(emails: readonly OutgoingEmail[], now = new Date()): Promise<void> {
-    return this.repository.createMany(emails, now);
+  enqueue(
+    emails: readonly OutgoingEmail[],
+    tx?: Prisma.TransactionClient,
+  ): Promise<void> {
+    return this.repository.createMany(emails, new Date(), tx);
   }
 
   withdraw(notificationIds: readonly string[]): Promise<void> {

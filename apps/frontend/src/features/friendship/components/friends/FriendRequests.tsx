@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button"
 import { useNow } from "@/hooks/useNow"
 
 import { receivedFriendRequestsQueryOptions } from "@/features/friendship/api/friendshipQueryOptions"
-import { FriendRequestCard } from "@/features/friendship/components/FriendRequests/FriendRequestCard"
+import { FriendRequestCard } from "@/features/friendship/components/friends/FriendRequests/FriendRequestCard"
 
 type FriendRequestsProps = {
   /** Injectable so "před 5 min" is stable in tests. */

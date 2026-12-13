@@ -36,6 +36,11 @@ describe("notificationText", () => {
     ],
     ["a request to join a group", inGroup(), "Honza_K žádá o členství ve skupině Florbalisté"],
     [
+      "an invitation to a group",
+      inGroup({ type: "GROUP_INVITATION" }),
+      "Honza_K vás zve do skupiny Florbalisté",
+    ],
+    [
       "an approved request",
       aNotification({ type: "REQUEST_DECIDED", decision: "APPROVED" }),
       "Tvoje žádost o účast na akci Čtvrteční florbal byla schválena",
@@ -303,6 +308,13 @@ describe("notificationTarget", () => {
     expect(notificationTarget(aNotification({ type: "EVENT_REMINDER" }))).toEqual({
       kind: "event",
       eventId: "e1",
+    })
+  })
+
+  it("sends the invited person to the group, where they answer", () => {
+    expect(notificationTarget(inGroup({ type: "GROUP_INVITATION" }))).toEqual({
+      kind: "group",
+      groupId: "g1",
     })
   })
 

@@ -8,8 +8,8 @@ import { Button } from "@/components/ui/button"
 import { sendFriendRequestErrorKey } from "@/features/friendship/api/friendshipRequests"
 import type { FriendRelation } from "@/features/friendship/api/friendshipSchemas"
 import { FriendRequestDecision } from "@/features/friendship/components/FriendRequestDecision"
+import { WithdrawFriendRequest } from "@/features/friendship/components/relation/WithdrawFriendRequest"
 import { RemoveFriend } from "@/features/friendship/components/RemoveFriend"
-import { WithdrawFriendRequest } from "@/features/friendship/components/WithdrawFriendRequest"
 import { useSendFriendRequest } from "@/features/friendship/hooks/useSendFriendRequest"
 
 type FriendRelationActionProps = {

@@ -2,10 +2,10 @@ import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
 import type { FriendListSort } from "@/features/friendship/api/friendshipSchemas"
-import { FriendRequests } from "@/features/friendship/components/FriendRequests"
-import { FriendSearch } from "@/features/friendship/components/FriendSearch"
-import { FriendsList } from "@/features/friendship/components/FriendsList"
-import { FriendsTabs } from "@/features/friendship/components/FriendsTabs"
+import { FriendRequests } from "@/features/friendship/components/friends/FriendRequests"
+import { FriendSearch } from "@/features/friendship/components/friends/FriendSearch"
+import { FriendsList } from "@/features/friendship/components/friends/FriendsList"
+import { FriendsTabs } from "@/features/friendship/components/friends/FriendsTabs"
 import type { FriendsTab } from "@/features/friendship/lib/friendsSearch"
 
 type FriendsSectionProps = {

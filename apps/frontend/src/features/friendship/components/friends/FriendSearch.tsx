@@ -12,7 +12,7 @@ import {
   FRIEND_SEARCH_MAX_LENGTH,
   FRIEND_SEARCH_MIN_LENGTH,
 } from "@/features/friendship/api/friendshipSchemas"
-import { FriendSearchCard } from "@/features/friendship/components/FriendSearch/FriendSearchCard"
+import { FriendSearchCard } from "@/features/friendship/components/friends/FriendSearch/FriendSearchCard"
 
 type FriendSearchProps = {
   /** The text in the address (`?q=`): what is searched. */
