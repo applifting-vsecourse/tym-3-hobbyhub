@@ -1,8 +1,8 @@
+import { EVENT_PARTICIPANTS_LIMIT } from '@/modules/event/domain/event';
 import {
   ExternalGroupDto,
   ExternalGroupsField,
-} from '@/modules/event/controllers/dto/external-group.dto';
-import { EVENT_PARTICIPANTS_LIMIT } from '@/modules/event/domain/event';
+} from '@/shared/dto/external-group.dto';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { IsInt, Max, Min, ValidateIf } from 'class-validator';
 

@@ -738,6 +738,21 @@ describe('NotificationsService', () => {
       expect(emails.queueFor).toHaveBeenCalledWith(['n1', 'n2']);
     });
 
+    // #371: a request asked again right after withdrawing one.
+    it('stay out when the request asks for none, the bell does not', async () => {
+      const { repository, emails, service } = setup();
+      repository.createForRecipients.mockResolvedValue(['n1']);
+
+      await service.notifyNewParticipationRequest({
+        event: { id: 'e1', organizerIds: ['organizer'] },
+        applicant: { id: 'applicant' },
+        withEmail: false,
+      });
+
+      expect(repository.createForRecipients).toHaveBeenCalled();
+      expect(emails.queueFor).not.toHaveBeenCalled();
+    });
+
     it('failing to queue leaves the notifications and the change alone', async () => {
       const { emails, service } = setup();
       emails.queueFor.mockRejectedValue(new Error('outbox down'));

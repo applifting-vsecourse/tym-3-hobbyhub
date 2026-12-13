@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 
 import { ROUTES } from "@/app/routes"
-import { RatingScore } from "@/components/hobbyhub/RatingScore"
+import { RatingScore } from "@/components/hobbyhub/rating/RatingScore"
 import { RATING_MIN_COUNT_TO_SHOW, type UserRatingScores } from "@/lib/ratingScore"
 
 type ProfileRatingsProps = {

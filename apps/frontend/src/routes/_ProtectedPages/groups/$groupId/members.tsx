@@ -13,7 +13,7 @@ import { HTTPError } from "@/lib/api-client"
 
 import { activityName } from "@/features/activity/activityName"
 import { useSession } from "@/features/auth/hooks/useSession"
-import { MemberFriendship } from "@/features/friendship/components/MemberFriendship"
+import { MemberFriendship } from "@/features/friendship/components/relation/MemberFriendship"
 import { groupMembershipQueryOptions } from "@/features/group/api/groupMembershipQueryOptions"
 import { groupQueryOptions } from "@/features/group/api/groupQueryOptions"
 import { hasGroupAdminRights } from "@/features/group/api/groupSchemas"
@@ -21,10 +21,10 @@ import {
   groupMembersQueryOptions,
   pendingMembershipRequestsQueryOptions,
 } from "@/features/group/api/membershipRequestQueryOptions"
-import { GroupManageTabs } from "@/features/group/components/GroupManageTabs"
-import { GroupMemberList } from "@/features/group/components/GroupMemberList"
-import { GroupSummary } from "@/features/group/components/GroupSummary"
-import { MembershipRequestList } from "@/features/group/components/MembershipRequestList"
+import { GroupManageTabs } from "@/features/group/components/manage/GroupManageTabs"
+import { GroupMemberList } from "@/features/group/components/manage/GroupMemberList"
+import { GroupSummary } from "@/features/group/components/manage/GroupSummary"
+import { MembershipRequestList } from "@/features/group/components/manage/MembershipRequestList"
 
 const membersSearchSchema = z.object({
   // "Členové" is the default and has no param; anything unknown falls back to it.

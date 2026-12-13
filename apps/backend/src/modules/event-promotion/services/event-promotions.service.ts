@@ -322,7 +322,7 @@ export class EventPromotionsService {
     eventId: string,
   ): Promise<{ event: Event; audience: PromotionAudience }> {
     const { organizerIds } = await this.events.getOrganizedEvent(eventId, user);
-    const event = await this.events.getEventOfOrganizer(user, eventId);
+    const event = await this.events.getEventOfMainOrganizer(user, eventId);
     // A block either way, with any of the organizers: the event does not exist
     // for one side, and the other does not want to hear of it (#239, #65).
     const apart = await Promise.all(

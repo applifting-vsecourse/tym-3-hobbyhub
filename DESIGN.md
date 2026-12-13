@@ -8,7 +8,7 @@ These are rules, not suggestions. When a rule and a "nicer looking" idea disagre
 
 **Tokens live in `apps/frontend/src/styles/global.css`.** That file is the only source of truth for colour, type, radius, shadows and motion; its values come from the Figma file _HobbyHub – návrh designu_ (pages _Design system_ and _Komponenty_). This file says how to _use_ them. When Figma and the tokens disagree, change the tokens — never patch a value in a component.
 
-**Domain components live in `apps/frontend/src/components/hobbyhub/`** (seats, roster, event cards, pins, loaders…). Build screens from them and from `components/ui`; don't re-draw a seat or a roster in a feature folder. Every token and component is shown on the `/design-system` page — add new ones there too.
+**Domain components live in `apps/frontend/src/components/hobbyhub/`** (seats, roster, event cards, pins, loaders…), in topic folders such as `seats/`, `cards/`, `map/`, `filters/` and `premium/`. Build screens from them and from `components/ui`; don't re-draw a seat or a roster in a feature folder. Every token and component is shown on the `/design-system` page — add new ones there too.
 
 ## Colour
 

@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 
-import { GroupRow } from "@/components/hobbyhub/GroupRow"
+import { GroupRow } from "@/components/hobbyhub/cards/GroupRow"
 
 import type { Group, GroupRole } from "@/features/group/api/groupSchemas"
 

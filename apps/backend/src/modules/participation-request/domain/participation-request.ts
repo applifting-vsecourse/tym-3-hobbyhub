@@ -222,6 +222,28 @@ export const joinRuleViolations = (
   return violations;
 };
 
+// #371, ADR-0013: how long after withdrawing a request a new one on the same
+// event goes without an e-mail to the organizers. Asking, withdrawing and
+// asking again would otherwise e-mail every organizer each round, from the
+// shared daily budget of e-mails (ADR-0018).
+export const REQUEST_AGAIN_QUIET_HOURS = 6;
+const REQUEST_AGAIN_QUIET_MS = REQUEST_AGAIN_QUIET_HOURS * 60 * 60 * 1000;
+
+// #371: whether a new request e-mails the organizers, given the applicant's
+// earlier requests on the event. Not within the quiet hours of a withdrawal:
+// the organizers were e-mailed about the request withdrawn. The bell tells
+// them either way.
+export const emailsOrganizersOfNewRequest = (
+  requests: Pick<ParticipationRequest, 'status' | 'decidedAt'>[],
+  now: Date,
+): boolean =>
+  !requests.some(
+    (request) =>
+      request.status === 'WITHDRAWN' &&
+      request.decidedAt !== null &&
+      now.getTime() - request.decidedAt.getTime() < REQUEST_AGAIN_QUIET_MS,
+  );
+
 // F-05.7: whether the organizer may decide the request now. Requests are
 // decided until the event starts, the boundary of asking too. Approval takes a
 // seat, so a full event can only reject.

@@ -11,8 +11,8 @@ import { activityName } from "@/features/activity/activityName"
 import { genderSchema } from "@/features/partner/api/partnerSchemas"
 import type { RenderSafety } from "@/features/partner/components/PartnerDeck"
 import { PartnerFinder } from "@/features/partner/components/PartnerFinder"
+import { PartnerOfferSheet } from "@/features/premium/components/PartnerOfferSheet"
 import { PremiumBenefits } from "@/features/premium/components/PremiumBenefits"
-import { PartnerOfferSheet } from "@/features/premium/components/PremiumFeatureOffers"
 import {
   clearPremiumReturn,
   hasPaid,

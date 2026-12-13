@@ -67,11 +67,15 @@ pnpm check-all                     # lint + type-check + tests + builds (what CI
 pnpm backend test                  # backend unit tests (jest)
 pnpm frontend test:ci              # frontend component tests (vitest)
 pnpm backend prisma:migrations:run # create + apply a migration after schema changes
-scripts/rebase-migrations.sh <n>   # squash branch-only migrations into one against main
+scripts/rebase-migrations.sh       # move branch-only migrations after main's, then verify
 pnpm backend prisma:studio         # browse/edit the database
 pnpm backend seed                  # re-seed the database
 pnpm dev:down                      # stop the database container
 ```
+
+## Merging to `main`
+
+A pull request needs one approval, a green `verify` check and a branch up to date with `main`; GitHub enforces it and the `review-PR` skill follows it.
 
 ## Deployment
 
@@ -88,7 +92,7 @@ Two things worth knowing:
 
 - **You set exactly two URLs**, `BACKEND_URL` and `FRONTEND_URL`. The backend uses them for CORS, BetterAuth trusted origins and password-reset links; the frontend's API URL is derived from `BACKEND_URL`. Point them at the real domains or the backend rejects the browser.
 - **The frontend bakes its API URL in at build time** (`VITE_*` are build args, not runtime env), so changing `BACKEND_URL` needs a rebuild, not just a restart.
-- **E-mail settings come from GitHub, not Coolify.** Coolify's variables are fixed by the course, so `deploy.yml` bakes them into the backend image: repository variables `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_FROM` and secrets `SMTP_USERNAME`, `SMTP_PASSWORD` (Settings → Secrets and variables → Actions). Without `SMTP_HOST` the backend only logs e-mails. Anyone who can pull the image can read the password. **Google sign-in** works the same way: the repository variable `GOOGLE_CLIENT_ID` and the secret `GOOGLE_CLIENT_SECRET` come from GitHub (without them Google sign-in is off). In Google Cloud Console the OAuth client needs `https://<backend domain>/api/auth/callback/google` as a redirect URI and the frontend's address as an authorized JavaScript origin, and the consent screen has to be published (Audience → Publish app) for anyone to sign in.
+- **E-mail settings come from GitHub, not Coolify.** Coolify's variables are fixed by the course, so `deploy.yml` bakes them into the backend image: repository variables `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_FROM` and secrets `SMTP_USERNAME`, `SMTP_PASSWORD` (Settings → Secrets and variables → Actions). Without `SMTP_HOST` the backend only logs e-mails. Anyone who can pull the image can read the password. **Google sign-in** works the same way: the repository variable `GOOGLE_CLIENT_ID` and the secret `GOOGLE_CLIENT_SECRET` come from GitHub (without them Google sign-in is off). In Google Cloud Console the OAuth client needs `https://<backend domain>/api/auth/callback/google` as a redirect URI and the frontend's address as an authorized JavaScript origin, and the consent screen has to be published (Audience → Publish app) for anyone to sign in. **Payments** too: with the secret `STRIPE_SECRET_KEY` (a Stripe test-mode key, `sk_test_…`) the app pays through Stripe Checkout, without it through the mock gateway; a live key stops the backend from starting ([ADR-0045](docs/adr/adr-0045.md)).
 - **Production migrates but does not seed** — the container runs `prisma migrate deploy` then starts. A fresh deployment has an empty database, so the first account is created through the sign-up form. The lookup tables (activities, levels, cancellation reasons) are data migrations, so they are there from the first deployment; demo events and groups for testing come from a one-off data migration too (issue #120), attached to whoever has signed up by then.
 
 ## When something goes wrong

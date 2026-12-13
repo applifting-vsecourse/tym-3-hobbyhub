@@ -9,6 +9,7 @@ import {
   canSeeEvent,
   CreateEventData,
   Event,
+  EVENT_IMAGE_MAX_BYTES,
   EventAttendee,
   EventChangeViolation,
   eventChangeViolations,
@@ -54,6 +55,10 @@ import {
 } from '@/shared/admin-auth/domain/administration';
 import { Identity } from '@/shared/auth/domain/identity';
 import { emailNotVerifiedException } from '@/shared/auth/errors/email-not-verified.exception';
+import {
+  COVER_MAX_SIDE_PX,
+  normalizeImage,
+} from '@/shared/image/normalize-image';
 import { premiumRequiredException } from '@/shared/premium/premium-required.exception';
 import { PremiumStatus } from '@/shared/premium/premium-status';
 import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
@@ -199,7 +204,7 @@ export class EventsService {
       );
     }
     return this.eventRepository.createPublishedEvent({
-      ...data,
+      ...(await this.withNormalizedImage(data)),
       // F-05.1: the organizer is whoever is signed in, never the request body.
       organizerId: user.id,
       publishedAt: now,
@@ -262,13 +267,14 @@ export class EventsService {
     }
   }
 
-  // F-05.10: only the organizer changes an event, and only until it starts.
+  // F-05.10: any of the organizers changes an event (ADR-0005), and only
+  // until it starts.
   async updateEvent(
     user: Identity,
     id: string,
     data: UpdateEventData,
   ): Promise<Event> {
-    const event = await this.getEventOfOrganizer(user, id);
+    const event = await this.getManagedEvent(user, id);
     const now = new Date();
     const violations = [
       ...eventChangeViolations(
@@ -302,7 +308,11 @@ export class EventsService {
       );
     }
     // The write repeats the checks that other requests can change meanwhile.
-    const result = await this.eventRepository.updateEvent(id, data, now);
+    const result = await this.eventRepository.updateEvent(
+      id,
+      await this.withNormalizedImage(data, event.imageUrl),
+      now,
+    );
     if (!result.ok) {
       throw new BadRequestException(
         CHANGE_VIOLATION_MESSAGES[result.violation],
@@ -340,7 +350,8 @@ export class EventsService {
     id: string,
     data: CancelEventData,
   ): Promise<Event> {
-    const event = await this.getEventOfOrganizer(user, id);
+    // ADR-0005: only the main organizer calls an event off.
+    const event = await this.getEventOfMainOrganizer(user, id);
     const now = new Date();
     const violations = eventChangeViolations(event, { kind: 'cancel' }, now);
     if (violations.length > 0) {
@@ -482,11 +493,13 @@ export class EventsService {
     return this.getEvent(id);
   }
 
-  // The event for its organizer to read or change; anyone else is refused.
-  async getEventOfOrganizer(user: Identity, id: string): Promise<Event> {
-    const event = await this.getEvent(id);
+  // ADR-0005: the whole event for what only its main organizer does (cancel,
+  // top, promote). Anyone who does not organize it gets the same 404 as for a
+  // missing event; a co-organizer, who sees the event anyway, is refused.
+  async getEventOfMainOrganizer(user: Identity, id: string): Promise<Event> {
+    const event = await this.getManagedEvent(user, id);
     if (event.organizerId !== user.id) {
-      throw new ForbiddenException('Only the organizer can manage the event');
+      throw new ForbiddenException('Only the main organizer can do this');
     }
     return event;
   }
@@ -495,6 +508,30 @@ export class EventsService {
     const event = await this.eventRepository.getEventById(id);
     if (!event) throw new NotFoundException('Event not found');
     return event;
+  }
+
+  // #370: the photo is stored as the server decoded and wrote it, not as the
+  // client sent it; an id of one of the app's covers passes as it is. The
+  // photo the event already has is left alone: the edit form sends it back
+  // with every change, and writing it again would wear it down each time.
+  private async withNormalizedImage<T extends { imageUrl?: string | null }>(
+    data: T,
+    current: string | null = null,
+  ): Promise<T> {
+    if (!data.imageUrl || data.imageUrl === current) return data;
+    const result = await normalizeImage(
+      data.imageUrl,
+      COVER_MAX_SIDE_PX,
+      EVENT_IMAGE_MAX_BYTES,
+    );
+    if (!result.ok) {
+      throw new BadRequestException(
+        result.violation === 'IMAGE_TOO_LARGE'
+          ? 'The photo is too large'
+          : 'The photo is not a valid WebP image',
+      );
+    }
+    return { ...data, imageUrl: result.image };
   }
 
   // #215: the ids of the landing rows, one list per selection and in its
@@ -510,7 +547,13 @@ export class EventsService {
       selections.map((selection) =>
         this.eventRepository
           .getLandingEventIds(now, selection, hidden, viewer?.id)
-          .catch((): null => null),
+          .catch((error: unknown) => {
+            this.logger.error(
+              `Landing row (order ${selection.order}) failed`,
+              error instanceof Error ? error.stack : String(error),
+            );
+            return null;
+          }),
       ),
     );
   }
