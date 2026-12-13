@@ -1,4 +1,4 @@
-// #215: the rows of the landing page. Plain TypeScript: no Nest, no Prisma,
+// The rows of the landing page. Plain TypeScript: no Nest, no Prisma,
 // no HTTP.
 
 import type {

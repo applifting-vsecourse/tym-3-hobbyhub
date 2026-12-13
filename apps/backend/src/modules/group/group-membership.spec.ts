@@ -1,4 +1,4 @@
-// Handing a group over (F-07.3b) against a real PostgreSQL, because it hangs
+// Handing a group over against a real PostgreSQL, because it hangs
 // on the `group_membership_one_owner_key` partial unique index: the old owner
 // must be demoted before the new one is promoted. It only runs on request:
 //   DB_TESTS=1 pnpm backend test group-membership
@@ -146,7 +146,7 @@ describeDb('group membership', () => {
     ).resolves.toBeNull();
   });
 
-  // #366: the write matches the role the service saw. A removal decided for a
+  // The write matches the role the service saw. A removal decided for a
   // plain member must not delete the one who became the owner meanwhile.
   describe('writes that match the role the service saw', () => {
     const ownerAndMember = async (): Promise<{

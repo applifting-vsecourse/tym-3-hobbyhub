@@ -34,16 +34,16 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 
-/** #225: a request just sent, and whether its recipient is to be told (#228). */
+/** A request just sent, and whether its recipient is to be told. */
 export type SentFriendRequest = {
   relation: FriendRelation;
   /** False past the limit of requests from the same sender within an hour. */
   notifyRecipient: boolean;
 };
 
-// #227, #225, #228, ADR-0026: what other modules ask about friendships,
-// searching people, sending a request, withdrawing it and deciding it. #226
-// adds the list of friends, removing a friend and which friends let friends
+// ADR-0026: what other modules ask about friendships,
+// searching people, sending a request, withdrawing it and deciding it; the
+// list of friends, removing a friend and which friends let friends
 // see their events.
 @Injectable()
 export class FriendshipService {
@@ -55,7 +55,7 @@ export class FriendshipService {
   ) {}
 
   /**
-   * #215, ADR-0026: the friends whose upcoming events the person may see:
+   * ADR-0026: the friends whose upcoming events the person may see:
    * only those who allowed it. Blocking ends a friendship, so a blocked
    * person is never among them.
    */
@@ -63,7 +63,7 @@ export class FriendshipService {
     return this.friendshipRepository.listFriendsSharingUpcomingEvents(userId);
   }
 
-  /** #225: where the viewer stands with the other person, for their profile. */
+  /** Where the viewer stands with the other person, for their profile. */
   async relationBetween(
     viewerId: string,
     otherId: string,
@@ -77,7 +77,7 @@ export class FriendshipService {
   }
 
   /**
-   * #225: where the viewer stands with each of the people, in one go (the
+   * Where the viewer stands with each of the people, in one go (the
    * members of a group). Nobody has a relation with themselves.
    */
   async relationsWith(
@@ -98,10 +98,10 @@ export class FriendshipService {
   }
 
   /**
-   * #225: a page of people whose nickname contains the text, each with the
+   * A page of people whose nickname contains the text, each with the
    * viewer's relation to them. The text arrives trimmed and long enough, the
    * offset within the cap (the DTO). People blocked with the viewer either
-   * way (#239) are not found. The pages stop at `FRIEND_SEARCH_MAX_RESULTS`.
+   * way are not found. The pages stop at `FRIEND_SEARCH_MAX_RESULTS`.
    *
    * The three queries run one after another on purpose: the people found
    * depend on the blocks, the relations on the people found.
@@ -122,12 +122,12 @@ export class FriendshipService {
     const page = rows.slice(0, FRIEND_SEARCH_PAGE_SIZE);
     const hasMore = rows.length > FRIEND_SEARCH_PAGE_SIZE;
     const next = offset + FRIEND_SEARCH_PAGE_SIZE;
-    // Review of #225: no page past the cap, so nobody lists every user.
+    // No page past the cap, so nobody lists every user.
     const isLastAllowed = next >= FRIEND_SEARCH_MAX_RESULTS;
     const ids = page.map((row) => row.id);
     const [relations, premium] = await Promise.all([
       this.friendshipRepository.findRelationsWith(viewer.id, ids),
-      // #303, ADR-0041: the premium badge, for the whole page in one query.
+      // ADR-0041: the premium badge, for the whole page in one query.
       this.premium.premiumAmong(ids),
     ]);
     return {
@@ -144,11 +144,11 @@ export class FriendshipService {
   }
 
   /**
-   * #225: the signed-in person asks another to become friends. Refused to
+   * The signed-in person asks another to become friends. Refused to
    * oneself (400), to an account that does not exist or is blocked or deleted
    * (404), between friends and where a request already waits in either
    * direction (409). A rejected request does not stop a new one. Between a
-   * blocked pair (#239, ADR-0026) the answer is the same 404, so neither
+   * blocked pair (ADR-0026) the answer is the same 404, so neither
    * learns of the block.
    */
   async sendRequest(
@@ -195,7 +195,7 @@ export class FriendshipService {
       }
       throw error;
     }
-    // #228: the recipient is told, in the bell and by e-mail, unless the
+    // The recipient is told, in the bell and by e-mail, unless the
     // sender is over the limit; then the request waits silently in the tab
     // „Žádosti“ of the section Přátelé.
     const notifyRecipient = isFriendRequestNotified(earlierInWindow);
@@ -210,10 +210,10 @@ export class FriendshipService {
   }
 
   /**
-   * #225: the signed-in person takes back their pending request to the
+   * The signed-in person takes back their pending request to the
    * recipient. Refused to oneself (400); 409 when there is no pending request
    * from them (never sent, or decided meanwhile), so the client reloads the
-   * real state. The recipient's notification of it goes too (#228).
+   * real state. The recipient's notification of it goes too.
    */
   async withdrawRequest(
     sender: Identity,
@@ -234,9 +234,9 @@ export class FriendshipService {
   }
 
   /**
-   * #228: the requests waiting for the signed-in person, newest first, a page
+   * The requests waiting for the signed-in person, newest first, a page
    * at a time, with how many there are. Not from people blocked with them
-   * either way (review #257): deciding those ends in 404, as `checkDecidable`.
+   * either way: deciding those ends in 404, as `checkDecidable`.
    */
   async listReceivedRequests(
     recipient: Identity,
@@ -259,7 +259,7 @@ export class FriendshipService {
     };
   }
 
-  /** #228: how many requests wait for the signed-in person (the tab's number), the same ones. */
+  /** How many requests wait for the signed-in person (the tab's number), the same ones. */
   async countReceivedRequests(recipient: Identity): Promise<number> {
     return this.friendshipRepository.countReceivedRequests(
       recipient.id,
@@ -268,7 +268,7 @@ export class FriendshipService {
   }
 
   /**
-   * #228: the signed-in person accepts the pending request from the sender:
+   * The signed-in person accepts the pending request from the sender:
    * they become friends and the sender is told. Only the recipient decides,
    * and only a pending request: refused to oneself (400), from an account
    * that is blocked or deleted (404), and 409 when nothing waits (decided
@@ -300,7 +300,7 @@ export class FriendshipService {
   }
 
   /**
-   * #228: the signed-in person rejects the pending request from the sender.
+   * The signed-in person rejects the pending request from the sender.
    * Silent: the sender is told nothing and may ask again. Refused like
    * accepting.
    */
@@ -327,7 +327,7 @@ export class FriendshipService {
   ): Promise<void> {
     const violations = friendRequestViolations(senderId, recipient.id);
     if (violations.length > 0) throw new BadRequestException(violations);
-    // #239: like sending, nothing passes between a blocked pair, and the
+    // Like sending, nothing passes between a blocked pair, and the
     // answer is the one of an unknown account.
     const [isReachable, blocked] = await Promise.all([
       this.friendshipRepository.isReachable(senderId),
@@ -339,7 +339,7 @@ export class FriendshipService {
   }
 
   /**
-   * #239, ADR-0022: an administrator blocked the two from each other. Called
+   * ADR-0022: an administrator blocked the two from each other. Called
    * by the block's clean-up: the friendship ends and pending requests between
    * them are closed, quietly. Nobody is their own friend, so nothing to do.
    */
@@ -349,17 +349,17 @@ export class FriendshipService {
     now: Date = new Date(),
   ): Promise<void> {
     if (oneId === otherId) return;
-    // #228: the notifications of the closed requests go with them, in the
-    // repository's one transaction (review #257).
+    // The notifications of the closed requests go with them, in the
+    // repository's one transaction.
     await this.friendshipRepository.removeBlockedPair(oneId, otherId, now);
   }
 
   /**
-   * #226: a page of the signed-in person's friends in the order asked, with
-   * how many there are. Nobody blocked with them either way (#239): a block
-   * ends the friendship anyway, this keeps the list right while #65 lands.
+   * A page of the signed-in person's friends in the order asked, with
+   * how many there are. Nobody blocked with them either way: a block
+   * ends the friendship anyway, this keeps the list right meanwhile.
    */
-  /** #226: how many friends the list has (the tab's number), the same people. */
+  /** How many friends the list has (the tab's number), the same people. */
   async countFriends(user: Identity): Promise<number> {
     return this.friendshipRepository.countFriends(
       user.id,
@@ -390,7 +390,7 @@ export class FriendshipService {
   }
 
   /**
-   * #226: the signed-in person stops being friends with the other, for both
+   * The signed-in person stops being friends with the other, for both
    * of them. Silent: nobody is told. Refused to oneself (400). Already not
    * friends (removed from another window, a block) is the same success, so
    * the client only reloads; the other may be asked again afterwards.
@@ -406,7 +406,7 @@ export class FriendshipService {
   }
 
   /**
-   * #226: the viewer's friends who let friends see their events of the
+   * The viewer's friends who let friends see their events of the
    * period (the switches of ADR-0026), filtered in the database. The event
    * module asks this before it looks for events or names.
    */
@@ -421,7 +421,7 @@ export class FriendshipService {
   }
 
   /**
-   * #226: what the other person lets the viewer see of their events: their
+   * What the other person lets the viewer see of their events: their
    * switches when the two are friends, null otherwise (not friends, a pending
    * request only, oneself).
    */
@@ -433,8 +433,8 @@ export class FriendshipService {
     return this.friendshipRepository.findFriendVisibility(viewerId, otherId);
   }
 
-  // #239: the people blocked with the user either way: by an administrator
-  // (both ways), or (#65) by one of them. They do not find each other and no
+  // The people blocked with the user either way: by an administrator
+  // (both ways), or by one of them. They do not find each other and no
   // request goes between them.
   private async blockedWith(userId: string): Promise<string[]> {
     const [hiddenFor, hiddenFrom] = await Promise.all([

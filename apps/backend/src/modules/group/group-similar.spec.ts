@@ -1,4 +1,4 @@
-// The similar groups under a group's detail (#305) against a real PostgreSQL,
+// The similar groups under a group's detail against a real PostgreSQL,
 // because the rules of what is offered and the order by distance live in SQL.
 // Like group-list.spec.ts it only runs on request:
 //   DB_TESTS=1 pnpm backend test group-similar

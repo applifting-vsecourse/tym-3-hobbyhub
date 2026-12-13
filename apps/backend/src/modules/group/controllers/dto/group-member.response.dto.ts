@@ -38,7 +38,7 @@ export class GroupMemberResponseDto {
   }
 }
 
-// #225: a member in the list of members, with the viewer's friendship to them.
+// A member in the list of members, with the viewer's friendship to them.
 export class GroupMemberListItemResponseDto extends GroupMemberResponseDto {
   @ApiProperty({
     enum: FRIEND_RELATIONS,
