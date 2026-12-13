@@ -29,12 +29,12 @@ async function submit(path: string, { stars, comment }: RatingInput): Promise<Ra
   }
 }
 
-/** A participant rates the main organizer (#234). Final once sent. */
+/** A participant rates the main organizer. Final once sent. */
 export function rateOrganizer(eventId: string, input: RatingInput) {
   return submit(`events/${eventId}/ratings/organizer`, input)
 }
 
-/** The main organizer rates one participant (#235). Final once sent. */
+/** The main organizer rates one participant. Final once sent. */
 export function rateParticipant(eventId: string, participantId: string, input: RatingInput) {
   return submit(`events/${eventId}/ratings/participants/${participantId}`, input)
 }

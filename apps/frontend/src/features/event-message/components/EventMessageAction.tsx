@@ -22,7 +22,7 @@ import { useSendEventMessage } from "@/features/event-message/hooks/useSendEvent
 import { firstReason } from "@/features/event-message/lib/firstReason"
 
 /**
- * #329, ADR-0040: "Zpráva účastníkům" beside the participants: the organizer,
+ * ADR-0040: "Zpráva účastníkům" beside the participants: the organizer,
  * or a co-organizer, writes to the approved participants, all of them or a
  * few. When no message can go, the section says why instead of offering it.
  */

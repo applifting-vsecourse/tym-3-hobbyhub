@@ -20,7 +20,7 @@ beforeEach(() => {
   toastError.mockReset()
 })
 
-describe("FriendRequestDecision (#228)", () => {
+describe("FriendRequestDecision", () => {
   // In the tab „Žádosti“ the card of a blocked account leaves the list before
   // the failure is reported; the toast must come all the same.
   it("says the failure in a toast even when the buttons are gone by then", async () => {

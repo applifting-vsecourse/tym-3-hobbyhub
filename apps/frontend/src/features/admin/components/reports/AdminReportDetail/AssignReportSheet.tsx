@@ -27,7 +27,7 @@ const createAssignSchema = (t: TFunction) =>
   z.object({ administratorId: z.string().min(1, t("admin.reports.assign.pickRequired")) })
 
 /**
- * #240, #73: hands the report to an active colleague. The one who has it now
+ * Hands the report to an active colleague. The one who has it now
  * is left out; to take it over oneself there is the button on the page.
  */
 export function AssignReportSheet({

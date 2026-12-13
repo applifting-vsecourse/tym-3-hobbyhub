@@ -1,9 +1,9 @@
 import { z } from "zod"
 
-/** #329: the server's `EVENT_MESSAGE_MAX_LENGTH`, in characters (code points). */
+/** The server's `EVENT_MESSAGE_MAX_LENGTH`, in characters (code points). */
 export const EVENT_MESSAGE_MAX_LENGTH = 1000
 
-/** Why no message can go now, or why this one did not (#329); the server decides. */
+/** Why no message can go now, or why this one did not; the server decides. */
 export const eventMessageViolationSchema = z.enum([
   "EVENT_NOT_PUBLISHED",
   "EVENT_CANCELLED",

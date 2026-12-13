@@ -19,8 +19,8 @@ import { pendingRequestsQueryOptions } from "@/features/participation-request/ap
 import { EventParticipants } from "@/features/participation-request/components/EventParticipants"
 import { PARTICIPANTS_TABS } from "@/features/participation-request/components/ParticipantsTabs"
 
-// Which part of the page is open: the requests (F-05.7, F-05.6, the default)
-// or the participants, taken and given-back seats (F-05.6, F-06.4).
+// Which part of the page is open: the requests (the default)
+// or the participants, taken and given-back seats.
 const participantsSearchSchema = z.object({
   tab: z.enum(PARTICIPANTS_TABS).catch("requests"),
 })
@@ -113,7 +113,7 @@ function ParticipantsPage() {
               fillState: eventQuery.data.fillState,
             }}
             tab={tab}
-            // #329: a message to the people with a seat, beside the seats.
+            // A message to the people with a seat, beside the seats.
             tools={<EventMessageAction eventId={eventId} />}
             onChange={refreshEvents}
           />

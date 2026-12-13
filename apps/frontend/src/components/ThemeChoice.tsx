@@ -12,7 +12,7 @@ const THEMES = [
 ] as const
 
 /**
- * Vzhled (#215) — light, dark or as the system says, in the footer for
+ * Vzhled — light, dark or as the system says, in the footer for
  * everyone, a visitor included. It applies to this device only, like the
  * same choice in Nastavení.
  */

@@ -13,7 +13,7 @@ type RatingScoreProps = {
 }
 
 /**
- * A score (#236): stars, the average to tenths and how many ratings, e.g.
+ * A score: stars, the average to tenths and how many ratings, e.g.
  * "4,8 (23)". One graphic carrying numbers, so `role="img"` with the numbers
  * in its name. Without an average, "Zatím málo hodnocení".
  */

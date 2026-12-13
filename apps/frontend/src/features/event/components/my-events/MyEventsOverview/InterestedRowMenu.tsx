@@ -12,7 +12,7 @@ import {
 import type { InterestedEvent } from "@/features/event/api/myEventsSchemas"
 
 /**
- * #232: the row of an event still ahead may switch the watching for a free
+ * The row of an event still ahead may switch the watching for a free
  * seat: off while it is on, on while the server says it may be (full, and
  * nothing else keeps the person from asking to join).
  */
@@ -23,7 +23,7 @@ export function watchActionOf(event: InterestedEvent, now: Date): "watch" | "unw
 }
 
 /**
- * #231: what a saved event's row offers: taking it off the list, and #232
+ * What a saved event's row offers: taking it off the list, and
  * switching the watching for a free seat while the event is ahead.
  */
 export function InterestedRowMenu({

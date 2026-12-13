@@ -11,7 +11,7 @@ import { UserEvents } from "@/features/admin/components/users/AdminUserDetail/Us
 import { UserStatusBadge } from "@/features/admin/components/users/UserStatusBadge"
 import { useAdminFormat } from "@/features/admin/lib/format"
 
-/** #238: an account with its whole profile (visibility matrix: Superadmin). */
+/** An account with its whole profile (visibility matrix: Superadmin). */
 export function AdminUserDetail({ userId }: { userId: string }) {
   const { t } = useTranslation()
   const format = useAdminFormat()

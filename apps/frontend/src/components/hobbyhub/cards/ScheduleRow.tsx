@@ -28,19 +28,19 @@ type ScheduleRowProps = Capacity & {
   activity?: string
   /**
    * Who runs it and what it costs, e.g. "Pořádá Jana Nováková · 150 Kč". Only
-   * on a large screen (#224), where the row has room; a phone keeps it short.
+   * on a large screen, where the row has room; a phone keeps it short.
    */
   details?: string
   /** A state of the person on this event (`StatusBadge`). Narrow: at the end of the seats line; wide: under who runs it. */
   badge?: ReactNode
   /**
    * The caller puts a 44px menu over the narrow row's top right corner (Moje
-   * akce): the title leaves it room instead of running under it (#294).
+   * akce): the title leaves it room instead of running under it.
    */
   hasCornerMenu?: boolean
-  /** #300, #298: the gold crown after the title of a promoted or topped event. */
+  /** The gold crown after the title of a promoted or topped event. */
   isPromoted?: boolean
-  /** #301: the lock after the title of a private event, on its organizer's list. */
+  /** The lock after the title of a private event, on its organizer's list. */
   isPrivate?: boolean
   className?: string
 }
@@ -51,13 +51,13 @@ type ScheduleRowProps = Capacity & {
  * shadow; rows are separated by a hairline. The photo only appears where the
  * row is wide (below that it would just make every row taller).
  *
- * The row reads its own width (a container query), not the screen's (#224):
+ * The row reads its own width (a container query), not the screen's:
  * - Narrow (a phone, the list beside the map): the date column, then the texts
  *   with the seats, "chybí N" and the badge on one line under them. The title
- *   gets every pixel the date leaves, so a row stays about 100px tall (#294).
+ *   gets every pixel the date leaves, so a row stays about 100px tall.
  * - Wide (Moje akce on a computer): a grid — date and photo, what and where,
  *   who runs it and the person's state, and the seats in a column aligned to
- *   the right edge (#177). The same elements, placed by `display: contents`,
+ *   the right edge. The same elements, placed by `display: contents`,
  *   so nothing is rendered twice.
  */
 export function ScheduleRow({
@@ -129,7 +129,7 @@ export function ScheduleRow({
           <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1.5 @3xl:contents">
             {/* Wide: one width for every row and aligned to the right edge, so
               the seats and the word under them stay in one column whatever the
-              word says (#177). */}
+              word says. */}
             <div className="flex items-center gap-2 @3xl:col-start-4 @3xl:row-span-2 @3xl:row-start-1 @3xl:min-w-28 @3xl:flex-col @3xl:items-end @3xl:text-right">
               <SeatMeter
                 size="sm"

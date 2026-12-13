@@ -14,7 +14,7 @@ import { EventBadges } from "@/features/admin/components/events/EventBadges"
 import { EventModeration } from "@/features/admin/components/events/EventModeration"
 import { useAdminFormat } from "@/features/admin/lib/format"
 
-/** #238: the whole event, hidden and drafts too (visibility matrix: Superadmin). */
+/** The whole event, hidden and drafts too (visibility matrix: Superadmin). */
 export function AdminEventDetail({ eventId }: { eventId: string }) {
   const { t } = useTranslation()
   const format = useAdminFormat()

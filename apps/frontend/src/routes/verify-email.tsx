@@ -16,7 +16,7 @@ import { ResendVerification } from "@/features/auth/components/ResendVerificatio
 import { redirectTarget } from "@/features/auth/lib/redirect"
 import { currentPath } from "@/features/auth/lib/verifyEmailUrl"
 
-// F-03.2. The link in the verification e-mail ends here. BetterAuth adds
+// The link in the verification e-mail ends here. BetterAuth adds
 // `error` when the link did not work; `next` is the page the person came from.
 const verifyEmailSearchSchema = z.object({
   next: z.string().optional(),

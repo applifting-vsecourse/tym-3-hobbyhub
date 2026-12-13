@@ -14,7 +14,7 @@ type AdminReportsTableProps = {
 }
 
 /**
- * #240, #73: reports in the queue and in the details of a user or an event.
+ * Reports in the queue and in the details of a user or an event.
  * The first column leads to the report; the target has its own column.
  */
 export function AdminReportsTable({ label, rows }: AdminReportsTableProps) {

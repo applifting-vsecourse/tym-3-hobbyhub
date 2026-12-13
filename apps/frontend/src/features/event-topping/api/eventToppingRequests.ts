@@ -45,7 +45,7 @@ export const topEvent = (eventId: string) =>
     ),
   )
 
-/** #299: starts paying for one more topping; answers with the gateway's page. */
+/** Starts paying for one more topping; answers with the gateway's page. */
 export const startToppingCheckout = (eventId: string) =>
   withRefusals(async () =>
     toppingCheckoutSchema.parse(
@@ -53,7 +53,7 @@ export const startToppingCheckout = (eventId: string) =>
     ),
   )
 
-/** #299: hands over the result the gateway sent the user back with. */
+/** Hands over the result the gateway sent the user back with. */
 export const completeToppingCheckout = async (result: string) =>
   toppingCheckoutCompletionSchema.parse(
     await api.post("event-toppings/checkout/complete", { json: { result } }).json(),

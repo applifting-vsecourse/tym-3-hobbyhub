@@ -64,7 +64,7 @@ export function DiscoverTab({
   const navigate = route.useNavigate()
   // The bar and the panel speak the event list's filters; the ones a group does not have stay empty.
   const { filters: eventFilters } = filtersFromSearch(search)
-  // The radius is measured from the place picked in the filters (as on the event list, #261).
+  // The radius is measured from the place picked in the filters (as on the event list).
   const near = eventFilters.place
     ? {
         latitude: eventFilters.place.latitude,
@@ -120,7 +120,7 @@ export function DiscoverTab({
           />
         </Suspense>
       )}
-      // On a large screen the filters are open beside the list (#224).
+      // On a large screen the filters are open beside the list.
       filtersPanel={
         <EventFiltersPanel
           filters={eventFilters}

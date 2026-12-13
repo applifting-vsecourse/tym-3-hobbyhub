@@ -88,7 +88,7 @@ describe("useToggleEventInterest", () => {
     expect(queryClient.getQueryData<EventInterestState>(key)?.isSaved).toBe(false)
   })
 
-  // #232: the watching is a part of the saved row.
+  // The watching is a part of the saved row.
   it("stops the watching too when the event comes off the list", async () => {
     let answer: () => void = () => undefined
     removeEventInterest.mockReturnValue(

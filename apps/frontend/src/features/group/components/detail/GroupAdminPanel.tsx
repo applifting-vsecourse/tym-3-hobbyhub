@@ -9,7 +9,7 @@ type GroupAdminPanelProps = {
   pendingCount: number | undefined
 }
 
-/** What only the group's admins see on its page (F-07.3): the way to the requests. */
+/** What only the group's admins see on its page: the way to the requests. */
 export function GroupAdminPanel({ groupId, pendingCount }: GroupAdminPanelProps) {
   const { t } = useTranslation()
 

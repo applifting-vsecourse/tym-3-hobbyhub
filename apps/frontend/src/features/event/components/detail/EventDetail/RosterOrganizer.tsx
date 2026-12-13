@@ -16,7 +16,7 @@ type RosterOrganizerProps = {
 
 /**
  * Who runs it, with the organizer's own tools next to the way to the
- * requests above: everything about the people in one place (#224).
+ * requests above: everything about the people in one place.
  */
 export function RosterOrganizer({
   event,
@@ -46,7 +46,7 @@ export function RosterOrganizer({
             ),
           }}
         />
-        {/* #303, ADR-0041: no avatar here, so the medal of the badge alone. */}
+        {/* ADR-0041: no avatar here, so the medal of the badge alone. */}
         {event.isOrganizerPremium ? (
           <>
             {" "}

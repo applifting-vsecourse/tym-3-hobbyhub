@@ -7,7 +7,7 @@ import { TargetRow } from "@/features/rating/components/EventRatingsView/TargetR
 import { RatingForm } from "@/features/rating/components/RatingForm"
 
 /**
- * #234: the organizer as a participant rates them. The form while they may,
+ * The organizer as a participant rates them. The form while they may,
  * then what they sent: a rating is final, so there is nothing to edit.
  */
 export function OrganizerSection({

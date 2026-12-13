@@ -54,7 +54,7 @@ const STEPS: { key: "find" | "join" | "crew"; picture: ReactNode }[] = [
 ]
 
 /**
- * "Jak to funguje" (#215): a stop in the middle of the page. Framed by a solid
+ * "Jak to funguje": a stop in the middle of the page. Framed by a solid
  * `primary` line (the dashed one is the invitation to groups): the heading,
  * one sentence and the way to the events on the left, the three steps on one
  * dashed line on the right, the event first and the crew as what comes of it.

@@ -7,7 +7,7 @@ import { renderWithRouter } from "@/test/renderWithRouter"
 
 import { ToppingCheckoutOutcome } from "@/features/event-topping/components/ToppingCheckoutOutcome"
 
-// #299, ADR-0038: back from the gateway on the event paid for.
+// ADR-0038: back from the gateway on the event paid for.
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -70,7 +70,7 @@ describe("ToppingCheckoutOutcome", () => {
     expect(completions).toHaveLength(1)
   })
 
-  // Review of #340: the message went with the result dropped from the address.
+  // The message went with the result dropped from the address.
   it("keeps saying what came of it once the result is gone from the address", async () => {
     answer(200, { outcome: "FAILED", eventId: "e1" })
     await renderWithRouter(

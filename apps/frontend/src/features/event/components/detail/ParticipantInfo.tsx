@@ -16,7 +16,7 @@ type ParticipantInfoProps = {
 }
 
 /**
- * What a person with a confirmed seat gets on top of the public detail (F-06.5):
+ * What a person with a confirmed seat gets on top of the public detail:
  * the exact place with a map and a way to navigate there, and the ways to reach
  * the organizer. A part with nothing to show is left out.
  */

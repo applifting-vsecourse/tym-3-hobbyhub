@@ -34,7 +34,7 @@ type AdminUserPickerProps = {
 }
 
 /**
- * #239: finds an account by name or e-mail, the same search as the user
+ * Finds an account by name or e-mail, the same search as the user
  * list of the administration, and hands back the picked one.
  */
 export function AdminUserPicker({

@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-/** #307: what the person must hand over or cancel before deleting the account. */
+/** What the person must hand over or cancel before deleting the account. */
 export const deletionBlockerSchema = z.object({
   kind: z.enum(["EVENT", "GROUP", "PAYMENT"]),
   id: z.string(),

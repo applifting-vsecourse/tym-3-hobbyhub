@@ -31,7 +31,7 @@ const aRequest = (id: string, name: string, requestedAt: string) => ({
   sender: { id: `u-${id}`, name, image: null },
 })
 
-// #228: deciding reads the answer of `post` itself (lib/friend-requests).
+// Deciding reads the answer of `post` itself (lib/friend-requests).
 const decisionFails = (status: number) =>
   post.mockRejectedValueOnce(
     new HTTPError(
@@ -65,7 +65,7 @@ beforeEach(() => {
   toastError.mockReset()
 })
 
-describe("FriendRequests (#228)", () => {
+describe("FriendRequests", () => {
   it("lists the requests as the server sends them, newest first, each with the person and the buttons", async () => {
     answer({
       items: [
@@ -172,7 +172,7 @@ describe("FriendRequests (#228)", () => {
     )
   })
 
-  // Review #257: withdrawn or decided elsewhere meanwhile; the card goes and
+  // Withdrawn or decided elsewhere meanwhile; the card goes and
   // a toast says why, instead of looking like a done decision.
   it("says the request is no longer current when nothing waited (409)", async () => {
     answer(

@@ -6,7 +6,7 @@ import {
 } from "@/features/friendship/api/friendshipSchemas"
 
 /**
- * #225: asks the person to become my friend. The sender is the session on the
+ * Asks the person to become my friend. The sender is the session on the
  * server. A 409 means the state changed meanwhile (they asked me, we became
  * friends): that is no failure, the caller reloads the real state (`null`).
  */
@@ -23,7 +23,7 @@ export async function sendFriendRequest(recipientId: string): Promise<FriendRela
 }
 
 /**
- * Review of #225: the sentence for a request that failed. A 403 means my own
+ * The sentence for a request that failed. A 403 means my own
  * account is restricted (`SENDER_NOT_ACTIVE`): trying again will not help.
  */
 export function sendFriendRequestErrorKey(error: unknown) {
@@ -33,7 +33,7 @@ export function sendFriendRequestErrorKey(error: unknown) {
 }
 
 /**
- * #225: takes back my pending request to the person. A 409 means there was
+ * Takes back my pending request to the person. A 409 means there was
  * none any more (decided meanwhile): the caller reloads the real state (`null`).
  */
 export async function withdrawFriendRequest(recipientId: string): Promise<FriendRelation | null> {
@@ -49,7 +49,7 @@ export async function withdrawFriendRequest(recipientId: string): Promise<Friend
 }
 
 /**
- * #226: ends the friendship with the person, for both of us; they are not
+ * Ends the friendship with the person, for both of us; they are not
  * told. Already not friends (removed from another window) is no failure: the
  * server answers the same.
  */

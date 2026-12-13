@@ -28,7 +28,7 @@ type MyUpcomingEventsProps = {
 
 /**
  * The person's own upcoming events beside their profile on a large screen
- * (#224): where they have a seat and what they organize, soonest first. Only
+ *: where they have a seat and what they organize, soonest first. Only
  * on their own profile: the history of someone's events is for them and their
  * friends (visibility matrix), never for anyone who opens their profile.
  */

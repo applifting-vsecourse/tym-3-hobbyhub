@@ -64,7 +64,7 @@ beforeEach(() => {
   toast.mockReset()
 })
 
-describe("NotificationItem, a friend request (#228)", () => {
+describe("NotificationItem, a friend request", () => {
   it("leads by the sentence to the person, with the buttons under it", async () => {
     const { onOpen } = await renderItem(aFriendRequest("PENDING"))
 
@@ -93,7 +93,7 @@ describe("NotificationItem, a friend request (#228)", () => {
     )
 
     expect(post).toHaveBeenCalledWith(`friends/requests/u2/${decision}`)
-    // The notifications, the requests and the sender's profile; nothing else (review #257).
+    // The notifications, the requests and the sender's profile; nothing else.
     await vi.waitFor(() => expect(invalidate).toHaveBeenCalledWith({ queryKey: ["notifications"] }))
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ["friendship"] })
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ["profile", "user", "u2"] })
@@ -156,7 +156,7 @@ describe("NotificationItem, a friend request (#228)", () => {
   )
 })
 
-describe("NotificationItem, an accepted request (#228)", () => {
+describe("NotificationItem, an accepted request", () => {
   it("leads to the person who accepted, as one link", async () => {
     await renderItem(
       aFriendRequest("ACCEPTED", {
@@ -172,7 +172,7 @@ describe("NotificationItem, an accepted request (#228)", () => {
   })
 })
 
-describe("NotificationItem, a message from the organizer (#329)", () => {
+describe("NotificationItem, a message from the organizer", () => {
   const message = (text: string) =>
     aFriendRequest("PENDING", {
       type: "EVENT_MESSAGE",
@@ -208,7 +208,7 @@ describe("NotificationItem, a message from the organizer (#329)", () => {
   })
 })
 
-describe("NotificationItem, the recipient's premium (#309)", () => {
+describe("NotificationItem, the recipient's premium", () => {
   it("leads to the page of premium", async () => {
     await renderItem(
       aFriendRequest("PENDING", {

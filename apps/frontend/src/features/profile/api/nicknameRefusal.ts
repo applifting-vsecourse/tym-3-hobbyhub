@@ -3,7 +3,7 @@ import { z } from "zod"
 import { HTTPError } from "@/lib/api-client"
 import { NICKNAME_MESSAGES } from "@/lib/nickname"
 
-// #212: why the server refused a new nickname (profile/services on the
+// Why the server refused a new nickname (profile/services on the
 // backend). It answers 400 with the codes as the message.
 const NICKNAME_REFUSALS = [
   "NICKNAME_TAKEN",

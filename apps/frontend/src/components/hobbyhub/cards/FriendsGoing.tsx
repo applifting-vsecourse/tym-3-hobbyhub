@@ -8,7 +8,7 @@ export type FriendGoing = { name: string; photo: string | null }
 const SHOWN_AVATARS = 3
 
 /**
- * Jdou přátelé (#215) — the viewer's friends going, as small avatars and a
+ * Jdou přátelé — the viewer's friends going, as small avatars and a
  * line of text. Only friends who allowed it ever get here (ADR-0026); the
  * component shows whoever it is given, and nothing when nobody.
  */

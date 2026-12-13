@@ -50,7 +50,7 @@ type FiltersFieldsProps = {
 
 /**
  * The fields of the filters with their messages: the same in the bottom panel
- * on a phone and in the side panel of a large screen (#224), so the two never
+ * on a phone and in the side panel of a large screen, so the two never
  * drift apart.
  */
 export function FiltersFields({

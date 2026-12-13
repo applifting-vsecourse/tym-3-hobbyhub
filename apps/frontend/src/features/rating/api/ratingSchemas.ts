@@ -2,7 +2,7 @@ import { z } from "zod"
 
 import { ratingScoreSchema } from "@/lib/ratingScore"
 
-// Mirror of the server's rating DTOs (#236, ADR-0027). A participant rates the
+// Mirror of the server's rating DTOs (ADR-0027). A participant rates the
 // main organizer, the main organizer rates the participants; nobody sees a
 // rating about them until the rating period is over.
 

@@ -8,7 +8,7 @@ export async function createGroup(input: CreateGroupInput): Promise<Group> {
     const json = await api.post("groups", { json: input }).json()
     return groupSchema.parse(json)
   } catch (error) {
-    // F-03.2: founding a group needs a verified e-mail.
+    // Founding a group needs a verified e-mail.
     rethrowEmailNotVerified(error)
   }
 }

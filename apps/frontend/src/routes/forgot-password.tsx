@@ -11,7 +11,7 @@ import { ForgotPasswordForm } from "@/features/auth/components/ForgotPasswordFor
 import { useRequestPasswordReset } from "@/features/auth/hooks/useRequestPasswordReset"
 import { AuthError } from "@/features/auth/lib/authErrors"
 
-// F-03.5. Asks for the e-mail with the link. The answer is the same whether
+// Asks for the e-mail with the link. The answer is the same whether
 // the address has an account or not, so the page cannot be used to find out.
 export const Route = createFileRoute("/forgot-password")({
   component: ForgotPasswordPage,

@@ -56,7 +56,7 @@ describe("OwnRequestPanel", () => {
     expect(screen.queryByRole("button")).not.toBeInTheDocument()
   })
 
-  // #153: the organizer's words with the decision.
+  // The organizer's words with the decision.
   it.each(["approved", "rejected"] as const)(
     "quotes the organizer's message on a %s request",
     (view) => {
@@ -80,7 +80,6 @@ describe("OwnRequestPanel", () => {
     expect(screen.queryByText("Zpráva od organizátora")).not.toBeInTheDocument()
   })
 
-  // F-06.4.
   it("offers to cancel a seat and says the rule", async () => {
     const onCancel = vi.fn()
     render(

@@ -61,7 +61,7 @@ describe("notificationText", () => {
       "Propagovaná akce: Čtvrteční florbal by tě mohla zajímat",
     ],
     [
-      "a message from the organizer (#329)",
+      "a message from the organizer",
       aNotification({ type: "EVENT_MESSAGE", message: "Vezměte si sálovky." }),
       "Honza_K posílá zprávu účastníkům akce Čtvrteční florbal",
     ],
@@ -71,32 +71,32 @@ describe("notificationText", () => {
       "Akce Čtvrteční florbal byla zrušena",
     ],
     [
-      "a participant who cancelled (F-06.4)",
+      "a participant who cancelled",
       aNotification({ type: "PARTICIPANT_CANCELLED", message: "Onemocněl jsem." }),
       "Honza_K zrušil(a) svoji účast na akci Čtvrteční florbal",
     ],
     [
-      "an event hidden from its participant (#239)",
+      "an event hidden from its participant",
       aNotification({ type: "EVENT_HIDDEN", actor: null }),
       "Akce Čtvrteční florbal byla odstraněna správcem",
     ],
     [
-      "an event hidden from its organizer (#239)",
+      "an event hidden from its organizer",
       aNotification({ type: "EVENT_HIDDEN", actor: null, reason: "Nabízí placené služby." }),
       "Správce skryl tvoji akci Čtvrteční florbal",
     ],
     [
-      "an event brought back (#239)",
+      "an event brought back",
       aNotification({ type: "EVENT_RESTORED", actor: null }),
       "Akce Čtvrteční florbal je zpět",
     ],
     [
-      "a report dealt with, naming neither the target nor the outcome (#240)",
+      "a report dealt with, naming neither the target nor the outcome",
       aNotification({ type: "REPORT_RESOLVED", actor: null, event: null }),
       "Tvoje nahlášení jsme vyřídili. Děkujeme, že pomáháš udržet HobbyHub bezpečný.",
     ],
     [
-      "a free seat on a watched event, naming nobody (#232)",
+      "a free seat on a watched event, naming nobody",
       aNotification({ type: "SPOT_AVAILABLE", actor: null }),
       "Na akci Čtvrteční florbal se uvolnilo místo",
     ],
@@ -115,7 +115,7 @@ describe("notificationText", () => {
     )
   })
 
-  // #233: the day and time as the reader sees them now, in local time.
+  // The day and time as the reader sees them now, in local time.
   describe("a reminder before the start", () => {
     const startsAt = new Date(2030, 0, 2, 18, 0)
     const dayBefore = new Date(2030, 0, 1, 18, 5)
@@ -199,7 +199,7 @@ describe("notificationText", () => {
   })
 })
 
-// #236: the calls to rate an event, with until when.
+// The calls to rate an event, with until when.
 describe("rating prompts", () => {
   const deadline = new Date(2030, 0, 9, 20, 0)
   const promptOf = (type: "RATING_PROMPT" | "HOSTED_RATING_PROMPT", kind: "FIRST" | "LAST_CALL") =>
@@ -252,20 +252,20 @@ describe("notificationTarget", () => {
     expect(notificationTarget(inGroup())).toEqual({ kind: "groupRequests", groupId: "g1" })
   })
 
-  // F-06.4: the organizer goes to the event too, not to its requests.
+  // The organizer goes to the event too, not to its requests.
   it.each([
     "REQUEST_DECIDED",
     "EVENT_CHANGED",
     "EVENT_CANCELLED",
     "PARTICIPANT_CANCELLED",
-    // #232: where the free seat can be taken.
+    // Where the free seat can be taken.
     "SPOT_AVAILABLE",
   ] as const)("sends the participant to the event for %s", (type) => {
     expect(notificationTarget(aNotification({ type }))).toEqual({ kind: "event", eventId: "e1" })
   })
 
-  // #240: the reporter has no page of their reports; there is nowhere to go.
-  it("sends a participant to the event an organizer wrote about (#329)", () => {
+  // The reporter has no page of their reports; there is nowhere to go.
+  it("sends a participant to the event an organizer wrote about", () => {
     expect(notificationTarget(aNotification({ type: "EVENT_MESSAGE" }))).toEqual({
       kind: "event",
       eventId: "e1",
@@ -278,7 +278,7 @@ describe("notificationTarget", () => {
     ).toBeNull()
   })
 
-  // #239: the event no longer exists for them, only for its organizers.
+  // The event no longer exists for them, only for its organizers.
   it("sends a participant of a hidden event to their own events", () => {
     expect(notificationTarget(aNotification({ type: "EVENT_HIDDEN" }))).toEqual({
       kind: "myEvents",
@@ -295,7 +295,7 @@ describe("notificationTarget", () => {
     })
   })
 
-  it("sends the organizers to the participants before the start (#233)", () => {
+  it("sends the organizers to the participants before the start", () => {
     expect(notificationTarget(aNotification({ type: "HOSTED_EVENT_REMINDER" }))).toEqual({
       kind: "eventParticipants",
       eventId: "e1",
@@ -318,7 +318,7 @@ describe("notificationTarget", () => {
   })
 })
 
-// #228: a friend request and its acceptance are about a person, not an event.
+// A friend request and its acceptance are about a person, not an event.
 describe("friend requests", () => {
   const aboutFriendship = (type: "FRIEND_REQUEST" | "FRIEND_REQUEST_ACCEPTED"): Notification =>
     aNotification({
@@ -342,7 +342,7 @@ describe("friend requests", () => {
   )
 })
 
-// #309, ADR-0042: the recipient's own premium; never the amount nor the card.
+// ADR-0042: the recipient's own premium; never the amount nor the card.
 describe("premium", () => {
   const aboutPremium = (type: Notification["type"], premiumUntil: Date | null) =>
     aNotification({ type, actor: null, event: null, premiumUntil })

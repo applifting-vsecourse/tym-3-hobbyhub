@@ -4,7 +4,7 @@ import type { RatingDirection } from "@/features/rating/api/ratingSchemas"
 // sees the ratings of the one before.
 export const ratingKeys = {
   all: () => ["ratings"] as const,
-  /** Who the person may rate at one event (#236). */
+  /** Who the person may rate at one event. */
   eventState: (eventId: string, userId: string) =>
     [...ratingKeys.all(), "event", eventId, userId] as const,
   received: (userId: string, direction: RatingDirection) =>

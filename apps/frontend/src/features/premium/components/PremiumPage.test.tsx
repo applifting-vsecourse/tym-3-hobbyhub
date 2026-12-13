@@ -111,7 +111,7 @@ describe("PremiumPage", () => {
     })
     await renderPage()
 
-    // #300: the same card as for a member, then what premium unlocks.
+    // The same card as for a member, then what premium unlocks.
     expect(await screen.findByText("Zatím bez premia")).toBeInTheDocument()
     expect(screen.getByRole("heading", { level: 1, name: "HobbyHub Premium" })).toBeInTheDocument()
     expect(screen.getByText("CaffeinatedDuck")).toBeInTheDocument()
@@ -199,7 +199,7 @@ describe("PremiumPage", () => {
 
     expect(await screen.findByText(/^Zaplaceno\. Premium máte do/)).toBeInTheDocument()
     await waitFor(() => expect(onCheckoutHandled).toHaveBeenCalledTimes(1))
-    // #303: the outcome goes along, for the way back to an offer.
+    // The outcome goes along, for the way back to an offer.
     expect(onCheckoutHandled).toHaveBeenCalledWith("SUCCEEDED")
     const completes = sent.filter((request) => request.path === "subscription/checkout/complete")
     expect(completes).toEqual([
@@ -207,7 +207,7 @@ describe("PremiumPage", () => {
     ])
   })
 
-  // Review #310: paid in two tabs; the second payment is returned.
+  // Paid in two tabs; the second payment is returned.
   it("says a payment for premium paid already is refunded", async () => {
     server({
       "GET subscription": () => json(200, ACTIVE),

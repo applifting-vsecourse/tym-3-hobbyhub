@@ -7,8 +7,7 @@ import { PremiumButton } from "@/components/hobbyhub/premium/PremiumButton"
 import { PremiumOfferSheet } from "@/features/premium/components/PremiumOfferSheet"
 
 /**
- * "Topovat akci" among the tools of a main organizer without premium (#298,
- * #303): the same button as with premium, and the same offer as promoting.
+ * "Topovat akci" among the tools of a main organizer without premium: the same button as with premium, and the same offer as promoting.
  * The gold header says what the topping sheet says with premium: until when
  * the event would go first.
  */

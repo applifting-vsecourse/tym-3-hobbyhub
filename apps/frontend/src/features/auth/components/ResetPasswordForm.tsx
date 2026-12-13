@@ -15,7 +15,7 @@ import { useRevalidateOnLanguageChange } from "@/hooks/useRevalidateOnLanguageCh
 import { PasswordInput } from "@/features/auth/components/PasswordInput"
 
 // The same limit as sign-up; the server checks it again. Administrators need
-// a longer one (#237), which they pass as `minLength`.
+// a longer one, which they pass as `minLength`.
 const USER_PASSWORD_MIN_LENGTH = 8
 
 const createSchema = (t: TFunction, minLength: number) =>
@@ -39,7 +39,7 @@ type ResetPasswordFormProps = {
   readonly minLength?: number
 }
 
-/** F-03.5: the new password; "Zobrazit" in the field stands in for a repeat field. */
+/** The new password; "Zobrazit" in the field stands in for a repeat field. */
 export function ResetPasswordForm({
   isLoading,
   errorMessage,

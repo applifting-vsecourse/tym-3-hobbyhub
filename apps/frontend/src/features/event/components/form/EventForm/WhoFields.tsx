@@ -43,7 +43,7 @@ export function WhoFields({ editedVisibility, canBePrivate, privateEventOffer }:
         max={Math.max(maxParticipants, 0)}
         description={t("events.form.externalHint")}
       />
-      {/* #320: who they are, once there is someone outside the app to describe. */}
+      {/* Who they are, once there is someone outside the app to describe. */}
       {externalOccupiedSpots > 0 || externalGroups.men + externalGroups.women > 0 ? (
         <ExternalGroupsField seats={externalOccupiedSpots} />
       ) : null}

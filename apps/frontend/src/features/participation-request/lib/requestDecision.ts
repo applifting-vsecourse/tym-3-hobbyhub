@@ -23,7 +23,7 @@ export type ManagedEvent = {
   max: number
 }
 
-/** The occupancy the participants page shows on top of it (F-05.6). */
+/** The occupancy the participants page shows on top of it. */
 export type ManagedEventOverview = ManagedEvent & {
   /** Where it takes place, e.g. "ZŠ Kobylisy, Praha"; shown next to the time. */
   where?: string
@@ -31,7 +31,7 @@ export type ManagedEventOverview = ManagedEvent & {
   approved: number
   /** Seats the organizer took for people outside the app. */
   externalOccupied: number
-  /** #320: who those people are, as far as the organizers described them. */
+  /** Who those people are, as far as the organizers described them. */
   externalGroups: ExternalGroup[]
   fillState: "BELOW_MINIMUM" | "MINIMUM_REACHED" | "FULL"
 }
@@ -43,7 +43,7 @@ export type DecisionLock = Extract<
 >
 
 /**
- * Requests are decided until the event starts (F-05.7), the boundary of asking
+ * Requests are decided until the event starts, the boundary of asking
  * too. The same states as the event detail, decided the same way; the server
  * is the one that counts.
  */

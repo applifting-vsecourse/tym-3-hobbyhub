@@ -42,7 +42,7 @@ export function Usage({ overview }: { overview: ToppingOverview }) {
                     {t("eventTopping.usage.until", {
                       date: format(startAt, { dateStyle: "medium", timeStyle: "short" }),
                     })}
-                    {/* #299: bought over the monthly limit, not one premium included. */}
+                    {/* Bought over the monthly limit, not one premium included. */}
                     {isPaidTopping ? ` · ${t("eventTopping.usage.paid")}` : null}
                   </span>
                 </span>

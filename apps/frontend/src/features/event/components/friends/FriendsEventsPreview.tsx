@@ -9,11 +9,11 @@ import { friendsEventsQueryOptions } from "@/features/event/api/friendsEventsQue
 import { FriendsEventRows } from "@/features/event/components/friends/FriendsEventRows"
 import type { FriendsEventsProps } from "@/features/event/components/friends/friendsEventsProps"
 
-/** #226: how many of the nearest events stand above the friends list. */
+/** How many of the nearest events stand above the friends list. */
 export const FRIENDS_EVENTS_PREVIEW = 3
 
 /**
- * „Kam jdou přátelé“ (#226) above the friends list: the three nearest events
+ * „Kam jdou přátelé“ above the friends list: the three nearest events
  * of „Akce přátel“ and the way there. Not there at all while nothing is
  * planned, or when it did not load: the friends below matter more.
  */

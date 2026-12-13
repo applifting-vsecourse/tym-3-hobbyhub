@@ -4,7 +4,7 @@ import { ROUTES } from "@/app/routes"
 export const RESEND_COOLDOWN_SECONDS = 60
 
 /**
- * Where the link in the verification e-mail ends (F-03.2): the page that
+ * Where the link in the verification e-mail ends: the page that
  * confirms it and sends the person on to `next`, the page they came from.
  * A page of the app that works signed out, because the link is often opened
  * where the user is not signed in.

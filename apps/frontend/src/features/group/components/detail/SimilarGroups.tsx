@@ -12,7 +12,7 @@ type SimilarGroupsProps = {
 }
 
 /**
- * Groups like the one in the detail, under it (#305). Quiet while loading,
+ * Groups like the one in the detail, under it. Quiet while loading,
  * when it fails and when there are none: the page is complete without it.
  */
 export function SimilarGroups({ groupId, viewerId, activityLabel }: SimilarGroupsProps) {

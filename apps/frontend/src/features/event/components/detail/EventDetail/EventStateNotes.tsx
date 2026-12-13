@@ -15,7 +15,7 @@ export function EventStateNotes({ event, state, isHidden }: EventStateNotesProps
 
   return (
     <>
-      {/* #239: only the organizers get here; nobody else sees the event. */}
+      {/* Only the organizers get here; nobody else sees the event. */}
       {isHidden ? (
         <p className="typo-body text-foreground">
           {t("events.detail.hidden.text", { reason: event.hiddenReason })}

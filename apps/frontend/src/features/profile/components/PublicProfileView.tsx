@@ -14,15 +14,15 @@ type PublicProfileViewProps = {
   profile: PublicProfile
   /** Display name of an activity; the activity feature owns the translation. */
   activityLabel: (activity: { name: string; icon: string }) => string
-  /** #225: what I can do about friendship, under the bio. */
+  /** What I can do about friendship, under the bio. */
   friendAction?: ReactNode
-  /** #226: a friend's events, under the friendship. */
+  /** A friend's events, under the friendship. */
   events?: ReactNode
 }
 
 /**
- * Profil uživatele (F-04.2): what another signed-in person sees — the cover,
- * the photo, the nickname, the bio, the two rating scores (#236) and what
+ * Profil uživatele: what another signed-in person sees — the cover,
+ * the photo, the nickname, the bio, the two rating scores and what
  * they play. Nothing else: the
  * visibility matrix has no more for a signed-in stranger.
  */
@@ -42,7 +42,7 @@ export function PublicProfileView({
           firstActivityIcon={firstSportIcon(profile.interests.map(({ activity }) => activity))}
         />
         <div className="-mt-12 px-4 md:-mt-14 md:px-6">
-          {/* #303, ADR-0041: the premium badge, for every signed-in viewer. */}
+          {/* ADR-0041: the premium badge, for every signed-in viewer. */}
           <PremiumAvatar
             isPremium={profile.isPremium ?? false}
             size="lg"

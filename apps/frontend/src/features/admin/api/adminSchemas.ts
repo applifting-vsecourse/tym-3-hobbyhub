@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-// #238: what `/api/admin/*` answers, read only. Mirrors the server's admin
+// What `/api/admin/*` answers, read only. Mirrors the server's admin
 // DTOs; a feature does not import another one, so nothing is shared with
 // `event` or `group`.
 
@@ -116,19 +116,19 @@ export const adminEventDetailSchema = z.object({
     cancellationNote: z.string().nullable(),
   }),
   isHidden: z.boolean(),
-  /** #239: why, when and by whom; `hiddenBy` is null for events hidden before ADR-0022. */
+  /** Why, when and by whom; `hiddenBy` is null for events hidden before ADR-0022. */
   hiddenReason: z.string().nullable(),
   hiddenAt: z.coerce.date().nullable(),
   hiddenBy: refSchema.nullable(),
   organizer: refSchema.extend({ email: z.string() }),
   group: refSchema.nullable(),
-  /** #298, ADR-0037: when and by whom the event was topped; `isActive` until it starts. */
+  /** ADR-0037: when and by whom the event was topped; `isActive` until it starts. */
   topping: z
     .object({
       toppedAt: z.coerce.date(),
       toppedBy: refSchema,
       isActive: z.boolean(),
-      // #299: paid for over the monthly limit, not one premium included.
+      // Paid for over the monthly limit, not one premium included.
       isPaid: z.boolean(),
     })
     .nullable(),
@@ -199,7 +199,7 @@ export const administratorSchema = z.object({
 })
 export type Administrator = z.infer<typeof administratorSchema>
 
-// #237, ADR-0024: why the server refused a change to an administrator.
+// ADR-0024: why the server refused a change to an administrator.
 export const administratorViolationSchema = z.enum([
   "ALREADY_ADMINISTRATOR",
   "DEACTIVATED_ADMINISTRATOR",
@@ -216,7 +216,7 @@ export const administratorRefusalSchema = z.object({
   violations: z.array(administratorViolationSchema),
 })
 
-// #239: the limits of HideEventDto; the server checks them again.
+// The limits of HideEventDto; the server checks them again.
 export const EVENT_HIDDEN_REASON_MIN_LENGTH = 10
 export const EVENT_HIDDEN_REASON_MAX_LENGTH = 500
 
@@ -231,11 +231,11 @@ export const eventModerationRefusalSchema = z.object({
   violations: z.array(eventModerationViolationSchema),
 })
 
-// #239: who a person is blocked from, by an administrator (ADR-0022).
+// Who a person is blocked from, by an administrator (ADR-0022).
 export const USER_BLOCK_REASON_MIN_LENGTH = 10
 export const USER_BLOCK_REASON_MAX_LENGTH = 500
 
-// #65: a user's own block is listed too: one way, no reason, no administrator.
+// A user's own block is listed too: one way, no reason, no administrator.
 export const adminUserBlockSchema = z.object({
   source: z.enum(["ADMINISTRATOR", "USER"]),
   otherUser: refSchema,

@@ -6,7 +6,7 @@ import { normalizeNickname } from "@/lib/nickname"
 
 const availabilitySchema = z.object({ available: z.boolean() })
 
-// #212: asks BetterAuth's username plugin (mounted under /api/auth) whether
+// Asks BetterAuth's username plugin (mounted under /api/auth) whether
 // nobody has the nickname yet, letter case aside. Only a hint while typing:
 // the server checks again when the form is sent. Shared by the sign-up and
 // the profile, hence here and not through the auth feature's client.

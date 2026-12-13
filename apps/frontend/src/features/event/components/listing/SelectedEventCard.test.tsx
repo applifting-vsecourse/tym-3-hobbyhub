@@ -56,7 +56,7 @@ describe("SelectedEventCard", () => {
     expect(screen.getByText("chybí 1")).toBeInTheDocument()
   })
 
-  // #300: the map's card says it too, not only the list.
+  // The map's card says it too, not only the list.
   it("marks a promoted event with a crown after its title", async () => {
     await renderWithRouter(
       <SelectedEventCard

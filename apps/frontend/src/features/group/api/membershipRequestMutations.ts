@@ -50,7 +50,7 @@ export async function withdrawMembershipRequest(groupId: string): Promise<void> 
 
 export type MembershipDecisionKind = "approve" | "reject"
 
-/** The message, optional either way, goes to the applicant (#153). */
+/** The message, optional either way, goes to the applicant. */
 export type MembershipDecision = {
   groupId: string
   requestId: string

@@ -12,7 +12,7 @@ import type { RatingsList } from "@/features/rating/components/ratingsList"
 import { Stars } from "@/features/rating/components/Stars"
 
 /**
- * #234: what the person rated, newest first, and whether the rated one sees
+ * What the person rated, newest first, and whether the rated one sees
  * it yet. A sent rating is final, so the list only shows.
  */
 export function GivenRatings({ list }: { list: RatingsList<GivenRating> }) {

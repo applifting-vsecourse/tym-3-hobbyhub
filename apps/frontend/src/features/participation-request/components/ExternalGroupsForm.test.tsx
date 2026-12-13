@@ -75,7 +75,7 @@ const setCount = async (
 }
 
 describe("ExternalGroupsForm", () => {
-  // Review of #358: the number is not sent, so one changed meanwhile stays.
+  // The number is not sent, so one changed meanwhile stays.
   it("saves the men and women with one age, without the number of seats", async () => {
     updateExternalSpots.mockResolvedValue(undefined)
     const onChange = vi.fn().mockResolvedValue(undefined)

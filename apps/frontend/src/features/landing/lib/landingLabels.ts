@@ -2,7 +2,7 @@ import type { TFunction } from "i18next"
 
 import type { LandingEvent } from "@/features/landing/api/landingSchemas"
 
-// #215: the few labels of the landing cards. They read like the event list's
+// The few labels of the landing cards. They read like the event list's
 // (`features/event/lib/eventLabels.ts`), which a feature cannot import.
 
 const isSameDay = (a: Date, b: Date) =>

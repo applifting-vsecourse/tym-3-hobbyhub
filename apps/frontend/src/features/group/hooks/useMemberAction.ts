@@ -24,7 +24,7 @@ function runMemberAction(groupId: string, { action, userId }: MemberActionInput)
 }
 
 /**
- * One mutation for every member action (F-07.3b). Settled either way, it
+ * One mutation for every member action. Settled either way, it
  * refreshes the group: the members, the count and the user's own role all
  * hang under its detail key, and "Moje skupiny" shows the role too. A
  * refusal usually means another admin got there first.

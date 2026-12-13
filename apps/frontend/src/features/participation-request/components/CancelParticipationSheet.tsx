@@ -16,8 +16,8 @@ import { useCancelParticipation } from "@/features/participation-request/hooks/u
 import { useWithdrawRequest } from "@/features/participation-request/hooks/useWithdrawRequest"
 
 /**
- * `withdraw` confirms taking a waiting request back (F-06.1), `cancel` gives
- * the seat back with a message to the organizers (F-06.4).
+ * `withdraw` confirms taking a waiting request back, `cancel` gives
+ * the seat back with a message to the organizers.
  */
 export type SeatSheetStep = "withdraw" | "cancel"
 
@@ -38,8 +38,8 @@ type CancelParticipationSheetProps = {
 
 /**
  * The two ways out of an event: withdrawing a request the organizer has not
- * decided yet, and cancelling a seat (F-06.4). Opened from the event detail
- * and from the "my events" overview (#171), so the page owns the step.
+ * decided yet, and cancelling a seat. Opened from the event detail
+ * and from the "my events" overview, so the page owns the step.
  */
 export function CancelParticipationSheet({
   eventId,

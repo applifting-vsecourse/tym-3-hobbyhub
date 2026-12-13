@@ -20,7 +20,7 @@ vi.mock("@/lib/api-client", async (importOriginal) => ({
 }))
 vi.mock("sonner", () => ({ toast }))
 
-// #228: deciding a request reads the answer of `post` itself (lib/friend-requests).
+// Deciding a request reads the answer of `post` itself (lib/friend-requests).
 const decisionFails = (status: number) =>
   post.mockRejectedValueOnce(
     new HTTPError(
@@ -97,7 +97,7 @@ describe("FriendRelationAction", () => {
     expect(screen.getByRole("button", { name: "Požádat o přátelství" })).toBeEnabled()
   })
 
-  // Review of #225: a restricted account is told why, not to try again.
+  // A restricted account is told why, not to try again.
   it("says a restricted account cannot ask", async () => {
     failWith(403)
     await renderAction("none")
@@ -116,7 +116,7 @@ describe("FriendRelationAction", () => {
     expect(screen.queryByRole("button", { name: "Požádat o přátelství" })).toBeNull()
   })
 
-  describe("a request the person sent me (#228)", () => {
+  describe("a request the person sent me", () => {
     it("says the person asks me and offers to accept or reject, not to ask back", async () => {
       await renderAction("request_received")
 
@@ -142,7 +142,7 @@ describe("FriendRelationAction", () => {
       )
 
       expect(post).toHaveBeenCalledWith(`friends/requests/u2/${decision}`)
-      // Only what a decision changes: the sender's profile, not every one (review #257).
+      // Only what a decision changes: the sender's profile, not every one.
       await vi.waitFor(() =>
         expect(invalidate).toHaveBeenCalledWith({ queryKey: ["profile", "user", "u2"] }),
       )
@@ -192,7 +192,7 @@ describe("FriendRelationAction", () => {
     })
   })
 
-  it("marks a friend, with no request button but a way to remove them (#226)", async () => {
+  it("marks a friend, with no request button but a way to remove them", async () => {
     await renderAction("friends")
 
     expect(await screen.findByText("Přítel")).toBeInTheDocument()
@@ -201,7 +201,7 @@ describe("FriendRelationAction", () => {
     ])
   })
 
-  describe("removing a friend (#226)", () => {
+  describe("removing a friend", () => {
     const openSheet = async () => {
       await userEvent.click(await screen.findByRole("button", { name: "Odebrat z přátel" }))
       return screen.findByRole("dialog", { name: "Odebrat z přátel?" })
@@ -245,7 +245,7 @@ describe("FriendRelationAction", () => {
     })
   })
 
-  describe("withdrawing a sent request (#225)", () => {
+  describe("withdrawing a sent request", () => {
     const openSheet = async () => {
       await userEvent.click(await screen.findByRole("button", { name: "Zrušit žádost" }))
       return screen.findByRole("dialog", { name: "Zrušit žádost o přátelství?" })

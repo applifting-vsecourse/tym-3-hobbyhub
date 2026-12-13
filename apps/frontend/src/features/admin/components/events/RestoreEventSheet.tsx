@@ -15,7 +15,7 @@ type RestoreEventSheetProps = {
   onConfirm: () => void
 }
 
-/** #239: bringing an event back tells its people, so it asks first. */
+/** Bringing an event back tells its people, so it asks first. */
 export function RestoreEventSheet({
   isOpen,
   onOpenChange,

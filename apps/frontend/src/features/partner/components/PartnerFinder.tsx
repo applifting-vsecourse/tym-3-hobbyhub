@@ -39,7 +39,7 @@ type PartnerFinderProps = {
 }
 
 /**
- * Najdi parťáka (#302, ADR-0044, varianta A): people near me with my
+ * Najdi parťáka (ADR-0044): people near me with my
  * activities, one card at a time. "Chci hrát spolu" on both sides makes friends.
  */
 export function PartnerFinder({
@@ -63,7 +63,7 @@ export function PartnerFinder({
   const [isOptInOpenByChoice, setIsOptInOpen] = useState<boolean | null>(null)
   const isOptInOpen = isOptInOpenByChoice ?? settings?.isEnabled === false
   const [match, setMatch] = useState<PartnerCard | null>(null)
-  // #302: premium is the limit, not the search. The offer comes up the moment
+  // Premium is the limit, not the search. The offer comes up the moment
   // a like uses today's last one, after the match if that like made one.
   const [isOfferOpen, setIsOfferOpen] = useState(false)
   const isAtLimit = deckQuery.data?.allowance.likesLeft === 0

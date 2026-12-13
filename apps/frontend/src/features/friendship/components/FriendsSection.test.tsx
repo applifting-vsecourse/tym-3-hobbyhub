@@ -13,7 +13,7 @@ vi.mock("@/lib/api-client", async (importOriginal) => ({
   api: { get },
 }))
 
-// #228: the requests waiting for me: their number for the tab, the list on its tab.
+// The requests waiting for me: their number for the tab, the list on its tab.
 const waiting = (count: number) =>
   get.mockImplementation((path: string) => ({
     json: () =>
@@ -33,7 +33,7 @@ const withQueries = (ui: ReactNode) =>
   renderWithRouter(<QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>)
 
 describe("FriendsSection", () => {
-  it("offers the four tabs in order, the friends first, each kept in the URL (#226)", async () => {
+  it("offers the four tabs in order, the friends first, each kept in the URL", async () => {
     await withQueries(<FriendsSection tab="friends" />)
 
     expect(screen.getByRole("heading", { level: 1, name: "Přátelé" })).toBeInTheDocument()
@@ -54,7 +54,7 @@ describe("FriendsSection", () => {
     expect(links[0]).toHaveAttribute("aria-current", "page")
   })
 
-  // #225: the search tab has the search, not an explanation.
+  // The search tab has the search, not an explanation.
   it("offers the search on its tab, without a link to itself", async () => {
     await withQueries(
       <FriendsSection
@@ -87,7 +87,7 @@ describe("FriendsSection", () => {
     expect(toSearch[1]).toHaveAttribute("href", "/friends?tab=search")
   })
 
-  it("shows on the tab how many requests wait (#228)", async () => {
+  it("shows on the tab how many requests wait", async () => {
     waiting(3)
     await withQueries(
       <FriendsSection
@@ -99,12 +99,12 @@ describe("FriendsSection", () => {
     const tab = await screen.findByRole("link", { name: /Žádosti/ })
     expect(await screen.findByText("3 nevyřízené žádosti")).toBeInTheDocument()
     expect(tab).toHaveTextContent("Žádosti3")
-    // Just the number: the list itself loads only on its own tab (review #257).
+    // Just the number: the list itself loads only on its own tab.
     expect(get).toHaveBeenCalledWith("friends/requests/received/count")
     expect(get).not.toHaveBeenCalledWith("friends/requests/received", expect.anything())
   })
 
-  it("shows on the friends tab how many friends there are, without loading them (#226)", async () => {
+  it("shows on the friends tab how many friends there are, without loading them", async () => {
     get.mockImplementation((path: string) => ({
       json: () => Promise.resolve(path === "friends/count" ? { count: 12 } : { count: 0 }),
     }))
@@ -120,7 +120,7 @@ describe("FriendsSection", () => {
     expect(get).not.toHaveBeenCalledWith("friends", expect.anything())
   })
 
-  it("shows more than 20 waiting requests as 20+ (#226)", async () => {
+  it("shows more than 20 waiting requests as 20+", async () => {
     waiting(21)
     await withQueries(<FriendsSection tab="friends" />)
 
@@ -128,7 +128,7 @@ describe("FriendsSection", () => {
     expect(screen.getByRole("link", { name: /Žádosti/ })).toHaveTextContent("Žádosti20+")
   })
 
-  it("lists my friends with since when, the total and the order chips (#226)", async () => {
+  it("lists my friends with since when, the total and the order chips", async () => {
     get.mockImplementation((path: string) => ({
       json: () =>
         Promise.resolve(
@@ -175,7 +175,7 @@ describe("FriendsSection", () => {
     ["friends", "náhled akcí", "všechny akce"],
     ["events", "všechny akce", "náhled akcí"],
   ] as const)(
-    "puts the friends' events on the %s tab as the event feature gives them (#226)",
+    "puts the friends' events on the %s tab as the event feature gives them",
     async (tab, shown, hidden) => {
       await withQueries(
         <FriendsSection

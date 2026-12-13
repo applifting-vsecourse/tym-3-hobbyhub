@@ -6,7 +6,7 @@ import { renderWithRouter } from "@/test/renderWithRouter"
 
 import { EventToppingUsage } from "@/features/event-topping/components/EventToppingUsage"
 
-// #298, ADR-0037: the toppings on the Premium page.
+// ADR-0037: the toppings on the Premium page.
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -61,7 +61,7 @@ describe("EventToppingUsage", () => {
       "href",
       "/events/e1",
     )
-    // #299: one bought over the monthly limit says so.
+    // One bought over the monthly limit says so.
     expect(screen.getByRole("link", { name: /Páteční volejbal/ })).toHaveTextContent(/Zaplacené/)
     expect(screen.getByRole("link", { name: /Čtvrteční florbal/ })).not.toHaveTextContent(
       /Zaplacené/,

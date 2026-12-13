@@ -20,7 +20,7 @@ const nestErrorSchema = z.object({ message: z.union([z.string(), z.array(z.strin
 // Without this the user would see ky's generic "Request failed with status
 // code 400" and never learn what was actually wrong. ky has already read
 // the body into `error.data`; the response itself can no longer be read.
-// Shared with the administration's client (#238).
+// Shared with the administration's client.
 export const readableNestError: BeforeErrorHook = ({ error }) => {
   if (!(error instanceof HTTPError)) return error
   const body = nestErrorSchema.safeParse(error.data)

@@ -42,7 +42,7 @@ export function JoinRequestAction({ label, state, isLoading, onRequest }: JoinRe
           className="text-center typo-small text-accent-foreground"
         >
           {t(`participationRequests.refused.${refusal}`)}
-          {/* #65: the block is the person's own, and so is the way back. */}
+          {/* The block is the person's own, and so is the way back. */}
           {refusal === "BLOCKED_ORGANIZER" ? (
             <>
               {" "}

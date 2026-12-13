@@ -23,7 +23,7 @@ type FriendSearchProps = {
 }
 
 /**
- * Vyhledat uživatele (#225): people by part of their nickname, never
+ * Vyhledat uživatele: people by part of their nickname, never
  * by e-mail. Each one a card leading to the profile, with my relation to them.
  */
 export function FriendSearch({ text, typed, onTypedChange }: FriendSearchProps) {
@@ -110,7 +110,7 @@ export function FriendSearch({ text, typed, onTypedChange }: FriendSearchProps) 
               </Button>
             </div>
           ) : null}
-          {/* Review of #225: the pages stop at 100 people, so nobody lists everyone. */}
+          {/* The pages stop at 100 people, so nobody lists everyone. */}
           {isCapped ? (
             <p className="typo-body text-muted-foreground">{t("friends.search.capped")}</p>
           ) : null}

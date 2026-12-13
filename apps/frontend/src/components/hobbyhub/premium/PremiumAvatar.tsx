@@ -15,7 +15,7 @@ type PremiumAvatarProps = {
 }
 
 /**
- * Odznak premium (#303, ADR-0041): a gold ring around the avatar of someone
+ * Odznak premium (ADR-0041): a gold ring around the avatar of someone
  * with HobbyHub Premium and the medal on its corner. It sits on the avatar,
  * not after the name, so it is never taken for `PromotedMark`, the crown of a
  * promoted event. Every signed-in viewer sees it (visibility matrix).

@@ -18,7 +18,7 @@ export const Route = createFileRoute("/_ProtectedPages/friends")({
   validateSearch: friendsSearchSchema,
 })
 
-// Přátelé (#227): signed-in only, like everything under _ProtectedPages.
+// Přátelé: signed-in only, like everything under _ProtectedPages.
 function FriendsPage() {
   const { t } = useTranslation()
   const { tab = "friends", q = "", sort = "newest" } = Route.useSearch()
@@ -29,7 +29,7 @@ function FriendsPage() {
     (activity: { name: string; icon: string }) => activityName(t, activity),
     [t],
   )
-  // #225: the text follows the typing into the address after a pause, without
+  // The text follows the typing into the address after a pause, without
   // a history entry per letter, so going back from a profile shows the same people.
   const [typed, setTyped] = useSearchText(
     q,
@@ -49,7 +49,7 @@ function FriendsPage() {
           sort={sort}
           search={{ text: q, typed, onTypedChange: setTyped }}
           partnerEntry={<PartnerEntry />}
-          // #226: the events of my friends; the event feature owns them.
+          // The events of my friends; the event feature owns them.
           friendsEvents={
             user
               ? {

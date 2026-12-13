@@ -16,7 +16,7 @@ type PartnerMatchProps = {
 }
 
 /**
- * Shoda (#302, 3a): both of you want to play together, so you are friends.
+ * Shoda: both of you want to play together, so you are friends.
  * It takes the deck's place until "Hledat dál".
  */
 export function PartnerMatch({ partner, viewer, onContinue }: PartnerMatchProps) {

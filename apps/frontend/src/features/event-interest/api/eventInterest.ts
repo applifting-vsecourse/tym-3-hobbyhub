@@ -23,7 +23,7 @@ export async function removeEventInterest(
   await api.delete(`events/${eventId}/interest`, { keepalive: shouldKeepAlive })
 }
 
-/** #232: the server refused to start watching; `violations` says why. */
+/** The server refused to start watching; `violations` says why. */
 export class WatchRefusedError extends Error {
   constructor(readonly violations: WatchRuleViolation[]) {
     super(violations.join(", "))
@@ -31,7 +31,7 @@ export class WatchRefusedError extends Error {
   }
 }
 
-/** #232: watch the full event for a free seat; saves it to the list too. Idempotent. */
+/** Watch the full event for a free seat; saves it to the list too. Idempotent. */
 export async function watchFreeSpot(eventId: string): Promise<EventInterestState> {
   try {
     return eventInterestStateSchema.parse(await api.put(`events/${eventId}/interest/watch`).json())
@@ -45,7 +45,7 @@ export async function watchFreeSpot(eventId: string): Promise<EventInterestState
   }
 }
 
-/** #232: stop watching; the event stays on the list. Idempotent, never refused. */
+/** Stop watching; the event stays on the list. Idempotent, never refused. */
 export async function unwatchFreeSpot(eventId: string): Promise<void> {
   await api.delete(`events/${eventId}/interest/watch`)
 }

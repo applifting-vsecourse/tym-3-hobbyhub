@@ -40,7 +40,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-// #240, ADR-0023.
+// ADR-0023.
 describe("fileReport", () => {
   it("sends the target, the reason and the text, and returns that it arrived", async () => {
     const sent = respond(201, { id: "r1", createdAt: "2030-01-01T10:00:00.000Z" })

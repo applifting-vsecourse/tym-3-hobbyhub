@@ -28,7 +28,7 @@ type EventFiltersPanelProps = {
 
 /**
  * The filters of an event or group listing in a side panel on a large screen
- * (#224), the same ones the search field's dialog offers below it. Nothing
+ *, the same ones the search field's dialog offers below it. Nothing
  * where there is no room: the page then has the dialog.
  */
 export function EventFiltersPanel({

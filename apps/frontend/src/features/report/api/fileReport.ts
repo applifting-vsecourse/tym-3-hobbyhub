@@ -17,7 +17,7 @@ export class ReportRefusedError extends Error {
   }
 }
 
-/** #240: report an event, or a user and ask for the two to be blocked from each other. */
+/** Report an event, or a user and ask for the two to be blocked from each other. */
 export async function fileReport({
   target,
   reasonId,

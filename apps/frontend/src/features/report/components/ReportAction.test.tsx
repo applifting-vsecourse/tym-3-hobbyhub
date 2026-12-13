@@ -67,7 +67,7 @@ const fillIn = async (user: ReturnType<typeof userEvent.setup>, text = TEXT) => 
   await user.click(screen.getByRole("button", { name: "Odeslat nahlášení" }))
 }
 
-// #240, ADR-0023.
+// ADR-0023.
 describe("ReportAction", () => {
   it("tells the reporter of a person that it asks for a block, which the other never learns of", async () => {
     server(json(201, {}))

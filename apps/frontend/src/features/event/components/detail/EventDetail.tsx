@@ -24,7 +24,7 @@ type EventDetailProps = {
   /** Edit and cancel, for the organizer of an event that has not started. */
   organizerActions?: ReactNode
   /**
-   * #301: the invite link of a private event, among the organizer's tools,
+   * The invite link of a private event, among the organizer's tools,
    * when the page does not put it beside the promotion inside `organizerActions`.
    */
   inviteLink?: ReactNode
@@ -36,7 +36,7 @@ type EventDetailProps = {
    */
   shareAction?: ReactNode
   /**
-   * "Zajímá mě" (#231): save the event to one's list, or take it off. The page
+   * "Zajímá mě": save the event to one's list, or take it off. The page
    * decides when it is offered; shown beside the title whatever the state.
    */
   interestAction?: ReactNode
@@ -47,7 +47,7 @@ type EventDetailProps = {
    */
   ownRequest?: ReactNode
   /**
-   * #232: "Hlídat volné místo" on a full event, under the person's own place
+   * "Hlídat volné místo" on a full event, under the person's own place
    * or where the free seat would be. The page decides when it is offered.
    */
   freeSpotWatch?: ReactNode
@@ -57,29 +57,29 @@ type EventDetailProps = {
    */
   participantInfo?: ReactNode
   /**
-   * #218: the exact place for everyone else, when the organizer made the
+   * The exact place for everyone else, when the organizer made the
    * address public. The contacts still wait for a seat.
    */
   publicPlace?: ReactNode
-  /** "Nahlásit akci" (#240), for a signed-in person who does not organize it. */
+  /** "Nahlásit akci", for a signed-in person who does not organize it. */
   reportAction?: ReactNode
   /**
-   * The way to rate the organizer (#234), for someone who had a seat while the
+   * The way to rate the organizer, for someone who had a seat while the
    * rating period is on; then that they have rated. Under the event's state.
    */
   ratingPrompt?: ReactNode
   /**
-   * #334: what premium did for the event (promoted, topped), for its main
+   * What premium did for the event (promoted, topped), for its main
    * organizer only; under the time and the place.
    */
   careBand?: ReactNode
   /**
    * The "Propagovaná akce" badge, for everyone who sees a promoted or topped
-   * event (#300, #298); false for the main organizer, whom `careBand` tells.
+   * event; false for the main organizer, whom `careBand` tells.
    */
   isPromotedBadgeShown?: boolean
   /**
-   * #303: the quiet offer of premium for the main organizer, under the roster
+   * The quiet offer of premium for the main organizer, under the roster
    * card (never inside it: no card in a card).
    */
   premiumTeaser?: ReactNode
@@ -113,7 +113,7 @@ export function EventDetail({
   const photoSrc = eventPhotoSrc(event.imageUrl)
 
   return (
-    // On a large screen (#224) the photo and the roster share the right
+    // On a large screen the photo and the roster share the right
     // column, one under the other and equally wide; the description keeps its
     // line length on the left. On a phone the photo still opens the page.
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-x-8 lg:gap-y-8 xl:grid-cols-[minmax(0,1fr)_26rem] xl:gap-x-12">
@@ -128,7 +128,7 @@ export function EventDetail({
             shareAction={shareAction}
             interestAction={interestAction}
           />
-          {/* #226: which of my friends go, or were there once it is over,
+          {/* Which of my friends go, or were there once it is over,
               right under the title, before the time and the place. */}
           {event.friends ? (
             <FriendsOnEvent

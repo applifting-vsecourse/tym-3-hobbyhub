@@ -30,7 +30,7 @@ const isTheme = (value: unknown): value is AppSettingsValues["theme"] =>
   THEMES.some((theme) => theme === value)
 
 /**
- * #262: the language (kept with the account, so it follows the user to every
+ * The language (kept with the account, so it follows the user to every
  * device) and the theme (this device only). Nothing changes until "Uložit":
  * the language is saved first, and if that fails neither of the two is applied.
  */

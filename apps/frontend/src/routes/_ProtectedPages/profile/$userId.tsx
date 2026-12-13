@@ -11,7 +11,7 @@ import { PublicProfilePage } from "@/features/profile/components/PublicProfilePa
 import { ReportAction } from "@/features/report/components/ReportAction"
 import { BlockUserAction } from "@/features/user-block/components/BlockUserAction"
 
-// #226: which part of a friend's events, the upcoming ones without a param.
+// Which part of a friend's events, the upcoming ones without a param.
 const profileSearchSchema = z.object({
   events: z.enum(["past"]).optional().catch(undefined),
 })
@@ -37,11 +37,11 @@ function ProfileRoute() {
       userId={userId}
       ownUserId={user?.id}
       activityLabel={activityLabel}
-      // #225: ask for friendship, or see where the request stands.
+      // Ask for friendship, or see where the request stands.
       renderFriendAction={(friendship) => <FriendRelationAction {...friendship} />}
-      // #65: the person's own block, one way, without the administration.
+      // The person's own block, one way, without the administration.
       blockAction={(profile) => <BlockUserAction user={profile} />}
-      // #226: a friend's events, the parts they let friends see.
+      // A friend's events, the parts they let friends see.
       renderEvents={(profile) => (
         <PersonEvents
           userId={profile.id}
@@ -51,7 +51,7 @@ function ProfileRoute() {
           activityLabel={activityLabel}
         />
       )}
-      // #240: a report of a person also asks for the two to be blocked.
+      // A report of a person also asks for the two to be blocked.
       reportAction={(profile) => (
         <ReportAction
           target={{ type: "USER", id: profile.id }}

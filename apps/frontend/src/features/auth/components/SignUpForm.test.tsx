@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { SignUpForm } from "@/features/auth/components/SignUpForm"
 
-// #212: whether the nickname is free; the server is not asked in these tests.
+// Whether the nickname is free; the server is not asked in these tests.
 const availability = vi.hoisted(() => ({ value: "idle" }))
 vi.mock("@/hooks/useNicknameAvailability", () => ({
   useNicknameAvailability: () => availability.value,
@@ -50,7 +50,7 @@ describe("SignUpForm", () => {
     availability.value = "idle"
   })
 
-  // #212, ADR-0025.
+  // ADR-0025.
   describe("the unique nickname", () => {
     it("explains the rules at the field", async () => {
       renderForm()

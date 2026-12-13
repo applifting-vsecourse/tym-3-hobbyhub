@@ -65,7 +65,7 @@ describe("MemberFriendship", () => {
     )
   })
 
-  // Review of #225: a restricted account is told why, not to try again.
+  // A restricted account is told why, not to try again.
   it("says a restricted account cannot ask", async () => {
     post.mockReturnValueOnce({
       json: () =>

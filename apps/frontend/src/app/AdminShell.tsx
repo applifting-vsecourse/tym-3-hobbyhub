@@ -22,7 +22,7 @@ const SECTIONS = [
 ] as const
 
 /**
- * ADR-0010, #238: the administration's chrome instead of `AppShell` (the
+ * ADR-0010: the administration's chrome instead of `AppShell` (the
  * exception CLAUDE.md names). The app's header with the administrator's
  * sign-out, and the administration's own navigation under it at every width,
  * so phones need no BottomNav. Lives in `app/` like `AppShell`.
@@ -31,7 +31,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const { t } = useTranslation()
   const { administrator } = useAdminSession()
   const signOut = useAdminSignOut()
-  // #240: how many reports nobody has taken up yet, next to "Nahlášení".
+  // How many reports nobody has taken up yet, next to "Nahlášení".
   const newReports = useQuery({ ...newReportsCountQueryOptions(), enabled: administrator !== null })
 
   return (

@@ -6,7 +6,7 @@ import { AdminSection } from "@/features/admin/components/AdminSection"
 import { AdminState } from "@/features/admin/components/AdminState"
 import { ReportRows } from "@/features/admin/components/reports/ReportRows"
 
-/** #240: reports about the event. Every state, newest first. */
+/** Reports about the event. Every state, newest first. */
 export function AdminEventReports({ eventId }: { eventId: string }) {
   const { t } = useTranslation()
   const query = useQuery(adminEventReportsQueryOptions(eventId))

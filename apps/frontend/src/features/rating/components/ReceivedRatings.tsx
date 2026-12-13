@@ -22,7 +22,7 @@ type ReceivedRatingsProps = {
 }
 
 /**
- * #234, ADR-0027: what others said of the person in one role, once the rating
+ * ADR-0027: what others said of the person in one role, once the rating
  * period of each event is over: the score, how the stars fell, and every
  * rating with its author. Ratings still waiting are not here, nor is any sign
  * that they exist.

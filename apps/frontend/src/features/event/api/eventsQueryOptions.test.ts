@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import { filterSearchParams, NO_FILTERS } from "@/features/event/api/eventsQueryOptions"
 
-// #261: the radius filter is asked of the server by these three parameters.
+// The radius filter is asked of the server by these three parameters.
 describe("filterSearchParams", () => {
   it("sends the place and its radius", () => {
     const params = filterSearchParams(

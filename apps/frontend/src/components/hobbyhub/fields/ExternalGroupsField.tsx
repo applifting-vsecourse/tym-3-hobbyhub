@@ -44,7 +44,7 @@ const describedOf = ({ men, women }: Pick<ExternalCompositionValues, "men" | "wo
   men + women
 
 /**
- * #320, ADR-0039: the fields of the composition; the total is checked by
+ * ADR-0039: the fields of the composition; the total is checked by
  * `refineExternalGroupsTotal`. The age counts only once someone is described.
  */
 export const externalGroupsSchema = (t: TFunction) => {
@@ -122,7 +122,7 @@ type ExternalGroupsFieldProps = {
 }
 
 /**
- * Složení lidí mimo aplikaci (#320, ADR-0039): how many men and women, and
+ * Složení lidí mimo aplikaci (ADR-0039): how many men and women, and
  * about how old they are, inside a form whose values hold `externalGroups`.
  * Optional, and may describe only some of the seats: the rest shows as
  * unknown in the composition.
