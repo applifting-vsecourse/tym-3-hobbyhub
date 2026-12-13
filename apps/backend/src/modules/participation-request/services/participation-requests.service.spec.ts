@@ -160,6 +160,49 @@ describe('ParticipationRequestsService', () => {
       expect(notifications.notifyNewParticipationRequest).toHaveBeenCalledWith({
         event: anEvent(),
         applicant: user,
+        withEmail: true,
+      });
+    });
+
+    // #371: asking, withdrawing and asking again e-mails the organizers once.
+    describe('asked again after withdrawing one', () => {
+      const withdrawnAt = (decidedAt: Date): ParticipationRequest =>
+        aRequest({ id: 'r0', status: 'WITHDRAWN', decidedAt });
+
+      it('tells the organizers in the bell only, within the quiet hours', async () => {
+        const { repository, notifications, service } = setup(anEvent(), [
+          withdrawnAt(new Date('2030-01-01T11:30:00Z')),
+        ]);
+        repository.createPending.mockResolvedValue(aRequest());
+
+        await expect(
+          service.requestToJoin(user, 'e1', undefined, now),
+        ).resolves.toEqual(aRequest());
+
+        expect(
+          notifications.notifyNewParticipationRequest,
+        ).toHaveBeenCalledWith({
+          event: anEvent(),
+          applicant: user,
+          withEmail: false,
+        });
+      });
+
+      it('e-mails them again once the quiet hours are over', async () => {
+        const { repository, notifications, service } = setup(anEvent(), [
+          withdrawnAt(new Date('2030-01-01T02:00:00Z')),
+        ]);
+        repository.createPending.mockResolvedValue(aRequest());
+
+        await service.requestToJoin(user, 'e1', undefined, now);
+
+        expect(
+          notifications.notifyNewParticipationRequest,
+        ).toHaveBeenCalledWith({
+          event: anEvent(),
+          applicant: user,
+          withEmail: true,
+        });
       });
     });
 

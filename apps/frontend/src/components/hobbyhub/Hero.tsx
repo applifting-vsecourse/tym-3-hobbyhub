@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react"
 
-import { RosterSeats } from "@/components/hobbyhub/RosterSeats"
+import { RosterSeats } from "@/components/hobbyhub/seats/RosterSeats"
 import { cn } from "@/lib/utils"
 
 type HeroProps = {

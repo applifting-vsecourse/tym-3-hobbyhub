@@ -2,7 +2,6 @@ import {
   INTERESTED_EVENT_STATES,
   InterestedEventState,
 } from '@/modules/event-interest/domain/event-interest';
-import { EventListItemResponseDto } from '@/modules/event/controllers/dto/event-list-item.response.dto';
 import {
   APPLICATION_STATUSES,
   ApplicationStatus,
@@ -13,6 +12,7 @@ import {
   MyInterestedEvent,
   MyInterestedEventPage,
 } from '@/modules/my-events/domain/my-events';
+import { EventListItemResponseDto } from '@/shared/dto/event-list-item.response.dto';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class MyApplicationResponseDto {

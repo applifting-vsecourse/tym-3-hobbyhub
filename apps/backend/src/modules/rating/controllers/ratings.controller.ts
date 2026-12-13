@@ -2,6 +2,10 @@ import { RatingsService } from '@/modules/rating/services/ratings.service';
 import { User } from '@/shared/auth/decorators/user.decorator';
 import { Identity } from '@/shared/auth/domain/identity';
 import { AuthenticatedUserGuard } from '@/shared/auth/guards/authenticated-user.guard';
+import {
+  GivenRatingPageResponseDto,
+  ReceivedRatingPageResponseDto,
+} from '@/shared/dto/rating.response.dto';
 import { Controller, Get, Query, UseGuards, UsePipes } from '@nestjs/common';
 import {
   ApiCookieAuth,
@@ -13,10 +17,6 @@ import {
   ListGivenRatingsQuery,
   ListReceivedRatingsQuery,
 } from './dto/list-ratings.query';
-import {
-  GivenRatingPageResponseDto,
-  ReceivedRatingPageResponseDto,
-} from './dto/rating.response.dto';
 import { ratingsValidationPipe } from './ratings-validation.pipe';
 
 // #236, ADR-0027: the signed-in person's own ratings, "Moje hodnocení".

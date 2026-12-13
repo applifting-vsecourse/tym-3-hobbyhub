@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from "react"
 import { Crown, XIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
+import { PremiumFigure } from "@/components/hobbyhub/ResponsiveSheet/PremiumFigure"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -61,10 +62,6 @@ type ResponsiveSheetProps = {
 // The gold of the header, the same for the dialog and the drawer.
 const PREMIUM_HEADER =
   "items-center gap-2 bg-premium-surface pb-6 text-center text-premium-surface-foreground"
-
-function PremiumFigure({ children }: { children?: string }) {
-  return children ? <p className="typo-display">{children}</p> : null
-}
 
 /**
  * Spodní panel — a bottom drawer on phones, a dialog from `md` up. Every modal

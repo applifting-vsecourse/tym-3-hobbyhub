@@ -14,6 +14,10 @@ import { OnboardingRepository } from '@/modules/onboarding/repositories/onboardi
 import { imageViolations } from '@/modules/profile/domain/profile';
 import { Identity } from '@/shared/auth/domain/identity';
 import {
+  normalizedOrThrow,
+  PHOTO_MAX_SIDE_PX,
+} from '@/shared/image/normalize-image';
+import {
   BadRequestException,
   Injectable,
   NotFoundException,
@@ -135,10 +139,14 @@ export class OnboardingService {
       if (violations.length > 0) throw new BadRequestException(violations);
     }
     await this.assertReachable(user, 'PROFILE');
+    // #370: what is stored is what the server decoded and wrote itself.
+    const image = data.image
+      ? await normalizedOrThrow(data.image, PHOTO_MAX_SIDE_PX)
+      : data.image;
     await this.onboardingRepository.saveBio(
       user.id,
       data.bio,
-      data.image,
+      image,
       stepNumber('PROFILE'),
     );
     return this.getOnboarding(user);
