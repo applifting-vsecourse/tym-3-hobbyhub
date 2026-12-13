@@ -94,19 +94,25 @@ export class NotificationsService {
   // -------------------------------------------------------------------------
 
   // F-09.2: every organizer of the event, co-organizers included (ADR-0005).
+  // #371: without the e-mail when the place asking says so; the bell still
+  // tells them.
   notifyNewParticipationRequest(input: {
     event: AnEvent & { organizerIds: readonly string[] };
     applicant: Who;
+    withEmail?: boolean;
   }): Promise<void> {
-    return this.record({
-      type: 'NEW_REQUESTS',
-      recipientIds: recipientsExcept(
-        input.event.organizerIds,
-        input.applicant.id,
-      ),
-      actorId: input.applicant.id,
-      eventId: input.event.id,
-    });
+    return this.record(
+      {
+        type: 'NEW_REQUESTS',
+        recipientIds: recipientsExcept(
+          input.event.organizerIds,
+          input.applicant.id,
+        ),
+        actorId: input.applicant.id,
+        eventId: input.event.id,
+      },
+      input.withEmail ?? true,
+    );
   }
 
   // F-06.4: every organizer of the event, with the participant's words, which
@@ -433,6 +439,22 @@ export class NotificationsService {
     });
   }
 
+  // #296, ADR-0048: the invited person, when the address has an account. The
+  // bell only: the invitation sends its own e-mail with the link, so this
+  // type makes none (`notificationEmailOf` has no draft for it).
+  notifyGroupInvitation(input: {
+    group: AGroup;
+    inviteeId: string;
+    invitedBy: Who;
+  }): Promise<void> {
+    return this.record({
+      type: 'GROUP_INVITATION',
+      recipientIds: recipientsExcept([input.inviteeId], input.invitedBy.id),
+      actorId: input.invitedBy.id,
+      groupId: input.group.id,
+    });
+  }
+
   notifyMembershipRequestDecided(input: {
     group: AGroup;
     request: ARequest;
@@ -560,7 +582,7 @@ export class NotificationsService {
     }
   }
 
-  private async record(data: NewNotification): Promise<void> {
+  private async record(data: NewNotification, withEmail = true): Promise<void> {
     if (data.recipientIds.length === 0) return;
     let ids: string[];
     try {
@@ -586,6 +608,7 @@ export class NotificationsService {
       );
       return;
     }
+    if (!withEmail) return;
     try {
       // F-09.5: the e-mails are made of the rows just written (ADR-0018).
       await this.emails.queueFor(ids);

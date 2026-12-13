@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 
-import { Counter } from "@/components/hobbyhub/Counter"
+import { Counter } from "@/components/hobbyhub/fields/Counter"
 import { externalGroupsTotal } from "@/lib/externalGroups"
 
 import { ExternalSpotsRefusedError } from "@/features/participation-request/api/updateExternalSpots"

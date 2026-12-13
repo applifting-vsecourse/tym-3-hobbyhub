@@ -1,0 +1,144 @@
+import { useMemo, type ReactNode } from "react"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useForm } from "react-hook-form"
+import { useTranslation } from "react-i18next"
+
+import { AppForm } from "@/components/form/AppForm"
+import { Alert, AlertDescription } from "@/components/ui/alert"
+import { DESKTOP_QUERY, useMediaQuery } from "@/hooks/useMediaQuery"
+import { useRevalidateOnLanguageChange } from "@/hooks/useRevalidateOnLanguageChange"
+
+import type { Event, EventFormInput } from "@/features/event/api/eventSchemas"
+import { EventFormDesktop } from "@/features/event/components/form/EventForm/EventFormDesktop"
+import { EventFormWizard } from "@/features/event/components/form/EventForm/EventFormWizard"
+import { useEventFormSteps } from "@/features/event/components/form/EventForm/useEventFormSteps"
+import {
+  useRestoredDraft,
+  type RestoredDraft,
+} from "@/features/event/components/form/EventForm/useRestoredDraft"
+import type { PrivateEventOfferSlot } from "@/features/event/components/form/EventVisibilityField"
+import { createSchema, type EventFormValues } from "@/features/event/lib/eventFormSchema"
+import {
+  defaultValues,
+  toInput,
+  valuesOfEvent,
+  withPosition,
+  type ActivityOption,
+} from "@/features/event/lib/eventFormValues"
+
+type EventFormProps = {
+  /** Already translated; the form sorts them by label. */
+  readonly activities: ActivityOption[]
+  readonly isActivitiesLoading: boolean
+  readonly isActivitiesError: boolean
+  readonly onRetryActivities: () => void
+  readonly isSubmitting: boolean
+  readonly errorMessage?: string | null
+  readonly onSubmit: (values: EventFormInput) => void | Promise<void>
+  /** #301: offers a private event; only with premium, the server decides again. */
+  readonly canBePrivate?: boolean
+  /** #303: the offer of premium in its place, brought by the page. */
+  readonly privateEventOffer?: PrivateEventOfferSlot
+  /** The event being edited (F-05.10); without it the form creates a new one. */
+  readonly event?: Event
+  /** Round back button of the first phone step (a link to the previous page). */
+  readonly backLink?: ReactNode
+  /** "Zrušit" of the desktop sidebar (a link to the previous page). */
+  readonly cancelAction?: ReactNode
+  /** Overridable for tests. */
+  readonly now?: () => Date
+  /**
+   * #303: the new event as it was typed before leaving to pay for premium,
+   * and whether it is to be private now that premium is paid.
+   */
+  readonly restoredDraft?: RestoredDraft
+}
+
+const realNow = () => new Date()
+
+export function EventForm({
+  activities,
+  isActivitiesLoading,
+  isActivitiesError,
+  onRetryActivities,
+  isSubmitting,
+  errorMessage,
+  onSubmit,
+  canBePrivate = false,
+  privateEventOffer,
+  event,
+  backLink,
+  cancelAction,
+  now = realNow,
+  restoredDraft,
+}: EventFormProps) {
+  const { t, i18n } = useTranslation()
+  const isDesktop = useMediaQuery(DESKTOP_QUERY)
+  const isEditing = event !== undefined
+  const approvedCount = event?.approvedCount ?? 0
+  const isOnline = event?.venueType === "ONLINE"
+  const schema = useMemo(
+    () => createSchema(t, now, approvedCount, isOnline),
+    [t, now, approvedCount, isOnline],
+  )
+  const form = useForm<EventFormValues>({
+    resolver: zodResolver(schema),
+    defaultValues: event ? valuesOfEvent(event) : defaultValues(t),
+  })
+  const title = t(isEditing ? "events.form.editTitle" : "events.form.title")
+  const submitLabel = t(isEditing ? "events.form.save" : "events.form.publish")
+  useRevalidateOnLanguageChange(form)
+  const steps = useEventFormSteps({ form, isDesktop, isWhoFirst: restoredDraft !== undefined })
+  useRestoredDraft(form, restoredDraft)
+
+  const fieldProps = {
+    activities,
+    isActivitiesLoading,
+    isActivitiesError,
+    onRetryActivities,
+    editedVisibility: event?.visibility,
+    canBePrivate,
+    privateEventOffer,
+  }
+
+  const error = errorMessage ? (
+    <Alert variant="destructive">
+      <AlertDescription>{errorMessage}</AlertDescription>
+    </Alert>
+  ) : null
+
+  return (
+    <AppForm
+      form={form}
+      onSubmit={async (values) => onSubmit(toInput(await withPosition(values, i18n.language)))}
+      onInvalid={steps.showFirstBrokenStep}
+      // Enter on a phone step moves on; only the last step publishes.
+      onBeforeSubmit={() => {
+        if (isDesktop || steps.isLastStep) return false
+        void steps.goNext()
+        return true
+      }}
+    >
+      {isDesktop ? (
+        <EventFormDesktop
+          title={title}
+          error={error}
+          fieldProps={fieldProps}
+          isSubmitting={isSubmitting}
+          submitLabel={submitLabel}
+          cancelAction={cancelAction}
+        />
+      ) : (
+        <EventFormWizard
+          steps={steps}
+          title={title}
+          error={error}
+          fieldProps={fieldProps}
+          isSubmitting={isSubmitting}
+          submitLabel={submitLabel}
+          backLink={backLink}
+        />
+      )}
+    </AppForm>
+  )
+}

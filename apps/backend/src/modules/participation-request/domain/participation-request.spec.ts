@@ -3,9 +3,11 @@ import {
   cancelRuleViolations,
   currentRequestOf,
   decisionRuleViolations,
+  emailsOrganizersOfNewRequest,
   eventStateViolation,
   joinRuleViolations,
   ParticipationRequest,
+  REQUEST_AGAIN_QUIET_HOURS,
   RequestStatus,
 } from './participation-request';
 
@@ -137,6 +139,51 @@ describe('currentRequestOf', () => {
     const rejected = aRequest('REJECTED', new Date('2029-12-31T10:00:00Z'));
     expect(currentRequestOf([approved, pending])).toBe(pending);
     expect(currentRequestOf([approved, rejected])).toBe(rejected);
+  });
+});
+
+// #371: asking again right after withdrawing e-mails nobody.
+describe('emailsOrganizersOfNewRequest', () => {
+  const withdrawnAgo = (hours: number): ParticipationRequest =>
+    aRequest('WITHDRAWN', new Date(now.getTime() - hours * 60 * 60 * 1000));
+
+  it('e-mails about the first request', () => {
+    expect(emailsOrganizersOfNewRequest([], now)).toBe(true);
+  });
+
+  it('e-mails nobody within the quiet hours of a withdrawal', () => {
+    expect(emailsOrganizersOfNewRequest([withdrawnAgo(0)], now)).toBe(false);
+    expect(
+      emailsOrganizersOfNewRequest(
+        [withdrawnAgo(REQUEST_AGAIN_QUIET_HOURS - 0.01)],
+        now,
+      ),
+    ).toBe(false);
+  });
+
+  it('e-mails again once the quiet hours are over', () => {
+    expect(
+      emailsOrganizersOfNewRequest(
+        [withdrawnAgo(REQUEST_AGAIN_QUIET_HOURS)],
+        now,
+      ),
+    ).toBe(true);
+  });
+
+  it('looks at the latest withdrawal among older ones', () => {
+    expect(
+      emailsOrganizersOfNewRequest([withdrawnAgo(48), withdrawnAgo(1)], now),
+    ).toBe(false);
+  });
+
+  // A seat cancelled or an event cancelled is no request taken back.
+  it('ignores requests that ended otherwise', () => {
+    expect(
+      emailsOrganizersOfNewRequest(
+        [aRequest('APPROVED', now), aRequest('CLOSED', now)],
+        now,
+      ),
+    ).toBe(true);
   });
 });
 
