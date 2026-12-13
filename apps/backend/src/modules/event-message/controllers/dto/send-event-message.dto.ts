@@ -16,7 +16,7 @@ import {
 const trim = ({ value }: { value: unknown }): unknown =>
   typeof value === 'string' ? value.trim() : value;
 
-// #329, ADR-0040: the words and, optionally, whom of the approved participants
+// ADR-0040: the words and, optionally, whom of the approved participants
 // they are for. Who writes is the session, never the body.
 export class SendEventMessageDto {
   @ApiProperty({

@@ -58,7 +58,7 @@ describe('EmailDeliveryWorker', () => {
     };
   };
 
-  // #300: an invitation to an event that has started meanwhile.
+  // An invitation to an event that has started meanwhile.
   it('skips an e-mail whose time is over instead of sending it', async () => {
     const { repository, emailService, worker } = setup([
       aDueEmail({ id: 'late', validUntil: now }),

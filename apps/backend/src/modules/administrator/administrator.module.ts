@@ -6,7 +6,7 @@ import { AdministratorsController } from './controllers/administrators.controlle
 import { AdministratorRepository } from './repositories/administrator.repository';
 import { AdministratorsService } from './services/administrators.service';
 
-// ADR-0010, #238: the administrators themselves. Signing in lives in
+// ADR-0010: the administrators themselves. Signing in lives in
 // `shared/admin-auth`; the administration's views of events, groups and users
 // live in those modules, each behind `AdministratorGuard`.
 @Module({
@@ -14,7 +14,7 @@ import { AdministratorsService } from './services/administrators.service';
   controllers: [AdministratorsController],
   // Inviting needs the e-mail outbox from the app's global MailModule.
   providers: [AdministratorsService, AdministratorRepository, AdminInvitations],
-  // #240: whom a report can be handed to.
+  // Whom a report can be handed to.
   exports: [AdministratorsService],
 })
 export class AdministratorModule {}

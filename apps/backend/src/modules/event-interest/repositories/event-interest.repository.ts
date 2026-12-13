@@ -18,7 +18,7 @@ import {
 } from '@/modules/event/repositories/event-list.sql';
 import { Injectable } from '@nestjs/common';
 
-// #231, ADR-0030: the rows of the "Zajímá mě" list. Validates nothing: the
+// ADR-0030: the rows of the "Zajímá mě" list. Validates nothing: the
 // service has checked who saves what.
 @Injectable()
 export class EventInterestRepository {
@@ -34,12 +34,12 @@ export class EventInterestRepository {
   }
 
   // Idempotent as well: removing what is not there removes nothing. The
-  // watching goes with the row (#232).
+  // watching goes with the row.
   async remove(userId: string, eventId: string): Promise<void> {
     await this.prisma.eventInterest.deleteMany({ where: { userId, eventId } });
   }
 
-  // #232: watching saves the event too, in one write; watching it again
+  // Watching saves the event too, in one write; watching it again
   // changes nothing (a double tap, two windows).
   async watch(userId: string, eventId: string): Promise<void> {
     await this.prisma.eventInterest.upsert({
@@ -49,7 +49,7 @@ export class EventInterestRepository {
     });
   }
 
-  // #232: the event stays on the list. Nothing to stop is no error.
+  // The event stays on the list. Nothing to stop is no error.
   async unwatch(userId: string, eventId: string): Promise<void> {
     await this.prisma.eventInterest.updateMany({
       where: { userId, eventId, watchesFreeSpot: true },

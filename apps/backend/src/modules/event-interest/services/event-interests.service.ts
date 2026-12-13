@@ -57,7 +57,7 @@ const violationsError = <V extends string>(
     violations,
   });
 
-// #231, ADR-0030: the signed-in person's "Zajímá mě" list, and #232 the
+// ADR-0030: the signed-in person's "Zajímá mě" list, and the
 // watching of a full event for a free seat. Only ever about the person asking:
 // nothing here tells anyone who else saved or watches an event, or how many.
 @Injectable()
@@ -106,12 +106,12 @@ export class EventInterestsService {
 
   // Always allowed, whatever happened to the event since, and quiet when it
   // was not on the list: it says nothing about an event the person may not
-  // see. The watching goes with it (#232).
+  // see. The watching goes with it.
   async remove(user: Identity, eventId: string): Promise<void> {
     await this.repository.remove(user.id, eventId);
   }
 
-  // #232: watch a full event for a free seat; saves it to the list too. Only
+  // Watch a full event for a free seat; saves it to the list too. Only
   // while being full is the one thing keeping the person from asking to join.
   // Watching twice changes nothing.
   async watch(
@@ -133,13 +133,13 @@ export class EventInterestsService {
     };
   }
 
-  // #232: always allowed and quiet, like removing; the event stays on the
+  // Always allowed and quiet, like removing; the event stays on the
   // list.
   async unwatch(user: Identity, eventId: string): Promise<void> {
     await this.repository.unwatch(user.id, eventId);
   }
 
-  // #232: which of the person's saved events they may start watching now,
+  // Which of the person's saved events they may start watching now,
   // for the rows of "Zajímá mě". One look per event; a page is short.
   async getWatchableEventIds(
     user: Identity,
@@ -165,12 +165,12 @@ export class EventInterestsService {
   ): Promise<EventInterestPage> {
     return this.repository.getPage(user.id, now, page, {
       ...filter,
-      // #239: an event of someone blocked from them is not on the list.
+      // An event of someone blocked from them is not on the list.
       hiddenOrganizerIds: await this.blocks.hiddenFor(user.id),
     });
   }
 
-  // #301: a private event is never saved, so there is nothing to watch; the
+  // A private event is never saved, so there is nothing to watch; the
   // events already on the list are never private.
   private getWatchViolationsOf(
     user: Identity,

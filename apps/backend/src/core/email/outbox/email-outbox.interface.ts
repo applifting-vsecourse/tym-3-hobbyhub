@@ -2,14 +2,14 @@ import { Inject } from '@nestjs/common';
 import { OutgoingEmail } from './email-delivery';
 
 /**
- * F-09.5, ADR-0018: where the app hands an e-mail over. It is not sent here:
+ * ADR-0018: where the app hands an e-mail over. It is not sent here:
  * the outbox keeps it and the poller sends it when the limits allow, again
  * after a temporary failure. Resolves once the e-mail is safely queued.
  */
 export interface EmailOutbox {
   enqueue(emails: readonly OutgoingEmail[]): Promise<void>;
   /**
-   * #300, ADR-0034: takes back the e-mails of these notifications that still
+   * ADR-0034: takes back the e-mails of these notifications that still
    * wait in the queue. One already sent, or being sent, stays.
    */
   withdraw(notificationIds: readonly string[]): Promise<void>;

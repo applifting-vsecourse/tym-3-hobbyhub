@@ -2,7 +2,7 @@ import { PrismaService } from '@/core/prisma/prisma.service';
 import { Injectable } from '@nestjs/common';
 import { DueEmail, EmailSkipReason, OutgoingEmail } from './email-delivery';
 
-// F-09.5, ADR-0018: the only place that touches the `email_delivery` table.
+// ADR-0018: the only place that touches the `email_delivery` table.
 // It validates nothing; the outbox and the poller decide.
 @Injectable()
 export class EmailDeliveryRepository {
@@ -138,7 +138,7 @@ export class EmailDeliveryRepository {
     });
   }
 
-  // #300: only what still waits; the HTML goes as with any finished e-mail.
+  // Only what still waits; the HTML goes as with any finished e-mail.
   async withdrawPending(notificationIds: readonly string[]): Promise<void> {
     if (notificationIds.length === 0) return;
     await this.prisma.emailDelivery.updateMany({

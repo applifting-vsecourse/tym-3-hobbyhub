@@ -1,4 +1,4 @@
-// F-09.5, ADR-0018: the vocabulary of the e-mail outbox. Plain TypeScript:
+// ADR-0018: the vocabulary of the e-mail outbox. Plain TypeScript:
 // the rules for when an e-mail may go, when to try again and when to give up,
 // tested by calling them.
 
@@ -14,9 +14,9 @@ export type EmailKind = (typeof EMAIL_KINDS)[number];
 export const EMAIL_SKIP_REASONS = [
   'UNVERIFIED',
   'RECIPIENT_CAP',
-  // #300, ADR-0034: `validUntil` passed while it waited.
+  // ADR-0034: `validUntil` passed while it waited.
   'EXPIRED',
-  // #300, ADR-0034: taken back while it waited.
+  // ADR-0034: taken back while it waited.
   'WITHDRAWN',
 ] as const;
 export type EmailSkipReason = (typeof EMAIL_SKIP_REASONS)[number];
@@ -40,7 +40,7 @@ export type OutgoingEmail = EmailRecipient & {
   notificationId?: string;
   // Recorded, never sent.
   skipReason?: EmailSkipReason;
-  // #300: worth nothing from this moment on; still waiting then, it is
+  // Worth nothing from this moment on; still waiting then, it is
   // skipped instead of sent.
   validUntil?: Date;
 };
@@ -58,7 +58,7 @@ export type DueEmail = {
   validUntil: Date | null;
 };
 
-/** #300: too late to be of use, whatever it waited for. */
+/** Too late to be of use, whatever it waited for. */
 export const isExpired = (
   email: Pick<DueEmail, 'validUntil'>,
   now: Date,
