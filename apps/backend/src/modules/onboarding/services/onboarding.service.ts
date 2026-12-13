@@ -35,14 +35,14 @@ export class OnboardingService {
     return this.getOnboardingOf(user.id);
   }
 
-  // #238: also for the administration, which reads anyone's profile.
+  // Also for the administration, which reads anyone's profile.
   async getOnboardingOf(userId: string): Promise<Onboarding> {
     const onboarding = await this.onboardingRepository.getOnboarding(userId);
     if (!onboarding) throw new NotFoundException('User not found');
     return onboarding;
   }
 
-  // What a person plays, for the profile others open (F-04.2).
+  // What a person plays, for the profile others open.
   async getInterestsOf(userId: string): Promise<Interest[]> {
     const onboarding = await this.onboardingRepository.getOnboarding(userId);
     if (!onboarding) throw new NotFoundException('User not found');
@@ -96,7 +96,7 @@ export class OnboardingService {
     return this.getOnboarding(user);
   }
 
-  // The profile (F-04.1) edits the same answers at any time, so it does not
+  // The profile edits the same answers at any time, so it does not
   // wait for the wizard's order and does not move its progress (step 0).
   async replaceActivities(
     user: Identity,
@@ -139,7 +139,7 @@ export class OnboardingService {
       if (violations.length > 0) throw new BadRequestException(violations);
     }
     await this.assertReachable(user, 'PROFILE');
-    // #370: what is stored is what the server decoded and wrote itself.
+    // What is stored is what the server decoded and wrote itself.
     const image = data.image
       ? await normalizedOrThrow(data.image, PHOTO_MAX_SIDE_PX)
       : data.image;

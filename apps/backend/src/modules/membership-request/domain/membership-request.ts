@@ -7,7 +7,7 @@ import { runByBlocked } from '@/modules/user-block/domain/user-block';
 export const MEMBERSHIP_REQUEST_MESSAGE_MAX_LENGTH = 500;
 export const MEMBERSHIP_REQUEST_DECISION_MESSAGE_MAX_LENGTH = 500;
 
-// F-07.3, ADR-0008: the same life cycle as a request to join an event.
+// ADR-0008: the same life cycle as a request to join an event.
 // PENDING waits for the group's admins; APPROVED made the person a member;
 // REJECTED is final for the group (ADR-0014); WITHDRAWN was taken back by the
 // applicant. CLOSED is not used for groups yet.
@@ -20,13 +20,13 @@ export type MembershipRequest = {
   requestedAt: Date;
   // When it stopped being PENDING, by anyone's hand.
   decidedAt: Date | null;
-  // The admins' optional words with an approval or a rejection (#153,
-  // ADR-0019). The applicant sees them on the group, in their overview (F-07.7)
+  // The admins' optional words with an approval or a rejection
+  // (ADR-0019). The applicant sees them on the group, in their overview
   // and in the notification.
   decisionMessage: string | null;
 };
 
-// F-07.7: the overview of a person's own requests, newest first.
+// The overview of a person's own requests, newest first.
 export const MY_MEMBERSHIP_REQUESTS_PAGE_SIZE = 20;
 
 // The overview's two sections, each paged on its own. `pending`: requests the
@@ -75,7 +75,7 @@ export type PendingMembershipRequest = MembershipRequest & {
 // Why a person cannot ask to join a group now. The client shows the same
 // reasons before sending; the server is the one that counts. A group that is
 // not public and active is "not found" instead, as on its detail.
-// BLOCKED_ADMIN (#65, ADR-0031): the person blocked the owner or an admin of
+// BLOCKED_ADMIN (ADR-0031): the person blocked the owner or an admin of
 // the group, who would never see the request.
 export type MembershipRuleViolation =
   'IS_MEMBER' | 'ALREADY_REQUESTED' | 'REJECTED_BEFORE' | 'BLOCKED_ADMIN';
@@ -103,13 +103,13 @@ export const currentMembershipRequestOf = (
   );
 };
 
-// F-07.3: who may ask to join, given their role in the group (null when they
+// Who may ask to join, given their role in the group (null when they
 // are not in it) and their own requests on it. A rejection is final for the
 // group (ADR-0014).
 export const membershipRuleViolations = (
   applicantRole: GroupRole | null,
   requests: Pick<MembershipRequest, 'status'>[],
-  // #65: the owner and the admins of the group, and the people the applicant
+  // The owner and the admins of the group, and the people the applicant
   // blocked.
   blocks: { adminIds: string[]; blockedIds: string[] } = {
     adminIds: [],
@@ -132,7 +132,7 @@ export const membershipRuleViolations = (
   return violations;
 };
 
-// F-07.3: whether an admin may decide the request now. A cancelled group
+// Whether an admin may decide the request now. A cancelled group
 // takes no new members, so its waiting requests stay undecided.
 export const membershipDecisionViolations = (
   group: Pick<Group, 'status'>,

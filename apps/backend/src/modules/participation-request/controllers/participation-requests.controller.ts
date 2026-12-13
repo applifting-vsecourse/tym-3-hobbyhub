@@ -38,9 +38,9 @@ import {
 } from './dto/participation-request.response.dto';
 import { participationRequestsValidationPipe } from './participation-requests-validation.pipe';
 
-// F-06.1 requests to join, seen by the applicant, and F-05.7 the organizer's
-// side: listing the waiting ones and deciding them, and F-05.6 the ones that
-// ended without a seat. Automatic approval is F-05.5. The seats themselves are
+// Requests to join, seen by the applicant, and the organizer's side:
+// listing the waiting ones and deciding them, and the ones that ended
+// without a seat. The seats themselves are
 // `ParticipationsController`.
 @ApiTags('participation-requests')
 @Controller('events/:eventId/requests')

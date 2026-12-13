@@ -28,8 +28,8 @@ import {
 } from './dto/participation-request.response.dto';
 import { participationRequestsValidationPipe } from './participation-requests-validation.pipe';
 
-// The seats a request leads to (ADR-0003): F-06.4 the holder gives theirs
-// back, F-05.6 the organizers see who has one and who gave it back. The seat
+// The seats a request leads to (ADR-0003): the holder gives theirs
+// back, the organizers see who has one and who gave it back. The seat
 // lives in this module because taking it is part of approving a request.
 @ApiTags('participations')
 @Controller('events/:eventId/participations')
