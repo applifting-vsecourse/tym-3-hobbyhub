@@ -85,7 +85,7 @@ describe('ratingEventViolations', () => {
     ).toEqual(['EVENT_HIDDEN']);
   });
 
-  // #301, ADR-0035
+  // ADR-0035
   it('never lets a private event be rated', () => {
     expect(
       ratingEventViolations(anEvent({ isPrivate: true }), after(1)),

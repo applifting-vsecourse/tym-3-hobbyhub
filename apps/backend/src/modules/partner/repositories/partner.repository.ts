@@ -63,7 +63,7 @@ const distanceKmSql = ({
 
 // The place of the distance's band among PARTNER_DISTANCE_BANDS. The deck is
 // ordered by it, not by the km: its order says no more of the distance than
-// the card does (review of #302).
+// the card does.
 const distanceBandSql = (distance: Prisma.Sql): Prisma.Sql =>
   Prisma.sql`(CASE ${Prisma.join(
     PARTNER_DISTANCE_BAND_LIMITS_KM.map(
@@ -73,7 +73,7 @@ const distanceBandSql = (distance: Prisma.Sql): Prisma.Sql =>
     ' ',
   )} ELSE ${PARTNER_DISTANCE_BAND_LIMITS_KM.length}::int END)`;
 
-// #302, ADR-0044: the deck of "Najdi parťáka" and the swipes. The only place
+// ADR-0044: the deck of "Najdi parťáka" and the swipes. The only place
 // that reads homes for it; a card never carries more than the distance band.
 @Injectable()
 export class PartnerRepository {

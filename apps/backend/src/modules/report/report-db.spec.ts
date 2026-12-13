@@ -1,4 +1,4 @@
-// #240, ADR-0023: the queue of reports against a real PostgreSQL: one open
+// ADR-0023: the queue of reports against a real PostgreSQL: one open
 // report per reporter and target, the counts the queue shows, the steps with
 // their audit entries, and the reporter told on the first resolution only.
 // On request:
@@ -17,7 +17,7 @@ const describeDb = process.env.DB_TESTS ? describe : describe.skip;
 const TEXT = 'Na akci mi opakovaně posílal nevhodné zprávy.';
 const NOTE = 'Dvojice zablokována, nahlášení odpovídá.';
 
-describeDb('the queue of reports in the database (#240)', () => {
+describeDb('the queue of reports in the database', () => {
   const prisma = new PrismaService();
   const repository = new ReportRepository(prisma);
   const now = new Date('2029-12-31T10:00:00Z');

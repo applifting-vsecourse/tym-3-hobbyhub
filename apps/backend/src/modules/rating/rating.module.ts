@@ -10,9 +10,9 @@ import { RatingRepository } from './repositories/rating.repository';
 import { RatingPromptsService } from './services/rating-prompts.service';
 import { RatingsService } from './services/ratings.service';
 
-// #236, ADR-0027: ratings after an event, the scores made of them and the
+// ADR-0027: ratings after an event, the scores made of them and the
 // calls to rate. The profile asks `RatingsService` for scores; the event
-// detail and filtering by rating (#246) read the views in SQL. Imports only
+// detail and filtering by rating read the views in SQL. Imports only
 // the notifications, which import nothing back, so nothing runs in a circle.
 @Module({
   imports: [
@@ -26,7 +26,7 @@ import { RatingsService } from './services/ratings.service';
   providers: [
     RatingsService,
     RatingRepository,
-    // #236, ADR-0021: the calls to rate an event, sent by a cron.
+    // ADR-0021: the calls to rate an event, sent by a cron.
     RatingPromptsService,
     RatingPromptRepository,
   ],

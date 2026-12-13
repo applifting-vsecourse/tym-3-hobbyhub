@@ -95,7 +95,7 @@ export class ProfileRepository {
     return row && toProfileRow(row);
   }
 
-  // #212: whether someone other than `userId` has the nickname, letter case
+  // Whether someone other than `userId` has the nickname, letter case
   // aside (the unique index compares the lower-cased form).
   async isNicknameTaken(nickname: string, userId: string): Promise<boolean> {
     const holder = await this.prisma.user.findUnique({
@@ -166,7 +166,7 @@ export class ProfileRepository {
     }
   }
 
-  // The private details and (#227) what friends may see of the user's
+  // The private details and what friends may see of the user's
   // events: whatever of them is given, in one update.
   async updatePrivate(
     userId: string,
@@ -183,7 +183,7 @@ export class ProfileRepository {
     });
   }
 
-  // #262: the account's language; the session returns it from the next request.
+  // The account's language; the session returns it from the next request.
   async updateLanguage(userId: string, language: Language): Promise<void> {
     await this.prisma.user.update({
       where: { id: userId },
@@ -191,7 +191,7 @@ export class ProfileRepository {
     });
   }
 
-  // #24: the whole location at once: the home address, the temporary place and
+  // The whole location at once: the home address, the temporary place and
   // the travel radius. Nothing is kept as history.
   async clearLocation(userId: string): Promise<void> {
     await this.prisma.user.update({
@@ -220,7 +220,7 @@ export class ProfileRepository {
     });
   }
 
-  // #238: every account for the administration, newest first, by name or
+  // Every account for the administration, newest first, by name or
   // e-mail.
   async listForAdministration(
     query: AdminListQuery,

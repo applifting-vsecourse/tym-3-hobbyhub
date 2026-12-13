@@ -29,9 +29,9 @@ import { ratingsValidationPipe } from './ratings-validation.pipe';
 
 const REFUSED = `Invalid stars or comment, or the rating is refused; \`violations\` says why: ${RATING_VIOLATIONS.join(', ')}`;
 
-// #236, ADR-0027: ratings after one event. A participant rates the main
+// ADR-0027: ratings after one event. A participant rates the main
 // organizer, the main organizer rates the participants. Nobody sees a rating
-// about them until the rating period is over. The forms are #234 and #235.
+// about them until the rating period is over.
 @ApiTags('ratings')
 @Controller('events/:eventId/ratings')
 @UseGuards(AuthenticatedUserGuard)

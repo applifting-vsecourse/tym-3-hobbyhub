@@ -29,7 +29,7 @@ const trimToNull = ({ value }: { value: unknown }): unknown =>
   typeof value === 'string' ? value.trim() || null : value;
 
 export class UpdateProfileDto {
-  // #212: the unique nickname. The allowed characters, reserved words, whether
+  // The unique nickname. The allowed characters, reserved words, whether
   // it is free and the 30 days between changes are the service's rules, which
   // answer with codes (ADR-0025).
   @ApiPropertyOptional({
@@ -90,7 +90,7 @@ const hasFriendVisibility = (body: PrivateDetailsBody): boolean =>
   body.friendsSeeUpcomingEvents !== undefined;
 
 // What only the user sees of their own account, saved in one write: the
-// gender and the year of birth, and (#227) what friends may see of their
+// gender and the year of birth, and what friends may see of their
 // events. Each pair is optional, but comes whole.
 export class UpdatePrivateDetailsDto {
   @ApiPropertyOptional({
