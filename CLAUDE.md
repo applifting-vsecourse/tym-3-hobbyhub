@@ -75,6 +75,10 @@ Split a component when you can name a second thing it does: a sheet or dialog of
 
 One component per file, named after it (`react/no-multi-comp` is an error; tests may keep their harness components). A part used only by one component goes to a folder named after that component, next to it (`MyEventsOverview.tsx` + `MyEventsOverview/LoadMore.tsx`); a part several components use sits next to them. Parts of parts sit flat in the same folder. A type or constant a child shares with its parent goes to a `.ts` file beside them, a function to `lib/` — a child never imports from its parent. The shared `components/hobbyhub/` stays the home of its components, however few use them. In `src/routes/`, the folder is named after the route file with a leading `-`, so the router skips it (`ratings.tsx` → `-ratings/`, `__root.tsx` → `-root/`, `groups/index.tsx` → `groups/-index/`), and the route's own helpers live in it.
 
+### Comments say why, not what
+
+Comment what the code can't say for itself: a reason, a contract, a trap the next reader would fall into ("distinct keys, or React reuses the button and submits the form"). Names and types already say what something is; a comment that repeats them goes. No issue numbers (`#215`) or spec ids (`F-06.4`), in comments or test names: the PR links the issue, `git blame` finds the PR, and the number stays behind when a later issue changes the behaviour. A link to an ADR may stay — it is where the reason lives. Migrations already on `main` are frozen, comments included.
+
 ### UI controls come from the kit
 
 Need a control that isn't in `src/components/ui/`? Add it with `pnpm dlx shadcn@latest add <name>` — don't hand-roll one in a feature folder, even where a native input would do the job. One accessibility implementation to reason about beats a per-control judgement call.
