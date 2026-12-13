@@ -11,7 +11,7 @@ type GroupAdminPanelProps = {
   /** Waiting requests; undefined while loading. */
   pendingCount: number | undefined
   /**
-   * The people search of the invitation sheet (#296), brought by the page
+   * The people search of the invitation sheet, brought by the page
    * from its own feature; left out for a cancelled group, which invites no one.
    */
   peopleSearch?: ComponentProps<typeof InviteToGroupSheet>["peopleSearch"]

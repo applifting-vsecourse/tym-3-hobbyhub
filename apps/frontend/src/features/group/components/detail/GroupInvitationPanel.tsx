@@ -35,7 +35,7 @@ type GroupInvitationPanelProps = {
 const REFUSALS = ["INVALID", "NOT_FOR_YOU", "EMAIL_NOT_VERIFIED", "IS_MEMBER"] as const
 
 /**
- * Pozvánka do skupiny (#296, ADR-0048): in place of the membership panel
+ * Pozvánka do skupiny (ADR-0048): in place of the membership panel
  * while there is an invitation to answer. Accepting makes the person a
  * member at once, whatever the group's approval mode.
  */

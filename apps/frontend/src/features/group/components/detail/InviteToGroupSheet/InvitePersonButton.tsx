@@ -14,7 +14,7 @@ type InvitePersonButtonProps = {
   onInvite: () => void
 }
 
-/** "Pozvat" beside a person found in the search (#296). */
+/** "Pozvat" beside a person found in the search. */
 export function InvitePersonButton({
   name,
   isInvited,

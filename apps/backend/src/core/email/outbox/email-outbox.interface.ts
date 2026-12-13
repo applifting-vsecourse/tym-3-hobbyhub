@@ -10,7 +10,7 @@ import { OutgoingEmail } from './email-delivery';
 export interface EmailOutbox {
   /**
    * With `tx`, the e-mails are queued in that transaction: they wait only if
-   * it commits, and it fails if they cannot be queued (#296, ADR-0048).
+   * it commits, and it fails if they cannot be queued (ADR-0048).
    */
   enqueue(
     emails: readonly OutgoingEmail[],

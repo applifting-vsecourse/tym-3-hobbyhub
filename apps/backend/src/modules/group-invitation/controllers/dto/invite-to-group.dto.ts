@@ -7,7 +7,7 @@ import { IsEmail, IsNotEmpty, IsString, ValidateIf } from 'class-validator';
 const trim = ({ value }: { value: unknown }): unknown =>
   typeof value === 'string' ? value.trim() : value;
 
-// #296: exactly one of the two. A person picked in the search goes by id, so
+// Exactly one of the two. A person picked in the search goes by id, so
 // the admin never learns their address; anyone else by the address typed in.
 export class InviteToGroupDto {
   @ApiPropertyOptional({

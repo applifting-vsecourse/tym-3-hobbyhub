@@ -40,7 +40,7 @@ const groupSearchSchema = z.object({
   // The upcoming events are the default and have no param; anything
   // unknown falls back to them.
   events: z.enum(["past"]).optional().catch(undefined),
-  // #296: the token of a personal invitation's link, checked like an event's.
+  // The token of a personal invitation's link, checked like an event's.
   ...inviteSearchSchema.shape,
 })
 
