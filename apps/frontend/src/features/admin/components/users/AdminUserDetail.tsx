@@ -22,7 +22,7 @@ export function AdminUserDetail({ userId }: { userId: string }) {
   const address = profile.address
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-2">
         <h1 className="typo-h1 text-foreground">{account.name}</h1>
         <UserStatusBadge status={account.status} />

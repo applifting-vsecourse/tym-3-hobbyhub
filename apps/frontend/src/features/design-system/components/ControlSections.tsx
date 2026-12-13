@@ -273,21 +273,21 @@ export function ControlSections() {
         description="Popisek ve stylu Label L nad polem, hodnota v Body, chybová zpráva pod polem. Placeholder je příklad, nikdy popisek. Ve formulářích používejte Form z components/ui/form."
       >
         <div className="grid gap-6 sm:grid-cols-2">
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-2">
             <Label htmlFor="ds-name">Název akce</Label>
             <Input
               id="ds-name"
               placeholder="Čtvrteční florbal"
             />
           </div>
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-2">
             <Label htmlFor="ds-place">Místo</Label>
             <Input
               id="ds-place"
               defaultValue="Hala ZŠ Dolní"
             />
           </div>
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-2">
             <Label htmlFor="ds-email">E-mail</Label>
             <Input
               id="ds-email"
@@ -303,7 +303,7 @@ export function ControlSections() {
               Zadejte celý e-mail, třeba honza@example.cz.
             </p>
           </div>
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-2">
             <Label htmlFor="ds-note">Vzkaz pro hráče</Label>
             <Textarea
               id="ds-note"
