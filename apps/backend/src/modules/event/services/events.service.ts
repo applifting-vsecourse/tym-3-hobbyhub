@@ -262,7 +262,8 @@ export class EventsService {
   ): Promise<Event> {
     const event = await this.getManagedEvent(user, id);
     const now = new Date();
-    const violations = [
+    // A rule of both kinds may name the same code (the external groups).
+    const violations = new Set([
       ...eventChangeViolations(
         event,
         {
@@ -274,7 +275,7 @@ export class EventsService {
           isAddressPublic: data.isAddressPublic,
         },
         now,
-      ).map((violation) => CHANGE_VIOLATION_MESSAGES[violation]),
+      ),
       // #320: an edit without groups keeps the event's, which must still fit.
       ...eventRuleViolations(
         {
@@ -282,10 +283,13 @@ export class EventsService {
           externalGroups: data.externalGroups ?? event.externalGroups,
         },
         now,
-      ).map((violation) => VIOLATION_MESSAGES[violation]),
-    ];
-    if (violations.length > 0)
-      throw apiError(HttpStatus.BAD_REQUEST, violations);
+      ),
+    ]);
+    if (violations.size > 0) {
+      throw apiError(HttpStatus.BAD_REQUEST, [...violations], {
+        messages: { ...CHANGE_VIOLATION_MESSAGES, ...VIOLATION_MESSAGES },
+      });
+    }
     if (
       data.activityId !== event.activity.id &&
       !(await this.activitiesService.isAvailable(data.activityId))

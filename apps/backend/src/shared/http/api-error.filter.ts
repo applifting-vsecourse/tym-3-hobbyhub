@@ -48,6 +48,20 @@ export function apiErrorBodyOf(exception: HttpException): ApiErrorBody {
   };
 }
 
+/**
+ * The status of a client's mistake another library threw without Nest's
+ * class: body-parser's 413 for a body over the limit, its 400 for broken
+ * JSON. Null for anything else, which is a crash.
+ */
+export function clientErrorStatusOf(exception: unknown): number | null {
+  if (typeof exception !== 'object' || exception === null) return null;
+  const { statusCode, status } = exception as Record<string, unknown>;
+  const given = typeof statusCode === 'number' ? statusCode : status;
+  return typeof given === 'number' && given >= 400 && given < 500
+    ? given
+    : null;
+}
+
 /** Every failure of the API answers with {@link ApiErrorBody}. */
 @Catch()
 export class ApiErrorFilter implements ExceptionFilter {
@@ -60,6 +74,18 @@ export class ApiErrorFilter implements ExceptionFilter {
     if (exception instanceof HttpException) {
       const body = apiErrorBodyOf(exception);
       response.status(body.statusCode).json(body);
+      return;
+    }
+
+    const clientStatus = clientErrorStatusOf(exception);
+    if (clientStatus !== null) {
+      const code = codeOfStatus(clientStatus);
+      response.status(clientStatus).json({
+        statusCode: clientStatus,
+        code,
+        violations: [code],
+        message: exception instanceof Error ? exception.message : code,
+      } satisfies ApiErrorBody);
       return;
     }
 

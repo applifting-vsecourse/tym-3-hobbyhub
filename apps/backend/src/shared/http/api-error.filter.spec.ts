@@ -60,6 +60,15 @@ class ProbeController {
     throw new Error('connection refused at 10.0.0.5');
   }
 
+  @Get('client-error')
+  clientError(): never {
+    // Not Nest's, but with the status of the client's mistake, as body-parser
+    // and other Express middleware throw them.
+    throw Object.assign(new Error('request entity too large'), {
+      statusCode: 413,
+    });
+  }
+
   @Post('validated')
   @UsePipes(apiValidationPipe())
   validated(@Body() body: ProbeDto): ProbeDto {
@@ -150,6 +159,28 @@ describe('ApiErrorFilter', () => {
         details: { fields: { title: ['isString'] } },
       },
     });
+  });
+
+  it("answers another library's client error with its status, not as a crash", async () => {
+    expect(await call('client-error')).toEqual({
+      status: 413,
+      body: {
+        statusCode: 413,
+        code: 'PAYLOAD_TOO_LARGE',
+        violations: ['PAYLOAD_TOO_LARGE'],
+        message: 'request entity too large',
+      },
+    });
+  });
+
+  it('answers a body over the limit of the JSON parser as 413', async () => {
+    expect(
+      await call('validated', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ title: 'A'.repeat(200_000) }),
+      }),
+    ).toMatchObject({ status: 413, body: { code: 'PAYLOAD_TOO_LARGE' } });
   });
 
   it('keeps what crashed out of the answer', async () => {
