@@ -55,6 +55,7 @@ import {
 } from '@/shared/admin-auth/domain/administration';
 import { Identity } from '@/shared/auth/domain/identity';
 import { emailNotVerifiedException } from '@/shared/auth/errors/email-not-verified.exception';
+import { apiError } from '@/shared/http/api-error';
 import {
   COVER_MAX_SIDE_PX,
   normalizeImage,
@@ -63,8 +64,8 @@ import { premiumRequiredException } from '@/shared/premium/premium-required.exce
 import { PremiumStatus } from '@/shared/premium/premium-status';
 import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
 import {
-  BadRequestException,
-  ForbiddenException,
+  HttpException,
+  HttpStatus,
   Injectable,
   Logger,
   NotFoundException,
@@ -110,14 +111,9 @@ const INVITE_LINK_VIOLATION_MESSAGES: Record<InviteLinkViolation, string> = {
 
 const inviteLinkViolationsError = (
   violations: InviteLinkViolation[],
-): BadRequestException =>
-  new BadRequestException({
-    statusCode: 400,
-    error: 'Bad Request',
-    message: violations.map(
-      (violation) => INVITE_LINK_VIOLATION_MESSAGES[violation],
-    ),
-    violations,
+): HttpException =>
+  apiError(HttpStatus.BAD_REQUEST, violations, {
+    messages: INVITE_LINK_VIOLATION_MESSAGES,
   });
 
 // #301, ADR-0035: 192 random bits, 32 characters that are safe in a URL.
@@ -125,27 +121,17 @@ const newInviteToken = (): string => randomBytes(24).toString('base64url');
 
 const moderationViolationsError = (
   violations: EventModerationViolation[],
-): BadRequestException =>
-  new BadRequestException({
-    statusCode: 400,
-    error: 'Bad Request',
-    message: violations.map(
-      (violation) => MODERATION_VIOLATION_MESSAGES[violation],
-    ),
-    violations,
+): HttpException =>
+  apiError(HttpStatus.BAD_REQUEST, violations, {
+    messages: MODERATION_VIOLATION_MESSAGES,
   });
 
 // Messages plus the codes, so the client can say why in its language.
 const changeViolationsError = (
   violations: EventChangeViolation[],
-): BadRequestException =>
-  new BadRequestException({
-    statusCode: 400,
-    error: 'Bad Request',
-    message: violations.map(
-      (violation) => CHANGE_VIOLATION_MESSAGES[violation],
-    ),
-    violations,
+): HttpException =>
+  apiError(HttpStatus.BAD_REQUEST, violations, {
+    messages: CHANGE_VIOLATION_MESSAGES,
   });
 
 @Injectable()
@@ -194,14 +180,14 @@ export class EventsService {
     const violations = eventRuleViolations(data, now);
     if (violations.length > 0) {
       // Same shape as class-validator's errors, so the client reads both alike.
-      throw new BadRequestException(
-        violations.map((violation) => VIOLATION_MESSAGES[violation]),
-      );
+      throw apiError(HttpStatus.BAD_REQUEST, violations, {
+        messages: VIOLATION_MESSAGES,
+      });
     }
     if (!(await this.activitiesService.isAvailable(data.activityId))) {
-      throw new BadRequestException(
-        'Activity does not exist or is no longer offered',
-      );
+      throw apiError(HttpStatus.BAD_REQUEST, ['ACTIVITY_NOT_AVAILABLE'], {
+        message: 'Activity does not exist or is no longer offered',
+      });
     }
     return this.eventRepository.createPublishedEvent({
       ...(await this.withNormalizedImage(data)),
@@ -298,14 +284,15 @@ export class EventsService {
         now,
       ).map((violation) => VIOLATION_MESSAGES[violation]),
     ];
-    if (violations.length > 0) throw new BadRequestException(violations);
+    if (violations.length > 0)
+      throw apiError(HttpStatus.BAD_REQUEST, violations);
     if (
       data.activityId !== event.activity.id &&
       !(await this.activitiesService.isAvailable(data.activityId))
     ) {
-      throw new BadRequestException(
-        'Activity does not exist or is no longer offered',
-      );
+      throw apiError(HttpStatus.BAD_REQUEST, ['ACTIVITY_NOT_AVAILABLE'], {
+        message: 'Activity does not exist or is no longer offered',
+      });
     }
     // The write repeats the checks that other requests can change meanwhile.
     const result = await this.eventRepository.updateEvent(
@@ -314,9 +301,9 @@ export class EventsService {
       now,
     );
     if (!result.ok) {
-      throw new BadRequestException(
-        CHANGE_VIOLATION_MESSAGES[result.violation],
-      );
+      throw apiError(HttpStatus.BAD_REQUEST, [result.violation], {
+        messages: CHANGE_VIOLATION_MESSAGES,
+      });
     }
     // F-09.3: the people who go hear about a moved time or place, once the
     // change is saved (ADR-0015). Other edits are theirs to discover.
@@ -355,22 +342,28 @@ export class EventsService {
     const now = new Date();
     const violations = eventChangeViolations(event, { kind: 'cancel' }, now);
     if (violations.length > 0) {
-      throw new BadRequestException(
-        violations.map((violation) => CHANGE_VIOLATION_MESSAGES[violation]),
-      );
+      throw apiError(HttpStatus.BAD_REQUEST, violations, {
+        messages: CHANGE_VIOLATION_MESSAGES,
+      });
     }
     if (
       !(await this.cancellationReasonsService.isAvailable(
         data.cancellationReasonId,
       ))
     ) {
-      throw new BadRequestException('Cancellation reason does not exist');
+      throw apiError(
+        HttpStatus.BAD_REQUEST,
+        ['CANCELLATION_REASON_NOT_AVAILABLE'],
+        {
+          message: 'Cancellation reason does not exist',
+        },
+      );
     }
     const result = await this.eventRepository.cancelEvent(id, data, now);
     if (!result.ok) {
-      throw new BadRequestException(
-        CHANGE_VIOLATION_MESSAGES[result.violation],
-      );
+      throw apiError(HttpStatus.BAD_REQUEST, [result.violation], {
+        messages: CHANGE_VIOLATION_MESSAGES,
+      });
     }
     // #300: nobody is invited to a cancelled event any more.
     await this.notificationsService.withdrawEventPromotion(result.event, {
@@ -499,7 +492,9 @@ export class EventsService {
   async getEventOfMainOrganizer(user: Identity, id: string): Promise<Event> {
     const event = await this.getManagedEvent(user, id);
     if (event.organizerId !== user.id) {
-      throw new ForbiddenException('Only the main organizer can do this');
+      throw apiError(HttpStatus.FORBIDDEN, ['NOT_MAIN_ORGANIZER'], {
+        message: 'Only the main organizer can do this',
+      });
     }
     return event;
   }
@@ -525,11 +520,12 @@ export class EventsService {
       EVENT_IMAGE_MAX_BYTES,
     );
     if (!result.ok) {
-      throw new BadRequestException(
-        result.violation === 'IMAGE_TOO_LARGE'
-          ? 'The photo is too large'
-          : 'The photo is not a valid WebP image',
-      );
+      throw apiError(HttpStatus.BAD_REQUEST, [result.violation], {
+        message:
+          result.violation === 'IMAGE_TOO_LARGE'
+            ? 'The photo is too large'
+            : 'The photo is not a valid WebP image',
+      });
     }
     return { ...data, imageUrl: result.image };
   }
@@ -600,10 +596,12 @@ export class EventsService {
     now: Date = new Date(),
     viewer?: Identity,
   ): Promise<EventListPage> {
-    if (eventListFilterViolations(filter).length > 0) {
-      throw new BadRequestException(
-        'A range must not start after it ends (dateFrom/dateTo, priceFrom/priceTo, durationHoursFrom/durationHoursTo, capacityFrom/capacityTo)',
-      );
+    const filterViolations = eventListFilterViolations(filter);
+    if (filterViolations.length > 0) {
+      throw apiError(HttpStatus.BAD_REQUEST, filterViolations, {
+        message:
+          'A range must not start after it ends (dateFrom/dateTo, priceFrom/priceTo, durationHoursFrom/durationHoursTo, capacityFrom/capacityTo)',
+      });
     }
     return this.eventRepository.getUpcomingPublicEvents(now, page, {
       ...filter,
@@ -640,12 +638,14 @@ export class EventsService {
     // Only while the event is on: a cancelled or finished one keeps its
     // address and contacts to itself.
     if (facts.status !== 'PUBLISHED' || facts.endAt.getTime() <= Date.now()) {
-      throw new ForbiddenException('The event is no longer on');
+      throw apiError(HttpStatus.FORBIDDEN, ['EVENT_NOT_ON'], {
+        message: 'The event is no longer on',
+      });
     }
     if (!facts.hasSeat && !isOrganizerOf(facts, user.id)) {
-      throw new ForbiddenException(
-        'Only the organizer and approved participants can see this',
-      );
+      throw apiError(HttpStatus.FORBIDDEN, ['NOT_PARTICIPANT'], {
+        message: 'Only the organizer and approved participants can see this',
+      });
     }
     const info = await this.eventRepository.getParticipantInfo(id);
     if (!info) throw new NotFoundException('Event not found');

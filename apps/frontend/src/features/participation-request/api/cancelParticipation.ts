@@ -1,7 +1,8 @@
-import { api, HTTPError } from "@/lib/api-client"
+import { api } from "@/lib/api-client"
+import { refusalOf } from "@/lib/apiError"
 
 import {
-  cancelRefusalSchema,
+  cancelRuleViolationSchema,
   type CancelRuleViolation,
 } from "@/features/participation-request/api/participationRequestSchemas"
 
@@ -23,11 +24,8 @@ export async function cancelParticipation({
   try {
     await api.post(`events/${eventId}/participations/mine/cancel`, { json: { message } })
   } catch (error) {
-    // ky has already read the body into `error.data`.
-    if (error instanceof HTTPError && error.response.status === 400) {
-      const refusal = cancelRefusalSchema.safeParse(error.data)
-      if (refusal.success) throw new CancelRefusedError(refusal.data.violations)
-    }
+    const violations = refusalOf(error, cancelRuleViolationSchema)
+    if (violations) throw new CancelRefusedError(violations)
     throw error
   }
 }

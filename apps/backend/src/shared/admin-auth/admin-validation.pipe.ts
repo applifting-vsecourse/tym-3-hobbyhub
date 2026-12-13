@@ -1,9 +1,5 @@
-import { ValidationPipe } from '@nestjs/common';
+import { apiValidationPipe } from '@/shared/http/api-validation-pipe';
 
 // Every `/api/admin/*` controller; its own file so a DTO spec validates
 // exactly what the endpoints do.
-export const adminValidationPipe = new ValidationPipe({
-  whitelist: true,
-  forbidNonWhitelisted: true,
-  transform: true,
-});
+export const adminValidationPipe = apiValidationPipe();

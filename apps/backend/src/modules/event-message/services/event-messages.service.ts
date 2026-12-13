@@ -15,8 +15,9 @@ import { Event } from '@/modules/event/domain/event';
 import { EventsService } from '@/modules/event/services/events.service';
 import { NotificationsService } from '@/modules/notification/services/notifications.service';
 import { Identity } from '@/shared/auth/domain/identity';
+import { apiError } from '@/shared/http/api-error';
 import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 
 const VIOLATION_MESSAGES: Record<EventMessageViolation, string> = {
   EVENT_NOT_PUBLISHED: 'The event is a draft and has no participants',
@@ -34,13 +35,12 @@ const VIOLATION_MESSAGES: Record<EventMessageViolation, string> = {
 const violationsError = (
   violations: EventMessageViolation[],
   nextAllowedAt: Date | null = null,
-): BadRequestException =>
-  new BadRequestException({
-    statusCode: 400,
-    error: 'Bad Request',
-    message: violations.map((violation) => VIOLATION_MESSAGES[violation]),
-    violations,
-    ...(nextAllowedAt ? { nextAllowedAt: nextAllowedAt.toISOString() } : {}),
+): HttpException =>
+  apiError(HttpStatus.BAD_REQUEST, violations, {
+    messages: VIOLATION_MESSAGES,
+    ...(nextAllowedAt
+      ? { details: { nextAllowedAt: nextAllowedAt.toISOString() } }
+      : {}),
   });
 
 type Loaded = {

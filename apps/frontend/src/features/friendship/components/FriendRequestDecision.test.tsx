@@ -1,9 +1,9 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { HTTPError } from "ky"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
+import { apiRefusal } from "@/test/apiError"
 import { renderWithRouter } from "@/test/renderWithRouter"
 
 import { FriendRequestDecision } from "@/features/friendship/components/FriendRequestDecision"
@@ -46,13 +46,7 @@ describe("FriendRequestDecision (#228)", () => {
       await screen.findByRole("button", { name: "Přijmout žádost o přátelství od Fresh Duckling" }),
     )
     unmount()
-    fail(
-      new HTTPError(
-        new Response("{}", { status: 404 }),
-        new Request("http://x/api/friends/requests/u2/accept"),
-        {} as never,
-      ),
-    )
+    fail(apiRefusal(["NOT_FOUND"], { status: 404 }))
 
     await vi.waitFor(() =>
       expect(toastError).toHaveBeenCalledWith("Tento účet už není dostupný, žádost nejde vyřídit."),

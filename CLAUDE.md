@@ -49,7 +49,7 @@ Every module under `apps/backend/src/modules/<entity>/` has the same four folder
 
 - `domain/` — plain TypeScript: no Nest, no Prisma, no HTTP. Types (`Event`), limits as constants (`EVENT_TITLE_MAX_LENGTH`), derived values (`occupancyOf`) and rule functions (`eventRuleViolations`) that return violation codes and never throw. Tested by calling the function.
 - `controllers/` — HTTP only: routes, status codes, guards, Swagger, `dto/`. Reads the body, calls the service, maps the result with `ResponseDto.fromDomain`. No rules, no Prisma. The module's `ValidationPipe` lives in its own file (`events-validation.pipe.ts`) so the DTO spec validates exactly what the endpoints do.
-- `services/` — the orchestration: runs the domain rules and turns violations into `BadRequestException`, asks other modules' _services_ (never their repositories) for what it needs, fills in what the client must not send, calls the repository. Tested with a mocked repository.
+- `services/` — the orchestration: runs the domain rules and turns violations into `apiError(...)` (see below), asks other modules' _services_ (never their repositories) for what it needs, fills in what the client must not send, calls the repository. Tested with a mocked repository.
 - `repositories/` — the only place that touches Prisma. Queries and the mapping from rows to domain types; the rest of the module never sees a column name like `locationStreet`. Validates nothing — it trusts the layers above.
 
 Where a check goes:
@@ -58,6 +58,11 @@ Where a check goes:
 - **Rules between fields of one entity** (end after start, min ≤ max) → a pure function in `domain/`, called by the service. The form checks the same ones before sending; the server is the one that counts.
 - **Rules that need data from elsewhere** (the activity exists, the user may do this) → the service.
 - **The database** keeps the same limits as CHECK constraints in the migration — the last line of defence, kept in step by hand and covered by `event-schema.spec.ts` (`DB_TESTS=1 pnpm backend test event-schema`).
+
+Every failure answers with one body ([#374](https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/374)): `{ statusCode, code, violations, message, details? }`. `code` is the main reason and always `violations[0]`; `violations` are all the reasons a rule returned; `message` is English for logs and Swagger and is never shown; `details` carries data the client shows beside the reason (`blockers`, `nextAllowedAt`), never a reason of its own.
+
+- **Backend:** throw `apiError(HttpStatus.X, violations, { messages?, message?, details? })` from `src/shared/http/api-error.ts`, never `new BadRequestException('sentence')` or codes in `message`. Use the domain's violation codes where they exist. The global `ApiErrorFilter` gives anything else the same shape (`NOT_FOUND` for a bare `NotFoundException`, `INTERNAL_SERVER_ERROR` for a crash), and every module's pipe comes from `apiValidationPipe()` so a refused DTO is `VALIDATION_FAILED` with `details.fields`.
+- **Frontend:** read a failure only through `src/lib/apiError.ts` — `refusalOf(error, codesSchema)` for the codes a feature explains, `isRefusedFor`, `errorDetailsOf` — never `error.data` or `response.status` for a refusal. Say it with `errorText(t, error, "feature.refused")`: the feature's sentence of the code, else the shared `errors.codes.<CODE>`, else a general one. A new code the user can meet gets an `errors.codes` key. Tests build bodies with `apiErrorBody`/`apiRefusal` from `src/test/apiError.ts`.
 
 A DTO is the HTTP contract of its own module. One that several modules use (`ActivityResponseDto`, `EventListItemResponseDto`) lives in `src/shared/dto/`; ESLint refuses an import from another module's `controllers/dto`.
 

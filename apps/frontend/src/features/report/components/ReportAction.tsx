@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
-import { HTTPError } from "@/lib/api-client"
+import { isRefusedFor } from "@/lib/apiError"
 
 import { ReportRefusedError } from "@/features/report/api/fileReport"
 import type { ReportTarget } from "@/features/report/api/reportSchemas"
@@ -37,7 +37,7 @@ function errorMessageOf(t: TFunction, error: unknown): string {
     if (error.violations.includes("UNKNOWN_REASON")) return t("reports.errors.unknownReason")
     return t("reports.errors.notAllowed")
   }
-  if (error instanceof HTTPError && error.response.status === 404) {
+  if (isRefusedFor(error, "NOT_FOUND")) {
     return t("reports.errors.notFound")
   }
   return t("reports.errors.failed")
