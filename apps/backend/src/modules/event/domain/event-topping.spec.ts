@@ -89,13 +89,13 @@ describe('isToppedAt', () => {
     expect(isToppedAt({ ...topped, toppedAt: null }, NOW)).toBe(false);
   });
 
-  // Review of #337: the topping stays spent, but the mark goes.
+  // The topping stays spent, but the mark goes.
   it('is false once the event is cancelled', () => {
     expect(isToppedAt({ ...topped, status: 'CANCELLED' }, NOW)).toBe(false);
   });
 });
 
-// #299, ADR-0038: one more topping, paid for.
+// ADR-0038: one more topping, paid for.
 describe('paidToppingViolations', () => {
   const event = {
     status: 'PUBLISHED' as const,

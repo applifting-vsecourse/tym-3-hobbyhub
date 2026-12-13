@@ -127,7 +127,7 @@ export class CreateEventLocationDto {
   @CharLength(0, EVENT_PLACE_NAME_MAX_LENGTH)
   placeName?: string;
 
-  // Not verified against the address: until the server geocodes (F-12.3) the
+  // Not verified against the address: until the server geocodes the
   // position is what the client's address suggestions found, so it is only as
   // trustworthy as the client. Coordinates are shown for public venues only.
   @ApiPropertyOptional({
@@ -152,7 +152,7 @@ export class CreateEventLocationDto {
 }
 
 export class CreateEventDto {
-  // #301, ADR-0035. Only for a new event: an edit does not take it.
+  // ADR-0035: Only for a new event: an edit does not take it.
   @ApiPropertyOptional({
     enum: NEW_EVENT_VISIBILITIES,
     default: 'PUBLIC',
@@ -197,7 +197,7 @@ export class CreateEventDto {
   @CharLength(0, EVENT_EQUIPMENT_MAX_LENGTH)
   equipment?: string;
 
-  // #218, ADR-0029: a new event is always at a place (ONLINE is not offered
+  // ADR-0029: a new event is always at a place (ONLINE is not offered
   // yet, ADR-0006); the organizer only says who sees its exact address.
   @ApiProperty({
     description:

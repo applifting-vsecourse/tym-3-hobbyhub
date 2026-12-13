@@ -84,7 +84,7 @@ type Period = { start: Date; end: Date };
 const checkoutDescription = (title: string): string =>
   `HobbyHub – propagace akce ${title}`;
 
-/** #334: how paying for a promotion ended, on the event paid for. */
+/** How paying for a promotion ended, on the event paid for. */
 export type PromotionCheckoutCompletion = {
   outcome: PromotionCheckoutOutcome;
   eventId: string | null;
@@ -92,9 +92,9 @@ export type PromotionCheckoutCompletion = {
   recipients: ShownRecipientCount | null;
 };
 
-// #300, ADR-0034: promoting an event. Only its main organizer, with premium of
+// ADR-0034: promoting an event. Only its main organizer, with premium of
 // their own, and only with numbers about the people it reaches: never who.
-// #334, ADR-0043: once the month's are used, one more paid at the gateway.
+// ADR-0043: once the month's are used, one more paid at the gateway.
 @Injectable()
 export class EventPromotionsService {
   private readonly logger = new Logger(EventPromotionsService.name);
@@ -149,7 +149,7 @@ export class EventPromotionsService {
   }
 
   /**
-   * #334, ADR-0043: starts paying for one more promotion of the event once
+   * ADR-0043: starts paying for one more promotion of the event once
    * the month's are used; the user pays on the gateway's page, which sends
    * them back to the event.
    */
@@ -193,7 +193,7 @@ export class EventPromotionsService {
   }
 
   /**
-   * #334, ADR-0043: decides the payment from the result the gateway sent
+   * ADR-0043: decides the payment from the result the gateway sent
    * back with the user, and promotes the event with it. Bringing the same
    * result again changes nothing and says what was decided. Paid for an event
    * that can no longer be promoted, the money is returned.
@@ -324,7 +324,7 @@ export class EventPromotionsService {
     const { organizerIds } = await this.events.getOrganizedEvent(eventId, user);
     const event = await this.events.getEventOfMainOrganizer(user, eventId);
     // A block either way, with any of the organizers: the event does not exist
-    // for one side, and the other does not want to hear of it (#239, #65).
+    // for one side, and the other does not want to hear of it.
     const apart = await Promise.all(
       organizerIds.map((id) => this.blocks.notHearingFrom(id)),
     );

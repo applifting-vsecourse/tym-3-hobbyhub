@@ -1,4 +1,4 @@
-// The landing rows (#215) against a real PostgreSQL, because what each row
+// The landing rows against a real PostgreSQL, because what each row
 // picks, and in which order, lives in SQL. Like event-list-search.spec.ts it
 // only runs on request:
 //   DB_TESTS=1 pnpm backend test event-landing
@@ -204,7 +204,7 @@ describeDb('landing rows', () => {
     });
   });
 
-  it('narrows the public list to "Last minute" (#215)', async () => {
+  it('narrows the public list to "Last minute"', async () => {
     await withFixture(async ({ repository, event }) => {
       const soon = await event({
         startAt: new Date(NOW.getTime() + 3 * HOUR),

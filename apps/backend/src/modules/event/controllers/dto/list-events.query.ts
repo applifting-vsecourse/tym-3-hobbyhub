@@ -42,7 +42,7 @@ const optionalNumber = (
     Max(maximum),
   );
 
-// The ranges only the public list offers (#214); both ends are inclusive.
+// The ranges only the public list offers; both ends are inclusive.
 export class ListEventsRangesQuery extends EventFilterQuery {
   @ApiPropertyOptional({
     description: 'Only events that still have a free seat',
@@ -62,7 +62,7 @@ export class ListEventsRangesQuery extends EventFilterQuery {
     minimum: 1,
     maximum: EVENT_LIST_MAX_STARTS_WITHIN_HOURS,
     description:
-      '"Last minute" (#215): only events that have not started and start within this many hours',
+      '"Last minute": only events that have not started and start within this many hours',
   })
   @Transform(blankToUndefined)
   @IsOptional()

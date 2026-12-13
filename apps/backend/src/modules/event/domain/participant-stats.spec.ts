@@ -216,7 +216,7 @@ describe('computeParticipantStats', () => {
       });
     });
 
-    // Review of #358: the organizer picks the groups. Were they in the median
+    // The organizer picks the groups. Were they in the median
     // with the registered people, two groups would read every age:
     // 2× 99 gives the oldest, 2× 18 the youngest, 1× 99 + 1× 18 the middle.
     it('does not let the groups move the median onto a registered person', () => {

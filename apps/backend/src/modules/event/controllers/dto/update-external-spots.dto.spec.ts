@@ -29,7 +29,7 @@ describe('UpdateExternalSpotsDto', () => {
     );
   });
 
-  // #320: the composition can come along; left out, the event keeps its own.
+  // The composition can come along; left out, the event keeps its own.
   it('takes the groups outside the app with the number, or without them', async () => {
     const externalGroups = [{ gender: 'FEMALE', age: 30, count: 2 }];
 
@@ -41,7 +41,7 @@ describe('UpdateExternalSpotsDto', () => {
     ).resolves.not.toHaveProperty('externalGroups');
   });
 
-  // Review of #358: the groups alone, so the number changed meanwhile stays.
+  // The groups alone, so the number changed meanwhile stays.
   it('takes the groups without the number, and refuses neither', async () => {
     const externalGroups = [{ gender: 'MALE', age: 25, count: 3 }];
 

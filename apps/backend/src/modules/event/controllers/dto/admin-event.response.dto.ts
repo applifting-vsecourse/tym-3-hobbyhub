@@ -125,7 +125,7 @@ export class AdminEventParticipantResponseDto {
   waitlistPosition!: number | null;
 }
 
-// #298, ADR-0037: the topping of an event, for the administration.
+// ADR-0037: the topping of an event, for the administration.
 export class AdminEventToppingResponseDto {
   @ApiProperty()
   toppedAt!: Date;
@@ -139,8 +139,7 @@ export class AdminEventToppingResponseDto {
   isActive!: boolean;
 
   @ApiProperty({
-    description:
-      'Paid for over the monthly limit (#299), not one premium includes',
+    description: 'Paid for over the monthly limit, not one premium includes',
   })
   isPaid!: boolean;
 }
@@ -155,7 +154,7 @@ export class AdminEventDetailResponseDto {
   @ApiProperty({
     type: String,
     nullable: true,
-    description: 'Why it was hidden (#239)',
+    description: 'Why it was hidden',
   })
   hiddenReason!: string | null;
 
@@ -178,7 +177,7 @@ export class AdminEventDetailResponseDto {
   @ApiProperty({
     type: AdminEventToppingResponseDto,
     nullable: true,
-    description: 'Null for an event never topped (#298)',
+    description: 'Null for an event never topped',
   })
   topping!: AdminEventToppingResponseDto | null;
 

@@ -5,7 +5,7 @@ import { IsIn, IsInt, IsOptional, Min } from 'class-validator';
 
 const PERIODS: GroupEventsPeriod[] = ['upcoming', 'past'];
 
-// F-07.2: which events of the group, and from where. The page size is fixed
+// Which events of the group, and from where. The page size is fixed
 // (`GROUP_EVENTS_PAGE_SIZE`).
 export class GroupEventsQuery {
   @ApiPropertyOptional({ enum: PERIODS, default: 'upcoming' })

@@ -1,7 +1,7 @@
 import { approximatePosition } from '@/modules/event/domain/approximate-position';
 import { Event, GeoPoint } from '@/modules/event/domain/event';
 
-// #300, ADR-0034: an organizer with premium has their event sent to people it
+// ADR-0034: an organizer with premium has their event sent to people it
 // may interest. Plain TypeScript: the limits, the rules and who is asked.
 
 /** Promotions in the price of premium, per paid month; unused ones lapse. */
@@ -17,7 +17,7 @@ export const PROMOTION_RECIPIENT_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
  */
 export const PROMOTION_MIN_SHOWN_COUNT = 5;
 
-// #334, ADR-0043: once the month's are used, one more promotion of one event
+// ADR-0043: once the month's are used, one more promotion of one event
 // costs 29 Kč (in haléře), paid at the gateway like a topping (ADR-0038).
 export const PAID_PROMOTION_PRICE = 2900;
 export const PAID_PROMOTION_CURRENCY = 'CZK';
@@ -110,7 +110,7 @@ export const PAID_PROMOTION_VIOLATIONS = [
 export type PaidPromotionViolation = (typeof PAID_PROMOTION_VIOLATIONS)[number];
 
 /**
- * #334, ADR-0043: why one more promotion of the event cannot be sold now. The
+ * ADR-0043: why one more promotion of the event cannot be sold now. The
  * same event rules as a promotion premium includes; sold only once those are
  * used, while paid ones are left, and to reach at least a few people.
  */
@@ -197,11 +197,11 @@ export type EventPromotionState = {
   remaining: number;
   // The end of the paid month; the next one brings the full limit again.
   periodEndsAt: Date;
-  // #334, ADR-0043: one more promotion for a price, once the month's are used.
+  // ADR-0043: one more promotion for a price, once the month's are used.
   paid: PaidPromotionOffer;
 };
 
-/** #334: what one more promotion costs, and whether it can be bought now. */
+/** What one more promotion costs, and whether it can be bought now. */
 export type PaidPromotionOffer = {
   price: { amount: number; currency: string };
   limit: number;
@@ -215,7 +215,7 @@ export type UsedPromotion = {
   eventTitle: string;
   promotedAt: Date;
   recipients: ShownRecipientCount;
-  // #334: paid for over the monthly limit rather than one premium includes.
+  // Paid for over the monthly limit rather than one premium includes.
   isPaid: boolean;
 };
 
@@ -223,14 +223,14 @@ export type UsedPromotion = {
 export type PromotionUsage = {
   limit: number;
   remaining: number;
-  // #334: the promotions paid for over the limit that are left this month.
+  // The promotions paid for over the limit that are left this month.
   paidRemaining: number;
   periodEndsAt: Date;
   // The newest first.
   promotions: UsedPromotion[];
 };
 
-// #334, ADR-0043: how a payment for a promotion ended: as the gateway decided
+// ADR-0043: how a payment for a promotion ended: as the gateway decided
 // (SUCCEEDED means promoted), or REFUNDED when it was paid but the event could
 // no longer be promoted, so the money is returned.
 export type PromotionCheckoutOutcome =
@@ -247,7 +247,7 @@ export type PromotionPaymentStatus =
 
 export type PromotionPayment = {
   id: string;
-  // Null once the payer deleted their account (#307, ADR-0036).
+  // Null once the payer deleted their account (ADR-0036).
   userId: string | null;
   // Null once the event is gone with its organizer's account.
   eventId: string | null;

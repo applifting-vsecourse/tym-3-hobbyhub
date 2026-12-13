@@ -196,7 +196,7 @@ describeDb('public event list search', () => {
     );
   });
 
-  it('narrows by price, duration, capacity and free seats (#214)', async () => {
+  it('narrows by price, duration, capacity and free seats', async () => {
     const start = (day: number): Date => new Date(`2030-01-0${day}T18:00:00Z`);
     const hours = (day: number, h: number): Date =>
       new Date(start(day).getTime() + h * 3600 * 1000);
@@ -280,7 +280,7 @@ describeDb('public event list search', () => {
     );
   });
 
-  it('finds the events of an organizer by a part of the name (#306)', async () => {
+  it('finds the events of an organizer by a part of the name', async () => {
     await withEvents(
       [
         {},
@@ -303,7 +303,7 @@ describeDb('public event list search', () => {
     );
   });
 
-  it('finds the events of a group by its name, with the titles that match (#306)', async () => {
+  it('finds the events of a group by its name, with the titles that match', async () => {
     await withEvents(
       [{ inGroup: true }, { title: `${MARK} Volejbal v parku` }, {}],
       async (repository, [ofGroup, byTitle, other]) => {
@@ -324,7 +324,7 @@ describeDb('public event list search', () => {
     ['private', { groupVisibility: GroupVisibility.PRIVATE }],
     ['cancelled', { groupStatus: GroupStatus.CANCELLED }],
   ])(
-    'does not find a public event by the name of its %s group (#306)',
+    'does not find a public event by the name of its %s group',
     async (_label, group) => {
       await withEvents(
         [{ inGroup: true }],
@@ -534,7 +534,7 @@ describeDb('public event list search', () => {
     });
   });
 
-  // #261: only events within the radius of a picked place; online events and
+  // Only events within the radius of a picked place; online events and
   // events without a position are left out, the second kind counted.
   describe('within a radius', () => {
     const around = { latitude: 50.0875, longitude: 14.4213, radiusKm: 10 };

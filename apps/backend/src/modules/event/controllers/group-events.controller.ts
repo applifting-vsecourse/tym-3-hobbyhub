@@ -20,7 +20,7 @@ import { GroupEventListResponseDto } from './dto/group-event.response.dto';
 import { GroupEventsQuery } from './dto/group-events.query';
 import { eventsValidationPipe } from './events-validation.pipe';
 
-// F-07.2: the events of a group, on its page. Here and not in the group
+// The events of a group, on its page. Here and not in the group
 // module: the event module asks the group module about membership, so the
 // other way round would be a cycle.
 @ApiTags('groups')
