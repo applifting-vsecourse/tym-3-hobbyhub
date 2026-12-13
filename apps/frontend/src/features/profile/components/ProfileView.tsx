@@ -71,9 +71,11 @@ export function ProfileView({
               className="ring-4 ring-background"
             />
           </PremiumAvatar>
+          {/* 8px under the cover at both avatar sizes: the phone's avatar is
+              smaller, so the button sits a little below its bottom edge. */}
           <Button
             asChild
-            className="mb-1"
+            className="-mb-1 md:mb-1"
           >
             <Link to={ROUTES.profileEdit}>
               <Pencil aria-hidden="true" />
