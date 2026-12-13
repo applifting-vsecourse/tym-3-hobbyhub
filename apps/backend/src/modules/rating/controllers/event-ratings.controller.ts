@@ -3,6 +3,11 @@ import { User } from '@/shared/auth/decorators/user.decorator';
 import { Identity } from '@/shared/auth/domain/identity';
 import { AuthenticatedUserGuard } from '@/shared/auth/guards/authenticated-user.guard';
 import {
+  EventRatingStateResponseDto,
+  RATING_VIOLATIONS,
+  RatingResponseDto,
+} from '@/shared/dto/rating.response.dto';
+import {
   Body,
   Controller,
   Get,
@@ -20,11 +25,6 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { CreateRatingDto } from './dto/create-rating.dto';
-import {
-  EventRatingStateResponseDto,
-  RATING_VIOLATIONS,
-  RatingResponseDto,
-} from './dto/rating.response.dto';
 import { ratingsValidationPipe } from './ratings-validation.pipe';
 
 const REFUSED = `Invalid stars or comment, or the rating is refused; \`violations\` says why: ${RATING_VIOLATIONS.join(', ')}`;

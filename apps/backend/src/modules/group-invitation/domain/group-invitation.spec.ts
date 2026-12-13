@@ -99,7 +99,7 @@ describe('group invitation', () => {
       expect(state({})).toBe('VALID');
     });
 
-    // ADR-0045: a forwarded link lets nobody else in, even when the invited
+    // ADR-0048: a forwarded link lets nobody else in, even when the invited
     // address has no account yet.
     it('is for someone else on any other address', () => {
       expect(

@@ -190,7 +190,7 @@ describe('GroupInvitationsService', () => {
       expect(s.outbox.enqueue).not.toHaveBeenCalled();
     });
 
-    // ADR-0045: a typed address does not tell whether it has an account.
+    // ADR-0048: a typed address does not tell whether it has an account.
     it.each([
       [
         'a member',
@@ -391,7 +391,7 @@ describe('GroupInvitationsService', () => {
       });
     });
 
-    // ADR-0045: a forwarded link lets nobody else in, even before the
+    // ADR-0048: a forwarded link lets nobody else in, even before the
     // invited address has an account.
     it('lets nobody accept it on another address', async () => {
       const { service, repository } = setup();

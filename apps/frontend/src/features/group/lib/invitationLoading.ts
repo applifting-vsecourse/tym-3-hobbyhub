@@ -1,7 +1,7 @@
 import type { MembershipView } from "@/features/group/hooks/useGroupMembershipState"
 
 /**
- * #296, ADR-0045: whether the group's page, opened from an invitation's link,
+ * #296, ADR-0048: whether the group's page, opened from an invitation's link,
  * still waits to know what the invitation means. Until then the place of the
  * membership panel is held, so the request to join does not flash first.
  * A member's invitation query never runs: they do not wait for it.

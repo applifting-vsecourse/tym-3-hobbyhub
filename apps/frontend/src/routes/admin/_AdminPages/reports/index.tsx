@@ -2,7 +2,7 @@ import { useCallback } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 
 import type { AdminReportFilter } from "@/features/admin/api/reportSchemas"
-import { AdminReports } from "@/features/admin/components/AdminReports"
+import { AdminReports } from "@/features/admin/components/reports/AdminReports"
 import {
   reportSearchSchema,
   toReportFilter,

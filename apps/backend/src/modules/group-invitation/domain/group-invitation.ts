@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { GroupRole } from '@/modules/group/domain/group';
 
-// #296, ADR-0045: an admin of a group invites one person by e-mail. The link
+// #296, ADR-0048: an admin of a group invites one person by e-mail. The link
 // works once, for 7 days, and only for the account with that address if one
 // exists when the invitation is accepted.
 
@@ -69,7 +69,7 @@ export const invitationViolations = (input: {
 };
 
 // The violations an admin learns of. An address typed by hand must not tell
-// whether it has an account (ADR-0045): IS_MEMBER and BLOCKED exist only for
+// whether it has an account (ADR-0048): IS_MEMBER and BLOCKED exist only for
 // accounts, so for such an address the invitation silently goes nowhere. A
 // person picked in the search is known to the admin already.
 const ACCOUNT_ONLY_VIOLATIONS: readonly InvitationViolation[] = [
@@ -116,7 +116,7 @@ export const invitationStateOf = (input: {
   ) {
     return 'INVALID';
   }
-  // ADR-0045: only the account with the invited address, so a forwarded
+  // ADR-0048: only the account with the invited address, so a forwarded
   // link lets nobody else in, account or not.
   if (normalizeInvitationEmail(viewer.email) !== invitation.email) {
     return 'NOT_FOR_YOU';

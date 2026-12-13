@@ -77,7 +77,7 @@ export class GroupInvitationRepository {
    * partial unique index `group_invitation_one_pending_key` settles that.
    *
    * `dailyLimit` counts the group's invitations under a lock in the same
-   * transaction (ADR-0045). `alongside` runs in it too: the e-mail is queued
+   * transaction (ADR-0048). `alongside` runs in it too: the e-mail is queued
    * there, so the old link dies only if the new one is on its way; when it
    * throws, nothing changes.
    */
@@ -202,7 +202,7 @@ export class GroupInvitationRepository {
             joinedAt: data.at,
           },
         });
-        // ADR-0045: the invitation decides what the request asked for.
+        // ADR-0048: the invitation decides what the request asked for.
         await tx.membershipRequest.updateMany({
           where: {
             groupId: invitation.groupId,

@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next"
 
-import { NoMatchingResults } from "@/components/hobbyhub/NoMatchingResults"
+import { NoMatchingResults } from "@/components/hobbyhub/filters/NoMatchingResults"
 
 /** The empty state of a filtered event listing: nothing matches, with a way out. */
 export function NoMatchingEvents({ onClearFilters }: { onClearFilters?: () => void }) {

@@ -1,16 +1,6 @@
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
-/** #238: a section of a detail in the administration; no card, a heading. */
-export function AdminSection({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="flex flex-col gap-3">
-      <h2 className="typo-h3 text-foreground">{title}</h2>
-      {children}
-    </section>
-  )
-}
-
 /** Label–value pairs; an empty value says so instead of leaving a gap. */
 export function AdminFacts({ facts }: { facts: { label: string; value: ReactNode }[] }) {
   const { t } = useTranslation()

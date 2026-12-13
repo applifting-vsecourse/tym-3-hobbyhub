@@ -60,7 +60,7 @@ const imports = [
   EventMessageModule,
   MyEventsModule,
   MembershipRequestModule,
-  // #296, ADR-0045: personal invitations to a group.
+  // #296, ADR-0048: personal invitations to a group.
   GroupInvitationModule,
   NotificationModule,
   FriendshipModule,

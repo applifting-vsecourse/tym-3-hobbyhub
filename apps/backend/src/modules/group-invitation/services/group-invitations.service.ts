@@ -76,7 +76,7 @@ export type MyInvitation = {
 };
 
 /**
- * #296, ADR-0045: personal invitations to a group. An admin sends one by
+ * #296, ADR-0048: personal invitations to a group. An admin sends one by
  * e-mail; the invited person accepts or declines it on the group's page, from
  * the link (`token`) or from the bell (their own address).
  */
@@ -128,7 +128,7 @@ export class GroupInvitationsService {
     });
     const shown = shownInvitationViolations(violations, !('userId' in invitee));
     if (shown.length > 0) throw violationsError(shown);
-    // ADR-0045: a typed address of a member or of a blocked person gets the
+    // ADR-0048: a typed address of a member or of a blocked person gets the
     // same 204 as any other, and nothing is sent.
     if (violations.length > 0) return;
 
@@ -141,7 +141,7 @@ export class GroupInvitationsService {
       token,
       expiresAt,
     });
-    // ADR-0045: the limit counted again under a lock, and the e-mail queued,
+    // ADR-0048: the limit counted again under a lock, and the e-mail queued,
     // in the transaction that replaces the waiting invitation: concurrent
     // invitations cannot pass the limit, and a failure keeps the old link.
     const outcome = await this.repository.replacePending(

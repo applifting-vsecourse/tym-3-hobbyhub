@@ -1,8 +1,8 @@
 import { AdminGroupDetail, Group } from '@/modules/group/domain/group';
 import { AdminPage } from '@/shared/admin-auth/domain/administration';
+import { GroupResponseDto } from '@/shared/dto/group.response.dto';
 import { ApiProperty } from '@nestjs/swagger';
 import { GroupMemberResponseDto } from './group-member.response.dto';
-import { GroupResponseDto } from './group.response.dto';
 
 export class AdminGroupPageResponseDto {
   @ApiProperty({ type: [GroupResponseDto] })

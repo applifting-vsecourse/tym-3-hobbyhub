@@ -1,7 +1,7 @@
 import { ActivityWithCategory } from '@/modules/activity/domain/activity';
+import { ActivityResponseDto } from '@/shared/dto/activity.response.dto';
 import { ApiProperty } from '@nestjs/swagger';
 import { ActivityCategoryResponseDto } from './activity-category.response.dto';
-import { ActivityResponseDto } from './activity.response.dto';
 
 // An activity in the lookup: pickers group activities by their main category.
 // Events, groups and profiles keep the plain `ActivityResponseDto`.

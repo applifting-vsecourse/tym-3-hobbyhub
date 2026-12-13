@@ -2,8 +2,8 @@ import {
   GroupEventListItem,
   GroupEventPage,
 } from '@/modules/event/domain/event';
+import { EventListItemResponseDto } from '@/shared/dto/event-list-item.response.dto';
 import { ApiProperty } from '@nestjs/swagger';
-import { EventListItemResponseDto } from './event-list-item.response.dto';
 
 // F-07.2: a card of a group's event on the group page.
 export class GroupEventListItemResponseDto extends EventListItemResponseDto {
