@@ -13,7 +13,7 @@ import { HTTPError } from "@/lib/api-client"
 
 import { activityName } from "@/features/activity/activityName"
 import { useSession } from "@/features/auth/hooks/useSession"
-import { MemberFriendship } from "@/features/friendship/components/MemberFriendship"
+import { MemberFriendship } from "@/features/friendship/components/relation/MemberFriendship"
 import { groupMembershipQueryOptions } from "@/features/group/api/groupMembershipQueryOptions"
 import { groupQueryOptions } from "@/features/group/api/groupQueryOptions"
 import { hasGroupAdminRights } from "@/features/group/api/groupSchemas"

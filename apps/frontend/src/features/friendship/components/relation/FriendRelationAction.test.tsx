@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import { renderWithRouter } from "@/test/renderWithRouter"
 
 import type { FriendRelation } from "@/features/friendship/api/friendshipSchemas"
-import { FriendRelationAction } from "@/features/friendship/components/FriendRelationAction"
+import { FriendRelationAction } from "@/features/friendship/components/relation/FriendRelationAction"
 
 const { post, del, toast } = vi.hoisted(() => ({
   post: vi.fn(),

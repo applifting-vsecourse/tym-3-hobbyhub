@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { renderWithRouter } from "@/test/renderWithRouter"
 
-import { FriendRequests } from "@/features/friendship/components/FriendRequests"
+import { FriendRequests } from "@/features/friendship/components/friends/FriendRequests"
 
 const { get, post, toast, toastError } = vi.hoisted(() => {
   const toastError = vi.fn()

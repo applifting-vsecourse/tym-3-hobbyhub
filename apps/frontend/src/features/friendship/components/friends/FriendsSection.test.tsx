@@ -5,7 +5,7 @@ import { beforeEach, vi } from "vitest"
 
 import { renderWithRouter } from "@/test/renderWithRouter"
 
-import { FriendsSection } from "@/features/friendship/components/FriendsSection"
+import { FriendsSection } from "@/features/friendship/components/friends/FriendsSection"
 
 const { get } = vi.hoisted(() => ({ get: vi.fn() }))
 vi.mock("@/lib/api-client", async (importOriginal) => ({
