@@ -1,9 +1,10 @@
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
-import { PersonAvatar } from "@/components/hobbyhub/PersonAvatar"
-import { PremiumAvatar } from "@/components/hobbyhub/PremiumBadge"
-import { ProfileCover } from "@/components/hobbyhub/ProfileCover"
+import { PremiumAvatar } from "@/components/hobbyhub/premium/PremiumAvatar"
+import { OverCover } from "@/components/hobbyhub/profile/OverCover"
+import { PersonAvatar } from "@/components/hobbyhub/profile/PersonAvatar"
+import { ProfileCover } from "@/components/hobbyhub/profile/ProfileCover"
 
 import type { PublicProfile } from "@/features/profile/api/profileSchemas"
 import { ActivityChip } from "@/features/profile/components/ActivityChip"
@@ -41,7 +42,10 @@ export function PublicProfileView({
           cover={profile.cover}
           firstActivityIcon={firstSportIcon(profile.interests.map(({ activity }) => activity))}
         />
-        <div className="-mt-12 px-4 md:-mt-14 md:px-6">
+        <OverCover
+          avatarSize="2xl"
+          className="px-4 md:px-6"
+        >
           {/* #303, ADR-0041: the premium badge, for every signed-in viewer. */}
           <PremiumAvatar
             isPremium={profile.isPremium ?? false}
@@ -54,7 +58,7 @@ export function PublicProfileView({
               className="ring-4 ring-background"
             />
           </PremiumAvatar>
-        </div>
+        </OverCover>
         <div className="mt-4 flex flex-col gap-2 px-1">
           <h1 className="typo-h1 text-balance break-words text-foreground">{profile.name}</h1>
           {profile.bio ? (

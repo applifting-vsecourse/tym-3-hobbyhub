@@ -1,10 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { HTTPError } from "ky"
+
+import { refusalOf } from "@/lib/apiError"
 
 import { adminKeys } from "@/features/admin/api/adminKeys"
 import {
   adminUserBlocksSchema,
-  userBlockRefusalSchema,
+  userBlockViolationSchema,
   type UserBlockViolation,
 } from "@/features/admin/api/adminSchemas"
 import { adminApi } from "@/features/admin/lib/admin-api"
@@ -21,11 +22,8 @@ async function withRefusal<T>(send: () => Promise<T>): Promise<T> {
   try {
     return await send()
   } catch (error) {
-    if (error instanceof HTTPError && error.response.status === 400) {
-      // ky has already read the body into `error.data`.
-      const refusal = userBlockRefusalSchema.safeParse(error.data)
-      if (refusal.success) throw new UserBlockRefusedError(refusal.data.violations)
-    }
+    const violations = refusalOf(error, userBlockViolationSchema)
+    if (violations) throw new UserBlockRefusedError(violations)
     throw error
   }
 }
@@ -38,7 +36,7 @@ function useUserBlockMutation<TInput, TResult>(send: (input: TInput) => Promise<
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (input: TInput) => withRefusal(() => send(input)),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: [...adminKeys.all(), "user"] }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: adminKeys.userDetails() }),
   })
 }
 

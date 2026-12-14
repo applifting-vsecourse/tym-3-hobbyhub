@@ -13,11 +13,12 @@ import {
 import { OnboardingRepository } from '@/modules/onboarding/repositories/onboarding.repository';
 import { imageViolations } from '@/modules/profile/domain/profile';
 import { Identity } from '@/shared/auth/domain/identity';
+import { apiError } from '@/shared/http/api-error';
 import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+  normalizedOrThrow,
+  PHOTO_MAX_SIDE_PX,
+} from '@/shared/image/normalize-image';
+import { HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
 
 @Injectable()
 export class OnboardingService {
@@ -53,7 +54,9 @@ export class OnboardingService {
   ): Promise<void> {
     const { stepsDone } = await this.getOnboarding(user);
     if (stepNumber(step) > stepsDone + 1) {
-      throw new BadRequestException('Finish or skip the earlier steps first');
+      throw apiError(HttpStatus.BAD_REQUEST, ['EARLIER_STEPS_NOT_DONE'], {
+        message: 'Finish or skip the earlier steps first',
+      });
     }
   }
 
@@ -62,19 +65,21 @@ export class OnboardingService {
   ): Promise<void> {
     const violations = interestViolations(items);
     if (violations.length > 0) {
-      throw new BadRequestException(violations);
+      throw apiError(HttpStatus.BAD_REQUEST, violations);
     }
     const ids = items.map((item) => item.activityId);
     if (!(await this.activitiesService.areAllAvailable(ids))) {
-      throw new BadRequestException(
-        'Activity does not exist or is no longer offered',
-      );
+      throw apiError(HttpStatus.BAD_REQUEST, ['ACTIVITY_NOT_AVAILABLE'], {
+        message: 'Activity does not exist or is no longer offered',
+      });
     }
     const levelIds = items.flatMap((item) =>
       item.levelId === null ? [] : [item.levelId],
     );
     if (!(await this.levelsService.areAllSkillLevels(levelIds))) {
-      throw new BadRequestException('Level does not exist or is not offered');
+      throw apiError(HttpStatus.BAD_REQUEST, ['LEVEL_NOT_AVAILABLE'], {
+        message: 'Level does not exist or is not offered',
+      });
     }
   }
 
@@ -132,13 +137,18 @@ export class OnboardingService {
   ): Promise<Onboarding> {
     if (data.image) {
       const violations = imageViolations(data.image);
-      if (violations.length > 0) throw new BadRequestException(violations);
+      if (violations.length > 0)
+        throw apiError(HttpStatus.BAD_REQUEST, violations);
     }
     await this.assertReachable(user, 'PROFILE');
+    // #370: what is stored is what the server decoded and wrote itself.
+    const image = data.image
+      ? await normalizedOrThrow(data.image, PHOTO_MAX_SIDE_PX)
+      : data.image;
     await this.onboardingRepository.saveBio(
       user.id,
       data.bio,
-      data.image,
+      image,
       stepNumber('PROFILE'),
     );
     return this.getOnboarding(user);
@@ -154,7 +164,9 @@ export class OnboardingService {
   async finish(user: Identity, now = new Date()): Promise<Onboarding> {
     const { stepsDone } = await this.getOnboarding(user);
     if (stepsDone < ONBOARDING_STEP_COUNT) {
-      throw new BadRequestException('Finish or skip every step first');
+      throw apiError(HttpStatus.BAD_REQUEST, ['STEPS_NOT_DONE'], {
+        message: 'Finish or skip every step first',
+      });
     }
     await this.onboardingRepository.complete(user.id, now);
     return this.getOnboarding(user);

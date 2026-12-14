@@ -16,9 +16,10 @@ import {
 import { AdministratorRepository } from '@/modules/administrator/repositories/administrator.repository';
 import { AdminInvitations } from '@/shared/admin-auth/admin-invitations';
 import { AdminIdentity } from '@/shared/admin-auth/domain/administrator';
+import { apiError } from '@/shared/http/api-error';
 import {
-  BadRequestException,
-  ConflictException,
+  HttpException,
+  HttpStatus,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -43,20 +44,11 @@ const VIOLATION_MESSAGES: Record<Violation, string> = {
     'The administrator has no two-factor authentication to reset',
 };
 
-// The same shape as the other modules' refusals: messages and their codes.
-const violationsBody = (
-  violations: Violation[],
-): { message: string[]; violations: Violation[] } => ({
-  message: violations.map((violation) => VIOLATION_MESSAGES[violation]),
-  violations,
-});
+const refusal = (status: HttpStatus, violations: Violation[]): HttpException =>
+  apiError(status, violations, { messages: VIOLATION_MESSAGES });
 
-const refused = (violations: Violation[]): BadRequestException =>
-  new BadRequestException({
-    statusCode: 400,
-    error: 'Bad Request',
-    ...violationsBody(violations),
-  });
+const refused = (violations: Violation[]): HttpException =>
+  refusal(HttpStatus.BAD_REQUEST, violations);
 
 // #237, ADR-0024: administrators invite, deactivate and reactivate each other.
 @Injectable()
@@ -89,11 +81,7 @@ export class AdministratorsService {
       await this.repository.findByEmail(email),
     );
     if (violations.length > 0) {
-      throw new ConflictException({
-        statusCode: 409,
-        error: 'Conflict',
-        ...violationsBody(violations),
-      });
+      throw refusal(HttpStatus.CONFLICT, violations);
     }
     const administrator = await this.repository.createInvited({
       email,
@@ -103,11 +91,7 @@ export class AdministratorsService {
     });
     // Invited by a colleague at the same moment.
     if (!administrator) {
-      throw new ConflictException({
-        statusCode: 409,
-        error: 'Conflict',
-        ...violationsBody(['ALREADY_ADMINISTRATOR']),
-      });
+      throw refusal(HttpStatus.CONFLICT, ['ALREADY_ADMINISTRATOR']);
     }
     await this.invitations.send(administrator);
     return administrator;

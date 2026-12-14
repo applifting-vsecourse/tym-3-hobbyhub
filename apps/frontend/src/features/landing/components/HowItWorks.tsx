@@ -3,30 +3,13 @@ import { Link } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 
 import { ROUTES } from "@/app/routes"
-import { ActivityAvatar } from "@/components/hobbyhub/ActivityAvatar"
-import { Seat } from "@/components/hobbyhub/Seat"
+import { ActivityAvatar } from "@/components/hobbyhub/profile/ActivityAvatar"
+import { ActivityAvatarGroup } from "@/components/hobbyhub/profile/ActivityAvatarGroup"
 import { StatusBadge } from "@/components/hobbyhub/StatusBadge"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
-function SeatsOf({ taken, free }: { taken: number; free: number }) {
-  return (
-    <span className="flex gap-1">
-      {Array.from({ length: taken }, (_, index) => (
-        <Seat
-          key={`t${index}`}
-          state="taken"
-        />
-      ))}
-      {Array.from({ length: free }, (_, index) => (
-        <Seat
-          key={`f${index}`}
-          state="free"
-        />
-      ))}
-    </span>
-  )
-}
+import { SeatsOf } from "@/features/landing/components/HowItWorks/SeatsOf"
 
 // The picture of each step: a free seat, then the viewer's own seat taken,
 // then the crew that stays. Decorative; the text says it all.
@@ -57,17 +40,7 @@ const STEPS: { key: "find" | "join" | "crew"; picture: ReactNode }[] = [
   },
   {
     key: "crew",
-    picture: (
-      <span className="flex -space-x-1.5">
-        {(["fotbalista", "bezec", "florbalista", "tenistka"] as const).map((kind) => (
-          <ActivityAvatar
-            key={kind}
-            avatar={kind}
-            size="sm"
-          />
-        ))}
-      </span>
-    ),
+    picture: <ActivityAvatarGroup avatars={["fotbalista", "bezec", "florbalista", "tenistka"]} />,
   },
 ]
 
@@ -84,7 +57,7 @@ export function HowItWorks({ className, style }: { className?: string; style?: C
     <section
       aria-labelledby="how-heading"
       className={cn(
-        "grid gap-8 rounded-xl border-2 border-primary px-5 py-8 md:p-12 lg:grid-cols-[1fr_1.4fr] lg:items-center lg:gap-16",
+        "grid gap-8 rounded-xl border-2 border-primary px-6 py-8 md:p-12 lg:grid-cols-[1fr_1.4fr] lg:items-center lg:gap-16",
         className,
       )}
       style={style}

@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 
 import { ROUTES } from "@/app/routes"
-import { PremiumButton } from "@/components/hobbyhub/PremiumButton"
+import { PremiumButton } from "@/components/hobbyhub/premium/PremiumButton"
 import { cn } from "@/lib/utils"
 
 /** #297: the way to the user's premium from Nastavení and from the profile. */

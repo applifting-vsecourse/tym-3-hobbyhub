@@ -1,9 +1,9 @@
 import { act, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 
-import { Counter } from "@/components/hobbyhub/Counter"
+import { Counter } from "@/components/hobbyhub/fields/Counter"
 import { Loader } from "@/components/hobbyhub/Loader"
-import { SeatMeter } from "@/components/hobbyhub/SeatMeter"
+import { SeatMeter } from "@/components/hobbyhub/seats/SeatMeter"
 
 describe("SeatMeter", () => {
   it("states the capacity in text", () => {

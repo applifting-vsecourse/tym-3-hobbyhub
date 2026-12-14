@@ -1,7 +1,10 @@
 import { useQuery } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
 
-import { PremiumCareBand, type PremiumCareFact } from "@/components/hobbyhub/PremiumCareBand"
+import {
+  PremiumCareBand,
+  type PremiumCareFact,
+} from "@/components/hobbyhub/premium/PremiumCareBand"
 
 import { eventPromotionQueryOptions } from "@/features/event-promotion/api/eventPromotionRequests"
 

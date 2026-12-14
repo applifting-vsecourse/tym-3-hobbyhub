@@ -1,17 +1,17 @@
-import { ActivityResponseDto } from '@/modules/activity/controllers/dto/activity.response.dto';
-import { PersonEventPageResponseDto } from '@/modules/event/controllers/dto/friend-events.response.dto';
 import {
   FRIEND_RELATIONS,
   FriendRelation,
 } from '@/modules/friendship/domain/friendship';
-import { LevelResponseDto } from '@/modules/level/controllers/dto/level.response.dto';
+import { Profile, PublicProfile } from '@/modules/profile/domain/profile';
+import { GENDERS } from '@/shared/auth/registration/registration';
+import { ActivityResponseDto } from '@/shared/dto/activity.response.dto';
+import { PersonEventPageResponseDto } from '@/shared/dto/friend-events.response.dto';
+import { LevelResponseDto } from '@/shared/dto/level.response.dto';
 import {
   HomeAddressResponseDto,
   InterestResponseDto,
-} from '@/modules/onboarding/controllers/dto/onboarding.response.dto';
-import { Profile, PublicProfile } from '@/modules/profile/domain/profile';
-import { UserRatingScoresResponseDto } from '@/modules/rating/controllers/dto/rating.response.dto';
-import { GENDERS } from '@/shared/auth/registration/registration';
+} from '@/shared/dto/onboarding.response.dto';
+import { UserRatingScoresResponseDto } from '@/shared/dto/rating.response.dto';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class ProfileResponseDto {

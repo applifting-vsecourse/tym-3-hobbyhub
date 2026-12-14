@@ -1,3 +1,4 @@
+import { useEffect } from "react"
 import { act, renderHook } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -38,6 +39,30 @@ describe("useSearchText", () => {
     rerender({ committed: "golf" })
 
     expect(result.current[0]).toBe("golf")
+  })
+
+  it("shows the address text in the same render, not one render later", () => {
+    const renders: [string, string][] = []
+    const { rerender } = renderHook(
+      ({ committed }) => {
+        const [text] = useSearchText(committed, vi.fn())
+        // Only what reached the screen: a render React throws away and
+        // repeats does not count.
+        useEffect(() => {
+          renders.push([committed, text])
+        })
+        return text
+      },
+      { initialProps: { committed: "tenis" } },
+    )
+
+    rerender({ committed: "golf" })
+
+    // No render pairs the new address with the old text.
+    expect(renders.filter(([committed]) => committed === "golf")).not.toContainEqual([
+      "golf",
+      "tenis",
+    ])
   })
 
   it("does not send what the address already holds", () => {

@@ -7,9 +7,10 @@ import { useTranslation } from "react-i18next"
 import { AppShell } from "@/app/AppShell"
 import { Footer } from "@/components/Footer"
 import { AppForm } from "@/components/form/AppForm"
-import { EMPTY_FILTERS, FiltersSheet } from "@/components/hobbyhub/FiltersSheet"
-import { SearchField } from "@/components/hobbyhub/SearchField"
+import { SearchField } from "@/components/hobbyhub/fields/SearchField"
+import { FiltersSheet } from "@/components/hobbyhub/filters/FiltersSheet"
 import { Seo } from "@/components/Seo"
+import { EMPTY_FILTERS } from "@/lib/eventFilters"
 
 import { activityName } from "@/features/activity/activityName"
 import { activitiesQueryOptions } from "@/features/activity/api/activitiesQueryOptions"
@@ -100,7 +101,7 @@ function LandingPage() {
         description={t("landing.seoDescription")}
       />
       <AppShell
-        className="mx-auto flex w-full max-w-page flex-col gap-12 px-page py-6 md:gap-16 md:py-10"
+        className="mx-auto flex w-full max-w-page flex-col gap-12 px-page py-6 md:gap-16 md:py-8"
         search={searchField}
         footer={<Footer language={<AccountLanguageChoice />} />}
       >

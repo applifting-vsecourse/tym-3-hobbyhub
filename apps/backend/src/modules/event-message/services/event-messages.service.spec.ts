@@ -3,6 +3,7 @@ import { Event } from '@/modules/event/domain/event';
 import { EventsService } from '@/modules/event/services/events.service';
 import { NotificationsService } from '@/modules/notification/services/notifications.service';
 import { Identity } from '@/shared/auth/domain/identity';
+import type { ApiErrorBody } from '@/shared/http/api-error';
 import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { mock, MockProxy } from 'jest-mock-extended';
@@ -30,15 +31,10 @@ const participants = [
 ];
 
 // The error the service threw, with the body the client reads.
-const refusal = async (
-  promise: Promise<unknown>,
-): Promise<Record<string, unknown>> => {
+const refusal = async (promise: Promise<unknown>): Promise<ApiErrorBody> => {
   const error: unknown = await promise.catch((caught: unknown) => caught);
   expect(error).toBeInstanceOf(BadRequestException);
-  return (error as BadRequestException).getResponse() as Record<
-    string,
-    unknown
-  >;
+  return (error as BadRequestException).getResponse() as ApiErrorBody;
 };
 
 describe('EventMessagesService', () => {
@@ -301,7 +297,7 @@ describe('EventMessagesService', () => {
       );
 
       expect(body.violations).toEqual(['LIMIT_REACHED']);
-      expect(body.nextAllowedAt).toBe(
+      expect(body.details?.nextAllowedAt).toBe(
         new Date(hoursAgo(20).getTime() + 24 * HOUR).toISOString(),
       );
       expect(repository.create).not.toHaveBeenCalled();
@@ -320,7 +316,7 @@ describe('EventMessagesService', () => {
       );
 
       expect(body.violations).toEqual(['LIMIT_REACHED']);
-      expect(body.nextAllowedAt).toBe(
+      expect(body.details?.nextAllowedAt).toBe(
         new Date(hoursAgo(10).getTime() + 24 * HOUR).toISOString(),
       );
       expect(notifications.notifyEventMessage).not.toHaveBeenCalled();

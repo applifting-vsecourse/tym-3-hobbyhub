@@ -10,10 +10,10 @@ import { createFileRoute } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 import { z } from "zod"
 
-import type { FiltersSheetField } from "@/components/hobbyhub/FiltersSheet"
 import { Seo } from "@/components/Seo"
 import { useFiltersPanel } from "@/hooks/useFiltersPanel"
 import { useSearchText } from "@/hooks/useSearchText"
+import type { FiltersSheetField } from "@/lib/eventFilters"
 
 import { activityName } from "@/features/activity/activityName"
 import { useActivityOptions } from "@/features/activity/hooks/useActivityOptions"
@@ -25,13 +25,16 @@ import {
   myHostedEventsQueryOptions,
   myInterestedEventsQueryOptions,
 } from "@/features/event/api/myEventsQueryOptions"
-import { EventFiltersBar } from "@/features/event/components/EventFiltersBar"
+import { EventFiltersBar } from "@/features/event/components/listing/EventFiltersBar"
 import {
   EventFiltersPanel,
   isPanelOpen,
   panelFiltersButton,
-} from "@/features/event/components/EventFiltersPanel"
-import { MyEventsOverview, type MyEventsList } from "@/features/event/components/MyEventsOverview"
+} from "@/features/event/components/listing/EventFiltersPanel"
+import {
+  MyEventsOverview,
+  type MyEventsList,
+} from "@/features/event/components/my-events/MyEventsOverview"
 import {
   eventsSearchSchema,
   filtersFromSearch,

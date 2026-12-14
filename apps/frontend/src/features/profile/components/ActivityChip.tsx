@@ -1,5 +1,5 @@
-import { isActivityKey } from "@/components/hobbyhub/ActivityIcon"
-import { ActivityToken } from "@/components/hobbyhub/ActivityToken"
+import { isActivityKey } from "@/components/hobbyhub/activity/ActivityIcon"
+import { ActivityToken } from "@/components/hobbyhub/activity/ActivityToken"
 
 type ActivityChipProps = {
   icon: string
@@ -11,7 +11,7 @@ type ActivityChipProps = {
 /** A sport I play: its token, the name and, below it, my level. */
 export function ActivityChip({ icon, name, level }: ActivityChipProps) {
   return (
-    <li className="flex items-center gap-2 rounded-full bg-accent py-0.5 pr-4 pl-0.5 text-accent-foreground">
+    <li className="flex items-center gap-2 rounded-full bg-accent py-1 pr-4 pl-1 text-accent-foreground">
       {isActivityKey(icon) ? (
         <ActivityToken
           activity={icon}

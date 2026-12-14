@@ -1,9 +1,9 @@
-import { PersonEventPageResponseDto } from '@/modules/event/controllers/dto/friend-events.response.dto';
-import { SaveActivitiesDto } from '@/modules/onboarding/controllers/dto/save-onboarding.dto';
 import { ProfileService } from '@/modules/profile/services/profile.service';
 import { User } from '@/shared/auth/decorators/user.decorator';
 import { Identity } from '@/shared/auth/domain/identity';
 import { AuthenticatedUserGuard } from '@/shared/auth/guards/authenticated-user.guard';
+import { PersonEventPageResponseDto } from '@/shared/dto/friend-events.response.dto';
+import { SaveActivitiesDto } from '@/shared/dto/save-onboarding.dto';
 import {
   Body,
   Controller,

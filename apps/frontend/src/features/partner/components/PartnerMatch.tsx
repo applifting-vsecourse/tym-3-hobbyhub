@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router"
 import { HeartHandshake } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
-import { PersonAvatar } from "@/components/hobbyhub/PersonAvatar"
+import { PersonAvatar } from "@/components/hobbyhub/profile/PersonAvatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 
@@ -25,7 +25,7 @@ export function PartnerMatch({ partner, viewer, onContinue }: PartnerMatchProps)
   return (
     <section
       aria-live="polite"
-      className="flex min-h-[60svh] flex-col items-center justify-center gap-6 rounded-xl bg-signal-soft px-5 py-10 text-center"
+      className="flex min-h-[60svh] flex-col items-center justify-center gap-6 rounded-xl bg-signal-soft px-4 py-8 text-center"
     >
       <div className="flex items-center">
         <PersonAvatar
@@ -43,7 +43,7 @@ export function PartnerMatch({ partner, viewer, onContinue }: PartnerMatchProps)
       </div>
       <Badge
         variant="success"
-        className="gap-1.5"
+        className="gap-2"
       >
         <HeartHandshake
           aria-hidden

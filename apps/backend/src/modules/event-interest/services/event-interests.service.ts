@@ -15,9 +15,11 @@ import {
 import { EventsService } from '@/modules/event/services/events.service';
 import { ParticipationRequestsService } from '@/modules/participation-request/services/participation-requests.service';
 import { Identity } from '@/shared/auth/domain/identity';
+import { apiError } from '@/shared/http/api-error';
 import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
 import {
-  BadRequestException,
+  HttpException,
+  HttpStatus,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -49,13 +51,8 @@ const WATCH_VIOLATION_MESSAGES: Record<WatchRuleViolation, string> = {
 const violationsError = <V extends string>(
   violations: V[],
   messages: Record<V, string>,
-): BadRequestException =>
-  new BadRequestException({
-    statusCode: 400,
-    error: 'Bad Request',
-    message: violations.map((violation) => messages[violation]),
-    violations,
-  });
+): HttpException =>
+  apiError(HttpStatus.BAD_REQUEST, violations, { messages: messages });
 
 // #231, ADR-0030: the signed-in person's "Zajímá mě" list, and #232 the
 // watching of a full event for a free seat. Only ever about the person asking:

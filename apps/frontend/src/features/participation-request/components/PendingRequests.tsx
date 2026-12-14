@@ -3,7 +3,7 @@ import { useInfiniteQuery } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 
-import { JoinRequestCard } from "@/components/hobbyhub/JoinRequestCard"
+import { JoinRequestCard } from "@/components/hobbyhub/cards/JoinRequestCard"
 import { Loader } from "@/components/hobbyhub/Loader"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -11,10 +11,7 @@ import { Button } from "@/components/ui/button"
 import { DecisionRefusedError } from "@/features/participation-request/api/decideRequest"
 import type { PendingRequest } from "@/features/participation-request/api/participationRequestSchemas"
 import { pendingRequestsQueryOptions } from "@/features/participation-request/api/pendingRequestsQueryOptions"
-import {
-  DecideRequestSheet,
-  type RequestDecision,
-} from "@/features/participation-request/components/DecideRequestSheet"
+import { DecideRequestSheet } from "@/features/participation-request/components/DecideRequestSheet"
 import {
   useApproveRequest,
   useRejectRequest,
@@ -25,6 +22,7 @@ import {
   decisionRefusalMessage,
   isFull,
   type ManagedEvent,
+  type RequestDecision,
 } from "@/features/participation-request/lib/requestDecision"
 
 type PendingRequestsProps = {

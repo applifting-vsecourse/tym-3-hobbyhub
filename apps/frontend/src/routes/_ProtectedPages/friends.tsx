@@ -7,8 +7,9 @@ import { useSearchText } from "@/hooks/useSearchText"
 
 import { activityName } from "@/features/activity/activityName"
 import { useSession } from "@/features/auth/hooks/useSession"
-import { FriendsEvents, FriendsEventsPreview } from "@/features/event/components/FriendsEvents"
-import { FriendsSection } from "@/features/friendship/components/FriendsSection"
+import { FriendsEvents } from "@/features/event/components/friends/FriendsEvents"
+import { FriendsEventsPreview } from "@/features/event/components/friends/FriendsEventsPreview"
+import { FriendsSection } from "@/features/friendship/components/friends/FriendsSection"
 import { friendsSearchSchema } from "@/features/friendship/lib/friendsSearch"
 import { PartnerEntry } from "@/features/partner/components/PartnerEntry"
 

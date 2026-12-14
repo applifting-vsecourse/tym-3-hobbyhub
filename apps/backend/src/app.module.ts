@@ -1,5 +1,6 @@
 import { ConfigModule } from '@applifting-io/nestjs-decorated-config';
 import { Module } from '@nestjs/common';
+import { APP_FILTER } from '@nestjs/core';
 import { ScheduleModule } from '@nestjs/schedule';
 import { AccountModule } from './modules/account/account.module';
 import { ActivityModule } from './modules/activity/activity.module';
@@ -11,6 +12,7 @@ import { EventMessageModule } from './modules/event-message/event-message.module
 import { EventPromotionModule } from './modules/event-promotion/event-promotion.module';
 import { EventModule } from './modules/event/event.module';
 import { FriendshipModule } from './modules/friendship/friendship.module';
+import { GroupInvitationModule } from './modules/group-invitation/group-invitation.module';
 import { GroupModule } from './modules/group/group.module';
 import { LandingModule } from './modules/landing/landing.module';
 import { LevelModule } from './modules/level/level.module';
@@ -30,6 +32,7 @@ import { WelcomeModule } from './modules/welcome/welcome.module';
 import { AdminAuthModule } from './shared/admin-auth/admin-auth.module';
 import { AuthModule } from './shared/auth/auth.module';
 import { Config } from './shared/config/config.service';
+import { ApiErrorFilter } from './shared/http/api-error.filter';
 
 const imports = [
   ConfigModule.forRootAsync(Config, { validate: true }),
@@ -61,6 +64,8 @@ const imports = [
   EventMessageModule,
   MyEventsModule,
   MembershipRequestModule,
+  // #296, ADR-0048: personal invitations to a group.
+  GroupInvitationModule,
   NotificationModule,
   FriendshipModule,
   ReportReasonModule,
@@ -75,5 +80,7 @@ const imports = [
 
 @Module({
   imports,
+  // #374: every failure answers in one shape, see shared/http/api-error.ts.
+  providers: [{ provide: APP_FILTER, useClass: ApiErrorFilter }],
 })
 export class AppModule {}

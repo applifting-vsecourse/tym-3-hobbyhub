@@ -20,9 +20,11 @@ import {
 } from '@/modules/rating/domain/rating';
 import { RatingRepository } from '@/modules/rating/repositories/rating.repository';
 import { Identity } from '@/shared/auth/domain/identity';
+import { apiError } from '@/shared/http/api-error';
 import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
 import {
-  BadRequestException,
+  HttpException,
+  HttpStatus,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -44,12 +46,9 @@ const VIOLATION_MESSAGES: Record<RatingViolation, string> = {
 };
 
 // English messages plus the codes, so the client can say why in its language.
-const violationsError = (violations: RatingViolation[]): BadRequestException =>
-  new BadRequestException({
-    statusCode: 400,
-    error: 'Bad Request',
-    message: violations.map((violation) => VIOLATION_MESSAGES[violation]),
-    violations,
+const violationsError = (violations: RatingViolation[]): HttpException =>
+  apiError(HttpStatus.BAD_REQUEST, violations, {
+    messages: VIOLATION_MESSAGES,
   });
 
 export type RatingInput = { stars: number; comment?: string };

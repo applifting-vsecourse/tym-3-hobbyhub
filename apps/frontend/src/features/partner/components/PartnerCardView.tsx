@@ -2,10 +2,11 @@ import type { ReactNode } from "react"
 import { MapPin, Users } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
-import { isActivityKey } from "@/components/hobbyhub/ActivityIcon"
-import { ActivityToken } from "@/components/hobbyhub/ActivityToken"
-import { PersonAvatar } from "@/components/hobbyhub/PersonAvatar"
-import { ProfileCover } from "@/components/hobbyhub/ProfileCover"
+import { isActivityKey } from "@/components/hobbyhub/activity/ActivityIcon"
+import { ActivityToken } from "@/components/hobbyhub/activity/ActivityToken"
+import { OverCover } from "@/components/hobbyhub/profile/OverCover"
+import { PersonAvatar } from "@/components/hobbyhub/profile/PersonAvatar"
+import { ProfileCover } from "@/components/hobbyhub/profile/ProfileCover"
 import { Badge } from "@/components/ui/badge"
 
 import type { PartnerCard } from "@/features/partner/api/partnerSchemas"
@@ -38,7 +39,7 @@ export function PartnerCardView({ card, activityLabel, menu }: PartnerCardViewPr
           className="h-32 rounded-none md:h-36"
         />
         {menu ? <div className="absolute top-3 left-3">{menu}</div> : null}
-        <span className="absolute top-3 right-3 inline-flex h-7 items-center gap-1.5 rounded-full bg-card px-3 typo-caption text-foreground">
+        <span className="absolute top-3 right-3 inline-flex h-7 items-center gap-2 rounded-full bg-card px-3 typo-caption text-foreground">
           <MapPin
             aria-hidden
             className="size-3.5"
@@ -46,9 +47,12 @@ export function PartnerCardView({ card, activityLabel, menu }: PartnerCardViewPr
           {t(`partners.card.distance.${card.distance}`)}
         </span>
       </div>
-      <div className="flex flex-col gap-4 px-5 pb-5">
+      <div className="flex flex-col gap-4 px-4 pb-4">
         {/* Only the avatar reaches over the cover; the name starts under it. */}
-        <div className="relative -mt-7 flex items-start gap-3">
+        <OverCover
+          avatarSize="xl"
+          className="relative flex items-start gap-3"
+        >
           <PersonAvatar
             name={card.name}
             photo={card.image}
@@ -63,7 +67,7 @@ export function PartnerCardView({ card, activityLabel, menu }: PartnerCardViewPr
               </p>
             ) : null}
           </div>
-        </div>
+        </OverCover>
         {card.bio ? (
           <p className="line-clamp-3 typo-body break-words whitespace-pre-line text-foreground">
             {card.bio}
@@ -95,7 +99,7 @@ export function PartnerCardView({ card, activityLabel, menu }: PartnerCardViewPr
           <p className="flex items-start gap-2 border-t border-border pt-3 typo-small text-muted-foreground">
             <Users
               aria-hidden
-              className="mt-0.5 size-4 shrink-0"
+              className="mt-1 size-4 shrink-0"
             />
             <span>
               {t("partners.card.groups", { count: card.sharedGroups.length })}{" "}
