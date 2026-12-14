@@ -1,4 +1,5 @@
-import { api, HTTPError } from "@/lib/api-client"
+import { api } from "@/lib/api-client"
+import { isRefusedFor } from "@/lib/apiError"
 
 import {
   friendRelationResponseSchema,
@@ -17,7 +18,9 @@ export async function sendFriendRequest(recipientId: string): Promise<FriendRela
     )
     return response.relation
   } catch (error) {
-    if (error instanceof HTTPError && error.response.status === 409) return null
+    if (isRefusedFor(error, "ALREADY_FRIENDS") || isRefusedFor(error, "REQUEST_PENDING")) {
+      return null
+    }
     throw error
   }
 }
@@ -27,7 +30,7 @@ export async function sendFriendRequest(recipientId: string): Promise<FriendRela
  * account is restricted (`SENDER_NOT_ACTIVE`): trying again will not help.
  */
 export function sendFriendRequestErrorKey(error: unknown) {
-  return error instanceof HTTPError && error.response.status === 403
+  return isRefusedFor(error, "SENDER_NOT_ACTIVE")
     ? "friends.action.restricted"
     : "friends.action.error"
 }
@@ -43,7 +46,7 @@ export async function withdrawFriendRequest(recipientId: string): Promise<Friend
     )
     return response.relation
   } catch (error) {
-    if (error instanceof HTTPError && error.response.status === 409) return null
+    if (isRefusedFor(error, "NO_PENDING_REQUEST")) return null
     throw error
   }
 }

@@ -21,7 +21,7 @@ The worked example is events: `Event` model → seed → repository → service 
 Prisma migrations live in `apps/backend/prisma/migrations/`. Production runs `prisma migrate deploy` on every push to `main`: it applies every migration folder not yet recorded in the database, in timestamp order, and does not check that order against what is already applied.
 
 - **Never edit a migration that is already on `main`.** It is frozen and CI enforces it (`Check migrations on base branch are unchanged`). Editing its SQL changes nothing in production and forces a database reset for everyone locally. Need to fix or extend it? Write a new migration with `pnpm backend prisma:migrations:run`.
-- **A migration added in a PR must sort after every migration on `main`.** CI enforces this (`Check migrations order`). When it fails, or after merging `main` into a branch that adds migrations, run `scripts/rebase-migrations.sh <name>` (agents: the `rebase-migrations` skill): it deletes the branch-only migrations and lets Prisma regenerate one from `main`'s schema. Renaming the folder is only safe when `main`'s newer migrations touch unrelated tables; two migrations generated from different schema states can merge cleanly and still fail on deploy.
+- **A migration added in a PR must sort after every migration on `main`.** CI enforces this (`Check migrations order`). When it fails, or after merging `main` into a branch that adds migrations, run `scripts/rebase-migrations.sh` (agents: the `rebase-migrations` skill): it renames the branch-only migrations to fresh timestamps with their SQL unchanged, replays every migration into an empty local database and checks the result against `schema.prisma`. Only when that fails — a newer migration on `main` changes the same table — does it delete them and let Prisma regenerate one, and then it lists the hand-written SQL (CHECKs, partial indexes, views, data steps) Prisma could not write; add those back by hand and run the script again. Never regenerate a migration by hand to fix its order: Prisma writes only what `schema.prisma` knows and drops the rest without a word.
 
 ## Architecture decisions (ADR)
 
@@ -49,7 +49,7 @@ Every module under `apps/backend/src/modules/<entity>/` has the same four folder
 
 - `domain/` — plain TypeScript: no Nest, no Prisma, no HTTP. Types (`Event`), limits as constants (`EVENT_TITLE_MAX_LENGTH`), derived values (`occupancyOf`) and rule functions (`eventRuleViolations`) that return violation codes and never throw. Tested by calling the function.
 - `controllers/` — HTTP only: routes, status codes, guards, Swagger, `dto/`. Reads the body, calls the service, maps the result with `ResponseDto.fromDomain`. No rules, no Prisma. The module's `ValidationPipe` lives in its own file (`events-validation.pipe.ts`) so the DTO spec validates exactly what the endpoints do.
-- `services/` — the orchestration: runs the domain rules and turns violations into `BadRequestException`, asks other modules' _services_ (never their repositories) for what it needs, fills in what the client must not send, calls the repository. Tested with a mocked repository.
+- `services/` — the orchestration: runs the domain rules and turns violations into `apiError(...)` (see below), asks other modules' _services_ (never their repositories) for what it needs, fills in what the client must not send, calls the repository. Tested with a mocked repository.
 - `repositories/` — the only place that touches Prisma. Queries and the mapping from rows to domain types; the rest of the module never sees a column name like `locationStreet`. Validates nothing — it trusts the layers above.
 
 Where a check goes:
@@ -59,7 +59,26 @@ Where a check goes:
 - **Rules that need data from elsewhere** (the activity exists, the user may do this) → the service.
 - **The database** keeps the same limits as CHECK constraints in the migration — the last line of defence, kept in step by hand and covered by `event-schema.spec.ts` (`DB_TESTS=1 pnpm backend test event-schema`).
 
+Every failure answers with one body ([#374](https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/374)): `{ statusCode, code, violations, message, details? }`. `code` is the main reason and always `violations[0]`; `violations` are all the reasons a rule returned; `message` is English for logs and Swagger and is never shown; `details` carries data the client shows beside the reason (`blockers`, `nextAllowedAt`), never a reason of its own.
+
+- **Backend:** throw `apiError(HttpStatus.X, violations, { messages?, message?, details? })` from `src/shared/http/api-error.ts`, never `new BadRequestException('sentence')` or codes in `message`. Use the domain's violation codes where they exist. The global `ApiErrorFilter` gives anything else the same shape (`NOT_FOUND` for a bare `NotFoundException`, `INTERNAL_SERVER_ERROR` for a crash), and every module's pipe comes from `apiValidationPipe()` so a refused DTO is `VALIDATION_FAILED` with `details.fields`.
+- **Frontend:** read a failure only through `src/lib/apiError.ts` — `refusalOf(error, codesSchema)` for the codes a feature explains, `isRefusedFor`, `errorDetailsOf` — never `error.data` or `response.status` for a refusal. Say it with `errorText(t, error, "feature.refused")`: the feature's sentence of the code, else the shared `errors.codes.<CODE>`, else a general one. A new code the user can meet gets an `errors.codes` key. Tests build bodies with `apiErrorBody`/`apiRefusal` from `src/test/apiError.ts`.
+
+A DTO is the HTTP contract of its own module. One that several modules use (`ActivityResponseDto`, `EventListItemResponseDto`) lives in `src/shared/dto/`; ESLint refuses an import from another module's `controllers/dto`.
+
+`src/shared/` is the one place besides `repositories/` that may touch Prisma, and only for a read several modules share that would otherwise make them depend on each other in a circle: `UserBlockVisibility` (who must not see whom) is the example. Anything else that queries goes in a repository.
+
 Who acts comes from the session (`@User()`), never from the request body: the organizer of an event, the user asking to join one.
+
+### Folders follow topics
+
+A folder of components that grows past about ten splits into lowercase topic folders, keeping at its top only what several topics use or what fits none of them (`Loader`, `Logo`, `AdminTable`, `ShareEventSheet` with its `ChatShare`; a demo on `/design-system` is not a use): `components/hobbyhub/` (`seats/`, `map/`…) and the `event`, `admin`, `group` and `friendship` features are split (`features/event/components/form/`); a flat feature folder past the mark (today `auth`, `participation-request`) is split by the PR that next adds a component to it. A PascalCase folder holds one component's own parts, next to its file; `components/Header/` and `components/Error/` are older exceptions. Imports name the file, never an `index.ts`.
+
+### A component does one thing
+
+Split a component when you can name a second thing it does: a sheet or dialog of its own, a block with its own state, a long branch per state of the page. Logic without markup goes to a hook, plain functions to `lib/`. ESLint warns when a function in a `.tsx` file passes 150 lines (`max-lines-per-function`, blank lines and comments not counted). Don't add to a component that already warns: split it, or put the new part in its own file. Don't silence the warning with a disable comment.
+
+One component per file, named after it (`react/no-multi-comp` is an error; tests may keep their harness components). A part used only by one component goes to a folder named after that component, next to it (`MyEventsOverview.tsx` + `MyEventsOverview/LoadMore.tsx`); a part several components use sits next to them. Parts of parts sit flat in the same folder. A type or constant a child shares with its parent goes to a `.ts` file beside them, a function to `lib/` — a child never imports from its parent. The shared `components/hobbyhub/` stays the home of its components, however few use them. In `src/routes/`, the folder is named after the route file with a leading `-`, so the router skips it (`ratings.tsx` → `-ratings/`, `__root.tsx` → `-root/`, `groups/index.tsx` → `groups/-index/`), and the route's own helpers live in it.
 
 ### UI controls come from the kit
 

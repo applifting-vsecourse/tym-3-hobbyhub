@@ -12,30 +12,14 @@ import {
   EventMessageRefusedError,
   eventMessagingQueryOptions,
 } from "@/features/event-message/api/eventMessageRequests"
-import type {
-  EventMessageViolation,
-  EventMessagingState,
-} from "@/features/event-message/api/eventMessageSchemas"
+import type { EventMessageViolation } from "@/features/event-message/api/eventMessageSchemas"
+import { MessagingState } from "@/features/event-message/components/EventMessageAction/MessagingState"
 import {
   EventMessageForm,
   type EventMessageValues,
 } from "@/features/event-message/components/EventMessageForm"
 import { useSendEventMessage } from "@/features/event-message/hooks/useSendEventMessage"
-
-// The one reason to show when there are several: what the organizer can do
-// least about first.
-const REASON_ORDER: EventMessageViolation[] = [
-  "EVENT_CANCELLED",
-  "EVENT_NOT_PUBLISHED",
-  "EVENT_HIDDEN",
-  "EVENT_FINISHED",
-  "NO_RECIPIENTS",
-  "LIMIT_REACHED",
-  "RECIPIENT_NOT_PARTICIPANT",
-]
-
-const firstReason = (violations: EventMessageViolation[]) =>
-  REASON_ORDER.find((violation) => violations.includes(violation)) ?? null
+import { firstReason } from "@/features/event-message/lib/firstReason"
 
 /**
  * #329, ADR-0040: "Zpráva účastníkům" beside the participants: the organizer,
@@ -149,37 +133,5 @@ export function EventMessageAction({ eventId }: { eventId: string }) {
         ) : null}
       </ResponsiveSheet>
     </section>
-  )
-}
-
-function MessagingState({
-  state,
-  reasonText,
-  onOpen,
-}: {
-  state: EventMessagingState
-  reasonText: (violation: EventMessageViolation, nextAllowedAt: Date | null) => string
-  onOpen: () => void
-}) {
-  const { t } = useTranslation()
-  const reason = firstReason(state.violations)
-
-  if (reason) {
-    return (
-      <p className="typo-small text-muted-foreground">{reasonText(reason, state.nextAllowedAt)}</p>
-    )
-  }
-  return (
-    <>
-      <p className="typo-small text-muted-foreground">{t("eventMessage.intro")}</p>
-      <Button
-        type="button"
-        variant="outline"
-        className="w-full"
-        onClick={onOpen}
-      >
-        {t("eventMessage.open")}
-      </Button>
-    </>
   )
 }

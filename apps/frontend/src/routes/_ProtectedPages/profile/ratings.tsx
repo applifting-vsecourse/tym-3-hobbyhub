@@ -1,4 +1,3 @@
-import { useInfiniteQuery, type UseInfiniteQueryResult } from "@tanstack/react-query"
 import { createFileRoute } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 import { z } from "zod"
@@ -6,20 +5,11 @@ import { z } from "zod"
 import { ROUTES } from "@/app/routes"
 import { BackLink } from "@/components/BackLink"
 import { Seo } from "@/components/Seo"
+import { GivenTab } from "@/routes/_ProtectedPages/profile/-ratings/GivenTab"
+import { ReceivedTab } from "@/routes/_ProtectedPages/profile/-ratings/ReceivedTab"
 
 import { useSession } from "@/features/auth/hooks/useSession"
-import {
-  givenRatingsQueryOptions,
-  receivedRatingsQueryOptions,
-} from "@/features/rating/api/ratingQueryOptions"
-import type { RatingDirection } from "@/features/rating/api/ratingSchemas"
-import {
-  GivenRatings,
-  MyRatingsTabs,
-  ReceivedRatings,
-  type MyRatingsTab,
-  type RatingsList,
-} from "@/features/rating/components/MyRatings"
+import { MyRatingsTabs, type MyRatingsTab } from "@/features/rating/components/MyRatingsTabs"
 
 // "Jako organizátor" is the default and has no param; anything unknown falls
 // back to it.
@@ -33,40 +23,6 @@ export const Route = createFileRoute("/_ProtectedPages/profile/ratings")({
   component: MyRatingsPage,
   validateSearch: myRatingsSearchSchema,
 })
-
-/** A part's view of its infinite query: all loaded rows and what the buttons need. */
-function toList<T>(
-  query: UseInfiniteQueryResult<{ pages: { items: T[] }[] }, Error>,
-): RatingsList<T> {
-  return {
-    items: query.data?.pages.flatMap((page) => page.items) ?? [],
-    isLoading: query.isPending,
-    error: query.error,
-    hasMore: query.hasNextPage,
-    isLoadingMore: query.isFetchingNextPage,
-    onLoadMore: () => void query.fetchNextPage(),
-    // A failed first load is asked for again; a failed next page only that page.
-    onRetry: () => void (query.data ? query.fetchNextPage() : query.refetch()),
-  }
-}
-
-function ReceivedTab({ userId, direction }: { userId: string; direction: RatingDirection }) {
-  const query = useInfiniteQuery(receivedRatingsQueryOptions(userId, direction))
-  // The score and how the stars fell cover all ratings, so any page has them.
-  const first = query.data?.pages[0]
-
-  return (
-    <ReceivedRatings
-      ratedAs={direction === "TO_ORGANIZER" ? "asOrganizer" : "asParticipant"}
-      list={toList(query)}
-      summary={first ? { score: first.score, distribution: first.distribution } : null}
-    />
-  )
-}
-
-function GivenTab({ userId }: { userId: string }) {
-  return <GivenRatings list={toList(useInfiniteQuery(givenRatingsQueryOptions(userId)))} />
-}
 
 function MyRatingsPage() {
   const { t } = useTranslation()

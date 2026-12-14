@@ -16,6 +16,7 @@ import {
   DecidedStatus,
   DecisionRuleViolation,
   decisionRuleViolations,
+  emailsOrganizersOfNewRequest,
   EventApplicationFacts,
   JoinRuleViolation,
   joinRuleViolations,
@@ -26,10 +27,12 @@ import {
 } from '@/modules/participation-request/domain/participation-request';
 import { ParticipationRequestRepository } from '@/modules/participation-request/repositories/participation-request.repository';
 import { Identity } from '@/shared/auth/domain/identity';
+import { apiError } from '@/shared/http/api-error';
 import { PremiumStatus } from '@/shared/premium/premium-status';
 import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
 import {
-  BadRequestException,
+  HttpException,
+  HttpStatus,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -55,12 +58,9 @@ const VIOLATION_MESSAGES: Record<Violation, string> = {
 };
 
 // Event messages plus the codes, so the client can say why in its language.
-const violationsError = (violations: Violation[]): BadRequestException =>
-  new BadRequestException({
-    statusCode: 400,
-    error: 'Bad Request',
-    message: violations.map((violation) => VIOLATION_MESSAGES[violation]),
-    violations,
+const violationsError = (violations: Violation[]): HttpException =>
+  apiError(HttpStatus.BAD_REQUEST, violations, {
+    messages: VIOLATION_MESSAGES,
   });
 
 // What the signed-in person sees in the seat panel of an event.
@@ -183,9 +183,11 @@ export class ParticipationRequestsService {
     if (!request) throw violationsError(['ALREADY_REQUESTED']);
     // F-09.2: the organizers have a decision to make (ADR-0015). A seat taken
     // at once (automatic approval) is no request to decide, so it is not one.
+    // #371: asked again right after withdrawing, without another e-mail.
     await this.notificationsService.notifyNewParticipationRequest({
       event,
       applicant: user,
+      withEmail: emailsOrganizersOfNewRequest(requests, now),
     });
     return request;
   }

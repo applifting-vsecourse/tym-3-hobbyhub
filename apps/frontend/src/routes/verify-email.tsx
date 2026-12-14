@@ -6,7 +6,7 @@ import { z } from "zod"
 
 import { AppShell } from "@/app/AppShell"
 import { ROUTES } from "@/app/routes"
-import { ActivityAvatar } from "@/components/hobbyhub/ActivityAvatar"
+import { ActivityAvatar } from "@/components/hobbyhub/profile/ActivityAvatar"
 import { StatusBadge } from "@/components/hobbyhub/StatusBadge"
 import { Seo } from "@/components/Seo"
 import { Button } from "@/components/ui/button"
@@ -63,7 +63,7 @@ function VerifyEmailPage() {
   return (
     <>
       <Seo title={t(`auth.verifyEmail.${outcome}.title`)} />
-      <AppShell className="mx-auto flex w-full max-w-column-md flex-col items-center gap-6 px-page py-12 text-center md:py-24">
+      <AppShell className="mx-auto flex w-full max-w-column-md flex-col items-center gap-6 px-page py-12 text-center md:py-16">
         {/* The seat is yours: a person where there was a dashed empty place. */}
         <div className="flex enter flex-col items-center gap-4">
           <ActivityAvatar

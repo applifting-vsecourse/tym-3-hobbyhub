@@ -14,6 +14,7 @@ import {
 } from '@/modules/rating/domain/rating';
 import { RatingsService } from '@/modules/rating/services/ratings.service';
 import { Identity } from '@/shared/auth/domain/identity';
+import { sharp } from '@/shared/image/sharp';
 import { PremiumStatus } from '@/shared/premium/premium-status';
 import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
@@ -166,11 +167,44 @@ describe('ProfileService', () => {
   });
 
   describe('updatePublic', () => {
-    it('saves a WebP photo', async () => {
+    // #370: a real picture, because the server decodes it and writes it again.
+    const aWebp = async (side: number): Promise<string> =>
+      PROFILE_IMAGE_PREFIX +
+      (
+        await sharp({
+          create: {
+            width: side,
+            height: side,
+            channels: 3,
+            background: { r: 10, g: 120, b: 200 },
+          },
+        })
+          .webp()
+          .toBuffer()
+      ).toString('base64');
+
+    it('saves a WebP photo shrunk to 512 px', async () => {
       const { service, repository } = setup();
-      const image = PROFILE_IMAGE_PREFIX + 'AAAA';
-      await service.updatePublic(user, { image });
-      expect(repository.updatePublic).toHaveBeenCalledWith('u1', { image });
+      await service.updatePublic(user, { image: await aWebp(1000) });
+      const saved = (
+        repository.updatePublic.mock.calls[0][1] as {
+          image: string;
+        }
+      ).image;
+      const meta = await sharp(
+        Buffer.from(saved.slice(PROFILE_IMAGE_PREFIX.length), 'base64'),
+      ).metadata();
+      expect([meta.width, meta.height]).toEqual([512, 512]);
+    });
+
+    it('refuses nonsense behind the WebP prefix and saves nothing', async () => {
+      const { service, repository } = setup();
+      await expect(
+        service.updatePublic(user, {
+          image: PROFILE_IMAGE_PREFIX + 'AAAA',
+        }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(repository.updatePublic).not.toHaveBeenCalled();
     });
 
     it('refuses a photo that is not WebP and saves nothing', async () => {
@@ -273,7 +307,7 @@ describe('ProfileService', () => {
         repository.isNicknameTaken.mockResolvedValue(true);
         await expect(
           refusal(service.updatePublic(user, { name: 'BreadCritic' }, now)),
-        ).resolves.toMatchObject({ message: ['NICKNAME_TAKEN'] });
+        ).resolves.toMatchObject({ violations: ['NICKNAME_TAKEN'] });
         expect(repository.updatePublic).not.toHaveBeenCalled();
       });
 
@@ -283,7 +317,7 @@ describe('ProfileService', () => {
         repository.updatePublic.mockResolvedValue('NICKNAME_TAKEN');
         await expect(
           refusal(service.updatePublic(user, { name: 'BreadCritic' }, now)),
-        ).resolves.toMatchObject({ message: ['NICKNAME_TAKEN'] });
+        ).resolves.toMatchObject({ violations: ['NICKNAME_TAKEN'] });
       });
 
       it('refuses it when another request changed it between the check and the save', async () => {
@@ -292,7 +326,7 @@ describe('ProfileService', () => {
         repository.updatePublic.mockResolvedValue('NICKNAME_CHANGE_TOO_SOON');
         await expect(
           refusal(service.updatePublic(user, { name: 'KacenkaJana' }, now)),
-        ).resolves.toMatchObject({ message: ['NICKNAME_CHANGE_TOO_SOON'] });
+        ).resolves.toMatchObject({ violations: ['NICKNAME_CHANGE_TOO_SOON'] });
       });
 
       it.each([
@@ -302,7 +336,7 @@ describe('ProfileService', () => {
         const { service, repository } = setup();
         await expect(
           refusal(service.updatePublic(user, { name }, now)),
-        ).resolves.toMatchObject({ message: [code] });
+        ).resolves.toMatchObject({ violations: [code] });
         expect(repository.updatePublic).not.toHaveBeenCalled();
       });
 
@@ -313,7 +347,7 @@ describe('ProfileService', () => {
         repository.isNicknameTaken.mockResolvedValue(false);
         await expect(
           refusal(service.updatePublic(user, { name: 'KacenkaJana' }, now)),
-        ).resolves.toMatchObject({ message: ['NICKNAME_CHANGE_TOO_SOON'] });
+        ).resolves.toMatchObject({ violations: ['NICKNAME_CHANGE_TOO_SOON'] });
         expect(repository.updatePublic).not.toHaveBeenCalled();
       });
 

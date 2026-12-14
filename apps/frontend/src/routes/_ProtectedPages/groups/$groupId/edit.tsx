@@ -17,7 +17,7 @@ import { groupKeys } from "@/features/group/api/groupKeys"
 import { groupQueryOptions } from "@/features/group/api/groupQueryOptions"
 import type { CreateGroupInput } from "@/features/group/api/groupSchemas"
 import { updateGroup } from "@/features/group/api/updateGroup"
-import { GroupForm } from "@/features/group/components/GroupForm"
+import { GroupForm } from "@/features/group/components/manage/GroupForm"
 import { useGroupMembershipState } from "@/features/group/hooks/useGroupMembershipState"
 
 export const Route = createFileRoute("/_ProtectedPages/groups/$groupId/edit")({
@@ -86,7 +86,7 @@ function EditGroupPage() {
   return (
     <>
       <Seo title={t("groups.form.editTitle")} />
-      <section className="mx-auto w-full max-w-2xl px-page py-6 md:py-12">
+      <section className="mx-auto w-full max-w-column-2xl px-page py-6 md:py-12">
         <BackLink
           to="/groups/$groupId"
           params={{ groupId }}

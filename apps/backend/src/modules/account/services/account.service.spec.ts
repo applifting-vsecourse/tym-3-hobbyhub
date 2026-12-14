@@ -287,7 +287,8 @@ describe('AccountService', () => {
 
       expect(error).toBeInstanceOf(ConflictException);
       expect((error as ConflictException).getResponse()).toMatchObject({
-        blockers: [{ kind: 'EVENT', id: 'e1', name: 'Florbal' }],
+        code: 'DELETION_BLOCKED',
+        details: { blockers: [{ kind: 'EVENT', id: 'e1', name: 'Florbal' }] },
       });
       expect(repository.deleteAccount).toHaveBeenCalled();
     });
@@ -301,7 +302,10 @@ describe('AccountService', () => {
 
       expect(error).toBeInstanceOf(ConflictException);
       expect((error as ConflictException).getResponse()).toMatchObject({
-        blockers: [{ kind: 'PAYMENT', id: 'pay1', name: 'Premium' }],
+        code: 'DELETION_BLOCKED',
+        details: {
+          blockers: [{ kind: 'PAYMENT', id: 'pay1', name: 'Premium' }],
+        },
       });
     });
   });

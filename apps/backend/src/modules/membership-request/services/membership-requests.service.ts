@@ -17,9 +17,11 @@ import { MembershipRequestRepository } from '@/modules/membership-request/reposi
 import { NotificationsService } from '@/modules/notification/services/notifications.service';
 import { Identity } from '@/shared/auth/domain/identity';
 import { emailNotVerifiedException } from '@/shared/auth/errors/email-not-verified.exception';
+import { apiError } from '@/shared/http/api-error';
 import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
 import {
-  BadRequestException,
+  HttpException,
+  HttpStatus,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -40,12 +42,9 @@ const VIOLATION_MESSAGES: Record<
 // Messages plus the codes, so the client can say why in its language.
 const violationsError = (
   violations: (MembershipRuleViolation | MembershipDecisionViolation)[],
-): BadRequestException =>
-  new BadRequestException({
-    statusCode: 400,
-    error: 'Bad Request',
-    message: violations.map((violation) => VIOLATION_MESSAGES[violation]),
-    violations,
+): HttpException =>
+  apiError(HttpStatus.BAD_REQUEST, violations, {
+    messages: VIOLATION_MESSAGES,
   });
 
 // What the signed-in person sees in the membership panel of a group.
@@ -108,9 +107,9 @@ export class MembershipRequestsService {
     }
     const group = await this.groupsService.assertPublicGroup(groupId, user);
     if (group.approvalMode !== 'OPEN') {
-      throw new BadRequestException(
-        'This group decides on requests to join: ask to join instead',
-      );
+      throw apiError(HttpStatus.BAD_REQUEST, ['GROUP_NEEDS_APPROVAL'], {
+        message: 'This group decides on requests to join: ask to join instead',
+      });
     }
     const [role, requests, blocks] = await Promise.all([
       this.groupsService.getMemberRole(groupId, user.id),
@@ -141,9 +140,10 @@ export class MembershipRequestsService {
     // ADR-0028: a group that lets anyone in has nothing to decide; the person
     // joins directly (POST /groups/:groupId/requests/join).
     if (group.approvalMode === 'OPEN') {
-      throw new BadRequestException(
-        'This group lets anyone in: join it directly, no request is needed',
-      );
+      throw apiError(HttpStatus.BAD_REQUEST, ['GROUP_OPEN'], {
+        message:
+          'This group lets anyone in: join it directly, no request is needed',
+      });
     }
     const [role, requests, blocks] = await Promise.all([
       this.groupsService.getMemberRole(groupId, user.id),

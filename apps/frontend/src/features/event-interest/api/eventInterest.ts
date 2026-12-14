@@ -1,8 +1,9 @@
-import { api, HTTPError } from "@/lib/api-client"
+import { api } from "@/lib/api-client"
+import { refusalOf } from "@/lib/apiError"
 
 import {
   eventInterestStateSchema,
-  watchRefusalSchema,
+  watchRuleViolationSchema,
   type EventInterestState,
   type WatchRuleViolation,
 } from "@/features/event-interest/api/eventInterestSchemas"
@@ -36,11 +37,8 @@ export async function watchFreeSpot(eventId: string): Promise<EventInterestState
   try {
     return eventInterestStateSchema.parse(await api.put(`events/${eventId}/interest/watch`).json())
   } catch (error) {
-    // ky has already read the body into `error.data`.
-    if (error instanceof HTTPError && error.response.status === 400) {
-      const refusal = watchRefusalSchema.safeParse(error.data)
-      if (refusal.success) throw new WatchRefusedError(refusal.data.violations)
-    }
+    const violations = refusalOf(error, watchRuleViolationSchema)
+    if (violations) throw new WatchRefusedError(violations)
     throw error
   }
 }

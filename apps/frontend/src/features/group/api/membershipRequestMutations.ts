@@ -1,8 +1,9 @@
-import { api, HTTPError } from "@/lib/api-client"
+import { api } from "@/lib/api-client"
+import { refusalOf } from "@/lib/apiError"
 
 import {
-  membershipRefusalSchema,
   membershipRequestSchema,
+  membershipViolationSchema,
   type MembershipDecisionViolation,
   type MembershipRequest,
   type MembershipRuleViolation,
@@ -21,12 +22,8 @@ async function withRefusal<T>(send: () => Promise<T>): Promise<T> {
   try {
     return await send()
   } catch (error) {
-    if (error instanceof HTTPError && error.response.status === 400) {
-      // ky has already read the body into `error.data`; the response itself
-      // can no longer be read.
-      const refusal = membershipRefusalSchema.safeParse(error.data)
-      if (refusal.success) throw new MembershipRefusedError(refusal.data.violations)
-    }
+    const violations = refusalOf(error, membershipViolationSchema)
+    if (violations) throw new MembershipRefusedError(violations)
     throw error
   }
 }

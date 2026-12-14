@@ -58,16 +58,24 @@ const typescriptRules = {
   "@typescript-eslint/only-throw-error": "off",
 }
 
+const noDoubleNegation = {
+  selector: "UnaryExpression[operator='!'][argument.type='UnaryExpression'][argument.operator='!']",
+  message: "Don't use double negation (!!). Use Boolean() instead.",
+}
+
+// DESIGN.md › Spacing: a padding, margin, gap or space step off the scale
+// 0, 1, 2, 3, 4, 6, 8, 12, 16 (gap-1.5, py-10, -mt-7, …).
+const OFF_SCALE_SPACING =
+  "/(^|[\\s:])-?(p|m|gap|space)(-[xy]|[xytblrse])?-(?!(0|1|2|3|4|6|8|12|16|px)(\\s|$))[0-9.]+(\\s|$)/"
+const offScaleSpacing = (node) => ({
+  selector: `${node}=${OFF_SCALE_SPACING}]`,
+  message:
+    "Off-scale spacing: DESIGN.md allows 0, 1, 2, 3, 4, 6, 8, 12, 16 on screens. Geometry finer than the scale belongs in components/hobbyhub.",
+})
+
 const commonRules = {
   "no-console": ["warn", { allow: ["warn", "error"] }],
-  "no-restricted-syntax": [
-    "error",
-    {
-      selector:
-        "UnaryExpression[operator='!'][argument.type='UnaryExpression'][argument.operator='!']",
-      message: "Don't use double negation (!!). Use Boolean() instead.",
-    },
-  ],
+  "no-restricted-syntax": ["error", noDoubleNegation],
   curly: ["error", "multi-line"],
   "no-restricted-imports": [
     "error",
@@ -175,6 +183,24 @@ export default [
     },
   },
   {
+    // A component does one thing; a long one is a sign it does several (CLAUDE.md).
+    // A warning, so CI passes while the old ones are split one PR at a time.
+    files: ["src/**/*.tsx"],
+    ignores: ["src/**/*.test.tsx"],
+    rules: {
+      "max-lines-per-function": ["warn", { max: 150, skipBlankLines: true, skipComments: true }],
+    },
+  },
+  {
+    // One component per file, named after it (CLAUDE.md). A test keeps its
+    // small harness components next to the test that drives them.
+    files: ["src/**/*.tsx"],
+    ignores: ["src/**/*.test.tsx", "src/test/**"],
+    rules: {
+      "react/no-multi-comp": "error",
+    },
+  },
+  {
     // User-facing text lives in src/i18n/locales, not in components. A warning
     // for now: untranslated screens are moved over one PR at a time.
     files: ["src/**/*.tsx"],
@@ -188,6 +214,22 @@ export default [
           // Default exclusions (punctuation, digits) plus brand names, which are not translated.
           words: { exclude: ["[0-9!-/:-@[-`{-~]+", "WhatsApp", "Messenger", "Discord", "·", "−"] },
         },
+      ],
+    },
+  },
+  {
+    // DESIGN.md › Spacing: screens use the scale; components/hobbyhub follows the
+    // Figma geometry and components/ui is the kit. Class strings in JSX, cn() and
+    // template literals are checked. This object's no-restricted-syntax replaces
+    // the one from commonRules for its files, so it lists the !! rule again.
+    files: ["src/**/*.tsx"],
+    ignores: ["src/**/*.test.tsx", "src/components/hobbyhub/**", "src/components/ui/**"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        noDoubleNegation,
+        offScaleSpacing("Literal[value"),
+        offScaleSpacing("TemplateElement[value.raw"),
       ],
     },
   },

@@ -1,4 +1,4 @@
-import { ScheduleRow } from "@/components/hobbyhub/ScheduleRow"
+import { ScheduleRow } from "@/components/hobbyhub/cards/ScheduleRow"
 
 /** The event as a sheet shows it above its form: one schedule row. */
 export type RequestedEvent = {

@@ -22,9 +22,10 @@ import { ReportRepository } from '@/modules/report/repositories/report.repositor
 import { AdminPage } from '@/shared/admin-auth/domain/administration';
 import { AdminIdentity } from '@/shared/admin-auth/domain/administrator';
 import { Identity } from '@/shared/auth/domain/identity';
+import { apiError } from '@/shared/http/api-error';
 import {
-  BadRequestException,
-  ConflictException,
+  HttpException,
+  HttpStatus,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -46,23 +47,13 @@ const VIOLATION_MESSAGES: Record<Violation, string> = {
     'The reporter has filed another open report about the same target since; handle that one',
 };
 
-// The same shape as the other modules' refusals: messages and their codes.
-const body = (
-  statusCode: number,
-  error: string,
-  violations: Violation[],
-): Record<string, unknown> => ({
-  statusCode,
-  error,
-  message: violations.map((violation) => VIOLATION_MESSAGES[violation]),
-  violations,
-});
+const refused = (violations: Violation[]): HttpException =>
+  apiError(HttpStatus.BAD_REQUEST, violations, {
+    messages: VIOLATION_MESSAGES,
+  });
 
-const refused = (violations: Violation[]): BadRequestException =>
-  new BadRequestException(body(400, 'Bad Request', violations));
-
-const conflict = (violations: Violation[]): ConflictException =>
-  new ConflictException(body(409, 'Conflict', violations));
+const conflict = (violations: Violation[]): HttpException =>
+  apiError(HttpStatus.CONFLICT, violations, { messages: VIOLATION_MESSAGES });
 
 // #240, ADR-0023: users report events and other users; the administrators
 // work through the reports. Nobody but the administration ever learns that a

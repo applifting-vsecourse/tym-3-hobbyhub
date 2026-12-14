@@ -21,13 +21,16 @@ export const deletionCheckSchema = z.object({
 
 export type DeletionCheck = z.infer<typeof deletionCheckSchema>
 
-export const deletionRefusalSchema = z.object({
-  violations: z.array(
-    z.enum(["PASSWORD_REQUIRED", "WRONG_PASSWORD", "CONFIRMATION_WORD_MISMATCH"]),
-  ),
-})
+// Why the server refuses to delete the account (#374: codes of a 400 or 429).
+export const deletionViolationSchema = z.enum([
+  "PASSWORD_REQUIRED",
+  "WRONG_PASSWORD",
+  "CONFIRMATION_WORD_MISMATCH",
+  "TOO_MANY_ATTEMPTS",
+])
 
-export const deletionConflictSchema = z.object({
+/** `details` of DELETION_BLOCKED (409): what is still in the way. */
+export const deletionBlockedDetailsSchema = z.object({
   blockers: z.array(deletionBlockerSchema),
 })
 

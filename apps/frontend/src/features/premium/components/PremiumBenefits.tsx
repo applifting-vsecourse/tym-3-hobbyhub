@@ -2,7 +2,7 @@ import { useId } from "react"
 import { Bell, HeartHandshake, MapPin, Megaphone, type LucideIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
-import { PremiumFacts } from "@/components/hobbyhub/PremiumFacts"
+import { PremiumFacts } from "@/components/hobbyhub/premium/PremiumFacts"
 
 // Only what premium can do today; a new premium feature adds its lines here.
 const BENEFITS: { icon: LucideIcon; key: "promotions" | "people" | "channels" | "partners" }[] = [

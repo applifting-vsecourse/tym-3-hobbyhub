@@ -97,7 +97,7 @@ export function PartnerFilterSheet({ settings, gender, onApply }: PartnerFilterS
         <section className="flex flex-col gap-3">
           <h3 className="typo-label-lg text-foreground">{t("partners.filter.visibility")}</h3>
           <div className="flex items-center justify-between gap-4">
-            <div className="flex flex-col gap-0.5">
+            <div className="flex flex-col gap-1">
               <Label htmlFor={genderSwitchId}>{t("partners.gender.label")}</Label>
               <p className="typo-small text-muted-foreground">
                 {settings.hasGender ? t("partners.gender.hint") : t("partners.gender.missing")}

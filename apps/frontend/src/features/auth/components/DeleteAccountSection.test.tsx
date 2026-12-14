@@ -3,6 +3,7 @@ import { screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
+import { apiErrorBody } from "@/test/apiError"
 import { renderWithRouter } from "@/test/renderWithRouter"
 
 import { DeleteAccountSection } from "@/features/auth/components/DeleteAccountSection"
@@ -75,9 +76,7 @@ describe("DeleteAccountSection", () => {
 
   it("says when the password does not match", async () => {
     const user = userEvent.setup()
-    server({ method: "PASSWORD", blockers: [] }, () =>
-      json(400, { message: ["WRONG_PASSWORD"], violations: ["WRONG_PASSWORD"] }),
-    )
+    server({ method: "PASSWORD", blockers: [] }, () => json(400, apiErrorBody(["WRONG_PASSWORD"])))
     await renderSection()
     await open(user)
 
@@ -146,10 +145,15 @@ describe("DeleteAccountSection", () => {
   it("shows the list when something got in the way meanwhile", async () => {
     const user = userEvent.setup()
     server({ method: "PASSWORD", blockers: [] }, () =>
-      json(409, {
-        message: "The only organizer of something still running",
-        blockers: [{ kind: "GROUP", id: "g1", name: "Florbalisté", startAt: null }],
-      }),
+      json(
+        409,
+        apiErrorBody(["DELETION_BLOCKED"], {
+          status: 409,
+          details: {
+            blockers: [{ kind: "GROUP", id: "g1", name: "Florbalisté", startAt: null }],
+          },
+        }),
+      ),
     )
     await renderSection()
     await open(user)

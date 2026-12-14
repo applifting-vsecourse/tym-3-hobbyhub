@@ -5,27 +5,27 @@ import { LocateFixed } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import { AppShell } from "@/app/AppShell"
-import { FilterChip } from "@/components/hobbyhub/FilterChip"
-import type { FiltersSheetField } from "@/components/hobbyhub/FiltersSheet"
+import { FilterChip } from "@/components/hobbyhub/filters/FilterChip"
 import { Loader } from "@/components/hobbyhub/Loader"
-import { ViewToggle, type EventsView } from "@/components/hobbyhub/ViewToggle"
+import { ViewToggle, type EventsView } from "@/components/hobbyhub/navigation/ViewToggle"
 import { Seo } from "@/components/Seo"
 import { Button } from "@/components/ui/button"
 import { useFiltersPanel } from "@/hooks/useFiltersPanel"
 import { useSearchText } from "@/hooks/useSearchText"
+import type { FiltersSheetField } from "@/lib/eventFilters"
 import { cn } from "@/lib/utils"
 
 import { activityName } from "@/features/activity/activityName"
 import { useActivityOptions } from "@/features/activity/hooks/useActivityOptions"
 import { eventsMapQueryOptions, eventsQueryOptions } from "@/features/event/api/eventsQueryOptions"
-import { EventFiltersBar } from "@/features/event/components/EventFiltersBar"
+import { EventFiltersBar } from "@/features/event/components/listing/EventFiltersBar"
 import {
   EventFiltersPanel,
   isPanelOpen,
   panelFiltersButton,
-} from "@/features/event/components/EventFiltersPanel"
-import { EventList } from "@/features/event/components/EventList"
-import { SelectedEventCard } from "@/features/event/components/SelectedEventCard"
+} from "@/features/event/components/listing/EventFiltersPanel"
+import { EventList } from "@/features/event/components/listing/EventList"
+import { SelectedEventCard } from "@/features/event/components/listing/SelectedEventCard"
 import { useNearMe } from "@/features/event/hooks/useNearMe"
 import { eventsInBounds, type MapBounds } from "@/features/event/lib/clusterEvents"
 import {
@@ -41,7 +41,9 @@ const SELECTED_CARD_ID = "selected-event"
 
 // Mapbox is large; the list does not wait for it.
 const EventsMap = lazy(() =>
-  import("@/features/event/components/EventsMap").then((module) => ({ default: module.EventsMap })),
+  import("@/features/event/components/listing/EventsMap").then((module) => ({
+    default: module.EventsMap,
+  })),
 )
 
 // The public list offers the ranges of #214 on top of what "Moje akce" has.
@@ -146,7 +148,7 @@ function EventsPage() {
       <AppShell
         shellClassName={cn("lg:h-svh", view === "map" && "max-lg:h-dvh")}
         className={cn(
-          "mx-auto flex w-full max-w-page flex-col gap-6 px-page py-6 md:py-10 lg:min-h-0 lg:overflow-hidden lg:py-6",
+          "mx-auto flex w-full max-w-page flex-col gap-6 px-page py-6 md:py-8 lg:min-h-0 lg:overflow-hidden lg:py-6",
           view === "map" && "max-lg:min-h-0 max-lg:overflow-hidden max-lg:py-4",
         )}
       >

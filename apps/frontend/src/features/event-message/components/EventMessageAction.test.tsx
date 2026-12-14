@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event"
 import { HTTPError } from "ky"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
+import { apiErrorBody } from "@/test/apiError"
 import { renderWithRouter } from "@/test/renderWithRouter"
 
 import { EventMessageAction } from "@/features/event-message/components/EventMessageAction"
@@ -192,7 +193,9 @@ describe("EventMessageAction (#329)", () => {
       {} as never,
     )
     Object.assign(error, {
-      data: { violations: ["LIMIT_REACHED"], nextAllowedAt: "2030-01-11T08:30:00.000Z" },
+      data: apiErrorBody(["LIMIT_REACHED"], {
+        details: { nextAllowedAt: "2030-01-11T08:30:00.000Z" },
+      }),
     })
     post.mockReturnValue({ json: () => Promise.reject(error) })
     const sheet = await openSheet(user)
