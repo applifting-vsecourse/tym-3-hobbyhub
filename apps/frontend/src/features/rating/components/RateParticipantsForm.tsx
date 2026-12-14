@@ -186,7 +186,7 @@ export function RateParticipantsForm({
       form={form}
       onSubmit={submit}
       // On a phone the bar is fixed over the end of the page: keep room for it.
-      className="flex flex-col gap-4 max-md:pb-20"
+      className="flex flex-col gap-4 max-md:pb-action-bar"
     >
       {prefilledIds.length > 0 || canPrefill ? (
         <Button

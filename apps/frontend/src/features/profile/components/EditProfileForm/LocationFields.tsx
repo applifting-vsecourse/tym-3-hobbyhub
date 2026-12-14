@@ -56,7 +56,7 @@ export function LocationFields({
       <p className="flex items-start gap-2 typo-small text-muted-foreground">
         <Lock
           aria-hidden="true"
-          className="mt-0.5 size-4 shrink-0"
+          className="mt-1 size-4 shrink-0"
         />
         {t("profile.location.notice")}
       </p>

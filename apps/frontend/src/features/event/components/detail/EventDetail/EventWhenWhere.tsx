@@ -41,7 +41,7 @@ export function EventWhenWhere({
           })}
         </p>
       </div>
-      <ul className="flex flex-col gap-1.5 pt-5 typo-body text-muted-foreground">
+      <ul className="flex flex-col gap-2 pt-4 typo-body text-muted-foreground">
         {where ? (
           <li className="flex items-center gap-2">
             <MapPinIcon

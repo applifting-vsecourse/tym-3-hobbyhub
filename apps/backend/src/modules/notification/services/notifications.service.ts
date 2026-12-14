@@ -439,6 +439,22 @@ export class NotificationsService {
     });
   }
 
+  // #296, ADR-0048: the invited person, when the address has an account. The
+  // bell only: the invitation sends its own e-mail with the link, so this
+  // type makes none (`notificationEmailOf` has no draft for it).
+  notifyGroupInvitation(input: {
+    group: AGroup;
+    inviteeId: string;
+    invitedBy: Who;
+  }): Promise<void> {
+    return this.record({
+      type: 'GROUP_INVITATION',
+      recipientIds: recipientsExcept([input.inviteeId], input.invitedBy.id),
+      actorId: input.invitedBy.id,
+      groupId: input.group.id,
+    });
+  }
+
   notifyMembershipRequestDecided(input: {
     group: AGroup;
     request: ARequest;

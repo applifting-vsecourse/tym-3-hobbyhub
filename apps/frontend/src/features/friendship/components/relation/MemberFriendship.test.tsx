@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import { renderWithRouter } from "@/test/renderWithRouter"
 
 import type { FriendRelation } from "@/features/friendship/api/friendshipSchemas"
-import { MemberFriendship } from "@/features/friendship/components/MemberFriendship"
+import { MemberFriendship } from "@/features/friendship/components/relation/MemberFriendship"
 
 const { post } = vi.hoisted(() => ({ post: vi.fn() }))
 vi.mock("@/lib/api-client", async (importOriginal) => ({

@@ -46,7 +46,9 @@ These are rules, not suggestions. When a rule and a "nicer looking" idea disagre
 ## Spacing
 
 - **Screens use the scale only**: `1, 2, 3, 4, 6, 8, 12, 16` (Tailwind units — 4px…64px). Related things get `gap-2`/`gap-3`; separate blocks get `gap-6`/`gap-8`.
-- **Inside `components/hobbyhub/`**, sizes and offsets follow the Figma geometry and may use finer steps (`size-5.5`, `gap-0.75`, `px-3.5`). That precision stays inside the component — a screen composing components goes back to the scale.
+- **Inside `components/hobbyhub/`**, sizes and offsets follow the Figma geometry and may use finer steps (`size-5.5`, `gap-0.75`, `px-3.5`). That precision stays inside the component — a screen composing components goes back to the scale. An offset that follows another element's size rather than the scale — the avatar reaching halfway over the cover (`OverCover`), room for the button inside the password field (`PasswordInput`), overlapping avatars (`ActivityAvatarGroup`) — is such geometry: it moves into a component there instead of being written on the screen.
+- **Room under a phone action bar fixed to the bottom** is `pb-action-bar` (with `md:pb-0` or as `max-md:pb-action-bar` where the bar stops being fixed), never a hand-written `pb-24`.
+- ESLint checks the scale in `src/**/*.tsx` outside `components/hobbyhub` and `components/ui`: a padding, margin, gap or space step off the scale is an error.
 - Arbitrary values (`p-[13px]`) are not allowed. The exceptions are values the scale cannot express: viewport units (`max-h-[85vh]`), safe-area insets (`pb-[max(1.5rem,env(safe-area-inset-bottom))]`), percentages, grid templates, and the 3 px focus ring (`ring-[3px]`) used by the kit.
 
 ## Type

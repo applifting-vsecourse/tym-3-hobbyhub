@@ -87,7 +87,7 @@ export function PartnerFinder({
   const body = (() => {
     if (settingsQuery.isPending) {
       return (
-        <div className="flex justify-center py-10">
+        <div className="flex justify-center py-8">
           <Loader
             variant="player"
             label={t("partners.loading")}
@@ -141,7 +141,7 @@ export function PartnerFinder({
     }
     if (deckQuery.isPending) {
       return (
-        <div className="flex justify-center py-10">
+        <div className="flex justify-center py-8">
           <Loader
             variant="player"
             label={t("partners.loading")}

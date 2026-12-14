@@ -1,17 +1,29 @@
+import { useState, type ComponentProps } from "react"
 import { Link } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 
 import { Button } from "@/components/ui/button"
 
+import { InviteToGroupSheet } from "@/features/group/components/detail/InviteToGroupSheet"
+
 type GroupAdminPanelProps = {
   groupId: string
   /** Waiting requests; undefined while loading. */
   pendingCount: number | undefined
+  /**
+   * The people search of the invitation sheet (#296), brought by the page
+   * from its own feature; left out for a cancelled group, which invites no one.
+   */
+  peopleSearch?: ComponentProps<typeof InviteToGroupSheet>["peopleSearch"]
 }
 
-/** What only the group's admins see on its page (F-07.3): the way to the requests. */
-export function GroupAdminPanel({ groupId, pendingCount }: GroupAdminPanelProps) {
+/**
+ * What only the group's admins see on its page (F-07.3): the way to the
+ * requests, and the invitation of a person (#296).
+ */
+export function GroupAdminPanel({ groupId, pendingCount, peopleSearch }: GroupAdminPanelProps) {
   const { t } = useTranslation()
+  const [isInviteOpen, setIsInviteOpen] = useState(false)
 
   return (
     <section
@@ -47,6 +59,22 @@ export function GroupAdminPanel({ groupId, pendingCount }: GroupAdminPanelProps)
           {t("groups.manage.requestsLink", { count: pendingCount ?? 0 })}
         </Link>
       </Button>
+      {peopleSearch ? (
+        <>
+          <Button
+            variant="outline"
+            onClick={() => setIsInviteOpen(true)}
+          >
+            {t("groups.invitation.invite.open")}
+          </Button>
+          <InviteToGroupSheet
+            groupId={groupId}
+            isOpen={isInviteOpen}
+            onOpenChange={setIsInviteOpen}
+            peopleSearch={peopleSearch}
+          />
+        </>
+      ) : null}
     </section>
   )
 }

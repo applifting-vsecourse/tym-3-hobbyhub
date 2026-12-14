@@ -163,7 +163,7 @@ Tým merguje merge commitem (`Merge pull request #…`), proto:
 gh pr merge <n> --merge
 ```
 
-Bez `--delete-branch`: repo větve po merge nemaže a není důvod to měnit za autora. Když uživatel merge odmítne, nic dalšího nedělej — review na GitHubu už stačí a autor si PR mergne sám.
+Bez `--delete-branch`: repo má zapnuté „Automatically delete head branches“, takže GitHub větev po merge smaže sám (obnovit jde ze stránky PR). Když uživatel merge odmítne, nic dalšího nedělej — review na GitHubu už stačí a autor si PR mergne sám.
 
 Po merge zkontroluj `gh pr view <n> --json state,mergedAt` a oznam výsledek. Merge do `main` spouští workflow Build & Deploy na produkci — řekni to uživateli, aby věděl, co právě odstartoval.
 

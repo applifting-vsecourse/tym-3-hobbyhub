@@ -43,10 +43,10 @@ function useReportStep<TInput>(reportId: string, send: (input: TInput) => Promis
     onSettled: () =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: adminKeys.report(reportId) }),
-        queryClient.invalidateQueries({ queryKey: [...adminKeys.all(), "reports"] }),
+        queryClient.invalidateQueries({ queryKey: adminKeys.reportLists() }),
         queryClient.invalidateQueries({ queryKey: adminKeys.newReportsCount() }),
-        queryClient.invalidateQueries({ queryKey: [...adminKeys.all(), "user"] }),
-        queryClient.invalidateQueries({ queryKey: [...adminKeys.all(), "event"] }),
+        queryClient.invalidateQueries({ queryKey: adminKeys.userDetails() }),
+        queryClient.invalidateQueries({ queryKey: adminKeys.eventDetails() }),
       ]),
   })
 }

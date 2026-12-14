@@ -1,6 +1,6 @@
 import type { FriendSearchItem } from "@/features/friendship/api/friendshipSchemas"
 import { FriendRelationBadge } from "@/features/friendship/components/FriendRelationBadge"
-import { SendFriendRequestIcon } from "@/features/friendship/components/FriendSearch/SendFriendRequestIcon"
+import { SendFriendRequestIcon } from "@/features/friendship/components/friends/FriendSearch/SendFriendRequestIcon"
 import { PersonCard } from "@/features/friendship/components/PersonCard"
 import { RemoveFriend } from "@/features/friendship/components/RemoveFriend"
 

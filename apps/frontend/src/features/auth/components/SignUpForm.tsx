@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next"
 import { z } from "zod"
 
 import { AppForm } from "@/components/form/AppForm"
+import { PasswordInput } from "@/components/hobbyhub/fields/PasswordInput"
 import { NicknameAvailabilityHint } from "@/components/hobbyhub/profile/NicknameAvailabilityHint"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -41,7 +42,6 @@ import {
 
 import { type GoogleRegistration } from "@/features/auth/components/GoogleButton"
 import { OrDivider } from "@/features/auth/components/OrDivider"
-import { PasswordInput } from "@/features/auth/components/PasswordInput"
 import { LegalConsentText } from "@/features/auth/components/SignUpForm/LegalConsentText"
 
 const GENDERS = ["MALE", "FEMALE"] as const

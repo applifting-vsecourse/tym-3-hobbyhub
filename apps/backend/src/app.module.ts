@@ -10,6 +10,7 @@ import { EventMessageModule } from './modules/event-message/event-message.module
 import { EventPromotionModule } from './modules/event-promotion/event-promotion.module';
 import { EventModule } from './modules/event/event.module';
 import { FriendshipModule } from './modules/friendship/friendship.module';
+import { GroupInvitationModule } from './modules/group-invitation/group-invitation.module';
 import { GroupModule } from './modules/group/group.module';
 import { LandingModule } from './modules/landing/landing.module';
 import { LegalDocumentModule } from './modules/legal-document/legal-document.module';
@@ -62,6 +63,8 @@ const imports = [
   EventMessageModule,
   MyEventsModule,
   MembershipRequestModule,
+  // #296, ADR-0048: personal invitations to a group.
+  GroupInvitationModule,
   NotificationModule,
   FriendshipModule,
   ReportReasonModule,
