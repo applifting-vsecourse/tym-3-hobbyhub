@@ -38,10 +38,8 @@ export function EventFormWizard({
   const { t } = useTranslation()
 
   return (
-    // Room for the action bar fixed to the bottom. A fixed value is enough:
-    // the bar grows by the BottomNav's height, and the sticky nav takes
-    // that same height in the flow below this content.
-    <div className="pb-24">
+    // Room for the action bar fixed to the bottom.
+    <div className="pb-action-bar">
       {stepIndex === 0 ? (
         backLink
       ) : (

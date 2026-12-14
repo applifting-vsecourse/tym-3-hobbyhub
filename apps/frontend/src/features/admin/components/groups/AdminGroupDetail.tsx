@@ -23,7 +23,7 @@ export function AdminGroupDetail({ groupId }: { groupId: string }) {
   const { group, members } = query.data
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-2">
         <h1 className="typo-h1 text-foreground">{group.name}</h1>
         <GroupBadges group={group} />

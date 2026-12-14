@@ -34,7 +34,7 @@ export function LandingHero({ freeEventCount }: { freeEventCount?: number }) {
   const { t } = useTranslation()
 
   return (
-    <section className="flex flex-col items-center gap-5 rounded-xl bg-signal px-5 py-9 text-center md:gap-6 md:px-12 md:py-16">
+    <section className="flex flex-col items-center gap-6 rounded-xl bg-signal px-6 py-8 text-center md:gap-6 md:px-12 md:py-16">
       <div
         aria-hidden
         className="flex flex-wrap items-end justify-center gap-1 md:gap-2"
@@ -90,7 +90,7 @@ export function LandingHero({ freeEventCount }: { freeEventCount?: number }) {
             values={{ count: freeEventCount }}
             components={{
               count: (
-                <span className="mx-0.5 inline-flex items-center rounded-full bg-signal-foreground/10 px-2.5 align-baseline typo-numeral text-signal-foreground" />
+                <span className="mx-1 inline-flex items-center rounded-full bg-signal-foreground/10 px-2 align-baseline typo-numeral text-signal-foreground" />
               ),
             }}
           />

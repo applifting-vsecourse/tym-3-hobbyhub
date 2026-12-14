@@ -10,7 +10,7 @@ export function GroupEventBadges({ event }: { event: GroupEvent }) {
   const isCancelled = event.status === "CANCELLED"
   const isGroupOnly = event.visibility === "GROUP_ONLY"
   return (
-    <div className="flex flex-wrap gap-1.5">
+    <div className="flex flex-wrap gap-2">
       {isCancelled ? (
         <StatusBadge status="rejected">{t("groups.detail.events.cancelled")}</StatusBadge>
       ) : null}
