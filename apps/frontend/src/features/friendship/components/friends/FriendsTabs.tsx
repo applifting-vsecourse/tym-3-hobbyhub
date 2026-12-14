@@ -45,14 +45,14 @@ export function FriendsTabs({ active }: { active: FriendsTab }) {
           {tab === "friends" && friends > 0 ? (
             <Badge
               variant="secondary"
-              className="min-w-5 justify-center px-1.5 text-muted-foreground"
+              className="min-w-5 justify-center px-1 text-muted-foreground"
             >
               <span aria-hidden>{friends}</span>
               <span className="sr-only">{t("friends.list.count", { count: friends })}</span>
             </Badge>
           ) : null}
           {tab === "requests" && waiting > 0 ? (
-            <Badge className="min-w-5 justify-center px-1.5">
+            <Badge className="min-w-5 justify-center px-1">
               <span aria-hidden>
                 {waiting > WAITING_SHOWN_UP_TO ? `${WAITING_SHOWN_UP_TO}+` : waiting}
               </span>

@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next"
 
 import type { ActivityOption } from "@/components/hobbyhub/activity/activityOption"
 import { NicknameAvailabilityHint } from "@/components/hobbyhub/profile/NicknameAvailabilityHint"
+import { OverCover } from "@/components/hobbyhub/profile/OverCover"
 import { ProfileCoverPicker } from "@/components/hobbyhub/profile/ProfileCoverPicker"
 import {
   ProfilePicturePicker,
@@ -82,7 +83,10 @@ export function PublicFields({
             />
           )}
         />
-        <div className="-mt-12 flex flex-col gap-2 px-4 md:-mt-14 md:px-6">
+        <OverCover
+          avatarSize="2xl"
+          className="flex flex-col gap-2 px-4 md:px-6"
+        >
           <FormField
             control={form.control}
             name="image"
@@ -95,7 +99,7 @@ export function PublicFields({
               />
             )}
           />
-        </div>
+        </OverCover>
         {photoProblem ? (
           <p
             role="alert"

@@ -19,7 +19,7 @@ export function GroupsInvitation() {
       >
         {t("landing.groups.title")}
       </h2>
-      <div className="flex flex-col gap-6 rounded-xl border border-dashed border-primary bg-accent p-5 text-accent-foreground md:flex-row md:items-center md:justify-center md:gap-12 md:px-12 md:py-10">
+      <div className="flex flex-col gap-6 rounded-xl border border-dashed border-primary bg-accent p-6 text-accent-foreground md:flex-row md:items-center md:justify-center md:gap-12 md:px-12 md:py-8">
         <div
           aria-hidden
           className="shrink-0"

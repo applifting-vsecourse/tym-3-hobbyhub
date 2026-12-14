@@ -22,7 +22,7 @@ export function DeletionBlockers({
         {blockers.map((blocker) => (
           <li
             key={`${blocker.kind}-${blocker.id}`}
-            className="flex flex-col gap-0.5 py-3"
+            className="flex flex-col gap-1 py-3"
           >
             {blocker.kind === "PAYMENT" ? (
               <span className="typo-body font-medium text-foreground">
