@@ -16,7 +16,7 @@ const renderLayout = (isAdministration?: boolean) =>
     </AuthLayout>,
   )
 
-// #262: the sign-in pages have no footer, so the language switch sits under the form.
+// The sign-in pages have no footer, so the language switch sits under the form.
 describe("AuthLayout", () => {
   it("offers the languages under the form, and no switchers in the header", async () => {
     await renderLayout()

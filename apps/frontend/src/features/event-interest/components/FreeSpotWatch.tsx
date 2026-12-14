@@ -18,7 +18,7 @@ type FreeSpotWatchProps =
     }
 
 /**
- * #232: "Hlídat volné místo" in the seat panel of a full event. One button
+ * "Hlídat volné místo" in the seat panel of a full event. One button
  * that turns the watching on and shows "Hlídám volné místo" until tapped again
  * (`aria-pressed`), with what it means under it: a notification once a seat
  * frees up, and no seat held, whoever signs up first gets it. A visitor is

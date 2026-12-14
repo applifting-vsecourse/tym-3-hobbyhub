@@ -13,15 +13,12 @@ import {
 import { OnboardingRepository } from '@/modules/onboarding/repositories/onboarding.repository';
 import { imageViolations } from '@/modules/profile/domain/profile';
 import { Identity } from '@/shared/auth/domain/identity';
+import { apiError } from '@/shared/http/api-error';
 import {
   normalizedOrThrow,
   PHOTO_MAX_SIDE_PX,
 } from '@/shared/image/normalize-image';
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
 
 @Injectable()
 export class OnboardingService {
@@ -35,14 +32,14 @@ export class OnboardingService {
     return this.getOnboardingOf(user.id);
   }
 
-  // #238: also for the administration, which reads anyone's profile.
+  // Also for the administration, which reads anyone's profile.
   async getOnboardingOf(userId: string): Promise<Onboarding> {
     const onboarding = await this.onboardingRepository.getOnboarding(userId);
     if (!onboarding) throw new NotFoundException('User not found');
     return onboarding;
   }
 
-  // What a person plays, for the profile others open (F-04.2).
+  // What a person plays, for the profile others open.
   async getInterestsOf(userId: string): Promise<Interest[]> {
     const onboarding = await this.onboardingRepository.getOnboarding(userId);
     if (!onboarding) throw new NotFoundException('User not found');
@@ -57,7 +54,9 @@ export class OnboardingService {
   ): Promise<void> {
     const { stepsDone } = await this.getOnboarding(user);
     if (stepNumber(step) > stepsDone + 1) {
-      throw new BadRequestException('Finish or skip the earlier steps first');
+      throw apiError(HttpStatus.BAD_REQUEST, ['EARLIER_STEPS_NOT_DONE'], {
+        message: 'Finish or skip the earlier steps first',
+      });
     }
   }
 
@@ -66,19 +65,21 @@ export class OnboardingService {
   ): Promise<void> {
     const violations = interestViolations(items);
     if (violations.length > 0) {
-      throw new BadRequestException(violations);
+      throw apiError(HttpStatus.BAD_REQUEST, violations);
     }
     const ids = items.map((item) => item.activityId);
     if (!(await this.activitiesService.areAllAvailable(ids))) {
-      throw new BadRequestException(
-        'Activity does not exist or is no longer offered',
-      );
+      throw apiError(HttpStatus.BAD_REQUEST, ['ACTIVITY_NOT_AVAILABLE'], {
+        message: 'Activity does not exist or is no longer offered',
+      });
     }
     const levelIds = items.flatMap((item) =>
       item.levelId === null ? [] : [item.levelId],
     );
     if (!(await this.levelsService.areAllSkillLevels(levelIds))) {
-      throw new BadRequestException('Level does not exist or is not offered');
+      throw apiError(HttpStatus.BAD_REQUEST, ['LEVEL_NOT_AVAILABLE'], {
+        message: 'Level does not exist or is not offered',
+      });
     }
   }
 
@@ -96,7 +97,7 @@ export class OnboardingService {
     return this.getOnboarding(user);
   }
 
-  // The profile (F-04.1) edits the same answers at any time, so it does not
+  // The profile edits the same answers at any time, so it does not
   // wait for the wizard's order and does not move its progress (step 0).
   async replaceActivities(
     user: Identity,
@@ -136,10 +137,11 @@ export class OnboardingService {
   ): Promise<Onboarding> {
     if (data.image) {
       const violations = imageViolations(data.image);
-      if (violations.length > 0) throw new BadRequestException(violations);
+      if (violations.length > 0)
+        throw apiError(HttpStatus.BAD_REQUEST, violations);
     }
     await this.assertReachable(user, 'PROFILE');
-    // #370: what is stored is what the server decoded and wrote itself.
+    // What is stored is what the server decoded and wrote itself.
     const image = data.image
       ? await normalizedOrThrow(data.image, PHOTO_MAX_SIDE_PX)
       : data.image;
@@ -162,7 +164,9 @@ export class OnboardingService {
   async finish(user: Identity, now = new Date()): Promise<Onboarding> {
     const { stepsDone } = await this.getOnboarding(user);
     if (stepsDone < ONBOARDING_STEP_COUNT) {
-      throw new BadRequestException('Finish or skip every step first');
+      throw apiError(HttpStatus.BAD_REQUEST, ['STEPS_NOT_DONE'], {
+        message: 'Finish or skip every step first',
+      });
     }
     await this.onboardingRepository.complete(user.id, now);
     return this.getOnboarding(user);

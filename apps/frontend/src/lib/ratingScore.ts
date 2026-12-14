@@ -1,8 +1,8 @@
 import { z } from "zod"
 
 /**
- * A rating score as the server sends it with a profile or an event (#236,
- * ADR-0027): a plain average of the revealed ratings, unrounded. Others get
+ * A rating score as the server sends it with a profile or an event
+ * (ADR-0027): a plain average of the revealed ratings, unrounded. Others get
  * both numbers null below three ratings; the owner always gets them. Shared
  * here because the profile, the event and the ratings each parse it.
  */

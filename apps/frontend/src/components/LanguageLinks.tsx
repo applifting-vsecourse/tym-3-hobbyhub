@@ -15,7 +15,7 @@ type LanguageLinksProps = {
 }
 
 /**
- * #262: "Jazyk: Čeština · English" — the way out for a visitor whose browser
+ * "Jazyk: Čeština · English" — the way out for a visitor whose browser
  * got the language wrong, in the footer and under the sign-in forms. Quiet on
  * purpose: most people never need it. Each language is named in itself.
  */

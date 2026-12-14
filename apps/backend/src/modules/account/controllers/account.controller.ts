@@ -27,7 +27,7 @@ import { accountValidationPipe } from './account-validation.pipe';
 import { DeleteAccountDto } from './dto/delete-account.dto';
 import { DeletionCheckResponseDto } from './dto/deletion-check.response.dto';
 
-// #307, ADR-0036: the person's own data and the end of their account. Always
+// ADR-0036: the person's own data and the end of their account. Always
 // the session's account, never an id from the request.
 @ApiTags('account')
 @Controller('account')
@@ -81,7 +81,7 @@ export class AccountController {
   @ApiResponse({
     status: 409,
     description:
-      'The only organizer of an event still to come or of a group with members; `blockers` lists them',
+      'DELETION_BLOCKED: the only organizer of an event still to come or of a group with members; `details.blockers` lists them',
   })
   @ApiResponse({ status: 429, description: 'Too many wrong passwords' })
   async delete(

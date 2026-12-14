@@ -6,7 +6,7 @@ import { ApplicationFacts } from '@/modules/participation-request/domain/partici
 export const MY_EVENTS_DEFAULT_LIMIT = 20;
 export const MY_EVENTS_MAX_LIMIT = 50;
 
-// F-06.3: the state a person's application to an event is in, as the overview
+// The state a person's application to an event is in, as the overview
 // tells it. WITHDRAWN covers both a request cancelled while waiting and a seat
 // given up later; the person sees both as "signed off". ADR-0003: PENDING and
 // REJECTED come from the request, APPROVED and WITHDRAWN from the seat.
@@ -52,12 +52,12 @@ export const applicationStatusOf = (
 export type MyApplication = {
   status: ApplicationStatus;
   event: EventListItem;
-  // #234: the event is over and the person may still rate its organizer, so
+  // The event is over and the person may still rate its organizer, so
   // the overview points to the rating page. Only ever about the person asking.
   canRateOrganizer: boolean;
 };
 
-// #235: an event the person organizes, with how many participants they may
+// An event the person organizes, with how many participants they may
 // still rate now (0 when nobody, or when the rating period is not on). Only
 // ever about the person asking.
 export type MyHostedEvent = EventListItem & { participantsToRate: number };
@@ -73,8 +73,8 @@ export type MyApplicationPage = {
   nextOffset: number | null;
 };
 
-// #231: an event on the person's "Zajímá mě" list, with where it stands, so
-// the list can put what is over or called off apart. #232: whether they watch
+// An event on the person's "Zajímá mě" list, with where it stands, so
+// the list can put what is over or called off apart; whether they watch
 // it for a free seat, and whether they may start to now (full, and nothing
 // else keeps them from asking to join).
 // `applicationStatus`: where the person's own application to it stands, the

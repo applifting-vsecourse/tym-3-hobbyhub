@@ -9,7 +9,7 @@ type SimilarEventsProps = {
   eventId: string
   /** Who is signed in, or null: the answer depends on it. */
   viewerId: string | null
-  /** The invite link a private event was opened with (#301). */
+  /** The invite link a private event was opened with. */
   invite?: string
   /** Display name of an event's activity; the activity feature owns the translation. */
   activityLabel: (activity: EventListItem["activity"]) => string

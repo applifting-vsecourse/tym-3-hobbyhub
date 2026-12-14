@@ -45,7 +45,7 @@ type LandingRowsProps = {
 const radiusOption = (radiusKm: number | null) =>
   RADIUS_OPTIONS_KM.find((option) => radiusKm !== null && option >= radiusKm)
 
-/** Where "Zobrazit vše" of a row leads, if anywhere (#215 scenario 13). */
+/** Where "Zobrazit vše" of a row leads, if anywhere. */
 function seeAllOf(kind: LandingRowKind, landing: Landing, now: Date): LinkProps | null {
   switch (kind) {
     case "lastMinute":
@@ -89,7 +89,7 @@ function seeAllOf(kind: LandingRowKind, landing: Landing, now: Date): LinkProps 
 }
 
 /**
- * The pre-filtered rows of the landing page (#215) in the order the server
+ * The pre-filtered rows of the landing page in the order the server
  * sends them, with "Jak to funguje" after "Top akce" and, for a visitor, the
  * invitation to groups after "Trendy skupiny". A row with nothing in it is
  * not sent; one that failed says so and offers to try again.

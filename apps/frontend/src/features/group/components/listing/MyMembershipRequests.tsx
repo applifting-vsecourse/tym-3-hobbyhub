@@ -15,7 +15,7 @@ import { useSectionQuery } from "@/features/group/components/listing/MyMembershi
 import { useWithdrawMembershipRequest } from "@/features/group/hooks/useMembershipRequestMutations"
 
 /**
- * "Žádosti" tab (F-07.7): the viewer's requests to join groups in two
+ * "Žádosti" tab: the viewer's requests to join groups in two
  * sections, "Čekající" and "Historie", each newest first. Approved requests
  * are in neither: "Moje skupiny" shows them as memberships.
  */

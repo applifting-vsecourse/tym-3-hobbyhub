@@ -11,7 +11,7 @@ import { blockedUsersQueryOptions } from "@/features/user-block/api/userBlockReq
 import { BlockedUserRow } from "@/features/user-block/components/BlockedUsersSection/BlockedUserRow"
 
 /**
- * #65, ADR-0031: the people the user blocked, in Nastavení, each with
+ * ADR-0031: the people the user blocked, in Nastavení, each with
  * "Odblokovat". Only the user sees the list (visibility matrix).
  */
 export function BlockedUsersSection() {

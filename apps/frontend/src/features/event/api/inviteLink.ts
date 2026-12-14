@@ -5,7 +5,7 @@ import { api } from "@/lib/api-client"
 
 import { eventKeys } from "@/features/event/api/eventKeys"
 
-// #301, ADR-0035: the invite link of a private event. Only its organizers get
+// ADR-0035: the invite link of a private event. Only its organizers get
 // it; to anyone else the event does not exist.
 
 /** `token` is null while the link is off. */

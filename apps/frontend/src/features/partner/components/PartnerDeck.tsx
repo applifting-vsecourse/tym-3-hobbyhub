@@ -45,7 +45,7 @@ type PartnerDeckProps = {
 }
 
 /**
- * Balíček (#302): the top card, a glimpse of the next, and the two buttons
+ * Balíček: the top card, a glimpse of the next, and the two buttons
  * that do what a swipe does, for anyone who cannot or does not drag.
  */
 export function PartnerDeck({

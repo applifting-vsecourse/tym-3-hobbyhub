@@ -39,7 +39,7 @@ export type GoogleSignUpInput = {
   token: string
   username: string
   gender: "MALE" | "FEMALE"
-  /** Only the year, never the full date (#174). */
+  /** Only the year, never the full date. */
   birthYear: number
   adulthoodConfirmed: boolean
   termsAccepted: boolean
@@ -56,7 +56,7 @@ export function useCompleteGoogleSignUp() {
         method: "POST",
         body: {
           ...input,
-          // #262: the account speaks the language its sign-up was filled in.
+          // The account speaks the language its sign-up was filled in.
           preferredLanguage: toAccountLanguage(languageOf(i18n.resolvedLanguage)),
         },
       })

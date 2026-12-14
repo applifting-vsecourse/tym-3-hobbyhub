@@ -17,7 +17,7 @@ type NotificationItemProps = {
   now?: Date
 }
 
-// The layout of every row, the friend request's one included (review #257),
+// The layout of every row, the friend request's one included,
 // so the two never drift apart; a row that is a link adds its states.
 const rowLayout = "flex w-full items-start gap-3 rounded-md px-3 py-2"
 const rowClassName = cn(
@@ -69,7 +69,7 @@ export function NotificationItem({
     </>
   )
 
-  // #228: a friend request holds buttons, which cannot sit inside a link:
+  // A friend request holds buttons, which cannot sit inside a link:
   // the sentence alone leads to the person, the buttons sit under it. Its
   // sender always exists: a deleted account takes the request and so the
   // notification with it.

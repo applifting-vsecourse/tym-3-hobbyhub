@@ -12,7 +12,7 @@ type CheckoutOutcomeProps = {
   isError: boolean
 }
 
-/** #297: what came of the payment or card verification the user just made. */
+/** What came of the payment or card verification the user just made. */
 export function CheckoutOutcome({ completion, isError }: CheckoutOutcomeProps) {
   const { t, i18n } = useTranslation()
 

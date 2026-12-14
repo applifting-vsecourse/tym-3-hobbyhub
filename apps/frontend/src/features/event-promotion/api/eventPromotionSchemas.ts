@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-/** Why the event cannot be promoted now (#300); the server decides. */
+/** Why the event cannot be promoted now; the server decides. */
 export const promotionViolationSchema = z.enum([
   "ALREADY_PROMOTED",
   "EVENT_NOT_PUBLISHED",
@@ -12,7 +12,7 @@ export const promotionViolationSchema = z.enum([
   "NO_RECIPIENTS",
 ])
 
-/** #334: why one more promotion cannot be bought now; the server decides. */
+/** Why one more promotion cannot be bought now; the server decides. */
 export const paidPromotionViolationSchema = z.enum([
   "ALREADY_PROMOTED",
   "EVENT_NOT_PUBLISHED",
@@ -47,7 +47,7 @@ export const eventPromotionStateSchema = z.object({
   remaining: z.number().int(),
   /** The end of the paid month; the next one renews the limit. */
   periodEndsAt: z.coerce.date(),
-  /** #334: one more promotion for a price, once the month's are used. */
+  /** One more promotion for a price, once the month's are used. */
   paid: z.object({
     price: z.object({ amount: z.number().int(), currency: z.string() }),
     limit: z.number().int(),
@@ -57,11 +57,11 @@ export const eventPromotionStateSchema = z.object({
   }),
 })
 
-/** The user's own promotions of the paid month (#300). */
+/** The user's own promotions of the paid month. */
 export const promotionUsageSchema = z.object({
   limit: z.number().int(),
   remaining: z.number().int(),
-  /** #334: promotions over the limit left to buy this month. */
+  /** Promotions over the limit left to buy this month. */
   paidRemaining: z.number().int(),
   periodEndsAt: z.coerce.date(),
   /** The newest first. */
@@ -71,16 +71,16 @@ export const promotionUsageSchema = z.object({
       eventTitle: z.string(),
       promotedAt: z.coerce.date(),
       recipients: promotionRecipientsSchema,
-      /** #334: paid for over the monthly limit. */
+      /** Paid for over the monthly limit. */
       isPaid: z.boolean(),
     }),
   ),
 })
 
-/** #334: the gateway's page to send the user to. */
+/** The gateway's page to send the user to. */
 export const promotionCheckoutSchema = z.object({ redirectUrl: z.string() })
 
-/** #334: how paying for a promotion ended, on the event paid for. */
+/** How paying for a promotion ended, on the event paid for. */
 export const promotionCheckoutCompletionSchema = z.object({
   /** REFUNDED: paid, but the event could no longer be promoted. */
   outcome: z.enum(["SUCCEEDED", "FAILED", "CANCELLED", "REFUNDED"]),

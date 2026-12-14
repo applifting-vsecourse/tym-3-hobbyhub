@@ -38,7 +38,7 @@ describe("ResetPasswordForm", () => {
     expect(onSubmit).toHaveBeenCalledWith({ password: "dlouhe-heslo-1" }, expect.anything())
   })
 
-  // #237: administrators need a longer password than users.
+  // Administrators need a longer password than users.
   it("holds an administrator to the longer minimum it is given", async () => {
     const onSubmit = vi.fn()
     const user = userEvent.setup()

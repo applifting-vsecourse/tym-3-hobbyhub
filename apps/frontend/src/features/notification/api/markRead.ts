@@ -12,7 +12,7 @@ export async function markNotificationRead(id: string): Promise<Notification> {
 }
 
 /**
- * Every unread one, or with a kind only the unread ones of that kind (#175).
+ * Every unread one, or with a kind only the unread ones of that kind.
  * Returns how many were unread until now.
  */
 export async function markAllNotificationsRead(kind?: NotificationKind): Promise<number> {

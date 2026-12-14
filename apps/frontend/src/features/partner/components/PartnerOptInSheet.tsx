@@ -20,7 +20,7 @@ const SEEN = ["profile", "distance", "groups"] as const
 const NEVER = ["home", "skipped"] as const
 
 /**
- * Zapnutí (#302): the consent to be in the deck of others, with what they
+ * Zapnutí: the consent to be in the deck of others, with what they
  * will and will never see, and the switch for showing the gender.
  */
 export function PartnerOptInSheet({ settings, isOpen, onOpenChange }: PartnerOptInSheetProps) {
@@ -61,18 +61,18 @@ export function PartnerOptInSheet({ settings, isOpen, onOpenChange }: PartnerOpt
         </>
       }
     >
-      <div className="flex flex-col gap-5 pb-1">
+      <div className="flex flex-col gap-4 pb-1">
         <section className="flex flex-col gap-2">
           <h3 className="typo-label text-muted-foreground">{t("partners.optIn.seen")}</h3>
           <ul className="flex flex-col gap-2">
             {SEEN.map((key) => (
               <li
                 key={key}
-                className="flex gap-2.5 typo-body text-foreground"
+                className="flex gap-2 typo-body text-foreground"
               >
                 <Check
                   aria-hidden
-                  className="mt-0.5 size-5 shrink-0 text-success"
+                  className="mt-1 size-5 shrink-0 text-success"
                 />
                 {t(`partners.optIn.seenItems.${key}`)}
               </li>
@@ -85,11 +85,11 @@ export function PartnerOptInSheet({ settings, isOpen, onOpenChange }: PartnerOpt
             {NEVER.map((key) => (
               <li
                 key={key}
-                className="flex gap-2.5 typo-body text-muted-foreground"
+                className="flex gap-2 typo-body text-muted-foreground"
               >
                 <X
                   aria-hidden
-                  className="mt-0.5 size-5 shrink-0"
+                  className="mt-1 size-5 shrink-0"
                 />
                 {t(`partners.optIn.neverItems.${key}`)}
               </li>
@@ -97,7 +97,7 @@ export function PartnerOptInSheet({ settings, isOpen, onOpenChange }: PartnerOpt
           </ul>
         </section>
         <div className="flex items-center justify-between gap-4 border-y border-border py-3">
-          <div className="flex flex-col gap-0.5">
+          <div className="flex flex-col gap-1">
             <Label htmlFor={genderId}>{t("partners.gender.label")}</Label>
             <p className="typo-small text-muted-foreground">
               {settings.hasGender ? t("partners.gender.hint") : t("partners.gender.missing")}

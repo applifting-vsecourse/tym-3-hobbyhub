@@ -1,5 +1,6 @@
 import { ConfigModule } from '@applifting-io/nestjs-decorated-config';
 import { Module } from '@nestjs/common';
+import { APP_FILTER } from '@nestjs/core';
 import { ScheduleModule } from '@nestjs/schedule';
 import { AccountModule } from './modules/account/account.module';
 import { ActivityModule } from './modules/activity/activity.module';
@@ -30,13 +31,14 @@ import { WelcomeModule } from './modules/welcome/welcome.module';
 import { AdminAuthModule } from './shared/admin-auth/admin-auth.module';
 import { AuthModule } from './shared/auth/auth.module';
 import { Config } from './shared/config/config.service';
+import { ApiErrorFilter } from './shared/http/api-error.filter';
 
 const imports = [
   ConfigModule.forRootAsync(Config, { validate: true }),
   // ADR-0021: jobs on a fixed rhythm (`@Cron`), such as the event reminders.
   ScheduleModule.forRoot(),
   AuthModule,
-  // ADR-0010, #238: the administrators' sign-in, mounted in main.ts.
+  // ADR-0010: the administrators' sign-in, mounted in main.ts.
   AdminAuthModule,
   AdministratorModule,
   WelcomeModule,
@@ -51,30 +53,32 @@ const imports = [
   AccountModule,
   EventModule,
   ParticipationRequestModule,
-  // #231, ADR-0030: the "Zajímá mě" list.
+  // ADR-0030: the "Zajímá mě" list.
   EventInterestModule,
-  // #300, ADR-0034: paid promotion of an event.
+  // ADR-0034: paid promotion of an event.
   EventPromotionModule,
   PartnerModule,
-  // #329, ADR-0040: messages from the organizers to the participants.
+  // ADR-0040: messages from the organizers to the participants.
   EventMessageModule,
   MyEventsModule,
   MembershipRequestModule,
-  // #296, ADR-0048: personal invitations to a group.
+  // ADR-0048: personal invitations to a group.
   GroupInvitationModule,
   NotificationModule,
   FriendshipModule,
   ReportReasonModule,
   ReportModule,
-  // #236, ADR-0027: ratings after an event.
+  // ADR-0027: ratings after an event.
   RatingModule,
-  // #215: the pre-filtered rows of the landing page.
+  // The pre-filtered rows of the landing page.
   LandingModule,
-  // #297, ADR-0032: HobbyHub Premium and the mock payment gateway.
+  // ADR-0032: HobbyHub Premium and the mock payment gateway.
   SubscriptionModule,
 ];
 
 @Module({
   imports,
+  // Every failure answers in one shape, see shared/http/api-error.ts.
+  providers: [{ provide: APP_FILTER, useClass: ApiErrorFilter }],
 })
 export class AppModule {}

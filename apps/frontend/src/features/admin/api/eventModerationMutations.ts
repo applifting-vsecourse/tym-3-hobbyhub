@@ -1,10 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { HTTPError } from "ky"
+
+import { refusalOf } from "@/lib/apiError"
 
 import { adminKeys } from "@/features/admin/api/adminKeys"
 import {
   adminEventDetailSchema,
-  eventModerationRefusalSchema,
+  eventModerationViolationSchema,
   type AdminEventDetail,
   type EventModerationViolation,
 } from "@/features/admin/api/adminSchemas"
@@ -22,16 +23,13 @@ async function withRefusal(send: () => Promise<unknown>): Promise<AdminEventDeta
   try {
     return adminEventDetailSchema.parse(await send())
   } catch (error) {
-    if (error instanceof HTTPError && error.response.status === 400) {
-      // ky has already read the body into `error.data`.
-      const refusal = eventModerationRefusalSchema.safeParse(error.data)
-      if (refusal.success) throw new EventModerationRefusedError(refusal.data.violations)
-    }
+    const violations = refusalOf(error, eventModerationViolationSchema)
+    if (violations) throw new EventModerationRefusedError(violations)
     throw error
   }
 }
 
-/** #239: hiding or bringing back an event changes its detail and every event list. */
+/** Hiding or bringing back an event changes its detail and every event list. */
 function useEventModeration<TInput>(eventId: string, send: (input: TInput) => Promise<unknown>) {
   const queryClient = useQueryClient()
   return useMutation({
@@ -40,8 +38,8 @@ function useEventModeration<TInput>(eventId: string, send: (input: TInput) => Pr
       Promise.all([
         queryClient.invalidateQueries({ queryKey: adminKeys.event(eventId) }),
         // Every page of every search of the list, and the users' event lists.
-        queryClient.invalidateQueries({ queryKey: [...adminKeys.all(), "events"] }),
-        queryClient.invalidateQueries({ queryKey: [...adminKeys.all(), "user"] }),
+        queryClient.invalidateQueries({ queryKey: adminKeys.eventLists() }),
+        queryClient.invalidateQueries({ queryKey: adminKeys.userDetails() }),
       ]),
   })
 }

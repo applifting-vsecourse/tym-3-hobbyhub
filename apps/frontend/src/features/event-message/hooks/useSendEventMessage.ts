@@ -4,7 +4,7 @@ import { eventMessageKeys } from "@/features/event-message/api/eventMessageKeys"
 import { sendEventMessage } from "@/features/event-message/api/eventMessageRequests"
 
 /**
- * #329: sends a message to the participants. Sent or refused, how many are
+ * Sends a message to the participants. Sent or refused, how many are
  * left and whom it may reach have changed: the state is loaded again.
  */
 export function useSendEventMessage(eventId: string) {

@@ -50,7 +50,7 @@ type ResponsiveSheetProps = {
    */
   isFooterScrolling?: boolean
   /**
-   * The sheet of a HobbyHub Premium feature (#300): a gold header with the
+   * The sheet of a HobbyHub Premium feature: a gold header with the
    * crown, the title and, when there is one, the fact that matters most, big,
    * with a line under it. Pass `{}` while it is not known. It takes the place
    * of `description` and `headerAction`, and always has a close button.

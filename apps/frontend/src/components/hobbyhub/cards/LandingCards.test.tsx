@@ -11,7 +11,7 @@ import { FreeSeatsLabel } from "@/components/hobbyhub/seats/FreeSeatsLabel"
 
 const seats = { taken: 3, min: 4, max: 6 }
 
-describe("FreeSeatsLabel (#215)", () => {
+describe("FreeSeatsLabel", () => {
   it("speaks of free seats, never of the minimum", () => {
     const { rerender } = render(
       <FreeSeatsLabel

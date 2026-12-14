@@ -2,7 +2,7 @@ import { DECIDED_STATUSES } from "@/features/participation-request/api/participa
 import { DecidedSection } from "@/features/participation-request/components/DecidedRequests/DecidedSection"
 
 /**
- * Zamítnuté a stažené žádosti (F-05.6): the requests that ended without a
+ * Zamítnuté a stažené žádosti: the requests that ended without a
  * seat, under the waiting ones on the requests tab, the latest change first.
  */
 export function DecidedRequests({ eventId }: { eventId: string }) {

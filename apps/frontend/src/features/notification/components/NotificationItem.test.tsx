@@ -1,13 +1,20 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { HTTPError } from "ky"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
+import { apiRefusal } from "@/test/apiError"
 import { renderWithRouter } from "@/test/renderWithRouter"
 
 import type { Notification } from "@/features/notification/api/notificationSchemas"
 import { NotificationItem } from "@/features/notification/components/NotificationItem"
+
+// What the server answers a decision with, by status.
+const DECISION_FAILURE = {
+  404: "NOT_FOUND",
+  409: "NO_PENDING_REQUEST",
+  500: "INTERNAL_SERVER_ERROR",
+} as const
 
 const { post, toast } = vi.hoisted(() => ({
   post: vi.fn(),
@@ -64,7 +71,7 @@ beforeEach(() => {
   toast.mockReset()
 })
 
-describe("NotificationItem, a friend request (#228)", () => {
+describe("NotificationItem, a friend request", () => {
   it("leads by the sentence to the person, with the buttons under it", async () => {
     const { onOpen } = await renderItem(aFriendRequest("PENDING"))
 
@@ -93,7 +100,7 @@ describe("NotificationItem, a friend request (#228)", () => {
     )
 
     expect(post).toHaveBeenCalledWith(`friends/requests/u2/${decision}`)
-    // The notifications, the requests and the sender's profile; nothing else (review #257).
+    // The notifications, the requests and the sender's profile; nothing else.
     await vi.waitFor(() => expect(invalidate).toHaveBeenCalledWith({ queryKey: ["notifications"] }))
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ["friendship"] })
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ["profile", "user", "u2"] })
@@ -103,13 +110,7 @@ describe("NotificationItem, a friend request (#228)", () => {
   })
 
   it("says the request is no longer current when it was decided elsewhere (409)", async () => {
-    post.mockRejectedValueOnce(
-      new HTTPError(
-        new Response("{}", { status: 409 }),
-        new Request("http://x/api/friends/requests/u2/accept"),
-        {} as never,
-      ),
-    )
+    post.mockRejectedValueOnce(apiRefusal(["NO_PENDING_REQUEST"], { status: 409 }))
     const { invalidate } = await renderItem(aFriendRequest("PENDING"))
 
     await userEvent.click(
@@ -127,11 +128,7 @@ describe("NotificationItem, a friend request (#228)", () => {
     [500, "Žádost se nepodařilo vyřídit. Zkuste to prosím znovu."],
   ])("says what went wrong (%i)", async (status, text) => {
     post.mockRejectedValueOnce(
-      new HTTPError(
-        new Response("{}", { status }),
-        new Request("http://x/api/friends/requests/u2/accept"),
-        {} as never,
-      ),
+      apiRefusal([DECISION_FAILURE[status as keyof typeof DECISION_FAILURE]], { status }),
     )
     await renderItem(aFriendRequest("PENDING"))
 
@@ -156,7 +153,7 @@ describe("NotificationItem, a friend request (#228)", () => {
   )
 })
 
-describe("NotificationItem, an accepted request (#228)", () => {
+describe("NotificationItem, an accepted request", () => {
   it("leads to the person who accepted, as one link", async () => {
     await renderItem(
       aFriendRequest("ACCEPTED", {
@@ -172,7 +169,7 @@ describe("NotificationItem, an accepted request (#228)", () => {
   })
 })
 
-describe("NotificationItem, a message from the organizer (#329)", () => {
+describe("NotificationItem, a message from the organizer", () => {
   const message = (text: string) =>
     aFriendRequest("PENDING", {
       type: "EVENT_MESSAGE",
@@ -208,7 +205,7 @@ describe("NotificationItem, a message from the organizer (#329)", () => {
   })
 })
 
-describe("NotificationItem, the recipient's premium (#309)", () => {
+describe("NotificationItem, the recipient's premium", () => {
   it("leads to the page of premium", async () => {
     await renderItem(
       aFriendRequest("PENDING", {

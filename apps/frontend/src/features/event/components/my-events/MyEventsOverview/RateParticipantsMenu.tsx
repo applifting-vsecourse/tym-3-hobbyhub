@@ -13,7 +13,7 @@ import {
 import type { EventListItem } from "@/features/event/api/eventSchemas"
 
 /**
- * #235: the menu of an event the person organized, while they may still rate
+ * The menu of an event the person organized, while they may still rate
  * its participants. The rating is a page, so its item is a link.
  */
 export function RateParticipantsMenu({ event }: { event: EventListItem }) {

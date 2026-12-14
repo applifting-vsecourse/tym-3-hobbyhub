@@ -3,7 +3,7 @@ import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import { IsInt, IsOptional, IsString, MaxLength, Min } from 'class-validator';
 
-// `?q=&offset=` of every list in the administration (#238).
+// `?q=&offset=` of every list in the administration.
 export class AdminListQuery {
   @ApiPropertyOptional({ maxLength: ADMIN_SEARCH_MAX_LENGTH })
   @Transform(({ value }: { value: unknown }) =>

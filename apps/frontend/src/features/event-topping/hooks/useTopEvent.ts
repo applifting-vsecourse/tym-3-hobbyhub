@@ -8,7 +8,7 @@ import { eventToppingKeys } from "@/features/event-topping/api/eventToppingKeys"
 import { topEvent } from "@/features/event-topping/api/eventToppingRequests"
 
 /**
- * #298: tops the event. Every list may now put it first and mark it as paid
+ * Tops the event. Every list may now put it first and mark it as paid
  * promotion, so the events, the landing rows, Moje akce and the toppings
  * refresh.
  */

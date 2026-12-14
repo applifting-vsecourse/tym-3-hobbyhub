@@ -4,7 +4,7 @@ import { BetterAuth } from '@/shared/auth/providers/better-auth.provider';
 import { createUser } from './create-user';
 import { POPULAR_ACTIVITY_ICONS } from './seed-events';
 
-// #300: every player signs in with it, to see the invitation in their bell.
+// Every player signs in with it, to see the invitation in their bell.
 export const PLAYER_PASSWORD = 'password8';
 const PLAYER_EMAIL_PREFIX = 'hrac';
 const ACTIVITIES_PER_PLAYER = 7;
@@ -52,7 +52,7 @@ export const isSeededPlayer = (user: { email: string }): boolean =>
   );
 
 /**
- * #300, ADR-0034: people with favourite activities and a home, so that the
+ * ADR-0034: people with favourite activities and a home, so that the
  * promotion of an event has someone to reach: any popular activity in Prague
  * and the 20 most popular ones in Brno, the developer's own events included.
  * Additive: only the missing players are created, and one that is already there
@@ -113,7 +113,7 @@ export async function seedPlayers(
 const EXAMPLE_ORGANIZER_EMAIL = 'caffeinatedduck@example.com';
 
 /**
- * #300: gives the example organizer all 3 promotions back on every `pnpm dev`,
+ * Gives the example organizer all 3 promotions back on every `pnpm dev`,
  * and the players their place under the cap, so promoting can be tried every
  * time. The one thing the seed takes away: these promotions and the
  * invitations in the bells. Nobody else's are touched.
@@ -137,7 +137,7 @@ export async function resetExamplePromotions(
   await prisma.eventPromotion.deleteMany({
     where: { promoterId: promoter.id },
   });
-  // #298: the toppings come back too, so the example account can try both.
+  // The toppings come back too, so the example account can try both.
   await prisma.eventTopping.deleteMany({ where: { userId: promoter.id } });
 }
 

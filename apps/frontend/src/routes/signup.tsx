@@ -17,7 +17,7 @@ import { authErrorMessage, googleErrorMessage } from "@/features/auth/lib/authEr
 import { redirectTarget } from "@/features/auth/lib/redirect"
 
 // `from` is the page to return to after signing up, e.g. the event the
-// visitor wanted to join (F-03.1). Sign-in passes it on, and back.
+// visitor wanted to join. Sign-in passes it on, and back.
 const signUpSearchParamsSchema = z.object({
   from: z.string().optional(),
   // Set by BetterAuth when the round trip to Google fails.
@@ -67,7 +67,7 @@ function SignUpPage() {
         const { confirmPassword: _confirmPassword, ...input } = values
         await signUp.mutateAsync({ ...input, from })
       }
-      // F-04.8: a new account goes through the onboarding first, which then
+      // A new account goes through the onboarding first, which then
       // returns to the page the visitor came from.
       await navigate({ to: ROUTES.onboarding, search: { from } })
     } catch (error) {

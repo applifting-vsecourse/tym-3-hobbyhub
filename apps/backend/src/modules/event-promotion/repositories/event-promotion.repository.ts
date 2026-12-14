@@ -30,7 +30,7 @@ export type PromoteResult =
   | { ok: false };
 
 /**
- * #334: what deciding a payment for a promotion did: PROMOTED, REFUND_DUE
+ * What deciding a payment for a promotion did: PROMOTED, REFUND_DUE
  * (paid but no longer applicable; the caller refunds it), NOT_PAID (refused or
  * cancelled at the gateway), ALREADY_DECIDED by someone before.
  */
@@ -106,7 +106,7 @@ const areaSql = (
   }
 };
 
-// #300, ADR-0034: promotions and the people they reached. The rules come from
+// ADR-0034: promotions and the people they reached. The rules come from
 // the domain through the service; what two requests at once could break is
 // decided here under one lock.
 @Injectable()
@@ -134,14 +134,14 @@ export class EventPromotionRepository {
     return tx.eventPromotion.count({
       where: {
         promoterId,
-        // #334: those paid for over the limit are no part of it.
+        // Those paid for over the limit are no part of it.
         paymentId: null,
         createdAt: { gte: period.start, lt: period.end },
       },
     });
   }
 
-  /** #334: the promotions the organizer paid for in the period. */
+  /** The promotions the organizer paid for in the period. */
   countPaidUsed(
     promoterId: string,
     period: Period,
@@ -249,7 +249,7 @@ export class EventPromotionRepository {
     });
   }
 
-  // #334, ADR-0043: payments for promotions over the monthly limit. They are
+  // ADR-0043: payments for promotions over the monthly limit. They are
   // rows of `payment` (ADR-0032, ADR-0038): one history and one way of
   // refunding everything the user pays for.
 
@@ -370,7 +370,7 @@ export class EventPromotionRepository {
               now,
               paymentId,
               // Sold only once the month's included ones are used, and while
-              // paid ones are left (review of #360): a month renewed meanwhile
+              // paid ones are left: a month renewed meanwhile
               // gets the money back, as the offer would not have sold it.
               isWithinLimit: async () =>
                 (await this.countUsed(userId, period, tx)) >=
@@ -401,7 +401,7 @@ export class EventPromotionRepository {
       promoterId: string;
       audience: PromotionAudience;
       now: Date;
-      // #334: the payment it was bought with; null for one premium includes.
+      // The payment it was bought with; null for one premium includes.
       paymentId: string | null;
       isWithinLimit: () => Promise<boolean>;
       // The fewest people it must reach; one for a promotion premium includes.

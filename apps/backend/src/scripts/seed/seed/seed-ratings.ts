@@ -2,11 +2,11 @@ import { PrismaService } from '@/core/prisma/prisma.service';
 import { Prisma, User } from '@/generated/prisma/client';
 
 /**
- * #236, ADR-0027: ratings of two finished events. "Badminton před dvěma
+ * ADR-0027: ratings of two finished events. "Badminton před dvěma
  * týdny" is past its rating period: both ways rated and revealed, so the
  * organizer has a score of three and the participants one each. "Včerejší
  * florbal" is still within it: one participant has rated the organizer, which
- * nobody else sees yet, and the rest is left for the forms of #234 and #235.
+ * nobody else sees yet, and the rest is left for the rating forms.
  * Additive: skips itself once any rating exists.
  */
 export async function seedRatings(

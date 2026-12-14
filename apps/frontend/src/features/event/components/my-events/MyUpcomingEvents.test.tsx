@@ -73,7 +73,7 @@ describe("MyUpcomingEvents", () => {
         { status: "PENDING", canRateOrganizer: false, event: event("e3", "Čeká na schválení", 12) },
         { status: "APPROVED", canRateOrganizer: false, event: event("e4", "Už proběhlo", 2) },
       ],
-      // The hosted list says whether an administrator hid the event (#239).
+      // The hosted list says whether an administrator hid the event.
       [
         {
           ...event("e1", "Můj florbal", 11),
@@ -92,7 +92,7 @@ describe("MyUpcomingEvents", () => {
       expect.stringContaining("Volejbal"),
     ])
     expect(items[0]).toHaveTextContent("Pořádáte")
-    // #300: the crown says it in words to a screen reader.
+    // The crown says it in words to a screen reader.
     expect(items[0]).toHaveTextContent("Propagovaná akce")
     expect(items[1]).not.toHaveTextContent("Propagovaná akce")
     expect(screen.getByRole("link", { name: "Všechny moje akce" })).toHaveAttribute(

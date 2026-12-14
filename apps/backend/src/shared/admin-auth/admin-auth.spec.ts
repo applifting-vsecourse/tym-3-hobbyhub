@@ -1,4 +1,4 @@
-// ADR-0010, #238: the administrator's sign-in is a separate account and a
+// ADR-0010: the administrator's sign-in is a separate account and a
 // separate session. Against a real PostgreSQL, on request like the schema specs:
 //   DB_TESTS=1 pnpm backend test admin-auth
 import 'dotenv/config';

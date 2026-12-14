@@ -6,7 +6,7 @@ import {
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { IsInt, Max, Min, ValidateIf } from 'class-validator';
 
-// F-05.6: the seats of people outside the app, changed on their own; #320:
+// The seats of people outside the app, changed on their own,
 // and who those people are. At least one of the two comes along.
 export class UpdateExternalSpotsDto {
   @ApiPropertyOptional({

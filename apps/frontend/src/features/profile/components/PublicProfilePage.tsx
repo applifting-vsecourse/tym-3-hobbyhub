@@ -16,7 +16,7 @@ import type { PublicProfile } from "@/features/profile/api/profileSchemas"
 import { PublicProfileView } from "@/features/profile/components/PublicProfileView"
 
 /**
- * Profil uživatele (F-04.2): another person's profile, loaded by id. My own id
+ * Profil uživatele: another person's profile, loaded by id. My own id
  * leads to Můj profil, the page with the edit button.
  */
 export function PublicProfilePage({
@@ -34,7 +34,7 @@ export function PublicProfilePage({
   /** Display name of an activity; the activity feature owns the translation. */
   activityLabel: (activity: { name: string; icon: string }) => string
   /**
-   * #225: what I can do about friendship with the person; the friendship
+   * What I can do about friendship with the person; the friendship
    * feature owns it. `reload` fetches the profile again after a change.
    */
   renderFriendAction?: (props: {
@@ -44,7 +44,7 @@ export function PublicProfilePage({
     reload: () => Promise<unknown>
   }) => ReactNode
   /**
-   * #226: a friend's events, from the first pages the profile brought; the
+   * A friend's events, from the first pages the profile brought; the
    * event feature owns them. `loadedAt` says how fresh they are.
    */
   renderEvents?: (profile: {
@@ -53,9 +53,9 @@ export function PublicProfilePage({
     pastEvents: unknown
     loadedAt: number
   }) => ReactNode
-  /** "Nahlásit uživatele" (#240) for the loaded profile; the report feature owns it. */
+  /** "Nahlásit uživatele" for the loaded profile; the report feature owns it. */
   reportAction?: (profile: { id: string; name: string }) => ReactNode
-  /** "Zablokovat" or "Odblokovat" (#65) for the loaded profile; the user-block feature owns it. */
+  /** "Zablokovat" or "Odblokovat" for the loaded profile; the user-block feature owns it. */
   blockAction?: (profile: { id: string; name: string; isBlockedByMe: boolean }) => ReactNode
 }) {
   const { t } = useTranslation()

@@ -121,7 +121,7 @@ describe("ParticipationRequestSheet", () => {
         "Organizátor žádost schválí ručně. Zrušit ji můžeš, dokud ji nevyřídí.",
       ),
     ).toBeInTheDocument()
-    // F-06.4: the rule for cancelling a seat, before asking.
+    // The rule for cancelling a seat, before asking.
     expect(
       within(dialog).getByText(
         "Účast můžeš zrušit kdykoli před začátkem akce, organizátorovi napíšeš proč.",
@@ -129,7 +129,7 @@ describe("ParticipationRequestSheet", () => {
     ).toBeInTheDocument()
   })
 
-  // F-08.1: the message is sent once; the rest is arranged after approval.
+  // The message is sent once; the rest is arranged after approval.
   it("says the message is one-off and how to talk to the organizer later", async () => {
     await renderSheet("form")
 

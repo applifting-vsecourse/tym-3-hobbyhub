@@ -13,7 +13,7 @@ import {
   type FriendListSort,
 } from "@/features/friendship/api/friendshipSchemas"
 
-/** #225: people whose nickname contains the text, a page at a time. */
+/** People whose nickname contains the text, a page at a time. */
 export const friendSearchQueryOptions = (text: string) =>
   infiniteQueryOptions({
     queryKey: friendshipKeys.search(text),
@@ -31,7 +31,7 @@ export const friendSearchQueryOptions = (text: string) =>
   })
 
 /**
- * #228: the requests waiting for me, newest first, 20 at a time. The first
+ * The requests waiting for me, newest first, 20 at a time. The first
  * page also carries how many there are, for the number on the tab.
  */
 export const receivedFriendRequestsQueryOptions = () =>
@@ -49,10 +49,10 @@ export const receivedFriendRequestsQueryOptions = () =>
     getNextPageParam: (lastPage) => lastPage.nextOffset,
   })
 
-/** As often as the bell asks for its number, so the two agree (review #257). */
+/** As often as the bell asks for its number, so the two agree. */
 const TAB_COUNT_REFETCH_MS = 60_000
 
-/** #226: my friends in the chosen order, 20 at a time, with how many there are. */
+/** My friends in the chosen order, 20 at a time, with how many there are. */
 export const friendsListQueryOptions = (sort: FriendListSort) =>
   infiniteQueryOptions({
     queryKey: friendshipKeys.list(sort),
@@ -69,7 +69,7 @@ export const friendsListQueryOptions = (sort: FriendListSort) =>
   })
 
 /**
- * #226: how many friends I have, without loading them (the tab's number).
+ * How many friends I have, without loading them (the tab's number).
  * Asked again like the requests' number, so a request someone accepted shows.
  */
 export const friendCountQueryOptions = () =>
@@ -80,7 +80,7 @@ export const friendCountQueryOptions = () =>
   })
 
 /**
- * #228: how many requests wait for me, without loading them (the tab's
+ * How many requests wait for me, without loading them (the tab's
  * number). Asked again every minute and on coming back to the window, so a
  * new request shows without reloading the page.
  */

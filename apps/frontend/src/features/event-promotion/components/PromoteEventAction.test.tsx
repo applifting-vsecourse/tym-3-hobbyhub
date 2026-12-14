@@ -60,7 +60,7 @@ const open = async (
 // In the sheet; the button that opened it is hidden behind it.
 const submit = () => screen.queryByRole("button", { name: "Propagovat akci" })
 
-describe("PromoteEventAction (#300)", () => {
+describe("PromoteEventAction", () => {
   beforeEach(() => vi.clearAllMocks())
 
   it("says how many people it reaches and what is left, and asks only when opened", async () => {
@@ -146,8 +146,8 @@ describe("PromoteEventAction (#300)", () => {
   })
 })
 
-// #334, ADR-0043: once the month's are used, one more for a price (variant B).
-describe("PromoteEventAction over the monthly limit (#334)", () => {
+// ADR-0043: once the month's are used, one more for a price (variant B).
+describe("PromoteEventAction over the monthly limit", () => {
   beforeEach(() => vi.clearAllMocks())
 
   const spent = (paid: object = {}) =>

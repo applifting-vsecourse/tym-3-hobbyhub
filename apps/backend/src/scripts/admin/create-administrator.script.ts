@@ -7,7 +7,7 @@ import {
 } from '@/shared/admin-auth/providers/admin-auth.provider';
 import { NestFactory } from '@nestjs/core';
 
-// ADR-0010, #238: creates an administrator account.
+// ADR-0010: creates an administrator account.
 //
 //   ADMIN_PASSWORD='…' pnpm backend admin:create --email jana@example.com --name "Jana"
 //   ADMIN_PASSWORD='…' pnpm admin:create:prod --email … --name …   (in the container)

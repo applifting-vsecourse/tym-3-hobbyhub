@@ -28,7 +28,7 @@ type Snapshot = {
 }
 
 /**
- * #232: starts (`shouldWatch`) or stops watching a full event for a free seat,
+ * Starts (`shouldWatch`) or stops watching a full event for a free seat,
  * on the detail and in the rows of "Zajímá mě". The control flips at once, on
  * both; watching saves the event to the list too. A failure flips it back,
  * says so, and calls `onFailure`, where the page refreshes the event: a seat

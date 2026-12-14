@@ -9,7 +9,7 @@ export function ActivityFilterExample() {
   const [activities, setActivities] = useState<string[]>(["florbal"])
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-2">
       <Label htmlFor="ds-activities">Aktivity ve filtru (jde vybrat i celou kategorii)</Label>
       <ActivityCombobox
         id="ds-activities"

@@ -137,7 +137,7 @@ const seatRefusal = async (
   return (await freeSpotsOf(tx, eventId)) <= 0 ? 'EVENT_FULL' : null;
 };
 
-// #232: whoever asks to join or gets a seat stops watching the event for a
+// Whoever asks to join or gets a seat stops watching the event for a
 // free seat, in the same transaction: the notification is for someone who
 // could still ask. The flag is a column of the "Zajímá mě" row (ADR-0030);
 // clearing it here spares this module a dependency on that one, which depends
@@ -155,7 +155,7 @@ const stopWatching = async (
 
 // The roster holds a person once: an earlier row of theirs (waitlisted,
 // invited, cancelled) becomes the seat. What a cancellation left goes with it:
-// a new seat starts without the old message (ADR-0017). #232: and the
+// a new seat starts without the old message (ADR-0017), and the
 // watching for a free seat stops.
 const takeSeat = async (
   tx: Prisma.TransactionClient,
@@ -176,7 +176,7 @@ const takeSeat = async (
   await stopWatching(tx, eventId, userId);
 };
 
-// #239, ADR-0022: the organizer who asks does not see people blocked from
+// ADR-0022: the organizer who asks does not see people blocked from
 // them on the event's lists.
 const notAmong = (hiddenUserIds: string[]): { userId?: { notIn: string[] } } =>
   hiddenUserIds.length > 0 ? { userId: { notIn: hiddenUserIds } } : {};
@@ -197,7 +197,7 @@ export class ParticipationRequestRepository {
     return requests.map(mapToDomain);
   }
 
-  // F-06.3, #177: one page of the events a person has applied to, narrowed by
+  // One page of the events a person has applied to, narrowed by
   // the filter, with their own seat and requests on each. Hidden, non-public
   // and draft events are left out, as everywhere a person reaches an event.
   //
@@ -263,7 +263,7 @@ export class ParticipationRequestRepository {
   // order given; an event that is gone is left out. One they never applied to
   // comes back with no seat and no requests. Which events the person may see
   // is the caller's to decide: the page above, or the "Zajímá mě" list, which
-  // shows the same status next to a saved event (#232).
+  // shows the same status next to a saved event.
   async getApplicationFactsOf(
     userId: string,
     eventIds: readonly string[],
@@ -340,7 +340,7 @@ export class ParticipationRequestRepository {
     return mapApplicant(user);
   }
 
-  // F-05.7: the requests waiting on the event, oldest first. Who asked first
+  // The requests waiting on the event, oldest first. Who asked first
   // is decided first, and the order stays put while the organizer pages on.
   async getPendingRequests(
     eventId: string,
@@ -371,7 +371,7 @@ export class ParticipationRequestRepository {
     };
   }
 
-  // F-05.6: the requests that ended without a seat, the latest change first.
+  // The requests that ended without a seat, the latest change first.
   async getDecidedRequests(
     eventId: string,
     status: DecidedStatus,
@@ -384,7 +384,7 @@ export class ParticipationRequestRepository {
     return this.getWithdrawn(eventId, page, hiddenUserIds);
   }
 
-  // F-05.6, F-06.4: one state of the participants tab, the latest change first.
+  // One state of the participants tab, the latest change first.
   async getParticipants(
     eventId: string,
     status: SeatStatus,
@@ -453,7 +453,7 @@ export class ParticipationRequestRepository {
     };
   }
 
-  // The people who gave their seat back (F-06.4), with their words to the
+  // The people who gave their seat back, with their words to the
   // organizers. Someone who asked again since is still here: the request
   // waits on the requests tab, the seat stays given back until it is approved.
   private async getCancelledSeats(
@@ -622,7 +622,7 @@ export class ParticipationRequestRepository {
             status: RequestStatus.PENDING,
           },
         });
-        // #232: asking is what the watching was for.
+        // Asking is what the watching was for.
         await stopWatching(tx, data.eventId, data.userId);
         return mapToDomain(request);
       });
@@ -637,7 +637,7 @@ export class ParticipationRequestRepository {
     }
   }
 
-  // F-05.5: the approved request and the seat it takes, in one transaction.
+  // The approved request and the seat it takes, in one transaction.
   // Returns the reason instead of a request when the seat went meanwhile, the
   // person got one in another window, or the event closed (cancelled, started)
   // since the service read it.
@@ -673,7 +673,7 @@ export class ParticipationRequestRepository {
     });
   }
 
-  // F-05.7: the organizer's approval and the seat it takes, in one transaction
+  // The organizer's approval and the seat it takes, in one transaction
   // under the same lock as `createApproved`. Returns the reason instead of the
   // request when it stopped waiting, the seat went meanwhile, or the applicant
   // already has one.
@@ -725,7 +725,7 @@ export class ParticipationRequestRepository {
     });
   }
 
-  // F-05.7: null when the request no longer waits, withdrawn or decided by
+  // Null when the request no longer waits, withdrawn or decided by
   // someone else meanwhile. A rejection takes no seat, so it needs no lock.
   async rejectPending(data: {
     eventId: string;
@@ -765,11 +765,11 @@ export class ParticipationRequestRepository {
     return count > 0;
   }
 
-  // F-06.4: the participant gives the seat back, with their message to the
+  // The participant gives the seat back, with their message to the
   // organizers. Under the event lock like taking a seat, so it cannot slip in
   // after the event started or was cancelled; returns the reason then, or
   // NO_SEAT when there was no seat to give back. Once it is cancelled, the
-  // free seats just before and right after (#232), counted under the lock.
+  // free seats just before and right after, counted under the lock.
   async cancelSeat(data: {
     eventId: string;
     userId: string;
@@ -801,11 +801,11 @@ export class ParticipationRequestRepository {
     });
   }
 
-  // #239, ADR-0022: an administrator blocked two people from each other.
+  // ADR-0022: an administrator blocked two people from each other.
   // Wherever one of them organizes an event still to come, the other's
   // waiting request is closed and their seat (or place on the waitlist, or
   // invitation) is cancelled, quietly: no message, nothing counted as late.
-  // #232: returns, for each event where a seat went, the free seats just
+  // Returns, for each event where a seat went, the free seats just
   // before and right after, counted under the locks of those events.
   async detachBlockedPair(
     a: string,

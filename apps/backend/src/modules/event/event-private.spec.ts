@@ -1,4 +1,4 @@
-// #301, ADR-0035: a private event stays out of every list and number, and its
+// ADR-0035: a private event stays out of every list and number, and its
 // invite token out of everything but the facts the service works with. Against
 // a real PostgreSQL, because the lists are SQL. Like the schema specs it only
 // runs on request:

@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils"
 const SUMMARY_OPEN_SEATS = 3
 
 /**
- * Soupiska v souhrnu (#215) — a big roster on a card: one filled seat with the
+ * Soupiska v souhrnu — a big roster on a card: one filled seat with the
  * number of people going, then only the seats still open (at most three), so
  * a card for twenty people stays one line. Dashed is missing to the minimum,
  * a plain ring free above it, as everywhere.

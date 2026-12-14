@@ -11,7 +11,7 @@ export function ownSeatView({ request, violations, seat }: MyRequestState): OwnS
   if (request?.status === "PENDING") return "pending"
   if (violations.includes("HAS_SEAT")) return "approved"
   if (request?.status === "REJECTED") return "rejected"
-  // F-06.4: the seat says it, not the request. The approval stays after the
+  // The seat says it, not the request. The approval stays after the
   // seat was given back (ADR-0017), and a seat may have had no request at all.
   if (seat === "CANCELLED") return "cancelled"
   if (request?.status === "APPROVED") return "approved"
@@ -19,7 +19,7 @@ export function ownSeatView({ request, violations, seat }: MyRequestState): OwnS
 }
 
 /**
- * The organizer's words with the decision the panel shows (#153), or null. A
+ * The organizer's words with the decision the panel shows, or null. A
  * seat given back, or one taken without a request, has nothing to quote.
  */
 export function decisionMessageOf(

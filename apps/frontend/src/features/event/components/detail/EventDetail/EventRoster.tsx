@@ -49,7 +49,7 @@ export function EventRoster({
           {t("events.detail.roster")}
         </h2>
         {missing > 0 && state === "open" ? (
-          <span className="rounded-full bg-signal-foreground px-2.5 py-0.75 typo-small text-signal">
+          <span className="rounded-full bg-signal-foreground px-2 py-1 typo-small text-signal">
             {t("events.detail.missingToMin", { count: missing })}
           </span>
         ) : null}

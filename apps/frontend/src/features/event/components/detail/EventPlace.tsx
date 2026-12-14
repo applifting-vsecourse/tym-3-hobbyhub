@@ -26,8 +26,8 @@ type EventPlaceProps = {
 
 /**
  * "Kde se sejdeme": the exact place with a map and a way to navigate there.
- * For the people with a seat (F-06.5), and for everyone when the organizer
- * made the address public (#218, ADR-0029).
+ * For the people with a seat, and for everyone when the organizer
+ * made the address public (ADR-0029).
  */
 export function EventPlace({ location, pin }: EventPlaceProps) {
   const { t } = useTranslation()

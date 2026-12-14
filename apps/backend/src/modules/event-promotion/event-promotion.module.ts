@@ -14,7 +14,7 @@ import { MyEventPromotionsController } from './controllers/my-event-promotions.c
 import { EventPromotionRepository } from './repositories/event-promotion.repository';
 import { EventPromotionsService } from './services/event-promotions.service';
 
-// #300, ADR-0034: paid promotion of an event, a premium feature. The event
+// ADR-0034: paid promotion of an event, a premium feature. The event
 // module takes the waiting invitations back itself through notifications, so
 // it does not depend on this one.
 @Module({
@@ -25,7 +25,7 @@ import { EventPromotionsService } from './services/event-promotions.service';
     UserBlockVisibilityModule,
     EventModule,
     NotificationModule,
-    // #334, ADR-0043: a promotion over the monthly limit is paid at the
+    // ADR-0043: a promotion over the monthly limit is paid at the
     // gateway and refunded like a payment for premium.
     PaymentGatewayModule,
     SubscriptionModule,

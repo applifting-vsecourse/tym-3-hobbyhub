@@ -16,7 +16,7 @@ type PartnerMatchProps = {
 }
 
 /**
- * Shoda (#302, 3a): both of you want to play together, so you are friends.
+ * Shoda: both of you want to play together, so you are friends.
  * It takes the deck's place until "Hledat dál".
  */
 export function PartnerMatch({ partner, viewer, onContinue }: PartnerMatchProps) {
@@ -25,7 +25,7 @@ export function PartnerMatch({ partner, viewer, onContinue }: PartnerMatchProps)
   return (
     <section
       aria-live="polite"
-      className="flex min-h-[60svh] flex-col items-center justify-center gap-6 rounded-xl bg-signal-soft px-5 py-10 text-center"
+      className="flex min-h-[60svh] flex-col items-center justify-center gap-6 rounded-xl bg-signal-soft px-4 py-8 text-center"
     >
       <div className="flex items-center">
         <PersonAvatar
@@ -43,7 +43,7 @@ export function PartnerMatch({ partner, viewer, onContinue }: PartnerMatchProps)
       </div>
       <Badge
         variant="success"
-        className="gap-1.5"
+        className="gap-2"
       >
         <HeartHandshake
           aria-hidden

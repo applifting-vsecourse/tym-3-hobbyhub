@@ -40,7 +40,7 @@ const ready = (id: string, stars: number, comment = ""): ReadyRating => ({
 
 const names = (ratings: ReadyRating[]) => ratings.map(({ target }) => target.user.id)
 
-describe("participant drafts (#235)", () => {
+describe("participant drafts", () => {
   it("keys a draft so that no id is read as an array index", () => {
     expect(draftKey("123")).toBe("u_123")
     expect(emptyDrafts([aTarget("a")])).toEqual({ u_a: { stars: null, comment: "" } })

@@ -3,7 +3,7 @@ import { ParticipantsSection } from "@/features/participation-request/components
 import type { ManagedEventOverview } from "@/features/participation-request/lib/requestDecision"
 
 /**
- * Účastníci (F-05.6, F-06.4): the seats only, never the requests (ADR-0003).
+ * Účastníci: the seats only, never the requests (ADR-0003).
  * Who comes, with the seats outside the app, and who gave their seat back,
  * with their words to the organizers.
  */

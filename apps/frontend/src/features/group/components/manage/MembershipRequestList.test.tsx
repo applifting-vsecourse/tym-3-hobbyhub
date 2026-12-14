@@ -80,7 +80,7 @@ describe("MembershipRequestList", () => {
     expect(screen.getByText("Po schválení bude 15 členů.")).toBeVisible()
   })
 
-  // #153: approving asks too, so the admin can write to the applicant.
+  // Approving asks too, so the admin can write to the applicant.
   it("approves a request with a message, after asking", async () => {
     const user = userEvent.setup()
     decideMembershipRequest.mockResolvedValue(aRequest({ status: "APPROVED" }))

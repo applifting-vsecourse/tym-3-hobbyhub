@@ -11,7 +11,7 @@ import {
 import { AccountExport } from '@/modules/account/domain/account-export';
 import { Injectable } from '@nestjs/common';
 
-// #307, ADR-0036: the export reads, and the deletion removes, rows of nearly
+// ADR-0036: the export reads, and the deletion removes, rows of nearly
 // every table that points at a user. It lives in one repository because the
 // deletion is one transaction: either the whole account goes, or none of it.
 type Db = PrismaService | Prisma.TransactionClient;

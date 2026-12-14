@@ -1,4 +1,4 @@
-// #298, ADR-0037: topping an event against a real PostgreSQL: the order of
+// ADR-0037: topping an event against a real PostgreSQL: the order of
 // the lists, which lives in SQL, and the toppings of a month spent at most
 // once under the lock. On request:
 //   DB_TESTS=1 pnpm backend test event-topping.spec
@@ -10,7 +10,7 @@ import { EventRepository } from './repositories/event.repository';
 
 const describeDb = process.env.DB_TESTS ? describe : describe.skip;
 
-describeDb('topping an event in the database (#298)', () => {
+describeDb('topping an event in the database', () => {
   const prisma = new PrismaService();
   const repository = new EventRepository(prisma);
   const now = new Date('2029-12-31T00:00:00Z');
@@ -26,7 +26,7 @@ describeDb('topping an event in the database (#298)', () => {
   };
 
   afterEach(async () => {
-    // A payment outlives its user (#307, ADR-0036), so it goes first; left
+    // A payment outlives its user (ADR-0036), so it goes first; left
     // behind, a refund due would show to other suites.
     await prisma.payment.deleteMany({
       where: { userId: { in: created.userIds } },
@@ -68,7 +68,7 @@ describeDb('topping an event in the database (#298)', () => {
       },
     });
     created.userIds.push(user.id);
-    // #299: premium for the whole month, read when a paid topping is decided.
+    // Premium for the whole month, read when a paid topping is decided.
     await prisma.subscription.create({
       data: {
         userId: user.id,
@@ -359,7 +359,7 @@ describeDb('topping an event in the database (#298)', () => {
     });
   });
 
-  // #299, ADR-0038: a topping paid for over the monthly limit, decided with
+  // ADR-0038: a topping paid for over the monthly limit, decided with
   // the topping in one transaction.
   describe('paying for a topping', () => {
     const aPayment = async (scene: Scene, eventId: string): Promise<string> =>
@@ -453,7 +453,7 @@ describeDb('topping an event in the database (#298)', () => {
       ).toBe(0);
     });
 
-    // Review of #340: an account blocked while paying gets its money back.
+    // An account blocked while paying gets its money back.
     it('refunds once the account was blocked meanwhile', async () => {
       const scene = await aScene();
       const eventId = await anEvent(scene, 5);
@@ -539,7 +539,7 @@ describeDb('topping an event in the database (#298)', () => {
       });
     });
 
-    // Review of #337: the topping stays spent, but nothing says it any more.
+    // The topping stays spent, but nothing says it any more.
     it('no longer counts a cancelled event as topped', async () => {
       const scene = await aScene();
       const eventId = await anEvent(scene, 1);

@@ -2,7 +2,7 @@ import { useState } from "react"
 
 import { useMediaQuery } from "@/hooks/useMediaQuery"
 
-/** Tailwind's `xl` breakpoint: from here the filters sit in a side panel instead of a dialog (#224). */
+/** Tailwind's `xl` breakpoint: from here the filters sit in a side panel instead of a dialog. */
 export const FILTERS_PANEL_QUERY = "(min-width: 80rem)"
 
 const STORAGE_KEY = "hobbyhub.filtersPanel.collapsed"

@@ -20,7 +20,7 @@ import { PersonCard } from "@/features/friendship/components/PersonCard"
 import { RemoveFriend } from "@/features/friendship/components/RemoveFriend"
 
 /**
- * Přátelé (#226): my friends, 20 at a time, the newest friendship first or as
+ * Přátelé: my friends, 20 at a time, the newest friendship first or as
  * chosen. The order lives in the address, so going back from a profile keeps
  * it. Each friend a card leading to the profile, with "Odebrat z přátel".
  */

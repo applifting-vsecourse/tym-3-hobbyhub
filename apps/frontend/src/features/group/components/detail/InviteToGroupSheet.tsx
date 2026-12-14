@@ -14,12 +14,12 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
+import { errorCodesOf } from "@/lib/apiError"
 
 import {
   GROUP_INVITATION_EMAIL_MAX,
   INVITE_VIOLATIONS,
   inviteToGroup,
-  refusalOf,
   type Invitee,
 } from "@/features/group/api/groupInvitation"
 import { InvitePersonButton } from "@/features/group/components/detail/InviteToGroupSheet/InvitePersonButton"
@@ -29,7 +29,7 @@ type FoundPerson = { id: string; name: string }
 
 /** What the admin reads when the server refused, or the sending failed. */
 export function inviteErrorMessage(t: TFunction, error: unknown): string {
-  const violation = refusalOf(error)?.find((code) =>
+  const violation = errorCodesOf(error).find((code) =>
     (INVITE_VIOLATIONS as readonly string[]).includes(code),
   )
   return violation
@@ -62,7 +62,7 @@ type InviteToGroupSheetProps = {
 }
 
 /**
- * Pozvat do skupiny (#296): an admin finds a person by nickname, or types the
+ * Pozvat do skupiny: an admin finds a person by nickname, or types the
  * address of someone without an account. Either way the invited person gets
  * an e-mail with a link valid for 7 days.
  */

@@ -15,7 +15,7 @@ type EventPinProps = {
   state: EventPinState
   /** Just the sport icon, for a crowded map; the name comes with a closer zoom. */
   isCompact?: boolean
-  /** #300, #298: promoted or topped; a small gold crown on the pin's corner. */
+  /** Promoted or topped; a small gold crown on the pin's corner. */
   isPromoted?: boolean
   className?: string
 }
@@ -32,7 +32,7 @@ const STATE_CLASSES: Record<EventPinState, string> = {
  * many people are missing, so a pin says what it is without being opened.
  * Colour says whether people are missing (graphite), the event is full (green)
  * or it is the selected one (light, with a dark outline). A promoted or topped
- * event (#300, #298) carries a small gold crown on its corner, the map's
+ * event carries a small gold crown on its corner, the map's
  * `PromotedMark`. Wrap it in a button to make it interactive.
  */
 export function EventPin({

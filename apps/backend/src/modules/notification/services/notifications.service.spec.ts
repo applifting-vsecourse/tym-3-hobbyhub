@@ -7,7 +7,7 @@ import { mock, MockProxy } from 'jest-mock-extended';
 import { NotificationEmailsService } from './notification-emails.service';
 import { NotificationsService } from './notifications.service';
 
-// #239: nobody is blocked here; blocks have tests of their own.
+// Nobody is blocked here; blocks have tests of their own.
 const noBlocks = (): MockProxy<UserBlockVisibility> => {
   const blocks = mock<UserBlockVisibility>();
   blocks.mutedFor.mockResolvedValue([]);
@@ -51,7 +51,7 @@ describe('NotificationsService', () => {
     };
   };
 
-  describe('the promotion of an event (#300)', () => {
+  describe('the promotion of an event', () => {
     it('invites the people picked, by the organizer', async () => {
       const { repository, service } = setup();
 
@@ -109,7 +109,7 @@ describe('NotificationsService', () => {
     });
   });
 
-  // #329, ADR-0040: the caller picked the participants; the words go along.
+  // ADR-0040: the caller picked the participants; the words go along.
   describe('a message to the participants', () => {
     it('tells the people picked, with the words, and e-mails them', async () => {
       const { repository, emails, service } = setup();
@@ -234,7 +234,6 @@ describe('NotificationsService', () => {
     });
   });
 
-  // F-06.4; the e-mail F-09.2 (#58).
   describe('a participant who cancelled their seat', () => {
     it('tells every organizer, with the participant’s words, and e-mails them', async () => {
       const { repository, emails, service } = setup();
@@ -277,7 +276,7 @@ describe('NotificationsService', () => {
       });
     });
 
-    // #153: an approval carries the organizer's words too.
+    // An approval carries the organizer's words too.
     it('carries the message of an approval', async () => {
       const { repository, service } = setup();
 
@@ -345,7 +344,7 @@ describe('NotificationsService', () => {
     });
   });
 
-  describe('an event an administrator hid or brought back (#239)', () => {
+  describe('an event an administrator hid or brought back', () => {
     const people = {
       event: { id: 'e1' },
       organizerIds: ['organizer', 'co-organizer'],
@@ -428,7 +427,7 @@ describe('NotificationsService', () => {
     });
   });
 
-  describe('a reminder before the start (#233)', () => {
+  describe('a reminder before the start', () => {
     const occupancy = {
       occupiedSpots: 7,
       maxParticipants: 12,
@@ -488,7 +487,7 @@ describe('NotificationsService', () => {
     });
   });
 
-  // #236, ADR-0027: the calls to rate an event.
+  // ADR-0027: the calls to rate an event.
   describe('notifyRatingPrompt', () => {
     const deadline = new Date('2030-01-09T19:00:00Z');
 
@@ -541,7 +540,7 @@ describe('NotificationsService', () => {
     });
   });
 
-  // #232: a seat freed up on a full event.
+  // A seat freed up on a full event.
   describe('notifySpotAvailable', () => {
     it('tells every watcher once, without naming who freed the seat', async () => {
       const { repository, emails, service } = setup();
@@ -626,7 +625,7 @@ describe('NotificationsService', () => {
     });
   });
 
-  describe('a friend request (#228)', () => {
+  describe('a friend request', () => {
     it('tells the recipient, linked to the request', async () => {
       const { repository, emails, service } = setup();
 
@@ -724,7 +723,7 @@ describe('NotificationsService', () => {
     error.mockRestore();
   });
 
-  // F-09.5, ADR-0018.
+  // ADR-0018.
   describe('the e-mails', () => {
     it('are made of the rows just written', async () => {
       const { repository, emails, service } = setup();
@@ -738,7 +737,7 @@ describe('NotificationsService', () => {
       expect(emails.queueFor).toHaveBeenCalledWith(['n1', 'n2']);
     });
 
-    // #371: a request asked again right after withdrawing one.
+    // A request asked again right after withdrawing one.
     it('stay out when the request asks for none, the bell does not', async () => {
       const { repository, emails, service } = setup();
       repository.createForRecipients.mockResolvedValue(['n1']);
@@ -774,7 +773,7 @@ describe('NotificationsService', () => {
     });
   });
 
-  // #309, ADR-0042.
+  // ADR-0042.
   describe("the owner's premium", () => {
     it('tells only the owner, with until when premium runs', async () => {
       const { repository, emails, service } = setup();

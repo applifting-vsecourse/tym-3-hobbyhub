@@ -49,7 +49,7 @@ export class MembershipRequestResponseDto {
     type: String,
     nullable: true,
     description:
-      "The admins' words with an approval or a rejection (#153); null otherwise",
+      "The admins' words with an approval or a rejection; null otherwise",
   })
   decisionMessage!: string | null;
 

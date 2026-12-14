@@ -1,4 +1,4 @@
-// #329, ADR-0040: the messages of an event against a real PostgreSQL: the
+// ADR-0040: the messages of an event against a real PostgreSQL: the
 // CHECK constraints the migration adds, whom a message may reach and the limit
 // under concurrent requests. On request:
 //   DB_TESTS=1 pnpm backend test event-message-db
@@ -12,7 +12,7 @@ const describeDb = process.env.DB_TESTS ? describe : describe.skip;
 const DAY = 24 * 60 * 60 * 1000;
 const HOUR = 60 * 60 * 1000;
 
-describeDb('event messages in the database (#329)', () => {
+describeDb('event messages in the database', () => {
   const prisma = new PrismaService();
   const repository = new EventMessageRepository(prisma);
   const now = new Date('2030-01-15T12:00:00Z');

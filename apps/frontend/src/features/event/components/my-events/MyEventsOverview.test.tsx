@@ -165,7 +165,7 @@ describe("MyEventsOverview", () => {
     expect(screen.getByRole("link", { name: "Pořádám (12)" })).toBeInTheDocument()
   })
 
-  // #177: the tab lives in the URL, so a link can open either one.
+  // The tab lives in the URL, so a link can open either one.
   it("links the tabs to their URL and marks the one on screen", async () => {
     await renderOverview(
       list([{ status: "PENDING", canRateOrganizer: false, event: event() }]),
@@ -200,7 +200,7 @@ describe("MyEventsOverview", () => {
     expect(screen.queryByText("Schváleno")).not.toBeInTheDocument()
   })
 
-  // #239: the organizer still has the event an administrator hid.
+  // The organizer still has the event an administrator hid.
   it("marks a hosted event an administrator hid", async () => {
     await renderOverview(
       list([]),
@@ -215,7 +215,7 @@ describe("MyEventsOverview", () => {
     expect(screen.getByRole("link", { name: /Viditelná/ })).not.toHaveTextContent("Skrytá správcem")
   })
 
-  // #300: paid promotion is labelled wherever the event is listed.
+  // Paid promotion is labelled wherever the event is listed.
   it("puts a crown after the title of a promoted event, and says so", async () => {
     await renderOverview(
       list([]),
@@ -232,7 +232,7 @@ describe("MyEventsOverview", () => {
     expect(screen.getByRole("link", { name: /Obyčejná/ })).not.toHaveTextContent("Propagovaná akce")
   })
 
-  // #301: the organizer sees which of their events only the invited get to.
+  // The organizer sees which of their events only the invited get to.
   it("puts a lock after the title of a private event, and says so", async () => {
     await renderOverview(
       list([]),
@@ -250,7 +250,7 @@ describe("MyEventsOverview", () => {
     expect(screen.getByRole("link", { name: /Veřejná/ })).not.toHaveTextContent("Soukromá akce")
   })
 
-  // #235: the organizer is pointed to the participants they may still rate.
+  // The organizer is pointed to the participants they may still rate.
   it("marks a hosted event with participants to rate and leads to the rating from its menu", async () => {
     const user = userEvent.setup()
     await renderOverview(
@@ -371,7 +371,7 @@ describe("MyEventsOverview", () => {
     expect(onRetry).toHaveBeenCalledOnce()
   })
 
-  // #171: the way out of an application, right from the overview.
+  // The way out of an application, right from the overview.
   describe("the row's menu", () => {
     const started = event({
       startAt: new Date(2026, 9, 22, 7, 0),
@@ -404,7 +404,7 @@ describe("MyEventsOverview", () => {
       expect(screen.getByRole("link", { name: /Deskovky/ })).toHaveAttribute("href", "/events/e2")
     })
 
-    // #234: the server says when the organizer may still be rated. The row
+    // The server says when the organizer may still be rated. The row
     // says so with a badge and the menu leads to the rating.
     it("offers the rating of the organizer once the event is over", async () => {
       await renderOverview(
@@ -504,7 +504,6 @@ describe("MyEventsOverview", () => {
     expect(onReload).toHaveBeenCalledOnce()
   })
 
-  // #231
   describe("the Zajímá mě tab", () => {
     const saved = (overrides: Partial<InterestedEvent> = {}): InterestedEvent => ({
       ...event(),
@@ -619,7 +618,6 @@ describe("MyEventsOverview", () => {
       expect(onRemoveInterest).toHaveBeenCalledWith(tenis)
     })
 
-    // #232
     it("marks a watched event and lets its row stop the watching", async () => {
       const onToggleWatch = vi.fn()
       const user = userEvent.setup()

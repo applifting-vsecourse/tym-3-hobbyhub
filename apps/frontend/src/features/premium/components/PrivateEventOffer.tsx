@@ -12,7 +12,7 @@ type PrivateEventOfferProps = {
   onLeave: () => void
 }
 
-/** #303: the offer behind "Udělat akci soukromou" in the form of a new event. */
+/** The offer behind "Udělat akci soukromou" in the form of a new event. */
 export function PrivateEventOffer({
   isOpen,
   onOpenChange,

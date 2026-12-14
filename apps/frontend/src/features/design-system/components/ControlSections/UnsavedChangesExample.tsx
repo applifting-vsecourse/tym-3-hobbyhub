@@ -11,7 +11,7 @@ export function UnsavedChangesExample() {
     <AppForm
       form={form}
       onSubmit={() => form.reset()}
-      className="flex flex-col gap-1.5"
+      className="flex flex-col gap-2"
     >
       <Label htmlFor="ds-unsaved">Rozpracované změny</Label>
       <Input

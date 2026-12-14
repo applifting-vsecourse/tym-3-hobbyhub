@@ -15,7 +15,7 @@ import { useSendFriendRequest } from "@/features/friendship/hooks/useSendFriendR
 type FriendRelationActionProps = {
   /** Whose profile this is. */
   userId: string
-  /** Their name, so the buttons say whose request they decide (#228). */
+  /** Their name, so the buttons say whose request they decide. */
   userName: string
   relation: FriendRelation
   /** Fetches the profile again after a request, so it shows the real state. */
@@ -23,10 +23,10 @@ type FriendRelationActionProps = {
 }
 
 /**
- * #225: under the bio of someone's profile, what I can do about friendship.
+ * Under the bio of someone's profile, what I can do about friendship.
  * No relation: ask. Asked: a disabled "Žádost odeslána" and "Zrušit žádost".
- * They ask me: a band with the note and Přijmout / Zamítnout (#228). Friends: the "Přítel" badge and
- * "Odebrat z přátel" (#226).
+ * They ask me: a band with the note and Přijmout / Zamítnout. Friends: the "Přítel" badge and
+ * "Odebrat z přátel".
  */
 export function FriendRelationAction({
   userId,

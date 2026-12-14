@@ -13,7 +13,7 @@ import { configureBodyLimits } from './shared/http/body-limits';
 /**
  * Everything between the request and the controllers: CORS, cookies, both
  * BetterAuth instances, body limits and the `/api` prefix. `main.ts` and the
- * HTTP tests (#367) share it, so a test request goes the way a real one does.
+ * HTTP tests share it, so a test request goes the way a real one does.
  */
 export function configureApp(app: INestApplication): void {
   const config = app.get(Config);
@@ -31,7 +31,7 @@ export function configureApp(app: INestApplication): void {
   const betterAuth = app.get<BetterAuth>('BetterAuth');
   // Express 5 (via NestJS 11) requires named wildcards — a bare `*` throws.
   appInstance.all('/api/auth/*splat', toNodeHandler(betterAuth));
-  // ADR-0010, #238: the administrators' sign-in, a separate instance.
+  // ADR-0010: the administrators' sign-in, a separate instance.
   const adminAuth = app.get<AdminAuth>(ADMIN_AUTH);
   appInstance.all(`${ADMIN_AUTH_BASE_PATH}/*splat`, toNodeHandler(adminAuth));
   configureBodyLimits(appInstance);

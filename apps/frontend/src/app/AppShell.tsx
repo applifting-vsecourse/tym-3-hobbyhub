@@ -31,7 +31,7 @@ type AppShellProps = {
  * "Přidat akci" in the header from `md`, the BottomNav below it. A signed-in user
  * also gets the notification bell and, in the navigation, Moje akce and
  * Profil; a visitor has Akce, Přidat akci and Skupiny with "Sign in" in the
- * header (#151). It lives in `app/`, not in a feature: it composes the auth
+ * header. It lives in `app/`, not in a feature: it composes the auth
  * menu and the notifications, and a feature may not import another one.
  */
 export function AppShell({ children, className, shellClassName, search, footer }: AppShellProps) {

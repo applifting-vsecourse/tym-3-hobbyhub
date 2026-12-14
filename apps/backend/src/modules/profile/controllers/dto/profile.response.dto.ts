@@ -79,7 +79,7 @@ export class ProfileResponseDto {
   @ApiProperty({
     type: UserRatingScoresResponseDto,
     description:
-      'Revealed ratings as an organizer and as a participant (#236); the owner sees both numbers even below 3 ratings',
+      'Revealed ratings as an organizer and as a participant; the owner sees both numbers even below 3 ratings',
   })
   ratings!: UserRatingScoresResponseDto;
 
@@ -138,39 +138,39 @@ export class PublicProfileResponseDto {
   @ApiProperty({
     enum: FRIEND_RELATIONS,
     description:
-      "#225: the viewer's relation to the person: none, request_sent, request_received, friends",
+      "The viewer's relation to the person: none, request_sent, request_received, friends",
   })
   relation!: FriendRelation;
 
   @ApiProperty({
     type: UserRatingScoresResponseDto,
     description:
-      'Revealed ratings as an organizer and as a participant (#236); both numbers null below 3 ratings',
+      'Revealed ratings as an organizer and as a participant; both numbers null below 3 ratings',
   })
   ratings!: UserRatingScoresResponseDto;
   @ApiPropertyOptional({
     type: PersonEventPageResponseDto,
     description:
-      '#226: the first page of upcoming events (approved seat or organized). Only for a friend whose switch allows it; absent otherwise',
+      'The first page of upcoming events (approved seat or organized). Only for a friend whose switch allows it; absent otherwise',
   })
   upcomingEvents?: PersonEventPageResponseDto;
 
   @ApiPropertyOptional({
     type: PersonEventPageResponseDto,
     description:
-      '#226: the first page of past events (seat or organized). Only for a friend whose switch allows it; absent otherwise',
+      'The first page of past events (seat or organized). Only for a friend whose switch allows it; absent otherwise',
   })
   pastEvents?: PersonEventPageResponseDto;
 
   @ApiProperty({
     description:
-      'Whether the viewer blocked this person (#65); never says whether the person blocked the viewer',
+      'Whether the viewer blocked this person; never says whether the person blocked the viewer',
   })
   isBlockedByMe!: boolean;
 
   @ApiProperty({
     description:
-      '#303: whether the person has premium, for the badge on their profile',
+      'Whether the person has premium, for the badge on their profile',
   })
   isPremium!: boolean;
 

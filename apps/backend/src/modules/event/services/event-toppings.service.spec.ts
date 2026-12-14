@@ -19,7 +19,7 @@ import {
 import { mock } from 'jest-mock-extended';
 import { EventToppingsService } from './event-toppings.service';
 
-// #298, ADR-0037: topping an event; #299, ADR-0038: paying for one more.
+// ADR-0037: topping an event; ADR-0038: paying for one more.
 
 const organizer = new Identity('org', 'jana@example.com', 'Jana', true);
 const now = new Date('2030-01-15T12:00:00Z');
@@ -181,7 +181,7 @@ describe('EventToppingsService', () => {
     expect(repository.getToppedEvents).toHaveBeenCalledWith('org', now);
   });
 
-  describe('paying for one more topping (#299)', () => {
+  describe('paying for one more topping', () => {
     it('starts paying 29 Kč at the gateway, which sends the user back to the event', async () => {
       const { service, repository, gateway } = setup({ used: 3 });
 
@@ -246,7 +246,7 @@ describe('EventToppingsService', () => {
       ).resolves.toEqual(['EVENT_NOT_TOPPABLE']);
     });
 
-    // Review of #340: like buying premium, a closed account starts no payment.
+    // Like buying premium, a closed account starts no payment.
     it('sells none to a blocked or deleted account', async () => {
       const { service, subscriptions, repository } = setup({ used: 3 });
       subscriptions.assertAccountOpen.mockRejectedValue(

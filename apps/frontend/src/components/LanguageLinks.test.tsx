@@ -18,7 +18,7 @@ describe("LanguageLinks", () => {
     expect(screen.getByRole("button", { name: "English" })).toHaveAttribute("lang", "en")
   })
 
-  // #262: a visitor's choice only switches the app (and stays in the browser).
+  // A visitor's choice only switches the app (and stays in the browser).
   it("switches the app for a visitor", async () => {
     const user = userEvent.setup()
     render(<LanguageLinks />)

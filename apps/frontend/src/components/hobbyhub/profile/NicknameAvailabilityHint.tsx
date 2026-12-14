@@ -16,7 +16,7 @@ const TONES = {
 } as const
 
 /**
- * #212: under the nickname field, whether it is free. Always rendered, so a
+ * Under the nickname field, whether it is free. Always rendered, so a
  * screen reader hears each new answer from the live region.
  */
 export function NicknameAvailabilityHint({

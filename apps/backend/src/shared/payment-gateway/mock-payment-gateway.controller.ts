@@ -22,7 +22,7 @@ import { mockPaymentGatewayValidationPipe } from './mock-payment-gateway-validat
 const checkoutNotFound = (): NotFoundException =>
   new NotFoundException('Checkout not found or expired');
 
-// #297, ADR-0032: what a real gateway serves on its own domain, here so the
+// ADR-0032: what a real gateway serves on its own domain, here so the
 // mock has a page to send the user to. No sign-in: the signed session is the
 // proof, and nothing here touches our data; the shop decides the payment
 // only from the signed result the user brings back.

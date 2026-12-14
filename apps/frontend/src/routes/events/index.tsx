@@ -46,7 +46,7 @@ const EventsMap = lazy(() =>
   })),
 )
 
-// The public list offers the ranges of #214 on top of what "Moje akce" has.
+// The public list offers the ranges on top of what "Moje akce" has.
 const EVENT_LIST_FILTER_FIELDS: FiltersSheetField[] = [
   "activity",
   "when",
@@ -62,8 +62,8 @@ export const Route = createFileRoute("/events/")({
   validateSearch: eventsListSearchSchema,
 })
 
-// TODO(F-02.1b #91): `q` is a plain text match; similar spellings ("Brno" ~
-// "Brnoo") need matching by similarity. The place and radius are #261.
+// TODO: `q` is a plain text match; similar spellings ("Brno" ~
+// "Brnoo") need matching by similarity.
 
 // Pages are cut by offset, so an event that moved between two requests can come
 // back on the next page; keep its first appearance.
@@ -73,7 +73,7 @@ const uniqueById = <T extends { id: string }>(items: T[]): T[] => [
 
 // Public: browsing events needs no account. On phones one view at a time, from
 // `lg` the list and the map sit side by side, from `xl` with the filters open
-// in a panel before them (#224). The map takes every pixel the list leaves.
+// in a panel before them. The map takes every pixel the list leaves.
 function EventsPage() {
   const { t } = useTranslation()
   const [view, setView] = useState<EventsView>("list")
@@ -148,7 +148,7 @@ function EventsPage() {
       <AppShell
         shellClassName={cn("lg:h-svh", view === "map" && "max-lg:h-dvh")}
         className={cn(
-          "mx-auto flex w-full max-w-page flex-col gap-6 px-page py-6 md:py-10 lg:min-h-0 lg:overflow-hidden lg:py-6",
+          "mx-auto flex w-full max-w-page flex-col gap-6 px-page py-6 md:py-8 lg:min-h-0 lg:overflow-hidden lg:py-6",
           view === "map" && "max-lg:min-h-0 max-lg:overflow-hidden max-lg:py-4",
         )}
       >

@@ -16,7 +16,7 @@ type EventCareBandProps = {
 }
 
 /**
- * #334: the main organizer comes back to their promoted or topped event and
+ * The main organizer comes back to their promoted or topped event and
  * sees, under its time and place, that it gets extra care: whom the promotion
  * reached (from 5 exactly, below that only "< 5") and that it is first in the
  * lists until it starts. The page renders it for the main organizer only.

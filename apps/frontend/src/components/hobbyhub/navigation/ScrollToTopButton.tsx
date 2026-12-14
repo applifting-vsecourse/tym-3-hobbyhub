@@ -43,7 +43,7 @@ function isPastTarget(targetId: string | undefined): boolean {
 
 /**
  * „Zpět nahoru“: a small ghost icon button for a bar that stays in sight
- * while a long page scrolls (#235: the progress of rating many participants).
+ * while a long page scrolls (the progress of rating many participants).
  * Takes the page back to its top, or to `targetId`. Shown only once the page
  * is scrolled past that place; at it or above it, it hides but keeps its room,
  * so the bar does not jump. Smooth unless the person asks for reduced motion.

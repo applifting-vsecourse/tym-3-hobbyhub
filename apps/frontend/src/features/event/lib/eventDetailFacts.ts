@@ -12,7 +12,7 @@ export function eventState(event: EventDetailData, now: Date): EventState {
   if (event.status === "CANCELLED") return "cancelled"
   if (event.status === "NOT_HELD") return "notHeld"
   if (event.status !== "PUBLISHED" || event.endAt < now) return "finished"
-  // F-06.1: asking to join ends when the event starts.
+  // Asking to join ends when the event starts.
   if (event.startAt <= now) return "started"
   if (event.takenCount >= event.maxParticipants) return "full"
   return "open"
@@ -28,7 +28,7 @@ export function practicalFacts(
   locale: string,
   isPlaceShown: boolean,
 ): EventFact[] {
-  // A public address is shown in full (#218); a hidden one stays vague until approval.
+  // A public address is shown in full; a hidden one stays vague until approval.
   const addressNote =
     event.venueType === "ONLINE"
       ? { label: t("events.detail.linkLabel"), value: t("events.detail.address.online") }

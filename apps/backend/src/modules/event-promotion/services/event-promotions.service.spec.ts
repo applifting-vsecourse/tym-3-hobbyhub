@@ -268,7 +268,7 @@ describe('EventPromotionsService', () => {
     ).rejects.toThrow(NotFoundException);
   });
 
-  describe('over the monthly limit (#334)', () => {
+  describe('over the monthly limit', () => {
     const paidResult = {
       checkoutId: 'chk1',
       reference: 'pay1',

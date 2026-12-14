@@ -1,4 +1,4 @@
-// #239, ADR-0022: an administrator hides an event and brings it back; the
+// ADR-0022: an administrator hides an event and brings it back; the
 // audit log records it in the same transaction, and the database keeps the
 // rules of hiding and of user blocks. Against a real PostgreSQL, on request:
 //   DB_TESTS=1 pnpm backend test event-moderation
@@ -15,7 +15,7 @@ const describeDb = process.env.DB_TESTS ? describe : describe.skip;
 
 const REASON = 'Akce nabízí placené služby.';
 
-describeDb('event moderation in the database (#239)', () => {
+describeDb('event moderation in the database', () => {
   const prisma = new PrismaService();
   const repository = new EventRepository(prisma);
   const now = new Date('2029-12-31T10:00:00Z');

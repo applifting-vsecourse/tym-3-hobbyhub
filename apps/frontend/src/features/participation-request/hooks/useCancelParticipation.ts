@@ -15,9 +15,9 @@ export function useCancelParticipation(onChange?: () => Promise<unknown>) {
     onSettled: () =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: participationRequestKeys.all() }),
-        // The overview (F-06.3) shows the seat as "Odhlášeno" from now on.
+        // The overview shows the seat as "Odhlášeno" from now on.
         queryClient.invalidateQueries({ queryKey: myEventsKeys.all() }),
-        // #215: the landing rows show seats, the viewer's state and the event.
+        // The landing rows show seats, the viewer's state and the event.
         queryClient.invalidateQueries({ queryKey: landingKeys.all() }),
         onChange?.(),
       ]),

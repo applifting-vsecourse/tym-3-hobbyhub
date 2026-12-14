@@ -15,7 +15,7 @@ type PartnerLimitProps = {
 }
 
 /**
- * Limit (#302): today's 20 "Chci hrát spolu" are gone. The deck stops under
+ * Limit: today's 20 "Chci hrát spolu" are gone. The deck stops under
  * a blur, with what premium unlocks and the way to it; tomorrow it goes on.
  */
 export function PartnerLimit({ allowance, premiumBenefits, onOpenOffer }: PartnerLimitProps) {
@@ -24,8 +24,8 @@ export function PartnerLimit({ allowance, premiumBenefits, onOpenOffer }: Partne
   return (
     <div className="relative">
       <BlurredCard />
-      <div className="absolute inset-0 flex items-start justify-center p-3 pt-10">
-        <section className="flex w-full max-w-sm flex-col gap-4 rounded-xl border border-border bg-card p-5 shadow-lg">
+      <div className="absolute inset-0 flex items-start justify-center p-3 pt-8">
+        <section className="flex w-full max-w-sm flex-col gap-4 rounded-xl border border-border bg-card p-4 shadow-lg">
           <div className="flex flex-col gap-1">
             <h2 className="typo-h3 text-foreground">
               {t("partners.limit.title", { count: allowance.likesPerDay })}

@@ -19,7 +19,7 @@ import {
 } from './dto/list-ratings.query';
 import { ratingsValidationPipe } from './ratings-validation.pipe';
 
-// #236, ADR-0027: the signed-in person's own ratings, "Moje hodnocení".
+// ADR-0027: the signed-in person's own ratings, "Moje hodnocení".
 @ApiTags('ratings')
 @Controller('ratings')
 @UseGuards(AuthenticatedUserGuard)

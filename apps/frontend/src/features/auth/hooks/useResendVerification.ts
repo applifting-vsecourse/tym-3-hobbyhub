@@ -8,7 +8,7 @@ import { startResendCooldown } from "@/features/auth/lib/resendCooldown"
 import { currentPath, verifyEmailCallbackUrl } from "@/features/auth/lib/verifyEmailUrl"
 
 /**
- * F-03.2: sends the verification e-mail again; its link leads to `next`, by
+ * Sends the verification e-mail again; its link leads to `next`, by
  * default back to this page.
  */
 export function useResendVerification() {

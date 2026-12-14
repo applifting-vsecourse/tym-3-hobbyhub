@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-// #298, ADR-0037: topping an event. Features do not share schemas, so this
+// ADR-0037: topping an event. Features do not share schemas, so this
 // holds only what the topping views show of an event; zod drops the rest.
 
 export const TOPPING_VIOLATIONS = [
@@ -8,7 +8,7 @@ export const TOPPING_VIOLATIONS = [
   "NO_TOPPING_LEFT",
   "ALREADY_TOPPED",
   "EVENT_NOT_TOPPABLE",
-  // #299: a topping of the month is left, so none is sold.
+  // A topping of the month is left, so none is sold.
   "INCLUDED_TOPPING_LEFT",
 ] as const
 
@@ -29,7 +29,7 @@ export const toppedEventSchema = z.object({
   id: z.string(),
   title: z.string(),
   startAt: z.coerce.date(),
-  /** #299: paid for over the monthly limit, not one the month included. */
+  /** Paid for over the monthly limit, not one the month included. */
   isPaidTopping: z.boolean(),
 })
 
@@ -40,17 +40,15 @@ export const toppingOverviewSchema = z.object({
   allowance: toppingAllowanceSchema.nullable(),
   /** The events the user tops now, soonest first. */
   events: z.array(toppedEventSchema),
-  /** #299, ADR-0038: what one more topping costs once the month's are spent, in haléře. */
+  /** ADR-0038: what one more topping costs once the month's are spent, in haléře. */
   price: z.object({ amount: z.number().int(), currency: z.string() }),
 })
 
 export type ToppingOverview = z.infer<typeof toppingOverviewSchema>
 
-export const toppingRefusalSchema = z.object({
-  violations: z.array(z.enum(TOPPING_VIOLATIONS)).min(1),
-})
+export const toppingViolationSchema = z.enum(TOPPING_VIOLATIONS)
 
-/** #299, ADR-0038: the gateway's page to pay for one more topping on. */
+/** ADR-0038: the gateway's page to pay for one more topping on. */
 export const toppingCheckoutSchema = z.object({ redirectUrl: z.string() })
 
 /**

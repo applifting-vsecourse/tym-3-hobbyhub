@@ -15,7 +15,7 @@ export type StatsParticipant = {
  * Age at the event with the precision of a year: the year of the event (in
  * Prague, where it takes place, so an event at 00:30 on New Year's Day counts
  * in the new year) minus the year of birth. Only the year of birth is known
- * (#174, ADR-0016), so someone whose birthday comes later in that year counts
+ * (ADR-0016), so someone whose birthday comes later in that year counts
  * a year older than they are.
  */
 export const ageAt = (birthYear: number, at: Date): number =>
@@ -45,9 +45,9 @@ const median = (values: number[]): number => {
  * median over both would let them push it onto each registered person in
  * turn (two people of 99, then two of 18, …) and read every age. It rests on
  * the registered participants alone once there are enough of them, the same
- * median as before #320, and on the groups alone until then. The gender split
- * adds both up: taking the groups away leaves the registered people's split,
- * which it showed before #320 too.
+ * median as without groups, and on the groups alone until then. The gender
+ * split adds both up: taking the groups away leaves the registered people's
+ * split.
  *
  * Ages have the precision of a year (see `ageAt`). Everyone else among the
  * taken seats counts as unknown, so the split adds up to the seats.

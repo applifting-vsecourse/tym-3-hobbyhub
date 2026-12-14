@@ -18,12 +18,16 @@ import {
 import { ParticipationRequestsService } from '@/modules/participation-request/services/participation-requests.service';
 import { RatingsService } from '@/modules/rating/services/ratings.service';
 import { Identity } from '@/shared/auth/domain/identity';
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { apiError } from '@/shared/http/api-error';
+import { HttpStatus, Injectable } from '@nestjs/common';
 
-// The same rule between fields as the public list (#177).
+// The same rule between fields as the public list.
 const assertValidFilter = (filter: EventFilter): void => {
-  if (eventListFilterViolations(filter).length > 0) {
-    throw new BadRequestException('dateFrom must not be after dateTo');
+  const violations = eventListFilterViolations(filter);
+  if (violations.length > 0) {
+    throw apiError(HttpStatus.BAD_REQUEST, violations, {
+      message: 'dateFrom must not be after dateTo',
+    });
   }
 };
 
@@ -48,7 +52,7 @@ export class MyEventsService {
     const { items: facts, total } =
       await this.requestsService.getMyApplicationFacts(user, page, filter, now);
     const eventIds = facts.map((entry) => entry.eventId);
-    // #234: the rating rules decide who may still rate, not this overview.
+    // The rating rules decide who may still rate, not this overview.
     const [events, toRate] = await Promise.all([
       this.eventsService.getListItemsByIds(eventIds),
       this.ratingsService.getEventsToRateOrganizer(user, eventIds, now),
@@ -66,7 +70,7 @@ export class MyEventsService {
   }
 
   // One page of the events the person organizes: the ones still on first,
-  // soonest first; then the ones that are over, latest first. #301: only the
+  // soonest first; then the ones that are over, latest first. Only the
   // private ones, when the organizer asks.
   async getHosted(
     user: Identity,
@@ -81,7 +85,7 @@ export class MyEventsService {
       filter,
       now,
     );
-    // #235: the rating rules decide whom the organizer may still rate.
+    // The rating rules decide whom the organizer may still rate.
     const toRate = await this.ratingsService.getParticipantsToRate(
       user,
       items.map(({ id }) => id),
@@ -96,7 +100,7 @@ export class MyEventsService {
     };
   }
 
-  // #231: one page of the person's "Zajímá mě" list: what is still on first,
+  // One page of the person's "Zajímá mě" list: what is still on first,
   // soonest first; then what is over or was called off, latest first. Only
   // events they may still see, which `total` counts too.
   async getInterested(
@@ -116,7 +120,7 @@ export class MyEventsService {
       rows.map((row) => row.eventId),
     );
     const byId = new Map(events.map((event) => [event.id, event]));
-    // #232: only a full event still ahead can be watched, so only those are
+    // Only a full event still ahead can be watched, so only those are
     // asked about (each look reads visibility, blocks and requests); the rules
     // decide the rest.
     const watchable = await this.interestsService.getWatchableEventIds(

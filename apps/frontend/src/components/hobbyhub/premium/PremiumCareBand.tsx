@@ -21,7 +21,7 @@ type PremiumCareBandProps = {
 }
 
 /**
- * Pás péče (#334): what HobbyHub Premium did for the organizer's own event,
+ * Pás péče: what HobbyHub Premium did for the organizer's own event,
  * under its time and place: whom the promotion reached, how long the event is
  * first in the lists. The gold outline and the crown field of `PremiumButton`,
  * so premium looks the same wherever it is; the facts themselves stay in the

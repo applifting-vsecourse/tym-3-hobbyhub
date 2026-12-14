@@ -61,7 +61,7 @@ describe('mapPrismaEventToListItem', () => {
     expect(item).not.toHaveProperty('locationLatitude');
   });
 
-  // #218: a hidden address may be someone's home.
+  // A hidden address may be someone's home.
   it('neither names nor exactly locates a place whose address is hidden', () => {
     const item = mapPrismaEventToListItem(
       anEvent({
@@ -118,7 +118,7 @@ describe('mapPrismaEventToListItem', () => {
     expect(mapPrismaEventToListItem(anEvent({}, 0, null)).level).toBeNull();
   });
 
-  // #224: a row on a large screen says who runs the event and what a seat costs.
+  // A row on a large screen says who runs the event and what a seat costs.
   it('names the organizer, a public group and the contribution', () => {
     const item = mapPrismaEventToListItem({
       ...anEvent({
@@ -264,7 +264,7 @@ describe('EventRepository.getShowableEventById', () => {
       participations: [{ user: { birthYear: 1990, gender: 'MALE' } }],
       externalGroups: [],
     });
-    // #236: two revealed ratings, below what others may see.
+    // Two revealed ratings, below what others may see.
     const $queryRaw = jest
       .fn()
       .mockResolvedValue([{ count: 2, publicAverage: null }]);
@@ -288,7 +288,7 @@ describe('EventRepository.getShowableEventById', () => {
     expect(JSON.stringify(detail)).not.toContain('birthYear');
   });
 
-  // #320, ADR-0039: the groups count in the stats, and stay with the organizers.
+  // ADR-0039: the groups count in the stats, and stay with the organizers.
   it('counts the groups outside the app in the stats, without sending them', async () => {
     const findFirst = jest.fn().mockResolvedValue({
       ...anEvent({ externalOccupiedSpots: 5 } as Partial<Event>),
@@ -323,7 +323,7 @@ describe('EventRepository.getShowableEventById', () => {
     expect(detail).not.toHaveProperty('externalGroups');
   });
 
-  // #218, ADR-0029: the exact address goes to everyone only when the
+  // ADR-0029: the exact address goes to everyone only when the
   // organizer made it public (visibility matrix, "Přesná adresa").
   describe('the exact address', () => {
     const detailOf = async (
@@ -345,7 +345,7 @@ describe('EventRepository.getShowableEventById', () => {
         participations: [],
         externalGroups: [],
       });
-      // #236: the detail also asks for the event's revealed ratings.
+      // The detail also asks for the event's revealed ratings.
       const $queryRaw = jest
         .fn()
         .mockResolvedValue([{ count: 0, publicAverage: null }]);
@@ -461,7 +461,7 @@ describe('EventRepository.getEventFacts', () => {
     participations: [{ userId: 'u1' }],
   };
 
-  // The organizer runs a hidden or private event too (F-05.2).
+  // The organizer runs a hidden or private event too.
   it('reads the event whatever its visibility', async () => {
     const findUnique = jest.fn().mockResolvedValue(row);
     const prisma = { event: { findUnique } } as unknown as PrismaService;
@@ -503,7 +503,7 @@ describe('EventRepository: guarded writes', () => {
     externalOccupiedSpots: 0,
   } as Parameters<EventRepository['updateEvent']>[1];
 
-  // #320: the groups outside the app the event has, and their writes.
+  // The groups outside the app the event has, and their writes.
   const externalGroupsTx = (
     calls: string[],
     stored: { gender: 'MALE' | 'FEMALE'; age: number; count: number }[],
@@ -544,7 +544,7 @@ describe('EventRepository: guarded writes', () => {
           calls.push('write');
           return Promise.resolve({ count });
         }),
-        // #232: the seats before the edit are read under the lock; reading
+        // The seats before the edit are read under the lock; reading
         // the saved event afterwards ends the test.
         findUniqueOrThrow: jest.fn((args: { select?: object }) => {
           if (args.select && 'minParticipants' in args.select) {
@@ -573,7 +573,7 @@ describe('EventRepository: guarded writes', () => {
     expect(calls).toEqual(['lock', 'count', 'seats', 'groups', 'write']);
   });
 
-  // #320: groups sent with an edit replace the event's after the write.
+  // Groups sent with an edit replace the event's after the write.
   it('replaces the groups outside the app after writing an edit', async () => {
     const { calls, repository } = setup(1);
 
@@ -630,7 +630,7 @@ describe('EventRepository: guarded writes', () => {
       const calls: string[] = [];
       const findUniqueOrThrow = jest
         .fn()
-        // #232: the free seats before the write, then the maximum.
+        // The free seats before the write, then the maximum.
         .mockResolvedValueOnce({
           minParticipants: 2,
           maxParticipants: 8,
@@ -676,7 +676,7 @@ describe('EventRepository: guarded writes', () => {
       expect(calls).toEqual(['lock', 'count', 'groups', 'write']);
     });
 
-    // #320: another organizer described more people meanwhile.
+    // Another organizer described more people meanwhile.
     it('refuses fewer seats than the stored groups hold, writing nothing', async () => {
       const { calls, repository } = setupSpots(1, [
         { gender: 'MALE', age: 25, count: 3 },
@@ -695,7 +695,7 @@ describe('EventRepository: guarded writes', () => {
       expect(calls).not.toContain('write');
     });
 
-    // Review of #358: groups alone never undo a number changed meanwhile.
+    // Groups alone never undo a number changed meanwhile.
     it('checks groups sent alone against the seats under the lock and keeps them', async () => {
       const { calls, repository, updateMany } = setupSpots(1);
 

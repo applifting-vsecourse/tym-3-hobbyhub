@@ -300,7 +300,7 @@ export function EventsMap({
                 longitude={pin.longitude}
                 anchor="center"
                 offsetX={pin.offsetX}
-                // #298: a topped event is drawn over the pins around it.
+                // A topped event is drawn over the pins around it.
                 isRaised={event?.isTopped ?? false}
               >
                 <button

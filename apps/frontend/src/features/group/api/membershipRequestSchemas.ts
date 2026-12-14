@@ -19,7 +19,7 @@ export const membershipRuleViolationSchema = z.enum([
   "IS_MEMBER",
   "ALREADY_REQUESTED",
   "REJECTED_BEFORE",
-  // #65: I blocked the owner or an admin, who would never see my request.
+  // I blocked the owner or an admin, who would never see my request.
   "BLOCKED_ADMIN",
 ])
 
@@ -36,7 +36,7 @@ export const membershipRequestSchema = z.object({
   status: membershipRequestStatusSchema,
   message: z.string().nullable(),
   requestedAt: z.coerce.date(),
-  /** The admins' words with an approval or a rejection (#153). */
+  /** The admins' words with an approval or a rejection. */
   decisionMessage: z.string().nullable(),
 })
 
@@ -68,14 +68,14 @@ export const groupMemberSchema = z.object({
 })
 
 /**
- * #225: a member in the list of members, with my friendship to them (`none`
+ * A member in the list of members, with my friendship to them (`none`
  * for me); the same values as the friendship feature's.
  */
 export const groupMemberListItemSchema = groupMemberSchema.extend({
   relation: z.enum(["none", "request_sent", "request_received", "friends"]),
 })
 
-// F-07.7: the applicant's own view of a request. GROUP_CANCELLED is a waiting
+// The applicant's own view of a request. GROUP_CANCELLED is a waiting
 // request on a cancelled group, which nobody will decide any more.
 export const myMembershipRequestStatusSchema = z.enum([
   ...membershipRequestStatusSchema.options,
@@ -108,10 +108,11 @@ export const myMembershipRequestPageSchema = z.object({
   nextCursor: z.string().nullable(),
 })
 
-// The body of a refused request (400); a broken message has no `violations`.
-export const membershipRefusalSchema = z.object({
-  violations: z.array(z.union([membershipRuleViolationSchema, membershipDecisionViolationSchema])),
-})
+// Why the server refuses a request or a decision.
+export const membershipViolationSchema = z.union([
+  membershipRuleViolationSchema,
+  membershipDecisionViolationSchema,
+])
 
 export type MembershipRequest = z.infer<typeof membershipRequestSchema>
 export type MembershipRuleViolation = z.infer<typeof membershipRuleViolationSchema>

@@ -10,7 +10,7 @@ import {
 } from '@nestjs/swagger';
 import { AdminUserEventsResponseDto } from './dto/admin-event.response.dto';
 
-// #238: a person's events in the administration's user detail (visibility
+// A person's events in the administration's user detail (visibility
 // matrix: Superadmin sees the history of participation and organizing). Here
 // rather than in the profile module, which does not know about events.
 @ApiTags('admin')

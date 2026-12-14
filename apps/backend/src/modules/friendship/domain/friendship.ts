@@ -1,11 +1,11 @@
-// #227, ADR-0026: the vocabulary of friendships. Plain TypeScript: no Nest,
+// ADR-0026: the vocabulary of friendships. Plain TypeScript: no Nest,
 // no Prisma, no HTTP.
 
 export const FRIEND_REQUEST_STATUSES = [
   'PENDING',
   'ACCEPTED',
   'REJECTED',
-  // #225: the sender took it back before it was decided.
+  // The sender took it back before it was decided.
   'WITHDRAWN',
 ] as const;
 
@@ -13,8 +13,7 @@ export type FriendRequestStatus = (typeof FRIEND_REQUEST_STATUSES)[number];
 
 /**
  * One person asks another to become friends. A rejected or withdrawn request
- * stays as a record but does not stop a new one between the same two people
- * (#225).
+ * stays as a record but does not stop a new one between the same two people.
  */
 export type FriendRequest = {
   id: string;
@@ -36,8 +35,7 @@ export type FriendPair = {
 };
 
 /**
- * What the user's friends may see of their events (#227 stores it, #226
- * applies it). Both cover approved participations and organized events only,
+ * What the user's friends may see of their events. Both cover approved participations and organized events only,
  * never pending requests, waitlist places or cancelled events.
  */
 export type FriendVisibility = {
@@ -79,7 +77,7 @@ export function friendPairOf(oneId: string, otherId: string): FriendPair {
 }
 
 /**
- * The advisory lock of one pair (#302, ADR-0044). Whatever makes or ends the
+ * The advisory lock of one pair (ADR-0044). Whatever makes or ends the
  * friendship of the two takes it: a match in Najdi parťáka and the block that
  * ends a friendship then never pass each other.
  */
@@ -87,7 +85,7 @@ export const friendPairLockKey = (pair: FriendPair): string =>
   `friend-pair:${pair.userAId}:${pair.userBId}`;
 
 /**
- * Where the viewer stands with another person (#225), as the profile and the
+ * Where the viewer stands with another person, as the profile and the
  * search show it: no relation, I asked, they ask me, we are friends.
  */
 export const FRIEND_RELATIONS = [
@@ -117,13 +115,13 @@ export function relationOf(
     : 'request_received';
 }
 
-// #225: searching people. From 2 characters, so one letter cannot list
+// Searching people. From 2 characters, so one letter cannot list
 // everybody; a page of 20, never a total.
 export const FRIEND_SEARCH_MIN_LENGTH = 2;
 export const FRIEND_SEARCH_MAX_LENGTH = 100;
 export const FRIEND_SEARCH_PAGE_SIZE = 20;
 /**
- * Review of #225: at most this many people per text, 5 pages. Without a cap a
+ * At most this many people per text, 5 pages. Without a cap a
  * two-letter text could be paged through to the end, listing every user;
  * beyond it the person narrows the nickname instead.
  */
@@ -139,7 +137,7 @@ export type FriendSearchResult = {
   name: string;
   image: string | null;
   relation: FriendRelation;
-  /** #303, ADR-0041: the premium badge on the avatar. */
+  /** ADR-0041: the premium badge on the avatar. */
   isPremium: boolean;
 };
 
@@ -154,10 +152,10 @@ export type FriendSearchPage = {
   isCapped: boolean;
 };
 
-// #225: a person may ask the same person again and again (a rejection is
+// A person may ask the same person again and again (a rejection is
 // silent, a request can be withdrawn), so the recipient is told about at most
 // 3 requests from the same sender within an hour; any more arrive silently and
-// wait in the section Přátelé. #228 sends the notification by this rule.
+// wait in the section Přátelé.
 export const FRIEND_REQUEST_NOTIFY_LIMIT = 3;
 export const FRIEND_REQUEST_NOTIFY_WINDOW_MS = 60 * 60 * 1000;
 
@@ -185,7 +183,7 @@ export function friendRequestViolations(
   return senderId === recipientId ? ['SELF_REQUEST'] : [];
 }
 
-// #228: the requests waiting for the recipient's decision, newest first, a
+// The requests waiting for the recipient's decision, newest first, a
 // page of 20 at a time. The total is the number on the tab „Žádosti“.
 export const RECEIVED_FRIEND_REQUESTS_PAGE_SIZE = 20;
 
@@ -212,7 +210,7 @@ export type ReceivedFriendRequestPage = {
   nextOffset: number | null;
 };
 
-// #226: the list of my friends, a page of 20 at a time, newest friendship
+// The list of my friends, a page of 20 at a time, newest friendship
 // first unless I pick another order.
 export const FRIENDS_PAGE_SIZE = 20;
 
@@ -248,7 +246,7 @@ export type FriendPage = {
 };
 
 /**
- * #226: which of a friend's events, by when they happen. Upcoming ones (not
+ * Which of a friend's events, by when they happen. Upcoming ones (not
  * over yet) follow „Přátelé vidí moje budoucí akce“, past ones (over) „Přátelé
  * vidí moji historii akcí“.
  */

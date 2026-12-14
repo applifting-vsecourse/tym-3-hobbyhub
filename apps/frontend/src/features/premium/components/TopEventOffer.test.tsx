@@ -33,7 +33,7 @@ afterEach(() => {
   sessionStorage.clear()
 })
 
-describe("TopEventOffer (#298, #303)", () => {
+describe("TopEventOffer", () => {
   it("offers premium with the same sheet as promoting, and comes back to topping", async () => {
     const user = userEvent.setup()
     vi.stubGlobal(

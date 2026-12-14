@@ -2,8 +2,8 @@ import { GroupInvitationsService } from '@/modules/group-invitation/services/gro
 import { User } from '@/shared/auth/decorators/user.decorator';
 import { Identity } from '@/shared/auth/domain/identity';
 import { AuthenticatedUserGuard } from '@/shared/auth/guards/authenticated-user.guard';
+import { apiError } from '@/shared/http/api-error';
 import {
-  BadRequestException,
   Body,
   Controller,
   Get,
@@ -25,7 +25,7 @@ import { MyGroupInvitationResponseDto } from './dto/my-group-invitation.response
 import { groupInvitationsValidationPipe } from './group-invitations-validation.pipe';
 import { ApiGroupInvite, GroupInvite } from './group-invite.decorator';
 
-// #296, ADR-0048: an admin of a group (ADR-0007) invites one person by
+// ADR-0048: an admin of a group (ADR-0007) invites one person by
 // e-mail; the invited person accepts or declines on the group's page.
 @ApiTags('group-invitations')
 @Controller('groups/:groupId/invitations')
@@ -67,7 +67,9 @@ export class GroupInvitationsController {
     @Body() body: InviteToGroupDto,
   ): Promise<void> {
     if (body.userId !== undefined && body.email !== undefined) {
-      throw new BadRequestException(['Give either userId or email, not both']);
+      throw apiError(HttpStatus.BAD_REQUEST, ['USER_ID_OR_EMAIL'], {
+        message: 'Give either userId or email, not both',
+      });
     }
     await this.service.invite(
       user,

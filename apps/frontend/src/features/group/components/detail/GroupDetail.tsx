@@ -16,16 +16,16 @@ type GroupDetailProps = {
   activityLabel: string
   /** The membership panel: ask to join, the pending request, or membership. */
   membershipPanel: ReactNode
-  /** For the group's admins only (F-07.3): the way to the requests. */
+  /** For the group's admins only: the way to the requests. */
   adminPanel?: ReactNode
-  /** For the group's members only (F-07.3): the members. */
+  /** For the group's members only: the members. */
   membersPreview?: ReactNode
-  /** Akce skupiny (F-07.2); the event feature owns the list. */
+  /** Akce skupiny; the event feature owns the list. */
   events?: ReactNode
 }
 
 /**
- * Public group detail (F-02.5): what a visitor needs to decide about joining.
+ * Public group detail: what a visitor needs to decide about joining.
  * Everyone sees the member count; only the group's members see the members.
  */
 export function GroupDetail({
@@ -40,7 +40,7 @@ export function GroupDetail({
   const isWide = useMediaQuery(WIDE_QUERY)
 
   return (
-    // From `xl` the page is wider (#224): the side panel gets more room, the
+    // From `xl` the page is wider: the side panel gets more room, the
     // description keeps its line length.
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-x-8 xl:grid-cols-[minmax(0,1fr)_24rem] xl:gap-x-12">
       <header className="flex flex-col gap-2">

@@ -22,7 +22,7 @@ const renderUsage = (usage: object) => {
 
 const base = { limit: 3, paidRemaining: 3, periodEndsAt: "2030-02-01T12:00:00.000Z" }
 
-describe("EventPromotionUsage (#300)", () => {
+describe("EventPromotionUsage", () => {
   beforeEach(() => vi.clearAllMocks())
 
   it("says what is left and leads to the promoted events", async () => {
@@ -35,7 +35,7 @@ describe("EventPromotionUsage (#300)", () => {
           eventTitle: "Malá kopaná",
           promotedAt: "2030-01-10T12:00:00.000Z",
           recipients: { size: "COUNTED", count: 7 },
-          // #334: bought over the monthly limit.
+          // Bought over the monthly limit.
           isPaid: true,
         },
         {

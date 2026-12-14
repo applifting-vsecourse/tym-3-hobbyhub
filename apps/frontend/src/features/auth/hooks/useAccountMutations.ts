@@ -23,7 +23,7 @@ const saveFile = (blob: Blob, name: string) => {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-/** #307: downloads the person's own data as `hobbyhub-data-<date>.zip`. */
+/** Downloads the person's own data as `hobbyhub-data-<date>.zip`. */
 export function useDownloadAccountData() {
   return useMutation({
     mutationFn: async () => {
@@ -35,7 +35,7 @@ export function useDownloadAccountData() {
 }
 
 /**
- * #307, ADR-0036: deletes the account. The server ends every session with
+ * ADR-0036: deletes the account. The server ends every session with
  * it, so afterwards the app forgets everything it cached, as after signing
  * out, and goes home.
  */

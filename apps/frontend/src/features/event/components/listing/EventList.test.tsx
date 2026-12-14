@@ -76,7 +76,7 @@ describe("EventList", () => {
     expect(screen.getByText("chybí 1")).toBeInTheDocument()
   })
 
-  // #298: topping is paid promotion, marked with the same crown.
+  // Topping is paid promotion, marked with the same crown.
   it("marks a topped event as promoted, and only that one", () => {
     render(
       <EventList
@@ -90,7 +90,7 @@ describe("EventList", () => {
     expect(screen.getAllByText("Propagovaná akce")).toHaveLength(1)
   })
 
-  // #224: on a large screen the row also says who runs the event and what it costs.
+  // On a large screen the row also says who runs the event and what it costs.
   it("says who runs the event and what a seat costs", () => {
     render(
       <EventList
@@ -112,7 +112,7 @@ describe("EventList", () => {
     expect(screen.getByText("Pořádá Florbal Kobylisy · 80 Kč")).toBeInTheDocument()
   })
 
-  // #300: paid promotion is labelled wherever the event is listed (visibility matrix).
+  // Paid promotion is labelled wherever the event is listed (visibility matrix).
   it("marks a promoted event with a crown after its title, and only that one", () => {
     render(
       <EventList

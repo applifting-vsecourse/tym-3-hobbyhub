@@ -41,7 +41,7 @@ export function Usage({ usage }: { usage: PromotionUsage }) {
                       recipients.size === "COUNTED"
                         ? t("eventPromotion.usage.invited", { number: recipients.count })
                         : t("eventPromotion.usage.invitedFew"),
-                      // #334: bought over the monthly limit.
+                      // Bought over the monthly limit.
                       ...(isPaid ? [t("eventPromotion.usage.paid")] : []),
                     ].join(" · ")}
                   </span>

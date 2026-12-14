@@ -13,7 +13,7 @@ import {
 const OPTIONS = [undefined, ...NOTIFICATION_KINDS] as const
 
 /**
- * Vše · Přihlášky · Akce · Skupiny · Ostatní (#175) — links, because the
+ * Vše · Přihlášky · Akce · Skupiny · Ostatní — links, because the
  * filter lives in the URL, drawn as the kit's filter chips.
  */
 export function NotificationKindFilter({ active }: { active: NotificationKind | undefined }) {

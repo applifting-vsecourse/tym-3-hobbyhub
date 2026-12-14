@@ -51,7 +51,7 @@ describe('CreateEventDto', () => {
       expect(dto.endAt).toEqual(new Date(validBody.endAt));
     });
 
-    it('is public unless the organizer says private (#301)', async () => {
+    it('is public unless the organizer says private', async () => {
       await expect(validate(validBody)).resolves.toMatchObject({
         visibility: 'PUBLIC',
       });
@@ -131,7 +131,7 @@ describe('CreateEventDto', () => {
       },
     );
 
-    // #218, ADR-0029: a new event is at a place; the organizer only says who
+    // ADR-0029: a new event is at a place; the organizer only says who
     // sees its exact address. ONLINE waits for the PO (ADR-0006).
     it('refuses a kind of venue, online or not', async () => {
       for (const venueType of ['ONLINE', 'PLACE', 'PUBLIC_VENUE']) {
@@ -199,7 +199,7 @@ describe('CreateEventDto', () => {
       ['a fractional number of people', { minParticipants: 7.5 }],
       ['a minimum of zero', { minParticipants: 0 }],
       ['negative occupied seats', { externalOccupiedSpots: -1 }],
-      // #320: the groups outside the app, one field at a time.
+      // The groups outside the app, one field at a time.
       ['groups that are not a list', { externalGroups: 'muži' }],
       ['a group without a gender', { externalGroups: [{ age: 25, count: 3 }] }],
       [
@@ -249,7 +249,7 @@ describe('CreateEventDto', () => {
       ).rejects.toBeInstanceOf(BadRequestException);
     });
 
-    // #320, ADR-0039: whether they fit into the seats is the service's rule.
+    // ADR-0039: whether they fit into the seats is the service's rule.
     it('takes groups of people outside the app, and none', async () => {
       const externalGroups = [
         { gender: 'MALE', age: 18, count: 3 },

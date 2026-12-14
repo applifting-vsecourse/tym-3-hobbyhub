@@ -22,13 +22,12 @@ type MembershipRequestSheetProps = {
   groupId: string
   /** What the admins will see of the applicant. */
   applicant: ApplicantProfile
-  /** Which step is open; null when the sheet is closed. */
   step: MembershipSheetStep | null
   onStepChange: (step: MembershipSheetStep | null) => void
 }
 
 /**
- * Žádost o členství (F-07.3): ask with an optional message, see it sent, and
+ * Žádost o členství: ask with an optional message, see it sent, and
  * confirm withdrawing it. The page owns the sheet, so it stays open while the
  * membership panel under it switches to the pending request.
  */

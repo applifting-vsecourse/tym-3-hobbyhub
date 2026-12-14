@@ -9,7 +9,7 @@ const validateAs =
   (value: Record<string, unknown>): Promise<T> =>
     adminValidationPipe.transform(value, { type, metatype }) as Promise<T>;
 
-// #240, #73, ADR-0023: what the queue's endpoints take.
+// ADR-0023: what the queue's endpoints take.
 
 describe('AdminReportListQuery', () => {
   const validate = validateAs(AdminReportListQuery, 'query');

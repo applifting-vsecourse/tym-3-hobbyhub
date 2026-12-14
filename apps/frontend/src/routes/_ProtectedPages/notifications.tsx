@@ -11,8 +11,8 @@ export const Route = createFileRoute("/_ProtectedPages/notifications")({
   validateSearch: notificationsSearchSchema,
 })
 
-// All of the signed-in user's notifications (#152), where the bell's
-// "Zobrazit vše" leads: new and read apart, filtered by kind (#175).
+// All of the signed-in user's notifications, where the bell's
+// "Zobrazit vše" leads: new and read apart, filtered by kind.
 function NotificationsPage() {
   const { t } = useTranslation()
   const { kind } = Route.useSearch()

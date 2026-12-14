@@ -1,4 +1,4 @@
-// #212: the nickname is unique (ADR-0025). BetterAuth's username plugin keeps
+// The nickname is unique (ADR-0025). BetterAuth's username plugin keeps
 // it in two columns: `username`, lower-cased, which the unique index compares,
 // and `displayUsername`, as the user typed it. `name` is always a copy of
 // `displayUsername`, so the rest of the app shows the nickname as before.

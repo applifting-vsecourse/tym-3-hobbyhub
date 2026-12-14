@@ -9,7 +9,7 @@ export class CheckoutResponseDto {
   redirectUrl!: string;
 }
 
-// #297, ADR-0032: the signed result the gateway sent back with the user.
+// ADR-0032: the signed result the gateway sent back with the user.
 export class CompleteCheckoutDto {
   @ApiProperty({ description: 'The `checkout` parameter of the return URL' })
   @IsString()

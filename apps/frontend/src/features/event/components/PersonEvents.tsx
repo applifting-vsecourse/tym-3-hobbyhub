@@ -9,7 +9,7 @@ import { PersonEventList } from "@/features/event/components/PersonEvents/Person
 import type { PersonEventsProps } from "@/features/event/components/PersonEvents/personEventsProps"
 
 /**
- * Akce (#226) on a friend's profile: their upcoming events and the past ones,
+ * Akce on a friend's profile: their upcoming events and the past ones,
  * each part only when they let friends see it. Two tabs when both are there;
  * 10 at a time with "Načíst další".
  */

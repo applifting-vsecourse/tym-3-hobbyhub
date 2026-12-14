@@ -46,13 +46,13 @@ describe("PublicProfileView", () => {
 
   it("leaves out empty parts instead of showing blanks", async () => {
     await renderProfile({ bio: null, interests: [] })
-    // #236: the ratings always say something, "Zatím málo hodnocení" at worst.
+    // The ratings always say something, "Zatím málo hodnocení" at worst.
     expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual([
       "Hodnocení",
     ])
   })
 
-  // #234: the ratings behind the score are the owner's alone.
+  // The ratings behind the score are the owner's alone.
   it("does not lead to anyone's ratings", async () => {
     await renderProfile()
     expect(screen.queryByRole("link", { name: /hodnocení/i })).toBeNull()

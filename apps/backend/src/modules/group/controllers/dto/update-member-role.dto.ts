@@ -5,7 +5,7 @@ import {
 import { ApiProperty } from '@nestjs/swagger';
 import { IsIn } from 'class-validator';
 
-// F-07.3b: the owner names (ADMIN) or demotes (MEMBER) an admin. OWNER is
+// The owner names (ADMIN) or demotes (MEMBER) an admin. OWNER is
 // handed over by POST /groups/:id/ownership, never set here.
 export class UpdateMemberRoleDto {
   @ApiProperty({ enum: ASSIGNABLE_GROUP_ROLES })

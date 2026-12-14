@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next"
 
 import { ROUTES } from "@/app/routes"
 import { ActivityAvatar } from "@/components/hobbyhub/profile/ActivityAvatar"
+import { ActivityAvatarGroup } from "@/components/hobbyhub/profile/ActivityAvatarGroup"
 import { StatusBadge } from "@/components/hobbyhub/StatusBadge"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -39,22 +40,12 @@ const STEPS: { key: "find" | "join" | "crew"; picture: ReactNode }[] = [
   },
   {
     key: "crew",
-    picture: (
-      <span className="flex -space-x-1.5">
-        {(["fotbalista", "bezec", "florbalista", "tenistka"] as const).map((kind) => (
-          <ActivityAvatar
-            key={kind}
-            avatar={kind}
-            size="sm"
-          />
-        ))}
-      </span>
-    ),
+    picture: <ActivityAvatarGroup avatars={["fotbalista", "bezec", "florbalista", "tenistka"]} />,
   },
 ]
 
 /**
- * "Jak to funguje" (#215): a stop in the middle of the page. Framed by a solid
+ * "Jak to funguje": a stop in the middle of the page. Framed by a solid
  * `primary` line (the dashed one is the invitation to groups): the heading,
  * one sentence and the way to the events on the left, the three steps on one
  * dashed line on the right, the event first and the crew as what comes of it.
@@ -66,7 +57,7 @@ export function HowItWorks({ className, style }: { className?: string; style?: C
     <section
       aria-labelledby="how-heading"
       className={cn(
-        "grid gap-8 rounded-xl border-2 border-primary px-5 py-8 md:p-12 lg:grid-cols-[1fr_1.4fr] lg:items-center lg:gap-16",
+        "grid gap-8 rounded-xl border-2 border-primary px-6 py-8 md:p-12 lg:grid-cols-[1fr_1.4fr] lg:items-center lg:gap-16",
         className,
       )}
       style={style}

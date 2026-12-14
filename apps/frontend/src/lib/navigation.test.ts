@@ -14,7 +14,7 @@ describe("navSectionForPath", () => {
     expect(navSectionForPath(pathname)).toBe(section)
   })
 
-  // Profil is in the avatar menu, not a section of the navigation (#227).
+  // Profil is in the avatar menu, not a section of the navigation.
   it.each(["/", "/terms", "/login", "/eventsy", "/profile", "/profile/edit"])(
     "%s highlights nothing",
     (pathname) => {

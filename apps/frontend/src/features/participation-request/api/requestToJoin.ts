@@ -1,9 +1,10 @@
-import { api, HTTPError } from "@/lib/api-client"
+import { api } from "@/lib/api-client"
+import { refusalOf } from "@/lib/apiError"
 import { withInvite } from "@/lib/eventInvite"
 
 import {
+  joinRuleViolationSchema,
   participationRequestSchema,
-  refusalSchema,
   type JoinRuleViolation,
   type ParticipationRequest,
   type RequestToJoinInput,
@@ -28,12 +29,8 @@ export async function requestToJoin({
       .json()
     return participationRequestSchema.parse(json)
   } catch (error) {
-    // ky has already read the body into `error.data`; the response itself can
-    // no longer be read.
-    if (error instanceof HTTPError && error.response.status === 400) {
-      const refusal = refusalSchema.safeParse(error.data)
-      if (refusal.success) throw new JoinRefusedError(refusal.data.violations)
-    }
+    const violations = refusalOf(error, joinRuleViolationSchema)
+    if (violations) throw new JoinRefusedError(violations)
     throw error
   }
 }

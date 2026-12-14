@@ -50,7 +50,7 @@ type CancelParticipationFormProps = {
 }
 
 /**
- * Zrušení účasti (F-06.4): the rule, and the required message to the
+ * Zrušení účasti: the rule, and the required message to the
  * organizers. The sheet around it holds the buttons.
  */
 export function CancelParticipationForm({

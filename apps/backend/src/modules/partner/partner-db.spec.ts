@@ -1,4 +1,4 @@
-// #302, ADR-0044: the deck and the swipes against a real PostgreSQL: who is in
+// ADR-0044: the deck and the swipes against a real PostgreSQL: who is in
 // the deck, in what order, a like back making friends, and the daily limit
 // under concurrent requests. On request:
 //   DB_TESTS=1 pnpm backend test partner-db
@@ -18,7 +18,7 @@ const DAY = 24 * 60 * 60 * 1000;
 // Prague; a degree of latitude is about 111 km.
 const prague = { latitude: 50.08, longitude: 14.42 };
 
-describeDb('Najdi parťáka in the database (#302)', () => {
+describeDb('Najdi parťáka in the database', () => {
   const prisma = new PrismaService();
   const repository = new PartnerRepository(prisma);
   const now = new Date('2030-01-15T12:00:00Z');
@@ -128,7 +128,7 @@ describeDb('Najdi parťáka in the database (#302)', () => {
     expect(await deckOf(me)).toEqual([farBoth, nearerOne, nearOne]);
   });
 
-  // Review of #302: the order says no more of the distance than the card,
+  // The order says no more of the distance than the card,
   // so inside one band it does not follow the km.
   it('orders people in the same band without regard to the exact distance', async () => {
     const me = await aPerson(0, [climbing]);
@@ -237,7 +237,7 @@ describeDb('Najdi parťáka in the database (#302)', () => {
     ).toEqual({ status: 'ACCEPTED' });
   });
 
-  // Review of #302: a block or a switch-off between the deck and the swipe.
+  // A block or a switch-off between the deck and the swipe.
   it('makes no friends when the person left the deck meanwhile', async () => {
     const me = await aPerson(0, [climbing]);
     const tomas = await aPerson(1, [climbing]);
