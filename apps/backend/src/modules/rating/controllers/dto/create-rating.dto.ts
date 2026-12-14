@@ -12,7 +12,7 @@ import { IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
 const trimToUndefined = ({ value }: { value: unknown }): unknown =>
   typeof value === 'string' ? value.trim() || undefined : value;
 
-// #236: who rates comes from the session and who is rated from the route,
+// Who rates comes from the session and who is rated from the route,
 // so the body holds only what the author says.
 export class CreateRatingDto {
   @ApiProperty({

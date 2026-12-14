@@ -98,7 +98,6 @@ describe("Participants", () => {
     })
   })
 
-  // F-06.4.
   it("lists who gave their seat back, with their words and a new request", async () => {
     answer({
       CANCELLED: {

@@ -51,7 +51,7 @@ describe('UpdatePrivateDetailsDto', () => {
     ).resolves.toBeDefined();
   });
 
-  // #227: the switches come in the same request, alone or with the details.
+  // The switches come in the same request, alone or with the details.
   it.each([
     [{ friendsSeeEventHistory: false, friendsSeeUpcomingEvents: true }],
     [

@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
-import { HTTPError } from "@/lib/api-client"
+import { isRefusedFor } from "@/lib/apiError"
 
 import { ReportRefusedError } from "@/features/report/api/fileReport"
 import type { ReportTarget } from "@/features/report/api/reportSchemas"
@@ -17,10 +17,10 @@ type ReportActionProps = {
   readonly target: ReportTarget
   /** The event's title or the person's name, for the sheet. */
   readonly targetName: string
-  /** The invite link a private event was opened with (#301). */
+  /** The invite link a private event was opened with. */
   readonly invite?: string
   /**
-   * Opened from elsewhere (a menu, #302): no button of its own, the caller
+   * Opened from elsewhere (a menu): no button of its own, the caller
    * opens and closes the sheet and hears when the report went through.
    */
   readonly sheet?: {
@@ -37,14 +37,14 @@ function errorMessageOf(t: TFunction, error: unknown): string {
     if (error.violations.includes("UNKNOWN_REASON")) return t("reports.errors.unknownReason")
     return t("reports.errors.notAllowed")
   }
-  if (error instanceof HTTPError && error.response.status === 404) {
+  if (isRefusedFor(error, "NOT_FOUND")) {
     return t("reports.errors.notFound")
   }
   return t("reports.errors.failed")
 }
 
 /**
- * #240, ADR-0023: "Nahlásit" under an event or on a person's profile. The
+ * ADR-0023: "Nahlásit" under an event or on a person's profile. The
  * page shows it only to a signed-in person who may report the target; the
  * server decides again.
  */

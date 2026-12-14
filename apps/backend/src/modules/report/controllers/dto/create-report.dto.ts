@@ -12,7 +12,7 @@ import { IsIn, IsNotEmpty, IsString } from 'class-validator';
 const trim = ({ value }: { value: unknown }): unknown =>
   typeof value === 'string' ? value.trim() : value;
 
-// #240, ADR-0023: what a user reports and why. Who reports comes from the
+// ADR-0023: what a user reports and why. Who reports comes from the
 // session, never from the body.
 export class CreateReportDto {
   @ApiProperty({

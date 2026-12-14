@@ -11,7 +11,7 @@ export const betterAuthCoreConfig: BetterAuthOptions = {
     // Checked by the server whatever the form says; the same limit as the
     // frontend's sign-up schema. Answers with PASSWORD_TOO_SHORT.
     minPasswordLength: 8,
-    // F-03.5: the link from the e-mail works for an hour, once; setting a new
+    // The link from the e-mail works for an hour, once; setting a new
     // password signs the account out everywhere (the sign-in that follows is
     // the person's own).
     resetPasswordTokenExpiresIn: 60 * 60,
@@ -19,16 +19,16 @@ export const betterAuthCoreConfig: BetterAuthOptions = {
   },
   user: {
     additionalFields: {
-      // F-03.1. Required at sign-up by the registration hook, nullable in the
+      // Required at sign-up by the registration hook, nullable in the
       // database for accounts created another way (later Google).
-      // Never returned: they only feed aggregated statistics (F-06.7).
+      // Never returned: they only feed aggregated statistics.
       gender: {
         type: 'string',
         required: false,
         input: true,
         returned: false,
       },
-      // #174: the year only, never the full date (ADR-0016).
+      // The year only, never the full date (ADR-0016).
       birthYear: {
         type: 'number',
         required: false,
@@ -54,14 +54,14 @@ export const betterAuthCoreConfig: BetterAuthOptions = {
         input: false,
         returned: false,
       },
-      // #2: the privacy policy shown at sign-up, at `termsAcceptedAt`.
+      // The privacy policy shown at sign-up, at `termsAcceptedAt`.
       privacyVersion: {
         type: 'string',
         required: false,
         input: false,
         returned: false,
       },
-      // #262: CS or EN, checked by the registration hook. Returned with the
+      // CS or EN, checked by the registration hook. Returned with the
       // session, so the app speaks the account's language from the first
       // page after sign-in. Changed only through PUT /api/profile/language.
       preferredLanguage: {
@@ -72,7 +72,7 @@ export const betterAuthCoreConfig: BetterAuthOptions = {
       },
     },
   },
-  // F-03.4: repeated failed sign-ins are cut off by the auth service itself.
+  // Repeated failed sign-ins are cut off by the auth service itself.
   // Kept in the database so the count survives restarts and is shared
   // between instances; on in every environment, not only production.
   rateLimit: {
@@ -80,22 +80,22 @@ export const betterAuthCoreConfig: BetterAuthOptions = {
     storage: 'database',
     customRules: {
       '/sign-in/email': { window: 15 * 60, max: 5 },
-      // F-03.2: the once-a-minute wait is kept per address around the send
+      // The once-a-minute wait is kept per address around the send
       // itself (verification/send-once-a-minute.ts); this is only the coarse
       // cap on top, per IP (or one shared bucket where no IP is known),
       // against mail bombing.
       '/send-verification-email': { window: 60, max: 30 },
-      // F-03.5: same idea for the reset e-mail (once a minute per address
+      // Same idea for the reset e-mail (once a minute per address
       // around the send, coarse cap per IP here) and a cap on guessing tokens.
       '/request-password-reset': { window: 60, max: 30 },
       '/reset-password': { window: 15 * 60, max: 10 },
-      // #212: the forms ask while the nickname is typed (with a pause), so
+      // The forms ask while the nickname is typed (with a pause), so
       // there is room for a few dozen checks a minute per IP, not for walking
       // through every nickname.
       '/is-username-available': { window: 60, max: 60 },
     },
   },
-  // #212: the nickname (ADR-0025). The plugin keeps it lower-cased in
+  // The nickname (ADR-0025). The plugin keeps it lower-cased in
   // `username`, which is unique, and as typed in `displayUsername`; its default
   // pattern (a-z, 0-9, "_" and ".") is the one the app uses.
   plugins: [

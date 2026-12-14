@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-/** #65: someone the signed-in user blocked, for their settings. */
+/** Someone the signed-in user blocked, for their settings. */
 export const blockedUserSchema = z.object({
   id: z.string(),
   name: z.string(),

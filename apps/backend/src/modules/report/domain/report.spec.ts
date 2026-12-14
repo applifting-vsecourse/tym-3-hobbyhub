@@ -7,7 +7,7 @@ import {
   statusesOf,
 } from './report';
 
-// #240, ADR-0023.
+// ADR-0023.
 
 describe('reportRuleViolations', () => {
   it('lets a user report someone else', () => {

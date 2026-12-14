@@ -1,4 +1,4 @@
-// #240, ADR-0010, ADR-0023: a user reports an event or another user; a report
+// ADR-0010, ADR-0023: a user reports an event or another user; a report
 // of a user asks for the two to be blocked from each other. Only the
 // administration sees reports; it works through them in a queue.
 

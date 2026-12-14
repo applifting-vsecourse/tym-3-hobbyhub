@@ -1,4 +1,4 @@
-// The rules of the group lists (F-07.8) against a real PostgreSQL, because
+// The rules of the group lists against a real PostgreSQL, because
 // they are `where` conditions in Prisma: which groups a stranger may find and
 // how the cursor pages them. Like group-schema.spec.ts it only runs on request:
 //   DB_TESTS=1 pnpm backend test group-list

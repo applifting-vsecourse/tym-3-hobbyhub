@@ -8,7 +8,7 @@ import { useSession } from "@/features/auth/hooks/useSession"
 import { AuthError } from "@/features/auth/lib/authErrors"
 
 /**
- * F-03.5: a signed-in person changes the password the same way as one who
+ * A signed-in person changes the password the same way as one who
  * forgot it: through the link in an e-mail, no old password asked.
  */
 export function ChangePassword() {

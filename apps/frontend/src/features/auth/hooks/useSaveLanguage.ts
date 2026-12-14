@@ -8,7 +8,7 @@ import type { Session } from "@/features/auth/api/authSessionQueryOptions"
 import { updateLanguage } from "@/features/auth/api/languageRequests"
 
 /**
- * #262: a signed-in user's language goes to the account first and the app
+ * A signed-in user's language goes to the account first and the app
  * switches only once it is saved, so a failed save leaves everything as it was.
  */
 export function useSaveLanguage() {

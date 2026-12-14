@@ -75,8 +75,7 @@ export class EventResponseDto {
   venueType!: Event['venueType'];
 
   @ApiProperty({
-    description:
-      'Whether everyone who sees the event sees its exact address (#218)',
+    description: 'Whether everyone who sees the event sees its exact address',
   })
   isAddressPublic!: boolean;
 
@@ -104,7 +103,7 @@ export class EventResponseDto {
   @ApiProperty({
     type: [ExternalGroupDto],
     description:
-      'Who the people outside the app are, as the organizer described them (#320); organizers only',
+      'Who the people outside the app are, as the organizer described them; organizers only',
   })
   externalGroups!: ExternalGroupDto[];
 
@@ -201,7 +200,7 @@ export class EventResponseDto {
   }
 }
 
-// F-06.5: only for the organizers and the approved participants of an event.
+// Only for the organizers and the approved participants of an event.
 export class ParticipantEventInfoResponseDto {
   @ApiProperty({ enum: VENUE_TYPES })
   venueType!: ParticipantEventInfo['venueType'];

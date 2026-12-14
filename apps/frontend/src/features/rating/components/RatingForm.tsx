@@ -48,7 +48,7 @@ type RatingFormProps = {
 }
 
 /**
- * One rating (#234, #235): 1–5 stars and an optional comment. A sent rating is
+ * One rating: 1–5 stars and an optional comment. A sent rating is
  * final, so the form says so next to its button instead of asking twice.
  * Whoever uses it sends the rating and says why it was refused.
  */

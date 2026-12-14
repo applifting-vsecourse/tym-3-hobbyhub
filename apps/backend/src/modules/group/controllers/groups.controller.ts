@@ -100,7 +100,7 @@ export class GroupsController {
     );
   }
 
-  // F-07.8: open to visitors too; a signed-in user does not see their own
+  // Open to visitors too; a signed-in user does not see their own
   // groups here.
   @Get('discover')
   @UseGuards(OptionalUserGuard)
@@ -133,7 +133,7 @@ export class GroupsController {
     );
   }
 
-  // Public detail (F-02.5): a visitor needs no account. It shows the member
+  // Public detail: a visitor needs no account. It shows the member
   // count, never the members.
   @Get(':id')
   @UseGuards(OptionalUserGuard)
@@ -148,7 +148,7 @@ export class GroupsController {
     return GroupResponseDto.fromDomain(group);
   }
 
-  // #305: groups like this one, under the detail. Open to visitors; whoever
+  // Groups like this one, under the detail. Open to visitors; whoever
   // may not see the group gets the same 404 as the detail.
   @Get(':id/similar')
   @UseGuards(OptionalUserGuard)
@@ -227,7 +227,7 @@ export class GroupsController {
     );
   }
 
-  // F-07.3b member management. ADR-0007 decides who may do what to whom;
+  // Member management. ADR-0007 decides who may do what to whom;
   // a member without the right gets 403, anyone outside the group 404.
   @Patch(':id/members/:userId')
   @UseGuards(AuthenticatedUserGuard)

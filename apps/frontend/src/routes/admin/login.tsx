@@ -11,7 +11,7 @@ import { adminSessionQueryOptions } from "@/features/admin/api/adminSessionQuery
 import { AdminAuthError, useAdminSignIn } from "@/features/admin/hooks/useAdminSignIn"
 import { SignInForm, type SignInFormValues } from "@/features/auth/components/SignInForm"
 
-// ADR-0010, #238: the administrators' own sign-in, not the users' one.
+// ADR-0010: the administrators' own sign-in, not the users' one.
 export const Route = createFileRoute("/admin/login")({
   component: AdminLoginPage,
   loader: async ({ context }) => {

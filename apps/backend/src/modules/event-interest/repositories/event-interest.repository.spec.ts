@@ -1,4 +1,4 @@
-// The "Zajímá mě" list (#231) against a real PostgreSQL: the uniqueness that
+// The "Zajímá mě" list against a real PostgreSQL: the uniqueness that
 // keeps a double tap to one row, and the SQL that leaves out what the person
 // may no longer see. Like the schema specs it only runs on request:
 //   DB_TESTS=1 pnpm backend test event-interest.repository
@@ -144,7 +144,7 @@ describeDb('EventInterestRepository', () => {
     });
   });
 
-  // #232: watching is a column of the saved row.
+  // Watching is a column of the saved row.
   it('saves the event when watching starts, keeps it when it stops', async () => {
     const [organizer, me, activity] = await Promise.all([
       aUser(),
@@ -187,7 +187,7 @@ describeDb('EventInterestRepository', () => {
     });
   });
 
-  // #232: whom the event module tells about a free seat: only who could
+  // Whom the event module tells about a free seat: only who could
   // still ask for it. A waiting or rejected request (ADR-0013) leaves the
   // watcher out even if the flag stayed on.
   it('finds the people watching who have no seat and no request', async () => {

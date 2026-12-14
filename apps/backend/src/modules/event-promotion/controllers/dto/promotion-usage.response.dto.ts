@@ -18,7 +18,7 @@ class UsedPromotionDto {
   @ApiProperty({ type: PromotionRecipientsDto })
   recipients!: PromotionRecipientsDto;
 
-  @ApiProperty({ description: '#334: paid for over the monthly limit' })
+  @ApiProperty({ description: 'Paid for over the monthly limit' })
   isPaid!: boolean;
 
   static fromDomain(promotion: UsedPromotion): UsedPromotionDto {
@@ -35,7 +35,7 @@ class UsedPromotionDto {
   }
 }
 
-// #300, ADR-0034: the signed-in user's own promotions; nobody else's, and
+// ADR-0034: the signed-in user's own promotions; nobody else's, and
 // nothing about the people they reached but how many (visibility matrix).
 export class PromotionUsageResponseDto {
   @ApiProperty({ description: 'Promotions per paid month' })
@@ -45,7 +45,7 @@ export class PromotionUsageResponseDto {
   remaining!: number;
 
   @ApiProperty({
-    description: '#334: promotions over the limit left to buy this month',
+    description: 'Promotions over the limit left to buy this month',
   })
   paidRemaining!: number;
 

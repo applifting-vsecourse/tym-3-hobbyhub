@@ -78,7 +78,7 @@ describe('validateRegistration', () => {
     });
   });
 
-  // #262: a new account keeps the language its sign-up was filled in.
+  // A new account keeps the language its sign-up was filled in.
   it('keeps the language the sign-up was filled in', () => {
     expect(
       validateRegistration(aBody({ preferredLanguage: 'EN' }), TODAY),

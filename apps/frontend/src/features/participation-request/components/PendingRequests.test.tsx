@@ -134,7 +134,7 @@ describe("PendingRequests", () => {
     ).toBeInTheDocument()
   })
 
-  // #153: the organizer can write to the applicant on approval too.
+  // The organizer can write to the applicant on approval too.
   it("approves with a message for the applicant", async () => {
     answer([aRequest("r1")])
     approveRequest.mockResolvedValue({})

@@ -13,7 +13,7 @@ import {
 import { AdminPage } from '@/shared/admin-auth/domain/administration';
 import { ApiProperty } from '@nestjs/swagger';
 
-// #240, ADR-0023: reports as the administration sees them (visibility matrix:
+// ADR-0023: reports as the administration sees them (visibility matrix:
 // Superadmin only).
 
 export class AdminReportRefResponseDto {

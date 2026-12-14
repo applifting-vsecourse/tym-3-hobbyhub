@@ -21,7 +21,7 @@ type DecideRequestSheetProps = {
 }
 
 /**
- * Schválení nebo zamítnutí žádosti (F-05.7, #153): an optional message for the
+ * Schválení nebo zamítnutí žádosti: an optional message for the
  * applicant either way, and on a rejection a warning that it is final.
  */
 export function DecideRequestSheet({

@@ -11,9 +11,8 @@ export type JoinRequestApplicantProps = {
   photo?: string | null
   hasVerifiedEmail?: boolean
   bio?: string | null
-  /** When set, the name links to this person's profile (F-04.2). */
+  /** When set, the name links to this person's profile. */
   profileUserId?: string
-  /** #303: the premium badge on the avatar. */
   isPremium?: boolean
 }
 

@@ -18,7 +18,7 @@ const renderSheet = (props: { error?: unknown; onSubmit?: () => Promise<unknown>
     />,
   )
 
-describe("HideEventSheet (#239)", () => {
+describe("HideEventSheet", () => {
   it("sends the trimmed reason", async () => {
     const user = userEvent.setup()
     const onSubmit = vi.fn(() => Promise.resolve())

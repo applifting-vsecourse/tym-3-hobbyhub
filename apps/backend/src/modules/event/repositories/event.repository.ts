@@ -93,7 +93,7 @@ import {
 } from './event-list.sql';
 
 // Approved participations are the only ones that take a seat (ADR-0009).
-// #320: the composition outside the app, in a fixed order (men first, then by
+// The composition outside the app, in a fixed order (men first, then by
 // age), so the organizer's form shows it the same way every time.
 const externalGroupsSelect = {
   select: { gender: true, age: true, count: true },
@@ -112,7 +112,7 @@ const include = {
 } as const;
 
 /**
- * #299: what deciding a payment for topping did: TOPPED, REFUND_DUE (paid but
+ * What deciding a payment for topping did: TOPPED, REFUND_DUE (paid but
  * no longer applicable; the caller refunds it), NOT_PAID (refused or
  * cancelled at the gateway), ALREADY_DECIDED by someone before.
  */
@@ -126,7 +126,7 @@ type PrismaEventWithRelations = PrismaEvent & {
   _count: { participations: number };
 };
 
-// #238: an event row as the administration lists it.
+// An event row as the administration lists it.
 const adminListSelect = {
   id: true,
   title: true,
@@ -186,7 +186,7 @@ const distanceKmSql = ({ latitude, longitude }: GeoPoint): Prisma.Sql =>
         * power(sin(radians(${LONGITUDE_SQL} - ${longitude}::float8) / 2), 2))))
     END`;
 
-// #298, ADR-0037: the topped events of a list first, while they are published
+// ADR-0037: the topped events of a list first, while they are published
 // and have not started (`isToppedAt`); the list's own order goes on inside both
 // parts.
 const toppedFirstSql = (now: Date): Prisma.Sql =>
@@ -207,14 +207,14 @@ const listCondition = (
     Prisma.sql`e."endAt" > ${now}`,
     ...eventFilterConditions(filter),
     ...eventListRangeConditions(filter),
-    // #215 "Last minute": not started yet, and starting soon.
+    // "Last minute": not started yet, and starting soon.
     ...(filter.startsWithinHours !== undefined
       ? [
           Prisma.sql`e."startAt" > ${now}`,
           Prisma.sql`e."startAt" <= ${new Date(now.getTime() + filter.startsWithinHours * 3600 * 1000)}`,
         ]
       : []),
-    // #261: no position gives a NULL distance, which is never within a radius.
+    // No position gives a NULL distance, which is never within a radius.
     ...(withRadius && filter.around
       ? [
           Prisma.sql`${distanceKmSql(filter.around)} <= ${filter.around.radiusKm}`,
@@ -222,7 +222,7 @@ const listCondition = (
       : []),
   ]);
 
-// #215: what every landing row starts from: the public list, not started yet,
+// What every landing row starts from: the public list, not started yet,
 // a free seat left, and never what the viewer organizes.
 const landingBaseCondition = (
   now: Date,
@@ -242,7 +242,7 @@ const landingBaseCondition = (
   ...(viewerId ? [notOrganizedBy([viewerId])] : []),
 ];
 
-// #215 "Tvoje oblíbené aktivity": an activity of the person's profile, one of
+// "Tvoje oblíbené aktivity": an activity of the person's profile, one of
 // their groups, or the activity or the organizer of an event they played.
 const likedByCondition = (userId: string, now: Date): Prisma.Sql =>
   Prisma.sql`(
@@ -258,7 +258,7 @@ const likedByCondition = (userId: string, now: Date): Prisma.Sql =>
     )
   )`;
 
-// #215 "Jdou tvoji přátelé": one of the people organizes the event or holds
+// "Jdou tvoji přátelé": one of the people organizes the event or holds
 // an approved seat on it. Who may be counted is the caller's business.
 const attendedByCondition = (userIds: string[]): Prisma.Sql =>
   Prisma.sql`(
@@ -270,7 +270,7 @@ const attendedByCondition = (userIds: string[]): Prisma.Sql =>
     )
   )`;
 
-// #215 "Top akce": how full the event is and how the organizer is rated, with
+// "Top akce": how full the event is and how the organizer is rated, with
 // the same weight. A rating counts from the public average only (three
 // revealed ratings, ADR-0027); below that it adds nothing.
 const topScoreSql = Prisma.sql`(
@@ -284,7 +284,7 @@ const topScoreSql = Prisma.sql`(
   ), 0) / 5
 )`;
 
-// F-07.2: what may be shown to someone, depending on who they are: never a
+// What may be shown to someone, depending on who they are: never a
 // draft or an event hidden by a moderator. Whether this person may see a
 // group-only or a private one is the service's to decide (`canSeeEvent`).
 const SHOWABLE_EVENT = {
@@ -292,11 +292,11 @@ const SHOWABLE_EVENT = {
   isHidden: false,
 } as const satisfies Prisma.EventWhereInput;
 
-// #226, ADR-0026: an event the viewer may see through a friend, the same as
+// ADR-0026: an event the viewer may see through a friend, the same as
 // `canSeeEvent` decides for its detail: public, or group-only for the group's
 // members and those involved. Never a draft, a private event, one hidden by a
 // moderator or one organized by someone whose events do not exist for the
-// viewer (#239). A cancelled event and one that did not take place are not
+// viewer. A cancelled event and one that did not take place are not
 // where anyone goes, so they never count either.
 const visibleThroughFriend = (
   viewer: EventViewerScope,
@@ -341,7 +341,7 @@ const visibleThroughFriend = (
     : {}),
 });
 
-// #226: an event one of these people organizes, co-organizes or holds a seat on.
+// An event one of these people organizes, co-organizes or holds a seat on.
 const withAnyOf = (peopleIds: string[]): Prisma.EventWhereInput => ({
   OR: [
     { organizerId: { in: peopleIds } },
@@ -415,10 +415,10 @@ const listInclude = {
   activity: true,
   level: true,
   organizer: { select: { name: true } },
-  // #300: whether it is promoted; nothing else of the promotion.
+  // Whether it is promoted; nothing else of the promotion.
   promotion: { select: { id: true } },
   group: { select: { id: true, name: true, visibility: true, status: true } },
-  // #298: since when it is topped, to know whether it still is.
+  // Since when it is topped, to know whether it still is.
   topping: { select: { createdAt: true } },
   _count: {
     select: {
@@ -471,7 +471,7 @@ export const mapPrismaEventToListItem = (
   endAt: event.endAt,
   venueType: event.venueType,
   isAddressPublic: event.isAddressPublic,
-  // #218: a hidden address may be someone's home: neither the name of the
+  // A hidden address may be someone's home: neither the name of the
   // place nor its exact position leaves the server.
   placeName: event.isAddressPublic ? event.locationPlaceName : null,
   district: event.locationDistrict,
@@ -498,9 +498,9 @@ export const mapPrismaEventToListItem = (
   contributionAmount:
     event.contributionAmount === null ? null : Number(event.contributionAmount),
   isHidden: event.isHidden,
-  // #300, ADR-0034: paid promotion is labelled for everyone who sees it.
+  // ADR-0034: paid promotion is labelled for everyone who sees it.
   isPromoted: event.promotion !== null,
-  // #298, ADR-0037: topped, while published and until the event starts.
+  // ADR-0037: topped, while published and until the event starts.
   isTopped: isToppedAt(
     {
       status: event.status,
@@ -578,7 +578,7 @@ const mapPrismaEventToDomain = (event: PrismaEventWithRelations): Event => ({
   }),
 });
 
-// #232: the free seats of the event locked by the caller, before it writes.
+// The free seats of the event locked by the caller, before it writes.
 const freeSpotsOfLocked = async (
   tx: Prisma.TransactionClient,
   id: string,
@@ -595,7 +595,7 @@ const freeSpotsOfLocked = async (
   return occupancyOf({ ...event, approvedCount }).freeSpots;
 };
 
-// #320, ADR-0039: whether the groups fit into the seats outside the app the
+// ADR-0039: whether the groups fit into the seats outside the app the
 // event will have, checked under the caller's lock of the event. Groups that
 // come with the change are the ones to check; without them, the event's own,
 // which another organizer may have changed since the service read them.
@@ -614,7 +614,7 @@ const externalGroupsFit = async (
   return externalGroupsViolations(seats, checked).length === 0;
 };
 
-// #320: groups that come with a change replace the event's whole composition;
+// Groups that come with a change replace the event's whole composition;
 // none sent leaves it as it is.
 const replaceExternalGroups = async (
   tx: Prisma.TransactionClient,
@@ -638,12 +638,12 @@ const replaceExternalGroups = async (
 export class EventRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  // F-05.1 has no drafts: an event is created published, in one write.
+  // There are no drafts: an event is created published, in one write.
   async createPublishedEvent(
     data: CreateEventData & {
       organizerId: string;
       publishedAt: Date;
-      // #301: the invite link of a private event; null for a public one.
+      // The invite link of a private event; null for a public one.
       inviteToken: string | null;
     },
   ): Promise<Event> {
@@ -777,8 +777,8 @@ export class EventRepository {
     });
   }
 
-  // F-05.6: the seats taken outside the app, under the same lock as an edit
-  // and an approval, so the seats are counted and written in one go. #320:
+  // The seats taken outside the app, under the same lock as an edit
+  // and an approval, so the seats are counted and written in one go,
   // with the groups, when they come along. Groups sent without a number are
   // checked against the seats the event has now, under the lock, and the
   // seats stay as they are: a number changed meanwhile is never undone.
@@ -873,8 +873,8 @@ export class EventRepository {
     });
   }
 
-  // #298, ADR-0037: how many toppings the person spent in the month. Those
-  // paid for one by one (#299) are no part of the month's.
+  // ADR-0037: how many toppings the person spent in the month. Those
+  // paid for one by one are no part of the month's.
   countToppings(
     userId: string,
     month: { start: Date; end: Date },
@@ -888,12 +888,12 @@ export class EventRepository {
     });
   }
 
-  // #298: whether the event was ever topped.
+  // Whether the event was ever topped.
   async isTopped(eventId: string): Promise<boolean> {
     return (await this.prisma.eventTopping.count({ where: { eventId } })) > 0;
   }
 
-  // #298, ADR-0037: tops the event, repeating the checks under the locks of
+  // ADR-0037: tops the event, repeating the checks under the locks of
   // the person (two events topped at once could spend more than the month
   // gives) and of the event (a cancellation in between).
   async topEvent(
@@ -937,7 +937,7 @@ export class EventRepository {
     });
   }
 
-  // #298: the events the person tops now, soonest first, for /premium; #299:
+  // The events the person tops now, soonest first, for /premium,
   // with whether the topping was paid for. Not a cancelled one: its topping is
   // spent, but it is no longer topped.
   async getToppedEvents(userId: string, now: Date): Promise<ToppedEvent[]> {
@@ -959,7 +959,7 @@ export class EventRepository {
     }));
   }
 
-  // #299, ADR-0038: a payment for topping the event, waiting for the gateway.
+  // ADR-0038: a payment for topping the event, waiting for the gateway.
   async createToppingPayment(data: {
     userId: string;
     eventId: string;
@@ -982,7 +982,7 @@ export class EventRepository {
     });
   }
 
-  // #299: a payment for topping, and nothing else, by our id.
+  // A payment for topping, and nothing else, by our id.
   findToppingPayment(id: string): Promise<ToppingPayment | null> {
     return this.prisma.payment.findFirst({
       where: { id, type: 'EVENT_TOPPING' },
@@ -998,7 +998,7 @@ export class EventRepository {
   }
 
   /**
-   * #299, ADR-0038: decides a payment for topping, once, together with the
+   * ADR-0038: decides a payment for topping, once, together with the
    * topping, under the locks of the person and of the event. Paid and still
    * applicable, the event is topped; paid but no longer applicable (started,
    * cancelled, hidden, topped meanwhile, premium over, account blocked), the
@@ -1086,7 +1086,7 @@ export class EventRepository {
     });
   }
 
-  // Who an edit or a cancellation concerns (F-09.3). The waiting requests are
+  // Who an edit or a cancellation concerns. The waiting requests are
   // the request module's rows; reading their ids here spares the event module
   // a dependency on it, which would run in a circle (ADR-0015).
   async getEventAudience(eventId: string): Promise<EventAudience> {
@@ -1106,7 +1106,7 @@ export class EventRepository {
     };
   }
 
-  // #239: who hiding the event concerns, the waitlist and organizers too.
+  // Who hiding the event concerns, the waitlist and organizers too.
   async getHiddenEventAudience(eventId: string): Promise<HiddenEventAudience> {
     const [audience, waitlisted, event] = await Promise.all([
       this.getEventAudience(eventId),
@@ -1129,7 +1129,7 @@ export class EventRepository {
     };
   }
 
-  // #232: who watches the event for a free seat and could still ask for it:
+  // Who watches the event for a free seat and could still ask for it:
   // no seat, and no request waiting or rejected (ADR-0013: a rejection is
   // final). Asking switches the watching off already; this is the safety net.
   // The rows are the "Zajímá mě" list's (ADR-0030); reading their ids here
@@ -1157,7 +1157,7 @@ export class EventRepository {
     return rows.map((row) => row.userId);
   }
 
-  // #239, ADR-0022: an administrator hides an event, or brings it back, and
+  // ADR-0022: an administrator hides an event, or brings it back, and
   // the audit log records it in the same transaction. Matches only an event
   // in the expected state, so two administrators at once cannot both act.
   async setHidden(
@@ -1228,12 +1228,12 @@ export class EventRepository {
     // wins when both are sent, so the list is nearest first around the place.
     const origin = filter.around ?? filter.near;
     const distance = origin ? distanceKmSql(origin) : Prisma.sql`NULL::float8`;
-    // Topped events first, unless the visitor sorts by distance (#298).
+    // Topped events first, unless the visitor sorts by distance.
     const orderBy = origin
       ? Prisma.sql`"distanceKm" ASC NULLS LAST, e."startAt" ASC, e."id" ASC`
       : Prisma.sql`${toppedFirstSql(now)}, e."startAt" ASC, e."id" ASC`;
     // With a radius the total and the events it cannot place come from one
-    // query over the filter without the radius (#261).
+    // query over the filter without the radius.
     const { around } = filter;
     const [pageRows, totalRows] = await Promise.all([
       this.prisma.$queryRaw<{ id: string; distanceKm: number | null }[]>`
@@ -1336,7 +1336,7 @@ export class EventRepository {
   }
 
   // The list cards of the given events, for a caller that already knows which
-  // ones it wants (F-06.3). Visibility is the caller's business.
+  // ones it wants. Visibility is the caller's business.
   async getListItemsByIds(ids: string[]): Promise<EventListItem[]> {
     const events = await this.prisma.event.findMany({
       where: { id: { in: ids } },
@@ -1345,8 +1345,8 @@ export class EventRepository {
     return events.map((event) => mapPrismaEventToListItem(event));
   }
 
-  // F-06.3, #177: a page of the events a person organizes (or co-organizes),
-  // whoever else may see them (#301), narrowed by the filter. The ones still on come first,
+  // A page of the events a person organizes (or co-organizes),
+  // whoever else may see them, narrowed by the filter. The ones still on come first,
   // soonest first; then the ones that are over, latest first. A draft and an
   // event that was called off are left out: the list has no word for them.
   async getOrganizedBy(
@@ -1394,7 +1394,7 @@ export class EventRepository {
     return this.getDetailWhere({ id, ...SHOWABLE_EVENT });
   }
 
-  // #239, ADR-0022: the same detail of an event an administrator hid, with the
+  // ADR-0022: the same detail of an event an administrator hid, with the
   // reason. Only for its organizers; the service checks who asks.
   async getHiddenEventDetail(id: string): Promise<EventDetail | null> {
     return this.getDetailWhere({
@@ -1454,12 +1454,12 @@ export class EventRepository {
       statsMinParticipants: MIN_STATS_PARTICIPANTS,
       hiddenReason: event.isHidden ? event.hiddenReason : null,
       rating: await this.getPublicRatingScore(event.id),
-      // #218: the exact address only when the organizer made it public.
+      // The exact address only when the organizer made it public.
       location: event.isAddressPublic ? mapLocation(event) : null,
     };
   }
 
-  // #236, ADR-0027: the event's score from the view `event_rating_score`,
+  // ADR-0027: the event's score from the view `event_rating_score`,
   // which counts only revealed ratings. Others see it from three ratings on
   // (`publicAverage`); below that neither number, so none cannot be told from
   // two.
@@ -1478,7 +1478,7 @@ export class EventRepository {
       : { count: null, average: null };
   }
 
-  // F-06.5: what the organizers and approved participants see on top of the
+  // What the organizers and approved participants see on top of the
   // public detail. The caller has already checked who is asking.
   async getParticipantInfo(id: string): Promise<ParticipantEventInfo | null> {
     const event = await this.prisma.event.findFirst({
@@ -1496,7 +1496,7 @@ export class EventRepository {
     };
   }
 
-  // F-06.1: the same events as the detail, seen by one person.
+  // The same events as the detail, seen by one person.
   async getShowableEventSeatFacts(
     id: string,
     userId: string,
@@ -1514,7 +1514,7 @@ export class EventRepository {
     };
   }
 
-  // #301, ADR-0035: a new invite link (the old one stops working), or null to
+  // ADR-0035: a new invite link (the old one stops working), or null to
   // turn it off. Matches only a private event that is not over, and says
   // whether it did.
   async setInviteToken(
@@ -1529,7 +1529,7 @@ export class EventRepository {
     return count > 0;
   }
 
-  // F-07.2: whether someone holds or awaits a seat on the event, so a
+  // Whether someone holds or awaits a seat on the event, so a
   // group-only one stays visible to them after they leave the group.
   async isInvolvedIn(eventId: string, userId: string): Promise<boolean> {
     const [participations, requests] = await Promise.all([
@@ -1547,7 +1547,7 @@ export class EventRepository {
     return participations + requests > 0;
   }
 
-  // F-07.2: a page of a group's events. Upcoming: not over yet, soonest
+  // A page of a group's events. Upcoming: not over yet, soonest
   // first. Past: over, newest first. Cancelled ones stay, drafts, private and
   // hidden ones never show; which visibilities the viewer gets is the
   // service's to decide.
@@ -1576,7 +1576,7 @@ export class EventRepository {
       period: GroupEventsPeriod;
       visibilities: GroupEventListItem['visibility'][];
       now: Date;
-      // #239: people whose events do not exist for the one asking.
+      // People whose events do not exist for the one asking.
       hiddenOrganizerIds?: string[];
     },
     { limit, offset }: Page,
@@ -1608,9 +1608,9 @@ export class EventRepository {
     };
   }
 
-  // F-05.7: any event, public or not, for its organizers' own tools. Who may
+  // Any event, public or not, for its organizers' own tools. Who may
   // see it is the service's to decide (`isOrganizerOf`): the organizer runs a
-  // hidden or private event as well (F-05.2).
+  // hidden or private event as well.
   async getEventFacts(id: string): Promise<EventFacts | null> {
     const event = await this.prisma.event.findUnique({
       where: { id },
@@ -1619,7 +1619,7 @@ export class EventRepository {
     return event ? mapEventFacts(event) : null;
   }
 
-  // #238: the newest events a person organizes or holds a seat on.
+  // The newest events a person organizes or holds a seat on.
   async getUserEventsForAdministration(
     userId: string,
   ): Promise<AdminUserEvents> {
@@ -1651,7 +1651,7 @@ export class EventRepository {
     };
   }
 
-  // #238: every event for the administration, newest first, by title.
+  // Every event for the administration, newest first, by title.
   async listForAdministration(
     query: AdminListQuery,
   ): Promise<AdminPage<AdminEventListItem>> {
@@ -1671,7 +1671,7 @@ export class EventRepository {
     return { total, items: rows.map(mapAdminListItem) };
   }
 
-  // #238: the whole event with who runs it and who is on it, for the
+  // The whole event with who runs it and who is on it, for the
   // administration. Hidden and draft events too.
   async getAdministrationDetail(
     id: string,
@@ -1735,7 +1735,7 @@ export class EventRepository {
       })),
     };
   }
-  // #215: the ids of one row of the landing page, in the row's order.
+  // The ids of one row of the landing page, in the row's order.
   async getLandingEventIds(
     now: Date,
     selection: LandingEventSelection,
@@ -1758,7 +1758,7 @@ export class EventRepository {
         ? [attendedByCondition(selection.attendedByAnyOf)]
         : []),
     ]);
-    // Topped events first, except in a row by distance (#298).
+    // Topped events first, except in a row by distance.
     const orderBy =
       selection.order === 'top'
         ? Prisma.sql`${toppedFirstSql(now)}, ${topScoreSql} DESC, e."startAt" ASC, e."id" ASC`
@@ -1774,7 +1774,7 @@ export class EventRepository {
     return rows.map((row) => row.id);
   }
 
-  // #215: the cities with upcoming events a landing row could show, most
+  // The cities with upcoming events a landing row could show, most
   // events first. Spelled as most of their events spell them.
   async getLandingCities(
     now: Date,
@@ -1804,7 +1804,7 @@ export class EventRepository {
     return rows;
   }
 
-  // #215: what the person already is on these events: an approved seat, or a
+  // What the person already is on these events: an approved seat, or a
   // request waiting for the organizer. The seat wins.
   async getViewerStates(
     eventIds: string[],
@@ -1839,7 +1839,7 @@ export class EventRepository {
     ]);
   }
 
-  // #215: which of the people organize these events or hold an approved seat.
+  // Which of the people organize these events or hold an approved seat.
   async getAttendees(
     eventIds: string[],
     userIds: string[],
@@ -1888,7 +1888,7 @@ export class EventRepository {
     });
   }
 
-  // #215: the main organizer of each of the events.
+  // The main organizer of each of the events.
   async getOrganizerIds(eventIds: string[]): Promise<Map<string, string>> {
     if (eventIds.length === 0) return new Map();
     const events = await this.prisma.event.findMany({
@@ -1899,7 +1899,7 @@ export class EventRepository {
   }
 
   /**
-   * #226: a page of the events any of `peopleIds` goes to or organizes, as
+   * A page of the events any of `peopleIds` goes to or organizes, as
    * the viewer may see them, and how many there are. Upcoming soonest first,
    * past newest first. Which people may be shown is the caller's to decide.
    */
@@ -1934,7 +1934,7 @@ export class EventRepository {
   }
 
   /**
-   * #226: which of `peopleIds` go to or organize each of the events, each
+   * Which of `peopleIds` go to or organize each of the events, each
    * person once per event, by name. An event without any of them is absent.
    */
   async getPeopleOnEvents(

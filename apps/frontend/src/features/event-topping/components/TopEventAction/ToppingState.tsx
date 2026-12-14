@@ -20,7 +20,7 @@ export function ToppingState({
 }: {
   allowance: ToppingAllowance | null
   isTopped: boolean
-  /** #299: one more topping once the month's are spent, formatted. */
+  /** One more topping once the month's are spent, formatted. */
   price: string
 }) {
   const { t, i18n } = useTranslation()
@@ -59,7 +59,7 @@ export function ToppingState({
     />
   )
 
-  // #299, ADR-0038: the month's are spent; one more is paid for.
+  // ADR-0038: the month's are spent; one more is paid for.
   if (allowance.remaining <= 0) {
     return (
       <>

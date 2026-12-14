@@ -52,7 +52,7 @@ type CancelEventDialogProps = {
   readonly onSubmit: (values: CancelEventInput) => void | Promise<void>
 }
 
-/** Asks the organizer for the reason before an event is cancelled (F-05.10). */
+/** Asks the organizer for the reason before an event is cancelled. */
 export function CancelEventDialog({
   isOpen,
   onOpenChange,

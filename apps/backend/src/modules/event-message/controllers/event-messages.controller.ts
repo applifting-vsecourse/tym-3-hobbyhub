@@ -24,7 +24,7 @@ import {
 import { SendEventMessageDto } from './dto/send-event-message.dto';
 import { eventMessagesValidationPipe } from './event-messages-validation.pipe';
 
-// #329, ADR-0040: an organizer, co-organizers included, writes to the approved
+// ADR-0040: an organizer, co-organizers included, writes to the approved
 // participants. Who writes is the session; whom it may reach the server
 // decides, the body only picks among them.
 @ApiTags('event-message')
@@ -64,7 +64,7 @@ export class EventMessagesController {
   @ApiResponse({
     status: 400,
     description:
-      'Invalid body, or no message can go now; `violations` says why and `nextAllowedAt` when the limit is reached',
+      'Invalid body, or no message can go now; `violations` says why and `details.nextAllowedAt` when the limit is reached',
   })
   async send(
     @User() user: Identity,

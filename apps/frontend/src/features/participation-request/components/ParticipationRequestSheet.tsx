@@ -36,12 +36,12 @@ type RequestStep = Exclude<RequestSheetStep, SeatSheetStep>
 
 type ParticipationRequestSheetProps = {
   eventId: string
-  /** The invite link a private event was opened with (#301). */
+  /** The invite link a private event was opened with. */
   invite?: string
   event: RequestedEvent
   /** What the organizer will see of the applicant. */
   applicant: ApplicantProfile
-  /** AUTOMATIC takes the seat on sending (F-05.5); MANUAL waits for the organizer. */
+  /** AUTOMATIC takes the seat on sending; MANUAL waits for the organizer. */
   approvalMode: ApprovalMode
   /** Which step is open; null when the sheet is closed. */
   step: RequestSheetStep | null
@@ -53,10 +53,10 @@ type ParticipationRequestSheetProps = {
 }
 
 /**
- * Žádost o účast (F-06.1): ask with an optional message, see it sent, and
- * confirm withdrawing it. Zrušení účasti (F-06.4): give the seat back with a
+ * Žádost o účast: ask with an optional message, see it sent, and
+ * confirm withdrawing it. Zrušení účasti: give the seat back with a
  * required message to the organizers. With automatic approval the same form takes the seat
- * at once (F-05.5). The page owns the sheet, so it stays open while the seat
+ * at once. The page owns the sheet, so it stays open while the seat
  * panel under it switches to the pending request or the seat.
  */
 export function ParticipationRequestSheet({
@@ -73,7 +73,7 @@ export function ParticipationRequestSheet({
   const { t } = useTranslation()
   const formId = useId()
   const requestToJoin = useRequestToJoin(onChange)
-  // The way out is its own sheet, shared with the overview of applications (#171).
+  // The way out is its own sheet, shared with the overview of applications.
   const requestStep = step !== null && !isSeatSheetStep(step) ? step : null
   // While the sheet animates out, it keeps showing the step it closed on.
   const [shownStep, setShownStep] = useState<RequestStep>(requestStep ?? "form")

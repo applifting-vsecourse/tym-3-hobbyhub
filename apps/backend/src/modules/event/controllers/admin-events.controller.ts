@@ -28,8 +28,8 @@ import {
 } from './dto/admin-event.response.dto';
 import { HideEventDto } from './dto/hide-event.dto';
 
-// #238: events in the administration. Every event, hidden and drafts too
-// (visibility matrix: Superadmin). #239: an administrator hides one and
+// Events in the administration. Every event, hidden and drafts too
+// (visibility matrix: Superadmin). An administrator hides one and
 // brings it back (ADR-0022).
 @ApiTags('admin')
 @Controller('admin/events')
@@ -66,8 +66,7 @@ export class AdminEventsController {
   @Post(':id/hide')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary:
-      'Hide an event from everyone but its organizers, with a reason (#239)',
+    summary: 'Hide an event from everyone but its organizers, with a reason',
   })
   @ApiResponse({ status: 200, type: AdminEventDetailResponseDto })
   @ApiResponse({
@@ -90,7 +89,7 @@ export class AdminEventsController {
 
   @Post(':id/restore')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Bring back an event an administrator hid (#239)' })
+  @ApiOperation({ summary: 'Bring back an event an administrator hid' })
   @ApiResponse({ status: 200, type: AdminEventDetailResponseDto })
   @ApiResponse({ status: 400, description: 'The event is not hidden' })
   @ApiResponse({ status: 401, description: 'Not signed in as administrator' })

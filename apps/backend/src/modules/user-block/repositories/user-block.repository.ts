@@ -23,8 +23,8 @@ export class UserBlockRepository {
     return users.map((user) => user.id);
   }
 
-  // #239: the blocks an administrator made with this person on either side.
-  // #65: and the blocks a user made, whichever of the two made it. The newest
+  // The blocks an administrator made with this person on either side.
+  // And the blocks a user made, whichever of the two made it. The newest
   // first.
   async listBlocksOf(userId: string): Promise<AdminUserBlock[]> {
     const rows = await this.prisma.userBlock.findMany({
@@ -46,7 +46,7 @@ export class UserBlockRepository {
     }));
   }
 
-  // #65: the people the user blocked, the newest first.
+  // The people the user blocked, the newest first.
   async listBlockedBy(blockerId: string): Promise<BlockedUser[]> {
     const rows = await this.prisma.userBlock.findMany({
       where: { blockerId, source: 'USER' },
@@ -64,7 +64,7 @@ export class UserBlockRepository {
     }));
   }
 
-  // #65: a user's own block, one way. False when it exists already. Not in
+  // A user's own block, one way. False when it exists already. Not in
   // the audit log, which keeps what administrators do (ADR-0031).
   async createUserBlock(
     blockerId: string,
@@ -86,7 +86,7 @@ export class UserBlockRepository {
     }
   }
 
-  // #65: false when the user had not blocked the other one. An
+  // False when the user had not blocked the other one. An
   // administrator's block of the pair stays.
   async deleteUserBlock(
     blockerId: string,

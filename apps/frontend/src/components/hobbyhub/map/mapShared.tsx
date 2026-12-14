@@ -21,7 +21,7 @@ type MapMarkerProps = {
   anchor: "bottom" | "center"
   /** Pixels to shift the marker sideways from its position, to lay pins on one spot side by side. */
   offsetX?: number
-  /** Drawn over the other markers, whatever order they were added in (#298: a topped event). */
+  /** Drawn over the other markers, whatever order they were added in: a topped event. */
   isRaised?: boolean
   /**
    * Drawn under every other marker and lets clicks and drags through to the map

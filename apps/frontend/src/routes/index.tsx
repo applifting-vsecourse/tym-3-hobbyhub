@@ -36,7 +36,7 @@ function LandingPage() {
   const searchForm = useForm({ defaultValues: { q: "" } })
   const searchText = useWatch({ control: searchForm.control, name: "q" })
   const [isFiltersOpen, setIsFiltersOpen] = useState(false)
-  // #215: the visitor's city for "Ve tvém okolí", remembered in this browser.
+  // The visitor's city for "Ve tvém okolí", remembered in this browser.
   const [city, setCity] = useState(readLandingCity)
   const activitiesQuery = useQuery(activitiesQueryOptions())
   const activityOptions = useMemo(

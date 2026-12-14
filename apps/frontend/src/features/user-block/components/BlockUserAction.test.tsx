@@ -45,7 +45,7 @@ const renderAction = (isBlockedByMe: boolean) =>
   )
 
 describe("BlockUserAction", () => {
-  // #65: blocking undoes seats and memberships for good, so it asks first.
+  // Blocking undoes seats and memberships for good, so it asks first.
   it("blocks the person only after the confirmation", async () => {
     const user = userEvent.setup()
     const sent = server()

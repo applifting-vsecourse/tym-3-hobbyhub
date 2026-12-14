@@ -1,4 +1,4 @@
-// Database rules of a request to join a group (F-07.3, ADR-0008): the
+// Database rules of a request to join a group (ADR-0008): the
 // constraints of the migration, and the repository's approval, which writes
 // the request and the membership together. Like the other schema specs they
 // need a real PostgreSQL with the migrations applied, so the suite only runs
@@ -149,7 +149,7 @@ describeDb('membership request database rules', () => {
     });
   });
 
-  // #153, ADR-0019: the message goes with either decision.
+  // ADR-0019: the message goes with either decision.
   it('keeps a message for decisions only, and never blank', async () => {
     await inRolledBackTransaction(async (fixture) => {
       await createRequest(fixture, {
@@ -185,7 +185,7 @@ describeDb('membership request database rules', () => {
     });
   });
 
-  // F-07.7: the applicant's overview across groups, two sections paged by a
+  // The applicant's overview across groups, two sections paged by a
   // cursor each.
   it('pages my requests by section, newest first, without the approved ones', async () => {
     await inRolledBackTransaction(async (fixture) => {
@@ -394,7 +394,7 @@ describeDb('membership request database rules', () => {
       );
     });
 
-    // #153: the admins' words are kept with the approval, and read back.
+    // The admins' words are kept with the approval, and read back.
     it('keeps the message of the approval', async () => {
       const { groupId, requestId } = await waitingRequest();
 

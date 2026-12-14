@@ -28,8 +28,8 @@ const BADGE_MAX = 99
 const UNREAD = { read: false }
 
 /**
- * Zvoneček (#152): the number of unread notifications in the header, and on a
- * click the unread ones (#175) — a popover from `md`, a bottom drawer on
+ * Zvoneček: the number of unread notifications in the header, and on a
+ * click the unread ones — a popover from `md`, a bottom drawer on
  * phones — with a way to the page with all of them. One opened is marked read
  * and drops out of the list.
  */

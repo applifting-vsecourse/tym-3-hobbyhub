@@ -19,7 +19,7 @@ type MemberActionSheetProps = {
   onConfirm: (pending: PendingMemberAction) => void
 }
 
-/** Confirms one member action (F-07.3b) before it is sent. */
+/** Confirms one member action before it is sent. */
 export function MemberActionSheet({
   pending,
   groupName,

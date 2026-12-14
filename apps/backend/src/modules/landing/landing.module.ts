@@ -8,7 +8,7 @@ import { Module } from '@nestjs/common';
 import { LandingController } from './controllers/landing.controller';
 import { LandingService } from './services/landing.service';
 
-// #215: no data of its own, so no repository: it asks the other modules.
+// No data of its own, so no repository: it asks the other modules.
 @Module({
   imports: [
     AuthModule,

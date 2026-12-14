@@ -25,7 +25,7 @@ import {
 import { PromotionUsageResponseDto } from './dto/promotion-usage.response.dto';
 import { eventPromotionsValidationPipe } from './event-promotions-validation.pipe';
 
-// #300: what the signed-in user used of their promotions, for the premium page.
+// What the signed-in user used of their promotions, for the premium page.
 @ApiTags('event-promotion')
 @Controller('event-promotions')
 @UseGuards(AuthenticatedUserGuard)
@@ -48,7 +48,7 @@ export class MyEventPromotionsController {
     );
   }
 
-  // #334, ADR-0043: the gateway sent the user back to the event after paying
+  // ADR-0043: the gateway sent the user back to the event after paying
   // for one more promotion.
   @Post('checkout/complete')
   @HttpCode(HttpStatus.OK)

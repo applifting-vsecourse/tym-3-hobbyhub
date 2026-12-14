@@ -40,7 +40,7 @@ export function authErrorMessage(
       return t("auth.errors.invalidToken")
     case "PASSWORD_TOO_SHORT":
       return t("auth.errors.passwordTooShort")
-    // F-03.1 registration rules, checked again by the backend.
+    // Registration rules, checked again by the backend.
     case "UNDERAGE":
       return t("auth.errors.underage")
     case "INVALID_BIRTH_YEAR":
@@ -51,7 +51,7 @@ export function authErrorMessage(
       return t("auth.errors.termsNotAccepted")
     case "ADULTHOOD_NOT_CONFIRMED":
       return t("auth.errors.adulthoodNotConfirmed")
-    // #212: the nickname. The first four come from the registration hook, the
+    // The nickname. The first four come from the registration hook, the
     // rest from BetterAuth's username plugin, which checks the database.
     case "USERNAME_IS_ALREADY_TAKEN":
       return t("nickname.taken")

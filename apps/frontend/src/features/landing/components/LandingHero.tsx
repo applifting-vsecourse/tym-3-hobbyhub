@@ -25,7 +25,7 @@ const rise = (index: number) => ({
 })
 
 /**
- * The landing hero (#215) for everyone, signed in or not, without a greeting:
+ * The landing hero for everyone, signed in or not, without a greeting:
  * a crew with one free place, and a title in two parts that speaks to both
  * sides at once: the one who is short of players and the one looking for a
  * game. The page's one `h1` and its one coloured surface.

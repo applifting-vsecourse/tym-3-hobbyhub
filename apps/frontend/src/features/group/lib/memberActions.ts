@@ -1,7 +1,7 @@
 import type { GroupRole } from "@/features/group/api/groupSchemas"
 import type { GroupMember } from "@/features/group/api/membershipRequestSchemas"
 
-/** What one member may do to another in member management (F-07.3b). */
+/** What one member may do to another in member management. */
 export type MemberAction = "makeAdmin" | "demote" | "transfer" | "remove"
 
 /**

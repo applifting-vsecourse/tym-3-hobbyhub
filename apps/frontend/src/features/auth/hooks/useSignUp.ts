@@ -11,12 +11,12 @@ import { redirectTarget } from "@/features/auth/lib/redirect"
 import { verifyEmailCallbackUrl } from "@/features/auth/lib/verifyEmailUrl"
 
 export type SignUpInput = {
-  /** The unique nickname (#212); the account's name is always the same. */
+  /** The unique nickname; the account's name is always the same. */
   username: string
   email: string
   password: string
   gender: "MALE" | "FEMALE"
-  /** Only the year, never the full date (#174). */
+  /** Only the year, never the full date. */
   birthYear: number
   /** The user confirmed being 18 or older. */
   adulthoodConfirmed: boolean
@@ -42,11 +42,11 @@ export function useSignUp() {
         // BetterAuth requires a name; the server makes it a copy of the
         // nickname whatever is sent (ADR-0025).
         name: input.username,
-        // #262: the account speaks the language its sign-up was filled in.
+        // The account speaks the language its sign-up was filled in.
         preferredLanguage: toAccountLanguage(languageOf(i18n.resolvedLanguage)),
         // Where the link in the verification e-mail ends. Without it BetterAuth
         // redirects to `/` on the backend, which has no page. It leads back
-        // to the page the visitor wanted, if there was one (F-03.2).
+        // to the page the visitor wanted, if there was one.
         callbackURL: verifyEmailCallbackUrl(from ? redirectTarget(from, ROUTES.home) : undefined),
       }
       const { error } = await authClient.signUp.email(body)

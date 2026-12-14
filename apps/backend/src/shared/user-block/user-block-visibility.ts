@@ -1,13 +1,13 @@
 import { PrismaService } from '@/core/prisma/prisma.service';
 import { Injectable } from '@nestjs/common';
 
-// #239, ADR-0022: who must not see whom. Every module that shows people or
+// ADR-0022: who must not see whom. Every module that shows people or
 // what they made asks here and hands the ids to its own queries; the
 // `user-block` module, which writes the blocks, depends on those modules, so
 // this read side lives apart and nothing runs in a circle.
 //
-// A block an administrator made applies both ways. A block a user makes (#65,
-// ADR-0031) applies one way: the blocker's content does not exist for the
+// A block an administrator made applies both ways. A block a user makes
+// (ADR-0031) applies one way: the blocker's content does not exist for the
 // blocked. The blocker still sees the blocked, but sends them no requests and
 // hears nothing from them.
 @Injectable()
@@ -43,7 +43,7 @@ export class UserBlockVisibility {
     return otherSides(rows, ownerId);
   }
 
-  /** #65: the people `userId` blocked themselves. */
+  /** The people `userId` blocked themselves. */
   async blockedBy(userId: string): Promise<string[]> {
     const rows = await this.prisma.userBlock.findMany({
       where: { blockerId: userId, source: 'USER' },
@@ -53,7 +53,7 @@ export class UserBlockVisibility {
   }
 
   /**
-   * #65: whose doings `userId` never hears of: the people hidden from them
+   * Whose doings `userId` never hears of: the people hidden from them
    * and the people they blocked themselves.
    */
   async mutedFor(userId: string): Promise<string[]> {
@@ -65,7 +65,7 @@ export class UserBlockVisibility {
   }
 
   /**
-   * #65: who must not hear of what `actorId` did: the people who must not see
+   * Who must not hear of what `actorId` did: the people who must not see
    * them and the people who blocked them.
    */
   async notHearingFrom(actorId: string): Promise<string[]> {

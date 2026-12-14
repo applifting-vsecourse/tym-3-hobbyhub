@@ -2,7 +2,7 @@ import { DeletionBlocker } from '@/modules/account/domain/account';
 import { DeletionCheck } from '@/modules/account/services/account.service';
 import { ApiProperty } from '@nestjs/swagger';
 
-// #307: something the person must hand over or cancel before the deletion.
+// Something the person must hand over or cancel before the deletion.
 export class DeletionBlockerResponseDto {
   @ApiProperty({ enum: ['EVENT', 'GROUP', 'PAYMENT'] })
   kind!: 'EVENT' | 'GROUP' | 'PAYMENT';

@@ -1,4 +1,5 @@
 import { HTTPError } from "@/lib/api-client"
+import { apiErrorBody } from "@/test/apiError"
 
 import {
   decideMembershipRequest,
@@ -45,7 +46,7 @@ describe("membership request mutations", () => {
     expect(post).toHaveBeenCalledWith("groups/g1/requests", { json: { message: "Ahoj" } })
   })
 
-  // #153: either decision may carry a message for the applicant.
+  // Either decision may carry a message for the applicant.
   it("decides on the request's own path, with the message", async () => {
     post.mockReturnValue({ json: () => Promise.resolve({ ...request, status: "REJECTED" }) })
 
@@ -73,13 +74,7 @@ describe("membership request mutations", () => {
   })
 
   it("reads why the server refused from the body ky has already parsed", async () => {
-    failWith(
-      httpError(400, {
-        statusCode: 400,
-        message: ["Your request to join this group was rejected"],
-        violations: ["REJECTED_BEFORE"],
-      }),
-    )
+    failWith(httpError(400, apiErrorBody(["REJECTED_BEFORE"])))
 
     const refused = await requestMembership({ groupId: "g1" }).catch((error: unknown) => error)
 
@@ -88,7 +83,7 @@ describe("membership request mutations", () => {
   })
 
   it("leaves other failures as they are", async () => {
-    const invalid = httpError(400, { statusCode: 400, message: ["message is too long"] })
+    const invalid = httpError(400, apiErrorBody(["VALIDATION_FAILED"]))
     failWith(invalid)
     await expect(requestMembership({ groupId: "g1" })).rejects.toBe(invalid)
 

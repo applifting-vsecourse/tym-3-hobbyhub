@@ -22,7 +22,7 @@ import { profileQueryOptions } from "@/features/profile/api/profileQueryOptions"
 import { ReportAction } from "@/features/report/components/ReportAction"
 import { BlockUserAction } from "@/features/user-block/components/BlockUserAction"
 
-// #302: whom the deck shows, kept in the address so it survives a visit to a profile.
+// Whom the deck shows, kept in the address so it survives a visit to a profile.
 const partnersSearchSchema = z.object({
   gender: genderSchema.optional().catch(undefined),
 })
@@ -47,7 +47,7 @@ const renderSafety: RenderSafety = (person, kind, sheet) =>
     />
   )
 
-// Najdi parťáka (#302, ADR-0044): signed-in only.
+// Najdi parťáka (ADR-0044): signed-in only.
 function PartnersPage() {
   const { t } = useTranslation()
   const { gender } = Route.useSearch()
@@ -58,7 +58,7 @@ function PartnersPage() {
     (activity: { name: string; icon: string }) => activityName(t, activity),
     [t],
   )
-  // #302: back from paying for premium at the limit; the deck loads anew.
+  // Back from paying for premium at the limit; the deck loads anew.
   const location = useLocation()
   const [premiumReturn] = useState(() => peekPremiumReturn(location.href, "partner"))
   useEffect(() => {

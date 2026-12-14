@@ -18,8 +18,8 @@ type GroupJoinPanelProps = {
 }
 
 /**
- * The way into the group for whoever looks at it (F-07.3): the invitation to
- * answer (#296, ADR-0048), or the membership panel, with a spent invitation
+ * The way into the group for whoever looks at it: the invitation to
+ * answer (ADR-0048), or the membership panel, with a spent invitation
  * shown above it.
  */
 export function GroupJoinPanel({

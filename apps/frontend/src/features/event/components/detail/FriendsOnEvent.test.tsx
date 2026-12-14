@@ -12,7 +12,7 @@ const friends = ["Adam", "Eva", "Libor", "Petr", "Zdeněk"].map((name, index) =>
   image: null,
 }))
 
-describe("FriendsOnEvent (#226)", () => {
+describe("FriendsOnEvent", () => {
   it("names three friends and lists them all on request", async () => {
     await renderWithRouter(
       <FriendsOnEvent

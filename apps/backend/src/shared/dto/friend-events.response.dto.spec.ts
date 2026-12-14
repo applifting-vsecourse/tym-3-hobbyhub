@@ -22,7 +22,7 @@ const libor = {
   friendsSeeUpcomingEvents: true,
 } as unknown as EventFriend;
 
-describe('EventDetailResponseDto with friends (#226)', () => {
+describe('EventDetailResponseDto with friends', () => {
   const detail = {
     ...anItem,
     status: 'PUBLISHED',
@@ -55,7 +55,7 @@ describe('EventDetailResponseDto with friends (#226)', () => {
   });
 });
 
-describe('FriendsEventPageResponseDto (#226)', () => {
+describe('FriendsEventPageResponseDto', () => {
   it("carries the event card and the friends' public profile only", () => {
     const response = FriendsEventPageResponseDto.fromDomain({
       items: [{ event: anItem, friends: [libor] }],

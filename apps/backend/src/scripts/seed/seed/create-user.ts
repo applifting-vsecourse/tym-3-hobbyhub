@@ -8,9 +8,9 @@ import { Gender } from '@/shared/auth/registration/registration';
 type CreateUserParams = {
   email: string;
   password: string;
-  // The nickname as shown (#212); `name` is always the same.
+  // The nickname as shown; `name` is always the same.
   username: string;
-  // F-03.1 registration fields; seeded people do not need distinct values.
+  // Registration fields; seeded people do not need distinct values.
   gender?: Gender;
   birthYear?: number;
 };
@@ -29,7 +29,7 @@ export async function createUser(
   } = params;
 
   // use better auth api to sign the user up using email & password. The
-  // F-03.1 fields are read by the registration hook, which the typed body
+  // registration fields are read by the registration hook, which the typed body
   // does not know about, hence the separate variable. The sign-up refuses
   // reserved nicknames ("superadmin", "PondAdmin"), so it gets a placeholder
   // and the real nickname is set below, directly (ADR-0025).
@@ -62,7 +62,7 @@ export async function createUser(
       name: username,
       displayUsername: username,
       username: normalizeNickname(username),
-      // Demo accounts must be able to join and publish (F-03.2).
+      // Demo accounts must be able to join and publish.
       emailVerified: true,
     },
   });

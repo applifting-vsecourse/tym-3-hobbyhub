@@ -32,7 +32,7 @@ type AdminReportsProps = {
   onChange: (next: AdminReportFilter) => void
 }
 
-/** #240, #73, ADR-0023: the queue of reports, the open ones first in view. */
+/** ADR-0023: the queue of reports, the open ones first in view. */
 export function AdminReports({ filter, onChange }: AdminReportsProps) {
   const { t } = useTranslation()
   const statusId = useId()

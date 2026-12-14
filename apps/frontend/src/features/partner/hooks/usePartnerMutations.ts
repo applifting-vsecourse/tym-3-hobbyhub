@@ -9,7 +9,7 @@ import type {
   PartnerSwipeDirection,
 } from "@/features/partner/api/partnerSchemas"
 
-/** #302: switching Najdi parťáka and showing my gender; the deck reloads. */
+/** Switching Najdi parťáka and showing my gender; the deck reloads. */
 export function useUpdatePartnerSettings() {
   const queryClient = useQueryClient()
 
@@ -24,7 +24,7 @@ export function useUpdatePartnerSettings() {
 }
 
 /**
- * #302: one swipe. The card leaves the deck at once (the cache), with what is
+ * One swipe. The card leaves the deck at once (the cache), with what is
  * left of today; once the page is used up, the next one loads. A match makes
  * a friend, so the friends reload too.
  */

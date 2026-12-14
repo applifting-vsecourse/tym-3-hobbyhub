@@ -25,7 +25,7 @@ import {
 import { mock, MockProxy } from 'jest-mock-extended';
 import { EventsService } from './events.service';
 
-// #239: nobody is blocked here; blocks have tests of their own.
+// Nobody is blocked here; blocks have tests of their own.
 const noBlocks = (): MockProxy<UserBlockVisibility> => {
   const blocks = mock<UserBlockVisibility>();
   blocks.hiddenFor.mockResolvedValue([]);
@@ -193,7 +193,7 @@ describe('EventsService', () => {
     expect(repository.createPublishedEvent).not.toHaveBeenCalled();
   });
 
-  // #370: the photo is decoded on the server, nonsense behind the prefix is out.
+  // The photo is decoded on the server, nonsense behind the prefix is out.
   it('refuses an event photo that is not an image and saves nothing', async () => {
     const { repository, service } = setup();
 
@@ -229,7 +229,7 @@ describe('EventsService', () => {
     ['a minimum above the maximum', { minParticipants: 13 }],
     ['more occupied seats than the maximum', { externalOccupiedSpots: 13 }],
     [
-      'groups outside the app holding more people than their seats (#320)',
+      'groups outside the app holding more people than their seats',
       {
         externalGroups: [
           { gender: 'MALE' as const, age: 25, count: 3 },
@@ -364,7 +364,7 @@ describe('EventsService', () => {
     );
   });
 
-  describe('a private event (#301, ADR-0035)', () => {
+  describe('a private event (ADR-0035)', () => {
     const detail = { visibility: 'PRIVATE' } as EventDetail;
     const facts: EventFacts = {
       id: 'e1',
@@ -576,7 +576,7 @@ describe('EventsService', () => {
     });
   });
 
-  describe('a group-only event (F-07.2)', () => {
+  describe('a group-only event', () => {
     const groupOnly = { visibility: 'GROUP_ONLY' } as EventDetail;
     const groupFacts: EventFacts = {
       id: 'e1',
@@ -681,7 +681,7 @@ describe('EventsService', () => {
     });
   });
 
-  describe('getGroupEvents (F-07.2)', () => {
+  describe('getGroupEvents', () => {
     const page = { items: [], total: 0 };
     const now = new Date('2030-01-01T12:00:00Z');
 
@@ -787,7 +787,7 @@ describe('EventsService', () => {
     });
   });
 
-  // #232: the people watching a full event hear when a seat frees up.
+  // The people watching a full event hear when a seat frees up.
   describe('notifyIfSpotFreed', () => {
     const full: EventFacts = {
       id: 'e1',
@@ -886,7 +886,7 @@ describe('EventsService', () => {
       );
     });
 
-    it('leaves out a watcher blocked from an organizer (#239)', async () => {
+    it('leaves out a watcher blocked from an organizer', async () => {
       const repository = mock<EventRepository>();
       repository.getEventFacts.mockResolvedValue(full);
       repository.getFreeSpotWatcherIds.mockResolvedValue(['w1', 'blocked']);
@@ -994,7 +994,7 @@ describe('EventsService', () => {
       );
     });
 
-    // #320: an edit without groups keeps the event's, which must still fit.
+    // An edit without groups keeps the event's, which must still fit.
     it('refuses fewer seats outside the app than the kept groups hold', async () => {
       const { repository, service } = organized();
       repository.getEventById.mockResolvedValue(
@@ -1004,12 +1004,19 @@ describe('EventsService', () => {
         }),
       );
 
-      await expect(
-        service.updateEvent(organizer, 'e1', {
-          ...input(),
-          externalOccupiedSpots: 3,
-        }),
-      ).rejects.toBeInstanceOf(BadRequestException);
+      const error: unknown = await service
+        .updateEvent(organizer, 'e1', { ...input(), externalOccupiedSpots: 3 })
+        .catch((caught: unknown) => caught);
+
+      expect(error).toBeInstanceOf(BadRequestException);
+      // The codes, once each; the English only in the message.
+      expect((error as BadRequestException).getResponse()).toEqual({
+        statusCode: 400,
+        code: 'EXTERNAL_GROUPS_ABOVE_OCCUPIED',
+        violations: ['EXTERNAL_GROUPS_ABOVE_OCCUPIED'],
+        message:
+          'externalGroups must not hold more people than externalOccupiedSpots',
+      });
       expect(repository.updateEvent).not.toHaveBeenCalled();
     });
 
@@ -1040,7 +1047,7 @@ describe('EventsService', () => {
       );
     });
 
-    // #368: the same 404 as a missing event, so nobody learns it is there.
+    // The same 404 as a missing event, so nobody learns it is there.
     it('answers 404 to someone who does not organize it', async () => {
       const { repository, service } = organized();
       repository.getEventById.mockResolvedValue(anEvent());
@@ -1069,7 +1076,7 @@ describe('EventsService', () => {
       expect(repository.updateEvent).toHaveBeenCalled();
     });
 
-    // F-09.3, ADR-0015: the approved participants hear about a moved time or
+    // ADR-0015: the approved participants hear about a moved time or
     // place; the people waiting for a decision do not, they have no seat yet.
     it('tells the approved participants when the time or the place moved', async () => {
       const { repository, notifications, service } = organized();
@@ -1096,11 +1103,11 @@ describe('EventsService', () => {
         participantIds: ['p1', 'p2'],
         changedBy: organizer,
       });
-      // #300: the waiting invitations name the old time.
+      // The waiting invitations name the old time.
       expect(notifications.withdrawEventPromotion).toHaveBeenCalledWith(moved);
     });
 
-    // #232: a larger maximum, or fewer seats taken outside the app.
+    // A larger maximum, or fewer seats taken outside the app.
     it('tells the watchers when the edit frees a seat on a full event', async () => {
       const { repository, notifications, service } = organized();
       const event = anEvent({ freeSpots: 0 });
@@ -1332,7 +1339,7 @@ describe('EventsService', () => {
       );
     });
 
-    // F-09.3, ADR-0015: both the people with a seat and the ones still waiting.
+    // ADR-0015: both the people with a seat and the ones still waiting.
     it('tells the participants and the waiting applicants', async () => {
       const { repository, notifications, service } = organized();
       const cancelled = anEvent({ status: 'CANCELLED' });
@@ -1351,14 +1358,14 @@ describe('EventsService', () => {
         applicantIds: ['a1'],
         cancelledBy: organizer,
       });
-      // #300: the invitations go, from the queue and from the bell.
+      // The invitations go, from the queue and from the bell.
       expect(notifications.withdrawEventPromotion).toHaveBeenCalledWith(
         cancelled,
         { isEventGone: true },
       );
     });
 
-    // #368: the same 404 as a missing event, so nobody learns it is there.
+    // The same 404 as a missing event, so nobody learns it is there.
     it('answers 404 to someone who does not organize it', async () => {
       const { repository, service } = organized();
       repository.getEventById.mockResolvedValue(anEvent());
@@ -1591,7 +1598,7 @@ describe('EventsService', () => {
     });
   });
 
-  // #373: a landing row that fails is null so the others still show, but the
+  // A landing row that fails is null so the others still show, but the
   // reason is logged.
   describe('getLandingEventIds', () => {
     it('gives null for a failed row, logs why and keeps the other rows', async () => {
@@ -1671,7 +1678,7 @@ describe('EventsService', () => {
       expect(notifications.notifyEventChanged).not.toHaveBeenCalled();
     });
 
-    // #232: fewer seats taken outside the app free one on a full event.
+    // Fewer seats taken outside the app free one on a full event.
     it('tells the watchers when fewer outside seats free one up', async () => {
       const { repository, notifications, service } = setup();
       repository.getEventFacts.mockResolvedValue(facts);
@@ -1752,7 +1759,7 @@ describe('EventsService', () => {
       ).resolves.toEqual(['MAX_BELOW_OCCUPIED']);
     });
 
-    // #320, ADR-0039: the composition of the people outside the app.
+    // ADR-0039: the composition of the people outside the app.
     describe('with the groups outside the app', () => {
       const described = anEvent({
         approvedCount: 0,
@@ -1817,7 +1824,7 @@ describe('EventsService', () => {
         expect(repository.updateExternalOccupiedSpots).not.toHaveBeenCalled();
       });
 
-      // Review of #358: the participants page sends the groups alone.
+      // The participants page sends the groups alone.
       it('passes groups sent alone on, checked against the seats the event has', async () => {
         const { repository, service } = setup();
         repository.getEventFacts.mockResolvedValue(facts);
@@ -1890,7 +1897,7 @@ describe('EventsService', () => {
     });
   });
 
-  // #238: the administration sees any event, hidden and drafts too, so the
+  // The administration sees any event, hidden and drafts too, so the
   // only "not found" is an event that does not exist.
   describe('getEventForAdministration', () => {
     it('is not found for an unknown event', async () => {

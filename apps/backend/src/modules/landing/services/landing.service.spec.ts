@@ -308,7 +308,7 @@ describe('LandingService', () => {
       ['trendingGroups', 'error', 0],
     ]);
   });
-  describe('when a part fails, the page still answers (review of PR #293)', () => {
+  describe('when a part fails, the page still answers', () => {
     it('goes without the list of cities', async () => {
       events.getLandingCities.mockRejectedValue(new Error('down'));
 

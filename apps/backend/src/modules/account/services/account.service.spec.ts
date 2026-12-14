@@ -19,7 +19,7 @@ import { strFromU8, unzipSync } from 'fflate';
 import { mock, MockProxy } from 'jest-mock-extended';
 import { AccountService } from './account.service';
 
-// #307, ADR-0036.
+// ADR-0036.
 
 const NOW = new Date('2030-01-10T12:00:00Z');
 const HOUR = 3600 * 1000;
@@ -287,7 +287,8 @@ describe('AccountService', () => {
 
       expect(error).toBeInstanceOf(ConflictException);
       expect((error as ConflictException).getResponse()).toMatchObject({
-        blockers: [{ kind: 'EVENT', id: 'e1', name: 'Florbal' }],
+        code: 'DELETION_BLOCKED',
+        details: { blockers: [{ kind: 'EVENT', id: 'e1', name: 'Florbal' }] },
       });
       expect(repository.deleteAccount).toHaveBeenCalled();
     });
@@ -301,7 +302,10 @@ describe('AccountService', () => {
 
       expect(error).toBeInstanceOf(ConflictException);
       expect((error as ConflictException).getResponse()).toMatchObject({
-        blockers: [{ kind: 'PAYMENT', id: 'pay1', name: 'Premium' }],
+        code: 'DELETION_BLOCKED',
+        details: {
+          blockers: [{ kind: 'PAYMENT', id: 'pay1', name: 'Premium' }],
+        },
       });
     });
   });

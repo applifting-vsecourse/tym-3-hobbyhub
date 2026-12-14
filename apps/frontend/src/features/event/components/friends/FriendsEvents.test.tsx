@@ -57,7 +57,7 @@ const libor = { id: "f1", name: "Libor", image: null }
 
 const NOW = new Date("2026-11-17T10:00:00.000Z")
 
-describe("FriendsEvents (#226)", () => {
+describe("FriendsEvents", () => {
   beforeEach(() => get.mockReset())
 
   it("lists the events with the friends there, and loads the next page", async () => {
@@ -109,7 +109,7 @@ describe("FriendsEvents (#226)", () => {
   })
 })
 
-describe("FriendsEventsPreview (#226)", () => {
+describe("FriendsEventsPreview", () => {
   beforeEach(() => get.mockReset())
 
   it("shows the three nearest and leads to the rest", async () => {

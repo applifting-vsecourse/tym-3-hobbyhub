@@ -19,7 +19,7 @@ export const Route = createRootRouteWithContext<{
 })
 
 function RootComponent() {
-  // #262: a signed-in user gets the account's language on every page.
+  // A signed-in user gets the account's language on every page.
   useAccountLanguage()
 
   return (

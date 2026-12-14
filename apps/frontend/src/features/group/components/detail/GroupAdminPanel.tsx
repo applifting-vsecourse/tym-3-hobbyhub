@@ -11,15 +11,15 @@ type GroupAdminPanelProps = {
   /** Waiting requests; undefined while loading. */
   pendingCount: number | undefined
   /**
-   * The people search of the invitation sheet (#296), brought by the page
+   * The people search of the invitation sheet, brought by the page
    * from its own feature; left out for a cancelled group, which invites no one.
    */
   peopleSearch?: ComponentProps<typeof InviteToGroupSheet>["peopleSearch"]
 }
 
 /**
- * What only the group's admins see on its page (F-07.3): the way to the
- * requests, and the invitation of a person (#296).
+ * What only the group's admins see on its page: the way to the requests,
+ * and the invitation of a person.
  */
 export function GroupAdminPanel({ groupId, pendingCount, peopleSearch }: GroupAdminPanelProps) {
   const { t } = useTranslation()

@@ -18,7 +18,7 @@ export type TicketCardProps = LandingCardBase & {
 }
 
 /**
- * Vstupenka (#215) — the main card of the landing page: a stub with the day,
+ * Vstupenka — the main card of the landing page: a stub with the day,
  * the time and the activity, torn off along a dashed line from the body with
  * the event. The stub is the quiet `accent` surface the time sits on
  * elsewhere, stamped `success` or `pending` once the viewer holds a seat or

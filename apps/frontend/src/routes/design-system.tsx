@@ -44,7 +44,7 @@ const CONTENTS = [
  * Living catalogue of the HobbyHub design system (Figma "HobbyHub – návrh
  * designu", pages Design system and Komponenty). Every token and component
  * that screens are built from is shown here, in both themes via the theme
- * switcher next to the title (#262: the app's header no longer has one).
+ * switcher next to the title (the app's header no longer has one).
  */
 function DesignSystemPage() {
   return (

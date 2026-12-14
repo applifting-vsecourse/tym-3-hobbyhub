@@ -19,7 +19,7 @@ const FACTS: { icon: LucideIcon; key: "who" | "how" | "label" }[] = [
 ]
 
 /**
- * #334: with the included promotions used, the reason says whether paying
+ * With the included promotions used, the reason says whether paying
  * would help: not when the paid ones are used too, or too few are reached.
  */
 const violationText = (

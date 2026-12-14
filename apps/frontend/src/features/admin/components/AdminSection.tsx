@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 
-/** #238: a section of a detail in the administration; no card, a heading. */
+/** A section of a detail in the administration; no card, a heading. */
 export function AdminSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-3">

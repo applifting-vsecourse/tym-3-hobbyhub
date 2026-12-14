@@ -10,7 +10,7 @@ import {
 
 const PARTICIPANTS_PAGE_SIZE = 20
 
-// One state of the participants tab (F-05.6, F-06.4), the latest change first,
+// One state of the participants tab, the latest change first,
 // paged like the requests.
 export const participantsQueryOptions = (eventId: string, status: SeatStatus) =>
   infiniteQueryOptions({

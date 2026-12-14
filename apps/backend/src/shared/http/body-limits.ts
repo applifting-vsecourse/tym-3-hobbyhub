@@ -8,7 +8,7 @@ type JsonParserHost = Pick<express.Express, 'use'>;
  *
  * - `/api/profile`, `/api/onboarding`: the profile photo and cover as base64
  *   data URLs (a 2 MB picture is ~2.8 MB, and both can come in one request).
- * - `/api/events`: the photo of an event, one picture a request (#319).
+ * - `/api/events`: the photo of an event, one picture a request.
  * - everything else keeps Express's default (100 kB).
  */
 export function configureBodyLimits(app: JsonParserHost): void {

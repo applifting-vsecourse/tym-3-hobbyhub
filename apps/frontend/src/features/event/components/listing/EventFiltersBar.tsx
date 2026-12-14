@@ -84,7 +84,7 @@ export const fromPanelFilters = (
   fields: FiltersSheetField[],
 ): EventFilterChange => ({
   activityIds: applied.activities,
-  // The place picker replaces the text of the place where a page offers it (#261).
+  // The place picker replaces the text of the place where a page offers it.
   location: fields.includes("place") ? "" : applied.location,
   ...(fields.includes("place") && { place: applied.place, radiusKm: applied.radiusKm }),
   dateFrom: applied.dateFrom,
@@ -114,7 +114,7 @@ type EventFiltersBarProps = {
   searchText: string
   onSearchTextChange: (text: string) => void
   onFiltersChange: (next: EventFilterChange) => void
-  /** Which filters the panel offers; the public list adds the ranges of #214. */
+  /** Which filters the panel offers; the public list adds the ranges. */
   fields?: FiltersSheetField[]
   /** The activities to pick from, translated; the activity feature owns them. */
   activityOptions: ActivityComboboxOption[]
@@ -132,19 +132,19 @@ type EventFiltersBarProps = {
   children?: ReactNode
   /**
    * What the filters button of the search field does. By default it opens the
-   * dialog; a page with the side panel (#224) opens the panel instead, or
+   * dialog; a page with the side panel opens the panel instead, or
    * passes `null` while the panel is open and the button has nothing to do.
    */
   onOpenFilters?: (() => void) | null
   /**
    * The chosen filters as chips under the field. Off while the side panel is
-   * open beside the list (#224): it shows the same filters already.
+   * open beside the list: it shows the same filters already.
    */
   shouldShowChips?: boolean
 }
 
 /**
- * Search and filters of an event listing (#177: the event list and "Moje
+ * Search and filters of an event listing (the event list and "Moje
  * akce" alike): the pill search field, the filters panel it opens, and the
  * chosen filters as chips that remove themselves.
  */

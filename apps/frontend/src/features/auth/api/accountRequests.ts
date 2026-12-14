@@ -1,18 +1,18 @@
 import { queryOptions } from "@tanstack/react-query"
-import { HTTPError } from "ky"
 
 import { api } from "@/lib/api-client"
+import { errorDetailsOf, isRefusedFor, refusalOf } from "@/lib/apiError"
 
 import { accountKeys } from "@/features/auth/api/accountKeys"
 import {
+  deletionBlockedDetailsSchema,
   deletionCheckSchema,
-  deletionConflictSchema,
-  deletionRefusalSchema,
+  deletionViolationSchema,
   type DeleteAccountInput,
   type DeletionBlocker,
 } from "@/features/auth/api/accountSchemas"
 
-// #307, ADR-0036: always the session's own account.
+// ADR-0036: always the session's own account.
 
 /** The ZIP with the person's own data, one CSV per area. */
 export const downloadAccountData = async () => api.get("account/export").blob()
@@ -50,23 +50,12 @@ export const deleteAccount = async (input: DeleteAccountInput) => {
   try {
     await api.post("account/deletion", { json: input })
   } catch (error) {
-    if (error instanceof HTTPError) {
-      // ky has already read the body into `error.data`.
-      const status = error.response.status
-      if (status === 429) throw new AccountDeletionRefusedError("TOO_MANY_ATTEMPTS")
-      if (status === 409) {
-        const conflict = deletionConflictSchema.safeParse(error.data)
-        if (conflict.success) {
-          throw new AccountDeletionRefusedError("BLOCKED", conflict.data.blockers)
-        }
-      }
-      if (status === 400) {
-        const refusal = deletionRefusalSchema.safeParse(error.data)
-        if (refusal.success && refusal.data.violations[0]) {
-          throw new AccountDeletionRefusedError(refusal.data.violations[0])
-        }
-      }
+    if (isRefusedFor(error, "DELETION_BLOCKED")) {
+      const details = errorDetailsOf(error, deletionBlockedDetailsSchema)
+      throw new AccountDeletionRefusedError("BLOCKED", details?.blockers ?? [])
     }
+    const [violation] = refusalOf(error, deletionViolationSchema) ?? []
+    if (violation) throw new AccountDeletionRefusedError(violation)
     throw error
   }
 }

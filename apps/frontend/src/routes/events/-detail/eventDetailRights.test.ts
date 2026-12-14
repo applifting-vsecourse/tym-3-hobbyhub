@@ -159,7 +159,7 @@ describe("eventDetailRights", () => {
     })
   })
 
-  // #239: a hidden event can only be cancelled, so a co-organizer has nothing.
+  // A hidden event can only be cancelled, so a co-organizer has nothing.
   it("lets the main organizer only cancel a hidden event", () => {
     expect(rightsOf(ROLES.mainOrganizer, hidden).organizerActions).toEqual({
       isShown: true,

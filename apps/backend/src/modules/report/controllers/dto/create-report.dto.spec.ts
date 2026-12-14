@@ -17,7 +17,7 @@ const valid = {
   text: TEXT,
 };
 
-// #240, ADR-0023.
+// ADR-0023.
 describe('CreateReportDto', () => {
   it.each(['EVENT', 'USER'])(
     'takes a report of type %s',

@@ -24,7 +24,7 @@ type FriendsOnEventProps = {
 }
 
 /**
- * #226: which of my friends go to an event or organize it, or were there:
+ * Which of my friends go to an event or organize it, or were there:
  * their avatars and three names, each a link to the profile; "a 2 další"
  * lists them all, one per line. Nothing when no friend goes.
  */

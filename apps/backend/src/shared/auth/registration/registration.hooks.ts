@@ -41,7 +41,7 @@ export const REGISTRATION_MESSAGES: Record<RegistrationErrorCode, string> = {
 };
 
 /**
- * Validates the F-03.1 fields and the nickname before BetterAuth creates the
+ * Validates the registration fields and the nickname before BetterAuth creates the
  * user and passes on only the checked values. The username plugin then
  * refuses a nickname someone has already (USERNAME_IS_ALREADY_TAKEN).
  */
@@ -58,7 +58,7 @@ export const registrationBeforeHook = createAuthMiddleware(async (ctx) => {
       context: {
         body: {
           ...ctx.body,
-          // #212: `name` is a copy of the nickname as typed; whatever the
+          // `name` is a copy of the nickname as typed; whatever the
           // client sent as the name is ignored (ADR-0025).
           name: result.username,
           username: result.username,
@@ -66,7 +66,7 @@ export const registrationBeforeHook = createAuthMiddleware(async (ctx) => {
           gender: result.gender,
           birthYear: result.birthYear,
           preferredLanguage: result.preferredLanguage,
-          // #365: a photo is never taken from the sign-up body, or the client
+          // A photo is never taken from the sign-up body, or the client
           // could point it at a foreign server that then sees every viewer.
           image: null,
         },
@@ -84,7 +84,7 @@ export const registrationBeforeHook = createAuthMiddleware(async (ctx) => {
     });
   }
 
-  // Sign-up with Google: the same F-03.1 rules, checked before the user leaves
+  // Sign-up with Google: the same rules, checked before the user leaves
   // for Google. Only the checked values travel on, as server-trusted context
   // (the request's own `additionalData` is client-controlled).
   if (ctx.path === SOCIAL_SIGN_IN_PATH && ctx.body?.requestSignUp === true) {
@@ -121,7 +121,7 @@ export const registrationBeforeHook = createAuthMiddleware(async (ctx) => {
     return;
   }
 
-  // #212: the nickname is public, so it is no sign-in credential: only the
+  // The nickname is public, so it is no sign-in credential: only the
   // e-mail signs in.
   if (ctx.path === '/sign-in/username') {
     throw APIError.from('NOT_FOUND', {
@@ -130,12 +130,12 @@ export const registrationBeforeHook = createAuthMiddleware(async (ctx) => {
     });
   }
 
-  // #193: everything BetterAuth's generic update takes has its own route in
+  // Everything BetterAuth's generic update takes has its own route in
   // the app, which runs the app's rules: the nickname (30 days between
   // changes, the three columns together), the photo (a WebP data URL up to
   // 2 MB, never a link to someone else's server), gender and year of birth
-  // (F-06.7) through PATCH /api/profile, the language through
-  // PUT /api/profile/language (#262). So the generic update is refused
+  // through PATCH /api/profile, the language through
+  // PUT /api/profile/language. So the generic update is refused
   // whole: a field added later cannot slip past the rules either.
   if (ctx.path === UPDATE_USER_PATH) {
     throw APIError.from('BAD_REQUEST', {

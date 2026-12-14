@@ -18,7 +18,7 @@ type RemoveFriendProps = {
 }
 
 /**
- * #226: "Odebrat z přátel" on the profile, in the friends list and in the
+ * "Odebrat z přátel" on the profile, in the friends list and in the
  * search. It asks first. Not red: a new request undoes it (DESIGN.md keeps
  * the destructive look for what cannot be undone).
  */

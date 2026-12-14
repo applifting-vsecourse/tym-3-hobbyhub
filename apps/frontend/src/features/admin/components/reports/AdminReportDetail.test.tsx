@@ -3,6 +3,7 @@ import { screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { HTTPError } from "ky"
 
+import { apiErrorBody } from "@/test/apiError"
 import { renderWithRouter } from "@/test/renderWithRouter"
 
 import { adminReportQueryOptions } from "@/features/admin/api/reportQueryOptions"
@@ -50,7 +51,7 @@ const renderDetail = async (report: Detail) => {
   return userEvent.setup()
 }
 
-// #240, #73, ADR-0023.
+// ADR-0023.
 describe("AdminReportDetail", () => {
   beforeEach(() => {
     get.mockReset()
@@ -133,7 +134,7 @@ describe("AdminReportDetail", () => {
       new Request("http://x/api/admin/reports/r1/assign"),
       {} as never,
     )
-    Object.assign(error, { data: { violations: ["CHANGED"] } })
+    Object.assign(error, { data: apiErrorBody(["CHANGED"]) })
     post.mockReturnValueOnce({ json: () => Promise.reject(error) })
 
     await user.click(screen.getByRole("button", { name: "Převzít" }))

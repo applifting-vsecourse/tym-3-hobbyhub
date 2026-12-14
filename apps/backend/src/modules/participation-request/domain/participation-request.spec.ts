@@ -97,7 +97,7 @@ describe('joinRuleViolations', () => {
     },
   );
 
-  // #65, ADR-0031: the blocked organizer would never see the request.
+  // ADR-0031: the blocked organizer would never see the request.
   it.each(['organizer', 'co-organizer'])(
     'refuses someone who blocked the %s',
     (blockedId) => {
@@ -132,7 +132,7 @@ describe('currentRequestOf', () => {
     expect(currentRequestOf([rejected, aRequest('WITHDRAWN')])).toBe(rejected);
   });
 
-  // F-06.4, ADR-0017: after a cancelled seat the old approval stays.
+  // ADR-0017: after a cancelled seat the old approval stays.
   it('shows a request asked after a cancelled seat over the old approval', () => {
     const approved = aRequest('APPROVED', new Date('2029-12-20T10:00:00Z'));
     const pending = aRequest('PENDING', new Date('2029-12-31T10:00:00Z'));
@@ -142,7 +142,7 @@ describe('currentRequestOf', () => {
   });
 });
 
-// #371: asking again right after withdrawing e-mails nobody.
+// Asking again right after withdrawing e-mails nobody.
 describe('emailsOrganizersOfNewRequest', () => {
   const withdrawnAgo = (hours: number): ParticipationRequest =>
     aRequest('WITHDRAWN', new Date(now.getTime() - hours * 60 * 60 * 1000));
@@ -233,11 +233,7 @@ describe('decisionRuleViolations', () => {
     ['an event that has started', { startAt: now }, 'EVENT_STARTED'],
     ['an event that is over', { status: 'FINISHED' }, 'EVENT_FINISHED'],
     ['an event that did not happen', { status: 'NOT_HELD' }, 'EVENT_NOT_HELD'],
-    [
-      'an event an administrator hid (#239)',
-      { isHidden: true },
-      'EVENT_HIDDEN',
-    ],
+    ['an event an administrator hid', { isHidden: true }, 'EVENT_HIDDEN'],
   ] as const)('refuses both decisions on %s', (_, override, violation) => {
     for (const decision of ['APPROVE', 'REJECT'] as const) {
       expect(

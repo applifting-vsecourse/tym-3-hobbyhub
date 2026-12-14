@@ -16,7 +16,7 @@ import {
 import { mock, MockProxy } from 'jest-mock-extended';
 import { ReportsService } from './reports.service';
 
-// #240, ADR-0023.
+// ADR-0023.
 
 const user = { id: 'u1' } as Identity;
 const admin = {

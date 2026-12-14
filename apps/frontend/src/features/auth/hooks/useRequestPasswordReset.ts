@@ -4,7 +4,7 @@ import { authClient } from "@/features/auth/lib/auth-client"
 import { AuthError } from "@/features/auth/lib/authErrors"
 
 /**
- * F-03.5: asks for the e-mail with the link to set a new password. The server
+ * Asks for the e-mail with the link to set a new password. The server
  * answers the same for an address with an account and one without.
  */
 export function useRequestPasswordReset() {

@@ -192,7 +192,7 @@ export function DomainSections() {
             />
           </div>
         </Example>
-        <Example label="Karty úvodní stránky (#215): Vstupenka, Odpočet, Organizátor">
+        <Example label="Karty úvodní stránky: Vstupenka, Odpočet, Organizátor">
           <div className="grid w-full gap-4 md:grid-cols-3">
             <TicketCard
               title="Středeční florbal Letná"

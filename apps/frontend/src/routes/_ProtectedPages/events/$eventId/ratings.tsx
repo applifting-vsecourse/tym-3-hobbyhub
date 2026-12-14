@@ -19,8 +19,8 @@ import { rateOrganizer, rateParticipant } from "@/features/rating/api/submitRati
 import { EventRatingsView } from "@/features/rating/components/EventRatingsView"
 import { ratingErrorMessage } from "@/features/rating/lib/ratingRefusal"
 
-// #236: where the calls to rate lead (RATING_PROMPT, HOSTED_RATING_PROMPT), and
-// the event's detail and the overview of one's events while rating is on (#234).
+// Where the calls to rate lead (RATING_PROMPT, HOSTED_RATING_PROMPT), and
+// the event's detail and the overview of one's events while rating is on.
 export const Route = createFileRoute("/_ProtectedPages/events/$eventId/ratings")({
   component: EventRatingsPage,
 })
@@ -38,7 +38,7 @@ function EventRatingsPage() {
     enabled: user !== null,
   })
   const queryClient = useQueryClient()
-  // #234: a participant rates the organizer. Saved or refused, what the page
+  // A participant rates the organizer. Saved or refused, what the page
   // and the lists that point here show is out of date: a refusal means the
   // period ended or the rating is there already.
   const refreshRatings = () =>
@@ -104,7 +104,7 @@ function EventRatingsPage() {
                 ? ratingErrorMessage(t, rateOrganizerMutation.error)
                 : null
             }
-            // #235: the organizer sends several ratings at once, and the list
+            // The organizer sends several ratings at once, and the list
             // says per participant what went out; the page re-reads after.
             onRateParticipant={async (participantId, input) => {
               await rateParticipant(eventId, participantId, input)

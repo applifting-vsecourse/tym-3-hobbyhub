@@ -32,7 +32,7 @@ const state = (
   applicant: { name: "Honza", image: null, bio: null, hasVerifiedEmail: true },
 })
 
-// #153: what the organizer wrote with the decision.
+// What the organizer wrote with the decision.
 describe("decisionMessageOf", () => {
   it.each([
     state("APPROVED", ["HAS_SEAT"], "APPROVED", "Vítej"),
@@ -64,7 +64,7 @@ describe("ownSeatView", () => {
     ["approved", state("APPROVED", ["HAS_SEAT"])],
     ["approved", state(null, ["HAS_SEAT"])],
     ["approved", state("APPROVED", ["HAS_SEAT"], "APPROVED")],
-    // F-06.4: the approval stays after the seat was given back.
+    // The approval stays after the seat was given back.
     ["cancelled", state("APPROVED", [], "CANCELLED")],
     ["cancelled", state("APPROVED", ["EVENT_STARTED"], "CANCELLED")],
     // A seat without a request (added by hand, the demo data).
@@ -97,7 +97,7 @@ describe("refusalOf", () => {
     expect(refusalOf(["IS_ORGANIZER", "EVENT_FINISHED"])).toBe("EVENT_FINISHED")
   })
 
-  // #65: the person's own block, the last reason to name.
+  // The person's own block, the last reason to name.
   it("explains a blocked organizer", () => {
     expect(refusalOf(["BLOCKED_ORGANIZER"])).toBe("BLOCKED_ORGANIZER")
     expect(refusalOf(["BLOCKED_ORGANIZER", "EVENT_FULL"])).toBe("EVENT_FULL")

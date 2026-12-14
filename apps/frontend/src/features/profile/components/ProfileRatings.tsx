@@ -13,7 +13,7 @@ type ProfileRatingsProps = {
 }
 
 /**
- * #236, ADR-0027: the two scores of a person, as an organizer and as a
+ * ADR-0027: the two scores of a person, as an organizer and as a
  * participant, side by side. Separated by a hairline, not boxed (DESIGN.md).
  */
 export function ProfileRatings({ ratings, isOwn = false }: ProfileRatingsProps) {
@@ -63,7 +63,7 @@ export function ProfileRatings({ ratings, isOwn = false }: ProfileRatingsProps) 
           </div>
         ))}
       </dl>
-      {/* #234: who rated them and what they sent themselves; nobody else's. */}
+      {/* Who rated them and what they sent themselves; nobody else's. */}
       {isOwn ? (
         <Link
           to={ROUTES.profileRatings}

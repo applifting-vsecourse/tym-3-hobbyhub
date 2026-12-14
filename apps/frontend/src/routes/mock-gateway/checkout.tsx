@@ -7,7 +7,7 @@ import { Seo } from "@/components/Seo"
 
 import { MockCheckout } from "@/features/premium/components/MockCheckout"
 
-// #297, ADR-0032: the mock payment gateway's page. A real gateway serves it
+// ADR-0032: the mock payment gateway's page. A real gateway serves it
 // on its own domain and knows nothing of our sign-in: the signed session in
 // the address is all it needs.
 const checkoutSearchSchema = z.object({

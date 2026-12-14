@@ -11,7 +11,7 @@ import {
 } from "@/features/event/api/eventSchemas"
 
 /**
- * #226: „Akce přátel“, the upcoming events my friends go to or organize,
+ * „Akce přátel“, the upcoming events my friends go to or organize,
  * soonest first, 10 at a time. The few above the friends list are its first page.
  */
 export const friendsEventsQueryOptions = (viewerId: string) =>
@@ -28,7 +28,7 @@ export const friendsEventsQueryOptions = (viewerId: string) =>
   })
 
 /**
- * #226: a friend's upcoming or past events on their profile. The first page
+ * A friend's upcoming or past events on their profile. The first page
  * comes with the profile; the further ones load from here.
  */
 export const personEventsQueryOptions = (

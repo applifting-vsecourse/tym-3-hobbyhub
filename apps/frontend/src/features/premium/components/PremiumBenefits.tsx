@@ -12,7 +12,7 @@ const BENEFITS: { icon: LucideIcon; key: "promotions" | "people" | "channels" | 
   { icon: HeartHandshake, key: "partners" },
 ]
 
-/** #300: what premium unlocks, for someone who does not have it. */
+/** What premium unlocks, for someone who does not have it. */
 export function PremiumBenefits() {
   const { t } = useTranslation()
   const headingId = useId()

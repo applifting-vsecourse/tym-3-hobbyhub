@@ -58,37 +58,37 @@ enum NotificationType {
   EVENT_BOARD
   ONBOARDING_SERIES
   MONTHLY_RECOMMENDATION
-  // F-09.3: a change of time or place, and a cancellation, of an event one goes to.
+  // A change of time or place, and a cancellation, of an event one goes to.
   EVENT_CHANGED
   EVENT_CANCELLED
-  // #239, ADR-0022: an administrator hid the event, or brought it back.
+  // ADR-0022: an administrator hid the event, or brought it back.
   EVENT_HIDDEN
   EVENT_RESTORED
   // ADR-0023: a report the recipient filed was dealt with; says nothing of how.
   REPORT_RESOLVED
-  // #233, ADR-0021: the event one goes to, or organizes, starts soon.
+  // ADR-0021: the event one goes to, or organizes, starts soon.
   EVENT_REMINDER
   HOSTED_EVENT_REMINDER
-  // #236, ADR-0027: the rating period of an event one went to, or organized,
+  // ADR-0027: the rating period of an event one went to, or organized,
   // is on; the first call, or the last day of it.
   RATING_PROMPT
   HOSTED_RATING_PROMPT
-  // #228, ADR-0026: someone asks to be friends; the request was accepted.
+  // ADR-0026: someone asks to be friends; the request was accepted.
   FRIEND_REQUEST
   FRIEND_REQUEST_ACCEPTED
-  // #300, ADR-0034: an organizer with premium promotes their event to people
+  // ADR-0034: an organizer with premium promotes their event to people
   // who like its activity and live within reach of it.
   EVENT_PROMOTED
-  // #309, ADR-0042: the owner's own premium: bought, renewed, a renewal that
+  // ADR-0042: the owner's own premium: bought, renewed, a renewal that
   // failed, a cancelled one about to end, a new card for the renewals.
   PREMIUM_PAID
   PREMIUM_RENEWED
   PREMIUM_RENEWAL_FAILED
   PREMIUM_ENDING
   PREMIUM_CARD_CHANGED
-  // #302, ADR-0044: two people both chose "Chci hrát spolu" and became friends.
+  // ADR-0044: two people both chose "Chci hrát spolu" and became friends.
   PARTNER_MATCH
-  // #329, ADR-0040: an organizer wrote to the approved participants.
+  // ADR-0040: an organizer wrote to the approved participants.
   EVENT_MESSAGE
 
   @@map("notification_type")
@@ -103,7 +103,7 @@ enum ReportStatus {
   @@map("report_status")
 }
 
-// #233, ADR-0021: which reminder before the start of an event.
+// ADR-0021: which reminder before the start of an event.
 enum EventReminderKind {
   // 24 hours before the start.
   DAY
@@ -146,7 +146,7 @@ enum ApprovalMode {
   @@map("approval_mode")
 }
 
-// #218, ADR-0029: a place or online (ADR-0006). Whether the exact address of
+// ADR-0029: a place or online (ADR-0006). Whether the exact address of
 // a place is public is `Event.isAddressPublic`, the organizer's choice.
 enum VenueType {
   PLACE
@@ -239,7 +239,7 @@ model Activity {
   @@map("activity")
 }
 
-// An activity the user likes to play and how well (F-04.1, F-04.8).
+// An activity the user likes to play and how well.
 model UserActivity {
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId     String
@@ -276,7 +276,7 @@ model CancellationReason {
   @@map("cancellation_reason")
 }
 
-// Groups (F-07) ------------------------------------------------------------
+// Groups ------------------------------------------------------------
 
 enum GroupApprovalMode {
   OPEN
@@ -285,8 +285,8 @@ enum GroupApprovalMode {
   @@map("group_approval_mode")
 }
 
-// Only what F-07.1 needs; tags, approval, invitations and moderation come
-// with their features.
+// Only what founding a group needs; tags, approval, invitations and
+// moderation come with their features.
 model Group {
   id String @id @default(cuid())
 
@@ -298,10 +298,10 @@ model Group {
   usualSchedule     String?           @db.VarChar(100)
   // A short line under the name, in the group's own words, emoji welcome.
   tagline           String?           @db.VarChar(120)
-  // F-07.1: every group is public for now; PRIVATE arrives with F-07.1b.
+  // Every group is public for now; PRIVATE arrives with private groups.
   visibility        GroupVisibility   @default(PUBLIC)
   status            GroupStatus       @default(ACTIVE)
-  // #276, ADR-0028: OPEN lets anyone in at once, APPROVAL keeps the request
+  // ADR-0028: OPEN lets anyone in at once, APPROVAL keeps the request
   // the admins decide on (ADR-0008).
   approvalMode      GroupApprovalMode @default(APPROVAL)
   // ISO weekdays the group meets on, 1 = Monday .. 7 = Sunday; the free text
@@ -317,7 +317,7 @@ model Group {
   activityId         String
   memberships        GroupMembership[]
   membershipRequests MembershipRequest[]
-  // #296, ADR-0048: personal invitations its admins sent.
+  // ADR-0048: personal invitations its admins sent.
   invitations        GroupInvitation[]
   events             Event[]
   notifications      Notification[]
@@ -343,7 +343,7 @@ model GroupMembership {
   @@map("group_membership")
 }
 
-// F-07.3, ADR-0008: a request to join a group, decided by its admins. Same
+// ADR-0008: a request to join a group, decided by its admins. Same
 // life cycle as ParticipationRequest; CLOSED is not used for groups yet. One
 // PENDING request per person and group, and the CHECKs: a partial unique index
 // and constraints in the migration.
@@ -352,7 +352,7 @@ model MembershipRequest {
 
   status          RequestStatus @default(PENDING)
   message         String?       @db.VarChar(500)
-  // #153, ADR-0019: the admins' optional words with the decision, approval
+  // ADR-0019: the admins' optional words with the decision, approval
   // or rejection alike.
   decisionMessage String?       @db.VarChar(500)
   requestedAt     DateTime      @default(now())
@@ -368,7 +368,7 @@ model MembershipRequest {
   @@map("membership_request")
 }
 
-// #296, ADR-0048: how a personal invitation to a group ended. Expiry is not
+// ADR-0048: how a personal invitation to a group ended. Expiry is not
 // a status: a PENDING invitation past `expiresAt` is expired.
 enum GroupInvitationStatus {
   PENDING
@@ -380,7 +380,7 @@ enum GroupInvitationStatus {
   @@map("group_invitation_status")
 }
 
-// #296, ADR-0048: an admin of a group invites one person by e-mail, found in
+// ADR-0048: an admin of a group invites one person by e-mail, found in
 // the app or typed in. The link works once and only for that address's
 // account, if one exists when the invitation is accepted. One PENDING
 // invitation per group and address: a partial unique index in the migration.
@@ -426,7 +426,7 @@ model Event {
   visibility      EventVisibility @default(PUBLIC)
   approvalMode    ApprovalMode    @default(MANUAL)
   venueType       VenueType
-  // #218, ADR-0029: true: everyone who sees the event sees its exact address,
+  // ADR-0029: true: everyone who sees the event sees its exact address,
   // the place name and the map pin. false: only the organizers and the people
   // with a seat see the address; the others get the district and the city.
   // Never true for an online event (CHECK event_online_address_not_public).
@@ -443,33 +443,32 @@ model Event {
   maxParticipants       Int
   // People already coming who are not on the app (friends, a whole team).
   externalOccupiedSpots Int                  @default(0)
-  // #320, ADR-0039: who those people are, as far as the organizer said; at most
+  // ADR-0039: who those people are, as far as the organizer said; at most
   // externalOccupiedSpots people in all (checked by the app).
   externalGroups        EventExternalGroup[]
 
   // Fill deadline: X hours before the start. Empty until the deadline feature
-  // arrives (out of scope of F-05.1).
+  // arrives.
   fillDeadlineHours             Int?
   freeCancellationHours         Int?
   confirmationRequestDaysBefore Int?
-  // F-05.1 contribution per seat, information only: an amount in CZK and a
+  // Contribution per seat, information only: an amount in CZK and a
   // note such as "platí se na místě".
   contributionAmount            Decimal? @db.Decimal(10, 2)
   contributionNote              String?  @db.VarChar(200)
 
-  // #301, ADR-0035: the secret of a private event's invite link; null when the
+  // ADR-0035: the secret of a private event's invite link; null when the
   // link is off. Only for PRIVATE, which has no group (CHECKs in the migration).
   inviteToken     String?        @unique @db.VarChar(100)
-  // F-06.5 link to an external group chat.
   externalChatUrl String?        @db.Text
-  // F-06.5 how to reach the organizer, shown to APPROVED participants only.
+  // How to reach the organizer, shown to APPROVED participants only.
   contact         String?        @db.VarChar(200)
-  // #318: how to get in (a code, a door, a floor), shown to APPROVED participants
+  // How to get in (a code, a door, a floor), shown to APPROVED participants
   // and the organizers only, whatever the address visibility is.
   accessNote      String?        @db.VarChar(500)
   // Shown to APPROVED participants only.
   onlineUrl       String?        @db.Text
-  // F-11.3, #239 hidden by an administrator (ADR-0022): when and why go
+  // Hidden by an administrator (ADR-0022): when and why go
   // together with the flag, who is known for everything hidden through the
   // administration (CHECK event_hidden_all_or_nothing in the migration). The
   // reason is shown to the organizers and the administration.
@@ -481,8 +480,8 @@ model Event {
 
   // Model datatype `Location`, stored as columns. The address is all-or-nothing
   // (see the CHECK constraints in the migration); an ONLINE event has none.
-  // Coordinates are optional until geocoding exists (F-12.3): F-05.1 takes a
-  // structured address without a map.
+  // Coordinates are optional until geocoding exists: an event is created
+  // with a structured address, without a map.
   locationStreet     String?  @db.VarChar(200)
   locationCity       String?  @db.VarChar(100)
   locationPostalCode String?  @db.VarChar(20)
@@ -496,7 +495,7 @@ model Event {
   activityId            String
   level                 Level?                 @relation(fields: [levelId], references: [id])
   levelId               String?
-  // ON DELETE RESTRICT (default): the account deletion (#307, ADR-0036) first
+  // ON DELETE RESTRICT (default): the account deletion (ADR-0036) first
   // hands the event to a co-organizer or deletes it; participations and
   // co-organizing cascade with the user.
   organizer             User                   @relation("EventOrganizer", fields: [organizerId], references: [id])
@@ -507,11 +506,11 @@ model Event {
   copies                Event[]                @relation("EventCopies")
   cancellationReason    CancellationReason?    @relation(fields: [cancellationReasonId], references: [id])
   cancellationReasonId  String?
-  // F-05.10 optional words of the organizer next to the reason.
+  // Optional words of the organizer next to the reason.
   cancellationNote      String?                @db.VarChar(500)
   participations        Participation[]
   participationRequests ParticipationRequest[]
-  // F-02.5: the group that organizes the event; optional, set to null when
+  // The group that organizes the event; optional, set to null when
   // the group is deleted.
   group                 Group?                 @relation(fields: [groupId], references: [id], onDelete: SetNull)
   groupId               String?
@@ -519,17 +518,17 @@ model Event {
   // ADR-0023: reports about this event, seen by the administration only.
   reports               Report[]
   reminders             EventReminder[]
-  // #236: the calls to rate it that went out.
+  // The calls to rate it that went out.
   ratingPrompts         RatingPrompt[]
-  // #231, ADR-0030: who saved it to their "Zajímá mě" list; private to each.
+  // ADR-0030: who saved it to their "Zajímá mě" list; private to each.
   interests             EventInterest[]
-  // #300, ADR-0034: its paid promotion, at most one ever.
+  // ADR-0034: its paid promotion, at most one ever.
   promotion             EventPromotion?
-  // #329, ADR-0040: what its organizers wrote to the participants.
+  // ADR-0040: what its organizers wrote to the participants.
   messages              EventMessage[]
-  // #298, ADR-0037: topped by its organizer; first in the lists until it starts.
+  // ADR-0037: topped by its organizer; first in the lists until it starts.
   topping               EventTopping?
-  // #299, ADR-0038: payments for topping this event over the monthly limit.
+  // ADR-0038: payments for topping this event over the monthly limit.
   toppingPayments       Payment[]
 
   @@index([organizerId])
@@ -539,7 +538,7 @@ model Event {
   @@map("event")
 }
 
-// #320, ADR-0039: a group of people outside the app on one event, such as
+// ADR-0039: a group of people outside the app on one event, such as
 // "3× muž, 25 let", for the composition of the participants. Age at the event,
 // not a year of birth: the organizer knows no more. Ranges are CHECKs in the
 // migration (event_external_group_count_range, event_external_group_age_range).
@@ -561,11 +560,11 @@ model Participation {
   status              ParticipationStatus
   // Set exactly while the status is WAITLISTED.
   waitlistPosition    Int?
-  // Deadline to accept: a substitute (F-05.9) or an invited group member.
+  // Deadline to accept: a substitute or an invited group member.
   offerExpiresAt      DateTime?
   confirmedAt         DateTime?
   cancelledAt         DateTime?
-  // F-06.4, ADR-0017: the participant's words to the organizers when they
+  // ADR-0017: the participant's words to the organizers when they
   // cancelled the seat themselves; 10–500 characters, a CHECK in the migration.
   cancellationMessage String?             @db.VarChar(500)
   isLateCancellation  Boolean             @default(false)
@@ -578,7 +577,7 @@ model Participation {
   user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId  String
 
-  // #236, ADR-0027: what the organizer and this participant said of each
+  // ADR-0027: what the organizer and this participant said of each
   // other after the event, at most one each way.
   ratings Rating[]
 
@@ -589,12 +588,12 @@ model Participation {
   @@map("participation")
 }
 
-// #231, ADR-0030: an event a person saved to their "Zajímá mě" list, to come
+// ADR-0030: an event a person saved to their "Zajímá mě" list, to come
 // back to later. Private to that person: nobody else, the organizers and the
 // administration included, ever sees who saved what or how many did. Saving
 // reserves nothing and is not a request to join. At most once per person and
-// event; it goes with either of them. #232 adds whether the person also
-// watches the event for a free seat, as a column of this row.
+// event; it goes with either of them. Whether the person also watches the
+// event for a free seat is a column of this row.
 model EventInterest {
   id        String   @id @default(cuid())
   createdAt DateTime @default(now())
@@ -604,7 +603,7 @@ model EventInterest {
   event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
   eventId String
 
-  // #232: the person wants to hear when a seat frees up on the full event.
+  // The person wants to hear when a seat frees up on the full event.
   // Only ever on a saved event (the row is the saving); taking a seat clears it.
   watchesFreeSpot Boolean @default(false)
 
@@ -613,7 +612,7 @@ model EventInterest {
   @@map("event_interest")
 }
 
-// #300, ADR-0034: the promotion of an event, sent once to people it may
+// ADR-0034: the promotion of an event, sent once to people it may
 // interest. At most one per event (the unique `eventId`). How many promotions
 // an organizer has left is counted from `createdAt` within their paid period.
 // That an event is promoted, everyone who sees it may know; who it reached,
@@ -628,7 +627,7 @@ model EventPromotion {
   promoter   User                      @relation("EventPromotionPromoter", fields: [promoterId], references: [id], onDelete: Cascade)
   promoterId String
   recipients EventPromotionRecipient[]
-  // #334, ADR-0043: the payment for a promotion over the monthly limit; null
+  // ADR-0043: the payment for a promotion over the monthly limit; null
   // for one of the promotions premium includes, which alone count to it.
   payment    Payment?                  @relation(fields: [paymentId], references: [id], onDelete: SetNull)
   paymentId  String?                   @unique
@@ -637,7 +636,7 @@ model EventPromotion {
   @@map("event_promotion")
 }
 
-// #300, ADR-0034: one person a promotion reached. The cap of promotions a
+// ADR-0034: one person a promotion reached. The cap of promotions a
 // person gets in 7 days is counted from these, not from the notifications.
 model EventPromotionRecipient {
   promotion   EventPromotion @relation(fields: [promotionId], references: [id], onDelete: Cascade)
@@ -651,7 +650,7 @@ model EventPromotionRecipient {
   @@map("event_promotion_recipient")
 }
 
-// #329, ADR-0040: a message an organizer wrote to the approved participants
+// ADR-0040: a message an organizer wrote to the approved participants
 // of an event. Each recipient gets a notification carrying the same text; the
 // limit of messages per event is counted from these rows. The text is 1–1000
 // characters and not only whitespace, and somebody got it: CHECK constraints
@@ -674,7 +673,7 @@ model EventMessage {
   @@map("event_message")
 }
 
-// #233, ADR-0021: a reminder that went out for an event. The poller inserts
+// ADR-0021: a reminder that went out for an event. The poller inserts
 // the row before it sends: whoever fails to insert it sends nothing, so a
 // reminder goes once per start, and again when the start moves.
 model EventReminder {
@@ -692,7 +691,7 @@ model EventReminder {
   @@map("event_reminder")
 }
 
-// #236, ADR-0027: which call to rate an event after it ended. FIRST two hours
+// ADR-0027: which call to rate an event after it ended. FIRST two hours
 // after the end, LAST_CALL on the last day of the rating period.
 enum RatingPromptKind {
   FIRST
@@ -701,7 +700,7 @@ enum RatingPromptKind {
   @@map("rating_prompt_kind")
 }
 
-// #236, ADR-0021, ADR-0027: a call to rate an event that went out. Like
+// ADR-0021, ADR-0027: a call to rate an event that went out. Like
 // `EventReminder`, the cron inserts the row before it sends: whoever fails to
 // insert it sends nothing, so each call goes once per event. An event cannot
 // change after it ended, so unlike a reminder the end is not part of the key.
@@ -718,8 +717,8 @@ model RatingPrompt {
   @@map("rating_prompt")
 }
 
-// F-06.1 request to join an event (ADR-0003). It takes no seat; the
-// participation that does comes from approving it (F-05.7).
+// A request to join an event (ADR-0003). It takes no seat; the
+// participation that does comes from approving it.
 // At most one PENDING request per person and event: a partial unique index in
 // the migration. `decidedAt` is set exactly when the status is not PENDING.
 model ParticipationRequest {
@@ -729,7 +728,7 @@ model ParticipationRequest {
   message         String?       @db.VarChar(500)
   requestedAt     DateTime      @default(now())
   decidedAt       DateTime?
-  // #153, ADR-0019: the organizer's optional words with the decision, on
+  // ADR-0019: the organizer's optional words with the decision, on
   // APPROVED or REJECTED only.
   decisionMessage String?       @db.VarChar(500)
 
@@ -743,7 +742,7 @@ model ParticipationRequest {
   @@map("participation_request")
 }
 
-// #236, ADR-0027: which way a rating goes. A participant rates the main
+// ADR-0027: which way a rating goes. A participant rates the main
 // organizer, the main organizer rates a participant; participants do not rate
 // each other.
 enum RatingDirection {
@@ -753,7 +752,7 @@ enum RatingDirection {
   @@map("rating_direction")
 }
 
-// #236, ADR-0027: what the organizer and one participant said of each other
+// ADR-0027: what the organizer and one participant said of each other
 // after an event: 1–5 stars and an optional comment, final once sent. Tied to
 // the participation (ADR-0003) by its (eventId, userId), so `participantId` is
 // the participant whichever way the rating goes: the author of TO_ORGANIZER,
@@ -763,7 +762,7 @@ enum RatingDirection {
 // (`endAt` + 7 days): the views `rating_revealed`, `user_rating_score` and
 // `event_rating_score` in the migration hold that rule, and the scores are
 // read from them. Every relation is Restrict: a rating outlives nothing it is
-// about. The account deletion (#307, ADR-0036) deletes the ratings by and
+// about. The account deletion (ADR-0036) deletes the ratings by and
 // about the person first.
 model Rating {
   id String @id @default(cuid())
@@ -791,16 +790,16 @@ model Rating {
   @@map("rating")
 }
 
-// #227, ADR-0026: where a friend request stands. A rejected request is kept
+// ADR-0026: where a friend request stands. A rejected request is kept
 // (decidedAt) but does not stop a new one between the same two people.
-// #65, ADR-0031: who blocked: an administrator (both ways) or the blocker
+// ADR-0031: who blocked: an administrator (both ways) or the blocker
 // themselves (one way).
 enum UserBlockSource {
   ADMINISTRATOR
   USER
 }
 
-// #297, ADR-0032: whether a subscription still renews. It never ends premium:
+// ADR-0032: whether a subscription still renews. It never ends premium:
 // that is `currentPeriodEnd` alone.
 enum SubscriptionStatus {
   ACTIVE
@@ -812,9 +811,9 @@ enum PaymentType {
   RENEWAL
   // 1 Kč charged to check a new card and refunded at once; not in the history.
   CARD_VERIFICATION
-  // #299, ADR-0038: one topping of one event over the monthly limit.
+  // ADR-0038: one topping of one event over the monthly limit.
   EVENT_TOPPING
-  // #334, ADR-0043: one promotion of one event over the monthly limit.
+  // ADR-0043: one promotion of one event over the monthly limit.
   EVENT_PROMOTION
 }
 
@@ -835,13 +834,13 @@ enum FriendRequestStatus {
   PENDING
   ACCEPTED
   REJECTED
-  // #225: the sender took the request back before it was decided.
+  // The sender took the request back before it was decided.
   WITHDRAWN
 
   @@map("friend_request_status")
 }
 
-// #227, ADR-0026: one person asks another to become friends. In the migration:
+// ADR-0026: one person asks another to become friends. In the migration:
 // CHECK friend_request_not_self, CHECK friend_request_decided_at (decidedAt is
 // set exactly when the request is no longer PENDING) and the unique index
 // friend_request_one_pending_per_pair: at most one PENDING request for a pair,
@@ -865,7 +864,7 @@ model FriendRequest {
   @@map("friend_request")
 }
 
-// #227, ADR-0026: two people are friends. Symmetric, so one row per pair with
+// ADR-0026: two people are friends. Symmetric, so one row per pair with
 // the ids in order: CHECK friendship_ordered_pair (userAId < userBId) in the
 // migration, and the pair is unique.
 model Friendship {
@@ -882,7 +881,7 @@ model Friendship {
   @@map("friendship")
 }
 
-// #302, ADR-0044: which way one person swiped another in "Najdi parťáka".
+// ADR-0044: which way one person swiped another in "Najdi parťáka".
 enum PartnerSwipeDirection {
   // "Chci hrát spolu": silent until the other one likes back.
   LIKE
@@ -892,7 +891,7 @@ enum PartnerSwipeDirection {
   @@map("partner_swipe_direction")
 }
 
-// #302, ADR-0044: the last swipe of one person on another, one row per
+// ADR-0044: the last swipe of one person on another, one row per
 // direction of the pair. A new swipe overwrites it and moves `createdAt`,
 // which the daily limit and the 30 days of a pass count from. CHECK
 // partner_swipe_not_self in the migration.
@@ -910,7 +909,7 @@ model PartnerSwipe {
   @@map("partner_swipe")
 }
 
-// #152, ADR-0015: one record of "something happened that concerns you", the
+// ADR-0015: one record of "something happened that concerns you", the
 // source of truth for the bell in the app and, later, for the e-mails (E9).
 // The text is not stored: the client puts it together from `type`, the linked
 // rows (who did it, which event or group) and the small `payload`, in the
@@ -937,12 +936,12 @@ model Notification {
   eventId         String?
   group           Group?         @relation(fields: [groupId], references: [id], onDelete: Cascade)
   groupId         String?
-  // #228: the friend request it is about. A withdrawn request takes its
+  // The friend request it is about. A withdrawn request takes its
   // notification away in the service; a deleted one (with its user) here.
   friendRequest   FriendRequest? @relation(fields: [friendRequestId], references: [id], onDelete: Cascade)
   friendRequestId String?
 
-  // F-09.5: the e-mail made of it, if one was (ADR-0018).
+  // The e-mail made of it, if one was (ADR-0018).
   emailDelivery EmailDelivery?
 
   // The bell lists newest first and counts the unread ones.
@@ -952,7 +951,7 @@ model Notification {
   @@map("notification")
 }
 
-// F-09.5, ADR-0018: the e-mail outbox. Every e-mail the app sends is first a
+// ADR-0018: the e-mail outbox. Every e-mail the app sends is first a
 // row here, and a poller in the backend sends what is due: in the order the
 // limits allow, again after a temporary failure, and with the outcome kept.
 enum EmailKind {
@@ -961,7 +960,7 @@ enum EmailKind {
   NOTIFICATION
   // ADR-0024: a new administrator sets their password.
   ADMIN_INVITATION
-  // #296, ADR-0048: the link to join a group; the address may have no account.
+  // ADR-0048: the link to join a group; the address may have no account.
   GROUP_INVITATION
 }
 
@@ -982,9 +981,9 @@ enum EmailSkipReason {
   UNVERIFIED
   // The recipient had too many non-critical e-mails in the last hour.
   RECIPIENT_CAP
-  // #300, ADR-0034: it was still waiting when `validUntil` passed.
+  // ADR-0034: it was still waiting when `validUntil` passed.
   EXPIRED
-  // #300, ADR-0034: taken back while waiting; what it says no longer holds.
+  // ADR-0034: taken back while waiting; what it says no longer holds.
   WITHDRAWN
 }
 
@@ -1005,7 +1004,7 @@ model EmailDelivery {
   // with their account. At most one of a user and an administrator (ADR-0024,
   // CHECK email_delivery_one_recipient in the migration); an administrator's
   // e-mails are all critical, so the cap never counts them. Neither only for
-  // a group invitation to an address with no account (#296, ADR-0048).
+  // a group invitation to an address with no account (ADR-0048).
   recipient       User?          @relation(fields: [recipientId], references: [id], onDelete: Cascade)
   recipientId     String?
   administrator   Administrator? @relation(fields: [administratorId], references: [id], onDelete: Cascade)
@@ -1016,7 +1015,7 @@ model EmailDelivery {
 
   attempts          Int              @default(0)
   nextAttemptAt     DateTime         @default(now())
-  // #300: worth nothing from this moment on, so not sent any more. Null: sent
+  // Worth nothing from this moment on, so not sent any more. Null: sent
   // whenever its turn comes.
   validUntil        DateTime?
   lastError         String?          @db.Text
@@ -1081,7 +1080,7 @@ model Verification {
   @@map("verification")
 }
 
-// BetterAuth rate limiter (F-03.4): one row per IP and path.
+// BetterAuth rate limiter: one row per IP and path.
 model RateLimit {
   id          String @id
   key         String @unique
@@ -1092,7 +1091,7 @@ model RateLimit {
 }
 
 // ---------------------------------------------------------------------------
-// ADR-0010, #238: the administrator is a separate account with its own sign-in,
+// ADR-0010: the administrator is a separate account with its own sign-in,
 // a second BetterAuth instance (`shared/admin-auth/`) on these tables. An
 // administrator has no row in `User`: no profile, events or requests.
 // ---------------------------------------------------------------------------
@@ -1201,7 +1200,7 @@ model User {
   sessions      Session[]
   accounts      Account[]
 
-  // #212: the unique nickname (ADR-0025), kept by BetterAuth's username
+  // The unique nickname (ADR-0025), kept by BetterAuth's username
   // plugin: `username` lower-cased (the unique index compares it), and
   // `displayUsername` as typed; `name` is always a copy of `displayUsername`.
   // Null only for accounts not made by sign-up (tests). CHECKs in the
@@ -1215,12 +1214,12 @@ model User {
 
   // Profile fields from the domain model. BetterAuth keeps name, email,
   // emailVerified and image. Several fields the model marks as required are
-  // optional here until registration (F-03.1) collects them.
+  // optional here until registration collects them.
   bio                      String?            @db.Text
-  // F-04.1: the picture on top of the profile: an id of the app's covers or an
+  // The picture on top of the profile: an id of the app's covers or an
   // uploaded WebP data URL; null = the default of the first activity.
   profileCover             String?            @db.Text
-  // #174: only the year of birth is kept, never the full date (ADR-0016).
+  // Only the year of birth is kept, never the full date (ADR-0016).
   // CHECK user_birth_year_range in the migration: 1900 or later.
   birthYear                Int?
   gender                   Gender?
@@ -1231,22 +1230,22 @@ model User {
   status                   UserStatus         @default(ACTIVE)
   travelRadiusKm           Int?
   onboardingCompletedAt    DateTime?
-  // F-04.8: how many wizard steps (activities, location, profile) are done or
+  // How many wizard steps (activities, location, profile) are done or
   // skipped, so an interrupted wizard resumes at the first open one.
   onboardingStepsDone      Int                @default(0)
   termsAcceptedAt          DateTime?
   termsVersion             String?            @db.VarChar(20)
-  // #2, ADR-0047: the privacy policy shown at sign-up, at `termsAcceptedAt`;
+  // ADR-0047: the privacy policy shown at sign-up, at `termsAcceptedAt`;
   // null for accounts made before it existed. Both are the names of versions,
   // not foreign keys: "2026-10" of the first accounts never had a text.
   privacyVersion           String?            @db.VarChar(20)
-  // #174: when the user confirmed at sign-up that they are 18 or older; null
+  // When the user confirmed at sign-up that they are 18 or older; null
   // for accounts created before the confirmation existed (ADR-0016).
   adulthoodConfirmedAt     DateTime?
   disabledNotifications    NotificationType[] @default([])
-  // #227, ADR-0026: what friends may see of the user's events. History
+  // ADR-0026: what friends may see of the user's events. History
   // (past events) is shown by default, upcoming events are not. Both cover
-  // approved participations and organized events only; #226 applies them.
+  // approved participations and organized events only.
   friendsSeeEventHistory   Boolean            @default(true)
   friendsSeeUpcomingEvents Boolean            @default(false)
 
@@ -1273,8 +1272,8 @@ model User {
 
   interests UserActivity[]
 
-  // ADR-0022: blocks this user made (#65) or an administrator made between
-  // this user and someone else (#239).
+  // ADR-0022: blocks this user made or an administrator made between
+  // this user and someone else.
   blocks    UserBlock[] @relation("UserBlockBlocker")
   blockedBy UserBlock[] @relation("UserBlockBlocked")
 
@@ -1282,11 +1281,11 @@ model User {
   coOrganizedEvents       Event[]                   @relation("EventCoOrganizers")
   participations          Participation[]
   participationRequests   ParticipationRequest[]
-  // #231, ADR-0030: the events on the user's own "Zajímá mě" list.
+  // ADR-0030: the events on the user's own "Zajímá mě" list.
   eventInterests          EventInterest[]
   groupMemberships        GroupMembership[]
   membershipRequests      MembershipRequest[]
-  // #296, ADR-0048
+  // ADR-0048
   sentGroupInvitations    GroupInvitation[]         @relation("GroupInvitationSender")
   decidedGroupInvitations GroupInvitation[]         @relation("GroupInvitationDecider")
   notifications           Notification[]            @relation("NotificationRecipient")
@@ -1300,24 +1299,24 @@ model User {
   receivedFriendRequests  FriendRequest[]           @relation("FriendRequestRecipient")
   friendshipsAsA          Friendship[]              @relation("FriendshipUserA")
   friendshipsAsB          Friendship[]              @relation("FriendshipUserB")
-  // #236, ADR-0027: ratings this user gave, and ratings about them.
+  // ADR-0027: ratings this user gave, and ratings about them.
   givenRatings            Rating[]                  @relation("RatingAuthor")
   receivedRatings         Rating[]                  @relation("RatingRatedUser")
-  // #297, ADR-0032: HobbyHub Premium and what the user paid for it.
+  // ADR-0032: HobbyHub Premium and what the user paid for it.
   subscription            Subscription?
   payments                Payment[]
-  // #303, ADR-0041: when the user last closed the offer of premium.
+  // ADR-0041: when the user last closed the offer of premium.
   premiumTeaserDismissal  PremiumTeaserDismissal?
-  // #300, ADR-0034: promotions this user paid for with premium, and the ones
+  // ADR-0034: promotions this user paid for with premium, and the ones
   // that reached them.
   eventPromotions         EventPromotion[]          @relation("EventPromotionPromoter")
   receivedEventPromotions EventPromotionRecipient[]
-  // #329, ADR-0040: messages this user wrote to the participants of an event.
+  // ADR-0040: messages this user wrote to the participants of an event.
   sentEventMessages       EventMessage[]            @relation("EventMessageSender")
-  // #298, ADR-0037: events this user topped with premium.
+  // ADR-0037: events this user topped with premium.
   eventToppings           EventTopping[]
 
-  // #302, ADR-0044: "Najdi parťáka". When the user switched it on (null: off,
+  // ADR-0044: "Najdi parťáka". When the user switched it on (null: off,
   // nobody sees them in the deck), and whether searchers may see their gender
   // (and they may filter by it). Only the owner sees and changes both.
   partnerSearchEnabledAt DateTime?
@@ -1330,11 +1329,11 @@ model User {
   @@map("user")
 }
 
-// #239, ADR-0022: two users who must not see each other. A row an
+// ADR-0022: two users who must not see each other. A row an
 // administrator made (`createdBy` set, with a reason) applies both ways and is
 // stored once, with the smaller id as the blocker (CHECK
-// user_block_admin_ordered in the migration). A row a user makes (#65,
-// ADR-0031) applies one way: the blocker's content does not exist for the
+// user_block_admin_ordered in the migration). A row a user makes
+// (ADR-0031) applies one way: the blocker's content does not exist for the
 // blocked, and the blocker sends the blocked no requests.
 model UserBlock {
   id String @id @default(cuid())
@@ -1348,7 +1347,7 @@ model UserBlock {
   // Seen by the administration only; 10–500 characters, set exactly when an
   // administrator made the block (CHECK in the migration).
   reason      String?         @db.VarChar(500)
-  // #65, ADR-0031: who made the block. ADMINISTRATOR exactly when
+  // ADR-0031: who made the block. ADMINISTRATOR exactly when
   // `createdBy` is set (CHECK user_block_source in the migration), so a user
   // and an administrator may each block the same pair.
   source      UserBlockSource
@@ -1359,7 +1358,7 @@ model UserBlock {
   @@map("user_block")
 }
 
-// #297, ADR-0032: the user's HobbyHub Premium, at most one. The user has
+// ADR-0032: the user's HobbyHub Premium, at most one. The user has
 // premium exactly while `currentPeriodEnd` is in the future; `status` only
 // says whether the next period will be charged. CHECK subscription_period in
 // the migration: the period ends after it starts.
@@ -1377,7 +1376,7 @@ model Subscription {
   paymentMethodId    String?            @db.VarChar(100)
   // The last four digits of that card, which only the owner sees.
   paymentMethodLast4 String?            @db.VarChar(4)
-  // #309, ADR-0042: the period end the "premium ends soon" notice went out
+  // ADR-0042: the period end the "premium ends soon" notice went out
   // for, so a cancelled subscription is told once per period.
   endingNoticeFor    DateTime?
   createdAt          DateTime           @default(now())
@@ -1387,7 +1386,7 @@ model Subscription {
   @@map("subscription")
 }
 
-// #303, ADR-0041: when the user last closed the card that offers premium on
+// ADR-0041: when the user last closed the card that offers premium on
 // the detail of their own event. The card stays away for a week after, on
 // every device, so it is kept with the account and not in the browser. One
 // row per user, overwritten by the next close.
@@ -1399,7 +1398,7 @@ model PremiumTeaserDismissal {
   @@map("premium_teaser_dismissal")
 }
 
-// #297, ADR-0032: one attempt to pay for a month of premium, or to verify a
+// ADR-0032: one attempt to pay for a month of premium, or to verify a
 // new card. The period is set exactly on a paid one (CHECK
 // payment_period_when_paid), the amount is in haléře and positive (CHECK
 // payment_amount_positive), and a verification is never kept, only refunded
@@ -1407,7 +1406,7 @@ model PremiumTeaserDismissal {
 model Payment {
   id String @id @default(cuid())
 
-  // #307, ADR-0036: a payment is an accounting record that outlives the
+  // ADR-0036: a payment is an accounting record that outlives the
   // account; deleting the user leaves it with no user.
   user              User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
   userId            String?
@@ -1421,21 +1420,21 @@ model Payment {
   gatewayPaymentId  String?       @db.VarChar(100)
   createdAt         DateTime      @default(now())
   decidedAt         DateTime?
-  // #299, ADR-0038: the event an EVENT_TOPPING pays for, #334, ADR-0043: or
+  // ADR-0038: the event an EVENT_TOPPING pays for, ADR-0043: or
   // an EVENT_PROMOTION, and only there (CHECK payment_event_when_for_event).
   // Kept as history if the event goes.
   event             Event?        @relation(fields: [eventId], references: [id], onDelete: SetNull)
   eventId           String?
   // The topping it paid for, once decided.
   topping           EventTopping?
-  // #334, ADR-0043: the promotion it paid for, once decided.
+  // ADR-0043: the promotion it paid for, once decided.
   promotion         EventPromotion?
 
   @@index([userId, createdAt])
   @@map("payment")
 }
 
-// #298, ADR-0037: the organizer topped the event with one of the toppings
+// ADR-0037: the organizer topped the event with one of the toppings
 // their paid premium period gives them. At most one per event; it lasts until
 // the event starts and is never handed back. `createdAt` says which period it
 // counts against.
@@ -1448,7 +1447,7 @@ model EventTopping {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId    String
   createdAt DateTime @default(now())
-  // #299, ADR-0038: the payment for a topping over the monthly limit; null
+  // ADR-0038: the payment for a topping over the monthly limit; null
   // for one of the toppings premium includes, which alone count to it.
   payment   Payment? @relation(fields: [paymentId], references: [id], onDelete: SetNull)
   paymentId String?  @unique
@@ -1476,7 +1475,7 @@ model AuditLogEntry {
   @@map("audit_log_entry")
 }
 
-// Reports (F-10.1, F-11.4) -------------------------------------------------
+// Reports -------------------------------------------------
 
 // ADR-0023: what a report is about, chosen from a fixed list shared by events
 // and users. Filled by the migration; `order` keeps "Jiné" last.
@@ -1489,7 +1488,7 @@ model ReportReason {
   @@map("report_reason")
 }
 
-// #240, ADR-0010, ADR-0023: a user reports an event or another user; a report
+// ADR-0010, ADR-0023: a user reports an event or another user; a report
 // of a user asks for the pair to be blocked from each other. Only the
 // administration sees it. Exactly one target (CHECK report_one_target), at most
 // one open report per reporter and target (partial unique indexes in the

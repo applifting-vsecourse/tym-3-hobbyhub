@@ -42,7 +42,7 @@ describe('interestRuleViolations', () => {
     },
   );
 
-  // #301, ADR-0035: the app does not remember who opened an invite link.
+  // ADR-0035: the app does not remember who opened an invite link.
   it('refuses a private event', () => {
     expect(
       interestRuleViolations(event({ visibility: 'PRIVATE' }), 'u1', now),
@@ -129,7 +129,7 @@ describe('interestedEventStateOf', () => {
   });
 });
 
-// #232: watching is for an event one would join now if it were not full.
+// Watching is for an event one would join now if it were not full.
 describe('watchRuleViolations', () => {
   it('allows watching when being full is the one reason joining is refused', () => {
     expect(watchRuleViolations(['EVENT_FULL'])).toEqual([]);
@@ -148,7 +148,7 @@ describe('watchRuleViolations', () => {
     ['EVENT_CANCELLED'],
     ['EVENT_NOT_HELD'],
     ['EVENT_FINISHED'],
-    // #65: they blocked an organizer, who would never see the request.
+    // They blocked an organizer, who would never see the request.
     ['BLOCKED_ORGANIZER'],
   ] as const)(
     'refuses a full event the person could not join anyway: %s',

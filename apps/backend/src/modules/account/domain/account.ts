@@ -1,4 +1,4 @@
-// #307, ADR-0036: the person's own data, downloaded, and the account deleted
+// ADR-0036: the person's own data, downloaded, and the account deleted
 // by its owner. Plain rules, no Nest or Prisma.
 
 /** What an account without a password types to confirm the deletion. */
@@ -67,7 +67,7 @@ export const CHECKOUT_OPEN_FOR_MS = 60 * 60 * 1000;
  * A payment the gateway has not settled: a checkout that can still be finished
  * (`PENDING`, younger than `CHECKOUT_OPEN_FOR_MS`) or a refund it refused and
  * we retry (`REFUND_PENDING`). Deleting now would lose the record that the
- * money is owed to, or from, the person (#307, ADR-0036).
+ * money is owed to, or from, the person (ADR-0036).
  */
 export type OpenPayment = { id: string };
 

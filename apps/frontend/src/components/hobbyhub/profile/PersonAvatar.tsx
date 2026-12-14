@@ -7,7 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { cn } from "@/lib/utils"
 
 const SIZES = {
-  // #226: a row of friends on an event, beside their names.
+  // A row of friends on an event, beside their names.
   sm: "size-6 text-[10px]",
   md: "size-10",
   xl: "size-14",

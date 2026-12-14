@@ -15,7 +15,7 @@ import { CheckoutForm } from "@/features/premium/components/MockCheckout/Checkou
 export const BANK_DELAY_MS = 2500
 
 /**
- * #297, ADR-0032: the page of the mock payment gateway, standing in for what
+ * ADR-0032: the page of the mock payment gateway, standing in for what
  * a real gateway shows on its own domain. It charges nothing and says so; the
  * user picks a test card, pays or gives up, and goes back to the app with the
  * signed result.

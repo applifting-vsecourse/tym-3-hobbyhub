@@ -62,7 +62,7 @@ describe("BottomNav", () => {
     )
   })
 
-  it("gives a signed-in user Přátelé in place of Profil (#227)", async () => {
+  it("gives a signed-in user Přátelé in place of Profil", async () => {
     await renderWithRouter(
       <BottomNav
         active="friends"
@@ -83,7 +83,7 @@ describe("BottomNav", () => {
     expect(screen.queryByRole("link", { name: "Profil" })).not.toBeInTheDocument()
   })
 
-  it("gives a visitor Akce, Přidat akci and Skupiny, in that order (#151)", async () => {
+  it("gives a visitor Akce, Přidat akci and Skupiny, in that order", async () => {
     await renderWithRouter(
       <BottomNav
         active="discover"

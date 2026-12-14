@@ -5,7 +5,7 @@ import type { MembershipView } from "@/features/group/hooks/useGroupMembershipSt
 import { isInvitationLoading } from "@/features/group/lib/invitationLoading"
 
 /**
- * #296, ADR-0048: the signed-in person's invitation to the group, from the
+ * ADR-0048: the signed-in person's invitation to the group, from the
  * link (`invite`) or waiting for their own address (from the bell), and which
  * panel it asks for. A visitor with a link signs in or up first. The caller
  * owns the session, so this feature does not depend on the auth one.

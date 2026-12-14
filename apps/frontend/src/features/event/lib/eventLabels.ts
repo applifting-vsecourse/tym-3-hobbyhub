@@ -112,7 +112,7 @@ export function eventPrice(
 }
 
 /**
- * Who runs the event and what a seat costs, for a row on a large screen (#224):
+ * Who runs the event and what a seat costs, for a row on a large screen:
  * "Pořádá Florbal Kobylisy · 150 Kč". A public group speaks for its event.
  */
 export function eventHostAndPrice(

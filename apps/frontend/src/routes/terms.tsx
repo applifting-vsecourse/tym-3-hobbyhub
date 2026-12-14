@@ -13,7 +13,7 @@ export const Route = createFileRoute("/terms")({
   validateSearch: legalSearchSchema,
 })
 
-// #2: public; the registration, the footer and Nastavení link here.
+// Public; the registration, the footer and Nastavení link here.
 function TermsPage() {
   const { t } = useTranslation()
   const { version } = Route.useSearch()

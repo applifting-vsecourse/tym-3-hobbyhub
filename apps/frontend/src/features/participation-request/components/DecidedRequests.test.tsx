@@ -72,7 +72,7 @@ describe("DecidedRequests", () => {
     })
   })
 
-  it("links each name to the person's profile (F-04.2)", async () => {
+  it("links each name to the person's profile", async () => {
     answer({ REJECTED: { items: [aRequest("p1", "REJECTED", "Honza_K")] } })
     await renderList()
 

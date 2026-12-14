@@ -1,5 +1,5 @@
-// Year of birth for F-03.1. Only the year is collected, never the full date
-// (#174, ADR-0016). The form keeps it as the typed text; the server checks the
+// Year of birth at sign-up. Only the year is collected, never the full date
+// (ADR-0016). The form keeps it as the typed text; the server checks the
 // same rules (shared/auth/registration on the backend).
 
 export const MIN_AGE = 18

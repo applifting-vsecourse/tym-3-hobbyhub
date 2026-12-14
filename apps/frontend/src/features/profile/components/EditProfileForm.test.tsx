@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { HTTPError } from "@/lib/api-client"
+import { apiErrorBody } from "@/test/apiError"
 import { renderWithRouter } from "@/test/renderWithRouter"
 
 import type { Profile } from "@/features/profile/api/profileSchemas"
@@ -18,7 +19,7 @@ const requests = vi.hoisted(() => ({
 }))
 vi.mock("@/features/profile/api/profileRequests", () => requests)
 
-// #212: whether the nickname is free; the server is not asked in these tests.
+// Whether the nickname is free; the server is not asked in these tests.
 const availability = vi.hoisted(() => ({ value: "idle" }))
 vi.mock("@/hooks/useNicknameAvailability", () => ({
   useNicknameAvailability: () => availability.value,
@@ -94,7 +95,7 @@ describe("EditProfileForm", () => {
     expect(requests.updatePrivateDetails).not.toHaveBeenCalled()
   })
 
-  describe("what friends see (#227)", () => {
+  describe("what friends see", () => {
     const history = () => screen.getByRole("switch", { name: "Přátelé vidí moji historii akcí" })
     const upcoming = () => screen.getByRole("switch", { name: "Přátelé vidí moje budoucí akce" })
 
@@ -179,7 +180,7 @@ describe("EditProfileForm", () => {
     expect(await screen.findByText(/nepodařilo uložit/)).toBeInTheDocument()
   })
 
-  // #212, ADR-0025.
+  // ADR-0025.
   describe("the unique nickname", () => {
     const refusal = (code: string) =>
       Object.assign(
@@ -188,7 +189,7 @@ describe("EditProfileForm", () => {
           new Request("http://x/api/profile"),
           {} as never,
         ),
-        { data: { message: [code], error: "Bad Request", statusCode: 400 } },
+        { data: apiErrorBody([code]) },
       )
 
     it("refuses a nickname that breaks the rules before asking the server", async () => {
@@ -331,7 +332,7 @@ describe("EditProfileForm", () => {
           new Request("http://x/api/profile/private"),
           {} as never,
         ),
-        { data: { message: ["UNDERAGE"] } },
+        { data: apiErrorBody(["UNDERAGE"]) },
       ),
     )
     await renderForm()

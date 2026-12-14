@@ -23,7 +23,7 @@ export function MyEventsTabs({
     <PageTabs label={t("myEvents.tabs.label")}>
       <PageTab
         to="/my-events"
-        // The private-only filter belongs to "Pořádám" (#301).
+        // The private-only filter belongs to "Pořádám".
         search={(previous) => ({ ...previous, tab: undefined, private: undefined })}
         isActive={active === "applications"}
       >

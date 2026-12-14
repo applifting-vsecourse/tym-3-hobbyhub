@@ -38,6 +38,7 @@ import {
   nicknameViolation,
 } from '@/shared/auth/registration/nickname';
 import { Gender, Language } from '@/shared/auth/registration/registration';
+import { apiError } from '@/shared/http/api-error';
 import {
   COVER_MAX_SIDE_PX,
   normalizedOrThrow,
@@ -45,11 +46,7 @@ import {
 } from '@/shared/image/normalize-image';
 import { PremiumStatus } from '@/shared/premium/premium-status';
 import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
 
 @Injectable()
 export class ProfileService {
@@ -108,10 +105,10 @@ export class ProfileService {
     };
   }
 
-  // F-04.2: another person's profile: only what the visibility matrix lets any
+  // Another person's profile: only what the visibility matrix lets any
   // signed-in person see. The e-mail is never part of it.
-  // #239: the profile of someone blocked from the viewer does not exist.
-  // #225: with the viewer's relation to the person (friends, a request either way).
+  // The profile of someone blocked from the viewer does not exist.
+  // With the viewer's relation to the person (friends, a request either way).
   async getPublicProfile(
     userId: string,
     viewer: Identity,
@@ -131,7 +128,7 @@ export class ProfileService {
       this.friendshipService.friendVisibilityFor(viewer.id, userId),
       this.premium.isPremium(userId),
     ]);
-    // #226: a friend's events, each part only when its switch allows it;
+    // A friend's events, each part only when its switch allows it;
     // otherwise the field is not in the answer at all.
     const [upcomingEvents, pastEvents] = await Promise.all(
       (['upcoming', 'past'] as const).map((period) =>
@@ -148,7 +145,7 @@ export class ProfileService {
       cover: row.profileCover,
       interests,
       relation,
-      // #236: someone opening their own public profile sees it as others do.
+      // Someone opening their own public profile sees it as others do.
       ratings: shownUserRatingScores(ratings, false),
       isBlockedByMe: blocked.includes(userId),
       isPremium,
@@ -158,7 +155,7 @@ export class ProfileService {
   }
 
   /**
-   * #226: a further page of a friend's upcoming or past events on their
+   * A further page of a friend's upcoming or past events on their
    * profile. To anyone the profile does not show them to (not a friend, the
    * switch off, blocked) they do not exist: 404, like a missing profile.
    */
@@ -196,13 +193,15 @@ export class ProfileService {
         : await this.nicknameChange(user, data.name, now);
     if (data.image) {
       const violations = imageViolations(data.image);
-      if (violations.length > 0) throw new BadRequestException(violations);
+      if (violations.length > 0)
+        throw apiError(HttpStatus.BAD_REQUEST, violations);
     }
     if (data.cover) {
       const violations = coverViolations(data.cover);
-      if (violations.length > 0) throw new BadRequestException(violations);
+      if (violations.length > 0)
+        throw apiError(HttpStatus.BAD_REQUEST, violations);
     }
-    // #370: what is stored is what the server decoded and wrote itself.
+    // What is stored is what the server decoded and wrote itself.
     const image = data.image
       ? await normalizedOrThrow(data.image, PHOTO_MAX_SIDE_PX)
       : data.image;
@@ -218,12 +217,13 @@ export class ProfileService {
     });
     // Someone took the same nickname, or another request changed it, between
     // the check and the save.
-    if (typeof result === 'string') throw new BadRequestException([result]);
+    if (typeof result === 'string')
+      throw apiError(HttpStatus.BAD_REQUEST, [result]);
     return this.profileFrom(result, user.id, now);
   }
 
   /**
-   * #212: checks a nickname sent with the profile. The same one as now is no
+   * Checks a nickname sent with the profile. The same one as now is no
    * change (null); a new one must follow the rules, be free, and come at least
    * 30 days after the last change (ADR-0025).
    */
@@ -237,12 +237,12 @@ export class ProfileService {
     if (nickname === row.name) return null;
 
     const violation = nicknameViolation(nickname);
-    if (violation) throw new BadRequestException([violation]);
+    if (violation) throw apiError(HttpStatus.BAD_REQUEST, [violation]);
     if (nicknameChangeableFrom(row.nicknameChangedAt, now)) {
-      throw new BadRequestException(['NICKNAME_CHANGE_TOO_SOON']);
+      throw apiError(HttpStatus.BAD_REQUEST, ['NICKNAME_CHANGE_TOO_SOON']);
     }
     if (await this.profileRepository.isNicknameTaken(nickname, user.id)) {
-      throw new BadRequestException(['NICKNAME_TAKEN']);
+      throw apiError(HttpStatus.BAD_REQUEST, ['NICKNAME_TAKEN']);
     }
     return {
       nickname,
@@ -251,9 +251,9 @@ export class ProfileService {
     };
   }
 
-  // The private details and (#227) what friends see, whichever of the two
+  // The private details and what friends see, whichever of the two
   // came, in one write: the edit form never saves only half of them. The
-  // switches only take effect for friends (#226).
+  // switches only take effect for friends.
   async updatePrivate(
     user: Identity,
     data: {
@@ -268,7 +268,8 @@ export class ProfileService {
         data.details.birthYear,
         now,
       );
-      if (violations.length > 0) throw new BadRequestException(violations);
+      if (violations.length > 0)
+        throw apiError(HttpStatus.BAD_REQUEST, violations);
     }
     if (data.details || data.friendVisibility) {
       await this.profileRepository.updatePrivate(user.id, {
@@ -298,19 +299,19 @@ export class ProfileService {
     return this.getProfile(user);
   }
 
-  // #262: no rule beyond the DTO's: any of the app's languages, any time.
+  // No rule beyond the DTO's: any of the app's languages, any time.
   async updateLanguage(user: Identity, language: Language): Promise<void> {
     await this.profileRepository.updateLanguage(user.id, language);
   }
 
-  // #24: removes the home address, the temporary place and the travel radius in
+  // Removes the home address, the temporary place and the travel radius in
   // one go.
   async removeLocation(user: Identity): Promise<Profile> {
     await this.profileRepository.clearLocation(user.id);
     return this.getProfile(user);
   }
 
-  // #238: everyone, for the administration (visibility matrix: Superadmin).
+  // Everyone, for the administration (visibility matrix: Superadmin).
   listUsersForAdministration(
     query: AdminListQuery,
   ): Promise<AdminPage<AdminUserListItem>> {

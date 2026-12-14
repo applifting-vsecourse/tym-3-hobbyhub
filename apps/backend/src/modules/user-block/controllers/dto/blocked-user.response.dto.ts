@@ -1,7 +1,7 @@
 import { BlockedUser } from '@/modules/user-block/domain/user-block';
 import { ApiProperty } from '@nestjs/swagger';
 
-// #65: someone the signed-in user blocked, for their own settings only
+// Someone the signed-in user blocked, for their own settings only
 // (visibility matrix: "Koho zablokoval", Sám).
 export class BlockedUserResponseDto {
   @ApiProperty()

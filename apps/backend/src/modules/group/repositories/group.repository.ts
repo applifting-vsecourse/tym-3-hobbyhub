@@ -38,7 +38,7 @@ import { Injectable } from '@nestjs/common';
 // Thrown inside the hand-over transaction only to roll it back.
 class TargetNotMemberError extends Error {}
 
-// #269: a group is "active" while it has a public event upcoming or ended in
+// A group is "active" while it has a public event upcoming or ended in
 // this many days; nothing to store, the repository counts them.
 const ACTIVE_WITHIN_DAYS = 60;
 
@@ -47,7 +47,7 @@ const TAKEN_STATUSES = [
   ParticipationStatus.ATTENDED,
 ];
 
-// #239: `hiddenOrganizerIds` are the people blocked from the viewer; their
+// `hiddenOrganizerIds` are the people blocked from the viewer; their
 // events are not the group's next event for that viewer.
 const groupInclude = (hiddenOrganizerIds: string[] = [], now = new Date()) =>
   ({
@@ -182,7 +182,7 @@ const discoverableBy = (
   visibility: GroupVisibility.PUBLIC,
   status: GroupStatus.ACTIVE,
   ...(userId ? { memberships: { none: { userId } } } : {}),
-  // #239, ADR-0022: a group run (OWNER or ADMIN) by someone blocked from the
+  // ADR-0022: a group run (OWNER or ADMIN) by someone blocked from the
   // viewer does not exist.
   ...(hiddenManagerIds.length > 0
     ? {
@@ -281,11 +281,11 @@ export class GroupRepository {
     return membership?.role ?? null;
   }
 
-  // F-07.3: the owner first, then admins and members, each by who joined
+  // The owner first, then admins and members, each by who joined
   // first. The `group_role` enum sorts in that order.
   async listMembers(
     groupId: string,
-    // #239: members blocked from the one asking are left out.
+    // Members blocked from the one asking are left out.
     hiddenUserIds: string[] = [],
   ): Promise<GroupMember[]> {
     const memberships = await this.prisma.groupMembership.findMany({
@@ -311,7 +311,7 @@ export class GroupRepository {
     return memberships.map((membership) => membership.userId);
   }
 
-  // #366: the delete matches the role the service saw, so a membership that
+  // The delete matches the role the service saw, so a membership that
   // became the owner's meanwhile (a hand-over) is not deleted by an action
   // decided for a plain member. `false` when nothing matched: the member is
   // gone or has another role now.
@@ -392,7 +392,7 @@ export class GroupRepository {
   }
 
   // Free-text match until groups have coordinates: "Praha" finds "Praha 8".
-  // TODO(F-02.6 #10): it also finds "Mostiště" for "Most" and "Brno-venkov"
+  // TODO: it also finds "Mostiště" for "Most" and "Brno-venkov"
   // for "Brno"; match by distance once groups and users have coordinates.
   async listGroupsInCity(
     userId: string,
@@ -483,7 +483,7 @@ export class GroupRepository {
       ...(activityIds.length > 0
         ? [Prisma.sql`g."activityId" IN (${Prisma.join(activityIds)})`]
         : []),
-      // #239, ADR-0022: as in `discoverableBy`, so the page is not cut short.
+      // ADR-0022: as in `discoverableBy`, so the page is not cut short.
       ...(hiddenManagerIds.length > 0
         ? [
             Prisma.sql`NOT EXISTS (SELECT 1 FROM "group_membership" m WHERE m."groupId" = g."id" AND m."role" IN ('OWNER', 'ADMIN') AND m."userId" IN (${Prisma.join(hiddenManagerIds)}))`,
@@ -628,7 +628,7 @@ export class GroupRepository {
     return isTemporaryValid ? user.temporaryCity : user.homeCity;
   }
 
-  // #305: where the person is now, for ordering by distance (the temporary
+  // Where the person is now, for ordering by distance (the temporary
   // place while valid, else home). Private: only used inside the query.
   async getUserPosition(userId: string, now: Date): Promise<GeoPoint | null> {
     const user = await this.prisma.user.findUnique({
@@ -659,7 +659,7 @@ export class GroupRepository {
     );
   }
 
-  // #305 "Podobné skupiny": discoverable groups whose activity is in the same
+  // "Podobné skupiny": discoverable groups whose activity is in the same
   // category as this group's, never the group itself. Nearest to `from` first
   // (groups without a place after those with one), then the biggest; without
   // `from` the biggest first. SQL picks and orders the ids; Prisma loads the
@@ -718,7 +718,7 @@ export class GroupRepository {
     });
   }
 
-  // #238: every group for the administration, newest first, by name.
+  // Every group for the administration, newest first, by name.
   async listForAdministration(
     query: AdminListQuery,
   ): Promise<AdminPage<Group>> {
@@ -738,7 +738,7 @@ export class GroupRepository {
     return { items: groups.map(mapPrismaGroupToDomain), total };
   }
 
-  // #239, ADR-0022: one of two blocked people leaves, as a plain member, the
+  // ADR-0022: one of two blocked people leaves, as a plain member, the
   // groups the other owns or runs. Where both run the group, both stay.
   async removeBlockedPair(a: string, b: string): Promise<void> {
     await this.prisma.$transaction(
@@ -763,7 +763,7 @@ export class GroupRepository {
       ),
     );
   }
-  // #215 "Skupiny pro tebe": discoverable groups of these activities, the
+  // "Skupiny pro tebe": discoverable groups of these activities, the
   // biggest first.
   async listGroupsOfActivities(
     userId: string,
@@ -784,7 +784,7 @@ export class GroupRepository {
     return groups.map(mapPrismaGroupToDomain);
   }
 
-  // #215 "Trendy skupiny": discoverable groups with the most members who
+  // "Trendy skupiny": discoverable groups with the most members who
   // joined since `since`, then the biggest; when few groups grew lately, the
   // biggest fill the row.
   async listTrendingGroups(
@@ -820,7 +820,7 @@ export class GroupRepository {
       ORDER BY "recentMemberCount" DESC, count(*) DESC, g."id" ASC
       LIMIT ${limit}`;
     // The same rules as `discoverableBy`, in SQL before the limit, so the row
-    // is still full for someone in many of the top groups (review of PR #293).
+    // is still full for someone in many of the top groups.
     // Prisma applies them once more on loading.
     const groups = await this.prisma.group.findMany({
       where: {

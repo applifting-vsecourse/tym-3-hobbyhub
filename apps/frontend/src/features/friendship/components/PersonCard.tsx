@@ -5,13 +5,13 @@ import { PremiumAvatar } from "@/components/hobbyhub/premium/PremiumAvatar"
 import { PersonAvatar } from "@/components/hobbyhub/profile/PersonAvatar"
 
 type PersonCardProps = {
-  /** `isPremium` (#303): the premium badge on the avatar, where the list knows it. */
+  /** `isPremium`: the premium badge on the avatar, where the list knows it. */
   person: { id: string; name: string; image: string | null; isPremium?: boolean }
   /** A line under the name, e.g. since when we are friends. */
   detail?: string
   /** Something to read beside the name, e.g. the relation badge. */
   aside?: ReactNode
-  /** A button of its own (#226: "Odebrat z přátel"); it sits above the link. */
+  /** A button of its own ("Odebrat z přátel"); it sits above the link. */
   action?: ReactNode
 }
 

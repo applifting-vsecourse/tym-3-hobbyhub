@@ -11,7 +11,7 @@ import {
   type PlaceFilter,
 } from "@/lib/eventFilters"
 
-/** #215: "Last minute" in the event list is an event that starts within this many hours. */
+/** "Last minute" in the event list is an event that starts within this many hours. */
 export const LAST_MINUTE_HOURS = 4
 
 /** The server refuses longer texts, so the address and the fields cut them. */
@@ -72,10 +72,10 @@ export const eventsSearchSchema = z.object({
 
 /**
  * The address of the public list: the filters "Moje akce" shares, and the
- * ranges only the public list offers (#214).
+ * ranges only the public list offers.
  */
 export const eventsListSearchSchema = eventsSearchSchema.extend({
-  // #261: the place of the radius filter. Without a position it is no filter,
+  // The place of the radius filter. Without a position it is no filter,
   // and a radius that is not on offer falls back to the default.
   place: text,
   placeLat: coordinate(90),
@@ -90,7 +90,7 @@ export const eventsListSearchSchema = eventsSearchSchema.extend({
     .transform((value) => value === true || value === "true")
     .optional()
     .catch(undefined),
-  // #215: "Last minute", as the landing page's row links to it.
+  // "Last minute", as the landing page's row links to it.
   soon: z
     .union([z.boolean(), z.literal("true")])
     .transform((value) => value === true || value === "true")
@@ -127,7 +127,7 @@ type ListRangesSearch = Partial<
     upcoming: boolean
     sort: "newest" | "nearest" | "members"
   }> &
-  // Only the organizer's own events in "Moje akce" (#301).
+  // Only the organizer's own events in "Moje akce".
   Partial<{ private: boolean }>
 
 /** An empty text is no filter, and keeps the address clean. */
@@ -140,14 +140,13 @@ export type EventFilterValues = {
   activityIds: string[]
   search: string
   location: string
-  /** #261: the place and radius (km) of the radius filter; no place, no filter. */
+  /** The place and radius (km) of the radius filter; no place, no filter. */
   place: PlaceFilter | null
   radiusKm: number
   dateFrom: string
   dateTo: string
-  /** Only events with a free seat (#214). */
   freeSpotsOnly: boolean
-  /** #215: only events that start within `LAST_MINUTE_HOURS`. */
+  /** Only events that start within `LAST_MINUTE_HOURS`. */
   lastMinute: boolean
   /** Ranges as typed; empty means no bound. Price in CZK, duration in hours. */
   priceFrom: string
@@ -160,7 +159,7 @@ export type EventFilterValues = {
   approvalMode: GroupApprovalFilter
   hasUpcomingEvent: boolean
   groupSort: GroupSortFilter
-  /** #301: the organizer's own events, only the private ones. */
+  /** The organizer's own events, only the private ones. */
   onlyPrivate: boolean
 }
 

@@ -28,7 +28,7 @@ import {
 import { ReadAllNotificationsQuery } from './dto/read-all-notifications.query';
 import { notificationsValidationPipe } from './notifications-validation.pipe';
 
-// #152: the signed-in user's own notifications. Whose they are comes from the
+// The signed-in user's own notifications. Whose they are comes from the
 // session; someone else's do not exist here (404).
 @ApiTags('notifications')
 @Controller('notifications')

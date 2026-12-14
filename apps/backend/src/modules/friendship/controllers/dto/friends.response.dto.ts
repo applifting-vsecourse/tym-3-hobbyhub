@@ -10,7 +10,7 @@ import {
 } from '@/modules/friendship/domain/friendship';
 import { ApiProperty } from '@nestjs/swagger';
 
-// #225: one person found. Only the public profile (visibility matrix):
+// One person found. Only the public profile (visibility matrix):
 // never the e-mail.
 export class FriendSearchItemResponseDto {
   @ApiProperty()
@@ -30,7 +30,7 @@ export class FriendSearchItemResponseDto {
   relation!: FriendRelation;
 
   @ApiProperty({
-    description: '#303: whether the person has premium, for the badge',
+    description: 'Whether the person has premium, for the badge',
   })
   isPremium!: boolean;
 
@@ -73,13 +73,13 @@ export class FriendSearchPageResponseDto {
   }
 }
 
-// #228: how many requests wait for me.
+// How many requests wait for me.
 export class FriendRequestCountResponseDto {
   @ApiProperty()
   count!: number;
 }
 
-// #226: how many friends I have, the number on the tab.
+// How many friends I have, the number on the tab.
 export class FriendCountResponseDto {
   @ApiProperty()
   count!: number;
@@ -90,7 +90,7 @@ export class FriendRelationResponseDto {
   relation!: FriendRelation;
 }
 
-// #228: who asks me, with only what their public profile shows.
+// Who asks me, with only what their public profile shows.
 export class FriendRequestSenderResponseDto {
   @ApiProperty()
   id!: string;
@@ -160,7 +160,7 @@ export class ReceivedFriendRequestPageResponseDto {
   }
 }
 
-// #226: one of my friends, with only what their public profile shows.
+// One of my friends, with only what their public profile shows.
 export class FriendResponseDto {
   @ApiProperty()
   id!: string;

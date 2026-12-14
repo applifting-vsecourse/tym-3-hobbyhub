@@ -54,7 +54,7 @@ function firstOpenScreen({ stepsDone, completedAt, interests, address }: Onboard
 }
 
 /**
- * The F-04.8 wizard: activities with a level, location and range, photo and
+ * The onboarding wizard: activities with a level, location and range, photo and
  * bio. Each step is saved when confirmed, so a closed tab resumes at the first
  * open step; any step or the whole wizard can be skipped.
  */

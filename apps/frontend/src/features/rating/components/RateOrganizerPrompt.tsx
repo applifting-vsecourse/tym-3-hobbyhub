@@ -12,7 +12,7 @@ type RateOrganizerPromptProps = {
 }
 
 /**
- * #234: on the detail of an event that is over, the way to rate its organizer
+ * On the detail of an event that is over, the way to rate its organizer
  * for someone who had a seat: until when, and the one action left on the
  * page. Once they rated, that they did. Nothing for anyone else, nor once the
  * rating period is over.
