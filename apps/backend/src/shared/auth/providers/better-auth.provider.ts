@@ -30,7 +30,7 @@ import { prismaAdapter } from 'better-auth/adapters/prisma';
 
 const VERIFICATION_LINK_TTL_SECONDS = 24 * 60 * 60;
 
-const createAuth = (
+export const createAuth = (
   prismaService: PrismaService,
   config: Config,
   emailOutbox: EmailOutbox,
@@ -94,16 +94,7 @@ const createAuth = (
       before: registrationBeforeHook,
     },
     databaseHooks: registrationDatabaseHooks(currentLegalVersions),
-    // On in every environment, not just production (BetterAuth's default).
-    // Sign-up gets a much tighter limit against bulk account creation.
-    rateLimit: {
-      enabled: true,
-      window: 60,
-      max: 100,
-      customRules: {
-        '/sign-up/email': { window: 60, max: 3 },
-      },
-    },
+    // The rate limits live in the core config below.
     // If change (setup) affects database, must be in core config, in order to be able to run migrations
     ...betterAuthCoreConfig,
     // Merged into the core options, which the spread above would

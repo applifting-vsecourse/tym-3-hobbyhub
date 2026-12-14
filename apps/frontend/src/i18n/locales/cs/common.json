@@ -328,6 +328,7 @@
       "refused": {
         "ALREADY_ASSIGNED": "Nahlášení už má na starosti vybraný správce.",
         "ALREADY_RESOLVED": "Nahlášení už je vyřešené.",
+        "ANOTHER_OPEN": "Kdo nahlásil, podal mezitím na stejný cíl nové nahlášení a to je pořád otevřené. Pokračujte v tom novém.",
         "ASSIGNEE_NOT_ACTIVE": "Vybraný správce už nemá přístup do administrace.",
         "CHANGED": "Nahlášení mezitím změnil kolega. Stránka ukazuje aktuální stav.",
         "NOT_RESOLVED": "Nahlášení není vyřešené, není co otevírat."
