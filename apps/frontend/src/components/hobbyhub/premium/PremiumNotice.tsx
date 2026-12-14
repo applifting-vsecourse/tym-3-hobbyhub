@@ -17,7 +17,7 @@ type PremiumNoticeProps = {
 }
 
 /**
- * Upozornění premium (#303): the kit's alert with the gold crown, a quiet
+ * Upozornění premium: the kit's alert with the gold crown, a quiet
  * offer of a premium feature right where it would help. Not a popup and not a
  * card: it waits on the page until it is used or closed.
  */

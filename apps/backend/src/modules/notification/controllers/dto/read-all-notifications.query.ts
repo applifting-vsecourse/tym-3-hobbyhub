@@ -5,7 +5,7 @@ import {
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { IsIn, IsOptional } from 'class-validator';
 
-// #175: the page marks read only the kind its filter shows.
+// The page marks read only the kind its filter shows.
 export class ReadAllNotificationsQuery {
   @ApiPropertyOptional({
     enum: NOTIFICATION_KINDS,

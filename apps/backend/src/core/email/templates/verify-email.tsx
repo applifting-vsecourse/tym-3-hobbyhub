@@ -12,7 +12,6 @@ import {
 
 export const VERIFY_EMAIL_SUBJECT = 'Ověř svůj e-mail v HobbyHubu';
 
-// F-03.2.
 export interface VerifyEmailProps {
   url: string;
 }

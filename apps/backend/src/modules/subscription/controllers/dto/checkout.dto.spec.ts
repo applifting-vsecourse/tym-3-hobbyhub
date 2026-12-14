@@ -2,7 +2,7 @@ import { subscriptionsValidationPipe } from '@/modules/subscription/controllers/
 import { BadRequestException } from '@nestjs/common';
 import { CompleteCheckoutDto } from './checkout.dto';
 
-// #297, ADR-0032.
+// ADR-0032.
 
 const validate = (
   body: Record<string, unknown>,

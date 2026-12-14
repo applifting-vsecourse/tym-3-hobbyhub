@@ -32,7 +32,7 @@ type ExternalGroupsFormProps = {
 }
 
 /**
- * Složení lidí mimo aplikaci on the participants page (#320, ADR-0039): the
+ * Složení lidí mimo aplikaci on the participants page (ADR-0039): the
  * organizers describe the seats outside the app. Only the groups are sent;
  * the form checks them against the number it shows, the server against the
  * number the event has when they are written. Lowering the number below the

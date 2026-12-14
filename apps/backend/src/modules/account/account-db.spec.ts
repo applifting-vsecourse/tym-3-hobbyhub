@@ -1,4 +1,4 @@
-// #307, ADR-0036: the deletion of an account against a real PostgreSQL:
+// ADR-0036: the deletion of an account against a real PostgreSQL:
 // nothing of the person is left, what others share goes to them, and the
 // export holds the person's own rows. On request:
 //   DB_TESTS=1 pnpm backend test account-db
@@ -16,7 +16,7 @@ import { AccountRepository } from './repositories/account.repository';
 
 const describeDb = process.env.DB_TESTS ? describe : describe.skip;
 
-describeDb('deleting an account in the database (#307)', () => {
+describeDb('deleting an account in the database', () => {
   const prisma = new PrismaService();
   const repository = new AccountRepository(prisma);
   const now = new Date('2030-01-10T12:00:00Z');

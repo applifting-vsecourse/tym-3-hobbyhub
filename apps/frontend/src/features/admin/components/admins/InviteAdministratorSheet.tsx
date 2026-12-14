@@ -52,7 +52,7 @@ const errorMessageOf = (t: TFunction, error: unknown): string | null => {
   return t("admin.invite.failed")
 }
 
-/** #237: invites a colleague; they set their own password from the e-mail. */
+/** Invites a colleague; they set their own password from the e-mail. */
 export function InviteAdministratorSheet({
   isOpen,
   onOpenChange,

@@ -37,7 +37,7 @@ describe("organizerActionsOf", () => {
     expect(access("none")).toEqual({ isShown: false, canEdit: false, canCancel: false })
   })
 
-  // #239: a hidden event can only be cancelled, so a co-organizer has nothing.
+  // A hidden event can only be cancelled, so a co-organizer has nothing.
   it("lets nobody edit a hidden event", () => {
     expect(access("main", { hiddenReason: "Spam" })).toEqual({
       isShown: true,

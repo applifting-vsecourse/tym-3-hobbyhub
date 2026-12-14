@@ -10,7 +10,7 @@ type RangeKind = "price" | "duration" | "capacity"
 type RangePreset = { key: string; from: string; to: string }
 
 /**
- * The ready-made choices of each range (#214): most people pick one of these
+ * The ready-made choices of each range: most people pick one of these
  * instead of typing numbers. The edges are inclusive and meet, so every event
  * falls into at least one choice. Price in CZK, duration in hours.
  */

@@ -87,7 +87,7 @@ const render = (
 const headings = () =>
   screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent)
 
-describe("LandingRows (#215)", () => {
+describe("LandingRows", () => {
   it("puts How it works after Top akce and the invitation to groups after Trendy skupiny", async () => {
     await render(
       landing([row("lastMinute"), row("top"), row("near"), trending, row("today"), row("weekend")]),

@@ -28,7 +28,7 @@ type RatingCommentFieldProps<TFieldValues extends FieldValues> = {
 }
 
 /**
- * The optional comment of a rating (#234, #235), with how many characters are
+ * The optional comment of a rating, with how many characters are
  * left: the same limit as the server, counted the way the server counts.
  */
 export function RatingCommentField<TFieldValues extends FieldValues>({

@@ -9,7 +9,7 @@ import { eventInterestKeys } from "@/features/event-interest/api/eventInterestKe
 import type { EventInterestState } from "@/features/event-interest/api/eventInterestSchemas"
 
 /**
- * #231: saves the event to the "Zajímá mě" list (`true`) or removes it
+ * Saves the event to the "Zajímá mě" list (`true`) or removes it
  * (`false`). The button flips at once; a failure flips it back and says so.
  * Taps on one event run one after another (the mutation scope), so a quick
  * double tap ends in the state of the last tap, never in a race.
@@ -28,7 +28,7 @@ export function useToggleEventInterest(eventId: string, userId: string) {
     onMutate: async (shouldSave) => {
       await queryClient.cancelQueries({ queryKey })
       const previous = queryClient.getQueryData<EventInterestState>(queryKey)
-      // #232: the watching goes with the row.
+      // The watching goes with the row.
       if (previous) {
         queryClient.setQueryData(queryKey, {
           ...previous,

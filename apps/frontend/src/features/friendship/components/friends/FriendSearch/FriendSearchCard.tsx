@@ -6,7 +6,7 @@ import { RemoveFriend } from "@/features/friendship/components/RemoveFriend"
 
 /**
  * One person found: the card leads to their profile. A friend can be removed
- * right here (#226).
+ * right here.
  */
 export function FriendSearchCard({ person }: { person: FriendSearchItem }) {
   return (

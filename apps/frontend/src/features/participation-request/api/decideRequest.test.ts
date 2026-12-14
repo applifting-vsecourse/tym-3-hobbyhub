@@ -48,7 +48,7 @@ describe("decideRequest", () => {
     expect(post).toHaveBeenCalledWith("events/e1/requests/r1/approve", { json: {} })
   })
 
-  it("sends the message with an approval (#153)", async () => {
+  it("sends the message with an approval", async () => {
     post.mockReturnValue({
       json: () => Promise.resolve({ ...approved, decisionMessage: "Vítej" }),
     })

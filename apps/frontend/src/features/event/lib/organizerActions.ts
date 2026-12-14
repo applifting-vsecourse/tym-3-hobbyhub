@@ -8,9 +8,9 @@ export type OrganizerActionsAccess = {
 }
 
 /**
- * F-05.10, ADR-0005: until the start, any of the organizers edits a published
+ * ADR-0005: until the start, any of the organizers edits a published
  * event and only the main organizer cancels it. A hidden one is not edited,
- * only cancelled (#239). The server decides again.
+ * only cancelled. The server decides again.
  */
 export function organizerActionsOf({
   event,

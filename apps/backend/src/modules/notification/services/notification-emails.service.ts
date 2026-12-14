@@ -14,12 +14,11 @@ import { Config } from '@/shared/config/config.service';
 import { Injectable } from '@nestjs/common';
 
 /**
- * F-09.5, ADR-0018: turns freshly recorded notifications into e-mails and
+ * ADR-0018: turns freshly recorded notifications into e-mails and
  * hands them to the outbox, one per notification. An address its owner has
  * not verified gets none: the row is kept as skipped, without HTML, and the
  * bell still shows the notification. A type the recipient switched off
- * (`disabledNotifications`, F-04.3) gets no e-mail at all; the bell keeps it.
- * #232 is the first to need it; the settings page to switch types off is #20.
+ * (`disabledNotifications`) gets no e-mail at all; the bell keeps it.
  */
 @Injectable()
 export class NotificationEmailsService {
@@ -73,7 +72,7 @@ export class NotificationEmailsService {
     await this.outbox.enqueue(emails);
   }
 
-  // #300, ADR-0034: what still waits in the queue is not sent any more.
+  // ADR-0034: what still waits in the queue is not sent any more.
   withdrawFor(notificationIds: readonly string[]): Promise<void> {
     return this.outbox.withdraw(notificationIds);
   }

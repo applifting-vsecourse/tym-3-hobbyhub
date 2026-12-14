@@ -60,7 +60,7 @@ const openSheet = async (user: ReturnType<typeof userEvent.setup>) => {
   return screen.findByRole("dialog")
 }
 
-describe("EventMessageAction (#329)", () => {
+describe("EventMessageAction", () => {
   beforeEach(() => vi.clearAllMocks())
 
   it("offers to write to the participants it may reach", async () => {

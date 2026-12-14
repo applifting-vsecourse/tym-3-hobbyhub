@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next"
 
 import { ROUTES } from "@/app/routes"
 
-/** #302: the way to Najdi parťáka from the friends. */
+/** The way to Najdi parťáka from the friends. */
 export function PartnerEntry() {
   const { t } = useTranslation()
 

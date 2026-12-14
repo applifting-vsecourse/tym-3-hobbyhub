@@ -12,7 +12,7 @@ import {
   AdminUserReportsResponseDto,
 } from './dto/admin-report.response.dto';
 
-// #240, ADR-0023: the reports in the detail of a user and of an event in the
+// ADR-0023: the reports in the detail of a user and of an event in the
 // administration. Every state, newest first.
 @ApiTags('admin')
 @Controller('admin')

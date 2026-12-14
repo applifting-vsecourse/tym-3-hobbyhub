@@ -13,7 +13,7 @@ type WithdrawFriendRequestProps = {
 }
 
 /**
- * #225: "Zrušit žádost" next to a sent request, on the recipient's profile
+ * "Zrušit žádost" next to a sent request, on the recipient's profile
  * only. It asks first; a withdrawn request can be sent again at any time.
  */
 export function WithdrawFriendRequest({ userId, reload }: WithdrawFriendRequestProps) {

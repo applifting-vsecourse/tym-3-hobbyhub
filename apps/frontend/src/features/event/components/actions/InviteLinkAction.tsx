@@ -31,7 +31,7 @@ type Change = "renew" | "disable"
 type View = "link" | "share" | Change
 
 /**
- * #301, ADR-0035: "Zvací odkaz" of a private event, for its organizers, and
+ * ADR-0035: "Zvací odkaz" of a private event, for its organizers, and
  * the premium sheet behind it: copy the link, send it to a chat, exchange it
  * for a new one or turn it off. The last two ask first, since the link already
  * sent stops working for good, and then return to the link.

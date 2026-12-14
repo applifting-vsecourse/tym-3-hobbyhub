@@ -28,7 +28,7 @@ const aboutGroup = {
 };
 
 describe('notificationEmailOf', () => {
-  // #300, ADR-0034: the one e-mail that names the event, and says it is paid.
+  // ADR-0034: the one e-mail that names the event, and says it is paid.
   describe('a paid invitation', () => {
     const promoted = (city: string | null): Notification =>
       aNotification({
@@ -132,7 +132,6 @@ describe('notificationEmailOf', () => {
     );
   });
 
-  // F-09.2 (#58).
   it('tells an organizer a participant cancelled and leads to the event', () => {
     expect(
       notificationEmailOf(
@@ -151,7 +150,7 @@ describe('notificationEmailOf', () => {
     });
   });
 
-  // F-09.3 (#59): every e-mail to an applicant or a participant leads to the
+  // Every e-mail to an applicant or a participant leads to the
   // event as it is now; only a change and a cancellation are critical, so
   // nobody comes for nothing.
   it.each<[NotificationType, Notification['payload'], boolean]>([
@@ -174,7 +173,7 @@ describe('notificationEmailOf', () => {
     },
   );
 
-  // #233, ADR-0021: a reminder says only that the event is near, not what,
+  // ADR-0021: a reminder says only that the event is near, not what,
   // where or when: a late one may go after an outage, so neither "zítra" nor
   // "za 2 hodiny" would hold. Both versions are critical; late is worthless.
   it.each<Notification['payload']>([
@@ -291,7 +290,7 @@ describe('notificationEmailOf', () => {
     });
   });
 
-  // #329, ADR-0040: the organizer's message stays in the app, and so do the
+  // ADR-0040: the organizer's message stays in the app, and so do the
   // event and the organizer's name; the bell has it whole.
   describe('a message from the organizer', () => {
     const message = aNotification({
@@ -320,7 +319,7 @@ describe('notificationEmailOf', () => {
     });
   });
 
-  // #236, ADR-0027: the calls to rate lead to the rating page and say no
+  // ADR-0027: the calls to rate lead to the rating page and say no
   // date: the e-mail may be read after the deadline moved closer.
   describe('a call to rate an event', () => {
     it.each<[NotificationType, 'FIRST' | 'LAST_CALL', string]>([
@@ -355,7 +354,7 @@ describe('notificationEmailOf', () => {
     });
   });
 
-  describe('an event an administrator hid (#239)', () => {
+  describe('an event an administrator hid', () => {
     it('tells an organizer, without the reason, and leads to the event', () => {
       const email = notificationEmailOf(
         aNotification({
@@ -404,7 +403,7 @@ describe('notificationEmailOf', () => {
     });
   });
 
-  // #240, ADR-0023: only that the report was dealt with, never about what or
+  // ADR-0023: only that the report was dealt with, never about what or
   // how: it must not give away a block between two people.
   it('tells a reporter their report was dealt with, and nothing more', () => {
     const content = notificationEmailOf(
@@ -426,7 +425,7 @@ describe('notificationEmailOf', () => {
     });
   });
 
-  // #232: neither the title nor how many seats; a free seat is first come,
+  // Neither the title nor how many seats; a free seat is first come,
   // first served, so it goes first.
   it('tells a watcher a seat freed up, critical and without the title', () => {
     const content = notificationEmailOf(
@@ -450,7 +449,7 @@ describe('notificationEmailOf', () => {
     ).toBeNull();
   });
 
-  describe('a friend request (#228)', () => {
+  describe('a friend request', () => {
     const friendRequest = { id: 'fr1', status: 'PENDING' as const };
 
     it('tells the recipient there is a request, without the name, and leads to the tab', () => {
@@ -493,7 +492,7 @@ describe('notificationEmailOf', () => {
     ).toBeNull();
   });
 
-  // #309, ADR-0042: only the reason and the way to /premium; never the
+  // ADR-0042: only the reason and the way to /premium; never the
   // amount, the card nor until when premium runs.
   describe("the owner's premium", () => {
     const aboutPremium = (

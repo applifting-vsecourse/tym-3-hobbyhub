@@ -7,7 +7,7 @@ import { MockPaymentGatewayController } from './mock-payment-gateway.controller'
 import { PaymentGateway } from './payment-gateway';
 import { StripePaymentGateway } from './stripe-payment-gateway';
 
-// #297, ADR-0032, ADR-0045: the payment gateway behind `PaymentGateway`.
+// ADR-0032, ADR-0045: the payment gateway behind `PaymentGateway`.
 // Stripe Checkout in test mode when STRIPE_SECRET_KEY is set, the mock gateway
 // otherwise (tests, CI, a machine without a key). The mock's page stays
 // mounted either way; with Stripe it has no checkout to show, since only the

@@ -214,7 +214,7 @@ describe("EventForm on a phone", () => {
     expect(screen.getByText("Chybí 8 do minima")).toBeInTheDocument()
   })
 
-  // #301: without premium and without an offer to make, it is not mentioned.
+  // Without premium and without an offer to make, it is not mentioned.
   it("offers a private event only with premium", async () => {
     const { user } = await renderForm()
     await fillFirstStep(user)
@@ -225,7 +225,7 @@ describe("EventForm on a phone", () => {
     expect(screen.queryByRole("button", { name: /funkce Premium/ })).not.toBeInTheDocument()
   })
 
-  // #303: without premium the same button opens the offer of premium, which
+  // Without premium the same button opens the offer of premium, which
   // gets the typed event to keep while the organizer pays.
   it("offers premium in place of a private event, keeping the typed event", async () => {
     const offer = vi.fn<PrivateEventOfferSlot>(({ isOpen, getDraft }) =>
@@ -246,7 +246,7 @@ describe("EventForm on a phone", () => {
     ).not.toBeInTheDocument()
   })
 
-  // #303: back from paying, the event is as it was typed, and private.
+  // Back from paying, the event is as it was typed, and private.
   it("comes back from paying with the typed event, made private", async () => {
     await renderForm({
       canBePrivate: true,
@@ -362,7 +362,7 @@ describe("EventForm on a phone", () => {
   it("previews the event and publishes it with trimmed values", async () => {
     const { onSubmit, user } = await renderForm()
     await fillFirstStep(user)
-    // #218: who sees the exact address, hidden until approval unless chosen.
+    // Who sees the exact address, hidden until approval unless chosen.
     expect(screen.getByRole("radio", { name: "Až schválení účastníci" })).toBeChecked()
     await user.click(screen.getByRole("radio", { name: "Všichni hned" }))
     expect(screen.getByText(/Ulici, název místa i bod na mapě uvidí každý/)).toBeInTheDocument()
@@ -429,7 +429,7 @@ describe("EventForm on a phone", () => {
     })
   })
 
-  // #320, ADR-0039: who the people outside the app are.
+  // ADR-0039: who the people outside the app are.
   describe("the groups outside the app", () => {
     const toWhoStep = async () => {
       const result = await renderForm()
@@ -1107,7 +1107,7 @@ describe("EventForm editing an event", () => {
     )
   })
 
-  // #320: lowering the seats outside the app needs the composition lowered too.
+  // Lowering the seats outside the app needs the composition lowered too.
   it("starts with the composition of the event and refuses fewer seats than it holds", async () => {
     const { onSubmit, user } = await renderForm({
       event: {
@@ -1185,7 +1185,7 @@ describe("EventForm editing an event", () => {
     )
   })
 
-  // #218: an edit starts from the organizer's earlier choice.
+  // An edit starts from the organizer's earlier choice.
   it.each([
     [true, "Všichni hned"],
     [false, "Až schválení účastníci"],

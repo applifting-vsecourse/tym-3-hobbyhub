@@ -124,7 +124,7 @@ export function ControlSections() {
             />
           </div>
         </Example>
-        <Example label="Pás péče (PremiumCareBand): co premium udělalo pro akci, jen pro jejího hlavního organizátora pod časem a místem (#334)">
+        <Example label="Pás péče (PremiumCareBand): co premium udělalo pro akci, jen pro jejího hlavního organizátora pod časem a místem">
           <div className="w-full max-w-2xl">
             <PremiumCareBand
               title="Tahle akce dostává péči navíc"
@@ -146,7 +146,7 @@ export function ControlSections() {
             <PromotedMark />
           </p>
         </Example>
-        <Example label="Soukromá akce (PrivateMark): zámek za názvem v seznamu Pořádám (#301)">
+        <Example label="Soukromá akce (PrivateMark): zámek za názvem v seznamu Pořádám">
           <p className="typo-title text-foreground">
             Parta z čtvrtka
             <PrivateMark />
@@ -157,7 +157,7 @@ export function ControlSections() {
             <PremiumButton surface="dark">Propagovat akci</PremiumButton>
           </div>
         </Example>
-        <Example label="Odznak premium (PremiumAvatar): zlatý prstenec a medaile na avataru předplatitele; velikost sm, md a lg na profilu (#303)">
+        <Example label="Odznak premium (PremiumAvatar): zlatý prstenec a medaile na avataru předplatitele; velikost sm, md a lg na profilu">
           <PremiumAvatar
             isPremium
             size="sm"
@@ -184,7 +184,7 @@ export function ControlSections() {
             />
           </PremiumAvatar>
         </Example>
-        <Example label="Medaile premium (PremiumMedal): u jména bez avataru, např. organizátor na soupisce (#303)">
+        <Example label="Medaile premium (PremiumMedal): u jména bez avataru, např. organizátor na soupisce">
           <p className="rounded-xl bg-signal p-4 typo-small text-signal-soft">
             Pořádá <span className="text-signal-foreground underline">Tereza Malá</span>{" "}
             <PremiumMedal
@@ -194,7 +194,7 @@ export function ControlSections() {
             />
           </p>
         </Example>
-        <Example label="Upozornění premium (PremiumNotice): klidná nabídka funkce pod soupiskou vlastní akce; zavřít ji jde na týden (#303)">
+        <Example label="Upozornění premium (PremiumNotice): klidná nabídka funkce pod soupiskou vlastní akce; zavřít ji jde na týden">
           <div className="w-full max-w-md">
             <PremiumNotice
               title="Sežeňte hráče rychleji"

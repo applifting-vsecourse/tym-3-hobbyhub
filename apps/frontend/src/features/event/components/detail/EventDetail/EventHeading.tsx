@@ -44,15 +44,15 @@ export function EventHeading({
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <h1 className="typo-h1 text-foreground">{event.title}</h1>
         {state !== "open" ? <StateBadge state={state} /> : null}
-        {/* F-07.2: says why someone outside the group cannot find it. */}
+        {/* Says why someone outside the group cannot find it. */}
         {event.visibility === "GROUP_ONLY" ? (
           <StatusBadge status="neutral">{t("events.detail.groupOnly")}</StatusBadge>
         ) : null}
-        {/* #300, #298: paid promotion is labelled for everyone (visibility matrix). */}
+        {/* Paid promotion is labelled for everyone (visibility matrix). */}
         {isPromotedBadgeShown && (event.isPromoted || event.isTopped) ? (
           <StatusBadge status="neutral">{t("events.detail.promoted")}</StatusBadge>
         ) : null}
-        {/* #301: only the people on it and those with the invite link get here. */}
+        {/* Only the people on it and those with the invite link get here. */}
         {event.visibility === "PRIVATE" ? (
           <StatusBadge status="neutral">{t("events.visibility.PRIVATE")}</StatusBadge>
         ) : null}

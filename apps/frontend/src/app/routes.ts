@@ -13,7 +13,7 @@ export const ROUTES = {
   newEvent: "/events/new",
   myEvents: "/my-events",
   friends: "/friends",
-  // #302, ADR-0044: Najdi parťáka.
+  // ADR-0044: Najdi parťáka.
   partners: "/partners",
   notifications: "/notifications",
   profile: "/profile",
@@ -21,10 +21,10 @@ export const ROUTES = {
   profileRatings: "/profile/ratings",
   settings: "/profile/settings",
   onboarding: "/onboarding",
-  // #297, ADR-0032: HobbyHub Premium, and the mock payment gateway's page.
+  // ADR-0032: HobbyHub Premium, and the mock payment gateway's page.
   premium: "/premium",
   mockCheckout: "/mock-gateway/checkout",
-  // ADR-0010, #238: the administration, its own sign-in and shell.
+  // ADR-0010: the administration, its own sign-in and shell.
   admin: "/admin",
   adminLogin: "/admin/login",
   adminForgotPassword: "/admin/forgot-password",

@@ -19,7 +19,7 @@ type MembershipRequestListProps = {
   memberCount: number
 }
 
-/** The requests waiting on a group, for its admins to approve or reject (F-07.3). */
+/** The requests waiting on a group, for its admins to approve or reject. */
 export function MembershipRequestList({
   groupId,
   requests,

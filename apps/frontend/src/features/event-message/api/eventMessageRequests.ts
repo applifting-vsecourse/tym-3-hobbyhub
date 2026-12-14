@@ -24,7 +24,7 @@ export class EventMessageRefusedError extends Error {
   }
 }
 
-/** #329: for the event's organizers only; to anyone else the event does not exist. */
+/** For the event's organizers only; to anyone else the event does not exist. */
 export const eventMessagingQueryOptions = (eventId: string) =>
   queryOptions({
     queryKey: eventMessageKeys.state(eventId),

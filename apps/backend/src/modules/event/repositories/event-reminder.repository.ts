@@ -53,7 +53,7 @@ const mapCandidate = (row: CandidateRow): EventReminderCandidate => {
   };
 };
 
-// #233, ADR-0021: what the reminder poller reads and the mark that a reminder
+// ADR-0021: what the reminder poller reads and the mark that a reminder
 // went out. Decides nothing; `dueEventReminders` does.
 @Injectable()
 export class EventReminderRepository {

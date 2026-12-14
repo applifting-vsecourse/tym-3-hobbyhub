@@ -21,7 +21,7 @@ const renderSheet = (props: { error?: unknown; onSubmit?: () => Promise<unknown>
     </QueryClientProvider>,
   )
 
-describe("BlockUserSheet (#239)", () => {
+describe("BlockUserSheet", () => {
   it("asks for the other person and a reason before blocking", async () => {
     const user = userEvent.setup()
     const onSubmit = vi.fn(() => Promise.resolve())

@@ -127,7 +127,7 @@ describe("filtersFromSearch", () => {
     ).toBe("nearest")
   })
 
-  it("reads the number ranges and the free-spot switch (#214)", () => {
+  it("reads the number ranges and the free-spot switch", () => {
     const { filters } = filtersFromSearch({
       free: true,
       priceFrom: 0,
@@ -146,7 +146,7 @@ describe("filtersFromSearch", () => {
     })
   })
 
-  it('reads "Last minute" from the landing page\'s link, and writes it back (#215)', () => {
+  it('reads "Last minute" from the landing page\'s link, and writes it back', () => {
     expect(filtersFromSearch({ soon: true }).filters.lastMinute).toBe(true)
     expect(eventsListSearchSchema.parse({ soon: "true" }).soon).toBe(true)
     expect(eventsListSearchSchema.parse({ soon: "maybe" }).soon).toBeUndefined()
@@ -186,7 +186,7 @@ describe("searchWithFilters", () => {
     })
   })
 
-  it("writes the ranges and the switch, and drops them when emptied (#214)", () => {
+  it("writes the ranges and the switch, and drops them when emptied", () => {
     expect(
       searchWithFilters({}, { freeSpotsOnly: true, priceFrom: "0", priceTo: "200", hoursTo: "3" }),
     ).toEqual({ free: true, priceFrom: 0, priceTo: 200, hoursTo: 3 })
@@ -220,7 +220,7 @@ describe("eventsListSearchSchema", () => {
     ).toMatchObject({ priceFrom: 100, priceTo: undefined, free: true, capacityTo: 12 })
   })
 
-  it("drops what the server would refuse (#214)", () => {
+  it("drops what the server would refuse", () => {
     expect(
       eventsListSearchSchema.parse({
         capacityFrom: 2.5,
@@ -255,7 +255,7 @@ describe("hasFilters", () => {
   })
 })
 
-// #261: the place and radius of the public list live in the address.
+// The place and radius of the public list live in the address.
 describe("place and radius", () => {
   const place = { label: "Praha 8", latitude: 50.1, longitude: 14.45 }
 
@@ -335,7 +335,7 @@ describe("the filters only groups have (ADR-0028)", () => {
   })
 })
 
-// #301: "Pořádám" can be narrowed to the organizer's private events.
+// "Pořádám" can be narrowed to the organizer's private events.
 describe("the private-only filter", () => {
   it("reads it from the address, off where it is not", () => {
     expect(filtersFromSearch({ private: true }).filters.onlyPrivate).toBe(true)

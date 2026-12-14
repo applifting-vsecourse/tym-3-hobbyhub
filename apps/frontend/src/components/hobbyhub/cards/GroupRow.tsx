@@ -12,13 +12,13 @@ type GroupRowProps = {
   activity?: string
   /**
    * When the group usually meets and the start of its description. Only on a
-   * large screen (#224), where the row has room; a phone keeps it short.
+   * large screen, where the row has room; a phone keeps it short.
    */
   schedule?: string | null
   description?: string | null
   /** What the viewer is to the group, or its visibility; under the subtitle. */
   badge?: string
-  /** Wording of the "active group" mark next to the title; none means no mark (#269). */
+  /** Wording of the "active group" mark next to the title; none means no mark. */
   activeLabel?: string
   /** How the group takes people in, in the accent colour under the details (ADR-0028). */
   approval?: string

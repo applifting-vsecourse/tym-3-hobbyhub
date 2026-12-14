@@ -30,9 +30,9 @@ function ProfilePage() {
   const { t } = useTranslation()
   const profile = useQuery(profileQueryOptions())
   const { user } = useSession()
-  // #303: the owner sees their own premium badge, as others do.
+  // The owner sees their own premium badge, as others do.
   const isPremium = useIsPremium()
-  // The side panel and its requests only where there is room for it (#224).
+  // The side panel and its requests only where there is room for it.
   const isWide = useMediaQuery(WIDE_QUERY)
   // A stable function, so the list is not rebuilt on every render.
   const activityLabel = useCallback(
@@ -44,7 +44,7 @@ function ProfilePage() {
     <>
       <Seo title={t("profile.title")} />
       {/* On a large screen the person's own upcoming events sit beside the
-          profile (#224). Only here: nobody else sees them (visibility matrix). */}
+          profile. Only here: nobody else sees them (visibility matrix). */}
       <section className="mx-auto flex w-full max-w-column-2xl flex-col gap-6 px-page py-6 md:py-12 lg:max-w-column-5xl">
         <VerifyEmailPrompt />
         <div className="empty:hidden">

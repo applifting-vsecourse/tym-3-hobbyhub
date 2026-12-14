@@ -12,9 +12,9 @@ import { MyEventsService } from './services/my-events.service';
     AuthModule,
     EventModule,
     ParticipationRequestModule,
-    // #234: which of the person's past events they may still rate.
+    // Which of the person's past events they may still rate.
     RatingModule,
-    // #231: the events on the person's "Zajímá mě" list.
+    // The events on the person's "Zajímá mě" list.
     EventInterestModule,
   ],
   controllers: [MyEventsController],

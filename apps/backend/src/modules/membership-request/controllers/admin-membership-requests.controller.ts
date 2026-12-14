@@ -10,7 +10,7 @@ import {
 } from '@nestjs/swagger';
 import { PendingMembershipRequestResponseDto } from './dto/membership-request.response.dto';
 
-// #238: the requests waiting on a group, in the administration's group detail.
+// The requests waiting on a group, in the administration's group detail.
 // Here rather than in the group module, which this module already depends on.
 @ApiTags('admin')
 @Controller('admin/groups/:groupId/membership-requests')

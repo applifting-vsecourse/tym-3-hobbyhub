@@ -25,7 +25,7 @@ type PagedSectionProps<T> = {
 }
 
 /**
- * One titled list of people on the organizer's tabs (F-05.6), loaded a page
+ * One titled list of people on the organizer's tabs, loaded a page
  * at a time: the decided requests under the waiting ones, the seats taken and
  * given back on the participants tab.
  */

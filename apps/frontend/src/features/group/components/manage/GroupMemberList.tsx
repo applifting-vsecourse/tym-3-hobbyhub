@@ -31,17 +31,17 @@ type GroupMemberListProps = {
   /** Who is looking; undefined while unknown, and then nobody gets a menu. */
   me?: { userId: string; role: GroupRole }
   /**
-   * #225: the friendship with the member (ask for it, or where it stands);
+   * The friendship with the member (ask for it, or where it stands);
    * the friendship feature owns it. Not called for my own row.
    */
   renderFriendship?: (member: GroupMemberListItem) => ReactNode
 }
 
 /**
- * The members of a group with their role, for its members (F-07.3). Each row
- * has a menu of what the viewer may do to that member (F-07.3b, ADR-0007);
+ * The members of a group with their role, for its members. Each row
+ * has a menu of what the viewer may do to that member (ADR-0007);
  * a plain member sees no menus. The name leads to the member's profile, and
- * next to it is my friendship with them (#225).
+ * next to it is my friendship with them.
  */
 export function GroupMemberList({
   groupId,

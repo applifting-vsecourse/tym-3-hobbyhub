@@ -71,7 +71,7 @@ afterEach(() => {
   sessionStorage.clear()
 })
 
-describe("PremiumOfferSheet (#303)", () => {
+describe("PremiumOfferSheet", () => {
   it("says what the feature does and what premium costs", async () => {
     server(() => json(201, { redirectUrl: "http://gateway.test/pay" }))
     await renderSheet()

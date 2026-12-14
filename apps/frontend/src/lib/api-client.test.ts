@@ -25,7 +25,7 @@ afterEach(() => {
 })
 
 describe("api", () => {
-  // #374: the API's one body of a failure.
+  // The API's one body of a failure.
   const refusal = (code: string, statusCode = 400) =>
     JSON.stringify({ statusCode, code, violations: [code], message: "English for developers" })
 

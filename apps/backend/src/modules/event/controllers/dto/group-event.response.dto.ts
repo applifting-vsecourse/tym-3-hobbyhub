@@ -5,7 +5,7 @@ import {
 import { EventListItemResponseDto } from '@/shared/dto/event-list-item.response.dto';
 import { ApiProperty } from '@nestjs/swagger';
 
-// F-07.2: a card of a group's event on the group page.
+// A card of a group's event on the group page.
 export class GroupEventListItemResponseDto extends EventListItemResponseDto {
   @ApiProperty({
     enum: ['PUBLISHED', 'CANCELLED', 'FINISHED', 'NOT_HELD'],

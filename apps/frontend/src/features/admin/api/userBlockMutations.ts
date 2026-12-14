@@ -29,7 +29,7 @@ async function withRefusal<T>(send: () => Promise<T>): Promise<T> {
 }
 
 /**
- * #239: a block changes both people's details and the events, groups and
+ * A block changes both people's details and the events, groups and
  * requests it undid, so every user detail is refreshed.
  */
 function useUserBlockMutation<TInput, TResult>(send: (input: TInput) => Promise<TResult>) {

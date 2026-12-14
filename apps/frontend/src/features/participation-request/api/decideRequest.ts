@@ -16,7 +16,7 @@ export class DecisionRefusedError extends Error {
   }
 }
 
-/** The message, optional either way, goes to the applicant (#153). */
+/** The message, optional either way, goes to the applicant. */
 export type DecisionInput = { eventId: string; requestId: string; message?: string }
 
 async function decide(path: string, message?: string): Promise<ParticipationRequest> {

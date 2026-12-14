@@ -6,7 +6,7 @@ import { ROUTES } from "@/app/routes"
 import { Logo } from "@/components/hobbyhub/Logo"
 import { ThemeChoice } from "@/components/ThemeChoice"
 
-// The footer's columns of links (#215); each heads its own list.
+// The footer's columns of links; each heads its own list.
 const COLUMNS = [
   {
     titleKey: "footer.discover",
@@ -26,12 +26,12 @@ const linkClass =
   "inline-flex min-h-11 w-fit items-center rounded-md typo-body text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring md:min-h-0 md:py-1"
 
 /**
- * Patička (#215) — the wordmark and one line on what the app is for, the
+ * Patička — the wordmark and one line on what the app is for, the
  * public places in columns, and Nastavení: the language and the appearance,
  * for everyone (the header has no switchers). A bar with the copyright closes
  * the page.
  *
- * `language` is the language switch (#262), a slot because whether a choice
+ * `language` is the language switch, a slot because whether a choice
  * is saved to the account depends on the session, which `components/` does not
  * know.
  */

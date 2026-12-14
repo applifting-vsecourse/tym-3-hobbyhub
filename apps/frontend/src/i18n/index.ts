@@ -11,7 +11,7 @@ const setDocumentLanguage = (language: string) => {
 // Order: a language the user picked (localStorage) wins over the browser's.
 // The first of the browser's languages the app speaks is used; with none, English.
 // A signed-in user's account language overrides both once the session loads
-// (#262, features/auth/hooks/useAccountLanguage).
+// (features/auth/hooks/useAccountLanguage).
 void i18n
   .use(LanguageDetector)
   .use(initReactI18next)

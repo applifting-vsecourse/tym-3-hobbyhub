@@ -12,7 +12,7 @@ type PremiumMedalProps = {
 }
 
 /**
- * Medaile premium (#303, ADR-0041): a small gold coin with the crown. On an
+ * Medaile premium (ADR-0041): a small gold coin with the crown. On an
  * avatar it is the corner of `PremiumAvatar`; where a name has no avatar (the
  * organizer on the roster card) it stands after the name. Screen readers hear
  * "HobbyHub Premium", a mouse sees it on hover.

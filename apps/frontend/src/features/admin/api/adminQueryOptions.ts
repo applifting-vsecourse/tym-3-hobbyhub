@@ -38,7 +38,7 @@ export const adminUserQueryOptions = (id: string) =>
     queryFn: async () => adminUserDetailSchema.parse(await adminApi.get(`users/${id}`).json()),
   })
 
-// #239: who the person is blocked from.
+// Who the person is blocked from.
 export const adminUserBlocksQueryOptions = (id: string) =>
   queryOptions({
     queryKey: adminKeys.userBlocks(id),

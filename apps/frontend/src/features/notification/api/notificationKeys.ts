@@ -2,7 +2,7 @@ import { notificationsRootKey } from "@/lib/friend-requests"
 
 import type { NotificationKind } from "@/features/notification/api/notificationSchemas"
 
-/** Which notifications a list holds (#175); without a field, all of them. */
+/** Which notifications a list holds; without a field, all of them. */
 export type NotificationListFilter = {
   read?: boolean
   kind?: NotificationKind

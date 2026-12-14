@@ -20,11 +20,10 @@ type ProfileViewProps = {
   /** Display name of an activity; the activity feature owns the translation. */
   activityLabel: (activity: { name: string; icon: string }) => string
   /**
-   * Beside the profile on a large screen, level with the name (#224): the
+   * Beside the profile on a large screen, level with the name: the
    * cover runs over both columns above them.
    */
   aside?: ReactNode
-  /** #303: the owner's own premium badge. */
   isPremium?: boolean
   /** More of the page under the profile, in its column (changing the password). */
   children?: ReactNode
@@ -33,7 +32,7 @@ type ProfileViewProps = {
 /**
  * Můj profil — the profile as others see it: a tinted cover with the photo on
  * its edge, the nickname, the bio and what I play. What only I see (the home
- * city, the year of birth and what friends see of my events, #227) is set apart and
+ * city, the year of birth and what friends see of my events) is set apart and
  * marked as private. Editing is one tap away.
  */
 export function ProfileView({
@@ -59,7 +58,7 @@ export function ProfileView({
           avatarSize="2xl"
           className="flex items-end justify-between gap-3 px-4 md:px-6"
         >
-          {/* #303, ADR-0041: the owner sees their badge as others do. */}
+          {/* ADR-0041: the owner sees their badge as others do. */}
           <PremiumAvatar
             isPremium={isPremium}
             size="lg"

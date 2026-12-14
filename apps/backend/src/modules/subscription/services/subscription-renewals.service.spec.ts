@@ -10,7 +10,7 @@ import { mock, MockProxy } from 'jest-mock-extended';
 import { SubscriptionRefundsService } from './subscription-refunds.service';
 import { SubscriptionRenewalsService } from './subscription-renewals.service';
 
-// #297, ADR-0032: the hourly renewals; #309, ADR-0042: what the owner hears.
+// ADR-0032: the hourly renewals; ADR-0042: what the owner hears.
 
 const NOW = new Date('2030-01-15T12:00:00Z');
 const MINUTE = 60 * 1000;
@@ -136,7 +136,7 @@ describe('SubscriptionRenewalsService', () => {
     const { isPayable } = repository.decidePayment.mock.calls[0][0];
     expect(isPayable(due)).toBe(true);
     expect(isPayable(null)).toBe(false);
-    // Review #310: cancelled while the card was being charged.
+    // Cancelled while the card was being charged.
     expect(isPayable({ ...due, cancelAtPeriodEnd: true })).toBe(false);
   });
 
@@ -251,7 +251,7 @@ describe('SubscriptionRenewalsService', () => {
     expect(repository.decidePayment.mock.calls[0][0].userId).toBe('u2');
   });
 
-  describe('telling the owner (#309)', () => {
+  describe('telling the owner', () => {
     it('confirms a renewal, with the new end of premium', async () => {
       const { service, notifications } = setup([candidate()]);
 
@@ -337,7 +337,7 @@ describe('SubscriptionRenewalsService', () => {
       });
     });
 
-    // Review of #341: the service, not the repository, decides who is told.
+    // The service, not the repository, decides who is told.
     it('tells no closed account, and nobody told already for this end', async () => {
       const { service, repository, notifications } = setup([]);
       const end = later(2 * 24 * 60 * MINUTE);

@@ -4,7 +4,7 @@ import type { GroupEventPeriod } from "@/features/event/api/eventSchemas"
 
 // Placeholders for the group-only events a non-member may not see. Bars, not the
 // events themselves: nothing about them left the server, and the blur only says
-// so to the eye (#269).
+// so to the eye.
 export function HiddenEvents({ count, period }: { count: number; period: GroupEventPeriod }) {
   const { t } = useTranslation()
   return (

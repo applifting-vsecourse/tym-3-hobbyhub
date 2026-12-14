@@ -32,7 +32,7 @@ export class PriceDto {
   currency!: string;
 }
 
-// #334, ADR-0043: one more promotion for a price, once the month's are used.
+// ADR-0043: one more promotion for a price, once the month's are used.
 export class PaidPromotionOfferDto {
   @ApiProperty({ type: PriceDto })
   price!: PriceDto;
@@ -51,7 +51,7 @@ export class PaidPromotionOfferDto {
   violations!: PaidPromotionViolation[];
 }
 
-// #300, ADR-0034: the main organizer's own view. Numbers only: never who the
+// ADR-0034: the main organizer's own view. Numbers only: never who the
 // people are, where they live or what they like (visibility matrix).
 export class EventPromotionStateResponseDto {
   @ApiProperty({

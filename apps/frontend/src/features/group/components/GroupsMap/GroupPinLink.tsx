@@ -5,7 +5,6 @@ import { GroupPin } from "@/components/hobbyhub/map/GroupPin"
 
 import type { LocatedGroup } from "@/features/group/lib/clusterGroups"
 
-/** A group's pin opens the group. */
 export function GroupPinLink({ group }: { group: LocatedGroup }) {
   const { t } = useTranslation()
   return (

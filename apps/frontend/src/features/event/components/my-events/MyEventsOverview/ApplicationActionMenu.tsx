@@ -23,7 +23,7 @@ const ACTION_LABELS = {
 
 /**
  * The row's menu with the one thing the row offers: its way out before the
- * event starts (#171), or the rating of the organizer once it is over (#234).
+ * event starts, or the rating of the organizer once it is over.
  * Never both: the first ends where the second begins.
  *
  * The dialog of an action opens only once the menu has closed and handed focus

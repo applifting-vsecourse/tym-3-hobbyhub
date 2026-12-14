@@ -9,46 +9,45 @@ import { searchWords } from '@/shared/search/fold-for-search';
 import { containsInAny } from '@/shared/search/folded-search';
 
 // The filter of an event listing (`EventFilter`) as SQL, written once for every
-// list that offers it: the public list and a person's own overview (F-06.3,
-// #177). The text conditions need folding that Prisma cannot express, so the
+// list that offers it: the public list and a person's own overview. The text conditions need folding that Prisma cannot express, so the
 // callers pick ids with `$queryRaw` and load the rows with Prisma.
 //
 // The conditions read the event with the alias `e` and its activity with `a`:
 //   FROM "event" e JOIN "activity" a ON a."id" = e."activityId"
 
-// TODO(F-02.1b #91): this is an exact "contains" match, so "Brno" misses a
+// TODO: this is an exact "contains" match, so "Brno" misses a
 // typo like "Brnoo". Similarity search (e.g. pg_trgm `similarity`, ranked by
 // closeness) belongs here. The radius filter is not text: see `listCondition`
-// in event.repository.ts (#261).
+// in event.repository.ts.
 // A hidden address may be someone's home: its name is never matched, like it
-// is never shown (#218).
+// is never shown.
 const PLACE_COLUMNS = [
   Prisma.sql`CASE WHEN e."isAddressPublic" THEN e."locationPlaceName" END`,
   Prisma.sql`e."locationCity"`,
   Prisma.sql`e."locationDistrict"`,
 ];
 
-// #306: the organizer's name (the nickname the event shows, `name` is always
+// The organizer's name (the nickname the event shows, `name` is always
 // a copy of `displayUsername`) and the name of the event's group. The search
 // only narrows the list it is given, so it never finds an event the list
 // itself would leave out. Co-organizers are not searched yet.
 const PEOPLE_COLUMNS = [
   Prisma.sql`(SELECT u."name" FROM "user" u WHERE u."id" = e."organizerId")`,
   // `isPubliclyVisible` of the group as SQL, kept in step by hand: the list card
-  // hides a private or cancelled group, so the search must not reveal it (#306).
+  // hides a private or cancelled group, so the search must not reveal it.
   Prisma.sql`(SELECT g."name" FROM "group" g
     WHERE g."id" = e."groupId" AND g."visibility" = 'PUBLIC' AND g."status" = 'ACTIVE')`,
 ];
 
-// #239, ADR-0022: nobody of these organizes the event, neither as its
+// ADR-0022: nobody of these organizes the event, neither as its
 // organizer nor as a co-organizer.
 export const notOrganizedBy = (userIds: string[]): Prisma.Sql =>
   Prisma.sql`(e."organizerId" NOT IN (${Prisma.join(userIds)}) AND NOT EXISTS (
     SELECT 1 FROM "_EventCoOrganizers" c
     WHERE c."A" = e."id" AND c."B" IN (${Prisma.join(userIds)})))`;
 
-// F-07.2: `canSeeEvent` as SQL, for a list of one person's own that may hold
-// a group-only (#231) or a private event (#301): a public event, a group-only
+// `canSeeEvent` as SQL, for a list of one person's own that may hold
+// a group-only or a private event: a public event, a group-only
 // one of a group they are in, or any they organize, or hold or await a seat on
 // (`INVOLVED_PARTICIPATION_STATUSES`, a pending request). An invite link opens
 // the detail only, never a list. Kept in step with `canSeeEvent` and
@@ -123,7 +122,7 @@ export const LIST_TAKEN_STATUSES: ParticipationStatus[] = [
   ParticipationStatus.ATTENDED,
 ];
 
-// The number ranges and the free-seat switch of the public list (#214). A seat
+// The number ranges and the free-seat switch of the public list. A seat
 // is taken by an approved or attended person and by someone outside the app, the
 // same count the list cards show. An event without a contribution costs 0.
 export const eventListRangeConditions = ({
@@ -167,7 +166,7 @@ export const eventListRangeConditions = ({
 export const allOf = (conditions: Prisma.Sql[]): Prisma.Sql =>
   conditions.length > 0 ? Prisma.join(conditions, ' AND ') : Prisma.sql`TRUE`;
 
-// The order of a person's own lists (#177): what is still ahead first, soonest
+// The order of a person's own lists: what is still ahead first, soonest
 // first, then everything else, latest first. `isAhead` is a condition on the
 // row; offset paging stays stable because the database does all the sorting.
 export const aheadFirstOrder = (isAhead: Prisma.Sql): Prisma.Sql =>

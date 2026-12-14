@@ -2,7 +2,7 @@ import { PrismaService } from '@/core/prisma/prisma.service';
 import { hasPremiumAt } from '@/modules/subscription/domain/subscription';
 import { Injectable } from '@nestjs/common';
 
-// #297, ADR-0032: the one question every premium feature asks, "has this user
+// ADR-0032: the one question every premium feature asks, "has this user
 // paid for premium?". The answer is the end of the paid period and nothing
 // else: a cancelled subscription or a failed renewal keeps premium to the end
 // of what was paid. The `subscription` module, which sells premium, writes
@@ -21,7 +21,7 @@ export class PremiumStatus {
   }
 
   /**
-   * #300, ADR-0034: the paid month `now` falls into, which the monthly limits
+   * ADR-0034: the paid month `now` falls into, which the monthly limits
    * of premium features count from; null without premium. It is read from the
    * payment that paid for it: `currentPeriodStart` stays where the first
    * payment put it while renewals only push the end. Premium given without a

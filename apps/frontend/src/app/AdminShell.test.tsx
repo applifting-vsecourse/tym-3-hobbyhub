@@ -12,7 +12,7 @@ import { useAdminSignOut } from "@/features/admin/hooks/useAdminSignOut"
 vi.mock("@/features/admin/hooks/useAdminSession", () => ({ useAdminSession: vi.fn() }))
 vi.mock("@/features/admin/hooks/useAdminSignOut", () => ({ useAdminSignOut: vi.fn() }))
 
-// #240: the count of new reports is set up front, so nothing is fetched.
+// The count of new reports is set up front, so nothing is fetched.
 const withQueries = (ui: ReactNode, newReports = 0) => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   queryClient.setQueryData(newReportsCountQueryOptions().queryKey, newReports)

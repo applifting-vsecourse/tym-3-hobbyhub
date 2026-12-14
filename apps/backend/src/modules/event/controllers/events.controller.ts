@@ -63,7 +63,7 @@ export class EventsController {
   ) {}
 
   // Public: browsing events needs no account (E2). A signed-in user does not
-  // see the events of people blocked from them (#239).
+  // see the events of people blocked from them.
   @Get()
   @UseGuards(OptionalUserGuard)
   @ApiOperation({
@@ -123,7 +123,7 @@ export class EventsController {
   @ApiResponse({
     status: 400,
     description:
-      'Invalid input, broken rule between fields, or activity; `violations` says PREMIUM_REQUIRED for a private event without premium (#301)',
+      'Invalid input, broken rule between fields, or activity; `violations` says PREMIUM_REQUIRED for a private event without premium',
   })
   @ApiResponse({ status: 401, description: 'Not signed in' })
   async create(
@@ -184,7 +184,7 @@ export class EventsController {
     return EventResponseDto.fromDomain(event);
   }
 
-  // #301, ADR-0035: the invite link of a private event. Only here does the
+  // ADR-0035: the invite link of a private event. Only here does the
   // token ever leave the server, and only to the organizers.
   @Get(':id/invite-link')
   @UseGuards(AuthenticatedUserGuard)
@@ -249,7 +249,7 @@ export class EventsController {
   @ApiCookieAuth()
   @ApiOperation({
     summary:
-      'Change the seats taken outside the app and who those people are, until the event starts (F-05.6, #320)',
+      'Change the seats taken outside the app and who those people are, until the event starts',
   })
   @ApiResponse({ status: 200, type: EventResponseDto })
   @ApiResponse({
@@ -283,13 +283,13 @@ export class EventsController {
   @ApiCookieAuth()
   @ApiOperation({
     summary:
-      'Edit an event that has not started, by any of its organizers (F-05.10, ADR-0005)',
+      'Edit an event that has not started, by any of its organizers (ADR-0005)',
   })
   @ApiResponse({ status: 200, type: EventResponseDto })
   @ApiResponse({
     status: 400,
     description:
-      'Invalid input, broken rule, event already started, capacity below the occupied seats, or groups outside the app holding more people than their seats (#320)',
+      'Invalid input, broken rule, event already started, capacity below the occupied seats, or groups outside the app holding more people than their seats',
   })
   @ApiResponse({ status: 401, description: 'Not signed in' })
   @ApiResponse({
@@ -367,7 +367,7 @@ export class EventsController {
     return EventResponseDto.fromDomain(event);
   }
 
-  // #298, ADR-0037: the main organizer tops the event with a topping of
+  // ADR-0037: the main organizer tops the event with a topping of
   // their premium month; it comes first in the lists until it starts.
   @Post(':id/topping')
   @UseGuards(AuthenticatedUserGuard)
@@ -399,7 +399,7 @@ export class EventsController {
     );
   }
 
-  // #299, ADR-0038: once the month's toppings are spent, the main organizer
+  // ADR-0038: once the month's toppings are spent, the main organizer
   // pays for one more at the gateway, which sends them back to the event.
   @Post(':id/topping/checkout')
   @UseGuards(AuthenticatedUserGuard)
@@ -428,7 +428,7 @@ export class EventsController {
     return this.toppingsService.startCheckout(user, id);
   }
 
-  // F-06.5: the part of the detail a visitor never gets.
+  // The part of the detail a visitor never gets.
   @Get(':id/participant-info')
   @UseGuards(AuthenticatedUserGuard)
   @ApiCookieAuth()
@@ -475,12 +475,12 @@ export class EventsController {
     return SimilarEventsResponseDto.fromDomain(items);
   }
 
-  // Detail (F-02.4): the district and the city, and the exact address only
-  // when the organizer made it public (#218, ADR-0029); otherwise it stays,
+  // Detail: the district and the city, and the exact address only
+  // when the organizer made it public (ADR-0029); otherwise it stays,
   // like the online link and the contacts, with the organizers and the people
-  // with a seat (F-10.4, participant-info). Open to visitors; a group-only
-  // event (F-07.2) only to its group's members and those holding a seat, a
-  // private one (#301) to those and to whoever has its invite link.
+  // with a seat (participant-info). Open to visitors; a group-only
+  // event only to its group's members and those holding a seat, a
+  // private one to those and to whoever has its invite link.
   @Get(':id')
   @UseGuards(OptionalUserGuard)
   @ApiOperation({ summary: 'Get an event the viewer may see' })
@@ -495,7 +495,7 @@ export class EventsController {
     @Param('id') id: string,
     @EventInvite() invite: string | undefined,
   ): Promise<EventDetailResponseDto> {
-    // #226: with my friends on it, for a signed-in viewer.
+    // With my friends on it, for a signed-in viewer.
     return EventDetailResponseDto.fromDomainWithFriends(
       await this.friendEventsService.getEventDetail(
         id,

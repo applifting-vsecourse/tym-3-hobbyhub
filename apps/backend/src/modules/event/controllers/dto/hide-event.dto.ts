@@ -7,7 +7,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsString } from 'class-validator';
 
-// #239, ADR-0022: why the administrator hides the event. The organizers read
+// ADR-0022: why the administrator hides the event. The organizers read
 // it; the other people only learn that the event is gone.
 export class HideEventDto {
   @ApiProperty({

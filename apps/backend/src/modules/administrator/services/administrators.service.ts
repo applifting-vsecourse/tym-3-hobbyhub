@@ -50,7 +50,7 @@ const refusal = (status: HttpStatus, violations: Violation[]): HttpException =>
 const refused = (violations: Violation[]): HttpException =>
   refusal(HttpStatus.BAD_REQUEST, violations);
 
-// #237, ADR-0024: administrators invite, deactivate and reactivate each other.
+// ADR-0024: administrators invite, deactivate and reactivate each other.
 @Injectable()
 export class AdministratorsService {
   constructor(
@@ -62,7 +62,7 @@ export class AdministratorsService {
     return this.repository.listAdministrators();
   }
 
-  // #240, ADR-0023: someone a report can be handed to: one who can sign in.
+  // ADR-0023: someone a report can be handed to: one who can sign in.
   // Null for anyone else, invited and deactivated alike.
   async getActiveAdministrator(id: string): Promise<AdministratorRef | null> {
     const administrator = await this.repository.getAdministrator(id);

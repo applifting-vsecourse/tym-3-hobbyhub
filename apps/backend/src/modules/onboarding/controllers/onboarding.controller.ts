@@ -38,7 +38,7 @@ const OnboardingStepEnum = Object.fromEntries(
   ONBOARDING_STEPS.map((step) => [step, step]),
 );
 
-// F-04.8. Everything acts on the signed-in user, never on an id from the
+// Everything acts on the signed-in user, never on an id from the
 // request.
 @ApiTags('onboarding')
 @Controller('onboarding')

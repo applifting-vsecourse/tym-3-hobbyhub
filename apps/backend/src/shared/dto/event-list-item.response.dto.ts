@@ -41,7 +41,7 @@ export class EventListItemResponseDto {
 
   @ApiProperty({
     description:
-      'Whether the organizer made the exact address public (#218); otherwise the place is not named and has no position',
+      'Whether the organizer made the exact address public; otherwise the place is not named and has no position',
   })
   isAddressPublic!: boolean;
 
@@ -121,13 +121,13 @@ export class EventListItemResponseDto {
 
   @ApiProperty({
     description:
-      'The organizer paid to have the event sent to people (#300); every page that shows it says so',
+      'The organizer paid to have the event sent to people; every page that shows it says so',
   })
   isPromoted!: boolean;
 
   @ApiProperty({
     description:
-      'Topped by its organizer and not started yet, so first in the lists (#298); marked as paid promotion',
+      'Topped by its organizer and not started yet, so first in the lists; marked as paid promotion',
   })
   isTopped!: boolean;
 
@@ -296,14 +296,14 @@ export class EventDetailResponseDto extends EventListItemResponseDto {
     type: String,
     nullable: true,
     description:
-      'Why an administrator hid the event (#239). Only its organizers ever get a hidden event; null for everyone else',
+      'Why an administrator hid the event. Only its organizers ever get a hidden event; null for everyone else',
   })
   hiddenReason!: string | null;
 
   @ApiProperty({
     type: RatingScoreResponseDto,
     description:
-      "The participants' revealed ratings of the event (#236); both null below 3 ratings",
+      "The participants' revealed ratings of the event; both null below 3 ratings",
   })
   rating!: RatingScoreResponseDto;
 
@@ -311,11 +311,11 @@ export class EventDetailResponseDto extends EventListItemResponseDto {
     type: EventLocationResponseDto,
     nullable: true,
     description:
-      'The exact address, when the organizer made it public (#218); null otherwise, when only the people with a seat get it from /participant-info',
+      'The exact address, when the organizer made it public; null otherwise, when only the people with a seat get it from /participant-info',
   })
   location!: EventLocationResponseDto | null;
 
-  // #226: declared inline, as the friends' DTOs import this file.
+  // Declared inline, as the friends' DTOs import this file.
   @ApiPropertyOptional({
     description:
       'My friends who go to or organize the event and let friends see it (by name). Only for a signed-in viewer; a friend who did not allow it is never here nor counted',
@@ -333,11 +333,11 @@ export class EventDetailResponseDto extends EventListItemResponseDto {
 
   @ApiPropertyOptional({
     description:
-      '#303: whether the main organizer has premium, for the badge by their name. Only for a signed-in viewer; absent for a visitor',
+      'Whether the main organizer has premium, for the badge by their name. Only for a signed-in viewer; absent for a visitor',
   })
   isOrganizerPremium?: boolean;
 
-  // #226: the detail with my friends on it; a visitor gets no `friends` at all.
+  // The detail with my friends on it; a visitor gets no `friends` at all.
   static fromDomainWithFriends({
     event,
     friends,

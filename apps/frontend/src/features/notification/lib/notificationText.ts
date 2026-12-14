@@ -3,7 +3,7 @@ import type { TFunction } from "i18next"
 import type { Notification } from "@/features/notification/api/notificationSchemas"
 
 /**
- * Where a notification leads (#152): the organizer to the requests of the
+ * Where a notification leads: the organizer to the requests of the
  * event, the applicant to the event, and so on. Always the detail, even of a
  * cancelled event: the page says what happened. Null when there is nowhere
  * to go, e.g. the event was deleted.
@@ -20,7 +20,7 @@ export type NotificationTarget =
   | { kind: "premium" }
   | null
 
-/** #309, ADR-0042: what happened to the recipient's own premium. */
+/** ADR-0042: what happened to the recipient's own premium. */
 const PREMIUM_TYPES: readonly Notification["type"][] = [
   "PREMIUM_PAID",
   "PREMIUM_RENEWED",
@@ -32,19 +32,19 @@ const PREMIUM_TYPES: readonly Notification["type"][] = [
 export function notificationTarget(notification: Notification): NotificationTarget {
   const { type, event, group, actor } = notification
   if (PREMIUM_TYPES.includes(type)) return { kind: "premium" }
-  // #228: a friend request and its acceptance lead to the other person; so
-  // does a match in Najdi parťáka (#302).
+  // A friend request and its acceptance lead to the other person; so
+  // does a match in Najdi parťáka.
   if (type === "FRIEND_REQUEST" || type === "FRIEND_REQUEST_ACCEPTED" || type === "PARTNER_MATCH") {
     return actor ? { kind: "profile", userId: actor.id } : null
   }
-  // #239: a hidden event exists only for its organizers, whose copy carries
+  // A hidden event exists only for its organizers, whose copy carries
   // the reason; everyone else goes to their own events.
   if (type === "EVENT_HIDDEN" && notification.reason === null) return { kind: "myEvents" }
   if (event) {
     if (type === "NEW_REQUESTS") return { kind: "eventRequests", eventId: event.id }
-    // #233: the organizers see who is coming.
+    // The organizers see who is coming.
     if (type === "HOSTED_EVENT_REMINDER") return { kind: "eventParticipants", eventId: event.id }
-    // #236: straight to the ratings of the event.
+    // Straight to the ratings of the event.
     if (type === "RATING_PROMPT" || type === "HOSTED_RATING_PROMPT") {
       return { kind: "eventRatings", eventId: event.id }
     }
@@ -64,7 +64,7 @@ const calendarDay = (date: Date) =>
   Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / DAY_MS
 
 /**
- * #233: when the event starts, as the reader sees it now: "dnes v 18:00",
+ * When the event starts, as the reader sees it now: "dnes v 18:00",
  * "zítra v 18:00", "včera v 18:00", else "čt 15. 1. v 18:00". Through `Intl`,
  * so the words follow the locale.
  */
@@ -123,16 +123,16 @@ export function notificationText(
       return t("notifications.text.EVENT_RESTORED", { title })
     case "PARTICIPANT_CANCELLED":
       return t("notifications.text.PARTICIPANT_CANCELLED", { name, title })
-    // #232: nobody named; who left is none of the watcher's business.
+    // Nobody named; who left is none of the watcher's business.
     case "SPOT_AVAILABLE":
       return t("notifications.text.SPOT_AVAILABLE", { title })
-    // #300: says it is paid for, as the visibility matrix asks.
+    // Says it is paid for, as the visibility matrix asks.
     case "EVENT_PROMOTED":
       return t("notifications.text.EVENT_PROMOTED", { title })
-    // #329: who wrote and where; the words follow under the sentence.
+    // Who wrote and where; the words follow under the sentence.
     case "EVENT_MESSAGE":
       return t("notifications.text.EVENT_MESSAGE", { name, title })
-    // #240: neither what was reported nor what the administrator did.
+    // Neither what was reported nor what the administrator did.
     case "REPORT_RESOLVED":
       return t("notifications.text.REPORT_RESOLVED")
     case "EVENT_REMINDER":
@@ -165,7 +165,7 @@ export function notificationText(
           })
         : t("notifications.text.HOSTED_EVENT_REMINDER.upcoming", values)
     }
-    // #236: until when one may rate, as the reader sees it now.
+    // Until when one may rate, as the reader sees it now.
     case "RATING_PROMPT":
     case "HOSTED_RATING_PROMPT": {
       const { ratingPrompt } = notification
@@ -173,10 +173,10 @@ export function notificationText(
       const until = startsWhen(t, ratingPrompt.deadline, now, locale)
       return t(`notifications.text.${type}.${ratingPrompt.kind}`, { title, until })
     }
-    // #296: leads to the group, where the invitation is accepted or declined.
+    // Leads to the group, where the invitation is accepted or declined.
     case "GROUP_INVITATION":
       return t("notifications.text.GROUP_INVITATION", { name, title })
-    // #309: until when premium runs, never the amount nor the card.
+    // Until when premium runs, never the amount nor the card.
     case "PREMIUM_PAID":
     case "PREMIUM_RENEWED":
     case "PREMIUM_RENEWAL_FAILED":
@@ -197,7 +197,7 @@ export function notificationText(
     case "PARTNER_MATCH":
       return t("notifications.text.PARTNER_MATCH", { name })
     default:
-      // Types without a trigger yet (F-05.8, F-05.9, F-07.4…): a plain line
+      // Types without a trigger yet: a plain line
       // rather than nothing, should a row of theirs ever appear.
       return t("notifications.text.other", { title })
   }

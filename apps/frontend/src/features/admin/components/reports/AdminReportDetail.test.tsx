@@ -51,7 +51,7 @@ const renderDetail = async (report: Detail) => {
   return userEvent.setup()
 }
 
-// #240, #73, ADR-0023.
+// ADR-0023.
 describe("AdminReportDetail", () => {
   beforeEach(() => {
     get.mockReset()

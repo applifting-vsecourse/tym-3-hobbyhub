@@ -5,7 +5,7 @@ import { NAV_TARGETS, navPlacesFor, type NavPlace, type NavSection } from "@/lib
 
 type HeaderNavProps = {
   active: NavSection | null
-  /** A visitor gets the public places only (#151). */
+  /** A visitor gets the public places only. */
   isSignedIn: boolean
 }
 

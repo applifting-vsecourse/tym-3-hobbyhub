@@ -157,7 +157,7 @@ export class NotificationResponseDto {
     type: String,
     nullable: true,
     description:
-      'REQUEST_DECIDED: the organizer’s words, if any; PARTICIPANT_CANCELLED: the participant’s words; EVENT_MESSAGE: the organizer’s message to the participants, plain text (#329)',
+      'REQUEST_DECIDED: the organizer’s words, if any; PARTICIPANT_CANCELLED: the participant’s words; EVENT_MESSAGE: the organizer’s message to the participants, plain text',
   })
   message!: string | null;
 
@@ -172,7 +172,7 @@ export class NotificationResponseDto {
     type: String,
     nullable: true,
     description:
-      'EVENT_HIDDEN: why an administrator hid the event; only the organizers’ copy carries it (#239)',
+      'EVENT_HIDDEN: why an administrator hid the event; only the organizers’ copy carries it',
   })
   reason!: string | null;
 
@@ -188,7 +188,7 @@ export class NotificationResponseDto {
     type: NotificationRatingPromptDto,
     nullable: true,
     description:
-      'RATING_PROMPT, HOSTED_RATING_PROMPT: which call and until when to rate (#236)',
+      'RATING_PROMPT, HOSTED_RATING_PROMPT: which call and until when to rate',
   })
   ratingPrompt!: NotificationRatingPromptDto | null;
 
@@ -197,7 +197,7 @@ export class NotificationResponseDto {
     format: 'date-time',
     nullable: true,
     description:
-      'PREMIUM_PAID, PREMIUM_RENEWED, PREMIUM_RENEWAL_FAILED, PREMIUM_ENDING: until when premium runs (#309)',
+      'PREMIUM_PAID, PREMIUM_RENEWED, PREMIUM_RENEWAL_FAILED, PREMIUM_ENDING: until when premium runs',
   })
   premiumUntil!: string | null;
 

@@ -15,7 +15,7 @@ export function useEventFormSteps({
 }: {
   readonly form: UseFormReturn<EventFormValues>
   readonly isDesktop: boolean
-  /** #303: back from paying, on the step where the event was made private. */
+  /** Back from paying, on the step where the event was made private. */
   readonly isWhoFirst: boolean
 }) {
   const [stepIndex, setStepIndex] = useState(() =>

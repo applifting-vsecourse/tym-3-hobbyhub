@@ -3,7 +3,7 @@ export const SEND_BATCH_SIZE = 4
 
 /**
  * Sends each item, a few at a time, and waits for all of them whatever
- * happens: one refusal never stops the others (#235). Returns why each failed
+ * happens: one refusal never stops the others. Returns why each failed
  * one did not go through, by its key.
  */
 export async function sendEach<T>(

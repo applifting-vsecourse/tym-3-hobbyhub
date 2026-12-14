@@ -1,4 +1,4 @@
-// #238, ADR-0010, ADR-0024: an administrator as the administration manages
+// ADR-0010, ADR-0024: an administrator as the administration manages
 // them.
 
 export type AdministratorStatus = 'INVITED' | 'ACTIVE' | 'DEACTIVATED';

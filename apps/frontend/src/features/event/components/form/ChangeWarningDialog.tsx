@@ -13,7 +13,7 @@ type ChangeWarningDialogProps = {
 
 /**
  * Time or place of an event with approved participants is about to change.
- * Nobody tells them yet (F-09.3), so the organizer has to know.
+ * Nobody tells them yet, so the organizer has to know.
  */
 export function ChangeWarningDialog({
   isOpen,

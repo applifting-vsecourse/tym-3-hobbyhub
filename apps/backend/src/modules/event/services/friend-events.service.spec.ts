@@ -31,7 +31,7 @@ const aDetail = (overrides: Partial<EventDetail> = {}): EventDetail =>
 
 const libor: EventFriend = { id: 'f1', name: 'Libor', image: null };
 
-describe('FriendEventsService (#226)', () => {
+describe('FriendEventsService', () => {
   const setup = (): {
     repository: ReturnType<typeof mock<EventRepository>>;
     eventsService: ReturnType<typeof mock<EventsService>>;
@@ -141,7 +141,7 @@ describe('FriendEventsService (#226)', () => {
   });
 
   describe('getEventDetail', () => {
-    // #301, ADR-0035: never through a friend, not even on its own detail.
+    // ADR-0035: never through a friend, not even on its own detail.
     it('shows no friends on a private event, and passes the invite on', async () => {
       const { eventsService, friendship, service } = setup();
       eventsService.getEventDetail.mockResolvedValue(
@@ -170,7 +170,7 @@ describe('FriendEventsService (#226)', () => {
       expect(friendship.friendIdsShowingEvents).not.toHaveBeenCalled();
     });
 
-    // #303, ADR-0041: the premium badge by the organizer's name.
+    // ADR-0041: the premium badge by the organizer's name.
     it('says whether the organizer has premium, to the signed-in only', async () => {
       const { eventsService, premium, service } = setup();
       eventsService.getEventDetail.mockResolvedValue(

@@ -15,13 +15,13 @@ type OwnRequestPanelProps = {
   /** Opens the confirmation to withdraw a pending request, which the page owns. */
   onWithdraw: () => void
   /**
-   * Opens the dialog to cancel the seat (F-06.4), which the page owns. Absent
+   * Opens the dialog to cancel the seat, which the page owns. Absent
    * once the seat can no longer be cancelled: the event started or ended.
    */
   onCancel?: () => void
   /** The button to ask again, for someone who cancelled their seat. */
   rejoinAction?: ReactNode
-  /** What the organizer wrote with the approval or the rejection (#153). */
+  /** What the organizer wrote with the approval or the rejection. */
   decisionMessage?: string | null
 }
 

@@ -8,7 +8,7 @@ import {
   settlePremiumReturn,
 } from "@/features/premium/lib/premiumReturn"
 
-// #303: the way back from paying for premium to the feature that offered it.
+// The way back from paying for premium to the feature that offered it.
 
 afterEach(() => {
   sessionStorage.clear()

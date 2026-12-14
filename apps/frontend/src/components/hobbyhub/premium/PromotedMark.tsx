@@ -2,7 +2,7 @@ import { Crown } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 /**
- * #300: the small gold crown after the title of a promoted event in a list.
+ * The small gold crown after the title of a promoted event in a list.
  * Paid promotion is labelled wherever the event is shown (visibility matrix);
  * screen readers hear it in words, a mouse sees them on hover.
  */

@@ -24,7 +24,7 @@ type GroupMembershipPanelProps = {
 }
 
 /**
- * The one action of the group page: ask to join (F-07.3). A visitor is sent to
+ * The one action of the group page: ask to join. A visitor is sent to
  * sign up and brought back here; a signed-in user asks with an optional
  * message and sees the request wait for the group's admins.
  */
@@ -139,7 +139,7 @@ export function GroupMembershipPanel({
       </>
     )
   } else if (view === "blocked") {
-    // #65: the user's own block; the way back is theirs too. It keeps them out
+    // The user's own block; the way back is theirs too. It keeps them out
     // of an open group as well as of one that decides on requests.
     content = (
       <>

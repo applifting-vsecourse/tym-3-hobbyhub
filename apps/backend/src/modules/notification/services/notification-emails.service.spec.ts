@@ -94,7 +94,7 @@ describe('NotificationEmailsService', () => {
     });
   });
 
-  it('gives an invitation the moment it expires (#300)', async () => {
+  it('gives an invitation the moment it expires', async () => {
     const { service, queued } = setup([
       aNotification({
         type: 'EVENT_PROMOTED',
@@ -157,7 +157,7 @@ describe('NotificationEmailsService', () => {
     expect(queued()[0].critical).toBe(true);
   });
 
-  // F-04.3, #232: the bell keeps it; only the e-mail stays home.
+  // The bell keeps it; only the e-mail stays home.
   it('leaves out a type the recipient switched off for e-mail', async () => {
     const { service, queued } = setup([
       aNotification({

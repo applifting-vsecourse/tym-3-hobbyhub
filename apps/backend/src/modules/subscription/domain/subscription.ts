@@ -1,4 +1,4 @@
-// #297, ADR-0032: HobbyHub Premium, a monthly subscription. Plain TypeScript:
+// ADR-0032: HobbyHub Premium, a monthly subscription. Plain TypeScript:
 // the price, the periods and the rules of buying, cancelling and renewing.
 
 /** 99 Kč a month, in haléře. */
@@ -15,7 +15,7 @@ export const CARD_VERIFICATION_AMOUNT = 100;
 export const RENEWAL_LEAD_MS = 60 * 60 * 1000;
 
 /**
- * #309, ADR-0042: a cancelled subscription is told this long before premium
+ * ADR-0042: a cancelled subscription is told this long before premium
  * ends that it will, once per period.
  */
 export const ENDING_NOTICE_LEAD_MS = 3 * 24 * 60 * 60 * 1000;
@@ -29,9 +29,9 @@ export const PAYMENT_TYPES = [
   'INITIAL',
   'RENEWAL',
   'CARD_VERIFICATION',
-  // #299, ADR-0038: one topping of one event over the monthly limit.
+  // ADR-0038: one topping of one event over the monthly limit.
   'EVENT_TOPPING',
-  // #334, ADR-0043: one promotion of one event over the monthly limit.
+  // ADR-0043: one promotion of one event over the monthly limit.
   'EVENT_PROMOTION',
 ] as const;
 export type PaymentType = (typeof PAYMENT_TYPES)[number];
@@ -62,7 +62,7 @@ export type Subscription = {
 
 export type Payment = {
   id: string;
-  // Null once the owner has deleted the account (#307, ADR-0036): the record
+  // Null once the owner has deleted the account (ADR-0036): the record
   // stays as an accounting document.
   userId: string | null;
   type: PaymentType;
@@ -73,7 +73,7 @@ export type Payment = {
   periodEnd: Date | null;
   createdAt: Date;
   decidedAt: Date | null;
-  // #299, ADR-0038: the event an EVENT_TOPPING (#334: or an EVENT_PROMOTION)
+  // ADR-0038: the event an EVENT_TOPPING (or an EVENT_PROMOTION)
   // paid for; null otherwise, or
   // once the event is gone.
   event: { id: string; title: string } | null;
@@ -88,7 +88,7 @@ export const hasPremiumAt = (
   subscription.currentPeriodEnd.getTime() > now.getTime();
 
 /**
- * #303, ADR-0041: once the user closes the card that offers premium on their
+ * ADR-0041: once the user closes the card that offers premium on their
  * own event, it stays away this long, on every device.
  */
 export const PREMIUM_TEASER_SNOOZE_MS = 7 * 24 * 60 * 60 * 1000;
@@ -267,7 +267,7 @@ export const cardChangeViolations = (
     : [];
 
 /**
- * #309, ADR-0042: whether the owner of a cancelled subscription is to be told
+ * ADR-0042: whether the owner of a cancelled subscription is to be told
  * now that premium ends soon: it still runs, ends within the lead, and the
  * notice has not gone out for this period end yet (`endingNoticeFor`).
  */

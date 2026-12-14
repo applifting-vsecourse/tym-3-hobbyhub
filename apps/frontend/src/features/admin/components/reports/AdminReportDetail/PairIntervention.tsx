@@ -10,7 +10,7 @@ import { AdminSection } from "@/features/admin/components/AdminSection"
 import { BlockUserSheet } from "@/features/admin/components/users/BlockUserSheet"
 
 /**
- * #239 from a report about a person: block the reporter and the reported
+ * From a report about a person: block the reporter and the reported
  * from each other. Neither of them learns of it.
  */
 export function PairIntervention({ report }: { report: Detail }) {

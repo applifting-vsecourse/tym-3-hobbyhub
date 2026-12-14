@@ -13,10 +13,10 @@ type HeaderProps = {
   // Discovery header: a location search between the logo and the navigation
   // (wide screens only).
   search?: ReactNode
-  // The notification bell next to the user menu, for a signed-in user (#152).
+  // The notification bell next to the user menu, for a signed-in user.
   // A slot for the same reason as `userMenu`.
   notifications?: ReactNode
-  // #262: the language and theme switchers, for the administration only. The
+  // The language and theme switchers, for the administration only. The
   // app keeps them in Nastavení and the language also in the footer.
   switchers?: ReactNode
 }

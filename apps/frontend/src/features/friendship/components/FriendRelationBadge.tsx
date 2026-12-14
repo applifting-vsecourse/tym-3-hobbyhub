@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge"
 import type { FriendRelation } from "@/features/friendship/api/friendshipSchemas"
 
 /**
- * #225: where I stand with a person found in the search. No badge without a
+ * Where I stand with a person found in the search. No badge without a
  * relation. "Chce se spřátelit" sits on the accent tint: something waits for me.
  */
 export function FriendRelationBadge({ relation }: { relation: FriendRelation }) {

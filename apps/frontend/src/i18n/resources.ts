@@ -12,7 +12,7 @@ export const resources = {
 // the keys. Not what a visitor gets when the browser asks for something else.
 export const DEFAULT_LANGUAGE = "cs"
 
-// #262: what a browser gets when none of its languages is one the app speaks.
+// What a browser gets when none of its languages is one the app speaks.
 // English is understood more widely than Czech.
 export const FALLBACK_LANGUAGE = "en"
 
@@ -31,7 +31,7 @@ export const isLanguage = (value: unknown): value is Language =>
 export const languageOf = (resolved: string | undefined): Language =>
   isLanguage(resolved) ? resolved : FALLBACK_LANGUAGE
 
-// #262: the account keeps the language as the backend's enum.
+// The account keeps the language as the backend's enum.
 export type AccountLanguage = "CS" | "EN"
 
 const ACCOUNT_LANGUAGES: Record<Language, AccountLanguage> = { cs: "CS", en: "EN" }

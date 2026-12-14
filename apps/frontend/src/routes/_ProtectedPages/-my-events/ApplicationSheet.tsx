@@ -23,7 +23,7 @@ type ApplicationSheetProps = {
 }
 
 /**
- * #171: the overview row's menu opens the same dialog as the event detail. It
+ * The overview row's menu opens the same dialog as the event detail. It
  * stays mounted, so it animates in and out, and it reads the application from
  * the list on every render instead of keeping a copy from when it opened.
  */

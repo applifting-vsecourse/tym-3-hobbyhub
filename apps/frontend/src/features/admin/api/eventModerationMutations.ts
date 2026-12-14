@@ -29,7 +29,7 @@ async function withRefusal(send: () => Promise<unknown>): Promise<AdminEventDeta
   }
 }
 
-/** #239: hiding or bringing back an event changes its detail and every event list. */
+/** Hiding or bringing back an event changes its detail and every event list. */
 function useEventModeration<TInput>(eventId: string, send: (input: TInput) => Promise<unknown>) {
   const queryClient = useQueryClient()
   return useMutation({

@@ -4,7 +4,7 @@ import { Prisma } from '@/generated/prisma/client';
 // the same transaction as the change itself, so no change goes unrecorded:
 // every module whose repository makes an administrator's change calls
 // `recordAuditLogEntry` with its transaction. The administration reads it in
-// the `audit-log` module (#70).
+// the `audit-log` module.
 
 export const AUDIT_ACTIONS = [
   'EVENT_HIDDEN',

@@ -12,9 +12,9 @@ import type { PremiumSubscriptionProps } from "@/features/premium/components/Pre
 import { SubscriptionState } from "@/features/premium/components/PremiumSubscription/SubscriptionState"
 
 /**
- * #297, ADR-0032: the user's premium and the one thing to do with it: buy,
+ * ADR-0032: the user's premium and the one thing to do with it: buy,
  * cancel or take the cancellation back. Premium runs to the end of the paid
- * period whatever happens to the renewals. #300: the gold card on top, then
+ * period whatever happens to the renewals. The gold card on top, then
  * what was used of it this month, or what it would unlock.
  */
 export function PremiumSubscription({ name, usage }: PremiumSubscriptionProps) {

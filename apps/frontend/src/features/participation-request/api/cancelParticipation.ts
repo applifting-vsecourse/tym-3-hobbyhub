@@ -16,7 +16,7 @@ export class CancelRefusedError extends Error {
 
 export type CancelParticipationInput = { eventId: string; message: string }
 
-/** F-06.4: give the signed-in person's seat back, with a message to the organizers. */
+/** Give the signed-in person's seat back, with a message to the organizers. */
 export async function cancelParticipation({
   eventId,
   message,

@@ -35,7 +35,7 @@ import { SearchFriendsQuery } from './dto/search-friends.query';
 import { SendFriendRequestDto } from './dto/send-friend-request.dto';
 import { friendsValidationPipe } from './friends-validation.pipe';
 
-// #225, #228, #226, ADR-0026: finding people, asking them to become friends,
+// ADR-0026: finding people, asking them to become friends,
 // taking the request back, deciding the requests I received, the list of my
 // friends and removing one. Who acts is the
 // signed-in user, never an id from the request.

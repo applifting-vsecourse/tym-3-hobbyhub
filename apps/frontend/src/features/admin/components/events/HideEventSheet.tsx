@@ -49,7 +49,7 @@ export const moderationErrorOf = (t: TFunction, error: unknown): string | null =
   return t("admin.moderation.failed")
 }
 
-/** #239: hides an event from everyone but its organizers, who read the reason. */
+/** Hides an event from everyone but its organizers, who read the reason. */
 export function HideEventSheet({
   isOpen,
   onOpenChange,

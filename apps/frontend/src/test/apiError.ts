@@ -4,7 +4,7 @@ import type { ApiErrorBody } from "@/lib/apiError"
 
 type Options = { status?: number; details?: Record<string, unknown> }
 
-/** #374: the API's body of a failure with these codes, the first one its `code`. */
+/** The API's body of a failure with these codes, the first one its `code`. */
 export const apiErrorBody = (
   violations: [string, ...string[]],
   { status = 400, details }: Options = {},

@@ -270,7 +270,7 @@ describe('PartnerService', () => {
       );
     });
 
-    // Review of #302: the deck is checked inside the swipe's transaction,
+    // The deck is checked inside the swipe's transaction,
     // with the blocks read then, so one that lands meanwhile stops the match.
     it('checks the person is in the deck inside the transaction, blocks included', async () => {
       const { service, repository } = setup();

@@ -3,7 +3,7 @@ import { z } from "zod"
 import { checkoutOutcomeSchema, type CheckoutOutcome } from "@/features/premium/api/premiumSchemas"
 
 /**
- * #303: the premium features a user without premium is offered, and comes
+ * The premium features a user without premium is offered, and comes
  * back to after paying.
  */
 export const PREMIUM_OFFER_FEATURES = ["promote", "private", "top", "partner"] as const

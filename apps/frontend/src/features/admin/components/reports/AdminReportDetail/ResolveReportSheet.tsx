@@ -29,7 +29,7 @@ const createResolveSchema = (t: TFunction) =>
   })
 
 /**
- * #240, #73: resolves the report with a note only administrators read. The
+ * Resolves the report with a note only administrators read. The
  * reporter learns that it was dealt with, the first time only, never how.
  */
 export function ResolveReportSheet({

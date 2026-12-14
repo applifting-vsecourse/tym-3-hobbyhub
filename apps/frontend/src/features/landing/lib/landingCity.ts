@@ -1,4 +1,4 @@
-// #215: the city a visitor picked for "Ve tvém okolí", kept in this browser
+// The city a visitor picked for "Ve tvém okolí", kept in this browser
 // only. Storage can be missing or refuse (a private window); then nothing is
 // remembered and the server picks the city with the most events.
 const KEY = "hobbyhub.landing.city"

@@ -12,7 +12,7 @@ import type { CheckoutOutcome } from "@/features/premium/api/premiumSchemas"
 import { PremiumPage } from "@/features/premium/components/PremiumPage"
 import { settlePremiumReturn } from "@/features/premium/lib/premiumReturn"
 
-// #297, ADR-0032: `checkout` is the signed result the payment gateway sends
+// ADR-0032: `checkout` is the signed result the payment gateway sends
 // the user back with.
 const premiumSearchSchema = z.object({
   checkout: z.string().optional(),
@@ -28,7 +28,7 @@ function PremiumRoute() {
   const { user } = useSession()
   const { checkout } = Route.useSearch()
   const navigate = Route.useNavigate()
-  // #303: a payment started from the offer behind a feature goes back there;
+  // A payment started from the offer behind a feature goes back there;
   // any other drops the result from the address and stays.
   const handleCheckout = useCallback(
     (outcome: CheckoutOutcome | null) => {

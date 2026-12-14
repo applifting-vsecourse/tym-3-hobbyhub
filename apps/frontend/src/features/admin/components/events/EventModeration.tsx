@@ -13,7 +13,7 @@ import { RestoreEventSheet } from "@/features/admin/components/events/RestoreEve
 import { useAdminFormat } from "@/features/admin/lib/format"
 
 /**
- * #239: hide the event from everyone but its organizers, or bring it back.
+ * Hide the event from everyone but its organizers, or bring it back.
  * A draft is seen by nobody, so it has nothing to hide.
  */
 export function EventModeration({ detail }: { detail: Detail }) {

@@ -13,7 +13,7 @@ export type MembershipView =
 
 /**
  * Combines who is looking (signed in or not), whether they are a member, and
- * their own request to join (F-07.3). The caller owns the session, so this
+ * their own request to join. The caller owns the session, so this
  * feature does not depend on the auth one.
  */
 export function useGroupMembershipState(
@@ -53,12 +53,12 @@ export function useGroupMembershipState(
     else if (myRequestState?.request?.status === "PENDING") view = "pending"
     // A rejection is final for the group (ADR-0014).
     else if (myRequestState?.violations.includes("REJECTED_BEFORE")) view = "rejected"
-    // #65: the user blocked someone who runs the group.
+    // The user blocked someone who runs the group.
     else if (myRequestState?.violations.includes("BLOCKED_ADMIN")) view = "blocked"
     else view = "canRequest"
   } else view = session.isPending ? "loading" : "visitor"
 
-  // #153: the admins' words with the decision the panel shows. A member who
+  // The admins' words with the decision the panel shows. A member who
   // joined without a request, or left and came back, has nothing to quote.
   const request = myRequestState?.request
   let decisionMessage: string | null = null
@@ -69,9 +69,9 @@ export function useGroupMembershipState(
 
   return {
     view,
-    /** OWNER or ADMIN: sees the requests and the members (F-07.3). */
+    /** OWNER or ADMIN: sees the requests and the members. */
     isAdmin: hasGroupAdminRights(myMembership?.role),
-    /** The owner stays: a group needs one. They hand it over first (F-07.3b). */
+    /** The owner stays: a group needs one. They hand it over first. */
     canLeave: view === "member" && myMembership?.role !== "OWNER",
     isOwner: view === "member" && myMembership?.role === "OWNER",
     /** What the admins wrote with the approval or the rejection the panel shows. */

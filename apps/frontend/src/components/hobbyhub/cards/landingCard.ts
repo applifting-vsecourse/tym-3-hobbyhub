@@ -15,7 +15,7 @@ export type LandingCardBase = {
   friends?: FriendGoing[]
   /** What the viewer already is on the event: a seat, or a request. */
   viewerState?: ViewerState
-  /** #300, #298: promoted or topped; the gold crown after the title. */
+  /** Promoted or topped; the gold crown after the title. */
   isPromoted?: boolean
   className?: string
 }

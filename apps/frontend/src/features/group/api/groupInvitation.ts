@@ -6,7 +6,7 @@ import { api } from "@/lib/api-client"
 import { groupKeys } from "@/features/group/api/groupKeys"
 
 /**
- * #296, ADR-0048: what the signed-in person's invitation to a group means for
+ * ADR-0048: what the signed-in person's invitation to a group means for
  * them. NONE: nothing to show; VALID: may be accepted or declined; INVALID:
  * used, replaced or expired; NOT_FOR_YOU: for another account;
  * EMAIL_NOT_VERIFIED: theirs once the e-mail is verified.

@@ -400,7 +400,7 @@
 }
 
 /*
- * The page frame (#224): the header, the footer and the discovery pages share
+ * The page frame: the header, the footer and the discovery pages share
  * one width, so the navigation stays put between pages. It reaches almost to
  * the edges of the window and stops only on an ultrawide monitor; what fills
  * the width is decided by the content (the map takes it, card grids add
@@ -502,7 +502,7 @@
 }
 
 /*
- * Reveal on scroll (#216): a section below the fold rises into place as it
+ * Reveal on scroll: a section below the fold rises into place as it
  * enters the viewport, driven by the scroll itself, no script. Where scroll
  * timelines are not supported, or under reduced motion, it simply is there.
  */

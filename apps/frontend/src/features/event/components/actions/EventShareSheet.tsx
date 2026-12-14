@@ -15,7 +15,7 @@ export type SharedEvent = Pick<
 
 type EventShareSheetProps = {
   readonly event: SharedEvent
-  /** #301: the invite link of a private event; without it the link is the public page. */
+  /** The invite link of a private event; without it the link is the public page. */
   readonly invite?: string
   readonly isOpen: boolean
   readonly onOpenChange: (isOpen: boolean) => void

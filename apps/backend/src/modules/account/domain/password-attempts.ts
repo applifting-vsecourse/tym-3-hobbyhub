@@ -1,4 +1,4 @@
-// #307: the deletion asks for the password, so a stolen session must not turn
+// The deletion asks for the password, so a stolen session must not turn
 // it into a way of guessing the password. The same limit as the sign-in
 // (better-auth.config.ts): 5 wrong tries per 15 minutes, here per account.
 // In memory: one backend instance, and a restart only gives a few more tries.

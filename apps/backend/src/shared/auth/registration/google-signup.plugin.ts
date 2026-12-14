@@ -56,7 +56,7 @@ export const googleSignUp = (): BetterAuthPlugin => ({
           });
         }
 
-        // The same F-03.1 rules as every other sign-up.
+        // The same registration rules as every other sign-up.
         const result = validateRegistration(body, now);
         if (!result.ok) {
           throw APIError.from('BAD_REQUEST', {
