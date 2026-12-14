@@ -13,7 +13,7 @@ import { PendingRequests } from "@/features/admin/components/groups/AdminGroupDe
 import { GroupBadges } from "@/features/admin/components/groups/GroupBadges"
 import { useAdminFormat } from "@/features/admin/lib/format"
 
-/** #238: a group with everyone in it, private ones too (visibility matrix: Superadmin). */
+/** A group with everyone in it, private ones too (visibility matrix: Superadmin). */
 export function AdminGroupDetail({ groupId }: { groupId: string }) {
   const { t } = useTranslation()
   const format = useAdminFormat()

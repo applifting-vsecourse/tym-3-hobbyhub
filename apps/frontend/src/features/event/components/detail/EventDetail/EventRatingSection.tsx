@@ -5,7 +5,7 @@ import { RatingScore } from "@/components/hobbyhub/rating/RatingScore"
 import type { EventDetail as EventDetailData } from "@/features/event/api/eventSchemas"
 
 /**
- * #236: from three revealed ratings on; before that nothing at all,
+ * From three revealed ratings on; before that nothing at all,
  * since an upcoming event has none to show.
  */
 export function EventRatingSection({ rating }: { readonly rating: EventDetailData["rating"] }) {

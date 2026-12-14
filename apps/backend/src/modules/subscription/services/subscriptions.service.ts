@@ -66,11 +66,11 @@ export type CompletionOutcome = CheckoutOutcome | 'REFUNDED';
 export type SubscriptionView = {
   isPremium: boolean;
   subscription: Subscription | null;
-  /** #303, ADR-0041: the offer of premium stays hidden until then; null = may show. */
+  /** ADR-0041: the offer of premium stays hidden until then; null = may show. */
   teaserHiddenUntil: Date | null;
 };
 
-// #297, ADR-0032: buying, cancelling and resuming premium. Payments go
+// ADR-0032: buying, cancelling and resuming premium. Payments go
 // through the gateway; the user always comes from the session, and a
 // payment is decided only from the result the gateway signed.
 @Injectable()
@@ -101,7 +101,7 @@ export class SubscriptionsService {
   }
 
   /**
-   * #303, ADR-0041: the user closed the card that offers premium; it stays
+   * ADR-0041: the user closed the card that offers premium; it stays
    * away for a week on every device. Closing it again moves the week on.
    */
   async dismissTeaser(
@@ -143,7 +143,7 @@ export class SubscriptionsService {
 
   // The guard checks only the session; a blocked or deleted account must not
   // start paying, nor take back a cancellation, while its session lives.
-  // #299: paying for a topping asks the same.
+  // Paying for a topping asks the same.
   async assertAccountOpen(user: Identity): Promise<void> {
     assertNoViolations(
       accountViolations(await this.repository.findAccountStatus(user.id)),
@@ -232,7 +232,7 @@ export class SubscriptionsService {
           currency: payment.currency,
         });
       }
-      // #309, ADR-0042: a new card for the renewals, told once; mail too, in
+      // ADR-0042: a new card for the renewals, told once; mail too, in
       // case it was not the owner who changed it. Only a card actually saved:
       // a subscription that stopped renewing meanwhile keeps the old one.
       if (decided === 'CARD_SAVED') {
@@ -275,7 +275,7 @@ export class SubscriptionsService {
       }
     }
     const view = await this.getMine(user, now);
-    // #309, ADR-0042: premium bought, told once, by whoever decided it.
+    // ADR-0042: premium bought, told once, by whoever decided it.
     if (decided === 'APPLIED' && result.outcome === 'SUCCEEDED') {
       await this.notifications.notifyPremium({
         type: 'PREMIUM_PAID',

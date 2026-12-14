@@ -12,7 +12,7 @@ import {
 
 const PERIODS: EventPeriod[] = ['upcoming', 'past'];
 
-// #226: whose events and which of them, on a friend's profile.
+// Whose events and which of them, on a friend's profile.
 export class FriendEventsParams {
   @ApiProperty()
   @IsString()

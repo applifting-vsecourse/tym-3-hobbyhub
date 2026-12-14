@@ -10,7 +10,7 @@ const validate = (body: Record<string, unknown>): Promise<BlockUserDto> =>
 
 const REASON = 'Opakované obtěžování po akci.';
 
-describe('BlockUserDto (#239)', () => {
+describe('BlockUserDto', () => {
   it('takes the other person and a trimmed reason', async () => {
     const dto = await validate({ otherUserId: 'u2', reason: `  ${REASON} ` });
 

@@ -20,7 +20,7 @@ export function useRequestToJoin(onChange?: () => Promise<unknown>) {
       Promise.all([
         queryClient.invalidateQueries({ queryKey: participationRequestKeys.all() }),
         queryClient.invalidateQueries({ queryKey: myEventsKeys.all() }),
-        // #215: the landing rows show seats, the viewer's state and the event.
+        // The landing rows show seats, the viewer's state and the event.
         queryClient.invalidateQueries({ queryKey: landingKeys.all() }),
         onChange?.(),
       ]),

@@ -21,7 +21,7 @@ const FRIEND_VISIBILITY_SWITCHES = [
 ] as const
 
 /**
- * #227: what friends see of the events: the history (on by default) and the
+ * What friends see of the events: the history (on by default) and the
  * upcoming events (off by default). Saved with the rest by "Uložit".
  */
 export function FriendVisibilityFields() {

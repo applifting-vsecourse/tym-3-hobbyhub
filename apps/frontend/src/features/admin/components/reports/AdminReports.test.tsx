@@ -42,7 +42,7 @@ const renderQueue = async (
   return { onChange, user: userEvent.setup() }
 }
 
-// #240, #73, ADR-0023.
+// ADR-0023.
 describe("AdminReports", () => {
   it("lists a report with its target, who reported it and how many others are open", async () => {
     await renderQueue({ items: [aReport()], total: 1 })

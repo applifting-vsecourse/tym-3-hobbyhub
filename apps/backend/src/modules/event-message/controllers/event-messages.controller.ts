@@ -24,7 +24,7 @@ import {
 import { SendEventMessageDto } from './dto/send-event-message.dto';
 import { eventMessagesValidationPipe } from './event-messages-validation.pipe';
 
-// #329, ADR-0040: an organizer, co-organizers included, writes to the approved
+// ADR-0040: an organizer, co-organizers included, writes to the approved
 // participants. Who writes is the session; whom it may reach the server
 // decides, the body only picks among them.
 @ApiTags('event-message')

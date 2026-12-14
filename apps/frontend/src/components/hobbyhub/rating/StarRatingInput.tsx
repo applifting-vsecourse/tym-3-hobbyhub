@@ -20,7 +20,7 @@ type StarRatingInputProps = {
 const STARS = Array.from({ length: RATING_STARS_MAX }, (_, index) => index + 1)
 
 /**
- * 1–5 stars (#236). The kit's radio group underneath: one value of five,
+ * 1–5 stars. The kit's radio group underneath: one value of five,
  * arrows to move, and a screen reader says "4 z 5". Each radio lies,
  * invisible, over its star and stays in the tab order; the star's circle
  * carries the focus ring. Stars up to the chosen one are filled with

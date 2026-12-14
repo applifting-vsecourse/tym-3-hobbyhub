@@ -1,6 +1,6 @@
 import { EventStatus } from '@/modules/event/domain/event';
 
-// #329, ADR-0040: an organizer writes to the approved participants of their
+// ADR-0040: an organizer writes to the approved participants of their
 // event, all of them or a few. Plain TypeScript: the limits, the rules and
 // whom a message may reach.
 

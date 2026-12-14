@@ -69,7 +69,7 @@ const renderDetail = (overrides: Partial<EventDetailData> = {}, isOrganizerLinke
   )
 
 describe("EventDetail", () => {
-  // #300: paid promotion must be visibly labelled for everyone (visibility matrix).
+  // Paid promotion must be visibly labelled for everyone (visibility matrix).
   it("says that the event is promoted, and only then", async () => {
     const { unmount } = await renderDetail({ isPromoted: true })
     expect(screen.getByText("Propagovaná akce")).toBeInTheDocument()
@@ -79,13 +79,13 @@ describe("EventDetail", () => {
     expect(screen.queryByText("Propagovaná akce")).not.toBeInTheDocument()
   })
 
-  // #298: topping is paid promotion too, with the same label.
+  // Topping is paid promotion too, with the same label.
   it("says that a topped event is promoted", async () => {
     await renderDetail({ isTopped: true })
     expect(screen.getByText("Propagovaná akce")).toBeInTheDocument()
   })
 
-  // #334: the main organizer is told by the band of care instead.
+  // The main organizer is told by the band of care instead.
   it("leaves the badge out where the page shows the band of care", async () => {
     await renderWithRouter(
       <EventDetail
@@ -101,7 +101,7 @@ describe("EventDetail", () => {
     expect(screen.getByRole("region", { name: "Péče navíc" })).toBeInTheDocument()
   })
 
-  // #240: the page decides who may report; the detail only places it.
+  // The page decides who may report; the detail only places it.
   it("shows the report action when the page hands one in", async () => {
     await renderWithRouter(
       <EventDetail
@@ -116,7 +116,7 @@ describe("EventDetail", () => {
     expect(screen.getByRole("button", { name: "Nahlásit akci" })).toBeInTheDocument()
   })
 
-  // #231: the page decides when "Zajímá mě" is offered; the detail places it
+  // The page decides when "Zajímá mě" is offered; the detail places it
   // beside the title, also on an event that is over (to take it off the list).
   it.each<Partial<EventDetailData>>([{}, { status: "FINISHED" }])(
     "shows the Zajímá mě action the page hands in (%j)",
@@ -149,7 +149,7 @@ describe("EventDetail", () => {
     expect(screen.queryByRole("button", { name: "Zajímá mě" })).not.toBeInTheDocument()
   })
 
-  // #232: the page decides when watching is offered; the detail puts it in
+  // The page decides when watching is offered; the detail puts it in
   // the seat panel of a full event, and never on one an administrator hid.
   it("puts the watching for a free seat into the seat panel", async () => {
     await renderWithRouter(
@@ -183,7 +183,7 @@ describe("EventDetail", () => {
     expect(screen.queryByRole("button", { name: "Hlídat volné místo" })).not.toBeInTheDocument()
   })
 
-  // #234: the page asks the server whether the organizer may be rated; the
+  // The page asks the server whether the organizer may be rated; the
   // detail only places what it hands in, under the event's state.
   it("shows the way to rate the organizer when the page hands one in", async () => {
     await renderWithRouter(
@@ -205,7 +205,7 @@ describe("EventDetail", () => {
     expect(screen.getByRole("link", { name: "Jana" }).getAttribute("href")).toBe("/profile/org-1")
   })
 
-  describe("friends on the event (#226)", () => {
+  describe("friends on the event", () => {
     const friend = (id: string, name: string) => ({ id, name, image: null })
 
     it("names the friends who go, each a link to the profile", async () => {
@@ -261,13 +261,13 @@ describe("EventDetail", () => {
     expect(screen.getByText("5 z 10 míst")).toBeInTheDocument()
   })
 
-  it("says a group-only event is for the group's members (F-07.2)", async () => {
+  it("says a group-only event is for the group's members", async () => {
     await renderDetail({ visibility: "GROUP_ONLY" })
 
     expect(screen.getByText("Jen pro členy skupiny")).toBeVisible()
   })
 
-  it("labels a private event and places its invite link (#301)", async () => {
+  it("labels a private event and places its invite link", async () => {
     await renderWithRouter(
       <EventDetail
         event={event({ visibility: "PRIVATE" })}
@@ -323,7 +323,7 @@ describe("EventDetail", () => {
     expect(screen.getByText("Přesná adresa po schválení")).toBeInTheDocument()
   })
 
-  // #218: an address the organizer made public is for everyone.
+  // An address the organizer made public is for everyone.
   it("shows a public address to a visitor and promises only the contacts", async () => {
     await renderWithRouter(
       <EventDetail
@@ -525,7 +525,7 @@ describe("EventDetail", () => {
     expect(screen.getByText("Důvod: Nepříznivé počasí · Hrajeme příští týden")).toBeInTheDocument()
   })
 
-  // #239: only the organizers ever get a hidden event, with the reason.
+  // Only the organizers ever get a hidden event, with the reason.
   it("tells the organizer an administrator hid the event, and offers no seat", async () => {
     await renderDetail({ hiddenReason: "Nabízí placené služby." })
 
@@ -556,7 +556,7 @@ describe("EventDetail", () => {
     expect(screen.getByRole("button", { name: "Upravit akci" })).toBeInTheDocument()
   })
 
-  // #236: from three revealed ratings on; an event without them says nothing.
+  // From three revealed ratings on; an event without them says nothing.
   it("shows the event's rating only once others may see it", async () => {
     await renderDetail({ rating: { count: 6, average: 4.25 } })
     expect(screen.getByRole("heading", { name: "Hodnocení akce" })).toBeInTheDocument()

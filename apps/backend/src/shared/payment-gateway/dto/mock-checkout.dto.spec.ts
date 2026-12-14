@@ -2,7 +2,7 @@ import { mockPaymentGatewayValidationPipe } from '@/shared/payment-gateway/mock-
 import { BadRequestException } from '@nestjs/common';
 import { MockPayDto } from './mock-checkout.dto';
 
-// #297, ADR-0032.
+// ADR-0032.
 
 const validate = (body: Record<string, unknown>): Promise<MockPayDto> =>
   mockPaymentGatewayValidationPipe.transform(body, {

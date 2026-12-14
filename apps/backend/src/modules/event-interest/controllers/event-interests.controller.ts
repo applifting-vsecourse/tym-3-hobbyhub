@@ -20,8 +20,8 @@ import {
 } from '@nestjs/swagger';
 import { EventInterestStateResponseDto } from './dto/event-interest.response.dto';
 
-// #231, ADR-0030: the signed-in user saves an event to their "Zajímá mě" list
-// and removes it again; #232 watches a full one for a free seat. Who saves or
+// ADR-0030: the signed-in user saves an event to their "Zajímá mě" list
+// and removes it again, and watches a full one for a free seat. Who saves or
 // watches is the session, never the request. The list itself is
 // `GET /api/my-events/interested`.
 @ApiTags('event-interest')
@@ -86,7 +86,7 @@ export class EventInterestsController {
   @Put('watch')
   @ApiOperation({
     summary:
-      'Watch the full event for a free seat (#232), saving it to the list too; watching it again changes nothing (idempotent)',
+      'Watch the full event for a free seat, saving it to the list too; watching it again changes nothing (idempotent)',
   })
   @ApiResponse({ status: 200, type: EventInterestStateResponseDto })
   @ApiResponse({

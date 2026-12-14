@@ -35,10 +35,10 @@ type TopEventActionProps = {
 }
 
 /**
- * #298, ADR-0037: "Topovat akci" among the organizer's tools, and the premium
+ * ADR-0037: "Topovat akci" among the organizer's tools, and the premium
  * sheet behind it. The gold header says until when the event goes first; the
  * body what topping does and how many toppings the paid month has left.
- * Without premium it says why and leads to it. #299, ADR-0038: with the
+ * Without premium it says why and leads to it. ADR-0038: with the
  * month's spent, it offers one more for a price, paid at the gateway.
  */
 export function TopEventAction({

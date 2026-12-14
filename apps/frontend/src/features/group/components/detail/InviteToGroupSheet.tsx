@@ -62,7 +62,7 @@ type InviteToGroupSheetProps = {
 }
 
 /**
- * Pozvat do skupiny (#296): an admin finds a person by nickname, or types the
+ * Pozvat do skupiny: an admin finds a person by nickname, or types the
  * address of someone without an account. Either way the invited person gets
  * an e-mail with a link valid for 7 days.
  */

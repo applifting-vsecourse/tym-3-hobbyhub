@@ -40,13 +40,13 @@ const paymentSelect = {
 // The history shows what was decided: a payment the user gave up on or never
 // finished at the gateway is no part of it.
 // A card verification is no payment for anything either; a topping over the
-// monthly limit is (#299, ADR-0038).
+// monthly limit is (ADR-0038).
 const HISTORY_STATUSES: PaymentStatus[] = ['SUCCEEDED', 'FAILED'];
 const HISTORY_TYPES: PaymentType[] = [
   'INITIAL',
   'RENEWAL',
   'EVENT_TOPPING',
-  // #334, ADR-0043: and so is a promotion over the monthly limit.
+  // ADR-0043: and so is a promotion over the monthly limit.
   'EVENT_PROMOTION',
 ];
 
@@ -60,7 +60,7 @@ export type RenewalCandidate = Subscription & {
   userStatus: AccountStatus;
 };
 
-/** #309: a cancelled subscription that may be due the "premium ends" notice. */
+/** A cancelled subscription that may be due the "premium ends" notice. */
 export type EndingNoticeCandidate = Pick<
   Subscription,
   'status' | 'cancelAtPeriodEnd' | 'currentPeriodEnd'
@@ -102,7 +102,7 @@ export type PaymentDecision = {
   cardLast4: string | null;
 };
 
-// #297, ADR-0032: subscriptions and payments. The rules (which period a
+// ADR-0032: subscriptions and payments. The rules (which period a
 // payment pays for, what is due) come from the domain through the service;
 // here they are only applied, each decision in one transaction that holds the
 // user's row, so two decisions for one user never interleave.
@@ -139,7 +139,7 @@ export class SubscriptionRepository {
     return user?.status ?? null;
   }
 
-  // A payment of premium or of a card check. One for topping an event (#299)
+  // A payment of premium or of a card check. One for topping an event
   // is decided by the event module and does not exist here.
   findPayment(id: string): Promise<Payment | null> {
     return this.prisma.payment.findFirst({
@@ -383,7 +383,7 @@ export class SubscriptionRepository {
     });
   }
 
-  /** #303, ADR-0041: when the user last closed the offer of premium. */
+  /** ADR-0041: when the user last closed the offer of premium. */
   async findTeaserDismissal(userId: string): Promise<Date | null> {
     const row = await this.prisma.premiumTeaserDismissal.findUnique({
       where: { userId },
@@ -392,7 +392,7 @@ export class SubscriptionRepository {
     return row?.dismissedAt ?? null;
   }
 
-  /** #303: the user closed the offer now; a later close moves it on. */
+  /** The user closed the offer now; a later close moves it on. */
   async saveTeaserDismissal(userId: string, at: Date): Promise<void> {
     await this.prisma.premiumTeaserDismissal.upsert({
       where: { userId },
@@ -402,7 +402,7 @@ export class SubscriptionRepository {
   }
   /**
    * Stops the renewals; the paid period still runs to its end. False when it
-   * was not active, so this call ended nothing (#309).
+   * was not active, so this call ended nothing.
    */
   async expire(userId: string): Promise<boolean> {
     const { count } = await this.prisma.subscription.updateMany({
@@ -413,7 +413,7 @@ export class SubscriptionRepository {
   }
 
   /**
-   * #309, ADR-0042: the cancelled subscriptions whose premium ends within the
+   * ADR-0042: the cancelled subscriptions whose premium ends within the
    * lead of the notice. Who of them is told is the service's to decide.
    */
   async findEndingNoticeCandidates(
@@ -444,7 +444,7 @@ export class SubscriptionRepository {
   }
 
   /**
-   * #309, ADR-0042: marks the notice for this period end as sent. The write
+   * ADR-0042: marks the notice for this period end as sent. The write
    * holds only while the subscription is as it was read and not marked yet,
    * so of two passes only one gets true, and only that one tells.
    */

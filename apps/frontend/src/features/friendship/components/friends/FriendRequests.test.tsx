@@ -8,7 +8,7 @@ import { renderWithRouter } from "@/test/renderWithRouter"
 
 import { FriendRequests } from "@/features/friendship/components/friends/FriendRequests"
 
-// #374: what the server answers a decision with, by status.
+// What the server answers a decision with, by status.
 const DECISION_FAILURE = {
   404: "NOT_FOUND",
   409: "NO_PENDING_REQUEST",
@@ -38,7 +38,7 @@ const aRequest = (id: string, name: string, requestedAt: string) => ({
   sender: { id: `u-${id}`, name, image: null },
 })
 
-// #228: deciding reads the answer of `post` itself (lib/friend-requests).
+// Deciding reads the answer of `post` itself (lib/friend-requests).
 const decisionFails = (status: number) =>
   post.mockRejectedValueOnce(
     apiRefusal([DECISION_FAILURE[status as keyof typeof DECISION_FAILURE]], { status }),
@@ -68,7 +68,7 @@ beforeEach(() => {
   toastError.mockReset()
 })
 
-describe("FriendRequests (#228)", () => {
+describe("FriendRequests", () => {
   it("lists the requests as the server sends them, newest first, each with the person and the buttons", async () => {
     answer({
       items: [
@@ -175,7 +175,7 @@ describe("FriendRequests (#228)", () => {
     )
   })
 
-  // Review #257: withdrawn or decided elsewhere meanwhile; the card goes and
+  // Withdrawn or decided elsewhere meanwhile; the card goes and
   // a toast says why, instead of looking like a done decision.
   it("says the request is no longer current when nothing waited (409)", async () => {
     answer(

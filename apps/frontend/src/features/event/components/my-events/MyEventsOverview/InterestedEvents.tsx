@@ -17,7 +17,7 @@ import {
 } from "@/features/event/lib/eventLabels"
 
 /**
- * #231: the saved events, the ones still on first; what is over or was called
+ * The saved events, the ones still on first; what is over or was called
  * off sits apart under its own heading, quieter, and can still be opened and
  * taken off the list.
  */

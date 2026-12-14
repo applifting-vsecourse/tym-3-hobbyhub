@@ -24,7 +24,7 @@ type DiscoverGroupsProps = {
   header?: ReactNode
   /** The search field and the filter chips; the page builds them (the event list's bar). */
   filtersBar: ReactNode
-  /** The filters open beside the list on a large screen (#224); nothing where there is no room. */
+  /** The filters open beside the list on a large screen; nothing where there is no room. */
   filtersPanel?: ReactNode
   /** The map of the groups of the filter, beside the list from `lg` and instead of it on a phone (ADR-0028). */
   renderMap?: (groups: Group[]) => ReactNode
@@ -36,7 +36,7 @@ type DiscoverGroupsProps = {
 
 /**
  * "Objevit" tab: public groups the viewer is not in, a page at a time, laid out
- * like the event list (#222): the search and filters on top, the list beside a
+ * like the event list: the search and filters on top, the list beside a
  * map from `lg`, and on a phone one of the two at a time (ADR-0028).
  */
 export function DiscoverGroups({

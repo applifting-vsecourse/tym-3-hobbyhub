@@ -1,4 +1,4 @@
-// The events of friends (#226, ADR-0026) against a real PostgreSQL, because
+// The events of friends (ADR-0026) against a real PostgreSQL, because
 // which events a friend's profile, „Akce přátel“ and the detail show is a
 // Prisma `where`. Like the schema specs it only runs on request:
 //   DB_TESTS=1 pnpm backend test event-friends
@@ -24,7 +24,7 @@ const HIDDEN = {
 
 const describeDb = process.env.DB_TESTS ? describe : describe.skip;
 
-describeDb('EventRepository: events of friends (#226)', () => {
+describeDb('EventRepository: events of friends', () => {
   const prisma = new PrismaService();
   const repository = new EventRepository(prisma);
   // Events take place on day N of January 2030, 18:00–20:00 UTC.

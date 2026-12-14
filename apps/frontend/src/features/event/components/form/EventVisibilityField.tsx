@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button"
 import type { NewEventVisibility } from "@/features/event/api/eventSchemas"
 
 /**
- * #303: the offer of premium for someone without it, which the page brings
+ * The offer of premium for someone without it, which the page brings
  * (the premium feature owns it): open or closed, and what to keep of the form.
  */
 export type PrivateEventOfferSlot = (props: {
@@ -24,20 +24,20 @@ type EventVisibilityFieldProps = {
   readonly value: NewEventVisibility
   readonly onValueChange: (value: NewEventVisibility) => void
   /**
-   * #303: without premium the same button offers premium instead. A private
+   * Without premium the same button offers premium instead. A private
    * event chosen before premium ran out can still be made public.
    */
   readonly canBePrivate?: boolean
-  /** #303: the offer of premium; without it there is nothing to offer. */
+  /** The offer of premium; without it there is nothing to offer. */
   readonly offer?: PrivateEventOfferSlot
-  /** #303: the typed event, kept for when the organizer comes back from paying. */
+  /** The typed event, kept for when the organizer comes back from paying. */
   readonly getDraft?: () => unknown
-  /** #303: right before leaving for the payment. */
+  /** Right before leaving for the payment. */
   readonly onLeave?: () => void
 }
 
 /**
- * #301: who sees a new event. Public until the organizer opens the premium
+ * Who sees a new event. Public until the organizer opens the premium
  * sheet and makes it private there; the same sheet takes it back.
  */
 export function EventVisibilityField({

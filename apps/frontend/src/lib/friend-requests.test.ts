@@ -8,7 +8,7 @@ import {
 } from "@/lib/friend-requests"
 import { apiRefusal } from "@/test/apiError"
 
-// #374: what the server answers a decision with, by status.
+// What the server answers a decision with, by status.
 const DECISION_FAILURE = {
   404: "NOT_FOUND",
   409: "NO_PENDING_REQUEST",
@@ -26,7 +26,7 @@ const httpError = (status: number) =>
 
 beforeEach(() => post.mockReset())
 
-describe("decideFriendRequest (#228)", () => {
+describe("decideFriendRequest", () => {
   it.each(["accept", "reject"] as const)(
     "sends %s for the sender and says it is decided",
     async (decision) => {
@@ -36,7 +36,7 @@ describe("decideFriendRequest (#228)", () => {
     },
   )
 
-  // Review #257: a failure, so `isSuccess` never means a stale click.
+  // A failure, so `isSuccess` never means a stale click.
   it("fails as stale when nothing waited any more (409)", async () => {
     post.mockRejectedValueOnce(httpError(409))
     await expect(decideFriendRequest("u2", "accept")).rejects.toBeInstanceOf(
@@ -51,19 +51,19 @@ describe("decideFriendRequest (#228)", () => {
   })
 })
 
-describe("friendRequestDecisionRefreshes (review #257)", () => {
+describe("friendRequestDecisionRefreshes", () => {
   it("refreshes the requests, the notifications, the sender's profile and the events", () => {
     expect(friendRequestDecisionRefreshes("u2")).toEqual([
       ["friendship"],
       ["notifications"],
       ["profile", "user", "u2"],
-      // #226: a new friend shows in „Akce přátel“ and the event detail.
+      // A new friend shows in „Akce přátel“ and the event detail.
       ["events"],
     ])
   })
 })
 
-describe("friendRequestDecisionErrorKey (#228)", () => {
+describe("friendRequestDecisionErrorKey", () => {
   it("says the request is no longer there for a stale one", () => {
     expect(friendRequestDecisionErrorKey(new StaleFriendRequestError())).toBe(
       "friends.requests.stale",

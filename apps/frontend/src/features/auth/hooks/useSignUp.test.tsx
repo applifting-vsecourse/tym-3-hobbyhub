@@ -41,7 +41,7 @@ describe("useSignUp", () => {
     signUpEmail.mockResolvedValue({ data: {}, error: null })
   })
 
-  it("sends the nickname, and the same as the name BetterAuth requires (#212)", async () => {
+  it("sends the nickname, and the same as the name BetterAuth requires", async () => {
     getSession.mockResolvedValue({ data: null, error: null })
     await signUp(new QueryClient())
 
@@ -50,7 +50,7 @@ describe("useSignUp", () => {
     )
   })
 
-  // #262: the account keeps the language the sign-up was filled in.
+  // The account keeps the language the sign-up was filled in.
   it.each([
     ["cs", "CS"],
     ["en", "EN"],

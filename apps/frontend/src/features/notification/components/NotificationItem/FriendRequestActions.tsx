@@ -12,7 +12,7 @@ import {
 } from "@/lib/friend-requests"
 
 /**
- * #228: "Přijmout" / "Zamítnout" under a friend request still waiting; once
+ * "Přijmout" / "Zamítnout" under a friend request still waiting; once
  * it is decided, wherever, what became of it. A withdrawn one has no
  * notification any more. The call and its answers are shared with the tab
  * „Žádosti“ and the profile (`useDecideFriendRequest`).

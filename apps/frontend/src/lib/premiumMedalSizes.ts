@@ -1,4 +1,4 @@
-/** Sizes of the premium medal and of the gold ring around an avatar (#303). */
+/** Sizes of the premium medal and of the gold ring around an avatar. */
 export const MEDAL_SIZES = {
   sm: { medal: "size-4.5", crown: "size-2.5", ring: "ring-2 ring-offset-2" },
   md: { medal: "size-5.5", crown: "size-3", ring: "ring-2 ring-offset-2" },

@@ -36,7 +36,7 @@ async function main(): Promise<void> {
   const betterAuth = app.get<BetterAuth>('BetterAuth');
   // Express 5 (via NestJS 11) requires named wildcards — a bare `*` throws.
   appInstance.all('/api/auth/*splat', toNodeHandler(betterAuth));
-  // ADR-0010, #238: the administrators' sign-in, a separate instance.
+  // ADR-0010: the administrators' sign-in, a separate instance.
   const adminAuth = app.get<AdminAuth>(ADMIN_AUTH);
   appInstance.all(`${ADMIN_AUTH_BASE_PATH}/*splat`, toNodeHandler(adminAuth));
   configureBodyLimits(appInstance);

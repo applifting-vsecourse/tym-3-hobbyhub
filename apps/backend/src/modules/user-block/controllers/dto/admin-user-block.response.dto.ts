@@ -13,8 +13,8 @@ class AdminUserBlockRefDto {
   name!: string;
 }
 
-// #239: a block of a person, for the administration only (visibility
-// matrix: Superadmin). Neither person of the pair ever gets it. #65: a block a
+// A block of a person, for the administration only (visibility
+// matrix: Superadmin). Neither person of the pair ever gets it. A block a
 // user made is listed too; it has no reason and runs one way.
 export class AdminUserBlockResponseDto {
   @ApiProperty({ enum: USER_BLOCK_SOURCES })

@@ -13,7 +13,7 @@ import { MyMembershipRequestPageResponseDto } from './dto/my-membership-request.
 import { MyMembershipRequestsQueryDto } from './dto/my-membership-requests.query.dto';
 import { membershipRequestsValidationPipe } from './membership-requests-validation.pipe';
 
-// F-07.7: the signed-in user's own requests across groups. Its own path, not
+// The signed-in user's own requests across groups. Its own path, not
 // under `groups/`, where `groups/:id` routes would sit next to it.
 @ApiTags('membership-requests')
 @Controller('membership-requests')

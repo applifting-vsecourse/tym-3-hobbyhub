@@ -70,7 +70,7 @@ const renderEvents = (
     />,
   )
 
-describe("PersonEvents (#226)", () => {
+describe("PersonEvents", () => {
   beforeEach(() => get.mockReset())
 
   it("offers both parts as tabs and shows the chosen one, without loading it again", async () => {

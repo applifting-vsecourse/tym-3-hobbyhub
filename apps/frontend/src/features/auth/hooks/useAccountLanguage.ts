@@ -4,8 +4,8 @@ import { useTranslation } from "react-i18next"
 import { useSession } from "@/features/auth/hooks/useSession"
 
 /**
- * #262: once someone is signed in, the app speaks the account's language,
- * whatever this browser had before (an account from before #262 says Czech).
+ * Once someone is signed in, the app speaks the account's language,
+ * whatever this browser had before (an account from before languages were kept with it says Czech).
  * After signing out the app stays in the language it was last in.
  */
 export function useAccountLanguage() {

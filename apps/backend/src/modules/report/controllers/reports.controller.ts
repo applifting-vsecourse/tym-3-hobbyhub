@@ -25,7 +25,7 @@ import { CreateReportDto } from './dto/create-report.dto';
 import { ReportResponseDto } from './dto/report.response.dto';
 import { reportsValidationPipe } from './reports-validation.pipe';
 
-// #240, ADR-0023: a signed-in user reports an event or another user. Who
+// ADR-0023: a signed-in user reports an event or another user. Who
 // reports comes from the session.
 @ApiTags('reports')
 @Controller('reports')

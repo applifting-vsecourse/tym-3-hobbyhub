@@ -17,7 +17,7 @@ import { ParticipationRequestsService } from './services/participation-requests.
     PrismaModule,
     EventModule,
     NotificationModule,
-    // #303: the premium badge.
+    // The premium badge.
     PremiumModule,
   ],
   controllers: [ParticipationRequestsController, ParticipationsController],

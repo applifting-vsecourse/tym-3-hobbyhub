@@ -53,10 +53,9 @@ const violationsError = (violations: RatingViolation[]): HttpException =>
 
 export type RatingInput = { stars: number; comment?: string };
 
-// #236, ADR-0027: ratings after an event. A participant rates the main
+// ADR-0027: ratings after an event. A participant rates the main
 // organizer, the main organizer rates the participants; nobody sees a rating
-// about them until the rating period is over. The form and the prompts to
-// rate are #234 and #235.
+// about them until the rating period is over.
 @Injectable()
 export class RatingsService {
   constructor(
@@ -70,7 +69,7 @@ export class RatingsService {
   }
 
   /**
-   * #215: the organizer scores others may see (from three revealed ratings);
+   * The organizer scores others may see (from three revealed ratings);
    * whether this viewer may see them at all is the caller's.
    */
   getPublicOrganizerScores(
@@ -128,7 +127,7 @@ export class RatingsService {
 
     let participants: RatingTarget[] = [];
     if (event.organizerId === user.id) {
-      // #65, ADR-0031: nor the people the organizer blocked themselves.
+      // ADR-0031: nor the people the organizer blocked themselves.
       const hidden = await this.blocks.mutedFor(user.id);
       const people = await this.repository.getRateableParticipants(eventId, [
         event.organizerId,
@@ -161,7 +160,7 @@ export class RatingsService {
   }
 
   /**
-   * #234: which of these events the person may rate the organizer of right
+   * Which of these events the person may rate the organizer of right
    * now, by the same rules as the rating itself. For lists that point to the
    * rating page (the overview of one's applications), in a fixed number of
    * queries whatever the length of the list.
@@ -184,7 +183,7 @@ export class RatingsService {
         // Blocked from an organizer, the event does not exist for them.
         const organizerIds = [event.organizerId, ...event.coOrganizerIds];
         if (organizerIds.some((id) => hidden.includes(id))) return false;
-        // #65, ADR-0031: whoever blocked the organizer does not rate them.
+        // ADR-0031: whoever blocked the organizer does not rate them.
         if (blocked.includes(event.organizerId)) return false;
         return (
           organizerRatingViolations({
@@ -200,7 +199,7 @@ export class RatingsService {
   }
 
   /**
-   * #235: how many participants the main organizer may still rate at each of
+   * How many participants the main organizer may still rate at each of
    * these events, by the same rules as the rating itself; events with nobody
    * left are not in the map. Only ever about the person asking: nobody else
    * learns who rated whom. In a fixed number of queries whatever the length of
@@ -220,7 +219,7 @@ export class RatingsService {
     if (events.length === 0) return new Map();
 
     const ids = events.map(({ id }) => id);
-    // #65, ADR-0031: the same people as the list to rate, so the count can
+    // ADR-0031: the same people as the list to rate, so the count can
     // reach zero; whoever the organizer blocked is not rated.
     const [seats, rated, hidden] = await Promise.all([
       this.repository.getRateableSeatsAt(ids),
@@ -260,7 +259,7 @@ export class RatingsService {
     now: Date = new Date(),
   ): Promise<Rating> {
     const { event, seat } = await this.getRatingEvent(eventId, user.id);
-    // #65, ADR-0031: whoever blocked the organizer does not rate them.
+    // ADR-0031: whoever blocked the organizer does not rate them.
     if (await this.hasBlocked(user.id, event.organizerId)) {
       throw new NotFoundException('Organizer not found');
     }
@@ -307,7 +306,7 @@ export class RatingsService {
     const event = await this.getEventOf(eventId);
     if (!isAnyOrganizerOf(event, user.id)) throw eventNotFound();
 
-    // #65, ADR-0031: nor someone the organizer blocked themselves.
+    // ADR-0031: nor someone the organizer blocked themselves.
     const hidden = await this.blocks.mutedFor(user.id);
     const participantSeat = hidden.includes(participantId)
       ? null
@@ -372,7 +371,7 @@ export class RatingsService {
   }
 
   /**
-   * #65, ADR-0031: a rating is something one says to the other, and whoever
+   * ADR-0031: a rating is something one says to the other, and whoever
    * blocked someone says nothing to them.
    */
   private async hasBlocked(userId: string, otherId: string): Promise<boolean> {

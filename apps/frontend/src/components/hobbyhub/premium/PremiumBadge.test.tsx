@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest"
 import { PremiumAvatar } from "@/components/hobbyhub/premium/PremiumAvatar"
 import { PremiumMedal } from "@/components/hobbyhub/premium/PremiumBadge"
 
-// #303, ADR-0041: the premium badge on the avatar.
+// ADR-0041: the premium badge on the avatar.
 
 describe("PremiumAvatar", () => {
   it("rings the avatar of someone with premium and says so in words", () => {

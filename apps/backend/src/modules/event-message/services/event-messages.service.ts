@@ -49,7 +49,7 @@ type Loaded = {
   sentAtInWindow: Date[];
 };
 
-// #329, ADR-0040: an organizer, co-organizers included, writes to the approved
+// ADR-0040: an organizer, co-organizers included, writes to the approved
 // participants of their event. Who writes is the session; whom it may reach
 // the server decides, the request only picks among them.
 @Injectable()
@@ -156,8 +156,8 @@ export class EventMessagesService {
   // To anyone but its organizers the event does not exist (404). Whom the
   // sender may write to: the approved participants, without the sender, the
   // people whose content does not exist for the sender (they are not on the
-  // sender's list either) and the people who must not hear from the sender
-  // (#239, #65). So the count the sender sees is the count that got it.
+  // sender's list either) and the people who must not hear from the sender.
+  // So the count the sender sees is the count that got it.
   private async load(
     user: Identity,
     eventId: string,

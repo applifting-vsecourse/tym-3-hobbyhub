@@ -1,4 +1,4 @@
-// #300, ADR-0034: promotions against a real PostgreSQL: who is picked, in what
+// ADR-0034: promotions against a real PostgreSQL: who is picked, in what
 // order, and the limits under concurrent requests. On request:
 //   DB_TESTS=1 pnpm backend test event-promotion-db
 import 'dotenv/config';
@@ -24,7 +24,7 @@ const DAY = 24 * 60 * 60 * 1000;
 const prague = { latitude: 50.08, longitude: 14.42 };
 const around: PromotionArea = { kind: 'AROUND', point: prague };
 
-describeDb('event promotions in the database (#300)', () => {
+describeDb('event promotions in the database', () => {
   const prisma = new PrismaService();
   const repository = new EventPromotionRepository(prisma);
   const events = new EventRepository(prisma);
@@ -62,7 +62,7 @@ describeDb('event promotions in the database (#300)', () => {
   });
 
   afterEach(async () => {
-    // Payments outlive their user (#307, ADR-0036): left behind, a refund
+    // Payments outlive their user (ADR-0036): left behind, a refund
     // waiting here would show up in other suites' queues.
     await prisma.payment.deleteMany({ where: { userId: { in: userIds } } });
     await prisma.event.deleteMany({ where: { id: { in: eventIds } } });
@@ -359,8 +359,8 @@ describeDb('event promotions in the database (#300)', () => {
     });
   });
 
-  // #334, ADR-0043: one more promotion paid for once the month's are used.
-  describe('paid over the monthly limit (#334)', () => {
+  // ADR-0043: one more promotion paid for once the month's are used.
+  describe('paid over the monthly limit', () => {
     const withPremium = async (userId: string): Promise<void> => {
       await prisma.subscription.create({
         data: {
@@ -388,7 +388,7 @@ describeDb('event promotions in the database (#300)', () => {
       return organizer;
     };
 
-    // The offer sells a paid promotion from five people (#334).
+    // The offer sells a paid promotion from five people.
     const players = async (
       count = PAID_PROMOTION_MIN_RECIPIENTS,
     ): Promise<string[]> => {
@@ -531,7 +531,7 @@ describeDb('event promotions in the database (#300)', () => {
       );
     });
 
-    // Review of #360: under the lock, what the offer checked holds still.
+    // Under the lock, what the offer checked holds still.
     it('refunds a payment once fewer than five people are left to reach', async () => {
       const organizer = await anOrganizerOverTheLimit();
       await players(PAID_PROMOTION_MIN_RECIPIENTS - 1);

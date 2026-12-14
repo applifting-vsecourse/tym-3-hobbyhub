@@ -97,7 +97,7 @@ const pick = async (user: ReturnType<typeof userEvent.setup>, name: string, star
 
 const reviewButton = () => screen.getByRole("button", { name: /Zkontrolovat a odeslat/ })
 
-describe("RateParticipantsForm (#235)", () => {
+describe("RateParticipantsForm", () => {
   it("lists everyone with stars and keeps the progress in sight", async () => {
     await renderList([
       aParticipant("u1", "Petra", { rating: aRating({ stars: 3 }), violations: ["ALREADY_RATED"] }),

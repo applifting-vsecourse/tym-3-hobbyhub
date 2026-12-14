@@ -15,11 +15,11 @@ import { authKeys } from "@/lib/auth-keys"
 // Paths are joined onto `prefix`, and a leading slash is normalised away, so
 // both `api.get("events")` and `api.get("/events")` hit the same endpoint.
 
-// #374: every failure of the API answers with a code (lib/apiError.ts). Put
+// Every failure of the API answers with a code (lib/apiError.ts). Put
 // its translated sentence on the error, so a page that shows `error.message`
 // never shows ky's "Request failed with status code 400" or the server's
 // English. ky has already read the body into `error.data`; the response
-// itself can no longer be read. Shared with the administration's client (#238).
+// itself can no longer be read. Shared with the administration's client.
 export const readableNestError: BeforeErrorHook = ({ error }) => {
   if (!(error instanceof HTTPError)) return error
   // No body in the API's shape (a proxy, BetterAuth): keep ky's message.

@@ -6,7 +6,7 @@ import { AdminSection } from "@/features/admin/components/AdminSection"
 import { AdminState } from "@/features/admin/components/AdminState"
 import { ReportRows } from "@/features/admin/components/reports/ReportRows"
 
-/** #240: reports about the person, and the ones they filed. Every state, newest first. */
+/** Reports about the person, and the ones they filed. Every state, newest first. */
 export function AdminUserReports({ userId }: { userId: string }) {
   const { t } = useTranslation()
   const query = useQuery(adminUserReportsQueryOptions(userId))

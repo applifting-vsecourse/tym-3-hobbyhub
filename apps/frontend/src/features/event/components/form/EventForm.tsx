@@ -35,11 +35,11 @@ type EventFormProps = {
   readonly isSubmitting: boolean
   readonly errorMessage?: string | null
   readonly onSubmit: (values: EventFormInput) => void | Promise<void>
-  /** #301: offers a private event; only with premium, the server decides again. */
+  /** Offers a private event; only with premium, the server decides again. */
   readonly canBePrivate?: boolean
-  /** #303: the offer of premium in its place, brought by the page. */
+  /** The offer of premium in its place, brought by the page. */
   readonly privateEventOffer?: PrivateEventOfferSlot
-  /** The event being edited (F-05.10); without it the form creates a new one. */
+  /** The event being edited; without it the form creates a new one. */
   readonly event?: Event
   /** Round back button of the first phone step (a link to the previous page). */
   readonly backLink?: ReactNode
@@ -48,7 +48,7 @@ type EventFormProps = {
   /** Overridable for tests. */
   readonly now?: () => Date
   /**
-   * #303: the new event as it was typed before leaving to pay for premium,
+   * The new event as it was typed before leaving to pay for premium,
    * and whether it is to be private now that premium is paid.
    */
   readonly restoredDraft?: RestoredDraft

@@ -15,7 +15,7 @@ import { onboardingQueryOptions } from "@/features/onboarding/api/onboardingQuer
 import { OnboardingWizard } from "@/features/onboarding/components/OnboardingWizard"
 
 // `from` is the page to return to afterwards, e.g. the event the visitor
-// wanted to join (F-04.8). It travels through the sign-up.
+// wanted to join. It travels through the sign-up.
 const onboardingSearchParamsSchema = z.object({
   from: z.string().optional(),
 })

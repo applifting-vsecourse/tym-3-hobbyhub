@@ -65,7 +65,7 @@ export class GroupsService {
   ) {}
 
   async createGroup(user: Identity, data: CreateGroupData): Promise<Group> {
-    // F-03.2: founding a group needs a verified e-mail.
+    // Founding a group needs a verified e-mail.
     if (!user.emailVerified) {
       throw emailNotVerifiedException('founding a group');
     }
@@ -76,7 +76,7 @@ export class GroupsService {
     }
     return this.groupRepository.createGroupWithOwner({
       ...data,
-      // F-07.1: the founder owns the group; taken from the session, never
+      // The founder owns the group; taken from the session, never
       // from the request body.
       ownerId: user.id,
     });
@@ -131,10 +131,10 @@ export class GroupsService {
     return this.groupRepository.getGroupStats(groupId, now);
   }
 
-  // F-02.5: the detail is public, so only a public, active group is shown.
+  // The detail is public, so only a public, active group is shown.
   // Anything else is "not found", so nobody can tell it exists; so is the
-  // group run by someone blocked from the viewer (#239).
-  // TODO(F-07.1b #93): a private group is shown to its members.
+  // group run by someone blocked from the viewer.
+  // TODO: a private group is shown to its members.
   async getPublicGroup(id: string, viewer?: Identity): Promise<Group> {
     const group = await this.groupRepository.getGroupById(
       id,
@@ -194,7 +194,7 @@ export class GroupsService {
     }
   }
 
-  // F-07.3: a group the user manages (OWNER or ADMIN, ADR-0007), cancelled
+  // A group the user manages (OWNER or ADMIN, ADR-0007), cancelled
   // or not. Anyone else gets "not found", as for an event they do not
   // organize, so every admin-only feature asks here and none checks itself.
   async getManagedGroup(groupId: string, user: Identity): Promise<Group> {
@@ -214,10 +214,10 @@ export class GroupsService {
     return this.groupRepository.listAdminIds(groupId);
   }
 
-  // F-07.3: the member list is for the group's members (visibility matrix);
-  // F-02.5 shows a visitor the count, never the members. Anyone else gets
+  // The member list is for the group's members (visibility matrix);
+  // a visitor sees the count, never the members. Anyone else gets
   // "not found", as for the admin-only features.
-  // #225: each member with the viewer's friendship to them, so the list can
+  // Each member with the viewer's friendship to them, so the list can
   // offer a friend request or show where one stands.
   async listMembers(
     groupId: string,
@@ -225,12 +225,12 @@ export class GroupsService {
   ): Promise<GroupMemberListItem[]> {
     const role = await this.groupRepository.getMemberRole(groupId, user.id);
     if (!role) throw new NotFoundException('Group not found');
-    // #239: members blocked from the one asking are not on the list.
+    // Members blocked from the one asking are not on the list.
     const members = await this.groupRepository.listMembers(
       groupId,
       await this.blocks.hiddenFor(user.id),
     );
-    // #225: each with the asker's relation to them.
+    // Each with the asker's relation to them.
     const relations = await this.friendshipService.relationsWith(
       user.id,
       members.map((member) => member.userId),
@@ -241,7 +241,7 @@ export class GroupsService {
     }));
   }
 
-  // F-07.3b: who acts comes from the session. ADR-0007 decides who may do
+  // Who acts comes from the session. ADR-0007 decides who may do
   // what to whom (`memberActionViolations`).
   async removeMember(
     groupId: string,
@@ -254,7 +254,7 @@ export class GroupsService {
       targetUserId,
       { kind: 'remove' },
     );
-    // #366: only the member as the check saw them is removed.
+    // Only the member as the check saw them is removed.
     const removed = await this.groupRepository.removeMember(
       groupId,
       targetUserId,
@@ -283,7 +283,7 @@ export class GroupsService {
       role,
       targetRole,
     );
-    // #366: the member left or got another role since the check.
+    // The member left or got another role since the check.
     if (!member) {
       throw (await this.hasLeft(groupId, targetUserId))
         ? targetNotMemberException()
@@ -353,7 +353,7 @@ export class GroupsService {
         message: 'The owner cannot leave the group',
       });
     }
-    // #366: whoever became the owner since the check is not deleted.
+    // Whoever became the owner since the check is not deleted.
     const left = await this.groupRepository.removeMember(groupId, userId, {
       not: 'OWNER',
     });
@@ -362,7 +362,7 @@ export class GroupsService {
     }
   }
 
-  // #366: a write that matched nobody. When the member is gone the state that
+  // A write that matched nobody. When the member is gone the state that
   // was asked for already holds (two admins removing the same person, a
   // double click on "leave"), which is no conflict; only a member who is still
   // there with another role is.
@@ -392,7 +392,7 @@ export class GroupsService {
     return { city, groups };
   }
 
-  // #305 "Podobné skupiny": public groups of the same activity category,
+  // "Podobné skupiny": public groups of the same activity category,
   // without this one and those the viewer is in. Nearest to where the viewer
   // is now; without a place (or for a visitor) the biggest first. Whoever may
   // not see the group gets the same 404 as the detail.
@@ -414,7 +414,7 @@ export class GroupsService {
     );
   }
 
-  // #215 "Skupiny pro tebe": groups of the person's activities they are not in.
+  // "Skupiny pro tebe": groups of the person's activities they are not in.
   async listGroupsForActivities(
     user: Identity,
     activityIds: string[],
@@ -428,7 +428,7 @@ export class GroupsService {
     );
   }
 
-  // #215 "Trendy skupiny": the most new members since `since`. A signed-in
+  // "Trendy skupiny": the most new members since `since`. A signed-in
   // person does not get the groups they are already in.
   async listTrendingGroups(
     viewer: Identity | undefined,
@@ -458,7 +458,7 @@ export class GroupsService {
     );
   }
 
-  // #238: the administration sees every group (visibility matrix: Superadmin).
+  // The administration sees every group (visibility matrix: Superadmin).
   listGroupsForAdministration(
     query: AdminListQuery,
   ): Promise<AdminPage<Group>> {
@@ -472,7 +472,7 @@ export class GroupsService {
     return { group, members };
   }
 
-  // #239, ADR-0022: called by the administration once two people are blocked
+  // ADR-0022: called by the administration once two people are blocked
   // from each other. Nobody is told: the block must not show.
   removeBlockedPair(a: string, b: string): Promise<void> {
     return this.groupRepository.removeBlockedPair(a, b);

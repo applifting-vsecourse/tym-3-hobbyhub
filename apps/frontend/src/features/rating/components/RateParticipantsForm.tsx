@@ -64,7 +64,7 @@ type RateParticipantsFormProps = {
 }
 
 /**
- * #235: the main organizer rates the participants from one list. Tapping the
+ * The main organizer rates the participants from one list. Tapping the
  * stars only drafts; the drafts go out together after a review that says,
  * once, that a sent rating is final. Any part may go now and the rest later.
  * Five stars can be filled in for everyone left, and taken back, so a large

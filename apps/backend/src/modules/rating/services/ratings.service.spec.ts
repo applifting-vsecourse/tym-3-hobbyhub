@@ -53,7 +53,7 @@ const setup = ({
   event?: RatingEventFacts | null;
   seats?: Record<string, SeatStatus>;
   hidden?: string[];
-  /** #65: the people the one asking blocked themselves. */
+  /** The people the one asking blocked themselves. */
   blocked?: string[];
 } = {}): {
   repository: MockProxy<RatingRepository>;
@@ -126,7 +126,7 @@ describe('RatingsService', () => {
       ).rejects.toBeInstanceOf(NotFoundException);
     });
 
-    // #65, ADR-0031: whoever blocked someone says nothing to them.
+    // ADR-0031: whoever blocked someone says nothing to them.
     it('does not let someone rate an organizer they blocked', async () => {
       const { repository, service } = setup({ blocked: ['org'] });
       await expect(
@@ -204,7 +204,7 @@ describe('RatingsService', () => {
     it.each([
       ['without any seat', { seats: {} }],
       ['blocked from the organizer', { hidden: ['p1'] }],
-      // #65, ADR-0031: the organizer blocked them themselves.
+      // ADR-0031: the organizer blocked them themselves.
       ['the organizer blocked', { blocked: ['p1'] }],
     ])('does not find a participant %s', async (_case, options) => {
       const { service } = setup(options);
@@ -221,7 +221,7 @@ describe('RatingsService', () => {
     });
   });
 
-  // #234: the overview of one's applications points to the rating page.
+  // The overview of one's applications points to the rating page.
   describe('getEventsToRateOrganizer', () => {
     const listSetup = ({
       events,
@@ -234,7 +234,7 @@ describe('RatingsService', () => {
       seats?: Record<string, SeatStatus>;
       rated?: string[];
       hidden?: string[];
-      /** #65: the people the one asking blocked themselves. */
+      /** The people the one asking blocked themselves. */
       blocked?: string[];
     }): {
       repository: MockProxy<RatingRepository>;
@@ -314,7 +314,7 @@ describe('RatingsService', () => {
       ).resolves.toEqual([]);
     });
 
-    // #65, ADR-0031: rateOrganizer refuses them, so the list must not offer it.
+    // ADR-0031: rateOrganizer refuses them, so the list must not offer it.
     it('leaves out an event whose main organizer the person blocked', async () => {
       const { service } = listSetup({
         events: [
@@ -357,7 +357,7 @@ describe('RatingsService', () => {
     });
   });
 
-  // #235: the organizer's overview points to the rating of the participants.
+  // The organizer's overview points to the rating of the participants.
   describe('getParticipantsToRate', () => {
     const hostedSetup = ({
       events,
@@ -370,7 +370,7 @@ describe('RatingsService', () => {
       seats?: { eventId: string; userId: string; status: SeatStatus }[];
       rated?: { eventId: string; participantId: string }[];
       hidden?: string[];
-      /** #65: the people the organizer blocked themselves. */
+      /** The people the organizer blocked themselves. */
       blocked?: string[];
     }): {
       repository: MockProxy<RatingRepository>;
@@ -427,7 +427,7 @@ describe('RatingsService', () => {
       ]);
     });
 
-    // #65, ADR-0031: the same people as the list to rate, so it reaches zero.
+    // ADR-0031: the same people as the list to rate, so it reaches zero.
     it('does not count a participant the organizer blocked', async () => {
       const { service } = hostedSetup({
         events: [anEvent({ id: 'open' }), anEvent({ id: 'onlyBlocked' })],

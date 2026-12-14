@@ -6,7 +6,7 @@ import { eventKeys } from "@/features/event/api/eventKeys"
 import { groupEventPageSchema, type GroupEventPeriod } from "@/features/event/api/eventSchemas"
 
 /**
- * F-07.2: the events of a group, a page at a time (the server sets the size).
+ * The events of a group, a page at a time (the server sets the size).
  * Offset paging like the other event lists; the next page starts after the
  * rows already loaded.
  */

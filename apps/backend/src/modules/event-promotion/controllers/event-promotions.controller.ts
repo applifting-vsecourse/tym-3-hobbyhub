@@ -20,7 +20,7 @@ import {
 import { EventPromotionStateResponseDto } from './dto/event-promotion.response.dto';
 import { PromotionCheckoutResponseDto } from './dto/promotion-checkout.dto';
 
-// #300, ADR-0034: the main organizer with premium promotes their event. Who
+// ADR-0034: the main organizer with premium promotes their event. Who
 // promotes is the session; who it reaches the server picks, never the request.
 @ApiTags('event-promotion')
 @Controller('events/:eventId/promotion')
@@ -73,7 +73,7 @@ export class EventPromotionsController {
     );
   }
 
-  // #334, ADR-0043: once the month's are used, one more is paid at the gateway.
+  // ADR-0043: once the month's are used, one more is paid at the gateway.
   @Post('checkout')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({

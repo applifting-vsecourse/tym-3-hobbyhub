@@ -14,7 +14,7 @@ import { ReportStatusBadge } from "@/features/admin/components/reports/ReportSta
 import { ReportTargetLink } from "@/features/admin/components/reports/ReportTargetLink"
 import { useAdminFormat } from "@/features/admin/lib/format"
 
-/** #240, #73, ADR-0023: one report with what to do about it. */
+/** ADR-0023: one report with what to do about it. */
 export function AdminReportDetail({ reportId }: { reportId: string }) {
   const { t } = useTranslation()
   const format = useAdminFormat()

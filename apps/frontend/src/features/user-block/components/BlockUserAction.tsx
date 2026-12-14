@@ -11,7 +11,7 @@ import { useBlockUser, useUnblockUser } from "@/features/user-block/hooks/useUse
 type BlockUserActionProps = {
   readonly user: { id: string; name: string; isBlockedByMe: boolean }
   /**
-   * Opened from elsewhere (a menu, #302): only the confirmation, no button of
+   * Opened from elsewhere (a menu): only the confirmation, no button of
    * its own; the caller opens and closes it and hears when the block is done.
    */
   readonly sheet?: {
@@ -22,7 +22,7 @@ type BlockUserActionProps = {
 }
 
 /**
- * #65, ADR-0031: "Zablokovat" on another person's profile, or, once blocked,
+ * ADR-0031: "Zablokovat" on another person's profile, or, once blocked,
  * what the block means and "Odblokovat". Blocking undoes seats, memberships
  * and requests for good, so it asks first; unblocking undoes nothing and does
  * not.

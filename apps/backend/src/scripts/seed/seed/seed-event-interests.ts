@@ -2,12 +2,12 @@ import { PrismaService } from '@/core/prisma/prisma.service';
 import { User } from '@/generated/prisma/client';
 
 /**
- * #231, ADR-0030: the "Zajímá mě" list of the second example user, so every
+ * ADR-0030: the "Zajímá mě" list of the second example user, so every
  * state of it can be clicked through: events still on,
  * one that is over, one that was called off, and one an administrator hid,
  * which the list leaves out. Every example event is the first user's, so the
  * second one may save them. Additive: skips itself once any interest exists.
- * #232: the full event they watch for a free seat comes on its own, so a
+ * The full event they watch for a free seat comes on its own, so a
  * database seeded before it gets it too.
  */
 export async function seedEventInterests(
@@ -38,7 +38,7 @@ export async function seedEventInterests(
   });
 }
 
-// #232: "Sobotní tenisová čtyřhra" is full; the saver watches it. A row that
+// "Sobotní tenisová čtyřhra" is full; the saver watches it. A row that
 // is already there stays as it is: whoever switched the watching off keeps it
 // off.
 async function seedWatchedEvent(

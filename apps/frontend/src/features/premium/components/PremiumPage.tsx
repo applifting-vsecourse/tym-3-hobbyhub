@@ -16,7 +16,7 @@ type PremiumPageProps = {
   /** The signed-in user's nickname, for the card. */
   name: string
   /**
-   * What the user used of each premium feature this month (#300). Every
+   * What the user used of each premium feature this month. Every
    * feature brings its own; shown only with premium.
    */
   usage?: ReactNode
@@ -24,14 +24,14 @@ type PremiumPageProps = {
   checkoutResult?: string
   /**
    * Called once the result was handed over and premium is fresh again, to
-   * drop it from the address, or to go back to the offer it came from (#303).
+   * drop it from the address, or to go back to the offer it came from.
    * The outcome is null for a card change and when it could not be told.
    */
   onCheckoutHandled: (outcome: PaymentOutcome | null) => void
 }
 
 /**
- * #297, ADR-0032: the user's HobbyHub Premium. The payment gateway sends the
+ * ADR-0032: the user's HobbyHub Premium. The payment gateway sends the
  * user back here with its signed result. It is handed over as the page opens,
  * then dropped from the address, so a reload does not send it again; what
  * came of it stays on the page.

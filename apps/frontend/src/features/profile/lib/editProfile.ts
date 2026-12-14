@@ -14,7 +14,7 @@ import { GENDERS, type Profile } from "@/features/profile/api/profileSchemas"
 export const createEditProfileSchema = (t: TFunction, savedNickname: string) =>
   z
     .object({
-      // #212: the unique nickname; whether it is free is asked while typing.
+      // The unique nickname; whether it is free is asked while typing.
       name: z
         .string()
         .trim()
@@ -52,7 +52,7 @@ export const createEditProfileSchema = (t: TFunction, savedNickname: string) =>
         .nullable(),
       // An account made another way may have neither; both or none are saved.
       gender: z.enum(GENDERS).optional(),
-      // The typed year; only the year is kept, never the full date (#174).
+      // The typed year; only the year is kept, never the full date.
       birthYear: z.string().superRefine((value, context) => {
         const problem = birthYearProblem(value, new Date())
         // An empty year is checked together with the gender below.
@@ -60,7 +60,7 @@ export const createEditProfileSchema = (t: TFunction, savedNickname: string) =>
           context.addIssue({ code: "custom", message: t(BIRTH_YEAR_MESSAGES[problem]) })
         }
       }),
-      // #227: what friends see of the events.
+      // What friends see of the events.
       friendsSeeEventHistory: z.boolean(),
       friendsSeeUpcomingEvents: z.boolean(),
     })

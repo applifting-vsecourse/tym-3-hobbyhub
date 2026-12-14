@@ -21,7 +21,7 @@ import {
   AdminUserPageResponseDto,
 } from './dto/admin-user.response.dto';
 
-// #238: user accounts in the administration, read only. The person's events
+// User accounts in the administration, read only. The person's events
 // come from `AdminUserEventsController`.
 @ApiTags('admin')
 @Controller('admin/users')

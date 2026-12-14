@@ -18,7 +18,7 @@ import { useAdminSession } from "@/features/admin/hooks/useAdminSession"
 import { reportStepErrorOf } from "@/features/admin/lib/reportSteps"
 
 /**
- * #240, #73: take the report over, hand it on, resolve it with a note, or
+ * Take the report over, hand it on, resolve it with a note, or
  * reopen it. Every step goes to the audit log on the server.
  */
 export function ReportSteps({ report }: { report: Detail }) {

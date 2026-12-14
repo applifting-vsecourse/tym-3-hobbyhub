@@ -5,7 +5,7 @@ import type { Seats } from "@/components/hobbyhub/seats/seats"
 import { cn } from "@/lib/utils"
 
 /**
- * Volná místa (#215) — what an attendee needs to know: how many seats are
+ * Volná místa — what an attendee needs to know: how many seats are
  * free, never how many are missing to the minimum (that is the organizer's
  * number). One seat left is "Chybíš už jenom ty"; from four on just "Volno".
  */

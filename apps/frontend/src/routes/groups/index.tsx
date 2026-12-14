@@ -50,7 +50,7 @@ export const Route = createFileRoute("/groups/")({
   validateSearch: groupsSearchSchema,
 })
 
-// Seznam skupin (F-07.8 #95, #222: laid out like the events). Public: a visitor
+// Seznam skupin, laid out like the events. Public: a visitor
 // sees the public groups only, without the tabs; "Nová skupina" sends them to
 // sign in first.
 function GroupsPage() {

@@ -11,8 +11,8 @@ import { paymentsQueryOptions } from "@/features/premium/api/premiumRequests"
 import { PaymentRow } from "@/features/premium/components/PaymentHistory/PaymentRow"
 
 /**
- * #297, ADR-0032: the user's paid and failed payments, newest first: for
- * premium, and #299 for toppings, #334 for promotions over the monthly limit.
+ * ADR-0032: the user's paid and failed payments, newest first: for
+ * premium, toppings, and promotions over the monthly limit.
  */
 export function PaymentHistory() {
   const { t } = useTranslation()

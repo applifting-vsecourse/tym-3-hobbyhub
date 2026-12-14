@@ -16,7 +16,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
 /**
- * #374: the body of a failure in the one shape, whatever was thrown. What
+ * The body of a failure in the one shape, whatever was thrown. What
  * `apiError()` made passes through; a bare `NotFoundException('…')` gets the
  * code of its status (`NOT_FOUND`), and its sentence becomes the `message`.
  */

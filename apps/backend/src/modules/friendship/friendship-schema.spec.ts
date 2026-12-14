@@ -1,4 +1,4 @@
-// Database constraints of friendships and friend requests (#227, ADR-0026).
+// Database constraints of friendships and friend requests (ADR-0026).
 // Like event-schema.spec.ts, the suite needs a real PostgreSQL with the
 // migrations applied and only runs on request:
 //   DB_TESTS=1 pnpm backend test friendship-schema
@@ -223,7 +223,7 @@ describeDb('friendship schema constraints', () => {
       });
     });
   });
-  // #225: the search query runs on PostgreSQL itself (unaccent, LIKE), so it
+  // The search query runs on PostgreSQL itself (unaccent, LIKE), so it
   // is checked here. Every name carries a token unique to the case, so other
   // rows in the database never match.
   describe('searchUsers', () => {
@@ -307,7 +307,7 @@ describeDb('friendship schema constraints', () => {
       });
     });
 
-    // #239: the service hands over the people blocked from the viewer.
+    // The service hands over the people blocked from the viewer.
     it('leaves out the people it is told to', async () => {
       await inRolledBackTransaction(async (tx) => {
         const token = unique();
@@ -339,8 +339,8 @@ describeDb('friendship schema constraints', () => {
     });
   });
 
-  // #225: withdrawing and counting requests run on the database itself.
-  // #225, ADR-0026: only an active account may send a request.
+  // Withdrawing and counting requests run on the database itself.
+  // ADR-0026: only an active account may send a request.
   describe('isActive', () => {
     it.each([
       ['ACTIVE', true],
@@ -444,7 +444,7 @@ describeDb('friendship schema constraints', () => {
     });
   });
 
-  // #228: deciding a request, the list of requests and their notifications.
+  // Deciding a request, the list of requests and their notifications.
   describe('deciding requests', () => {
     // The repository opens its own transaction to accept; inside the rolled
     // back one of the test it runs in that one instead.
@@ -594,7 +594,7 @@ describeDb('friendship schema constraints', () => {
         await expect(repositoryOf(tx).countReceivedRequests(me)).resolves.toBe(
           2,
         );
-        // Review #257: nor from people blocked with me, in both.
+        // Nor from people blocked with me, in both.
         await expect(
           repositoryOf(tx).listReceivedRequests(me, 0, 20, [newer]),
         ).resolves.toMatchObject({
@@ -657,7 +657,7 @@ describeDb('friendship schema constraints', () => {
     });
   });
 
-  // #239, ADR-0022, ADR-0026: blocking a pair ends what ties them together.
+  // ADR-0022, ADR-0026: blocking a pair ends what ties them together.
   describe('removeBlockedPair', () => {
     // The repository opens its own transaction; inside the rolled back one of
     // the test it runs in that one instead.
@@ -700,7 +700,7 @@ describeDb('friendship schema constraints', () => {
         });
         const now = new Date('2030-01-01T12:00:00Z');
 
-        // #228 (review #257): the notification of the closed request goes
+        // The notification of the closed request goes
         // in the same transaction; the one of the request outside stays.
         const notificationOf = (
           friendRequestId: string,
@@ -748,8 +748,8 @@ describeDb('friendship schema constraints', () => {
     });
   });
 
-  // #226: the list of friends, which of them allow their events, removing one.
-  describe('friends (#226)', () => {
+  // The list of friends, which of them allow their events, removing one.
+  describe('friends', () => {
     const repositoryOf = (tx: Prisma.TransactionClient): FriendshipRepository =>
       new FriendshipRepository(tx as unknown as PrismaService);
 

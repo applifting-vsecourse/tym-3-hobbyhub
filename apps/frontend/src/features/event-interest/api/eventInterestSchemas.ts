@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-/** Why saving the event is refused now (#231). Removing never is. */
+/** Why saving the event is refused now. Removing never is. */
 export const interestRuleViolationSchema = z.enum([
   "EVENT_CANCELLED",
   "EVENT_NOT_HELD",
@@ -11,7 +11,7 @@ export const interestRuleViolationSchema = z.enum([
 ])
 
 /**
- * Why watching the event for a free seat is refused now (#232). EVENT_NOT_FULL:
+ * Why watching the event for a free seat is refused now. EVENT_NOT_FULL:
  * there is a seat to take. The rest: the person could not ask to join anyway.
  * Stopping never is.
  */
@@ -36,7 +36,7 @@ export const eventInterestStateSchema = z.object({
   isSaved: z.boolean(),
   /** Empty when the event may be saved now. */
   violations: z.array(interestRuleViolationSchema),
-  /** #232: they watch the event for a free seat; only ever a saved one. */
+  /** They watch the event for a free seat; only ever a saved one. */
   isWatching: z.boolean(),
   /** Empty when they may start watching now. */
   watchViolations: z.array(watchRuleViolationSchema),

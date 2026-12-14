@@ -83,7 +83,7 @@ export function RequestForm({
         <h3 className="typo-small text-muted-foreground">
           {t("participationRequests.form.organizerSees")}
         </h3>
-        {/* The same block the organizer's list shows (F-05.7). */}
+        {/* The same block the organizer's list shows. */}
         <JoinRequestApplicant
           name={applicant.name}
           photo={applicant.image}
@@ -120,8 +120,8 @@ export function RequestForm({
                   {...field}
                 />
               </FormControl>
-              {/* F-08.1: one message with the request; anything else is
-                  arranged through the organizer's contact (F-06.5) — after
+              {/* One message with the request; anything else is
+                  arranged through the organizer's contact — after
                   approval, or straight away when seats are automatic. */}
               <FormDescription>
                 {t(
@@ -141,7 +141,7 @@ export function RequestForm({
               : "participationRequests.form.note",
           )}
         </p>
-        {/* F-06.4: the rule for cancelling, before the person commits. */}
+        {/* The rule for cancelling, before the person commits. */}
         <p className="typo-small text-muted-foreground">{t("participationRequests.cancelRule")}</p>
       </AppForm>
     </div>

@@ -6,12 +6,12 @@ import { ParticipantsSection } from "@/features/rating/components/EventRatingsVi
 
 type EventRatingsViewProps = {
   state: EventRatingState
-  /** Sends the rating of the organizer (#234). Throws when it is not saved. */
+  /** Sends the rating of the organizer. Throws when it is not saved. */
   onRateOrganizer: (input: RatingInput) => Promise<void>
   isRatingOrganizer?: boolean
   /** Why the last try was not saved, in the person's language. */
   organizerRatingError?: string | null
-  /** The main organizer rates one participant (#235). Throws when it is not saved. */
+  /** The main organizer rates one participant. Throws when it is not saved. */
   onRateParticipant?: (participantId: string, input: RatingInput) => Promise<void>
   /** After the organizer sent ratings: the page reads again what is saved. */
   onParticipantsRated?: () => Promise<unknown>
@@ -37,9 +37,9 @@ const phaseOf = (state: EventRatingState): Phase => {
 }
 
 /**
- * #236: the ratings of one event, as the signed-in person sees them: until
+ * The ratings of one event, as the signed-in person sees them: until
  * when, and whom they may rate, with what they gave. A participant rates the
- * organizer right here (#234), the main organizer the participants (#235).
+ * organizer right here, the main organizer the participants.
  */
 export function EventRatingsView({
   state,

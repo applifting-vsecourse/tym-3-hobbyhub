@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 import { useDownloadAccountData } from "@/features/auth/hooks/useAccountMutations"
 
 /**
- * #307: "Stáhnout moje data", a ZIP with one CSV per area (profile, groups,
+ * "Stáhnout moje data", a ZIP with one CSV per area (profile, groups,
  * events, texts). Only the person's own data (visibility matrix).
  */
 export function AccountDataSection() {

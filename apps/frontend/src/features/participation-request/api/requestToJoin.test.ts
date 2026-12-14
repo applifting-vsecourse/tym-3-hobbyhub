@@ -49,7 +49,7 @@ describe("requestToJoin", () => {
     })
   })
 
-  // #301: a header, never the address, so the secret stays out of logs.
+  // A header, never the address, so the secret stays out of logs.
   it("sends the invite link of a private event in a header", async () => {
     respond(201, {
       id: "r1",

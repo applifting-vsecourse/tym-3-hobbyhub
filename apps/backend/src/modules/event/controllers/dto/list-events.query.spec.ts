@@ -83,7 +83,7 @@ describe('ListEventsQuery', () => {
     );
   });
 
-  it('takes "Last minute" as whole hours ahead, within the limit (#215)', async () => {
+  it('takes "Last minute" as whole hours ahead, within the limit', async () => {
     expect((await validate({ startsWithinHours: '4' })).startsWithinHours).toBe(
       4,
     );
@@ -176,7 +176,7 @@ describe('ListEventsQuery', () => {
     expect(query.lng).toBeUndefined();
   });
 
-  // #261: the place and radius only make sense together.
+  // The place and radius only make sense together.
   it('takes a place with a radius', async () => {
     const query = await validate({
       aroundLat: '50.08',

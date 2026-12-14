@@ -210,7 +210,7 @@ describe('registrationBeforeHook (sign-in with Google)', () => {
   });
 });
 
-// #193: the generic update would skip the profile's rules, e.g. set the photo
+// The generic update would skip the profile's rules, e.g. set the photo
 // to a link to someone else's server (a tracking pixel for every viewer).
 describe('registrationBeforeHook (update-user)', () => {
   const run = registrationBeforeHook as unknown as (
@@ -241,7 +241,7 @@ describe('registrationBeforeHook (update-user)', () => {
   });
 });
 
-// #365: the sign-up body goes on to BetterAuth as it came, so a photo set by
+// The sign-up body goes on to BetterAuth as it came, so a photo set by
 // the client would become a link to someone else's server.
 describe('registrationBeforeHook (sign-up)', () => {
   const run = registrationBeforeHook as unknown as (

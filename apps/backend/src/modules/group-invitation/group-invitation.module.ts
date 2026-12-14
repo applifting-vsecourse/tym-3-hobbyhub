@@ -8,7 +8,7 @@ import { GroupInvitationsController } from './controllers/group-invitations.cont
 import { GroupInvitationRepository } from './repositories/group-invitation.repository';
 import { GroupInvitationsService } from './services/group-invitations.service';
 
-// #296, ADR-0048: personal invitations to a group.
+// ADR-0048: personal invitations to a group.
 @Module({
   imports: [
     UserBlockVisibilityModule,

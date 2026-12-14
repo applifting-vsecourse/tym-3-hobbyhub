@@ -3,7 +3,7 @@ import { Prisma } from '@/generated/prisma/client';
 // ADR-0010, ADR-0022: what an administrator did, kept as evidence. Written in
 // the same transaction as the change itself, so no change goes unrecorded:
 // every module whose repository makes an administrator's change calls
-// `recordAuditLogEntry` with its transaction. Reading the log comes with #70.
+// `recordAuditLogEntry` with its transaction.
 
 export const AUDIT_ACTIONS = [
   'EVENT_HIDDEN',

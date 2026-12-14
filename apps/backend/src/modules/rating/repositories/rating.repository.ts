@@ -65,7 +65,7 @@ type ScoreRow = {
 const scoreOf = (row: ScoreRow | undefined): RatingScore =>
   row ? { count: row.count, average: row.average } : NO_RATING_SCORE;
 
-// #236, ADR-0027. The only place that touches the ratings. The scores and
+// ADR-0027: The only place that touches the ratings. The scores and
 // everything a rated person sees are read from the views of the migration
 // (`rating_revealed`, `user_rating_score`, `event_rating_score`), which hold
 // the rule of when a rating is revealed; this file never repeats it in SQL.
@@ -124,7 +124,7 @@ export class RatingRepository {
   }
 
   /**
-   * #235: the seats the main organizer rates at these events, of accounts not
+   * The seats the main organizer rates at these events, of accounts not
    * deleted, whether the person came or not. Organizers and blocked people are
    * the caller's to leave out.
    */
@@ -141,7 +141,7 @@ export class RatingRepository {
     });
   }
 
-  /** #235: whom the person rated as a participant at these events. */
+  /** Whom the person rated as a participant at these events. */
   async getParticipantsRatedBy(
     authorId: string,
     eventIds: readonly string[],
@@ -158,7 +158,7 @@ export class RatingRepository {
 
   /**
    * The person's seat at the event, whatever its state; null when none, and
-   * for a deleted account (#235): nobody rates or is rated by it any more.
+   * for a deleted account: nobody rates or is rated by it any more.
    */
   async getSeatStatus(
     eventId: string,
@@ -197,7 +197,7 @@ export class RatingRepository {
 
   /**
    * Everyone who had a seat at the end of the event, whether they came or
-   * not, in the order they took it, as on the roster (#235). Without the
+   * not, in the order they took it, as on the roster. Without the
    * people in `excludedIds` (the organizers, people blocked from the one
    * asking) and without deleted accounts.
    */
@@ -401,7 +401,7 @@ export class RatingRepository {
     };
   }
   /**
-   * #215: the organizer score of each of the people that others may see:
+   * The organizer score of each of the people that others may see:
    * only from `RATING_MIN_COUNT_TO_SHOW` revealed ratings (`publicAverage`).
    * Nobody else is in the map.
    */

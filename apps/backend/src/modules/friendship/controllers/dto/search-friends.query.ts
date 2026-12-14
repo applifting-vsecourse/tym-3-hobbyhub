@@ -18,7 +18,7 @@ import {
 /** The last page that may start: the search shows at most 100 people. */
 const LAST_OFFSET = FRIEND_SEARCH_MAX_RESULTS - FRIEND_SEARCH_PAGE_SIZE;
 
-// #225: the text to look for in the nickname, the one name a person has
+// The text to look for in the nickname, the one name a person has
 // (ADR-0025), never in e-mails, and where the page starts. The page size is
 // fixed (`FRIEND_SEARCH_PAGE_SIZE`), and so is how far the pages go.
 export class SearchFriendsQuery {

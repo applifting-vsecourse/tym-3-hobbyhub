@@ -1,4 +1,4 @@
-// Who an edit or a cancellation of an event reaches (F-09.3, #59) against a
+// Who an edit or a cancellation of an event reaches against a
 // real PostgreSQL. The notifications and their e-mails go to exactly these
 // people, so a wrong row here is an e-mail to the wrong person, or none.
 // Like the schema specs it only runs on request:
@@ -165,7 +165,7 @@ describeDb('EventRepository: the audience of an event', () => {
     const [organizer, activityId] = [await aUser(), await anActivity()];
     const eventId = await anEvent(organizer, activityId);
     const approved = await aSeat(eventId, ParticipationStatus.APPROVED);
-    // Gave the seat back (F-06.4): an edit is none of their business now.
+    // Gave the seat back: an edit is none of their business now.
     await aSeat(eventId, ParticipationStatus.CANCELLED);
     const pending = await aRequest(eventId, RequestStatus.PENDING);
     await aRequest(eventId, RequestStatus.REJECTED);

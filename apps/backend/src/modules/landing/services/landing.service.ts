@@ -45,7 +45,7 @@ const EMPTY_PROFILE: Viewer['profile'] = {
   interests: [],
 };
 
-// #215: the landing page puts its rows together from what the other modules
+// The landing page puts its rows together from what the other modules
 // answer; it owns no data. Who may see what stays with them: the event
 // module keeps to the public list and the blocks, the friendship module
 // gives only friends who allowed it.

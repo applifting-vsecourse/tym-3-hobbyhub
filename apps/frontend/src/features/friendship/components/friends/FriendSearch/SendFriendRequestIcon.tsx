@@ -9,7 +9,7 @@ import type { FriendSearchItem } from "@/features/friendship/api/friendshipSchem
 import { useSendFriendRequest } from "@/features/friendship/hooks/useSendFriendRequest"
 
 /**
- * #226: asks for friendship right from the search, without opening the
+ * Asks for friendship right from the search, without opening the
  * profile. The search reloads after it, so the card shows the new relation.
  */
 export function SendFriendRequestIcon({ person }: { person: FriendSearchItem }) {

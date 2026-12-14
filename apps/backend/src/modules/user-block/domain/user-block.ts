@@ -1,4 +1,4 @@
-// #239, ADR-0022: an administrator blocks two people from each other. #65,
+// ADR-0022: an administrator blocks two people from each other.
 // ADR-0031: a user blocks another user, one way. Plain TypeScript: the
 // vocabulary of the module, its limits and its rules.
 
@@ -25,7 +25,7 @@ export type AdminUserBlock = {
   createdBy: { id: string; name: string } | null;
 };
 
-/** #65: someone the user blocked, as they see it in their settings. */
+/** Someone the user blocked, as they see it in their settings. */
 export type BlockedUser = {
   id: string;
   name: string;
@@ -46,7 +46,7 @@ export const userBlockViolations = (
   otherUserId: string,
 ): UserBlockViolation[] => (userId === otherUserId ? ['SAME_USER'] : []);
 
-// #65, ADR-0031: whether any of the people who run something (the organizers
+// ADR-0031: whether any of the people who run something (the organizers
 // of an event, the owner and admins of a group) is someone the person blocked.
 // The blocked would never see the person's request, so it is not sent.
 export const runByBlocked = (

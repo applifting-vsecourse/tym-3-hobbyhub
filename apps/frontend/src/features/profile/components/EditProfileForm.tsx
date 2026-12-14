@@ -95,7 +95,7 @@ export function EditProfileForm({
 
   const submit = async (values: EditProfileValues) => {
     setSaveError(null)
-    // #212: the hint under the field already says so; the server would refuse it.
+    // The hint under the field already says so; the server would refuse it.
     if (nicknameAvailability === "taken") {
       form.setFocus("name")
       return
@@ -135,7 +135,7 @@ export function EditProfileForm({
         await updateLocation.mutateAsync({ street, city, postalCode, country, latitude, longitude })
         done = { ...done, address: values.address }
       }
-      // The private details and what friends see (#227) go in one request,
+      // The private details and what friends see go in one request,
       // which the server saves in one write: never one without the other.
       const hasDetailsChange = values.gender !== done.gender || values.birthYear !== done.birthYear
       const hasVisibilityChange =

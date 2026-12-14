@@ -1,6 +1,6 @@
 import type { RatingTarget } from "@/features/rating/api/ratingSchemas"
 
-// #235: the main organizer rates the participants of an event from one list.
+// The main organizer rates the participants of an event from one list.
 // A tap on the stars only drafts a rating; nothing leaves the page until the
 // organizer reviews the drafts and sends them. Plain functions over the
 // drafts, so the rules of the list are tested without rendering it.

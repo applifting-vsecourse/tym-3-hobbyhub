@@ -21,7 +21,7 @@ describe("useAccountLanguage", () => {
     await i18n.changeLanguage("cs")
   })
 
-  // #262, scenario 7: the account wins over what this browser had.
+  // The account wins over what this browser had.
   it("switches to the account's language after sign-in", async () => {
     await i18n.changeLanguage("cs")
     signedIn("en")

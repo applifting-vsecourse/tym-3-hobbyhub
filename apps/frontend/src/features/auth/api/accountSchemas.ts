@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-/** #307: what the person must hand over or cancel before deleting the account. */
+/** What the person must hand over or cancel before deleting the account. */
 export const deletionBlockerSchema = z.object({
   kind: z.enum(["EVENT", "GROUP", "PAYMENT"]),
   id: z.string(),
@@ -21,7 +21,7 @@ export const deletionCheckSchema = z.object({
 
 export type DeletionCheck = z.infer<typeof deletionCheckSchema>
 
-// Why the server refuses to delete the account (#374: codes of a 400 or 429).
+// Why the server refuses to delete the account (codes of a 400 or 429).
 export const deletionViolationSchema = z.enum([
   "PASSWORD_REQUIRED",
   "WRONG_PASSWORD",

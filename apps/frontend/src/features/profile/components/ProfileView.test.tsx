@@ -68,7 +68,7 @@ describe("ProfileView", () => {
     expect(screen.queryByText("Žena")).not.toBeInTheDocument()
   })
 
-  it("says under the private heading what friends see, with a way to change it (#227)", async () => {
+  it("says under the private heading what friends see, with a way to change it", async () => {
     await renderView(profile())
 
     expect(screen.getByText("Přátelé vidí vaši historii akcí")).toBeInTheDocument()
@@ -79,7 +79,7 @@ describe("ProfileView", () => {
     )
   })
 
-  it("follows the switches the other way round too (#227)", async () => {
+  it("follows the switches the other way round too", async () => {
     await renderView(profile({ friendsSeeEventHistory: false, friendsSeeUpcomingEvents: true }))
 
     expect(screen.getByText("Přátelé nevidí vaši historii akcí")).toBeInTheDocument()
@@ -95,7 +95,7 @@ describe("ProfileView", () => {
     expect(screen.getByText("Rok narození jste zatím nezadali")).toBeInTheDocument()
   })
 
-  // #236: the owner sees their numbers even below three ratings, and why
+  // The owner sees their numbers even below three ratings, and why
   // others do not.
   it("shows both scores, with a word on what others see below three", async () => {
     await renderView(
@@ -112,7 +112,7 @@ describe("ProfileView", () => {
     expect(screen.getByText("Máš 2 hodnocení, ostatním se ukáže od 3.")).toBeInTheDocument()
   })
 
-  // #234: who rated them and what they sent is theirs alone, one tap away.
+  // Who rated them and what they sent is theirs alone, one tap away.
   it("leads to the person's own ratings", async () => {
     await renderView(profile())
 

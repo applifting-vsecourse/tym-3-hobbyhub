@@ -69,11 +69,11 @@ export type MyRequestState = {
   // Empty when they may ask to join now.
   violations: JoinRuleViolation[];
   // Their seat, if they ever had one: an approved request with a CANCELLED
-  // seat is a person who cancelled it (F-06.4, ADR-0017).
+  // seat is a person who cancelled it (ADR-0017).
   seat: SeatStatus | null;
   // Empty when they may cancel their seat now.
   cancelViolations: CancelRuleViolation[];
-  // What the organizer sees of them (F-05.7), so the request form can show it.
+  // What the organizer sees of them, so the request form can show it.
   applicant: ApplicantProfile;
 };
 
@@ -87,10 +87,10 @@ export class ParticipationRequestsService {
     private readonly premium: PremiumStatus,
   ) {}
 
-  // F-06.3, #177: a page of the person's own applications, the ones still on
+  // A page of the person's own applications, the ones still on
   // first; the overview turns them into one status per event. The caller has
   // checked the filter.
-  // #239: without the events of people blocked from them.
+  // Without the events of people blocked from them.
   async getMyApplicationFacts(
     user: Identity,
     page: Page,
@@ -103,7 +103,7 @@ export class ParticipationRequestsService {
     });
   }
 
-  // #232: the same facts for the given events, for the "Zajímá mě" list, which
+  // The same facts for the given events, for the "Zajímá mě" list, which
   // shows the person's own status next to a saved event. The caller has
   // decided which events the person may see.
   async getMyApplicationFactsOf(
@@ -135,9 +135,9 @@ export class ParticipationRequestsService {
     };
   }
 
-  // F-06.1. With manual approval a new request waits for the organizer
-  // (F-05.7); with automatic approval (F-05.5) it is approved at once and takes
-  // the seat. The waitlist (F-05.9) comes later. #301: to a private event only
+  // With manual approval a new request waits for the organizer;
+  // with automatic approval it is approved at once and takes
+  // the seat. The waitlist comes later. To a private event only
   // with its invite link.
   async requestToJoin(
     user: Identity,
@@ -147,7 +147,7 @@ export class ParticipationRequestsService {
     invite?: string,
   ): Promise<ParticipationRequest> {
     const event = await this.getEvent(eventId, user, invite);
-    // F-03.2 (#13): asking to join deliberately needs no verified e-mail, to
+    // Asking to join deliberately needs no verified e-mail, to
     // keep the friction for participants low; the organizer sees the status.
     const [requests, blockedIds] = await Promise.all([
       this.repository.getRequestsOf(eventId, user.id),
@@ -181,9 +181,9 @@ export class ParticipationRequestsService {
     });
     if (typeof request === 'string') throw violationsError([request]);
     if (!request) throw violationsError(['ALREADY_REQUESTED']);
-    // F-09.2: the organizers have a decision to make (ADR-0015). A seat taken
+    // The organizers have a decision to make (ADR-0015). A seat taken
     // at once (automatic approval) is no request to decide, so it is not one.
-    // #371: asked again right after withdrawing, without another e-mail.
+    // Asked again right after withdrawing, without another e-mail.
     await this.notificationsService.notifyNewParticipationRequest({
       event,
       applicant: user,
@@ -208,9 +208,9 @@ export class ParticipationRequestsService {
       throw new NotFoundException('No pending request to withdraw');
   }
 
-  // F-06.4: the participant gives their seat back any time before the start,
+  // The participant gives their seat back any time before the start,
   // and tells the organizers why. The seat frees up for anyone who asks next;
-  // offering it to the waitlist is F-05.9.
+  // offering it to the waitlist comes later.
   async cancelMySeat(
     user: Identity,
     eventId: string,
@@ -234,11 +234,11 @@ export class ParticipationRequestsService {
       participant: user,
       message,
     });
-    // #232: the people watching a full event hear about the seat.
+    // The people watching a full event hear about the seat.
     await this.eventsService.notifyIfSpotFreed(eventId, result, user, now);
   }
 
-  // F-05.7: the requests waiting on the event, for its organizers.
+  // The requests waiting on the event, for its organizers.
   async getPendingRequests(
     user: Identity,
     eventId: string,
@@ -252,7 +252,7 @@ export class ParticipationRequestsService {
     );
   }
 
-  // F-05.6, F-06.4: who has a seat and who gave it back, for the event's
+  // Who has a seat and who gave it back, for the event's
   // organizers.
   async getParticipants(
     user: Identity,
@@ -267,7 +267,7 @@ export class ParticipationRequestsService {
       page,
       await this.blocks.hiddenFor(user.id),
     );
-    // #303, ADR-0041: the premium badge by each avatar, in one query.
+    // ADR-0041: the premium badge by each avatar, in one query.
     const premium = await this.premium.premiumAmong(
       items.map((item) => item.userId),
     );
@@ -280,7 +280,7 @@ export class ParticipationRequestsService {
     };
   }
 
-  // F-05.6: the rejected and withdrawn requests, for the event's organizers.
+  // The rejected and withdrawn requests, for the event's organizers.
   async getDecidedRequests(
     user: Identity,
     eventId: string,
@@ -296,9 +296,9 @@ export class ParticipationRequestsService {
     );
   }
 
-  // F-05.7. Approval takes a seat, so the repository checks the seats again
+  // Approval takes a seat, so the repository checks the seats again
   // under a lock: the read here cannot see another organizer approving at the
-  // same moment. The message goes to the applicant (#153).
+  // same moment. The message goes to the applicant.
   async approveRequest(
     user: Identity,
     eventId: string,
@@ -330,8 +330,7 @@ export class ParticipationRequestsService {
     return approved;
   }
 
-  // F-05.7. Final for the event (ADR-0013); the message goes to the applicant
-  // (#153).
+  // Final for the event (ADR-0013); the message goes to the applicant.
   async rejectRequest(
     user: Identity,
     eventId: string,
@@ -389,10 +388,10 @@ export class ParticipationRequestsService {
     return event;
   }
 
-  // #239, ADR-0022: called by the administration once two people are blocked
+  // ADR-0022: called by the administration once two people are blocked
   // from each other. Nobody involved is told: the block must not show. Those
-  // watching a full event where a seat went hear only that a seat is free
-  // (#232), which does not say why, and nobody is named.
+  // watching a full event where a seat went hear only that a seat is free,
+  // which does not say why, and nobody is named.
   async detachBlockedPair(
     a: string,
     b: string,
@@ -404,7 +403,7 @@ export class ParticipationRequestsService {
     }
   }
 
-  // #232: why the person may not ask to join the event now, as on the detail;
+  // Why the person may not ask to join the event now, as on the detail;
   // the "Zajímá mě" list lets them watch a full event only when that is the
   // one reason. Null for an event they may not see.
   async getJoinViolations(

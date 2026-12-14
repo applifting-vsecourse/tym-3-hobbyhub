@@ -19,7 +19,7 @@ export type CreateMessageResult =
 // event. Any number no other lock of the app uses.
 const EVENT_MESSAGE_LOCK = 329_040;
 
-// #329, ADR-0040: the messages of an event and whom they may reach. The rules
+// ADR-0040: the messages of an event and whom they may reach. The rules
 // come from the domain through the service; the limit, which two requests at
 // once could break, is checked again here under a lock of the event.
 @Injectable()

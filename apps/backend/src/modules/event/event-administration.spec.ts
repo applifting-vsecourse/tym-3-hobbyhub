@@ -1,4 +1,4 @@
-// #238: the administration sees every event, drafts and hidden ones too
+// The administration sees every event, drafts and hidden ones too
 // (visibility matrix: Superadmin). Against a real PostgreSQL, on request:
 //   DB_TESTS=1 pnpm backend test event-administration
 import 'dotenv/config';

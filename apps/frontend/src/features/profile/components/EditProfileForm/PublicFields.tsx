@@ -39,7 +39,7 @@ export function PublicFields({
   nicknameAvailability,
 }: {
   activities: ActivityOption[]
-  /** Set while the last change of the nickname is under 30 days old (#212). */
+  /** Set while the last change of the nickname is under 30 days old. */
   nicknameChangeableFrom: Date | null
   nicknameAvailability: NicknameAvailability
 }) {
@@ -123,7 +123,7 @@ export function PublicFields({
                 autoCapitalize="none"
                 spellCheck={false}
                 maxLength={NICKNAME_MAX_LENGTH}
-                // #212: changed at most once in 30 days; until then it stays.
+                // Changed at most once in 30 days; until then it stays.
                 readOnly={nicknameChangeableFrom !== null}
                 {...field}
               />

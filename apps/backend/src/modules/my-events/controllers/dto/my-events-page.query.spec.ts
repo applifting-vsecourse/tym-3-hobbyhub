@@ -31,7 +31,7 @@ describe('MyEventsPageQuery', () => {
     await expect(parse(input)).rejects.toBeInstanceOf(BadRequestException);
   });
 
-  // The same filter as the public event list (#177).
+  // The same filter as the public event list.
   it('takes the filter of the event list', async () => {
     await expect(
       parse({
@@ -75,7 +75,7 @@ describe('MyEventsPageQuery', () => {
   );
 });
 
-// #301: "Pořádám" alone can be narrowed to the private events.
+// "Pořádám" alone can be narrowed to the private events.
 describe('MyHostedEventsQuery', () => {
   const parseHosted = (input: Record<string, unknown>): Promise<unknown> =>
     myEventsValidationPipe.transform(input, {

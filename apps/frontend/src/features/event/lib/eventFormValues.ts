@@ -68,7 +68,7 @@ export const defaultValues = (t: TFunction): EventFormValues => ({
   externalChatUrl: "",
   contact: "",
   venueType: "PLACE",
-  // #218: safer by default; the organizer makes an address public on purpose.
+  // Safer by default; the organizer makes an address public on purpose.
   addressVisibility: "afterApproval",
   visibility: "PUBLIC",
   approvalMode: "MANUAL",
@@ -78,7 +78,6 @@ export const defaultValues = (t: TFunction): EventFormValues => ({
 export const addressKey = (values: Pick<EventFormValues, "street" | "city" | "postalCode">) =>
   [values.street, values.city, values.postalCode].map((part) => part.trim()).join("|")
 
-// The form's values for an event that is being edited.
 export const valuesOfEvent = (event: Event): EventFormValues => {
   const start = splitDateTime(event.startAt)
   const minutes = Math.round((event.endAt.getTime() - event.startAt.getTime()) / 60_000)
@@ -118,7 +117,7 @@ export const valuesOfEvent = (event: Event): EventFormValues => {
     imageUrl: event.imageUrl,
     venueType: event.venueType,
     addressVisibility: event.isAddressPublic ? "public" : "afterApproval",
-    // Never sent for an edit (#301): the form only says what the event is.
+    // Never sent for an edit: the form only says what the event is.
     visibility: event.visibility === "PRIVATE" ? "PRIVATE" : "PUBLIC",
     approvalMode: event.approvalMode,
   }
@@ -186,7 +185,7 @@ export const toInput = (values: EventFormValues): EventFormInput => {
     minParticipants: values.minParticipants,
     maxParticipants: values.maxParticipants,
     externalOccupiedSpots: values.externalOccupiedSpots,
-    // #320: always the whole composition, so a removed group is gone.
+    // Always the whole composition, so a removed group is gone.
     externalGroups: externalGroupsInputOf(values.externalGroups),
     contributionAmount:
       values.contributionAmount.trim() === ""
@@ -203,7 +202,7 @@ export const toInput = (values: EventFormValues): EventFormInput => {
 }
 
 /**
- * #303: a typed event kept in the tab while paying, laid over the defaults.
+ * A typed event kept in the tab while paying, laid over the defaults.
  * Only the form's own fields, each only when it has the type of its default
  * (or the default is null), so a stale or tampered draft cannot break the form.
  */
@@ -218,7 +217,7 @@ export const restoreValues = (
     const value = source[key]
     if (value === undefined) continue
     // A list is an object too: a draft from before a field changed shape
-    // (the groups outside the app, #320) keeps the default instead.
+    // (the groups outside the app) keeps the default instead.
     if (Array.isArray(value) !== Array.isArray(fallback)) continue
     if (fallback === null || value === null || typeof value === typeof fallback) values[key] = value
   }

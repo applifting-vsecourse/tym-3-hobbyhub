@@ -16,7 +16,7 @@ import { mock, MockProxy } from 'jest-mock-extended';
 import { SubscriptionRefundsService } from './subscription-refunds.service';
 import { SubscriptionsService } from './subscriptions.service';
 
-// #297, ADR-0032; #309, ADR-0042: what the owner hears.
+// ADR-0032, ADR-0042: what the owner hears.
 
 const NOW = new Date('2030-01-15T12:00:00Z');
 const DAY = 24 * 60 * 60 * 1000;
@@ -125,7 +125,7 @@ describe('SubscriptionsService', () => {
     });
   });
 
-  // #303, ADR-0041: the card that offers premium, closed for a week.
+  // ADR-0041: the card that offers premium, closed for a week.
   describe('dismissTeaser', () => {
     it('hides the offer for a week from now', async () => {
       const { repository, service } = setup();
@@ -179,7 +179,7 @@ describe('SubscriptionsService', () => {
       await expect(service.startCheckout(user, NOW)).resolves.toBeDefined();
     });
 
-    // Review #310: cancelled and run out, the hourly job not there yet.
+    // Cancelled and run out, the hourly job not there yet.
     it('lets someone buy whose cancelled subscription ran out before the job expired it', async () => {
       const { service } = setup(
         subscription({ cancelAtPeriodEnd: true, currentPeriodEnd: NOW }),
@@ -196,7 +196,7 @@ describe('SubscriptionsService', () => {
       expect(repository.createPendingPayment).not.toHaveBeenCalled();
     });
 
-    // Review #310: the guard checks only the session.
+    // The guard checks only the session.
     it.each([['BLOCKED' as const], ['DELETED' as const]])(
       'refuses a %s account',
       async (status) => {
@@ -241,7 +241,7 @@ describe('SubscriptionsService', () => {
       });
     });
 
-    // Review #310: paid in two tabs, the second finds premium running.
+    // Paid in two tabs, the second finds premium running.
     it('pays only while premium does not run yet', async () => {
       const { service, repository } = setup();
 
@@ -495,7 +495,7 @@ describe('SubscriptionsService', () => {
     });
   });
 
-  describe('telling the owner (#309)', () => {
+  describe('telling the owner', () => {
     it('confirms premium bought, with until when it runs', async () => {
       const { service, repository, notifications } = setup();
       repository.findSubscription.mockResolvedValue(subscription());
@@ -550,7 +550,7 @@ describe('SubscriptionsService', () => {
       expect(notifications.notifyPremium).not.toHaveBeenCalled();
     });
 
-    // Review of #341: the subscription stopped renewing before the card was
+    // The subscription stopped renewing before the card was
     // paid for, so the card was not saved.
     it('tells nothing of a card that was not saved, but refunds it', async () => {
       const { service, repository, notifications, refunds } =
