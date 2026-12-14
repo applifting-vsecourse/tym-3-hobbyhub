@@ -6,6 +6,7 @@ import {
   AdminReportListItem,
   FiledReport,
   NewReport,
+  ReopenOutcome,
   ReportHistoryAction,
   ReportHistoryEntry,
   ReportState,
@@ -257,8 +258,24 @@ export class ReportRepository {
   }
 
   // Back to IN_PROGRESS with the one who reopened it responsible; the note
-  // and the time go, the audit log keeps them.
+  // and the time go, the audit log keeps them. A reporter keeps one open
+  // report per target (`report_one_open_per_*`): when they filed a new one
+  // after this was resolved, this one stays resolved (#369).
   async reopen(change: {
+    id: string;
+    expected: ReportState;
+    adminId: string;
+  }): Promise<ReopenOutcome> {
+    try {
+      const isDone = await this.reopenWhileUnchanged(change);
+      return isDone ? 'REOPENED' : 'CHANGED';
+    } catch (error) {
+      if (isUniqueViolation(error)) return 'ANOTHER_OPEN';
+      throw error;
+    }
+  }
+
+  private async reopenWhileUnchanged(change: {
     id: string;
     expected: ReportState;
     adminId: string;
