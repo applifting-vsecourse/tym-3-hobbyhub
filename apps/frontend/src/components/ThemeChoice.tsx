@@ -37,7 +37,7 @@ export function ThemeChoice({ className }: { className?: string }) {
         <ToggleGroupItem
           key={value}
           value={value}
-          className="h-full gap-1.5 px-3"
+          className="h-full gap-2 px-3"
         >
           <Icon
             aria-hidden

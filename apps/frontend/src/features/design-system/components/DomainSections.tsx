@@ -126,7 +126,7 @@ export function DomainSections() {
           </div>
         </Example>
         <Example label="Tmavý povrch (signal) — lg">
-          <div className="rounded-xl bg-signal p-5">
+          <div className="rounded-xl bg-signal p-6">
             <RosterSeats
               size="lg"
               surface="dark"

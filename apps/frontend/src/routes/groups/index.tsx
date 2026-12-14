@@ -69,7 +69,7 @@ function GroupsPage() {
       <AppShell
         shellClassName={isDiscover ? cn("lg:h-svh", view === "map" && "max-lg:h-dvh") : undefined}
         className={cn(
-          "mx-auto flex w-full max-w-page flex-col gap-6 px-page py-6 md:py-10",
+          "mx-auto flex w-full max-w-page flex-col gap-6 px-page py-6 md:py-8",
           isDiscover && "lg:min-h-0 lg:overflow-hidden lg:py-6",
           isDiscover && view === "map" && "max-lg:min-h-0 max-lg:overflow-hidden max-lg:py-4",
         )}

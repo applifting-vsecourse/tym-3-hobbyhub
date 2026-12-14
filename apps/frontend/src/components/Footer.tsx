@@ -85,7 +85,7 @@ export function Footer({ language }: { language?: ReactNode }) {
             <h2 className="typo-label-lg text-foreground">{t("footer.settings")}</h2>
             {/* The toggles carry their own names; the captions are for the eye. */}
             {language ? (
-              <div className="flex flex-col items-start gap-1.5">
+              <div className="flex flex-col items-start gap-2">
                 <p
                   aria-hidden
                   className="typo-small text-muted-foreground"
@@ -95,7 +95,7 @@ export function Footer({ language }: { language?: ReactNode }) {
                 {language}
               </div>
             ) : null}
-            <div className="flex flex-col items-start gap-1.5">
+            <div className="flex flex-col items-start gap-2">
               <p
                 aria-hidden
                 className="typo-small text-muted-foreground"
@@ -106,7 +106,7 @@ export function Footer({ language }: { language?: ReactNode }) {
             </div>
           </div>
         </div>
-        <div className="flex flex-col gap-2 border-t border-border pt-5 typo-small text-muted-foreground md:flex-row md:justify-between">
+        <div className="flex flex-col gap-2 border-t border-border pt-4 typo-small text-muted-foreground md:flex-row md:justify-between">
           <p>{t("footer.copyright", { year })}</p>
           <p>{t("footer.madeIn")}</p>
         </div>

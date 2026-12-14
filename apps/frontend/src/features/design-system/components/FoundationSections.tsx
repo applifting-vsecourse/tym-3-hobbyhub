@@ -159,7 +159,7 @@ export function FoundationSections() {
           ))}
         </Example>
         <Example label="Stín: float">
-          <div className="flex flex-col gap-0.5 rounded-lg border border-border bg-popover px-3 py-2 shadow-float">
+          <div className="flex flex-col gap-1 rounded-lg border border-border bg-popover px-3 py-2 shadow-float">
             <span className="typo-label text-popover-foreground">Pin, popover, dialog</span>
             <span className="typo-small text-muted-foreground">Nic jiného stín nemá.</span>
           </div>

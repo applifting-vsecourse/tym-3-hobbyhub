@@ -83,8 +83,8 @@ export function ScheduleRow({
     <div className={cn("@container border-t border-border", className)}>
       <div className="flex items-start gap-3 py-3 @3xl:grid @3xl:grid-cols-[auto_minmax(0,3fr)_minmax(0,2fr)_auto] @3xl:grid-rows-[auto_1fr] @3xl:gap-x-6 @3xl:gap-y-0.5 @3xl:py-4">
         <div className="flex shrink-0 @3xl:row-span-2 @3xl:items-center @3xl:gap-4">
-          <div className="flex w-16 flex-col @3xl:w-24">
-            <p className="typo-h3 text-foreground">{day}</p>
+          <div className="flex w-24 flex-col">
+            <p className="typo-h3 break-words text-foreground">{day}</p>
             <p className="typo-small text-muted-foreground">{time}</p>
           </div>
           {photo ? (

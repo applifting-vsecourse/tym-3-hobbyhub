@@ -101,7 +101,7 @@ function LandingPage() {
         description={t("landing.seoDescription")}
       />
       <AppShell
-        className="mx-auto flex w-full max-w-page flex-col gap-12 px-page py-6 md:gap-16 md:py-10"
+        className="mx-auto flex w-full max-w-page flex-col gap-12 px-page py-6 md:gap-16 md:py-8"
         search={searchField}
         footer={<Footer language={<AccountLanguageChoice />} />}
       >

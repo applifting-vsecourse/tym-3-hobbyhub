@@ -159,7 +159,7 @@ export function AddressPicker() {
           setPickedStreet(null)
         }}
       />
-      <p className="flex items-center gap-1.5 typo-small text-muted-foreground">
+      <p className="flex items-center gap-2 typo-small text-muted-foreground">
         {isLocated ? (
           <>
             <MapPin

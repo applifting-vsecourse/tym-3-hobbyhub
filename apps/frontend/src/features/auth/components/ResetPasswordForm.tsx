@@ -7,12 +7,11 @@ import { useTranslation } from "react-i18next"
 import { z } from "zod"
 
 import { AppForm } from "@/components/form/AppForm"
+import { PasswordInput } from "@/components/hobbyhub/fields/PasswordInput"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { useRevalidateOnLanguageChange } from "@/hooks/useRevalidateOnLanguageChange"
-
-import { PasswordInput } from "@/features/auth/components/PasswordInput"
 
 // The same limit as sign-up; the server checks it again. Administrators need
 // a longer one, which they pass as `minLength`.

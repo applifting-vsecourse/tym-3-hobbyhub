@@ -7,14 +7,13 @@ import { useTranslation } from "react-i18next"
 import { z } from "zod"
 
 import { AppForm } from "@/components/form/AppForm"
+import { PasswordInput } from "@/components/hobbyhub/fields/PasswordInput"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
 import { useRevalidateOnLanguageChange } from "@/hooks/useRevalidateOnLanguageChange"
-
-import { PasswordInput } from "@/features/auth/components/PasswordInput"
 
 // Built per render so validation messages follow the current language.
 const createSchema = (t: TFunction) =>
@@ -56,7 +55,7 @@ export function SignInForm({ isLoading, errorMessage, onSubmit }: SignInFormProp
       // Half-typed credentials are nothing to protect.
       isGuarded={false}
       // Room for the submit bar fixed to the bottom on phones.
-      className="space-y-4 pb-24 md:pb-0"
+      className="space-y-4 pb-action-bar md:pb-0"
     >
       {errorMessage ? (
         <Alert variant="destructive">

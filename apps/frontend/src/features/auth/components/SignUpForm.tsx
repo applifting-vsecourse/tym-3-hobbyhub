@@ -9,6 +9,7 @@ import { z } from "zod"
 
 import { ROUTES } from "@/app/routes"
 import { AppForm } from "@/components/form/AppForm"
+import { PasswordInput } from "@/components/hobbyhub/fields/PasswordInput"
 import { NicknameAvailabilityHint } from "@/components/hobbyhub/profile/NicknameAvailabilityHint"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -43,7 +44,6 @@ import {
 
 import { type GoogleRegistration } from "@/features/auth/components/GoogleButton"
 import { OrDivider } from "@/features/auth/components/OrDivider"
-import { PasswordInput } from "@/features/auth/components/PasswordInput"
 
 const GENDERS = ["MALE", "FEMALE"] as const
 

@@ -78,7 +78,7 @@ function PartnersPage() {
   return (
     <>
       <Seo title={t("partners.title")} />
-      <section className="mx-auto flex w-full max-w-column-lg flex-col px-page py-6 max-md:pb-24 md:py-12">
+      <section className="mx-auto flex w-full max-w-column-lg flex-col px-page py-6 md:py-12">
         <PartnerFinder
           gender={gender}
           onGenderChange={(next) => void navigate({ search: { gender: next }, replace: true })}

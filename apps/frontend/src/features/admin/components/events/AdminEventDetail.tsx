@@ -25,7 +25,7 @@ export function AdminEventDetail({ eventId }: { eventId: string }) {
   const location = event.location
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-2">
         <h1 className="typo-h1 text-foreground">{event.title}</h1>
         <EventBadges event={{ status: event.status, visibility: event.visibility, isHidden }} />

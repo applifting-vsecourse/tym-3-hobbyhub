@@ -24,7 +24,7 @@ export function AdminReportDetail({ reportId }: { reportId: string }) {
   const report = query.data
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-2">
         <h1 className="typo-h1 text-foreground">
           {t(`admin.reports.detailTitle.${report.target.type}`, { name: report.target.name })}
