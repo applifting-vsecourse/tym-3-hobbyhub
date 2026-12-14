@@ -7,7 +7,11 @@ import { renderWithRouter } from "@/test/renderWithRouter"
 import { administratorsQueryOptions } from "@/features/admin/api/adminQueryOptions"
 import type { Administrator } from "@/features/admin/api/adminSchemas"
 import { auditLogQueryOptions } from "@/features/admin/api/auditLogQueryOptions"
-import type { AuditLogEntry, AuditLogFilter } from "@/features/admin/api/auditLogSchemas"
+import {
+  auditLogPageSchema,
+  type AuditLogEntry,
+  type AuditLogFilter,
+} from "@/features/admin/api/auditLogSchemas"
 import { AdminAuditLog } from "@/features/admin/components/AdminAuditLog"
 
 vi.mock("@/features/admin/lib/admin-api", () => ({ adminApi: { get: vi.fn() } }))
@@ -60,7 +64,7 @@ const renderLog = async (
   return { onChange, user: userEvent.setup() }
 }
 
-// #70, ADR-0010.
+// ADR-0010.
 describe("AdminAuditLog", () => {
   it("shows who did what to which target, with the reason", async () => {
     await renderLog({
@@ -88,6 +92,28 @@ describe("AdminAuditLog", () => {
       "/admin/administrators",
     )
     expect(table.getByText("Karel")).toBeInTheDocument()
+    expect(table.getByText("Petr")).toBeInTheDocument()
+  })
+
+  it("shows a colleague's MFA reset as the server sends it", async () => {
+    const page = auditLogPageSchema.parse({
+      items: [
+        {
+          id: "l3",
+          createdAt: "2030-01-01T10:00:00.000Z",
+          admin: { id: "a1", name: "Jana" },
+          action: "ADMINISTRATOR_MFA_RESET",
+          targetType: "ADMINISTRATOR",
+          targetId: "a2",
+          description: "Petr",
+        },
+      ],
+      total: 1,
+    })
+    await renderLog(page)
+
+    const table = within(screen.getByRole("table", { name: "Záznam zásahů" }))
+    expect(table.getByText("Zrušení dvoufázového ověření správci")).toBeInTheDocument()
     expect(table.getByText("Petr")).toBeInTheDocument()
   })
 

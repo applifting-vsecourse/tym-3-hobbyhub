@@ -324,7 +324,7 @@ Uživatel nahlásí akci nebo jiného uživatele a správce nahlášení vyřizu
 
 ## Záznam zásahů správců
 
-Každý zásah správce se zapisuje do audit logu: kdo, kdy a co změnil ([#70][70], [ADR-0010](../adr/adr-0010.md)). Zapisuje se skrytí a obnovení akce, blokace dvojice a její zrušení, kroky nahlášení a správa správců (pozvání, nová pozvánka, odebrání a vrácení přístupu). Uživatelé ani návštěvníci do něj nevidí.
+Každý zásah správce se zapisuje do audit logu: kdo, kdy a co změnil ([#70][70], [ADR-0010](../adr/adr-0010.md)). Zapisuje se skrytí a obnovení akce, blokace dvojice a její zrušení, kroky nahlášení a správa správců (pozvání, nová pozvánka, odebrání a vrácení přístupu, zrušení dvoufázového ověření). Uživatelé ani návštěvníci do něj nevidí.
 
 | Pole                                                      | Kdokoli v aplikaci | Superadmin | Zdroj                                     |
 | --------------------------------------------------------- | ------------------ | ---------- | ----------------------------------------- |

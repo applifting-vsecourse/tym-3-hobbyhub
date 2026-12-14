@@ -1,7 +1,8 @@
 import { z } from "zod"
 
-// #70, ADR-0010: the administrators' interventions, as the server's
-// AUDIT_ACTIONS and AUDIT_TARGET_TYPES name them.
+// ADR-0010: the administrators' interventions, as the server's AUDIT_ACTIONS
+// and AUDIT_TARGET_TYPES name them. One missing here fails the whole page, so
+// the backend's audit-log-sync.spec.ts reads this file and compares the lists.
 
 export const auditActionSchema = z.enum([
   "EVENT_HIDDEN",
@@ -15,6 +16,7 @@ export const auditActionSchema = z.enum([
   "ADMINISTRATOR_INVITATION_RESENT",
   "ADMINISTRATOR_DEACTIVATED",
   "ADMINISTRATOR_REACTIVATED",
+  "ADMINISTRATOR_MFA_RESET",
 ])
 export type AuditAction = z.infer<typeof auditActionSchema>
 
