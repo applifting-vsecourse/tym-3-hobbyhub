@@ -1,6 +1,6 @@
 import { api } from "@/lib/api-client"
+import { isRefusedFor } from "@/lib/apiError"
 import { rethrowEmailNotVerified } from "@/lib/emailNotVerified"
-import { isRefusedFor } from "@/lib/refusal"
 
 import { eventSchema, type CreateEventInput, type Event } from "@/features/event/api/eventSchemas"
 

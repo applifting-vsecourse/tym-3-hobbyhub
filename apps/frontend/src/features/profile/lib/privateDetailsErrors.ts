@@ -1,4 +1,4 @@
-import { HTTPError } from "@/lib/api-client"
+import { errorCodesOf } from "@/lib/apiError"
 import { BIRTH_YEAR_MESSAGES } from "@/lib/birthYear"
 
 /** A field of the private details the server refused, and why (a translation key). */
@@ -21,12 +21,7 @@ const FIELD_OF_CODE: Record<string, PrivateDetailsError> = {
  * for any other failure (no connection, a server error, another 400).
  */
 export function privateDetailsErrorsOf(error: unknown): PrivateDetailsError[] {
-  if (!(error instanceof HTTPError) || error.response.status !== 400) return []
-  const data: unknown = error.data
-  const message =
-    data !== null && typeof data === "object" && "message" in data ? data.message : undefined
-  const codes = Array.isArray(message) ? message : [message]
-  return codes.flatMap((code) =>
-    typeof code === "string" && code in FIELD_OF_CODE ? [FIELD_OF_CODE[code]!] : [],
+  return errorCodesOf(error).flatMap((code) =>
+    code in FIELD_OF_CODE ? [FIELD_OF_CODE[code]!] : [],
   )
 }

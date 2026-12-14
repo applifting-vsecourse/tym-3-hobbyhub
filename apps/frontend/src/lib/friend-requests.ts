@@ -1,6 +1,7 @@
 import type { ParseKeys } from "i18next"
 
-import { api, HTTPError } from "@/lib/api-client"
+import { api } from "@/lib/api-client"
+import { isRefusedFor } from "@/lib/apiError"
 
 // Deciding a friend request, shared by the friendship feature (the tab
 // „Žádosti“, the profile) and the notification feature (the bell). Lives in
@@ -62,7 +63,7 @@ export async function decideFriendRequest(
   try {
     await api.post(`friends/requests/${encodeURIComponent(senderId)}/${decision}`)
   } catch (error) {
-    if (error instanceof HTTPError && error.response.status === 409) {
+    if (isRefusedFor(error, "NO_PENDING_REQUEST")) {
       throw new StaleFriendRequestError()
     }
     throw error
@@ -89,7 +90,7 @@ export function friendRequestDecisionErrorKey(
   error: unknown,
 ): (typeof FRIEND_REQUEST_DECISION_MESSAGES)[keyof typeof FRIEND_REQUEST_DECISION_MESSAGES] {
   if (error instanceof StaleFriendRequestError) return FRIEND_REQUEST_DECISION_MESSAGES.stale
-  return error instanceof HTTPError && error.response.status === 404
+  return isRefusedFor(error, "NOT_FOUND")
     ? FRIEND_REQUEST_DECISION_MESSAGES.unavailable
     : FRIEND_REQUEST_DECISION_MESSAGES.failed
 }

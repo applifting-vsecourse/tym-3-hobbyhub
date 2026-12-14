@@ -24,15 +24,10 @@ import {
 } from '@/modules/friendship/repositories/friendship.repository';
 import { NotificationsService } from '@/modules/notification/services/notifications.service';
 import { Identity } from '@/shared/auth/domain/identity';
+import { apiError } from '@/shared/http/api-error';
 import { PremiumStatus } from '@/shared/premium/premium-status';
 import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
-import {
-  BadRequestException,
-  ConflictException,
-  ForbiddenException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
 
 /** A request just sent, and whether its recipient is to be told. */
 export type SentFriendRequest = {
@@ -156,7 +151,8 @@ export class FriendshipService {
     recipientId: string,
   ): Promise<SentFriendRequest> {
     const violations = friendRequestViolations(sender.id, recipientId);
-    if (violations.length > 0) throw new BadRequestException(violations);
+    if (violations.length > 0)
+      throw apiError(HttpStatus.BAD_REQUEST, violations);
     // Independent reads, at once; the answers keep their order below.
     const [isSenderActive, isReachable, blocked, isFriend, pendingRequest] =
       await Promise.all([
@@ -171,12 +167,14 @@ export class FriendshipService {
       ]);
     // ADR-0026: only an active account asks; a restricted one may still be
     // found and accept requests.
-    if (!isSenderActive) throw new ForbiddenException(['SENDER_NOT_ACTIVE']);
+    if (!isSenderActive)
+      throw apiError(HttpStatus.FORBIDDEN, ['SENDER_NOT_ACTIVE']);
     if (!isReachable || blocked.includes(recipientId)) {
       throw new NotFoundException('User not found');
     }
-    if (isFriend) throw new ConflictException(['ALREADY_FRIENDS']);
-    if (pendingRequest) throw new ConflictException(['REQUEST_PENDING']);
+    if (isFriend) throw apiError(HttpStatus.CONFLICT, ['ALREADY_FRIENDS']);
+    if (pendingRequest)
+      throw apiError(HttpStatus.CONFLICT, ['REQUEST_PENDING']);
     const earlierInWindow = await this.friendshipRepository.countRequestsSince(
       sender.id,
       recipientId,
@@ -191,7 +189,7 @@ export class FriendshipService {
     } catch (error) {
       // Both sent at the same moment: the database let only one through.
       if (error instanceof PendingRequestExistsError) {
-        throw new ConflictException(['REQUEST_PENDING']);
+        throw apiError(HttpStatus.CONFLICT, ['REQUEST_PENDING']);
       }
       throw error;
     }
@@ -220,13 +218,15 @@ export class FriendshipService {
     recipientId: string,
   ): Promise<FriendRelation> {
     const violations = friendRequestViolations(sender.id, recipientId);
-    if (violations.length > 0) throw new BadRequestException(violations);
+    if (violations.length > 0)
+      throw apiError(HttpStatus.BAD_REQUEST, violations);
     const withdrawnId = await this.friendshipRepository.withdrawPendingRequest(
       sender.id,
       recipientId,
       new Date(),
     );
-    if (!withdrawnId) throw new ConflictException(['NO_PENDING_REQUEST']);
+    if (!withdrawnId)
+      throw apiError(HttpStatus.CONFLICT, ['NO_PENDING_REQUEST']);
     await this.notifications.removeFriendRequestNotifications({
       id: withdrawnId,
     });
@@ -284,7 +284,7 @@ export class FriendshipService {
       recipient.id,
       new Date(),
     );
-    if (!requestId) throw new ConflictException(['NO_PENDING_REQUEST']);
+    if (!requestId) throw apiError(HttpStatus.CONFLICT, ['NO_PENDING_REQUEST']);
     // Independent, so at once; neither throws (NotificationsService).
     await Promise.all([
       this.notifications.markFriendRequestNotificationRead(recipient, {
@@ -314,7 +314,7 @@ export class FriendshipService {
       recipient.id,
       new Date(),
     );
-    if (!requestId) throw new ConflictException(['NO_PENDING_REQUEST']);
+    if (!requestId) throw apiError(HttpStatus.CONFLICT, ['NO_PENDING_REQUEST']);
     await this.notifications.markFriendRequestNotificationRead(recipient, {
       id: requestId,
     });
@@ -326,7 +326,8 @@ export class FriendshipService {
     senderId: string,
   ): Promise<void> {
     const violations = friendRequestViolations(senderId, recipient.id);
-    if (violations.length > 0) throw new BadRequestException(violations);
+    if (violations.length > 0)
+      throw apiError(HttpStatus.BAD_REQUEST, violations);
     // Like sending, nothing passes between a blocked pair, and the
     // answer is the one of an unknown account.
     const [isReachable, blocked] = await Promise.all([
@@ -400,7 +401,8 @@ export class FriendshipService {
     friendId: string,
   ): Promise<FriendRelation> {
     const violations = friendRemovalViolations(user.id, friendId);
-    if (violations.length > 0) throw new BadRequestException(violations);
+    if (violations.length > 0)
+      throw apiError(HttpStatus.BAD_REQUEST, violations);
     await this.friendshipRepository.removeFriendship(user.id, friendId);
     return 'none';
   }

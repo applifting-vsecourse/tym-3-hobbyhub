@@ -26,14 +26,13 @@ import { isAccountClosed } from '@/modules/subscription/domain/subscription';
 import { SubscriptionRefundsService } from '@/modules/subscription/services/subscription-refunds.service';
 import { Identity } from '@/shared/auth/domain/identity';
 import { Config } from '@/shared/config/config.service';
+import { apiError } from '@/shared/http/api-error';
 import { PaymentGateway } from '@/shared/payment-gateway/payment-gateway';
 import { PremiumStatus } from '@/shared/premium/premium-status';
 import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
 import {
-  BadRequestException,
-  ConflictException,
-  ForbiddenException,
   HttpException,
+  HttpStatus,
   Injectable,
   Logger,
   NotFoundException,
@@ -70,13 +69,8 @@ const PAID_VIOLATION_MESSAGES: Record<PaidPromotionViolation, string> = {
 const violationsError = <V extends string>(
   violations: V[],
   messages: Record<V, string>,
-): BadRequestException =>
-  new BadRequestException({
-    statusCode: 400,
-    error: 'Bad Request',
-    message: violations.map((violation) => messages[violation]),
-    violations,
-  });
+): HttpException =>
+  apiError(HttpStatus.BAD_REQUEST, violations, { messages: messages });
 
 type Period = { start: Date; end: Date };
 
@@ -142,7 +136,9 @@ export class EventPromotionsService {
       const { violations } = await this.getState(user, eventId, now);
       throw violations.length > 0
         ? violationsError(violations, VIOLATION_MESSAGES)
-        : new ConflictException('The event changed meanwhile, try again');
+        : apiError(HttpStatus.CONFLICT, ['EVENT_CHANGED'], {
+            message: 'The event changed meanwhile, try again',
+          });
     }
     await this.notifyPromoted(user, event, result.recipientIds);
     return this.stateOf(user, event, audience, period, now);
@@ -161,7 +157,9 @@ export class EventPromotionsService {
     // The guard checks only the session; a blocked or deleted account must
     // not start paying while it lives (ADR-0032).
     if (isAccountClosed(await this.repository.findAccountStatus(user.id))) {
-      throw new BadRequestException('The account is closed');
+      throw apiError(HttpStatus.BAD_REQUEST, ['ACCOUNT_CLOSED'], {
+        message: 'The account is closed',
+      });
     }
     const { event, audience, period } = await this.load(user, eventId, now);
     const { paid } = await this.stateOf(user, event, audience, period, now);
@@ -205,7 +203,9 @@ export class EventPromotionsService {
   ): Promise<PromotionCheckoutCompletion> {
     const result = await this.gateway.verifyCheckoutResult(token);
     if (!result) {
-      throw new BadRequestException('The payment result is not valid');
+      throw apiError(HttpStatus.BAD_REQUEST, ['PAYMENT_RESULT_INVALID'], {
+        message: 'The payment result is not valid',
+      });
     }
     const payment = await this.repository.findPromotionPayment(
       result.reference,
@@ -300,7 +300,9 @@ export class EventPromotionsService {
   private async paidPeriodOf(user: Identity, now: Date): Promise<Period> {
     const period = await this.premium.paidPeriodAt(user.id, now);
     if (!period) {
-      throw new ForbiddenException('Promoting an event needs premium');
+      throw apiError(HttpStatus.FORBIDDEN, ['PREMIUM_REQUIRED'], {
+        message: 'Promoting an event needs premium',
+      });
     }
     return period;
   }

@@ -8,11 +8,11 @@ import { ROUTES } from "@/app/routes"
 import { StatusBadge } from "@/components/hobbyhub/StatusBadge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
+import { errorCodesOf } from "@/lib/apiError"
 
 import {
   acceptGroupInvitation,
   declineGroupInvitation,
-  refusalOf,
   type MyGroupInvitation,
 } from "@/features/group/api/groupInvitation"
 import { groupKeys } from "@/features/group/api/groupKeys"
@@ -52,7 +52,9 @@ export function GroupInvitationPanel({
   const refresh = () => queryClient.invalidateQueries({ queryKey: groupKeys.all() })
 
   const onError = (error: unknown) => {
-    const refusal = refusalOf(error)?.find((code) => (REFUSALS as readonly string[]).includes(code))
+    const refusal = errorCodesOf(error).find((code) =>
+      (REFUSALS as readonly string[]).includes(code),
+    )
     toast.error(
       refusal
         ? t(`groups.invitation.answer.refused.${refusal}`)

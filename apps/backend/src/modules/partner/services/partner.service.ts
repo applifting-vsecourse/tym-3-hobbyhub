@@ -24,11 +24,12 @@ import {
 } from '@/modules/partner/repositories/partner.repository';
 import { Identity } from '@/shared/auth/domain/identity';
 import { Gender } from '@/shared/auth/registration/registration';
+import { apiError } from '@/shared/http/api-error';
 import { PremiumStatus } from '@/shared/premium/premium-status';
 import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
 import {
-  BadRequestException,
-  ConflictException,
+  HttpException,
+  HttpStatus,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -39,12 +40,9 @@ const VIOLATION_MESSAGES: Record<PartnerViolation, string> = {
   GENDER_NOT_SHOWN: 'Filtering by gender needs showing your own',
 };
 
-const violationsError = (violations: PartnerViolation[]): BadRequestException =>
-  new BadRequestException({
-    statusCode: 400,
-    error: 'Bad Request',
-    message: violations.map((violation) => VIOLATION_MESSAGES[violation]),
-    violations,
+const violationsError = (violations: PartnerViolation[]): HttpException =>
+  apiError(HttpStatus.BAD_REQUEST, violations, {
+    messages: VIOLATION_MESSAGES,
   });
 
 /** The deck and what goes with it, in one answer. */
@@ -127,7 +125,7 @@ export class PartnerService {
     const row = await this.loadUser(user);
     const home = row.home;
     if (!row.partnerSearchEnabledAt || !home) {
-      throw new ConflictException(['PARTNER_SEARCH_OFF']);
+      throw apiError(HttpStatus.CONFLICT, ['PARTNER_SEARCH_OFF']);
     }
     const isPremium = await this.premium.isPremium(user.id, now);
     const dayStart = pragueDayStartOf(now);

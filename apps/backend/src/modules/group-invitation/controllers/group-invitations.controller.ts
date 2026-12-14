@@ -2,8 +2,8 @@ import { GroupInvitationsService } from '@/modules/group-invitation/services/gro
 import { User } from '@/shared/auth/decorators/user.decorator';
 import { Identity } from '@/shared/auth/domain/identity';
 import { AuthenticatedUserGuard } from '@/shared/auth/guards/authenticated-user.guard';
+import { apiError } from '@/shared/http/api-error';
 import {
-  BadRequestException,
   Body,
   Controller,
   Get,
@@ -67,7 +67,9 @@ export class GroupInvitationsController {
     @Body() body: InviteToGroupDto,
   ): Promise<void> {
     if (body.userId !== undefined && body.email !== undefined) {
-      throw new BadRequestException(['Give either userId or email, not both']);
+      throw apiError(HttpStatus.BAD_REQUEST, ['USER_ID_OR_EMAIL'], {
+        message: 'Give either userId or email, not both',
+      });
     }
     await this.service.invite(
       user,

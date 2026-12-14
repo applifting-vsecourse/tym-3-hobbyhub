@@ -3,6 +3,7 @@ import { screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest"
 
+import { apiErrorBody } from "@/test/apiError"
 import { renderWithRouter } from "@/test/renderWithRouter"
 
 import type { ReportTarget } from "@/features/report/api/reportSchemas"
@@ -113,13 +114,7 @@ describe("ReportAction", () => {
   })
 
   it("says when the reporter has reported this already", async () => {
-    server(
-      json(409, {
-        statusCode: 409,
-        message: ["You have an open report about this already"],
-        violations: ["ALREADY_REPORTED"],
-      }),
-    )
+    server(json(409, apiErrorBody(["ALREADY_REPORTED"], { status: 409 })))
     const user = userEvent.setup()
     await renderAction({ type: "USER", id: "u2" }, "Petr")
 
@@ -133,7 +128,7 @@ describe("ReportAction", () => {
   })
 
   it("says when the target is gone", async () => {
-    server(json(404, { statusCode: 404, message: "User not found" }))
+    server(json(404, apiErrorBody(["NOT_FOUND"], { status: 404 })))
     const user = userEvent.setup()
     await renderAction({ type: "USER", id: "u2" }, "Petr")
 

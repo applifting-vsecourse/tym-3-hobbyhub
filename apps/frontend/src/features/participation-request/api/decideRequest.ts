@@ -1,7 +1,8 @@
-import { api, HTTPError } from "@/lib/api-client"
+import { api } from "@/lib/api-client"
+import { refusalOf } from "@/lib/apiError"
 
 import {
-  decisionRefusalSchema,
+  decisionRuleViolationSchema,
   participationRequestSchema,
   type DecisionRuleViolation,
   type ParticipationRequest,
@@ -22,12 +23,8 @@ async function decide(path: string, message?: string): Promise<ParticipationRequ
   try {
     return participationRequestSchema.parse(await api.post(path, { json: { message } }).json())
   } catch (error) {
-    // ky has already read the body into `error.data`; the response itself can
-    // no longer be read.
-    if (error instanceof HTTPError && error.response.status === 400) {
-      const refusal = decisionRefusalSchema.safeParse(error.data)
-      if (refusal.success) throw new DecisionRefusedError(refusal.data.violations)
-    }
+    const violations = refusalOf(error, decisionRuleViolationSchema)
+    if (violations) throw new DecisionRefusedError(violations)
     throw error
   }
 }

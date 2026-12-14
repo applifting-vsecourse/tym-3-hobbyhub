@@ -33,11 +33,11 @@ import {
 } from '@/shared/admin-auth/domain/administration';
 import { Identity } from '@/shared/auth/domain/identity';
 import { emailNotVerifiedException } from '@/shared/auth/errors/email-not-verified.exception';
+import { apiError } from '@/shared/http/api-error';
 import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
 import {
-  BadRequestException,
-  ConflictException,
-  ForbiddenException,
+  HttpException,
+  HttpStatus,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -45,11 +45,15 @@ import {
 const targetNotMemberException = (): NotFoundException =>
   new NotFoundException('The user is not a member of this group');
 
-const rolesChangedException = (): ConflictException =>
-  new ConflictException('The roles in the group changed meanwhile, try again');
+const rolesChangedException = (): HttpException =>
+  apiError(HttpStatus.CONFLICT, ['ROLES_CHANGED'], {
+    message: 'The roles in the group changed meanwhile, try again',
+  });
 
-const notAllowedException = (): ForbiddenException =>
-  new ForbiddenException('Your role in the group does not allow this');
+const notAllowedException = (): HttpException =>
+  apiError(HttpStatus.FORBIDDEN, ['NOT_ALLOWED'], {
+    message: 'Your role in the group does not allow this',
+  });
 
 @Injectable()
 export class GroupsService {
@@ -66,9 +70,9 @@ export class GroupsService {
       throw emailNotVerifiedException('founding a group');
     }
     if (!(await this.activitiesService.isAvailable(data.activityId))) {
-      throw new BadRequestException(
-        'Activity does not exist or is no longer offered',
-      );
+      throw apiError(HttpStatus.BAD_REQUEST, ['ACTIVITY_NOT_AVAILABLE'], {
+        message: 'Activity does not exist or is no longer offered',
+      });
     }
     return this.groupRepository.createGroupWithOwner({
       ...data,
@@ -88,20 +92,23 @@ export class GroupsService {
     await this.assertManagedGroup(groupId, user);
     const nulled = groupRequiredFieldsSetToNull(data);
     if (nulled.length > 0) {
-      throw new BadRequestException(`${nulled.join(', ')} cannot be removed`);
+      throw apiError(HttpStatus.BAD_REQUEST, ['REQUIRED_FIELD_REMOVED'], {
+        message: `${nulled.join(', ')} cannot be removed`,
+        details: { fields: nulled },
+      });
     }
     if (groupPlaceViolations(data).length > 0) {
-      throw new BadRequestException(
-        'The place needs its name and both coordinates together',
-      );
+      throw apiError(HttpStatus.BAD_REQUEST, ['PLACE_INCOMPLETE'], {
+        message: 'The place needs its name and both coordinates together',
+      });
     }
     if (
       data.activityId !== undefined &&
       !(await this.activitiesService.isAvailable(data.activityId))
     ) {
-      throw new BadRequestException(
-        'Activity does not exist or is no longer offered',
-      );
+      throw apiError(HttpStatus.BAD_REQUEST, ['ACTIVITY_NOT_AVAILABLE'], {
+        message: 'Activity does not exist or is no longer offered',
+      });
     }
     const group = await this.groupRepository.updateGroup(groupId, data);
     if (!group) throw new NotFoundException('Group not found');
@@ -326,9 +333,9 @@ export class GroupsService {
       action,
     );
     if (violations.includes('ACTING_ON_SELF')) {
-      throw new BadRequestException(
-        'Use leaving the group to act on your own membership',
-      );
+      throw apiError(HttpStatus.BAD_REQUEST, ['ACTING_ON_SELF'], {
+        message: 'Use leaving the group to act on your own membership',
+      });
     }
     if (violations.includes('NOT_ALLOWED')) throw notAllowedException();
     return targetRole;
@@ -342,7 +349,9 @@ export class GroupsService {
     if (!role)
       throw new NotFoundException('You are not a member of this group');
     if (role === 'OWNER') {
-      throw new BadRequestException('The owner cannot leave the group');
+      throw apiError(HttpStatus.BAD_REQUEST, ['OWNER_CANNOT_LEAVE'], {
+        message: 'The owner cannot leave the group',
+      });
     }
     // Whoever became the owner since the check is not deleted.
     const left = await this.groupRepository.removeMember(groupId, userId, {

@@ -135,19 +135,6 @@ export const participantPageSchema = z.object({
   total: z.number(),
 })
 
-// The body of a refused request (400); a broken message has no `violations`.
-export const refusalSchema = z.object({
-  violations: z.array(joinRuleViolationSchema),
-})
-
-export const decisionRefusalSchema = z.object({
-  violations: z.array(decisionRuleViolationSchema),
-})
-
-export const cancelRefusalSchema = z.object({
-  violations: z.array(cancelRuleViolationSchema),
-})
-
 export type RequestStatus = z.infer<typeof requestStatusSchema>
 export type JoinRuleViolation = z.infer<typeof joinRuleViolationSchema>
 export type DecisionRuleViolation = z.infer<typeof decisionRuleViolationSchema>

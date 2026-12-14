@@ -1,4 +1,4 @@
-import { isRefusedFor } from "@/lib/refusal"
+import { isRefusedFor } from "@/lib/apiError"
 
 /** The server refuses until the person's e-mail is verified. */
 export class EmailNotVerifiedError extends Error {

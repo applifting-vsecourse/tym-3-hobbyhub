@@ -46,9 +46,7 @@ export const toppingOverviewSchema = z.object({
 
 export type ToppingOverview = z.infer<typeof toppingOverviewSchema>
 
-export const toppingRefusalSchema = z.object({
-  violations: z.array(z.enum(TOPPING_VIOLATIONS)).min(1),
-})
+export const toppingViolationSchema = z.enum(TOPPING_VIOLATIONS)
 
 /** ADR-0038: the gateway's page to pay for one more topping on. */
 export const toppingCheckoutSchema = z.object({ redirectUrl: z.string() })

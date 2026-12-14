@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { HTTPError } from "@/lib/api-client"
+import { apiErrorBody } from "@/test/apiError"
 
 import {
   approveRequest,
@@ -69,13 +70,7 @@ describe("decideRequest", () => {
   })
 
   it("reads why the server refused from the body ky has already parsed", async () => {
-    failWith(
-      httpError(400, {
-        statusCode: 400,
-        message: ["The applicant already has a seat at this event"],
-        violations: ["APPLICANT_HAS_SEAT"],
-      }),
-    )
+    failWith(httpError(400, apiErrorBody(["APPLICANT_HAS_SEAT"])))
 
     const error = await approveRequest({ eventId: "e1", requestId: "r1" }).catch(
       (caught: unknown) => caught,
@@ -86,7 +81,7 @@ describe("decideRequest", () => {
   })
 
   it("passes other failures on as they are", async () => {
-    const broken = httpError(400, { message: ["message must be shorter"] })
+    const broken = httpError(400, apiErrorBody(["VALIDATION_FAILED"]))
     failWith(broken)
 
     await expect(rejectRequest({ eventId: "e1", requestId: "r1" })).rejects.toBe(broken)

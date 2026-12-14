@@ -307,7 +307,7 @@ describe('ProfileService', () => {
         repository.isNicknameTaken.mockResolvedValue(true);
         await expect(
           refusal(service.updatePublic(user, { name: 'BreadCritic' }, now)),
-        ).resolves.toMatchObject({ message: ['NICKNAME_TAKEN'] });
+        ).resolves.toMatchObject({ violations: ['NICKNAME_TAKEN'] });
         expect(repository.updatePublic).not.toHaveBeenCalled();
       });
 
@@ -317,7 +317,7 @@ describe('ProfileService', () => {
         repository.updatePublic.mockResolvedValue('NICKNAME_TAKEN');
         await expect(
           refusal(service.updatePublic(user, { name: 'BreadCritic' }, now)),
-        ).resolves.toMatchObject({ message: ['NICKNAME_TAKEN'] });
+        ).resolves.toMatchObject({ violations: ['NICKNAME_TAKEN'] });
       });
 
       it('refuses it when another request changed it between the check and the save', async () => {
@@ -326,7 +326,7 @@ describe('ProfileService', () => {
         repository.updatePublic.mockResolvedValue('NICKNAME_CHANGE_TOO_SOON');
         await expect(
           refusal(service.updatePublic(user, { name: 'KacenkaJana' }, now)),
-        ).resolves.toMatchObject({ message: ['NICKNAME_CHANGE_TOO_SOON'] });
+        ).resolves.toMatchObject({ violations: ['NICKNAME_CHANGE_TOO_SOON'] });
       });
 
       it.each([
@@ -336,7 +336,7 @@ describe('ProfileService', () => {
         const { service, repository } = setup();
         await expect(
           refusal(service.updatePublic(user, { name }, now)),
-        ).resolves.toMatchObject({ message: [code] });
+        ).resolves.toMatchObject({ violations: [code] });
         expect(repository.updatePublic).not.toHaveBeenCalled();
       });
 
@@ -347,7 +347,7 @@ describe('ProfileService', () => {
         repository.isNicknameTaken.mockResolvedValue(false);
         await expect(
           refusal(service.updatePublic(user, { name: 'KacenkaJana' }, now)),
-        ).resolves.toMatchObject({ message: ['NICKNAME_CHANGE_TOO_SOON'] });
+        ).resolves.toMatchObject({ violations: ['NICKNAME_CHANGE_TOO_SOON'] });
         expect(repository.updatePublic).not.toHaveBeenCalled();
       });
 

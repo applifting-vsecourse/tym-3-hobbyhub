@@ -41,10 +41,9 @@ export const sentEventMessageSchema = z.object({
   nextAllowedAt: z.coerce.date().nullable(),
 })
 
-/** The body of a 400 the page can explain; a malformed body has no `violations`. */
-export const eventMessageRefusalSchema = z.object({
-  violations: z.array(eventMessageViolationSchema),
-  nextAllowedAt: z.coerce.date().optional(),
+/** `details` of a refusal over the limit: when the next message may go. */
+export const eventMessageRefusalDetailsSchema = z.object({
+  nextAllowedAt: z.coerce.date(),
 })
 
 export type EventMessageViolation = z.infer<typeof eventMessageViolationSchema>

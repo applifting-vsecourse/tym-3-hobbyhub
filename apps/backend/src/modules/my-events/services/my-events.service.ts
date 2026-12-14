@@ -18,12 +18,16 @@ import {
 import { ParticipationRequestsService } from '@/modules/participation-request/services/participation-requests.service';
 import { RatingsService } from '@/modules/rating/services/ratings.service';
 import { Identity } from '@/shared/auth/domain/identity';
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { apiError } from '@/shared/http/api-error';
+import { HttpStatus, Injectable } from '@nestjs/common';
 
 // The same rule between fields as the public list.
 const assertValidFilter = (filter: EventFilter): void => {
-  if (eventListFilterViolations(filter).length > 0) {
-    throw new BadRequestException('dateFrom must not be after dateTo');
+  const violations = eventListFilterViolations(filter);
+  if (violations.length > 0) {
+    throw apiError(HttpStatus.BAD_REQUEST, violations, {
+      message: 'dateFrom must not be after dateTo',
+    });
   }
 };
 

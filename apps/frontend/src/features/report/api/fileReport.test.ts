@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { HTTPError } from "@/lib/api-client"
+import { apiErrorBody } from "@/test/apiError"
 
 import { fileReport, ReportRefusedError } from "@/features/report/api/fileReport"
 
@@ -61,12 +62,7 @@ describe("fileReport", () => {
   })
 
   it("says the reporter has an open report about the target already", async () => {
-    respond(409, {
-      statusCode: 409,
-      error: "Conflict",
-      message: ["You have an open report about this already"],
-      violations: ["ALREADY_REPORTED"],
-    })
+    respond(409, apiErrorBody(["ALREADY_REPORTED"], { status: 409 }))
 
     const error = await failure(fileReport(input))
 
@@ -75,12 +71,7 @@ describe("fileReport", () => {
   })
 
   it("says why the server refused the report", async () => {
-    respond(400, {
-      statusCode: 400,
-      error: "Bad Request",
-      message: ["An organizer cannot report their own event"],
-      violations: ["OWN_EVENT"],
-    })
+    respond(400, apiErrorBody(["OWN_EVENT"]))
 
     const error = await failure(fileReport({ ...input, target: { type: "EVENT", id: "e1" } }))
 
@@ -88,7 +79,7 @@ describe("fileReport", () => {
   })
 
   it("passes on a target that does not exist for the reporter", async () => {
-    respond(404, { statusCode: 404, message: "User not found" })
+    respond(404, apiErrorBody(["NOT_FOUND"], { status: 404 }))
 
     const error = await failure(fileReport(input))
 

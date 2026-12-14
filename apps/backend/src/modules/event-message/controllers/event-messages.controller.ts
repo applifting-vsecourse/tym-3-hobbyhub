@@ -64,7 +64,7 @@ export class EventMessagesController {
   @ApiResponse({
     status: 400,
     description:
-      'Invalid body, or no message can go now; `violations` says why and `nextAllowedAt` when the limit is reached',
+      'Invalid body, or no message can go now; `violations` says why and `details.nextAllowedAt` when the limit is reached',
   })
   async send(
     @User() user: Identity,

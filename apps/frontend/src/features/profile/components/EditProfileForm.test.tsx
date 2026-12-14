@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { HTTPError } from "@/lib/api-client"
+import { apiErrorBody } from "@/test/apiError"
 import { renderWithRouter } from "@/test/renderWithRouter"
 
 import type { Profile } from "@/features/profile/api/profileSchemas"
@@ -188,7 +189,7 @@ describe("EditProfileForm", () => {
           new Request("http://x/api/profile"),
           {} as never,
         ),
-        { data: { message: [code], error: "Bad Request", statusCode: 400 } },
+        { data: apiErrorBody([code]) },
       )
 
     it("refuses a nickname that breaks the rules before asking the server", async () => {
@@ -331,7 +332,7 @@ describe("EditProfileForm", () => {
           new Request("http://x/api/profile/private"),
           {} as never,
         ),
-        { data: { message: ["UNDERAGE"] } },
+        { data: apiErrorBody(["UNDERAGE"]) },
       ),
     )
     await renderForm()

@@ -1,10 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { HTTPError } from "ky"
+
+import { refusalOf } from "@/lib/apiError"
 
 import { adminKeys } from "@/features/admin/api/adminKeys"
 import {
   adminReportDetailSchema,
-  reportRefusalSchema,
+  reportTransitionViolationSchema,
   type AdminReportDetail,
   type ReportTransitionViolation,
 } from "@/features/admin/api/reportSchemas"
@@ -22,11 +23,8 @@ async function withRefusal(send: () => Promise<unknown>): Promise<AdminReportDet
   try {
     return adminReportDetailSchema.parse(await send())
   } catch (error) {
-    if (error instanceof HTTPError && [400, 409].includes(error.response.status)) {
-      // ky has already read the body into `error.data`.
-      const refusal = reportRefusalSchema.safeParse(error.data)
-      if (refusal.success) throw new ReportRefusedError(refusal.data.violations)
-    }
+    const violations = refusalOf(error, reportTransitionViolationSchema)
+    if (violations) throw new ReportRefusedError(violations)
     throw error
   }
 }

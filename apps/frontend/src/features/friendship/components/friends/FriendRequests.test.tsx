@@ -1,12 +1,19 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { HTTPError } from "ky"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
+import { apiRefusal } from "@/test/apiError"
 import { renderWithRouter } from "@/test/renderWithRouter"
 
 import { FriendRequests } from "@/features/friendship/components/friends/FriendRequests"
+
+// What the server answers a decision with, by status.
+const DECISION_FAILURE = {
+  404: "NOT_FOUND",
+  409: "NO_PENDING_REQUEST",
+  500: "INTERNAL_SERVER_ERROR",
+} as const
 
 const { get, post, toast, toastError } = vi.hoisted(() => {
   const toastError = vi.fn()
@@ -34,11 +41,7 @@ const aRequest = (id: string, name: string, requestedAt: string) => ({
 // Deciding reads the answer of `post` itself (lib/friend-requests).
 const decisionFails = (status: number) =>
   post.mockRejectedValueOnce(
-    new HTTPError(
-      new Response("{}", { status }),
-      new Request("http://x/api/friends/requests/u-r1/accept"),
-      {} as never,
-    ),
+    apiRefusal([DECISION_FAILURE[status as keyof typeof DECISION_FAILURE]], { status }),
   )
 
 type Page = { items: ReturnType<typeof aRequest>[]; total: number; nextOffset: number | null }

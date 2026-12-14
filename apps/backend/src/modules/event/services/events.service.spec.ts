@@ -1004,12 +1004,19 @@ describe('EventsService', () => {
         }),
       );
 
-      await expect(
-        service.updateEvent(organizer, 'e1', {
-          ...input(),
-          externalOccupiedSpots: 3,
-        }),
-      ).rejects.toBeInstanceOf(BadRequestException);
+      const error: unknown = await service
+        .updateEvent(organizer, 'e1', { ...input(), externalOccupiedSpots: 3 })
+        .catch((caught: unknown) => caught);
+
+      expect(error).toBeInstanceOf(BadRequestException);
+      // The codes, once each; the English only in the message.
+      expect((error as BadRequestException).getResponse()).toEqual({
+        statusCode: 400,
+        code: 'EXTERNAL_GROUPS_ABOVE_OCCUPIED',
+        violations: ['EXTERNAL_GROUPS_ABOVE_OCCUPIED'],
+        message:
+          'externalGroups must not hold more people than externalOccupiedSpots',
+      });
       expect(repository.updateEvent).not.toHaveBeenCalled();
     });
 

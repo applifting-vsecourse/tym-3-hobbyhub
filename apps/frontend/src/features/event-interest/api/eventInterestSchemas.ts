@@ -42,7 +42,4 @@ export const eventInterestStateSchema = z.object({
   watchViolations: z.array(watchRuleViolationSchema),
 })
 
-/** A refused start of watching: the codes say why. */
-export const watchRefusalSchema = z.object({ violations: z.array(watchRuleViolationSchema) })
-
 export type EventInterestState = z.infer<typeof eventInterestStateSchema>

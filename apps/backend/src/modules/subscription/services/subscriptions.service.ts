@@ -20,12 +20,13 @@ import { SubscriptionRepository } from '@/modules/subscription/repositories/subs
 import { SubscriptionRefundsService } from '@/modules/subscription/services/subscription-refunds.service';
 import { Identity } from '@/shared/auth/domain/identity';
 import { Config } from '@/shared/config/config.service';
+import { apiError } from '@/shared/http/api-error';
 import {
   CheckoutOutcome,
   PaymentGateway,
 } from '@/shared/payment-gateway/payment-gateway';
 import {
-  BadRequestException,
+  HttpStatus,
   Injectable,
   Logger,
   NotFoundException,
@@ -41,11 +42,8 @@ const VIOLATION_MESSAGES: Record<SubscriptionViolation, string> = {
 
 const assertNoViolations = (violations: SubscriptionViolation[]): void => {
   if (violations.length === 0) return;
-  throw new BadRequestException({
-    statusCode: 400,
-    error: 'Bad Request',
-    message: violations.map((violation) => VIOLATION_MESSAGES[violation]),
-    violations,
+  throw apiError(HttpStatus.BAD_REQUEST, violations, {
+    messages: VIOLATION_MESSAGES,
   });
 };
 
@@ -196,7 +194,9 @@ export class SubscriptionsService {
   > {
     const result = await this.gateway.verifyCheckoutResult(token);
     if (!result) {
-      throw new BadRequestException('The payment result is not valid');
+      throw apiError(HttpStatus.BAD_REQUEST, ['PAYMENT_RESULT_INVALID'], {
+        message: 'The payment result is not valid',
+      });
     }
     const payment = await this.repository.findPayment(result.reference);
     // Someone else's payment does not exist for the user.

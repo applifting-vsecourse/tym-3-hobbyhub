@@ -11,8 +11,10 @@ import {
 import { UserBlockRepository } from '@/modules/user-block/repositories/user-block.repository';
 import { AdminIdentity } from '@/shared/admin-auth/domain/administrator';
 import { Identity } from '@/shared/auth/domain/identity';
+import { apiError } from '@/shared/http/api-error';
 import {
-  BadRequestException,
+  HttpException,
+  HttpStatus,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -23,14 +25,9 @@ const VIOLATION_MESSAGES: Record<UserBlockViolation, string> = {
   NOT_BLOCKED: 'The two people are not blocked from each other',
 };
 
-const violationsError = (
-  violations: UserBlockViolation[],
-): BadRequestException =>
-  new BadRequestException({
-    statusCode: 400,
-    error: 'Bad Request',
-    message: violations.map((violation) => VIOLATION_MESSAGES[violation]),
-    violations,
+const violationsError = (violations: UserBlockViolation[]): HttpException =>
+  apiError(HttpStatus.BAD_REQUEST, violations, {
+    messages: VIOLATION_MESSAGES,
   });
 
 // ADR-0022: an administrator blocks two people from each other.

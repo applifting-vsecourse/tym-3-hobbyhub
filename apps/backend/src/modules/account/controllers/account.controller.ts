@@ -81,7 +81,7 @@ export class AccountController {
   @ApiResponse({
     status: 409,
     description:
-      'The only organizer of an event still to come or of a group with members; `blockers` lists them',
+      'DELETION_BLOCKED: the only organizer of an event still to come or of a group with members; `details.blockers` lists them',
   })
   @ApiResponse({ status: 429, description: 'Too many wrong passwords' })
   async delete(

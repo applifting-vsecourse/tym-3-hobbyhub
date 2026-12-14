@@ -1,5 +1,6 @@
 import { ConfigModule } from '@applifting-io/nestjs-decorated-config';
 import { Module } from '@nestjs/common';
+import { APP_FILTER } from '@nestjs/core';
 import { ScheduleModule } from '@nestjs/schedule';
 import { AccountModule } from './modules/account/account.module';
 import { ActivityModule } from './modules/activity/activity.module';
@@ -30,6 +31,7 @@ import { WelcomeModule } from './modules/welcome/welcome.module';
 import { AdminAuthModule } from './shared/admin-auth/admin-auth.module';
 import { AuthModule } from './shared/auth/auth.module';
 import { Config } from './shared/config/config.service';
+import { ApiErrorFilter } from './shared/http/api-error.filter';
 
 const imports = [
   ConfigModule.forRootAsync(Config, { validate: true }),
@@ -76,5 +78,7 @@ const imports = [
 
 @Module({
   imports,
+  // Every failure answers in one shape, see shared/http/api-error.ts.
+  providers: [{ provide: APP_FILTER, useClass: ApiErrorFilter }],
 })
 export class AppModule {}

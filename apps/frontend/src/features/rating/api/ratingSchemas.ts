@@ -100,9 +100,6 @@ export const givenRatingPageSchema = z.object({
   total: z.number(),
 })
 
-/** The body of a 400 that refuses a rating. */
-export const ratingRefusalSchema = z.object({ violations: z.array(ratingViolationSchema) })
-
 export type RatingDirection = z.infer<typeof ratingDirectionSchema>
 export type RatingViolation = z.infer<typeof ratingViolationSchema>
 export type Rating = z.infer<typeof ratingSchema>

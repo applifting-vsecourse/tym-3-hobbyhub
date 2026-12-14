@@ -1,6 +1,7 @@
 import { queryOptions } from "@tanstack/react-query"
 
-import { api, HTTPError } from "@/lib/api-client"
+import { api } from "@/lib/api-client"
+import { refusalOf } from "@/lib/apiError"
 
 import { eventToppingKeys } from "@/features/event-topping/api/eventToppingKeys"
 import {
@@ -8,7 +9,7 @@ import {
   toppingCheckoutCompletionSchema,
   toppingCheckoutSchema,
   toppingOverviewSchema,
-  toppingRefusalSchema,
+  toppingViolationSchema,
   type ToppingViolation,
 } from "@/features/event-topping/api/eventToppingSchemas"
 
@@ -28,11 +29,8 @@ const withRefusals = async <T>(request: () => Promise<T>): Promise<T> => {
   try {
     return await request()
   } catch (error) {
-    if (error instanceof HTTPError && error.response.status === 400) {
-      // ky has already read the body into `error.data`.
-      const refusal = toppingRefusalSchema.safeParse(error.data)
-      if (refusal.success) throw new ToppingRefusedError(refusal.data.violations)
-    }
+    const violations = refusalOf(error, toppingViolationSchema)
+    if (violations) throw new ToppingRefusedError(violations)
     throw error
   }
 }

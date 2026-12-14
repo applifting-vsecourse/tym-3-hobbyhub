@@ -1,8 +1,9 @@
-import { api, HTTPError } from "@/lib/api-client"
+import { api } from "@/lib/api-client"
+import { refusalOf } from "@/lib/apiError"
 
 import {
-  ratingRefusalSchema,
   ratingSchema,
+  ratingViolationSchema,
   type Rating,
   type RatingInput,
   type RatingViolation,
@@ -20,11 +21,8 @@ async function submit(path: string, { stars, comment }: RatingInput): Promise<Ra
   try {
     return ratingSchema.parse(await api.post(path, { json: { stars, comment } }).json())
   } catch (error) {
-    // ky has already read the body into `error.data`.
-    if (error instanceof HTTPError && error.response.status === 400) {
-      const refusal = ratingRefusalSchema.safeParse(error.data)
-      if (refusal.success) throw new RatingRefusedError(refusal.data.violations)
-    }
+    const violations = refusalOf(error, ratingViolationSchema)
+    if (violations) throw new RatingRefusedError(violations)
     throw error
   }
 }

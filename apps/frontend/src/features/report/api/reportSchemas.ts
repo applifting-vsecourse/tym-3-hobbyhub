@@ -36,5 +36,3 @@ export const reportViolationSchema = z.enum([
   "ALREADY_REPORTED",
 ])
 export type ReportViolation = z.infer<typeof reportViolationSchema>
-
-export const reportRefusalSchema = z.object({ violations: z.array(reportViolationSchema).min(1) })

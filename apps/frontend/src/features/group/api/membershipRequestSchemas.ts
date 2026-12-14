@@ -108,10 +108,11 @@ export const myMembershipRequestPageSchema = z.object({
   nextCursor: z.string().nullable(),
 })
 
-// The body of a refused request (400); a broken message has no `violations`.
-export const membershipRefusalSchema = z.object({
-  violations: z.array(z.union([membershipRuleViolationSchema, membershipDecisionViolationSchema])),
-})
+// Why the server refuses a request or a decision.
+export const membershipViolationSchema = z.union([
+  membershipRuleViolationSchema,
+  membershipDecisionViolationSchema,
+])
 
 export type MembershipRequest = z.infer<typeof membershipRequestSchema>
 export type MembershipRuleViolation = z.infer<typeof membershipRuleViolationSchema>
