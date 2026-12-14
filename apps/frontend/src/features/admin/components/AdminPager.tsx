@@ -12,7 +12,7 @@ type AdminPagerProps = {
   onOffsetChange: (offset: number) => void
 }
 
-/** #238: "21–40 z 57" with the previous and next page, under a list in the administration. */
+/** "21–40 z 57" with the previous and next page, under a list in the administration. */
 export function AdminPager({ offset, shown, total, onOffsetChange }: AdminPagerProps) {
   const { t } = useTranslation()
   const shownTo = Math.min(offset + shown, total)

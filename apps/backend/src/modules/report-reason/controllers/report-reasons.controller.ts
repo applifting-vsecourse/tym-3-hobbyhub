@@ -12,7 +12,7 @@ export class ReportReasonsController {
 
   @Get()
   @ApiOperation({
-    summary: 'List what an event or a user can be reported for (#240)',
+    summary: 'List what an event or a user can be reported for',
   })
   @ApiResponse({ status: 200, type: [ReportReasonResponseDto] })
   async list(): Promise<ReportReasonResponseDto[]> {

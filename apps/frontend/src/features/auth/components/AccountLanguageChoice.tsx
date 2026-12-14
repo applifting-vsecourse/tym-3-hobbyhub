@@ -7,7 +7,7 @@ import { useSaveLanguage } from "@/features/auth/hooks/useSaveLanguage"
 import { useSession } from "@/features/auth/hooks/useSession"
 
 /**
- * #262, #215: the footer's language switch. A visitor's choice stays in this browser;
+ * The footer's language switch. A visitor's choice stays in this browser;
  * a signed-in user's goes to the account, the same as from Nastavení, and the
  * app switches once it is saved.
  */

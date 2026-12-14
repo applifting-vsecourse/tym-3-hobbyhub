@@ -22,7 +22,7 @@ import { eventClock, eventDate, eventMeta } from "@/features/event/lib/eventLabe
 type GroupEventsProps = {
   groupId: string
   period: GroupEventPeriod
-  /** A non-member's past: group-only events, which are shown as blurred places only (#269). */
+  /** A non-member's past: group-only events, which are shown as blurred places only. */
   hiddenCount?: number
   events: GroupEvent[]
   /** All the events of the period, which can be more than the ones loaded. */
@@ -40,7 +40,7 @@ type GroupEventsProps = {
 }
 
 /**
- * Akce skupiny (F-07.2) on the group page: its upcoming events for everyone
+ * Akce skupiny on the group page: its upcoming events for everyone
  * who may see the group, and for its members the group-only ones and the
  * past. The period lives in the URL, so a link keeps it.
  */

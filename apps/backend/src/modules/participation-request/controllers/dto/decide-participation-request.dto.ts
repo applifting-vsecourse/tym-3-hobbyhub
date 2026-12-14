@@ -8,7 +8,7 @@ import { IsOptional, IsString } from 'class-validator';
 const trimToUndefined = ({ value }: { value: unknown }): unknown =>
   typeof value === 'string' ? value.trim() || undefined : value;
 
-// #153: approving and rejecting both take the same optional message.
+// Approving and rejecting both take the same optional message.
 export class DecideParticipationRequestDto {
   @ApiPropertyOptional({
     description:

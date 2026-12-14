@@ -11,7 +11,7 @@ import { FriendsEventRows } from "@/features/event/components/friends/FriendsEve
 import type { FriendsEventsProps } from "@/features/event/components/friends/friendsEventsProps"
 
 /**
- * Akce přátel (#226): the upcoming events my friends go to or organize,
+ * Akce přátel: the upcoming events my friends go to or organize,
  * soonest first, 10 at a time. Each once, with which of my friends are there.
  */
 export function FriendsEvents({ viewerId, activityLabel, now = new Date() }: FriendsEventsProps) {

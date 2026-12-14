@@ -5,7 +5,7 @@ import { landingKeys } from "@/lib/landing-keys"
 
 import { eventTotalSchema, landingSchema } from "@/features/landing/api/landingSchemas"
 
-/** #215: the pre-filtered rows; `city` is the visitor's pick for "Ve tvém okolí". */
+/** The pre-filtered rows; `city` is the visitor's pick for "Ve tvém okolí". */
 export const landingQueryOptions = (viewerId: string | null, city: string | null) =>
   queryOptions({
     queryKey: landingKeys.rows(viewerId, city),

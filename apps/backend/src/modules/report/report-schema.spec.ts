@@ -1,4 +1,4 @@
-// #240, ADR-0023: the database keeps a report consistent on its own, as the
+// ADR-0023: the database keeps a report consistent on its own, as the
 // last line of defence behind the DTOs and the domain rules. On request:
 //   DB_TESTS=1 pnpm backend test report-schema
 import 'dotenv/config';
@@ -17,7 +17,7 @@ const describeDb = process.env.DB_TESTS ? describe : describe.skip;
 const TEXT = 'Na akci mi opakovaně posílal nevhodné zprávy.';
 const NOTE = 'Dvojice zablokována, nahlášení odpovídá.';
 
-describeDb('reports in the database (#240)', () => {
+describeDb('reports in the database', () => {
   const prisma = new PrismaService();
   const now = new Date('2029-12-31T10:00:00Z');
   const created = {

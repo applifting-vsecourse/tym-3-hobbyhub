@@ -85,7 +85,7 @@ describe('MyEventsService', () => {
       );
     });
 
-    // #234: the rating rules say which events; the overview only marks them.
+    // The rating rules say which events; the overview only marks them.
     it('marks the events whose organizer the person may still rate', async () => {
       requests.getMyApplicationFacts.mockResolvedValue({
         items: [
@@ -167,7 +167,7 @@ describe('MyEventsService', () => {
       );
     });
 
-    // #235: the rating rules, not this overview, decide whom they may rate.
+    // The rating rules, not this overview, decide whom they may rate.
     it('says how many participants the organizer may still rate, page by page', async () => {
       events.getOrganizedEvents.mockResolvedValue({
         items: [anItem('over'), anItem('soon')],
@@ -193,7 +193,7 @@ describe('MyEventsService', () => {
       );
     });
 
-    it('passes the filter on as it came, the private ones only too (#301)', async () => {
+    it('passes the filter on as it came, the private ones only too', async () => {
       const narrowed: OrganizedEventFilter = {
         activityIds: ['a1'],
         search: 'florbal',
@@ -215,7 +215,6 @@ describe('MyEventsService', () => {
     });
   });
 
-  // #231
   describe('getInterested', () => {
     const anEvent = (
       id: string,
@@ -266,7 +265,7 @@ describe('MyEventsService', () => {
       expect(interests.getMyPage).toHaveBeenCalledWith(user, page, filter, now);
     });
 
-    // #232: whether each is watched, and whether it may be: only a full
+    // Whether each is watched, and whether it may be: only a full
     // event that has not started is even asked about.
     it('tells which events are watched and which may be', async () => {
       interests.getMyPage.mockResolvedValue({
@@ -371,7 +370,7 @@ describe('MyEventsService', () => {
     });
   });
 
-  // The same rule between fields as the public list (#177).
+  // The same rule between fields as the public list.
   describe('a date range that ends before it starts', () => {
     const reversed: EventFilter = {
       activityIds: [],

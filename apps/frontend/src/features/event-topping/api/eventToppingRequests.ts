@@ -1,6 +1,7 @@
 import { queryOptions } from "@tanstack/react-query"
 
-import { api, HTTPError } from "@/lib/api-client"
+import { api } from "@/lib/api-client"
+import { refusalOf } from "@/lib/apiError"
 
 import { eventToppingKeys } from "@/features/event-topping/api/eventToppingKeys"
 import {
@@ -8,7 +9,7 @@ import {
   toppingCheckoutCompletionSchema,
   toppingCheckoutSchema,
   toppingOverviewSchema,
-  toppingRefusalSchema,
+  toppingViolationSchema,
   type ToppingViolation,
 } from "@/features/event-topping/api/eventToppingSchemas"
 
@@ -28,11 +29,8 @@ const withRefusals = async <T>(request: () => Promise<T>): Promise<T> => {
   try {
     return await request()
   } catch (error) {
-    if (error instanceof HTTPError && error.response.status === 400) {
-      // ky has already read the body into `error.data`.
-      const refusal = toppingRefusalSchema.safeParse(error.data)
-      if (refusal.success) throw new ToppingRefusedError(refusal.data.violations)
-    }
+    const violations = refusalOf(error, toppingViolationSchema)
+    if (violations) throw new ToppingRefusedError(violations)
     throw error
   }
 }
@@ -45,7 +43,7 @@ export const topEvent = (eventId: string) =>
     ),
   )
 
-/** #299: starts paying for one more topping; answers with the gateway's page. */
+/** Starts paying for one more topping; answers with the gateway's page. */
 export const startToppingCheckout = (eventId: string) =>
   withRefusals(async () =>
     toppingCheckoutSchema.parse(
@@ -53,7 +51,7 @@ export const startToppingCheckout = (eventId: string) =>
     ),
   )
 
-/** #299: hands over the result the gateway sent the user back with. */
+/** Hands over the result the gateway sent the user back with. */
 export const completeToppingCheckout = async (result: string) =>
   toppingCheckoutCompletionSchema.parse(
     await api.post("event-toppings/checkout/complete", { json: { result } }).json(),

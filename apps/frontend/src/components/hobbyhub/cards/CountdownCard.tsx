@@ -40,7 +40,7 @@ function useNow(initial: Date) {
 }
 
 /**
- * Odpočet (#215) — the card of "Last minute": how long until the start,
+ * Odpočet — the card of "Last minute": how long until the start,
  * counted down live on a dark `signal` band. An event about to start that
  * still has free seats is people missing, which is what `signal` means; no
  * red.

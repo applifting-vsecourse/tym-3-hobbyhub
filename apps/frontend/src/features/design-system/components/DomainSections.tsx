@@ -126,7 +126,7 @@ export function DomainSections() {
           </div>
         </Example>
         <Example label="Tmavý povrch (signal) — lg">
-          <div className="rounded-xl bg-signal p-5">
+          <div className="rounded-xl bg-signal p-6">
             <RosterSeats
               size="lg"
               surface="dark"
@@ -191,7 +191,7 @@ export function DomainSections() {
             />
           </div>
         </Example>
-        <Example label="Karty úvodní stránky (#215): Vstupenka, Odpočet, Organizátor">
+        <Example label="Karty úvodní stránky: Vstupenka, Odpočet, Organizátor">
           <div className="grid w-full gap-4 md:grid-cols-3">
             <TicketCard
               title="Středeční florbal Letná"

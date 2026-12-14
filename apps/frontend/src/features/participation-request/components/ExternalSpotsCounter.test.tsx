@@ -100,7 +100,7 @@ describe("ExternalSpotsCounter", () => {
     expect(screen.getByRole("textbox")).toHaveValue("2")
   })
 
-  // #320: the groups describe people who need their seats.
+  // The groups describe people who need their seats.
   it("does not go below the people the groups describe, and says why", () => {
     renderCounter({
       event: anEvent({

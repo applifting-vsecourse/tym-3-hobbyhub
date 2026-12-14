@@ -1,12 +1,12 @@
 import { queryOptions } from "@tanstack/react-query"
 import { z } from "zod"
 
-import { api, HTTPError } from "@/lib/api-client"
+import { api } from "@/lib/api-client"
 
 import { groupKeys } from "@/features/group/api/groupKeys"
 
 /**
- * #296, ADR-0048: what the signed-in person's invitation to a group means for
+ * ADR-0048: what the signed-in person's invitation to a group means for
  * them. NONE: nothing to show; VALID: may be accepted or declined; INVALID:
  * used, replaced or expired; NOT_FOR_YOU: for another account;
  * EMAIL_NOT_VERIFIED: theirs once the e-mail is verified.
@@ -32,16 +32,6 @@ export type InviteViolation = (typeof INVITE_VIOLATIONS)[number]
 
 /** The same limit as the server's, for the address typed in. */
 export const GROUP_INVITATION_EMAIL_MAX = 320
-
-const refusalSchema = z.object({ violations: z.array(z.string()) })
-
-/** The `violations` of a 400, or null for any other failure. */
-export function refusalOf(error: unknown): string[] | null {
-  if (!(error instanceof HTTPError) || error.response.status !== 400) return null
-  // ky has already read the body into `error.data`.
-  const refusal = refusalSchema.safeParse(error.data)
-  return refusal.success ? refusal.data.violations : null
-}
 
 /** A header, so the token stays out of logged addresses (like an event's invite link). */
 const withGroupInvite = (invite: string | undefined) =>

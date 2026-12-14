@@ -386,7 +386,7 @@
 }
 
 /*
- * The page frame (#224): the header, the footer and the discovery pages share
+ * The page frame: the header, the footer and the discovery pages share
  * one width, so the navigation stays put between pages. It reaches almost to
  * the edges of the window and stops only on an ultrawide monitor; what fills
  * the width is decided by the content (the map takes it, card grids add
@@ -434,6 +434,17 @@
 }
 
 /*
+ * Room a screen keeps at its end for an action bar fixed to the bottom of a
+ * phone, so the last field or card isn't hidden under it. Pair it with
+ * `md:pb-0` (or use `max-md:`) where the bar stops being fixed. One fixed value
+ * is enough: the bar grows by the BottomNav's height, and the sticky nav takes
+ * that same height in the flow below the content.
+ */
+@utility pb-action-bar {
+  padding-bottom: 6rem;
+}
+
+/*
  * Staged entrance for a view's first load: opacity, 4px blur and 12px rise
  * over 300ms, chunks staggered 100ms via --enter-index. Reduced motion keeps
  * a plain cross-fade.
@@ -477,7 +488,7 @@
 }
 
 /*
- * Reveal on scroll (#216): a section below the fold rises into place as it
+ * Reveal on scroll: a section below the fold rises into place as it
  * enters the viewport, driven by the scroll itself, no script. Where scroll
  * timelines are not supported, or under reduced motion, it simply is there.
  */

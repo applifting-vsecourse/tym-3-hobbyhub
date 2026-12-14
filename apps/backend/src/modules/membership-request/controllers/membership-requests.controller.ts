@@ -30,7 +30,7 @@ import {
 } from './dto/membership-request.response.dto';
 import { membershipRequestsValidationPipe } from './membership-requests-validation.pipe';
 
-// F-07.3 requests to join a group: the applicant asks and may withdraw, the
+// Requests to join a group: the applicant asks and may withdraw, the
 // group's admins (ADR-0007) list the waiting ones and decide them.
 @ApiTags('membership-requests')
 @Controller('groups/:groupId/requests')

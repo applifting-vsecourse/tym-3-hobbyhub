@@ -35,7 +35,7 @@ type FiltersPanelProps = {
 }
 
 /**
- * Filtry beside the results on a large screen (#224): the fields of the bottom
+ * Filtry beside the results on a large screen: the fields of the bottom
  * panel, always open. Changes are a draft until "Použít", as in the dialog, so
  * several filters are chosen and applied at once. The panel folds into a strip
  * that still says how many filters are on.

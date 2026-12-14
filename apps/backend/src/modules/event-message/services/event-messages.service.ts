@@ -15,8 +15,9 @@ import { Event } from '@/modules/event/domain/event';
 import { EventsService } from '@/modules/event/services/events.service';
 import { NotificationsService } from '@/modules/notification/services/notifications.service';
 import { Identity } from '@/shared/auth/domain/identity';
+import { apiError } from '@/shared/http/api-error';
 import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 
 const VIOLATION_MESSAGES: Record<EventMessageViolation, string> = {
   EVENT_NOT_PUBLISHED: 'The event is a draft and has no participants',
@@ -34,13 +35,12 @@ const VIOLATION_MESSAGES: Record<EventMessageViolation, string> = {
 const violationsError = (
   violations: EventMessageViolation[],
   nextAllowedAt: Date | null = null,
-): BadRequestException =>
-  new BadRequestException({
-    statusCode: 400,
-    error: 'Bad Request',
-    message: violations.map((violation) => VIOLATION_MESSAGES[violation]),
-    violations,
-    ...(nextAllowedAt ? { nextAllowedAt: nextAllowedAt.toISOString() } : {}),
+): HttpException =>
+  apiError(HttpStatus.BAD_REQUEST, violations, {
+    messages: VIOLATION_MESSAGES,
+    ...(nextAllowedAt
+      ? { details: { nextAllowedAt: nextAllowedAt.toISOString() } }
+      : {}),
   });
 
 type Loaded = {
@@ -49,7 +49,7 @@ type Loaded = {
   sentAtInWindow: Date[];
 };
 
-// #329, ADR-0040: an organizer, co-organizers included, writes to the approved
+// ADR-0040: an organizer, co-organizers included, writes to the approved
 // participants of their event. Who writes is the session; whom it may reach
 // the server decides, the request only picks among them.
 @Injectable()
@@ -156,8 +156,8 @@ export class EventMessagesService {
   // To anyone but its organizers the event does not exist (404). Whom the
   // sender may write to: the approved participants, without the sender, the
   // people whose content does not exist for the sender (they are not on the
-  // sender's list either) and the people who must not hear from the sender
-  // (#239, #65). So the count the sender sees is the count that got it.
+  // sender's list either) and the people who must not hear from the sender.
+  // So the count the sender sees is the count that got it.
   private async load(
     user: Identity,
     eventId: string,

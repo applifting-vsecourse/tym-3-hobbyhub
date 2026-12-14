@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-// #240, #73, ADR-0023: reports as the administration sees them.
+// ADR-0023: reports as the administration sees them.
 
 /** Like the server's REPORT_RESOLUTION_NOTE_*_LENGTH. */
 export const REPORT_RESOLUTION_NOTE_MIN_LENGTH = 10
@@ -75,10 +75,6 @@ export const reportTransitionViolationSchema = z.enum([
   "CHANGED",
 ])
 export type ReportTransitionViolation = z.infer<typeof reportTransitionViolationSchema>
-
-export const reportRefusalSchema = z.object({
-  violations: z.array(reportTransitionViolationSchema).min(1),
-})
 
 export type AdminReportFilter = {
   status: ReportStatusFilter

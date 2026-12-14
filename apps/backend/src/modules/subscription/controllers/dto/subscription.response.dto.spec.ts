@@ -1,6 +1,6 @@
 import { SubscriptionResponseDto } from './subscription.response.dto';
 
-// #297, ADR-0032, visibility matrix: the saved card never leaves the backend.
+// ADR-0032: visibility matrix: the saved card never leaves the backend.
 
 describe('SubscriptionResponseDto', () => {
   it('leaves out the saved card', () => {
@@ -47,7 +47,7 @@ describe('SubscriptionResponseDto', () => {
     });
   });
 
-  // #303, ADR-0041: the week the closed offer of premium stays away.
+  // ADR-0041: the week the closed offer of premium stays away.
   it('says until when the closed offer stays hidden', () => {
     const until = new Date('2030-01-22T12:00:00Z');
     expect(

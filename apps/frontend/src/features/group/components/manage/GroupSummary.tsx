@@ -15,7 +15,7 @@ type GroupSummaryProps = {
 }
 
 /**
- * The group at a glance beside its members on a large screen (#224): what it
+ * The group at a glance beside its members on a large screen: what it
  * plays, where and when, and the way back to its page. Everything here is
  * public (visibility matrix), the members already know it.
  */

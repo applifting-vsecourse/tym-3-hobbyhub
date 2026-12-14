@@ -7,7 +7,7 @@ import {
 } from '@/modules/event-interest/domain/event-interest';
 import { ApiProperty } from '@nestjs/swagger';
 
-// #231, #232: only ever about the signed-in person; nothing about anyone else
+// Only ever about the signed-in person; nothing about anyone else
 // who saved or watches the event, nor how many do (visibility matrix).
 export class EventInterestStateResponseDto {
   @ApiProperty({
@@ -24,7 +24,7 @@ export class EventInterestStateResponseDto {
 
   @ApiProperty({
     description:
-      'The signed-in user watches the event for a free seat (#232); only ever on a saved event',
+      'The signed-in user watches the event for a free seat; only ever on a saved event',
   })
   isWatching!: boolean;
 

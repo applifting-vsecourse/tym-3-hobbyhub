@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next"
 import { ROUTES } from "@/app/routes"
 import { Button } from "@/components/ui/button"
 
-/** #231: what the "Zajímá mě" list is for, while nothing is on it. */
+/** What the "Zajímá mě" list is for, while nothing is on it. */
 export function InterestedEmpty() {
   const { t } = useTranslation()
 

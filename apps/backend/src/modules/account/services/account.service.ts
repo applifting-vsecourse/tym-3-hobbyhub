@@ -15,9 +15,8 @@ import {
   BetterAuth,
   InjectBetterAuth,
 } from '@/shared/auth/providers/better-auth.provider';
+import { apiError } from '@/shared/http/api-error';
 import {
-  BadRequestException,
-  ConflictException,
   HttpException,
   HttpStatus,
   Injectable,
@@ -32,15 +31,10 @@ export type DeletionCheck = {
   blockers: DeletionBlocker[];
 };
 
-const badRequest = (violations: string[]): BadRequestException =>
-  new BadRequestException({
-    statusCode: 400,
-    error: 'Bad Request',
-    message: violations,
-    violations,
-  });
+const badRequest = (violations: string[]): HttpException =>
+  apiError(HttpStatus.BAD_REQUEST, violations);
 
-// #307, ADR-0036: the owner downloads their data and deletes their account.
+// ADR-0036: the owner downloads their data and deletes their account.
 // Both act on the session's user only.
 @Injectable()
 export class AccountService {
@@ -123,12 +117,10 @@ export class AccountService {
       now,
     );
     if (blockers.length > 0) {
-      throw new ConflictException({
-        statusCode: 409,
-        error: 'Conflict',
+      throw apiError(HttpStatus.CONFLICT, ['DELETION_BLOCKED'], {
         message:
           'The only organizer of something still running, or a payment not settled',
-        blockers,
+        details: { blockers },
       });
     }
   }
@@ -140,14 +132,9 @@ export class AccountService {
     headers: IncomingHttpHeaders,
   ): Promise<void> {
     if (this.passwordAttempts.isLocked(userId)) {
-      throw new HttpException(
-        {
-          statusCode: 429,
-          error: 'Too Many Requests',
-          message: 'Too many wrong passwords, try again later',
-        },
-        HttpStatus.TOO_MANY_REQUESTS,
-      );
+      throw apiError(HttpStatus.TOO_MANY_REQUESTS, ['TOO_MANY_ATTEMPTS'], {
+        message: 'Too many wrong passwords, try again later',
+      });
     }
     // The try is counted before it is checked, so tries sent at once cannot all
     // get past the lock; a right password gives it back.

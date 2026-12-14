@@ -145,7 +145,7 @@ describe("EventsMap", () => {
     expect(screen.queryByRole("button", { name: /Online šachy/ })).not.toBeInTheDocument()
   })
 
-  // #298: a topped event says so, in its pin's name too.
+  // A topped event says so, in its pin's name too.
   it("names a topped event's pin as promoted", async () => {
     await renderMap([event({ isTopped: true })])
 

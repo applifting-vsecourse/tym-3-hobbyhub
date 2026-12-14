@@ -20,7 +20,7 @@ export type OrganizerCardProps = LandingCardBase & {
 }
 
 /**
- * Organizátor (#215) — the card of "Top akce": trust at a glance, who runs
+ * Organizátor — the card of "Top akce": trust at a glance, who runs
  * the event and how people rate them, above the event itself.
  */
 export function OrganizerCard({

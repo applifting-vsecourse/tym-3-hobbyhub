@@ -37,10 +37,10 @@ import { SimilarGroups } from "@/features/group/components/detail/SimilarGroups"
 import { useGroupMembershipState } from "@/features/group/hooks/useGroupMembershipState"
 
 const groupSearchSchema = z.object({
-  // F-07.2: the upcoming events are the default and have no param; anything
+  // The upcoming events are the default and have no param; anything
   // unknown falls back to them.
   events: z.enum(["past"]).optional().catch(undefined),
-  // #296: the token of a personal invitation's link, checked like an event's.
+  // The token of a personal invitation's link, checked like an event's.
   ...inviteSearchSchema.shape,
 })
 
@@ -49,8 +49,8 @@ export const Route = createFileRoute("/groups/$groupId")({
   component: GroupDetailPage,
 })
 
-// Public detail (F-02.5): outside the protected pages, so a visitor can open it
-// from an event. A signed-in user asks to join right here (F-07.3), and the
+// Public detail: outside the protected pages, so a visitor can open it
+// from an event. A signed-in user asks to join right here, and the
 // group's members see the members and its admins the requests.
 function GroupDetailPage() {
   const { groupId } = Route.useParams()
@@ -62,7 +62,7 @@ function GroupDetailPage() {
     isPending: isSessionPending,
   })
   const groupQuery = useQuery(groupQueryOptions(groupId))
-  // F-07.2, #269: everyone may see the past; a non-member gets the public
+  // Everyone may see the past; a non-member gets the public
   // events and the group-only ones only as blurred places.
   const search = Route.useSearch()
   const isMember = membership.view === "member"

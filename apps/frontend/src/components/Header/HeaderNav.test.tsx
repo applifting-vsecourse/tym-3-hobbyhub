@@ -25,7 +25,7 @@ describe("HeaderNav", () => {
     expect(links[3]).toHaveAttribute("href", "/friends")
   })
 
-  it("links only the public places for a visitor (#151)", async () => {
+  it("links only the public places for a visitor", async () => {
     await renderWithRouter(
       <HeaderNav
         active="groups"

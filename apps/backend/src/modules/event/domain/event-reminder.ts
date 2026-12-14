@@ -4,7 +4,7 @@ import {
   ReminderOccupancy,
 } from '@/modules/notification/domain/notification';
 
-// #233, ADR-0021: reminders before an event starts. Each one is due from its
+// ADR-0021: reminders before an event starts. Each one is due from its
 // moment (24 h, or 2 h before the start) until the next one takes over: the
 // day reminder until the 2-hour one is due, the 2-hour one until the start. A
 // backend that was down at the moment still sends it late.

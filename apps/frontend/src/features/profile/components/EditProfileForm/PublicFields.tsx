@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next"
 
 import type { ActivityOption } from "@/components/hobbyhub/activity/activityOption"
 import { NicknameAvailabilityHint } from "@/components/hobbyhub/profile/NicknameAvailabilityHint"
+import { OverCover } from "@/components/hobbyhub/profile/OverCover"
 import { ProfileCoverPicker } from "@/components/hobbyhub/profile/ProfileCoverPicker"
 import {
   ProfilePicturePicker,
@@ -38,7 +39,7 @@ export function PublicFields({
   nicknameAvailability,
 }: {
   activities: ActivityOption[]
-  /** Set while the last change of the nickname is under 30 days old (#212). */
+  /** Set while the last change of the nickname is under 30 days old. */
   nicknameChangeableFrom: Date | null
   nicknameAvailability: NicknameAvailability
 }) {
@@ -82,7 +83,10 @@ export function PublicFields({
             />
           )}
         />
-        <div className="-mt-12 flex flex-col gap-2 px-4 md:-mt-14 md:px-6">
+        <OverCover
+          avatarSize="2xl"
+          className="flex flex-col gap-2 px-4 md:px-6"
+        >
           <FormField
             control={form.control}
             name="image"
@@ -95,7 +99,7 @@ export function PublicFields({
               />
             )}
           />
-        </div>
+        </OverCover>
         {photoProblem ? (
           <p
             role="alert"
@@ -119,7 +123,7 @@ export function PublicFields({
                 autoCapitalize="none"
                 spellCheck={false}
                 maxLength={NICKNAME_MAX_LENGTH}
-                // #212: changed at most once in 30 days; until then it stays.
+                // Changed at most once in 30 days; until then it stays.
                 readOnly={nicknameChangeableFrom !== null}
                 {...field}
               />

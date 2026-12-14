@@ -8,7 +8,7 @@ import { EventMessagesController } from './controllers/event-messages.controller
 import { EventMessageRepository } from './repositories/event-message.repository';
 import { EventMessagesService } from './services/event-messages.service';
 
-// #329, ADR-0040: messages from the organizers to the participants of an
+// ADR-0040: messages from the organizers to the participants of an
 // event. It hands the recipients to the notification module, which turns them
 // into the bell and the e-mails; nothing depends on this module.
 @Module({

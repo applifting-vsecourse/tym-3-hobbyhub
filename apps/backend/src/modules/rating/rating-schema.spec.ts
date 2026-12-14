@@ -1,4 +1,4 @@
-// Database constraints and views of ratings (#236, ADR-0027). Like
+// Database constraints and views of ratings (ADR-0027). Like
 // event-schema.spec.ts, the suite needs a real PostgreSQL with the migrations
 // applied and only runs on request:
 //   DB_TESTS=1 pnpm backend test rating-schema
@@ -411,7 +411,7 @@ describeDb('rating schema constraints and views', () => {
       });
     });
 
-    // ADR-0022, ADR-0031 (reviews of PR #264 and #267): a rating counts
+    // ADR-0022, ADR-0031: a rating counts
     // nowhere when its author does not exist for the rated person, so no number
     // differs from the list they see and nothing gives the block away. It
     // comes back once the block is lifted.
@@ -522,7 +522,7 @@ describeDb('rating schema constraints and views', () => {
     });
   });
 
-  // #235: whom the main organizer rates, as the rating page lists them.
+  // Whom the main organizer rates, as the rating page lists them.
   describe('rateable participants', () => {
     const deleteAccount = (
       tx: Prisma.TransactionClient,
@@ -597,7 +597,7 @@ describeDb('rating schema constraints and views', () => {
       });
     });
 
-    it('reads the seats and the ratings of several events at once (#235)', async () => {
+    it('reads the seats and the ratings of several events at once', async () => {
       await inRolledBackTransaction(async (tx) => {
         const first = await aRevealedEvent(tx, 1);
         const second = await aRevealedEvent(tx, 1);
@@ -649,7 +649,7 @@ describeDb('rating schema constraints and views', () => {
     });
   });
 
-  // #236, ADR-0021: what the rating-prompt cron reads, and its claim.
+  // ADR-0021: what the rating-prompt cron reads, and its claim.
   describe('rating prompts', () => {
     const promptsOf = (tx: Prisma.TransactionClient): RatingPromptRepository =>
       new RatingPromptRepository(tx as unknown as PrismaService);

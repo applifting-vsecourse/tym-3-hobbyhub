@@ -34,7 +34,7 @@ describe('ListDecidedRequestsQuery', () => {
     ['no state', {}],
     ['a waiting state', { status: 'PENDING' }],
     ['a closed state', { status: 'CLOSED' }],
-    // F-05.6: an approved request is a participant, on the other list.
+    // An approved request is a participant, on the other list.
     ['the approved state', { status: 'APPROVED' }],
     ['a limit of 0', { status: 'REJECTED', limit: '0' }],
   ])('refuses %s', async (_, query) => {

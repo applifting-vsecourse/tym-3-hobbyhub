@@ -13,7 +13,7 @@ import { PendingRequests } from "@/features/admin/components/groups/AdminGroupDe
 import { GroupBadges } from "@/features/admin/components/groups/GroupBadges"
 import { useAdminFormat } from "@/features/admin/lib/format"
 
-/** #238: a group with everyone in it, private ones too (visibility matrix: Superadmin). */
+/** A group with everyone in it, private ones too (visibility matrix: Superadmin). */
 export function AdminGroupDetail({ groupId }: { groupId: string }) {
   const { t } = useTranslation()
   const format = useAdminFormat()
@@ -23,7 +23,7 @@ export function AdminGroupDetail({ groupId }: { groupId: string }) {
   const { group, members } = query.data
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-2">
         <h1 className="typo-h1 text-foreground">{group.name}</h1>
         <GroupBadges group={group} />

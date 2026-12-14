@@ -1,6 +1,6 @@
 import { orderedPair, runByBlocked, userBlockViolations } from './user-block';
 
-describe('user blocks (#239)', () => {
+describe('user blocks', () => {
   it('stores a pair the same way whichever side it comes from', () => {
     expect(orderedPair('b', 'a')).toEqual(['a', 'b']);
     expect(orderedPair('a', 'b')).toEqual(['a', 'b']);
@@ -12,7 +12,7 @@ describe('user blocks (#239)', () => {
   });
 });
 
-describe('what a blocker may not ask for (#65)', () => {
+describe('what a blocker may not ask for', () => {
   it('knows something one of the blocked runs', () => {
     expect(runByBlocked(['o1', 'o2'], ['o2'])).toBe(true);
   });

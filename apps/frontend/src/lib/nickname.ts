@@ -1,4 +1,4 @@
-// The unique nickname (#212, ADR-0025). The same rules as the server
+// The unique nickname (ADR-0025). The same rules as the server
 // (shared/auth/registration/nickname.ts on the backend), which checks them
 // again and also whether someone else has the nickname.
 

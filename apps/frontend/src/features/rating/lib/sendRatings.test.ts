@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest"
 
 import { sendEach } from "@/features/rating/lib/sendRatings"
 
-describe("sendEach (#235)", () => {
+describe("sendEach", () => {
   it("sends everything, a few at a time, and says which failed and why", async () => {
     let running = 0
     let mostAtOnce = 0

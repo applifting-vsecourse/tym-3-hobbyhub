@@ -76,10 +76,10 @@ import {
   type ToggleOffer,
 } from "./-detail/eventDetailRights"
 
-// #301: the invite link of a private event; #298: `top` offers topping right
-// after the event was created; #299: `checkout` is the signed result the
+// The invite link of a private event; `top` offers topping right
+// after the event was created; `checkout` is the signed result the
 // payment gateway sends the user back with after paying for a topping;
-// #334: `pay=promotion` says it paid for a promotion instead.
+// `pay=promotion` says it paid for a promotion instead.
 const eventDetailSearchSchema = inviteSearchSchema.extend({
   top: z.boolean().optional(),
   checkout: z.string().optional(),
@@ -91,7 +91,7 @@ export const Route = createFileRoute("/events/$eventId")({
   component: EventDetailPage,
 })
 
-// The map pin of the event: the place with a seat or without one (#218).
+// The map pin of the event: the place with a seat or without one.
 const pinOf = (event: EventDetailData) => ({
   activity: event.activity.icon,
   title: event.title,
@@ -101,7 +101,7 @@ const pinOf = (event: EventDetailData) => ({
       : ("full" as const),
 })
 
-// #231: "Zajímá mě" as the rules offer it; a visitor is sent to sign in.
+// "Zajímá mě" as the rules offer it; a visitor is sent to sign in.
 function interestActionOf(offer: ToggleOffer, from: string, onToggle: (isSaved: boolean) => void) {
   if (offer === null) return undefined
   if (offer.kind === "signIn") return <InterestAction signInFrom={from} />
@@ -113,7 +113,7 @@ function interestActionOf(offer: ToggleOffer, from: string, onToggle: (isSaved: 
   )
 }
 
-// #232: "Hlídat volné místo" as the rules offer it; a visitor is sent to sign in.
+// "Hlídat volné místo" as the rules offer it; a visitor is sent to sign in.
 function freeSpotWatchOf(
   offer: ToggleOffer,
   from: string,
@@ -129,8 +129,8 @@ function freeSpotWatchOf(
   )
 }
 
-// Public detail (F-02.4). A visitor is sent to sign up and brought back here;
-// a signed-in user asks to join right on the page (F-06.1).
+// Public detail. A visitor is sent to sign up and brought back here;
+// a signed-in user asks to join right on the page.
 function EventDetailPage() {
   const { eventId } = Route.useParams()
   const { invite, top: isToppingOffered = false, checkout, pay } = Route.useSearch()
@@ -153,7 +153,7 @@ function EventDetailPage() {
   const { t, i18n } = useTranslation()
   const location = useLocation()
   const { user, isPending: isSessionPending } = useSession()
-  // A group-only event (F-07.2) answers by who asks: wait for the session, so
+  // A group-only event answers by who asks: wait for the session, so
   // a member does not see "not found" first.
   const eventQuery = useQuery({
     ...eventDetailQueryOptions(eventId, user?.id ?? null, invite),
@@ -167,7 +167,7 @@ function EventDetailPage() {
   const ownView = myRequestQuery.data ? ownSeatView(myRequestQuery.data) : null
   const event = eventQuery.data
   const now = new Date()
-  // Who may see and do what: the rules of the visibility matrix (#343).
+  // Who may see and do what: the rules of the visibility matrix.
   const rights = eventDetailRights(
     { event, userId: user?.id ?? null, ownView, isOwnViewKnown: myRequestQuery.isSuccess },
     now,
@@ -177,7 +177,7 @@ function EventDetailPage() {
     ...participantInfoQueryOptions(eventId, user?.id ?? ""),
     enabled: hasInfoRight,
   })
-  // #300: premium is asked for only for the main organizer; nobody else sees
+  // Premium is asked for only for the main organizer; nobody else sees
   // its tools.
   const subscription = useSubscription({ isEnabled: isMainOrganizer })
   const premium = eventPremiumRights(event, rights, subscription, now)
@@ -187,7 +187,7 @@ function EventDetailPage() {
   useEffect(() => {
     if (isToppingOffered && canOfferTopping) dropToppingOffer()
   }, [isToppingOffered, canOfferTopping, dropToppingOffer])
-  // #303: back from paying for premium to promote or top this event: the
+  // Back from paying for premium to promote or top this event: the
   // feature opens at once; a payment that did not go through is said so.
   const [premiumReturn] = useState(
     () => peekPremiumReturn(location.href, "promote") ?? peekPremiumReturn(location.href, "top"),
@@ -222,7 +222,7 @@ function EventDetailPage() {
         surface="dark"
       />
     ) : undefined
-  // #234, #235: asked only when the rights allow it, since the answer is 404
+  // Asked only when the rights allow it, since the answer is 404
   // for anyone else; the server says whether the period is still on and what
   // was sent.
   const ratingQuery = useQuery({
@@ -230,7 +230,7 @@ function EventDetailPage() {
     enabled: rights.canHaveRating,
   })
 
-  // #231: "Zajímá mě". The signed-in person's own state comes from its own
+  // "Zajímá mě". The signed-in person's own state comes from its own
   // query, never from the public detail, which is the same for everyone.
   const interestQuery = useQuery({
     ...eventInterestQueryOptions(eventId, user?.id ?? ""),
@@ -243,7 +243,7 @@ function EventDetailPage() {
   // waiting for the organizer does not, but a refusal may mean the event filled
   // up or started meanwhile. Either way the page shows the latest state.
   const refreshEvent = () => queryClient.invalidateQueries({ queryKey: eventKeys.detail(eventId) })
-  // #232: asking to join, or taking the seat, stops the watching for a free
+  // Asking to join, or taking the seat, stops the watching for a free
   // seat on the server; the panel shows it at once.
   const refreshAfterRequest = () =>
     Promise.all([
@@ -252,7 +252,7 @@ function EventDetailPage() {
         queryKey: eventInterestKeys.state(eventId, user?.id ?? ""),
       }),
     ])
-  // #232: a refused watch may mean a seat freed up meanwhile; the page then
+  // A refused watch may mean a seat freed up meanwhile; the page then
   // shows the seats as they are, and the way to join.
   const toggleWatch = useToggleFreeSpotWatch(user?.id ?? "", {
     onFailure: () => {
@@ -266,7 +266,7 @@ function EventDetailPage() {
   // free seat for the pending request, and the sheet has to survive that.
   const [sheetStep, setSheetStep] = useState<RequestSheetStep | null>(null)
 
-  // #301: without the invite link, giving up the place on a private event also
+  // Without the invite link, giving up the place on a private event also
   // means the page is gone; go to one's own events instead of "not found".
   const isLeavingForGood =
     isPrivate && invite === undefined && (sheetStep === "withdraw" || sheetStep === "cancel")
@@ -398,14 +398,14 @@ function EventDetailPage() {
             joinAction={joinAction}
             isOrganizerLinked={Boolean(user)}
             shareAction={isPrivate ? undefined : <ShareEventAction event={eventQuery.data} />}
-            // #301: beside the promotion when the organizer's tools are there,
+            // Beside the promotion when the organizer's tools are there,
             // on its own once the event started.
             inviteLink={organizerActions.isShown ? undefined : inviteAction}
             interestAction={interestAction}
             freeSpotWatch={freeSpotWatch}
             isPromotedBadgeShown={!premium.isCareBandShown}
             careBand={
-              // #334: the main organizer sees what premium did for the event.
+              // The main organizer sees what premium did for the event.
               premium.isCareBandShown && user ? (
                 <EventCareBand
                   event={eventQuery.data}
@@ -442,8 +442,8 @@ function EventDetailPage() {
                   promoteAction={
                     inviteAction || premium.canPromote || premium.canOfferPromotion ? (
                       // The premium tools together: the invite link of a
-                      // private event (#301), then the promotion (#300), or
-                      // its offer to someone without premium (#303).
+                      // private event, then the promotion, or
+                      // its offer to someone without premium.
                       <>
                         {inviteAction}
                         {premium.canPromote ? (
@@ -461,8 +461,8 @@ function EventDetailPage() {
                     ) : undefined
                   }
                   topAction={
-                    // #298, ADR-0037: only an event the public list can show.
-                    // Without premium the same offer as promoting (#303).
+                    // ADR-0037: only an event the public list can show.
+                    // Without premium the same offer as promoting.
                     premium.canTop ? (
                       <TopEventAction
                         event={eventQuery.data}
@@ -509,7 +509,7 @@ function EventDetailPage() {
                 />
               )
             }
-            // #218: an address the organizer made public is for everyone; the
+            // An address the organizer made public is for everyone; the
             // contacts still wait for a seat. A hidden one shows only its area
             // (ADR-0033).
             publicPlace={
@@ -537,7 +537,7 @@ function EventDetailPage() {
                   view={ownView}
                   approvalMode={eventQuery.data.approvalMode}
                   onWithdraw={() => setSheetStep("withdraw")}
-                  // F-06.4: any time before the start, as the server says.
+                  // Any time before the start, as the server says.
                   onCancel={
                     myRequestQuery.data?.cancelViolations.length === 0
                       ? () => setSheetStep("cancel")

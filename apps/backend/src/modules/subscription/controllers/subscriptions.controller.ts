@@ -27,7 +27,7 @@ import { PaymentResponseDto } from './dto/payment.response.dto';
 import { SubscriptionResponseDto } from './dto/subscription.response.dto';
 import { subscriptionsValidationPipe } from './subscriptions-validation.pipe';
 
-// #297, ADR-0032: the signed-in user's own HobbyHub Premium. Always the
+// ADR-0032: the signed-in user's own HobbyHub Premium. Always the
 // session's user; nobody else's subscription or payments are reachable.
 @ApiTags('subscription')
 @Controller('subscription')
@@ -122,7 +122,7 @@ export class SubscriptionsController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary:
-      'Close the card that offers premium: it stays hidden for 7 days, on every device (#303)',
+      'Close the card that offers premium: it stays hidden for 7 days, on every device',
   })
   @ApiResponse({ status: 200, type: SubscriptionResponseDto })
   async dismissTeaser(

@@ -1,5 +1,5 @@
-// Taking a seat with automatic approval (F-05.5) and by the organizer's
-// approval (F-05.7) against a real PostgreSQL, because what keeps two people
+// Taking a seat with automatic approval and by the organizer's
+// approval against a real PostgreSQL, because what keeps two people
 // off the last seat is a row lock. Like the schema specs it only runs on
 // request:
 //   DB_TESTS=1 pnpm backend test participation-request.repository
@@ -123,7 +123,7 @@ describeDb('ParticipationRequestRepository', () => {
     return { eventId: event.id, userIds };
   };
 
-  // #232: the "Zajímá mě" list asks about the events it shows.
+  // The "Zajímá mě" list asks about the events it shows.
   describe('getApplicationFactsOf', () => {
     it('returns the own seat and requests of the given events, in the order given', async () => {
       const applied = await eventWith(2, 2);
@@ -269,7 +269,7 @@ describeDb('ParticipationRequestRepository', () => {
       expect(result).toEqual({ items: [], total: 0 });
     });
 
-    // #177: waiting and approved applications to events still on first,
+    // Waiting and approved applications to events still on first,
     // soonest first; everything else after them, latest first.
     it('puts what is still on first and the rest after it, latest first', async () => {
       const {
@@ -377,7 +377,7 @@ describeDb('ParticipationRequestRepository', () => {
       expect(result.items.map((item) => item.eventId)).toEqual([florbal]);
     });
 
-    // #301, ADR-0035: the list follows who may see the event, so a private or
+    // ADR-0035: the list follows who may see the event, so a private or
     // a group-only one stays while the person is on it and goes with the access.
     it.each(['PRIVATE', 'GROUP_ONLY'] as const)(
       'keeps a %s event only for someone still on it',
@@ -463,7 +463,7 @@ describeDb('ParticipationRequestRepository', () => {
     );
   });
 
-  // #232: asking to join is what the watching was for; it stops with the
+  // Asking to join is what the watching was for; it stops with the
   // request, in the same transaction, and the event stays saved.
   describe('createPending', () => {
     it('stops the applicant watching the event for a free seat', async () => {
@@ -497,7 +497,7 @@ describeDb('ParticipationRequestRepository', () => {
   });
 
   describe('createApproved', () => {
-    // #232: whoever gets a seat stops watching for one; the event stays saved.
+    // Whoever gets a seat stops watching for one; the event stays saved.
     it('stops the new participant watching the event for a free seat', async () => {
       const {
         eventId,
@@ -670,7 +670,7 @@ describeDb('ParticipationRequestRepository', () => {
       ).resolves.toEqual([{ userId, status: ParticipationStatus.APPROVED }]);
     });
 
-    // #153: the organizer's words are kept with the approval, and read back.
+    // The organizer's words are kept with the approval, and read back.
     it('keeps the message of the approval', async () => {
       const {
         eventId,
@@ -749,7 +749,7 @@ describeDb('ParticipationRequestRepository', () => {
     });
   });
 
-  // #239, #232: the seats a block cancels, and what that frees.
+  // The seats a block cancels, and what that frees.
   describe('detachBlockedPair', () => {
     it("cancels the seat on the other one's event and says it freed one", async () => {
       const {
@@ -786,7 +786,7 @@ describeDb('ParticipationRequestRepository', () => {
     });
   });
 
-  // F-06.4, ADR-0017.
+  // ADR-0017.
   describe('cancelSeat', () => {
     const message = 'Onemocněl jsem, promiňte.';
 
@@ -797,7 +797,7 @@ describeDb('ParticipationRequestRepository', () => {
       } = await eventWith(1, 1);
       await repository.createApproved({ eventId, userId: userId!, at });
 
-      // #232: the full event has a free seat again, counted under the lock.
+      // The full event has a free seat again, counted under the lock.
       await expect(
         repository.cancelSeat({ eventId, userId: userId!, message, at }),
       ).resolves.toEqual({ freeSpotsBefore: 0, freeSpotsAfter: 1 });
@@ -956,7 +956,7 @@ describeDb('ParticipationRequestRepository', () => {
       );
     });
 
-    // F-06.4: a seat given back, with or without a request behind it.
+    // A seat given back, with or without a request behind it.
     it('lists the people who gave their seat back, with their words', async () => {
       const {
         eventId,

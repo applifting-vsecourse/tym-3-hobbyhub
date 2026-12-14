@@ -82,7 +82,7 @@ const renderFinder = async () => {
   return { onGenderChange, renderSafety }
 }
 
-describe("PartnerFinder (#302)", () => {
+describe("PartnerFinder", () => {
   beforeEach(() => {
     get.mockReset()
     put.mockReset()
@@ -98,7 +98,7 @@ describe("PartnerFinder (#302)", () => {
     expect(article).toHaveTextContent("Tenis")
     expect(article).toHaveTextContent("Pokročilý")
     expect(article).toHaveTextContent("Tenis Praha")
-    // Review of #302: no count of events, the history is for friends only.
+    // No count of events, the history is for friends only.
     expect(article).not.toHaveTextContent(/akc/)
     expect(screen.getByText("Přejeďte doleva nebo doprava, nebo použijte tlačítka")).toBeVisible()
     expect(screen.getByText(/Dnes ještě 20 swipů vpravo, denně jich máte 20/)).toBeVisible()

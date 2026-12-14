@@ -2,7 +2,7 @@ import { Lock } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 /**
- * #301: the small lock after the title of a private event in its organizer's
+ * The small lock after the title of a private event in its organizer's
  * list. Not gold: gold after a title means paid promotion (`PromotedMark`).
  * Screen readers hear it in words, a mouse sees them on hover.
  */

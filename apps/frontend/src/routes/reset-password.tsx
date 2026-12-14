@@ -14,7 +14,7 @@ import { ResetPasswordForm } from "@/features/auth/components/ResetPasswordForm"
 import { useResetPassword } from "@/features/auth/hooks/useResetPassword"
 import { AuthError, authErrorMessage } from "@/features/auth/lib/authErrors"
 
-// F-03.5. The link in the reset e-mail ends here with `token`. The token is
+// The link in the reset e-mail ends here with `token`. The token is
 // valid for an hour, once, and belongs to one account; the server checks it
 // when the password is sent. BetterAuth adds `error` when it redirects here itself.
 const resetPasswordSearchSchema = z.object({

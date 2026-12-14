@@ -6,7 +6,7 @@ import { withInvite } from "@/lib/eventInvite"
 import { participationRequestKeys } from "@/features/participation-request/api/participationRequestKeys"
 import { myRequestStateSchema } from "@/features/participation-request/api/participationRequestSchemas"
 
-/** `invite` is the invite link of a private event they came with (#301). */
+/** `invite` is the invite link of a private event they came with. */
 export const myRequestQueryOptions = (eventId: string, userId: string, invite?: string) =>
   queryOptions({
     queryKey: participationRequestKeys.mineWith(eventId, userId, invite),

@@ -19,7 +19,7 @@ type DecideMembershipRequestSheetProps = {
 }
 
 /**
- * Schválení nebo zamítnutí žádosti o členství (F-07.3, #153), with an optional
+ * Schválení nebo zamítnutí žádosti o členství, with an optional
  * message for the applicant. A rejection is final for the group (ADR-0014).
  */
 export function DecideMembershipRequestSheet({

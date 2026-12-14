@@ -26,7 +26,7 @@ describe("translations", () => {
   })
 })
 
-// #262: the first of the browser's languages the app speaks; with none, English.
+// The first of the browser's languages the app speaks; with none, English.
 describe("language of a new visitor", () => {
   afterEach(async () => {
     await i18n.changeLanguage("cs")

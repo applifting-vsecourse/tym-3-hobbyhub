@@ -13,7 +13,7 @@ import { ReportsController } from './controllers/reports.controller';
 import { ReportRepository } from './repositories/report.repository';
 import { ReportsService } from './services/reports.service';
 
-// #240, #64, #73, ADR-0023: users report events and users, the
+// ADR-0023: users report events and users, the
 // administration works through the reports. Asks the event and profile
 // modules what the reporter may see, so nobody reports what does not exist
 // for them.

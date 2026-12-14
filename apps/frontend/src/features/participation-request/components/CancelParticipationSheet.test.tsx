@@ -113,7 +113,6 @@ describe("CancelParticipationSheet", () => {
     })
   })
 
-  // F-06.4.
   describe("cancelling the seat", () => {
     const cancelField = () => screen.findByLabelText("Zpráva organizátorovi")
 

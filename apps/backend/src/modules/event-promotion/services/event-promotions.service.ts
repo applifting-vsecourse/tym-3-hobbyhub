@@ -26,14 +26,13 @@ import { isAccountClosed } from '@/modules/subscription/domain/subscription';
 import { SubscriptionRefundsService } from '@/modules/subscription/services/subscription-refunds.service';
 import { Identity } from '@/shared/auth/domain/identity';
 import { Config } from '@/shared/config/config.service';
+import { apiError } from '@/shared/http/api-error';
 import { PaymentGateway } from '@/shared/payment-gateway/payment-gateway';
 import { PremiumStatus } from '@/shared/premium/premium-status';
 import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
 import {
-  BadRequestException,
-  ConflictException,
-  ForbiddenException,
   HttpException,
+  HttpStatus,
   Injectable,
   Logger,
   NotFoundException,
@@ -70,13 +69,8 @@ const PAID_VIOLATION_MESSAGES: Record<PaidPromotionViolation, string> = {
 const violationsError = <V extends string>(
   violations: V[],
   messages: Record<V, string>,
-): BadRequestException =>
-  new BadRequestException({
-    statusCode: 400,
-    error: 'Bad Request',
-    message: violations.map((violation) => messages[violation]),
-    violations,
-  });
+): HttpException =>
+  apiError(HttpStatus.BAD_REQUEST, violations, { messages: messages });
 
 type Period = { start: Date; end: Date };
 
@@ -84,7 +78,7 @@ type Period = { start: Date; end: Date };
 const checkoutDescription = (title: string): string =>
   `HobbyHub – propagace akce ${title}`;
 
-/** #334: how paying for a promotion ended, on the event paid for. */
+/** How paying for a promotion ended, on the event paid for. */
 export type PromotionCheckoutCompletion = {
   outcome: PromotionCheckoutOutcome;
   eventId: string | null;
@@ -92,9 +86,9 @@ export type PromotionCheckoutCompletion = {
   recipients: ShownRecipientCount | null;
 };
 
-// #300, ADR-0034: promoting an event. Only its main organizer, with premium of
+// ADR-0034: promoting an event. Only its main organizer, with premium of
 // their own, and only with numbers about the people it reaches: never who.
-// #334, ADR-0043: once the month's are used, one more paid at the gateway.
+// ADR-0043: once the month's are used, one more paid at the gateway.
 @Injectable()
 export class EventPromotionsService {
   private readonly logger = new Logger(EventPromotionsService.name);
@@ -142,14 +136,16 @@ export class EventPromotionsService {
       const { violations } = await this.getState(user, eventId, now);
       throw violations.length > 0
         ? violationsError(violations, VIOLATION_MESSAGES)
-        : new ConflictException('The event changed meanwhile, try again');
+        : apiError(HttpStatus.CONFLICT, ['EVENT_CHANGED'], {
+            message: 'The event changed meanwhile, try again',
+          });
     }
     await this.notifyPromoted(user, event, result.recipientIds);
     return this.stateOf(user, event, audience, period, now);
   }
 
   /**
-   * #334, ADR-0043: starts paying for one more promotion of the event once
+   * ADR-0043: starts paying for one more promotion of the event once
    * the month's are used; the user pays on the gateway's page, which sends
    * them back to the event.
    */
@@ -161,7 +157,9 @@ export class EventPromotionsService {
     // The guard checks only the session; a blocked or deleted account must
     // not start paying while it lives (ADR-0032).
     if (isAccountClosed(await this.repository.findAccountStatus(user.id))) {
-      throw new BadRequestException('The account is closed');
+      throw apiError(HttpStatus.BAD_REQUEST, ['ACCOUNT_CLOSED'], {
+        message: 'The account is closed',
+      });
     }
     const { event, audience, period } = await this.load(user, eventId, now);
     const { paid } = await this.stateOf(user, event, audience, period, now);
@@ -193,7 +191,7 @@ export class EventPromotionsService {
   }
 
   /**
-   * #334, ADR-0043: decides the payment from the result the gateway sent
+   * ADR-0043: decides the payment from the result the gateway sent
    * back with the user, and promotes the event with it. Bringing the same
    * result again changes nothing and says what was decided. Paid for an event
    * that can no longer be promoted, the money is returned.
@@ -205,7 +203,9 @@ export class EventPromotionsService {
   ): Promise<PromotionCheckoutCompletion> {
     const result = await this.gateway.verifyCheckoutResult(token);
     if (!result) {
-      throw new BadRequestException('The payment result is not valid');
+      throw apiError(HttpStatus.BAD_REQUEST, ['PAYMENT_RESULT_INVALID'], {
+        message: 'The payment result is not valid',
+      });
     }
     const payment = await this.repository.findPromotionPayment(
       result.reference,
@@ -300,7 +300,9 @@ export class EventPromotionsService {
   private async paidPeriodOf(user: Identity, now: Date): Promise<Period> {
     const period = await this.premium.paidPeriodAt(user.id, now);
     if (!period) {
-      throw new ForbiddenException('Promoting an event needs premium');
+      throw apiError(HttpStatus.FORBIDDEN, ['PREMIUM_REQUIRED'], {
+        message: 'Promoting an event needs premium',
+      });
     }
     return period;
   }
@@ -324,7 +326,7 @@ export class EventPromotionsService {
     const { organizerIds } = await this.events.getOrganizedEvent(eventId, user);
     const event = await this.events.getEventOfMainOrganizer(user, eventId);
     // A block either way, with any of the organizers: the event does not exist
-    // for one side, and the other does not want to hear of it (#239, #65).
+    // for one side, and the other does not want to hear of it.
     const apart = await Promise.all(
       organizerIds.map((id) => this.blocks.notHearingFrom(id)),
     );

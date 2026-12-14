@@ -35,7 +35,7 @@ describe("AppShell", () => {
     expect(screen.getByRole("main")).toHaveTextContent("obsah")
   })
 
-  it("gives a visitor Akce, Přidat akci and Skupiny, without the bell (#151)", async () => {
+  it("gives a visitor Akce, Přidat akci and Skupiny, without the bell", async () => {
     session(null)
     await renderWithRouter(<AppShell>obsah</AppShell>)
 

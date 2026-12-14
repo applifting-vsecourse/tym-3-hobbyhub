@@ -21,7 +21,7 @@ import {
   AdminGroupPageResponseDto,
 } from './dto/admin-group.response.dto';
 
-// #238: groups in the administration, read only. Private and cancelled ones
+// Groups in the administration, read only. Private and cancelled ones
 // too (visibility matrix: Superadmin). Pending requests to join come from
 // `AdminMembershipRequestsController`.
 @ApiTags('admin')

@@ -6,7 +6,7 @@ import { PremiumButton } from "@/components/hobbyhub/premium/PremiumButton"
 import { PromotionOfferSheet } from "@/features/premium/components/PromotionOfferSheet"
 
 /**
- * #303: "Propagovat akci" among the tools of a main organizer without
+ * "Propagovat akci" among the tools of a main organizer without
  * premium. It looks the same as with premium (DESIGN.md) and opens the offer.
  */
 export function PromoteEventOffer({ surface }: { surface?: "light" | "dark" }) {

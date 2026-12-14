@@ -9,7 +9,7 @@ import { RateParticipantsForm } from "@/features/rating/components/RateParticipa
 import { isOpenTarget, progressOf } from "@/features/rating/lib/participantDrafts"
 
 /**
- * #235: the main organizer and the participants. While the period is on and
+ * The main organizer and the participants. While the period is on and
  * someone is left, the list to rate them; otherwise what they gave. How far
  * along they are, and the way back up, stay in sight either way.
  */

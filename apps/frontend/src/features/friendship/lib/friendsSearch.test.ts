@@ -5,7 +5,7 @@ describe("friendsSearchSchema", () => {
     expect(friendsSearchSchema.parse({ tab })).toEqual({ tab })
   })
 
-  // #226: the friends are the default tab now.
+  // The friends are the default tab now.
   it.each([{}, { tab: "friends" }, { tab: "nonsense" }, { tab: 3 }])(
     "falls back to the friends for %j",
     (search) => {
@@ -15,7 +15,7 @@ describe("friendsSearchSchema", () => {
 })
 
 describe("friendsSearchSchema q", () => {
-  it("keeps the searched text (#225)", () => {
+  it("keeps the searched text", () => {
     expect(friendsSearchSchema.parse({ q: "nov" })).toEqual({ q: "nov" })
   })
 
@@ -24,7 +24,7 @@ describe("friendsSearchSchema q", () => {
   })
 })
 
-describe("friendsSearchSchema sort (#226)", () => {
+describe("friendsSearchSchema sort", () => {
   it.each(["oldest", "name_asc", "name_desc"] as const)("keeps the %s order", (sort) => {
     expect(friendsSearchSchema.parse({ sort })).toEqual({ sort })
   })
@@ -34,7 +34,7 @@ describe("friendsSearchSchema sort (#226)", () => {
   })
 })
 
-// Review of #225: the address is read like the field, so the server never
+// The address is read like the field, so the server never
 // gets a text it refuses (400) where the field would have shown a hint.
 describe("friendsSearchSchema q from the address", () => {
   it("trims the spaces around the text", () => {

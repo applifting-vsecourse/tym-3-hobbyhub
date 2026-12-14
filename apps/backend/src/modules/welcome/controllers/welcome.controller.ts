@@ -1,15 +1,11 @@
 import { Config } from '@/shared/config/config.service';
-import { Controller, Get, UsePipes, ValidationPipe } from '@nestjs/common';
+import { apiValidationPipe } from '@/shared/http/api-validation-pipe';
+import { Controller, Get, UsePipes } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
 import { WelcomeDto } from './dto/welcome.dto';
 
 @Controller()
-@UsePipes(
-  new ValidationPipe({
-    whitelist: true,
-    forbidNonWhitelisted: true,
-  }),
-)
+@UsePipes(apiValidationPipe())
 export class WelcomeController {
   constructor(private readonly config: Config) {}
 

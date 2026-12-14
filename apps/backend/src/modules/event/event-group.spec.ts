@@ -1,4 +1,4 @@
-// The events of a group (F-07.2) against a real PostgreSQL, because which
+// The events of a group against a real PostgreSQL, because which
 // events a group page shows is a Prisma `where`. Like the schema specs it only
 // runs on request:
 //   DB_TESTS=1 pnpm backend test event-group

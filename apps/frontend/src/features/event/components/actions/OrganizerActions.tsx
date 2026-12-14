@@ -13,13 +13,13 @@ import type { OrganizerActionsAccess } from "@/features/event/lib/organizerActio
 
 type OrganizerActionsProps = {
   readonly event: Pick<EventDetail, "id">
-  /** Who may do what (ADR-0005, #239): see `organizerActionsOf`. */
+  /** Who may do what (ADR-0005): see `organizerActionsOf`. */
   readonly access: Pick<OrganizerActionsAccess, "canEdit" | "canCancel">
-  /** On the dark roster surface of the detail (#224) the outlines turn light. */
+  /** On the dark roster surface of the detail the outlines turn light. */
   readonly surface?: "default" | "dark"
-  /** #300: "Propagovat akci", on a row of its own; the page decides who gets it. */
+  /** "Propagovat akci", on a row of its own; the page decides who gets it. */
   readonly promoteAction?: ReactNode
-  /** #298: "Topovat", on a row of its own like promoting; the page decides who gets it. */
+  /** "Topovat", on a row of its own like promoting; the page decides who gets it. */
   readonly topAction?: ReactNode
 }
 

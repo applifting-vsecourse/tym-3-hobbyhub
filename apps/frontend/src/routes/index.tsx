@@ -36,7 +36,7 @@ function LandingPage() {
   const searchForm = useForm({ defaultValues: { q: "" } })
   const searchText = useWatch({ control: searchForm.control, name: "q" })
   const [isFiltersOpen, setIsFiltersOpen] = useState(false)
-  // #215: the visitor's city for "Ve tvém okolí", remembered in this browser.
+  // The visitor's city for "Ve tvém okolí", remembered in this browser.
   const [city, setCity] = useState(readLandingCity)
   const activitiesQuery = useQuery(activitiesQueryOptions())
   const activityOptions = useMemo(
@@ -101,7 +101,7 @@ function LandingPage() {
         description={t("landing.seoDescription")}
       />
       <AppShell
-        className="mx-auto flex w-full max-w-page flex-col gap-12 px-page py-6 md:gap-16 md:py-10"
+        className="mx-auto flex w-full max-w-page flex-col gap-12 px-page py-6 md:gap-16 md:py-8"
         search={searchField}
         footer={<Footer language={<AccountLanguageChoice />} />}
       >

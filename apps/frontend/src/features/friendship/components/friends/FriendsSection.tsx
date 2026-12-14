@@ -10,27 +10,26 @@ import type { FriendsTab } from "@/features/friendship/lib/friendsSearch"
 
 type FriendsSectionProps = {
   tab: FriendsTab
-  /** #226: the order of the friends, from the address. */
+  /** The order of the friends, from the address. */
   sort?: FriendListSort
-  /** "Vyhledat uživatele" (#225): the text searched and the one in the field. */
+  /** "Vyhledat uživatele": the text searched and the one in the field. */
   search?: {
     text: string
     typed: string
     onTypedChange: (typed: string) => void
   }
   /**
-   * #226: the events of my friends; the event feature owns them. `preview`
+   * The events of my friends; the event feature owns them. `preview`
    * (the nearest few) stands above the friends, `list` is „Akce přátel“.
    */
   friendsEvents?: { preview: ReactNode; list: ReactNode }
-  /** #302: the way to Najdi parťáka; the partner feature owns it. */
+  /** The way to Najdi parťáka; the partner feature owns it. */
   partnerEntry?: ReactNode
 }
 
 /**
- * Přátelé (#227): one place for the friends, their events, the friend requests
- * and finding people. #225 fills the search, #228 the requests, #226 the
- * friends and their events.
+ * Přátelé: one place for the friends, their events, the friend requests
+ * and finding people.
  */
 export function FriendsSection({
   tab,

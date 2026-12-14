@@ -33,7 +33,7 @@ const aState = (participants: RatingTarget[]): EventRatingState => ({
   participants,
 })
 
-describe("RateParticipantsPrompt (#235)", () => {
+describe("RateParticipantsPrompt", () => {
   it("leads the organizer to the rating, with until when and how many are left", async () => {
     await renderWithRouter(
       <RateParticipantsPrompt

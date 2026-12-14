@@ -21,7 +21,7 @@ export const DURATION_PRESETS = [60, 120, 180, 240] as const
 export const DEFAULT_DURATION_MINUTES = 120
 const MIN_DURATION_MINUTES = 15
 
-// #218, ADR-0029: who sees the exact address of a place. Sent as
+// ADR-0029: who sees the exact address of a place. Sent as
 // `isAddressPublic`; the hidden one comes first, as the safer default.
 export const ADDRESS_VISIBILITIES = ["afterApproval", "public"] as const
 
@@ -97,7 +97,7 @@ export const createSchema = (
         // form had then (`plain`). The pin stays while the town does; another
         // town is another place, and drops it like any other edit of the address.
         pinTown: z.string().nullable(),
-        // #319: an id of the app's covers, an own picture as a data URL, or none.
+        // An id of the app's covers, an own picture as a data URL, or none.
         // A seeded photo (an address) is kept as it is and not sent again.
         imageUrl: z.string().nullable(),
         minParticipants: people.min(1),
@@ -177,7 +177,7 @@ export const createSchema = (
             }),
           })
         }
-        // #320: the groups describe the seats outside the app, never more.
+        // The groups describe the seats outside the app, never more.
         refineExternalGroupsTotal(ctx, values.externalGroups, values.externalOccupiedSpots, t)
         if (values.contributionNote.length > 0 && values.contributionAmount === "") {
           ctx.addIssue({

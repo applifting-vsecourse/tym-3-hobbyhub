@@ -66,19 +66,19 @@ export type MyEventsList<T> = {
 
 type MyEventsOverviewProps = {
   applications: MyEventsList<MyApplication>
-  /** The organizer's own events; `isHidden` marks one an administrator hid (#239). */
+  /** The organizer's own events; `isHidden` marks one an administrator hid. */
   hosted: MyEventsList<
     EventListItem & Partial<Pick<HostedEvent, "isHidden" | "participantsToRate">>
   >
   /**
-   * #231: the events on the person's "Zajímá mě" list, what is still on first.
+   * The events on the person's "Zajímá mě" list, what is still on first.
    * Rows on their way out (removed, the toast still offering "Vrátit") are
    * already left out, and `total` no longer counts them.
    */
   interested: MyEventsList<InterestedEvent>
   /** Takes an event off the "Zajímá mě" list; the page offers the way back. */
   onRemoveInterest?: (event: InterestedEvent) => void
-  /** #232: starts (`true`) or stops watching a saved full event for a free seat. */
+  /** Starts (`true`) or stops watching a saved full event for a free seat. */
   onToggleWatch?: (event: InterestedEvent, shouldWatch: boolean) => void
   /** The list on screen, from the URL. */
   tab: MyEventsTab
@@ -90,7 +90,7 @@ type MyEventsOverviewProps = {
   /** Display name of an event's activity; the activity feature owns the translation. */
   activityLabel: (activity: EventListItem["activity"]) => string
   /**
-   * Opens the dialog for the row's action, which the page owns (#171). Without
+   * Opens the dialog for the row's action, which the page owns. Without
    * it the rows have no menu.
    */
   onApplicationAction?: (action: ApplicationAction, application: MyApplication) => void
@@ -103,7 +103,7 @@ type MyEventsOverviewProps = {
 }
 
 /**
- * F-06.3, #177: the person's applications with their state, and the events
+ * The person's applications with their state, and the events
  * they organize — what is still on first, then the rest — with the search and
  * filters of the event list.
  */
@@ -136,7 +136,7 @@ export function MyEventsOverview({
     )
   }
 
-  // The "Zajímá mě" tab explains itself when it is empty (#231), so a link to
+  // The "Zajímá mě" tab explains itself when it is empty, so a link to
   // it never lands on the overview's general "nothing here".
   const isNothingYet =
     tab !== "interested" &&
@@ -162,7 +162,7 @@ export function MyEventsOverview({
     )
   }
 
-  // #235: once one of the organizer's rows has a menu, the others keep its
+  // Once one of the organizer's rows has a menu, the others keep its
   // room, so the seats stay in one column down the list.
   const hasHostedMenu = hosted.items.some((event) => (event.participantsToRate ?? 0) > 0)
 
@@ -185,7 +185,7 @@ export function MyEventsOverview({
         <RateParticipantsMenu event={event} />
       ) : null
     // Wide: a row with nothing to offer (decided, or over and rated) keeps the
-    // menu's room, so the seats stay in one column down the list (#177).
+    // menu's room, so the seats stay in one column down the list.
     // Narrow: the seats sit under the title, so there is no column to keep.
     const shouldKeepMenuRoom =
       !menu && (application ? onApplicationAction !== undefined : hasHostedMenu)
@@ -229,17 +229,17 @@ export function MyEventsOverview({
                   <StatusBadge status={BADGES[status]}>
                     {t(`myEvents.status.${status}`)}
                   </StatusBadge>
-                  {/* #234: says there is something to do; the menu beside
+                  {/* Says there is something to do; the menu beside
                       the row does it. */}
                   {application?.canRateOrganizer ? (
                     <StatusBadge status="pending">{t("myEvents.awaitingRating")}</StatusBadge>
                   ) : null}
                 </span>
               ) : event.isHidden ? (
-                // #239: only the organizer still sees it; the detail says why.
+                // Only the organizer still sees it; the detail says why.
                 <StatusBadge status="neutral">{t("myEvents.hidden")}</StatusBadge>
               ) : isToRate ? (
-                // #235: something to do; the menu beside the row does it.
+                // Something to do; the menu beside the row does it.
                 <StatusBadge status="pending">{t("myEvents.awaitingRating")}</StatusBadge>
               ) : undefined
             }
@@ -247,7 +247,7 @@ export function MyEventsOverview({
         </Link>
         {/* Next to the link, not inside it: a button in an anchor is not valid
             HTML, and a tap on it must not open the detail. Narrow: over the
-            row's top right corner, where the title leaves it room (#294);
+            row's top right corner, where the title leaves it room;
             wide: beside the row. The item switches at the same 48rem as the
             row, so the menu never lies over a wide row's seats. */}
         {menu ? (

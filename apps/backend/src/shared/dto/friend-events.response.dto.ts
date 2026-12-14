@@ -7,7 +7,7 @@ import {
 import { EventListItemResponseDto } from '@/shared/dto/event-list-item.response.dto';
 import { ApiProperty } from '@nestjs/swagger';
 
-// #226: a friend on an event, with only what their public profile shows.
+// A friend on an event, with only what their public profile shows.
 export class EventFriendResponseDto {
   @ApiProperty()
   id!: string;
@@ -27,7 +27,7 @@ export class EventFriendResponseDto {
   }
 }
 
-// #226: a page of one person's events, as a friend sees them on the profile.
+// A page of one person's events, as a friend sees them on the profile.
 export class PersonEventPageResponseDto {
   @ApiProperty({ type: [EventListItemResponseDto] })
   items!: EventListItemResponseDto[];
@@ -55,7 +55,7 @@ export class PersonEventPageResponseDto {
   }
 }
 
-// #226: an upcoming event my friends go to or organize, with which of them.
+// An upcoming event my friends go to or organize, with which of them.
 export class FriendsEventItemResponseDto {
   @ApiProperty({ type: EventListItemResponseDto })
   event!: EventListItemResponseDto;

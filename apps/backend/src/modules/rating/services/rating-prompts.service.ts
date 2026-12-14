@@ -13,7 +13,7 @@ const errorMessageOf = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
 
 /**
- * #236, ADR-0021, ADR-0027: the calls to rate an event. Every five minutes
+ * ADR-0021, ADR-0027: the calls to rate an event. Every five minutes
  * (`@nestjs/schedule`) it looks at the events whose rating period is on,
  * sends the call that is due (two hours after the end, then on the last day)
  * and marks it as sent, so none goes twice. What fell due while the backend

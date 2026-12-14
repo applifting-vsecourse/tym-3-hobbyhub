@@ -2,7 +2,7 @@ import { Activity } from '@/modules/activity/domain/activity';
 import { Level } from '@/modules/level/domain/level';
 import { Gender } from '@/shared/auth/registration/registration';
 
-// #302, ADR-0044: "Najdi parťáka". Plain TypeScript: the limits, the rules and
+// ADR-0044: "Najdi parťáka". Plain TypeScript: the limits, the rules and
 // what a card in the deck says about a person.
 
 /** "Chci hrát spolu" a day without premium; premium has no limit. */

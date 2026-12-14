@@ -44,7 +44,7 @@ function NewGroupPage() {
     try {
       group = await createGroup.mutateAsync(values)
     } catch (error) {
-      // F-03.2: not an error of the form but a missing step, which the sheet explains.
+      // Not an error of the form but a missing step, which the sheet explains.
       if (error instanceof EmailNotVerifiedError) setIsVerifySheetOpen(true)
       throw error
     }

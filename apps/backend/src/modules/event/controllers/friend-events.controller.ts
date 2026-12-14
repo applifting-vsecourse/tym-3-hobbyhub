@@ -13,7 +13,7 @@ import {
 import { FriendEventsQuery } from './dto/friend-events.query';
 import { eventsValidationPipe } from './events-validation.pipe';
 
-// #226: „Akce přátel“ in the section Přátelé. Under /friends, where the client
+// „Akce přátel“ in the section Přátelé. Under /friends, where the client
 // finds everything about friends, but served by the event module: the rules of
 // who may see which event live here, and the friendship module must not
 // depend on events (the event module depends on it).

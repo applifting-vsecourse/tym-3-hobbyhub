@@ -11,7 +11,7 @@ import { UserEvents } from "@/features/admin/components/users/AdminUserDetail/Us
 import { UserStatusBadge } from "@/features/admin/components/users/UserStatusBadge"
 import { useAdminFormat } from "@/features/admin/lib/format"
 
-/** #238: an account with its whole profile (visibility matrix: Superadmin). */
+/** An account with its whole profile (visibility matrix: Superadmin). */
 export function AdminUserDetail({ userId }: { userId: string }) {
   const { t } = useTranslation()
   const format = useAdminFormat()
@@ -22,7 +22,7 @@ export function AdminUserDetail({ userId }: { userId: string }) {
   const address = profile.address
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-2">
         <h1 className="typo-h1 text-foreground">{account.name}</h1>
         <UserStatusBadge status={account.status} />

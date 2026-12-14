@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils"
 type BottomNavProps = {
   /** The highlighted section; `null` on pages that belong to none (the landing page). */
   readonly active: NavSection | null
-  /** A visitor gets Akce, Přidat akci and Skupiny only (#151). */
+  /** A visitor gets Akce, Přidat akci and Skupiny only. */
   readonly isSignedIn: boolean
   readonly hasNewRequests?: boolean
   readonly className?: string

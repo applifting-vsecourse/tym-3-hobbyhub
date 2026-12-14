@@ -38,7 +38,7 @@ const IsIsoDay = (): PropertyDecorator =>
   applyDecorators(Matches(ISO_DAY), IsISO8601({ strict: true }));
 
 // The filter of an event listing as query parameters (`EventFilter`), shared by
-// the public list and a person's own overview (#177), so both take the same.
+// the public list and a person's own overview, so both take the same.
 export class EventFilterQuery {
   @ApiPropertyOptional({
     type: [String],
@@ -67,7 +67,7 @@ export class EventFilterQuery {
   search?: string;
 
   // The public list filters by a place and radius instead (`aroundLat`,
-  // `aroundLng`, `radiusKm`, #261); the text stays for the other listings.
+  // `aroundLng`, `radiusKm`); the text stays for the other listings.
   @ApiPropertyOptional({
     maxLength: EVENT_LIST_LOCATION_MAX_LENGTH,
     description:

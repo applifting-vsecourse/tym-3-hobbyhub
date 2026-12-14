@@ -64,7 +64,7 @@ export const createAuth = (
         : {},
     emailVerification: {
       sendVerificationEmail: async ({ user, url }) => {
-        // F-03.2: once a minute per address, the registration's e-mail too.
+        // Once a minute per address, the registration's e-mail too.
         await sendOnceAMinute(resendCooldown, user.email, async () => {
           const html = await renderEmail(VerifyEmail, { url });
           await emailOutbox.enqueue([
@@ -80,7 +80,7 @@ export const createAuth = (
         });
       },
       sendOnSignUp: true,
-      // F-03.2: the link is valid for a day (BetterAuth's default is an hour).
+      // The link is valid for a day (BetterAuth's default is an hour).
       expiresIn: VERIFICATION_LINK_TTL_SECONDS,
     },
     hooks: {
@@ -90,7 +90,7 @@ export const createAuth = (
     // The rate limits live in the core config below (#195).
     // If change (setup) affects database, must be in core config, in order to be able to run migrations
     ...betterAuthCoreConfig,
-    // F-03.5. Merged into the core options, which the spread above would
+    // Merged into the core options, which the spread above would
     // otherwise replace.
     emailAndPassword: {
       enabled: true,
@@ -104,7 +104,7 @@ export const createAuth = (
             username: user.name,
             url,
           });
-          // F-09.5: through the outbox, critical: retried, and never held
+          // Through the outbox, critical: retried, and never held
           // back by the limits for the other e-mails (ADR-0018).
           await emailOutbox.enqueue([
             {

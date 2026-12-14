@@ -14,7 +14,7 @@ type PremiumCardProps = {
 
 /**
  * Členská karta — the gold header of the page of HobbyHub Premium, the same
- * for a member and for someone who may become one (#300).
+ * for a member and for someone who may become one.
  */
 export function PremiumCard({ title, state, name, detail, price }: PremiumCardProps) {
   return (

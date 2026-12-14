@@ -18,7 +18,7 @@ export function EventStatsSection({ stats, minParticipants }: EventStatsSectionP
       <h2 className="typo-h3 text-foreground">{t("events.detail.stats.title")}</h2>
       {stats ? (
         <>
-          <dl className="flex flex-wrap gap-x-10 gap-y-3">
+          <dl className="flex flex-wrap gap-x-8 gap-y-3">
             {statFigures(t, stats).map(({ label, value }) => (
               <div
                 key={label}

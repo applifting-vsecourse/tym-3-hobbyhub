@@ -5,7 +5,7 @@ import { PremiumOfferSheet } from "@/features/premium/components/PremiumOfferShe
 import type { PromotionOfferSheetProps } from "@/features/premium/components/PromotionOfferSheet"
 
 /**
- * #302, ADR-0044: the offer once today's "Chci hrát spolu" are used up in
+ * ADR-0044: the offer once today's "Chci hrát spolu" are used up in
  * Najdi parťáka. The search itself is free; only the limit is premium.
  */
 export function PartnerOfferSheet({ isOpen, onOpenChange }: PromotionOfferSheetProps) {

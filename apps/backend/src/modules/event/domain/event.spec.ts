@@ -15,7 +15,7 @@ import {
   spotBecameFree,
 } from '@/modules/event/domain/event';
 
-// #232: the one moment the people watching a full event hear about.
+// The one moment the people watching a full event hear about.
 describe('spotBecameFree', () => {
   it.each([
     [0, 1, true],
@@ -88,12 +88,12 @@ describe('canSeeEvent', () => {
     ['someone with the invite link', { ...nobody, hasInvite: true }, true],
     ['a member of some group', { ...nobody, isGroupMember: true }, false],
     ['anyone else', nobody, false],
-  ])('shows a private event (#301) to %s: %s', (_name, viewer, expected) => {
+  ])('shows a private event to %s: %s', (_name, viewer, expected) => {
     expect(canSeeEvent('PRIVATE', viewer)).toBe(expected);
   });
 });
 
-describe('the invite link of a private event (#301)', () => {
+describe('the invite link of a private event', () => {
   const now = new Date('2030-01-01T12:00:00Z');
   const event = {
     visibility: 'PRIVATE' as const,
@@ -185,7 +185,7 @@ describe('eventRuleViolations', () => {
     ).toEqual(['MIN_ABOVE_MAX', 'OCCUPIED_ABOVE_MAX']);
   });
 
-  // #320: a composition of the seats outside the app may cover them in part.
+  // A composition of the seats outside the app may cover them in part.
   it('accepts groups holding at most the seats outside the app', () => {
     expect(
       eventRuleViolations(
@@ -460,7 +460,7 @@ describe('eventChangeViolations', () => {
     ).toEqual(['LOCATION_NOT_ALLOWED']);
   });
 
-  // #218: an online event has no address to make public.
+  // An online event has no address to make public.
   it('refuses a public address for an online event', () => {
     expect(
       eventChangeViolations(
@@ -478,7 +478,7 @@ describe('eventChangeViolations', () => {
     ).toEqual(['LOCATION_NOT_ALLOWED']);
   });
 
-  // #218: the organizer may make the address public or hide it again.
+  // The organizer may make the address public or hide it again.
   it.each([true, false])(
     'lets a place make its address public or not (%s)',
     (isAddressPublic) => {
@@ -586,7 +586,7 @@ describe('externalSpotsViolations', () => {
     ).toEqual(['EVENT_NOT_CHANGEABLE']);
   });
 
-  describe('the composition outside the app (#320)', () => {
+  describe('the composition outside the app', () => {
     const described = {
       ...event,
       approvedCount: 0,
@@ -663,7 +663,7 @@ describe('externalSpotsViolations', () => {
   });
 });
 
-describe('eventModerationViolations (#239)', () => {
+describe('eventModerationViolations', () => {
   it('hides a published, cancelled or finished event', () => {
     for (const status of ['PUBLISHED', 'CANCELLED', 'FINISHED'] as const) {
       expect(
@@ -703,7 +703,7 @@ describe('eventModerationViolations (#239)', () => {
   });
 });
 
-describe('moderationConcernsPeople (#239)', () => {
+describe('moderationConcernsPeople', () => {
   const now = new Date('2030-01-01T12:00:00Z');
   const later = new Date('2030-01-01T14:00:00Z');
   const earlier = new Date('2030-01-01T10:00:00Z');
@@ -724,7 +724,7 @@ describe('moderationConcernsPeople (#239)', () => {
   });
 });
 
-describe('a hidden event (#239)', () => {
+describe('a hidden event', () => {
   const later = new Date('2030-01-01T14:00:00Z');
   const now = new Date('2030-01-01T12:00:00Z');
   const hidden = {

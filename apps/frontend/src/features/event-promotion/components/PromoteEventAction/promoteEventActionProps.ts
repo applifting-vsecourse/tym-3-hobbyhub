@@ -7,6 +7,6 @@ export type PromoteEventActionProps = {
   onPromoted?: () => void
   /** Injectable so "soon" is stable in tests. */
   now?: Date
-  /** #303: open at once, for someone who just paid for premium to promote. */
+  /** Open at once, for someone who just paid for premium to promote. */
   isInitiallyOpen?: boolean
 }

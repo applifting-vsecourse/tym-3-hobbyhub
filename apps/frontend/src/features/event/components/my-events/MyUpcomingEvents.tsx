@@ -28,7 +28,7 @@ type MyUpcomingEventsProps = {
 
 /**
  * The person's own upcoming events beside their profile on a large screen
- * (#224): where they have a seat and what they organize, soonest first. Only
+ *: where they have a seat and what they organize, soonest first. Only
  * on their own profile: the history of someone's events is for them and their
  * friends (visibility matrix), never for anyone who opens their profile.
  */
@@ -115,7 +115,7 @@ export function MyUpcomingEvents({ userId, className, now = new Date() }: MyUpco
                 <Link
                   to="/events/$eventId"
                   params={{ eventId: event.id }}
-                  className="-mx-3 flex flex-col gap-0.5 rounded-lg px-3 py-3 transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring"
+                  className="-mx-3 flex flex-col gap-1 rounded-lg px-3 py-3 transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring"
                 >
                   <span className="typo-small text-muted-foreground">
                     {[

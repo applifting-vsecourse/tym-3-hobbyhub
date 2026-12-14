@@ -9,9 +9,9 @@ export type SessionUser = {
   id: string
   email: string
   name: string
-  // The organizer sees it next to a request to join (F-06.1).
+  // The organizer sees it next to a request to join.
   emailVerified: boolean
-  // #262: the language the app speaks to this user on every device.
+  // The language the app speaks to this user on every device.
   language: Language | null
 }
 

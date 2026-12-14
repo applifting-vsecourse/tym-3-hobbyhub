@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import { HTTPError } from "@/lib/api-client"
 import { EmailNotVerifiedError, rethrowEmailNotVerified } from "@/lib/emailNotVerified"
+import { apiErrorBody } from "@/test/apiError"
 
 const httpError = (status: number, data: unknown) =>
   Object.assign(Object.create(HTTPError.prototype) as HTTPError, {
@@ -12,12 +13,12 @@ const httpError = (status: number, data: unknown) =>
 describe("rethrowEmailNotVerified", () => {
   it("names the refusal for an unverified e-mail", () => {
     expect(() =>
-      rethrowEmailNotVerified(httpError(400, { violations: ["EMAIL_NOT_VERIFIED"] })),
+      rethrowEmailNotVerified(httpError(400, apiErrorBody(["EMAIL_NOT_VERIFIED"]))),
     ).toThrow(EmailNotVerifiedError)
   })
 
   it("leaves another refusal as it was", () => {
-    const other = httpError(400, { message: ["title is too short"] })
+    const other = httpError(400, apiErrorBody(["VALIDATION_FAILED"]))
     expect(() => rethrowEmailNotVerified(other)).toThrow(other)
   })
 

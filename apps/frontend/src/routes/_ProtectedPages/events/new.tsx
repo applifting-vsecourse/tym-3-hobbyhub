@@ -34,10 +34,10 @@ function NewEventPage() {
   const navigate = useNavigate()
   const activitiesQuery = useQuery(activitiesQueryOptions())
   const createEvent = useCreateEvent()
-  // #301: a private event is a premium feature. Without premium the form
-  // offers premium in its place (#303).
+  // A private event is a premium feature. Without premium the form
+  // offers premium in its place.
   const isPremium = useIsPremium()
-  // #303: back from paying for premium with the event as it was typed; made
+  // Back from paying for premium with the event as it was typed; made
   // private when the payment went through.
   const href = useLocation({ select: (location) => location.href })
   const [premiumReturn] = useState(() => peekPremiumReturn(href, "private"))
@@ -71,19 +71,19 @@ function NewEventPage() {
 
   // A failed save throws on purpose: the form then keeps guarding the typed
   // values, and the message comes from the mutation state below.
-  // #218: the form also says the kind of venue, for an edit; a new event is
+  // The form also says the kind of venue, for an edit; a new event is
   // always at a place, and the API refuses the field.
   const handleSubmit = async ({ venueType: _venueType, ...input }: EventFormInput) => {
     let event
     try {
       event = await createEvent.mutateAsync(input)
     } catch (error) {
-      // F-03.2: not an error of the form but a missing step, which the sheet explains.
+      // Not an error of the form but a missing step, which the sheet explains.
       if (error instanceof EmailNotVerifiedError) setIsVerifySheetOpen(true)
       throw error
     }
     toast.success(t("events.form.created"))
-    // #298: offer topping the new event right away, if it can be topped: the
+    // Offer topping the new event right away, if it can be topped: the
     // detail shows the offer only for a published public event, and nothing
     // else would take the flag out of the address.
     const isToppable = event.status === "PUBLISHED" && event.visibility === "PUBLIC"

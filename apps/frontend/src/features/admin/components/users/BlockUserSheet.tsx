@@ -42,7 +42,7 @@ type BlockUserSheetProps = {
   onOpenChange: (isOpen: boolean) => void
   /** The person whose detail this is. */
   user: { id: string; name: string }
-  /** #240: the other person, fixed, when a report already says who it is. */
+  /** The other person, fixed, when a report already says who it is. */
   otherUser?: { id: string; name: string }
   isPending: boolean
   error: unknown
@@ -57,7 +57,7 @@ const errorMessageOf = (t: TFunction, error: unknown): string | null => {
   return t("admin.blocks.failed")
 }
 
-/** #239: blocks the person and someone else from each other, with a reason only administrators read. */
+/** Blocks the person and someone else from each other, with a reason only administrators read. */
 export function BlockUserSheet({
   isOpen,
   onOpenChange,

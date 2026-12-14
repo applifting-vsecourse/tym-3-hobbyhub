@@ -21,7 +21,7 @@ import {
 import { mock, MockProxy } from 'jest-mock-extended';
 import { GroupsService } from './groups.service';
 
-// #239: nobody is blocked here; blocks have tests of their own.
+// Nobody is blocked here; blocks have tests of their own.
 const noBlocks = (): MockProxy<UserBlockVisibility> => {
   const blocks = mock<UserBlockVisibility>();
   blocks.hiddenFor.mockResolvedValue([]);
@@ -164,7 +164,7 @@ describe('GroupsService', () => {
     await expect(service.getPublicGroup('g1')).resolves.toBe(group);
   });
 
-  // #239: a group's next event is not shown when the one who runs it is
+  // A group's next event is not shown when the one who runs it is
   // blocked from the viewer, so the repository is told who to leave out.
   it('leaves the events of blocked people out of the group it shows', async () => {
     const repository = mock<GroupRepository>();
@@ -292,7 +292,7 @@ describe('GroupsService', () => {
     });
   });
 
-  describe('managing a group (F-07.3)', () => {
+  describe('managing a group', () => {
     const user = { id: 'u1', emailVerified: true } as Identity;
 
     it.each(['OWNER', 'ADMIN'] as const)(
@@ -334,7 +334,7 @@ describe('GroupsService', () => {
       await expect(service.listMembers('g1', user)).resolves.toEqual([]);
     });
 
-    // #225: the list says where the viewer stands with each member.
+    // The list says where the viewer stands with each member.
     it("gives each member the viewer's friendship to them", async () => {
       const { repository, service } = setup();
       repository.getMemberRole.mockResolvedValue('MEMBER');
@@ -356,7 +356,7 @@ describe('GroupsService', () => {
     });
   });
 
-  describe('member management (F-07.3b)', () => {
+  describe('member management', () => {
     const user = { id: 'me', emailVerified: true } as Identity;
     const roles = (
       actor: GroupRole | null,
@@ -605,7 +605,7 @@ describe('GroupsService', () => {
     expect(repository.removeMember).not.toHaveBeenCalled();
   });
 
-  describe('similar groups (#305)', () => {
+  describe('similar groups', () => {
     const user = { id: 'u1', emailVerified: true } as Identity;
     const now = new Date('2030-01-10T12:00:00Z');
 
@@ -755,7 +755,7 @@ describe('GroupsService', () => {
     );
   });
 
-  // #238: private and cancelled groups too.
+  // Private and cancelled groups too.
   describe('getGroupForAdministration', () => {
     it('returns a private group with its members', async () => {
       const { repository, service } = setup();

@@ -12,7 +12,7 @@ import { NotificationsService } from './services/notifications.service';
 @Module({
   imports: [UserBlockVisibilityModule, AuthModule, PrismaModule],
   controllers: [NotificationsController],
-  // The outbox comes from the global MailModule (F-09.5, ADR-0018).
+  // The outbox comes from the global MailModule (ADR-0018).
   providers: [
     NotificationsService,
     NotificationEmailsService,

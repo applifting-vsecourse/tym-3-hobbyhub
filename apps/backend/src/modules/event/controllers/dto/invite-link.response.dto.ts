@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 
-// #301, ADR-0035: for the organizers of a private event only.
+// ADR-0035: for the organizers of a private event only.
 export class InviteLinkResponseDto {
   @ApiProperty({
     type: String,

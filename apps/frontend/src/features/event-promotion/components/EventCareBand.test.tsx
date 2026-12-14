@@ -42,7 +42,7 @@ const renderBand = (
   )
 }
 
-// #334: the main organizer sees what premium did for their event.
+// The main organizer sees what premium did for their event.
 describe("EventCareBand", () => {
   beforeEach(() => vi.clearAllMocks())
 

@@ -21,7 +21,7 @@ import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { mock, MockProxy } from 'jest-mock-extended';
 import { ProfileService } from './profile.service';
 
-// #239: nobody is blocked here; blocks have tests of their own.
+// Nobody is blocked here; blocks have tests of their own.
 const noBlocks = (): MockProxy<UserBlockVisibility> => {
   const blocks = mock<UserBlockVisibility>();
   blocks.hiddenFor.mockResolvedValue([]);
@@ -106,7 +106,7 @@ describe('ProfileService', () => {
     };
   };
 
-  // #236, ADR-0027: the scores, as an organizer and as a participant.
+  // ADR-0027: the scores, as an organizer and as a participant.
   describe('ratings', () => {
     const twoAndThree: UserRatingScores = {
       asOrganizer: { count: 3, average: 4 },
@@ -167,7 +167,7 @@ describe('ProfileService', () => {
   });
 
   describe('updatePublic', () => {
-    // #370: a real picture, because the server decodes it and writes it again.
+    // A real picture, because the server decodes it and writes it again.
     const aWebp = async (side: number): Promise<string> =>
       PROFILE_IMAGE_PREFIX +
       (
@@ -247,7 +247,7 @@ describe('ProfileService', () => {
       });
     });
 
-    // #212, ADR-0025.
+    // ADR-0025.
     describe('the nickname', () => {
       const now = new Date('2026-11-15T12:00:00Z');
       const daysAgo = (days: number): Date =>
@@ -307,7 +307,7 @@ describe('ProfileService', () => {
         repository.isNicknameTaken.mockResolvedValue(true);
         await expect(
           refusal(service.updatePublic(user, { name: 'BreadCritic' }, now)),
-        ).resolves.toMatchObject({ message: ['NICKNAME_TAKEN'] });
+        ).resolves.toMatchObject({ violations: ['NICKNAME_TAKEN'] });
         expect(repository.updatePublic).not.toHaveBeenCalled();
       });
 
@@ -317,7 +317,7 @@ describe('ProfileService', () => {
         repository.updatePublic.mockResolvedValue('NICKNAME_TAKEN');
         await expect(
           refusal(service.updatePublic(user, { name: 'BreadCritic' }, now)),
-        ).resolves.toMatchObject({ message: ['NICKNAME_TAKEN'] });
+        ).resolves.toMatchObject({ violations: ['NICKNAME_TAKEN'] });
       });
 
       it('refuses it when another request changed it between the check and the save', async () => {
@@ -326,7 +326,7 @@ describe('ProfileService', () => {
         repository.updatePublic.mockResolvedValue('NICKNAME_CHANGE_TOO_SOON');
         await expect(
           refusal(service.updatePublic(user, { name: 'KacenkaJana' }, now)),
-        ).resolves.toMatchObject({ message: ['NICKNAME_CHANGE_TOO_SOON'] });
+        ).resolves.toMatchObject({ violations: ['NICKNAME_CHANGE_TOO_SOON'] });
       });
 
       it.each([
@@ -336,7 +336,7 @@ describe('ProfileService', () => {
         const { service, repository } = setup();
         await expect(
           refusal(service.updatePublic(user, { name }, now)),
-        ).resolves.toMatchObject({ message: [code] });
+        ).resolves.toMatchObject({ violations: [code] });
         expect(repository.updatePublic).not.toHaveBeenCalled();
       });
 
@@ -347,7 +347,7 @@ describe('ProfileService', () => {
         repository.isNicknameTaken.mockResolvedValue(false);
         await expect(
           refusal(service.updatePublic(user, { name: 'KacenkaJana' }, now)),
-        ).resolves.toMatchObject({ message: ['NICKNAME_CHANGE_TOO_SOON'] });
+        ).resolves.toMatchObject({ violations: ['NICKNAME_CHANGE_TOO_SOON'] });
         expect(repository.updatePublic).not.toHaveBeenCalled();
       });
 
@@ -399,7 +399,7 @@ describe('ProfileService', () => {
       });
     });
 
-    // #227: the switches alone, for an account without the details too.
+    // The switches alone, for an account without the details too.
     it('saves both switches and returns the profile', async () => {
       const { service, repository } = setup();
       await service.updatePrivate(user, {
@@ -562,7 +562,7 @@ describe('ProfileService', () => {
       ]);
     });
 
-    // #303, ADR-0041: the premium badge on the profile.
+    // ADR-0041: the premium badge on the profile.
     it('says whether the person has premium', async () => {
       const { service, repository, onboardingService, premium } = setup();
       repository.getPublicRow.mockResolvedValue(publicRow);
@@ -574,7 +574,7 @@ describe('ProfileService', () => {
       expect(premium.isPremium).toHaveBeenCalledWith('u2');
     });
 
-    // #225: the profile says where the signed-in viewer stands with the person.
+    // The profile says where the signed-in viewer stands with the person.
     it.each(['none', 'request_sent', 'request_received', 'friends'] as const)(
       "carries the viewer's relation (%s)",
       async (relation) => {
@@ -592,7 +592,7 @@ describe('ProfileService', () => {
         );
       },
     );
-    // #65: the viewer sees their own block, to offer undoing it.
+    // The viewer sees their own block, to offer undoing it.
     it('says whether the viewer blocked the person', async () => {
       const { service, repository, onboardingService, blocks } = setup();
       blocks.blockedBy.mockResolvedValue(['u2']);
@@ -613,8 +613,8 @@ describe('ProfileService', () => {
       );
     });
 
-    // #226: a friend's events, each part by its switch; absent otherwise.
-    describe('friend events (#226)', () => {
+    // A friend's events, each part by its switch; absent otherwise.
+    describe('friend events', () => {
       const page: PersonEventPage = { items: [], total: 0, nextOffset: null };
 
       it.each([
@@ -704,7 +704,7 @@ describe('ProfileService', () => {
     });
   });
 
-  // #238: the account and the private profile fields, for the administration.
+  // The account and the private profile fields, for the administration.
   describe('getUserForAdministration', () => {
     const account = {
       id: 'u2',

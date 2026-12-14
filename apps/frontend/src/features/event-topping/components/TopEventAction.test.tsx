@@ -4,12 +4,13 @@ import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { goTo } from "@/lib/redirect"
+import { apiErrorBody } from "@/test/apiError"
 import { renderWithRouter } from "@/test/renderWithRouter"
 
 import { TopEventAction } from "@/features/event-topping/components/TopEventAction"
 
-// #298, ADR-0037: "Topovat akci" on the detail of the main organizer's event;
-// #299, ADR-0038: one more for 29 Kč once the month's are spent.
+// ADR-0037: "Topovat akci" on the detail of the main organizer's event;
+// ADR-0038: one more for 29 Kč once the month's are spent.
 
 vi.mock("@/lib/redirect", () => ({ goTo: vi.fn() }))
 
@@ -126,8 +127,7 @@ describe("TopEventAction", () => {
     server({
       "GET event-toppings/mine": () =>
         json(200, { allowance: allowance(3), events: [], price: PRICE }),
-      "POST events/e1/topping/checkout": () =>
-        json(400, { statusCode: 400, message: ["x"], violations: ["INCLUDED_TOPPING_LEFT"] }),
+      "POST events/e1/topping/checkout": () => json(400, apiErrorBody(["INCLUDED_TOPPING_LEFT"])),
     })
     await renderAction()
 
@@ -146,8 +146,7 @@ describe("TopEventAction", () => {
     server({
       "GET event-toppings/mine": () =>
         json(200, { allowance: allowance(0), events: [], price: PRICE }),
-      "POST events/e1/topping": () =>
-        json(400, { statusCode: 400, message: ["x"], violations: ["EVENT_NOT_TOPPABLE"] }),
+      "POST events/e1/topping": () => json(400, apiErrorBody(["EVENT_NOT_TOPPABLE"])),
     })
     await renderAction()
 

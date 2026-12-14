@@ -23,7 +23,7 @@ type RateParticipantsPromptProps = {
 }
 
 /**
- * #235: on the detail of an event that is over, the main organizer's way to
+ * On the detail of an event that is over, the main organizer's way to
  * rate its participants: until when and how many are left. Once all are
  * rated, that they are. Nothing for anyone else (they get no participants),
  * nor once the rating period is over.

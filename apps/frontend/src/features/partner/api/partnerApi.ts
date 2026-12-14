@@ -18,7 +18,7 @@ export const partnerKeys = {
   deck: (gender: Gender | undefined) => [...partnerKeys.all(), "deck", gender ?? "all"] as const,
 }
 
-/** #302: my own switches of Najdi parťáka. */
+/** My own switches of Najdi parťáka. */
 export const partnerSettingsQueryOptions = () =>
   queryOptions({
     queryKey: partnerKeys.settings(),
@@ -26,7 +26,7 @@ export const partnerSettingsQueryOptions = () =>
   })
 
 /**
- * #302: the next cards of my deck, with what is left of today. The gender
+ * The next cards of my deck, with what is left of today. The gender
  * filter goes only to someone who shows their own; the server refuses it otherwise.
  */
 export const partnerDeckQueryOptions = (gender: Gender | undefined, isEnabled = true) =>

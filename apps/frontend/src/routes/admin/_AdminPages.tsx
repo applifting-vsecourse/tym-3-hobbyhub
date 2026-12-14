@@ -8,7 +8,7 @@ import { Seo } from "@/components/Seo"
 import { adminKeys } from "@/features/admin/api/adminKeys"
 import { adminSessionQueryOptions } from "@/features/admin/api/adminSessionQueryOptions"
 
-// ADR-0010, #238: everything under /admin but the sign-in needs an
+// ADR-0010: everything under /admin but the sign-in needs an
 // administrator's session; a user's one does not count.
 export const Route = createFileRoute("/admin/_AdminPages")({
   loader: async ({ context }) => {

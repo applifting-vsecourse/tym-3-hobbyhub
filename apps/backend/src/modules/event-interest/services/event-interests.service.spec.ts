@@ -148,7 +148,7 @@ describe('EventInterestsService', () => {
     });
   });
 
-  // #232: watching a full event for a free seat.
+  // Watching a full event for a free seat.
   describe('watch', () => {
     it('watches a full event the user could otherwise join, saving it too', async () => {
       events.getVisibleEventSeatFacts.mockResolvedValue(facts());
@@ -224,7 +224,7 @@ describe('EventInterestsService', () => {
   });
 
   describe('getMyPage', () => {
-    it('leaves out the events of people blocked from the user (#239)', async () => {
+    it('leaves out the events of people blocked from the user', async () => {
       blocks.hiddenFor.mockResolvedValue(['blocked']);
       repository.getPage.mockResolvedValue({ items: [], total: 0 });
 
@@ -238,7 +238,7 @@ describe('EventInterestsService', () => {
     });
   });
 
-  // #301, ADR-0035
+  // ADR-0035
   it('never saves or watches a private event, even for someone on it', async () => {
     events.getVisibleEventSeatFacts.mockResolvedValue(
       facts({ visibility: 'PRIVATE' }),

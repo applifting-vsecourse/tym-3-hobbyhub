@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-// #297, ADR-0032: the signed-in user's own premium; nobody else sees it.
+// ADR-0032: the signed-in user's own premium; nobody else sees it.
 
 export const subscriptionSchema = z.object({
   // The single source of truth: the paid period has not ended.
@@ -15,7 +15,7 @@ export const subscriptionSchema = z.object({
   cardLast4: z.string().nullable(),
   // In haléře.
   price: z.object({ amount: z.number().int(), currency: z.string() }),
-  // #303, ADR-0041: the user closed the offer of premium; it stays hidden
+  // ADR-0041: the user closed the offer of premium; it stays hidden
   // until then, on every device. Null: it may show.
   teaserHiddenUntil: z.coerce.date().nullable(),
 })
@@ -24,8 +24,8 @@ export type Subscription = z.infer<typeof subscriptionSchema>
 
 export const paymentSchema = z.object({
   id: z.string(),
-  // #299, ADR-0038: EVENT_TOPPING is one topping over the monthly limit.
-  // #334, ADR-0043: EVENT_PROMOTION is one promotion over the monthly limit.
+  // ADR-0038: EVENT_TOPPING is one topping over the monthly limit.
+  // ADR-0043: EVENT_PROMOTION is one promotion over the monthly limit.
   type: z.enum(["INITIAL", "RENEWAL", "EVENT_TOPPING", "EVENT_PROMOTION"]),
   status: z.enum(["PENDING", "SUCCEEDED", "FAILED", "CANCELLED"]),
   amount: z.number().int(),
@@ -33,7 +33,7 @@ export const paymentSchema = z.object({
   periodStart: z.coerce.date().nullable(),
   periodEnd: z.coerce.date().nullable(),
   createdAt: z.coerce.date(),
-  // #299: the event a topping paid for; null otherwise, or once it is gone.
+  // The event a topping paid for; null otherwise, or once it is gone.
   event: z.object({ id: z.string(), title: z.string() }).nullable(),
 })
 
@@ -73,8 +73,8 @@ export const mockCheckoutSchema = z.object({
   amount: z.number().int(),
   currency: z.string(),
   description: z.string(),
-  // What is paid for; a card check is refunded right after. #299: a topping,
-  // #334: a promotion.
+  // What is paid for; a card check is refunded right after; a topping,
+  // a promotion.
   purpose: z.enum(["PREMIUM", "CARD_VERIFICATION", "EVENT_TOPPING", "EVENT_PROMOTION"]),
   testCards: z.array(mockTestCardSchema),
 })

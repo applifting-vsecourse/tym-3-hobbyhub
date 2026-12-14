@@ -3,6 +3,7 @@ import { screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 
 import { HTTPError } from "@/lib/api-client"
+import { apiErrorBody } from "@/test/apiError"
 import { renderWithRouter } from "@/test/renderWithRouter"
 
 import { InviteToGroupSheet } from "@/features/group/components/detail/InviteToGroupSheet"
@@ -30,7 +31,7 @@ beforeAll(() => {
 const refusedWith = (violation: string) =>
   Object.assign(Object.create(HTTPError.prototype) as HTTPError, {
     response: new Response(null, { status: 400 }),
-    data: { violations: [violation] },
+    data: apiErrorBody([violation]),
   })
 
 // The page brings the search; here one person is always found.

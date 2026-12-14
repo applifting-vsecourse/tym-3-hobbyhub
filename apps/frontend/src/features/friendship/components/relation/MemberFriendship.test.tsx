@@ -1,9 +1,9 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { HTTPError } from "ky"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
+import { apiRefusal } from "@/test/apiError"
 import { renderWithRouter } from "@/test/renderWithRouter"
 
 import type { FriendRelation } from "@/features/friendship/api/friendshipSchemas"
@@ -65,17 +65,10 @@ describe("MemberFriendship", () => {
     )
   })
 
-  // Review of #225: a restricted account is told why, not to try again.
+  // A restricted account is told why, not to try again.
   it("says a restricted account cannot ask", async () => {
     post.mockReturnValueOnce({
-      json: () =>
-        Promise.reject(
-          new HTTPError(
-            new Response("{}", { status: 403 }),
-            new Request("http://x/api/friends/requests"),
-            {} as never,
-          ),
-        ),
+      json: () => Promise.reject(apiRefusal(["SENDER_NOT_ACTIVE"], { status: 403 })),
     })
     await renderRow("none")
 

@@ -22,9 +22,9 @@ type AdminUserBlocksProps = {
 }
 
 /**
- * #239, ADR-0022: who the person is blocked from. Only the administration
+ * ADR-0022: who the person is blocked from. Only the administration
  * sees it (visibility matrix); neither person of a pair learns of the block.
- * #65: the blocks the people made themselves are listed too, with their
+ * The blocks the people made themselves are listed too, with their
  * direction; only the blocker can end those, so they have no action here.
  */
 export function AdminUserBlocks({ user }: AdminUserBlocksProps) {

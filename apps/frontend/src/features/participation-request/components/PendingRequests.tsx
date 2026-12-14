@@ -34,7 +34,7 @@ type PendingRequestsProps = {
 }
 
 /**
- * Čekající žádosti (F-05.7): the organizer approves or rejects them until the
+ * Čekající žádosti: the organizer approves or rejects them until the
  * event starts. Oldest first, a page at a time.
  */
 export function PendingRequests({ event, onChange, now = new Date() }: PendingRequestsProps) {
