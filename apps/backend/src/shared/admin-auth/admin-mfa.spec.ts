@@ -59,9 +59,10 @@ describeDb('administrator MFA', () => {
   // The sign-in is rate limited by IP, and the other suites sign in at the
   // same time: each test comes from an address of its own.
   let ip = '';
-  beforeEach(() => {
+  const useNewIp = (): void => {
     ip = `10.70.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`;
-  });
+  };
+  beforeEach(useNewIp);
 
   afterAll(async () => {
     await prisma.auditLogEntry.deleteMany({
@@ -230,6 +231,85 @@ describeDb('administrator MFA', () => {
       (await post('/two-factor/verify-backup-code', { code }, cookieOf(second)))
         .status,
     ).toBe(401);
+  });
+
+  it.each(['/two-factor/verify-totp', '/two-factor/verify-backup-code'])(
+    'refuses to trust the device on %s, so the next sign-in asks again',
+    async (path) => {
+      const administrator = await anAdministrator();
+      const { totpUri, backupCodes } = await withMfa(administrator.email);
+      const signIn = { email: administrator.email, password };
+      const challenge = cookieOf(await post('/sign-in/email', signIn));
+      const code = path.endsWith('totp') ? totpOf(totpUri) : backupCodes[0];
+
+      const trusted = await post(path, { code, trustDevice: true }, challenge);
+
+      expect(trusted.status).toBe(400);
+      await expect(trusted.clone().json()).resolves.toMatchObject({
+        code: 'TRUSTED_DEVICE_NOT_SUPPORTED',
+      });
+      expect(trusted.headers.getSetCookie()).toEqual([]);
+      // The refusal spent neither the challenge nor the backup code.
+      expect((await post(path, { code }, challenge)).status).toBe(200);
+    },
+  );
+
+  it('does not run out of correct codes when colleagues share an IP', async () => {
+    const administrator = await anAdministrator();
+    const { totpUri } = await withMfa(administrator.email);
+    const challenge = cookieOf(
+      await post('/sign-in/email', { email: administrator.email, password }),
+    );
+    const session = cookieOf(
+      await post(
+        '/two-factor/verify-totp',
+        { code: totpOf(totpUri) },
+        challenge,
+      ),
+    );
+
+    for (let attempt = 0; attempt < 15; attempt++) {
+      const verified = await post(
+        '/two-factor/verify-totp',
+        { code: totpOf(totpUri) },
+        session,
+      );
+      expect(verified.status).toBe(200);
+    }
+  });
+
+  it('locks the administrator after 10 wrong codes, whatever the IP', async () => {
+    const administrator = await anAdministrator();
+    const { totpUri } = await withMfa(administrator.email);
+    const challenge = async (): Promise<string> => {
+      useNewIp();
+      return cookieOf(
+        await post('/sign-in/email', { email: administrator.email, password }),
+      );
+    };
+
+    // The plugin takes 5 codes per sign-in.
+    for (let signIn = 0; signIn < 2; signIn++) {
+      const cookie = await challenge();
+      for (let attempt = 0; attempt < 5; attempt++) {
+        const wrong = await post(
+          '/two-factor/verify-totp',
+          { code: 'wrong!' },
+          cookie,
+        );
+        expect(wrong.status).toBe(401);
+      }
+    }
+
+    const locked = await post(
+      '/two-factor/verify-totp',
+      { code: totpOf(totpUri) },
+      await challenge(),
+    );
+    expect(locked.status).toBe(429);
+    await expect(locked.json()).resolves.toMatchObject({
+      code: 'ACCOUNT_TEMPORARILY_LOCKED',
+    });
   });
 
   it('never lets the administrator turn MFA off', async () => {

@@ -15,7 +15,7 @@ import { Config } from '@/shared/config/config.service';
 import { Inject, Provider } from '@nestjs/common';
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
-import { APIError } from 'better-auth/api';
+import { APIError, createAuthMiddleware } from 'better-auth/api';
 import { twoFactor } from 'better-auth/plugins';
 // The `twoFactor` plugin's endpoints carry zod schemas in their types; the
 // exported `createAdminAuth` can name them only through this direct import.
@@ -30,6 +30,20 @@ export const ADMIN_TOTP_ISSUER = 'HobbyHub Administrace';
 // critical and skips the per-recipient cap (ADR-0018), so without this only
 // the per-IP cap would stop a flood to one administrator's address.
 const adminPasswordResetCooldown = new ResendCooldown();
+
+// ADR-0046: the code is asked for at every sign-in. The plugin has no option
+// to turn trusted devices off: whoever sends `trustDevice` would get a cookie
+// that skips the code for 30 days.
+const refuseTrustedDevice = createAuthMiddleware((ctx) => {
+  const body = ctx.body as { trustDevice?: unknown } | undefined;
+  if (body?.trustDevice) {
+    throw APIError.from('BAD_REQUEST', {
+      code: 'TRUSTED_DEVICE_NOT_SUPPORTED',
+      message: 'The code is required at every sign-in',
+    });
+  }
+  return Promise.resolve();
+});
 
 // ADR-0010: the administrator's sign-in, a second BetterAuth instance on
 // its own tables, cookie and path. Nothing here touches `User`: an admin
@@ -105,6 +119,9 @@ export const createAdminAuth = (
         );
       },
     },
+    hooks: {
+      before: refuseTrustedDevice,
+    },
     databaseHooks: {
       session: {
         create: {
@@ -137,9 +154,12 @@ export const createAdminAuth = (
         // Like the users' caps.
         '/request-password-reset': { window: 60, max: 30 },
         '/reset-password': { window: 15 * 60, max: 10 },
-        // ADR-0046: on top of the plugin's lock after 10 wrong codes.
-        '/two-factor/verify-totp': { window: 15 * 60, max: 10 },
-        '/two-factor/verify-backup-code': { window: 15 * 60, max: 10 },
+        // ADR-0046: guessing is stopped by the plugin's lock, 10 wrong codes
+        // per administrator. These count correct codes too and colleagues in
+        // one office share the IP, so they only hold back a flood.
+        '/two-factor/verify-totp': { window: 15 * 60, max: 50 },
+        '/two-factor/verify-backup-code': { window: 15 * 60, max: 50 },
+        // Takes the password and has no lock of its own, so it stays strict.
         '/two-factor/enable': { window: 15 * 60, max: 10 },
       },
     },
