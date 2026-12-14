@@ -158,7 +158,7 @@ describe("AdminReportDetail", () => {
       new Request("http://x/api/admin/reports/r1/reopen"),
       {} as never,
     )
-    Object.assign(error, { data: { violations: ["ANOTHER_OPEN"] } })
+    Object.assign(error, { data: apiErrorBody(["ANOTHER_OPEN"]) })
     post.mockReturnValueOnce({ json: () => Promise.reject(error) })
 
     await user.click(screen.getByRole("button", { name: "Znovu otevřít" }))
