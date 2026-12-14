@@ -14,10 +14,12 @@ import { SubscriptionRefundsService } from '@/modules/subscription/services/subs
 import { SubscriptionsService } from '@/modules/subscription/services/subscriptions.service';
 import { Identity } from '@/shared/auth/domain/identity';
 import { Config } from '@/shared/config/config.service';
+import { apiError } from '@/shared/http/api-error';
 import { PaymentGateway } from '@/shared/payment-gateway/payment-gateway';
 import { PremiumStatus } from '@/shared/premium/premium-status';
 import {
-  BadRequestException,
+  HttpException,
+  HttpStatus,
   Injectable,
   Logger,
   NotFoundException,
@@ -37,12 +39,9 @@ const VIOLATION_MESSAGES: Record<ToppingViolation, string> = {
 // Messages plus the codes, so the client can say why in its language.
 const toppingViolationsError = (
   violations: ToppingViolation[],
-): BadRequestException =>
-  new BadRequestException({
-    statusCode: 400,
-    error: 'Bad Request',
-    message: violations.map((violation) => VIOLATION_MESSAGES[violation]),
-    violations,
+): HttpException =>
+  apiError(HttpStatus.BAD_REQUEST, violations, {
+    messages: VIOLATION_MESSAGES,
   });
 
 // #298, ADR-0037: what the person may still top this month, and what they top.
@@ -209,7 +208,9 @@ export class EventToppingsService {
   ): Promise<{ outcome: ToppingCheckoutOutcome; eventId: string | null }> {
     const result = await this.gateway.verifyCheckoutResult(token);
     if (!result) {
-      throw new BadRequestException('The payment result is not valid');
+      throw apiError(HttpStatus.BAD_REQUEST, ['PAYMENT_RESULT_INVALID'], {
+        message: 'The payment result is not valid',
+      });
     }
     const payment = await this.eventRepository.findToppingPayment(
       result.reference,

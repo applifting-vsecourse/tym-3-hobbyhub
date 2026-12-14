@@ -76,10 +76,6 @@ export const reportTransitionViolationSchema = z.enum([
 ])
 export type ReportTransitionViolation = z.infer<typeof reportTransitionViolationSchema>
 
-export const reportRefusalSchema = z.object({
-  violations: z.array(reportTransitionViolationSchema).min(1),
-})
-
 export type AdminReportFilter = {
   status: ReportStatusFilter
   targetType?: ReportTargetType

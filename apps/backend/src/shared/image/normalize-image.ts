@@ -1,4 +1,5 @@
-import { BadRequestException } from '@nestjs/common';
+import { apiError } from '@/shared/http/api-error';
+import { HttpStatus } from '@nestjs/common';
 import { sharp } from './sharp';
 
 /** Longest side, in pixels, of a profile photo; a cover or event photo may be wider. */
@@ -63,6 +64,6 @@ export async function normalizedOrThrow(
   maxSidePx: number,
 ): Promise<string> {
   const result = await normalizeImage(image, maxSidePx, IMAGE_MAX_BYTES);
-  if (!result.ok) throw new BadRequestException([result.violation]);
+  if (!result.ok) throw apiError(HttpStatus.BAD_REQUEST, [result.violation]);
   return result.image;
 }

@@ -1,13 +1,26 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { HTTPError } from "ky"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
+import { apiRefusal } from "@/test/apiError"
 import { renderWithRouter } from "@/test/renderWithRouter"
 
 import type { FriendRelation } from "@/features/friendship/api/friendshipSchemas"
 import { FriendRelationAction } from "@/features/friendship/components/relation/FriendRelationAction"
+
+// #374: what the server answers with, by status: deciding a request
+// (lib/friend-requests), and sending (post) or taking back (del) my own.
+const DECISION_FAILURE = {
+  404: "NOT_FOUND",
+  409: "NO_PENDING_REQUEST",
+  500: "INTERNAL_SERVER_ERROR",
+} as const
+const failureCode = (status: number, method: unknown): string => {
+  if (status === 403) return "SENDER_NOT_ACTIVE"
+  if (status === 409) return method === post ? "REQUEST_PENDING" : "NO_PENDING_REQUEST"
+  return "INTERNAL_SERVER_ERROR"
+}
 
 const { post, del, toast } = vi.hoisted(() => ({
   post: vi.fn(),
@@ -23,23 +36,12 @@ vi.mock("sonner", () => ({ toast }))
 // #228: deciding a request reads the answer of `post` itself (lib/friend-requests).
 const decisionFails = (status: number) =>
   post.mockRejectedValueOnce(
-    new HTTPError(
-      new Response("{}", { status }),
-      new Request("http://x/api/friends/requests/u2/accept"),
-      {} as never,
-    ),
+    apiRefusal([DECISION_FAILURE[status as keyof typeof DECISION_FAILURE]], { status }),
   )
 
 const failWith = (status: number, method = post) =>
   method.mockReturnValueOnce({
-    json: () =>
-      Promise.reject(
-        new HTTPError(
-          new Response("{}", { status }),
-          new Request("http://x/api/friends/requests"),
-          {} as never,
-        ),
-      ),
+    json: () => Promise.reject(apiRefusal([failureCode(status, method)], { status })),
   })
 
 const renderAction = async (relation: FriendRelation) => {

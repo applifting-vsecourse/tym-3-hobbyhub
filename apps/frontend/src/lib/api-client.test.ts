@@ -25,37 +25,25 @@ afterEach(() => {
 })
 
 describe("api", () => {
-  it("puts the server's message on a failed request", async () => {
-    respond(
-      400,
-      JSON.stringify({
-        statusCode: 400,
-        message: "Event not found",
-        error: "Bad Request",
-      }),
-    )
+  // #374: the API's one body of a failure.
+  const refusal = (code: string, statusCode = 400) =>
+    JSON.stringify({ statusCode, code, violations: [code], message: "English for developers" })
+
+  it("puts the translated sentence of the code on a failed request", async () => {
+    respond(404, refusal("NOT_FOUND", 404))
 
     const error = await failure(api.get("events/e1").json())
 
     expect(error).toBeInstanceOf(HTTPError)
-    expect((error as HTTPError).message).toBe("Event not found")
+    expect((error as HTTPError).message).toBe("Tohle na HobbyHubu už není.")
   })
 
-  it("joins the messages of a refused validation", async () => {
-    respond(
-      400,
-      JSON.stringify({
-        statusCode: 400,
-        message: ["content should not be empty", "content must be a string"],
-        error: "Bad Request",
-      }),
-    )
+  it("says what failed in general for a code without a sentence", async () => {
+    respond(400, refusal("SOMETHING_NEW"))
 
     const error = await failure(api.post("events", { json: {} }).json())
 
-    expect((error as HTTPError).message).toBe(
-      "content should not be empty, content must be a string",
-    )
+    expect((error as HTTPError).message).toBe("Došlo k neočekávané chybě.")
   })
 
   it("keeps ky's message when the body has none", async () => {

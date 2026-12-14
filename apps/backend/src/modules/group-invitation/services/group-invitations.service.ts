@@ -30,10 +30,11 @@ import { NotificationsService } from '@/modules/notification/services/notificati
 import { Identity } from '@/shared/auth/domain/identity';
 import { emailNotVerifiedException } from '@/shared/auth/errors/email-not-verified.exception';
 import { Config } from '@/shared/config/config.service';
+import { apiError } from '@/shared/http/api-error';
 import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
 import {
-  BadRequestException,
-  ConflictException,
+  HttpException,
+  HttpStatus,
   Injectable,
   Logger,
   NotFoundException,
@@ -58,12 +59,9 @@ const VIOLATION_MESSAGES: Record<
 // Messages plus the codes, so the client can say why in its language.
 const violationsError = (
   violations: (InvitationViolation | AcceptanceViolation)[],
-): BadRequestException =>
-  new BadRequestException({
-    statusCode: 400,
-    error: 'Bad Request',
-    message: violations.map((violation) => VIOLATION_MESSAGES[violation]),
-    violations,
+): HttpException =>
+  apiError(HttpStatus.BAD_REQUEST, violations, {
+    messages: VIOLATION_MESSAGES,
   });
 
 // Who to invite: a person picked in the search, or an address typed in.
@@ -163,7 +161,9 @@ export class GroupInvitationsService {
     );
     if (outcome.kind === 'DAILY_LIMIT') throw violationsError(['DAILY_LIMIT']);
     if (outcome.kind === 'CONFLICT') {
-      throw new ConflictException('Another invitation was sent just now');
+      throw apiError(HttpStatus.CONFLICT, ['INVITATION_SENT_MEANWHILE'], {
+        message: 'Another invitation was sent just now',
+      });
     }
     if (inviteeId) await this.notifyInvitee(group, inviteeId, user);
   }
