@@ -10,8 +10,8 @@ const LINKS = [
 ] as const
 
 /**
- * #2: the legal documents from Nastavení. The footer with the same links is
- * only on the landing page, which a signed-in person seldom opens.
+ * The legal documents from Nastavení. The footer with the same links is
+ * only on the landing page and on the documents themselves.
  */
 export function LegalLinksSection() {
   const { t } = useTranslation()

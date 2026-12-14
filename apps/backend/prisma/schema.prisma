@@ -131,7 +131,7 @@ enum EventVisibility {
   @@map("event_visibility")
 }
 
-// #2, ADR-0047.
+// ADR-0047.
 enum LegalDocumentType {
   TERMS
   PRIVACY
@@ -1529,7 +1529,7 @@ model Report {
   @@map("report")
 }
 
-// #2, ADR-0047: one version of the terms of use or of the privacy policy. Rows
+// ADR-0047: one version of the terms of use or of the privacy policy. Rows
 // are only ever added, by a migration: a version someone agreed to must not
 // change or disappear. Valid from `effectiveFrom` (a day in Europe/Prague)
 // until a newer one is. The format of the texts is in `legalBlocks.ts` on the

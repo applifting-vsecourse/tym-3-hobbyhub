@@ -1,4 +1,4 @@
-// #2, ADR-0047: the texts of the legal documents come from the database in a
+// ADR-0047: the texts of the legal documents come from the database in a
 // small part of Markdown. Blocks are separated by an empty line:
 //
 //   ## Heading      a section
@@ -6,6 +6,10 @@
 //   - item          a list, one item a line
 //   > text          a notice
 //   anything else   a paragraph
+//
+// A block is of one kind: a list needs an empty line before it, even right
+// under the sentence that introduces it, and a notice has "> " only at its
+// start, not on every line. Otherwise the marks show up in the text.
 //
 // and inside a block `[text](address)` is a link, to a page of the app ("/…") or
 // to "https://…". Anything else, HTML included, is shown as plain text.

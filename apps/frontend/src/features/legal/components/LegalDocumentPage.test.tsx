@@ -1,10 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { act, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { HTTPError } from "ky"
 
 import { i18n } from "@/i18n"
 import { api } from "@/lib/api-client"
+import { apiRefusal } from "@/test/apiError"
 import { renderWithRouter } from "@/test/renderWithRouter"
 
 import { LegalDocumentPage } from "@/features/legal/components/LegalDocumentPage"
@@ -20,12 +20,9 @@ const texts = {
 
 const answer = (body: unknown) =>
   vi.mocked(api.get).mockReturnValue({ json: () => Promise.resolve(body) } as never)
-const fail = (status: number) =>
+const fail = (code: string, status: number) =>
   vi.mocked(api.get).mockReturnValue({
-    json: () =>
-      Promise.reject(
-        new HTTPError(new Response(null, { status }), new Request("http://x"), {} as never),
-      ),
+    json: () => Promise.reject(apiRefusal([code], { status })),
   } as never)
 
 const renderPage = (version?: string) =>
@@ -90,7 +87,7 @@ describe("LegalDocumentPage", () => {
   })
 
   it("leads from a version that does not exist to the valid one", async () => {
-    fail(404)
+    fail("NOT_FOUND", 404)
     await renderPage("1999-01")
 
     expect(await screen.findByText("Tuto verzi dokumentu neznáme.")).toBeInTheDocument()
@@ -98,7 +95,7 @@ describe("LegalDocumentPage", () => {
   })
 
   it("offers another try when the document does not load", async () => {
-    fail(500)
+    fail("INTERNAL_SERVER_ERROR", 500)
     await renderPage()
     await screen.findByText("Dokument se nepodařilo načíst.")
 

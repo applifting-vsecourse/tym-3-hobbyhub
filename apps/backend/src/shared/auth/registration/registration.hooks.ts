@@ -215,7 +215,7 @@ export const registrationDatabaseHooks = (
                 // The app keeps only its own pictures in `user.image`: the
                 // Google photo is stored as a WebP data URL, not as a link.
                 image: await googleAvatarAsDataUrl(user.image),
-                // #212: the nickname the user typed, not the Google name, is the
+                // The nickname the user typed, not the Google name, is the
                 // public name (ADR-0025); `username` is its lower-cased form.
                 name: username,
                 username: username.toLowerCase(),

@@ -5,7 +5,7 @@
 import { CurrentLegalVersions } from '@/modules/legal-document/domain/legal-document';
 import { NicknameViolation, nicknameViolation } from './nickname';
 
-// #2, ADR-0047: the versions of the legal documents live in the database; a
+// ADR-0047: the versions of the legal documents live in the database; a
 // sign-up asks for the ones valid at the moment the account is created.
 export type ReadCurrentLegalVersions = () => Promise<CurrentLegalVersions>;
 

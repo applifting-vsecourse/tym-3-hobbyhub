@@ -5,10 +5,13 @@ import {
   pragueDay,
 } from '@/modules/legal-document/domain/legal-document';
 import { LegalDocumentRepository } from '@/modules/legal-document/repositories/legal-document.repository';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { apiError } from '@/shared/http/api-error';
+import { HttpStatus, Injectable, Logger } from '@nestjs/common';
 
 @Injectable()
 export class LegalDocumentsService {
+  private readonly logger = new Logger(LegalDocumentsService.name);
+
   constructor(private readonly repository: LegalDocumentRepository) {}
 
   /**
@@ -29,7 +32,11 @@ export class LegalDocumentsService {
         : versions.find((item) => item.version === version);
     const document =
       wanted && (await this.repository.findByVersion(type, wanted.version));
-    if (!document) throw new NotFoundException('Legal document not found');
+    if (!document) {
+      throw apiError(HttpStatus.NOT_FOUND, ['NOT_FOUND'], {
+        message: 'Legal document not found',
+      });
+    }
     return { ...document, versions };
   }
 
@@ -44,7 +51,14 @@ export class LegalDocumentsService {
       this.repository.getVersions('PRIVACY', today),
     ]);
     if (!terms[0] || !privacy[0]) {
-      throw new Error('No valid version of the terms or the privacy policy');
+      // BetterAuth answers the sign-up with a bare 500, so the log is the only
+      // place that says why: most likely a migration with a wrong date.
+      const missing = [!terms[0] && 'TERMS', !privacy[0] && 'PRIVACY']
+        .filter(Boolean)
+        .join(', ');
+      const message = `Sign-up refused: no version of ${missing} in legal_document is valid on ${today}`;
+      this.logger.error(message);
+      throw new Error(message);
     }
     return {
       termsVersion: terms[0].version,

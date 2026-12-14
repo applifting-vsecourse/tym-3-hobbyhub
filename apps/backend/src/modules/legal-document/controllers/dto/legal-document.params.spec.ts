@@ -21,7 +21,12 @@ describe('legal document request', () => {
   });
 
   it('refuses a document that does not exist', async () => {
-    await expect(params({ type: 'COOKIES' })).rejects.toThrow();
+    await expect(params({ type: 'COOKIES' })).rejects.toMatchObject({
+      response: {
+        code: 'VALIDATION_FAILED',
+        details: { fields: { type: ['isIn'] } },
+      },
+    });
   });
 
   it('accepts a version or none', async () => {

@@ -15,7 +15,7 @@ type CookieBannerProps = {
 }
 
 /**
- * Cookie lišta (#2) — asks about the optional cookies. Refusing is as easy as
+ * Cookie lišta — asks about the optional cookies. Refusing is as easy as
  * agreeing: two buttons of the same look and size, so neither is the screen's
  * primary action. Where it floats is the caller's job.
  */

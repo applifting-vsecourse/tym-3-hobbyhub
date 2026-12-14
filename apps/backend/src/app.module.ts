@@ -48,7 +48,7 @@ const imports = [
   EventModule,
   GroupModule,
   LevelModule,
-  // #2, ADR-0047: the terms of use and the privacy policy.
+  // ADR-0047: the terms of use and the privacy policy.
   LegalDocumentModule,
   OnboardingModule,
   ProfileModule,

@@ -1,4 +1,4 @@
-// #2, ADR-0047: the terms of use and the privacy policy. Each has its own
+// ADR-0047: the terms of use and the privacy policy. Each has its own
 // versions; a version is valid from a day until a newer one takes over.
 export const LEGAL_DOCUMENT_TYPES = ['TERMS', 'PRIVACY'] as const;
 export type LegalDocumentType = (typeof LEGAL_DOCUMENT_TYPES)[number];

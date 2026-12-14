@@ -8,7 +8,7 @@ import {
 import { LegalDocumentResponseDto } from './dto/legal-document.response.dto';
 import { legalDocumentsValidationPipe } from './legal-documents-validation.pipe';
 
-// #2: public, whoever is about to sign up has to be able to read them.
+// Public: whoever is about to sign up has to be able to read them.
 @ApiTags('legal-documents')
 @Controller('legal-documents')
 @UsePipes(legalDocumentsValidationPipe)

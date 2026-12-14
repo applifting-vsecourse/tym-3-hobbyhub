@@ -9,7 +9,7 @@ export type OptionalCookie = {
 }
 
 /**
- * #2, ADR-0047: the optional cookies the app uses: none, so the cookie banner
+ * ADR-0047: the optional cookies the app uses: none, so the cookie banner
  * never shows. Whoever adds one (analytics, marketing) adds it here, which
  * turns the banner on; sets it only once `hasCookieConsent(id)` says yes; gives
  * the person a way to change their mind in Nastavení; and describes it in a new

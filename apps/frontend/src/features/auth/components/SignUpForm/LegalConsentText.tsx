@@ -6,7 +6,7 @@ import { ROUTES } from "@/app/routes"
 const linkClass = "font-medium text-foreground underline underline-offset-4"
 
 /**
- * #2: what the registration asks for: consent to the terms, and that the person
+ * What the registration asks for: consent to the terms, and that the person
  * has read the privacy policy (which is information, not something to agree to).
  */
 export function LegalConsentText() {

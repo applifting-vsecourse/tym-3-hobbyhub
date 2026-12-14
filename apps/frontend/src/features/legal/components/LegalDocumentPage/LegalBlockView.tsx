@@ -1,3 +1,5 @@
+import { Alert, AlertDescription } from "@/components/ui/alert"
+
 import { LegalInlineText } from "@/features/legal/components/LegalDocumentPage/LegalInlineText"
 import type { LegalBlock } from "@/features/legal/lib/legalBlocks"
 
@@ -18,9 +20,14 @@ export function LegalBlockView({ block }: { block: LegalBlock }) {
       )
     case "notice":
       return (
-        <p className="rounded-lg bg-pending-soft px-4 py-3 typo-body text-pending-ink">
-          <LegalInlineText content={block.content} />
-        </p>
+        // Part of the text, not an alarm that interrupts a screen reader.
+        <Alert role="note">
+          <AlertDescription>
+            <p>
+              <LegalInlineText content={block.content} />
+            </p>
+          </AlertDescription>
+        </Alert>
       )
     case "list":
       return (

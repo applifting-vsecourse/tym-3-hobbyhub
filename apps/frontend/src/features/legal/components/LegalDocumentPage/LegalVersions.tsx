@@ -42,6 +42,8 @@ export function LegalVersions({ route, versions, shown }: LegalVersionsProps) {
                   ? "inline-flex min-h-11 items-center rounded-md typo-body text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
                   : "inline-flex min-h-11 items-center rounded-md typo-body text-muted-foreground underline underline-offset-4 outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring"
               }
+              // Without these the plain address of the valid version counts as
+              // the current page (aria-current) on an older version too.
               activeOptions={{ exact: true, includeSearch: true }}
             >
               {t(index === 0 ? "legal.versions.current" : "legal.versions.older", {

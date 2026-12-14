@@ -136,7 +136,7 @@ describe('registrationDatabaseHooks (Google sign-up)', () => {
     ).rejects.toMatchObject({ body: { code: 'USERNAME_IS_ALREADY_TAKEN' } });
   });
 
-  it('records the versions of both documents at an e-mail sign-up (#2)', async () => {
+  it('records the versions of both documents at an e-mail sign-up', async () => {
     const result = (await createBefore(user, {
       path: '/sign-up/email',
     } as never)) as { data: Record<string, unknown> };

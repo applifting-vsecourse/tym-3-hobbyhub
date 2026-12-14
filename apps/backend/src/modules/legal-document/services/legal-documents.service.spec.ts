@@ -1,5 +1,5 @@
 import { LegalDocumentRepository } from '@/modules/legal-document/repositories/legal-document.repository';
-import { NotFoundException } from '@nestjs/common';
+import { Logger } from '@nestjs/common';
 import { mock } from 'jest-mock-extended';
 import { LegalDocumentsService } from './legal-documents.service';
 
@@ -44,8 +44,10 @@ describe('LegalDocumentsService', () => {
   });
 
   it('does not give a version that is unknown or not valid yet', async () => {
-    await expect(service.getDocument('TERMS', '2028-01')).rejects.toThrow(
-      NotFoundException,
+    await expect(service.getDocument('TERMS', '2028-01')).rejects.toMatchObject(
+      {
+        response: { statusCode: 404, code: 'NOT_FOUND' },
+      },
     );
     expect(repository.findByVersion).not.toHaveBeenCalled();
   });
@@ -61,11 +63,15 @@ describe('LegalDocumentsService', () => {
     });
   });
 
-  it('refuses to name versions when a document has none', async () => {
+  it('refuses to name versions when a document has none, and logs which', async () => {
+    const log = jest.spyOn(Logger.prototype, 'error').mockImplementation();
     repository.getVersions.mockImplementation((type) =>
       Promise.resolve(type === 'TERMS' ? VERSIONS : []),
     );
 
-    await expect(service.getCurrentVersions()).rejects.toThrow();
+    await expect(service.getCurrentVersions()).rejects.toThrow(/PRIVACY/);
+    expect(log).toHaveBeenCalledWith(
+      expect.stringContaining('no version of PRIVACY'),
+    );
   });
 });

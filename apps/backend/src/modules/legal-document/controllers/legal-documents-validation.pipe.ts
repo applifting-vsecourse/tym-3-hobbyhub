@@ -1,8 +1,4 @@
-import { ValidationPipe } from '@nestjs/common';
+import { apiValidationPipe } from '@/shared/http/api-validation-pipe';
 
 // Its own file so the DTO spec validates exactly what the endpoint does.
-export const legalDocumentsValidationPipe = new ValidationPipe({
-  whitelist: true,
-  forbidNonWhitelisted: true,
-  transform: true,
-});
+export const legalDocumentsValidationPipe = apiValidationPipe();

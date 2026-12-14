@@ -1,4 +1,4 @@
--- #2, ADR-0047: the terms of use and the privacy policy with their versions.
+-- ADR-0047: the terms of use and the privacy policy with their versions.
 
 -- CreateEnum
 CREATE TYPE "legal_document_type" AS ENUM ('TERMS', 'PRIVACY');

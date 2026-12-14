@@ -40,34 +40,31 @@ export function AppShell({ children, className, shellClassName, search, footer }
   const pathname = useLocation({ select: (location) => location.pathname })
   const active = navSectionForPath(pathname)
   const isSignedIn = user !== null
-  const shellRef = useRef<HTMLDivElement>(null)
   const bottomNavRef = useRef<HTMLDivElement>(null)
 
   // Action bars fixed to the bottom of a phone screen (form submits) sit above
   // the BottomNav through `pb-above-bottom-nav`, which reads its height here.
+  // On <html>, because the cookie banner floats outside the shell.
   // From `md` the nav is hidden, its height drops to 0 and the bars sit low.
   // The nav is there for everyone; only its items change with the session.
   useLayoutEffect(() => {
-    const shell = shellRef.current
     const bottomNav = bottomNavRef.current
-    if (!shell || !bottomNav) return
+    if (!bottomNav) return
+    const root = document.documentElement
     const publishHeight = () => {
-      shell.style.setProperty("--bottom-nav-height", `${bottomNav.offsetHeight}px`)
+      root.style.setProperty("--bottom-nav-height", `${bottomNav.offsetHeight}px`)
     }
     publishHeight()
     const observer = new ResizeObserver(publishHeight)
     observer.observe(bottomNav)
     return () => {
       observer.disconnect()
-      shell.style.removeProperty("--bottom-nav-height")
+      root.style.removeProperty("--bottom-nav-height")
     }
   }, [])
 
   return (
-    <div
-      ref={shellRef}
-      className={cn("flex min-h-svh flex-col", shellClassName)}
-    >
+    <div className={cn("flex min-h-svh flex-col", shellClassName)}>
       <a
         href="#main-content"
         className="sr-only z-50 rounded-md bg-primary px-4 py-3 typo-label text-primary-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus-visible:ring-[3px] focus-visible:ring-ring"
