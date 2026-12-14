@@ -1,8 +1,8 @@
-import { EventListItemResponseDto } from '@/modules/event/controllers/dto/event-list-item.response.dto';
 import { EventListItem } from '@/modules/event/domain/event';
+import { EventListItemResponseDto } from '@/shared/dto/event-list-item.response.dto';
 import { MyInterestedEventsResponseDto } from './my-events.response.dto';
 
-// Visibility matrix (#231, #232): a saved event comes as the card everyone
+// Visibility matrix: a saved event comes as the card everyone
 // sees, plus where it stands, the person's own watching and their own
 // application; nothing about who else saved or watches it, or how many do.
 describe('MyInterestedEventsResponseDto', () => {

@@ -9,7 +9,8 @@ import { AuthLayout } from "@/components/AuthLayout"
 import { Seo } from "@/components/Seo"
 
 import { authSessionQueryOptions } from "@/features/auth/api/authSessionQueryOptions"
-import { GoogleButton, OrDivider } from "@/features/auth/components/GoogleButton"
+import { GoogleButton } from "@/features/auth/components/GoogleButton"
+import { OrDivider } from "@/features/auth/components/OrDivider"
 import { SignInForm, type SignInFormValues } from "@/features/auth/components/SignInForm"
 import { useSignIn } from "@/features/auth/hooks/useSignIn"
 import {
@@ -50,7 +51,7 @@ export const Route = createFileRoute("/login")({
       return
     }
     // Coming back from Google lands here already signed in: on to where the
-    // visitor was going, or to an onboarding that was not ended (F-04.8).
+    // visitor was going, or to an onboarding that was not ended.
     const onboarding = await context.queryClient
       .fetchQuery({ ...onboardingQueryOptions(), staleTime: 0 })
       .catch(() => null)
@@ -74,7 +75,7 @@ function LoginPage() {
     setError(null)
     try {
       await signIn.mutateAsync(values)
-      // F-04.8: an onboarding that was not ended resumes at the first open step.
+      // An onboarding that was not ended resumes at the first open step.
       // Failing to find out must not stop the sign-in.
       const onboarding = await queryClient
         .fetchQuery({ ...onboardingQueryOptions(), staleTime: 0 })

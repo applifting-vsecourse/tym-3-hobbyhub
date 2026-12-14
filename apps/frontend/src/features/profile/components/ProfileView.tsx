@@ -4,8 +4,10 @@ import { Cake, CalendarClock, CalendarOff, History, Lock, MapPin, Pencil } from 
 import { Trans, useTranslation } from "react-i18next"
 
 import { ROUTES } from "@/app/routes"
-import { PersonAvatar } from "@/components/hobbyhub/PersonAvatar"
-import { ProfileCover } from "@/components/hobbyhub/ProfileCover"
+import { PremiumAvatar } from "@/components/hobbyhub/premium/PremiumAvatar"
+import { OverCover } from "@/components/hobbyhub/profile/OverCover"
+import { PersonAvatar } from "@/components/hobbyhub/profile/PersonAvatar"
+import { ProfileCover } from "@/components/hobbyhub/profile/ProfileCover"
 import { Button } from "@/components/ui/button"
 
 import type { Profile } from "@/features/profile/api/profileSchemas"
@@ -18,10 +20,11 @@ type ProfileViewProps = {
   /** Display name of an activity; the activity feature owns the translation. */
   activityLabel: (activity: { name: string; icon: string }) => string
   /**
-   * Beside the profile on a large screen, level with the name (#224): the
+   * Beside the profile on a large screen, level with the name: the
    * cover runs over both columns above them.
    */
   aside?: ReactNode
+  isPremium?: boolean
   /** More of the page under the profile, in its column (changing the password). */
   children?: ReactNode
 }
@@ -29,10 +32,16 @@ type ProfileViewProps = {
 /**
  * Můj profil — the profile as others see it: a tinted cover with the photo on
  * its edge, the nickname, the bio and what I play. What only I see (the home
- * city, the year of birth and what friends see of my events, #227) is set apart and
+ * city, the year of birth and what friends see of my events) is set apart and
  * marked as private. Editing is one tap away.
  */
-export function ProfileView({ profile, activityLabel, aside, children }: ProfileViewProps) {
+export function ProfileView({
+  profile,
+  activityLabel,
+  aside,
+  isPremium = false,
+  children,
+}: ProfileViewProps) {
   const { t, i18n } = useTranslation()
   const joined = new Intl.DateTimeFormat(i18n.language, { month: "long", year: "numeric" }).format(
     profile.joinedAt,
@@ -45,23 +54,34 @@ export function ProfileView({ profile, activityLabel, aside, children }: Profile
           cover={profile.cover}
           firstActivityIcon={firstSportIcon(profile.interests.map(({ activity }) => activity))}
         />
-        <div className="-mt-12 flex items-end justify-between gap-3 px-4 md:-mt-14 md:px-6">
-          <PersonAvatar
-            name={profile.name}
-            photo={profile.image}
-            size="2xl"
-            className="ring-4 ring-background"
-          />
+        <OverCover
+          avatarSize="2xl"
+          className="flex items-end justify-between gap-3 px-4 md:px-6"
+        >
+          {/* ADR-0041: the owner sees their badge as others do. */}
+          <PremiumAvatar
+            isPremium={isPremium}
+            size="lg"
+          >
+            <PersonAvatar
+              name={profile.name}
+              photo={profile.image}
+              size="2xl"
+              className="ring-4 ring-background"
+            />
+          </PremiumAvatar>
+          {/* 8px under the cover at both avatar sizes: the phone's avatar is
+              smaller, so the button sits a little below its bottom edge. */}
           <Button
             asChild
-            className="mb-1"
+            className="-mb-1 md:mb-1"
           >
             <Link to={ROUTES.profileEdit}>
               <Pencil aria-hidden="true" />
               {t("profile.view.edit")}
             </Link>
           </Button>
-        </div>
+        </OverCover>
       </div>
       <div className="mt-4 flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-x-8">
         <div className="flex min-w-0 flex-col gap-8">

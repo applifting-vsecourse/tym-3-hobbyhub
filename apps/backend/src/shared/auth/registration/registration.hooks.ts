@@ -22,17 +22,7 @@ const OAUTH_CALLBACK_PREFIX = '/callback/';
 /** Code on the return address when a Google account still has to sign up. */
 export const GOOGLE_SIGNUP_REQUIRED = 'GOOGLE_SIGNUP_REQUIRED';
 
-// The nickname is changed only through the profile (PATCH /api/profile),
-// which keeps the three columns together and waits 30 days between changes.
-// #262: the language too, through PUT /api/profile/language.
-const PROFILE_ONLY_FIELDS = [
-  'name',
-  'username',
-  'displayUsername',
-  'gender',
-  'birthYear',
-  'preferredLanguage',
-];
+const UPDATE_USER_PATH = '/update-user';
 
 export const REGISTRATION_MESSAGES: Record<RegistrationErrorCode, string> = {
   NICKNAME_TOO_SHORT: 'The nickname must be at least 3 characters long',
@@ -50,7 +40,7 @@ export const REGISTRATION_MESSAGES: Record<RegistrationErrorCode, string> = {
 };
 
 /**
- * Validates the F-03.1 fields and the nickname before BetterAuth creates the
+ * Validates the registration fields and the nickname before BetterAuth creates the
  * user and passes on only the checked values. The username plugin then
  * refuses a nickname someone has already (USERNAME_IS_ALREADY_TAKEN).
  */
@@ -67,7 +57,7 @@ export const registrationBeforeHook = createAuthMiddleware(async (ctx) => {
       context: {
         body: {
           ...ctx.body,
-          // #212: `name` is a copy of the nickname as typed; whatever the
+          // `name` is a copy of the nickname as typed; whatever the
           // client sent as the name is ignored (ADR-0025).
           name: result.username,
           username: result.username,
@@ -75,6 +65,9 @@ export const registrationBeforeHook = createAuthMiddleware(async (ctx) => {
           gender: result.gender,
           birthYear: result.birthYear,
           preferredLanguage: result.preferredLanguage,
+          // A photo is never taken from the sign-up body, or the client
+          // could point it at a foreign server that then sees every viewer.
+          image: null,
         },
       },
     };
@@ -90,7 +83,7 @@ export const registrationBeforeHook = createAuthMiddleware(async (ctx) => {
     });
   }
 
-  // Sign-up with Google: the same F-03.1 rules, checked before the user leaves
+  // Sign-up with Google: the same rules, checked before the user leaves
   // for Google. Only the checked values travel on, as server-trusted context
   // (the request's own `additionalData` is client-controlled).
   if (ctx.path === SOCIAL_SIGN_IN_PATH && ctx.body?.requestSignUp === true) {
@@ -127,7 +120,7 @@ export const registrationBeforeHook = createAuthMiddleware(async (ctx) => {
     return;
   }
 
-  // #212: the nickname is public, so it is no sign-in credential: only the
+  // The nickname is public, so it is no sign-in credential: only the
   // e-mail signs in.
   if (ctx.path === '/sign-in/username') {
     throw APIError.from('NOT_FOUND', {
@@ -136,17 +129,17 @@ export const registrationBeforeHook = createAuthMiddleware(async (ctx) => {
     });
   }
 
-  // Gender and year of birth feed the participant statistics (F-06.7); they
-  // and the nickname are changed through the profile, which runs the same
-  // rules, never through BetterAuth's generic update.
-  if (
-    ctx.path === '/update-user' &&
-    PROFILE_ONLY_FIELDS.some((field) => field in (ctx.body ?? {}))
-  ) {
+  // Everything BetterAuth's generic update takes has its own route in
+  // the app, which runs the app's rules: the nickname (30 days between
+  // changes, the three columns together), the photo (a WebP data URL up to
+  // 2 MB, never a link to someone else's server), gender and year of birth
+  // through PATCH /api/profile, the language through
+  // PUT /api/profile/language. So the generic update is refused
+  // whole: a field added later cannot slip past the rules either.
+  if (ctx.path === UPDATE_USER_PATH) {
     throw APIError.from('BAD_REQUEST', {
       code: 'FIELD_NOT_ALLOWED',
-      message:
-        'The nickname, gender, birth year and language cannot be changed here',
+      message: 'The profile is changed through /api/profile',
     });
   }
 });
@@ -213,7 +206,7 @@ export const registrationDatabaseHooks: BetterAuthOptions['databaseHooks'] = {
               // The app keeps only its own pictures in `user.image`: the
               // Google photo is stored as a WebP data URL, not as a link.
               image: await googleAvatarAsDataUrl(user.image),
-              // #212: the nickname the user typed, not the Google name, is the
+              // The nickname the user typed, not the Google name, is the
               // public name (ADR-0025); `username` is its lower-cased form.
               name: username,
               username: username.toLowerCase(),

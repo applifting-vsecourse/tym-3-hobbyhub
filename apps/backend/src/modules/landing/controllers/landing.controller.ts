@@ -8,7 +8,7 @@ import { LandingQuery } from './dto/landing.query';
 import { LandingResponseDto } from './dto/landing.response.dto';
 import { landingValidationPipe } from './landing-validation.pipe';
 
-// #215: the rows of the landing page in one go, so an event shows in one row
+// The rows of the landing page in one go, so an event shows in one row
 // only. Open to visitors; a signed-in person also gets the rows about them.
 @ApiTags('landing')
 @Controller('landing')

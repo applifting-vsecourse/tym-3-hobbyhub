@@ -39,7 +39,7 @@ export type HomeLocation = {
 
 /** What the signed-in user sees on their own profile. */
 export type Profile = {
-  // The unique nickname as typed (#212).
+  // The unique nickname as typed.
   name: string;
   // When the nickname may be changed again; null: now (30 days after the last
   // change). Only its owner sees it.
@@ -49,20 +49,20 @@ export type Profile = {
   image: string | null;
   cover: string | null;
   // Private: used for statistics and age checks, never shown to others.
-  // Only the year of birth exists, never the full date (#174).
+  // Only the year of birth exists, never the full date.
   gender: Gender | null;
   birthYear: number | null;
   interests: Interest[];
   address: HomeLocation | null;
   travelRadiusKm: number | null;
-  // #227: what friends may see of the user's events. Only the owner sees it.
+  // What friends may see of the user's events. Only the owner sees it.
   friendVisibility: FriendVisibility;
-  // #236: the owner sees both scores whole, even below three ratings.
+  // The owner sees both scores whole, even below three ratings.
   ratings: ShownUserRatingScores;
 };
 
 /**
- * What another signed-in person sees (F-04.2): no gender, birth year, address
+ * What another signed-in person sees: no gender, birth year, address
  * or e-mail (the visibility matrix: nobody sees the e-mail).
  */
 export type PublicProfile = {
@@ -72,20 +72,25 @@ export type PublicProfile = {
   image: string | null;
   cover: string | null;
   interests: Interest[];
-  /** #225: where the viewer stands with the person. Only the viewer gets it. */
+  /** Where the viewer stands with the person. Only the viewer gets it. */
   relation: FriendRelation;
-  // #236, ADR-0027: as an organizer and as a participant; others see neither
+  // ADR-0027: as an organizer and as a participant; others see neither
   // number below three revealed ratings.
   ratings: ShownUserRatingScores;
-  // #65, ADR-0031: whether the viewer blocked this person. Only ever about
+  // ADR-0031: whether the viewer blocked this person. Only ever about
   // the viewer's own choice; the blocked never learn of it.
   isBlockedByMe: boolean;
   /**
-   * #226: the first page of the person's upcoming events, only for a friend
+   * ADR-0041: whether the person has premium, for the badge on their
+   * profile. Every signed-in viewer sees it, the owner too.
+   */
+  isPremium: boolean;
+  /**
+   * The first page of the person's upcoming events, only for a friend
    * and only when the person lets friends see them; absent otherwise.
    */
   upcomingEvents?: PersonEventPage;
-  /** #226: the first page of the past events, by the history switch the same way. */
+  /** The first page of the past events, by the history switch the same way. */
   pastEvents?: PersonEventPage;
 };
 
@@ -122,7 +127,7 @@ export function imageViolations(image: string): ProfileViolation[] {
     : [];
 }
 
-/** The same gender and year-of-birth rules as registration (F-03.1, #174). */
+/** The same gender and year-of-birth rules as registration. */
 export function privateDetailsViolations(
   gender: unknown,
   birthYear: unknown,
@@ -135,7 +140,7 @@ export function privateDetailsViolations(
   return violations;
 }
 
-// #238: an account as the administration lists it.
+// An account as the administration lists it.
 export type AdminUserListItem = {
   id: string;
   name: string;

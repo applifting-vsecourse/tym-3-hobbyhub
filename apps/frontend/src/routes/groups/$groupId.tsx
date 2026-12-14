@@ -10,34 +10,38 @@ import { BackLink } from "@/components/BackLink"
 import { NotFound } from "@/components/Error/NotFound"
 import { Loader } from "@/components/hobbyhub/Loader"
 import { Seo } from "@/components/Seo"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { Button } from "@/components/ui/button"
 import { HTTPError } from "@/lib/api-client"
+import { inviteSearchSchema } from "@/lib/eventInvite"
+import { GroupLoadError } from "@/routes/groups/-$groupId/GroupLoadError"
 
 import { activityName } from "@/features/activity/activityName"
 import { useSession } from "@/features/auth/hooks/useSession"
 import { encodeRedirectUri } from "@/features/auth/lib/redirect"
 import { groupEventsQueryOptions } from "@/features/event/api/groupEventsQueryOptions"
 import { GroupEvents } from "@/features/event/components/GroupEvents"
+import { PeoplePicker } from "@/features/friendship/components/PeoplePicker"
 import { groupQueryOptions } from "@/features/group/api/groupQueryOptions"
 import {
   groupMembersQueryOptions,
   pendingMembershipRequestsQueryOptions,
 } from "@/features/group/api/membershipRequestQueryOptions"
-import { GroupAdminPanel } from "@/features/group/components/GroupAdminPanel"
-import { GroupDetail } from "@/features/group/components/GroupDetail"
-import { GroupMembershipPanel } from "@/features/group/components/GroupMembershipPanel"
-import { GroupMembersPreview } from "@/features/group/components/GroupMembersPreview"
+import { GroupAdminPanel } from "@/features/group/components/detail/GroupAdminPanel"
+import { GroupDetail } from "@/features/group/components/detail/GroupDetail"
+import { GroupJoinPanel } from "@/features/group/components/detail/GroupJoinPanel"
+import { GroupMembersPreview } from "@/features/group/components/detail/GroupMembersPreview"
 import {
   MembershipRequestSheet,
   type MembershipSheetStep,
-} from "@/features/group/components/MembershipRequestSheet"
+} from "@/features/group/components/detail/MembershipRequestSheet"
+import { SimilarGroups } from "@/features/group/components/detail/SimilarGroups"
 import { useGroupMembershipState } from "@/features/group/hooks/useGroupMembershipState"
 
 const groupSearchSchema = z.object({
-  // F-07.2: the upcoming events are the default and have no param; anything
+  // The upcoming events are the default and have no param; anything
   // unknown falls back to them.
   events: z.enum(["past"]).optional().catch(undefined),
+  // The token of a personal invitation's link, checked like an event's.
+  ...inviteSearchSchema.shape,
 })
 
 export const Route = createFileRoute("/groups/$groupId")({
@@ -45,8 +49,8 @@ export const Route = createFileRoute("/groups/$groupId")({
   component: GroupDetailPage,
 })
 
-// Public detail (F-02.5): outside the protected pages, so a visitor can open it
-// from an event. A signed-in user asks to join right here (F-07.3), and the
+// Public detail: outside the protected pages, so a visitor can open it
+// from an event. A signed-in user asks to join right here, and the
 // group's members see the members and its admins the requests.
 function GroupDetailPage() {
   const { groupId } = Route.useParams()
@@ -58,7 +62,7 @@ function GroupDetailPage() {
     isPending: isSessionPending,
   })
   const groupQuery = useQuery(groupQueryOptions(groupId))
-  // F-07.2, #269: everyone may see the past; a non-member gets the public
+  // Everyone may see the past; a non-member gets the public
   // events and the group-only ones only as blurred places.
   const search = Route.useSearch()
   const isMember = membership.view === "member"
@@ -119,28 +123,18 @@ function GroupDetailPage() {
             />
           </div>
         ) : groupQuery.isError ? (
-          <Alert variant="destructive">
-            <AlertTitle>{t("groups.detail.loadError")}</AlertTitle>
-            <AlertDescription className="flex items-center justify-end gap-3">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => void groupQuery.refetch()}
-              >
-                {t("groups.form.retry")}
-              </Button>
-            </AlertDescription>
-          </Alert>
+          <GroupLoadError onRetry={() => void groupQuery.refetch()} />
         ) : (
           <GroupDetail
             group={groupQuery.data}
             activityLabel={activityName(t, groupQuery.data.activity)}
             membershipPanel={
-              <GroupMembershipPanel
+              <GroupJoinPanel
                 groupId={groupId}
+                group={groupQuery.data}
+                session={{ userId: user?.id ?? null, isPending: isSessionPending }}
                 membership={membership}
-                groupName={groupQuery.data.name}
-                approvalMode={groupQuery.data.approvalMode}
+                invite={search.invite}
                 from={encodeRedirectUri(location)}
                 onRequest={() => setSheetStep("form")}
                 onWithdraw={() => setSheetStep("withdraw")}
@@ -151,6 +145,11 @@ function GroupDetailPage() {
                 <GroupAdminPanel
                   groupId={groupId}
                   pendingCount={requestsQuery.data?.length}
+                  peopleSearch={
+                    groupQuery.data.status === "ACTIVE"
+                      ? (props) => <PeoplePicker {...props} />
+                      : undefined
+                  }
                 />
               ) : undefined
             }
@@ -180,6 +179,13 @@ function GroupDetailPage() {
             }
           />
         )}
+        {groupQuery.data ? (
+          <SimilarGroups
+            groupId={groupId}
+            viewerId={user?.id ?? null}
+            activityLabel={(activity) => activityName(t, activity)}
+          />
+        ) : null}
         {user ? (
           <MembershipRequestSheet
             groupId={groupId}

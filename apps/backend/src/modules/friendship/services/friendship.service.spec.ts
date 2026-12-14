@@ -15,6 +15,7 @@ import {
 } from '@/modules/friendship/repositories/friendship.repository';
 import { NotificationsService } from '@/modules/notification/services/notifications.service';
 import { Identity } from '@/shared/auth/domain/identity';
+import { PremiumStatus } from '@/shared/premium/premium-status';
 import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
 import {
   BadRequestException,
@@ -50,6 +51,7 @@ describe('FriendshipService', () => {
     repository: ReturnType<typeof mock<FriendshipRepository>>;
     notifications: ReturnType<typeof mock<NotificationsService>>;
     blocks: ReturnType<typeof mock<UserBlockVisibility>>;
+    premium: ReturnType<typeof mock<PremiumStatus>>;
     service: FriendshipService;
   } => {
     const repository = mock<FriendshipRepository>();
@@ -57,11 +59,19 @@ describe('FriendshipService', () => {
     const blocks = mock<UserBlockVisibility>();
     blocks.hiddenFor.mockResolvedValue([]);
     blocks.hiddenFrom.mockResolvedValue([]);
+    const premium = mock<PremiumStatus>();
+    premium.premiumAmong.mockResolvedValue(new Set());
     return {
       repository,
       notifications,
       blocks,
-      service: new FriendshipService(repository, notifications, blocks),
+      premium,
+      service: new FriendshipService(
+        repository,
+        notifications,
+        blocks,
+        premium,
+      ),
     };
   };
 
@@ -122,8 +132,8 @@ describe('FriendshipService', () => {
       );
     });
 
-    // #239: people blocked from the viewer are not found.
-    // Either way, as sending a request: whom I blocked (#65) is not found
+    // People blocked from the viewer are not found.
+    // Either way, as sending a request: whom I blocked is not found
     // either, or the request to them would end in 404.
     it('leaves out the people blocked with the viewer, either way', async () => {
       const { repository, blocks, service } = setup();
@@ -143,8 +153,10 @@ describe('FriendshipService', () => {
       );
     });
 
-    it("gives each person found the viewer's relation", async () => {
-      const { repository, service } = setup();
+    it("gives each person found the viewer's relation and premium badge", async () => {
+      const { repository, premium, service } = setup();
+      // ADR-0041: asked for the whole page at once.
+      premium.premiumAmong.mockResolvedValue(new Set(['u3']));
       repository.searchUsers.mockResolvedValue([
         { id: 'u2', name: 'Libor', image: 'data:x' },
         aFound('u3'),
@@ -162,12 +174,14 @@ describe('FriendshipService', () => {
             name: 'Libor',
             image: 'data:x',
             relation: 'request_received',
+            isPremium: false,
           },
           {
             id: 'u3',
             name: 'Person u3',
             image: null,
             relation: 'friends',
+            isPremium: true,
           },
         ],
         nextOffset: null,
@@ -177,6 +191,7 @@ describe('FriendshipService', () => {
         'u2',
         'u3',
       ]);
+      expect(premium.premiumAmong).toHaveBeenCalledWith(['u2', 'u3']);
     });
 
     it('cuts the extra row and says where the next page starts', async () => {
@@ -198,7 +213,7 @@ describe('FriendshipService', () => {
       expect(page.isCapped).toBe(false);
     });
 
-    // Review of #225: a short text must not page through every user.
+    // A short text must not page through every user.
     it('stops at the last page allowed and says more people match', async () => {
       const { repository, service } = setup();
       repository.searchUsers.mockResolvedValue(
@@ -257,7 +272,7 @@ describe('FriendshipService', () => {
       expect(repository.createRequest).toHaveBeenCalledWith('u1', 'u2');
     });
 
-    it('tells the recipient about the request (#228)', async () => {
+    it('tells the recipient about the request', async () => {
       const { notifications, service } = reachableStranger();
       await service.sendRequest(me, 'u2');
       expect(notifications.notifyFriendRequest).toHaveBeenCalledWith({
@@ -267,7 +282,7 @@ describe('FriendshipService', () => {
       });
     });
 
-    it('tells nobody about a request over the limit (#228)', async () => {
+    it('tells nobody about a request over the limit', async () => {
       const { repository, notifications, service } = reachableStranger();
       repository.countRequestsSince.mockResolvedValue(3);
       await service.sendRequest(me, 'u2');
@@ -325,7 +340,7 @@ describe('FriendshipService', () => {
       expect(repository.createRequest).not.toHaveBeenCalled();
     });
 
-    // #239: neither of a blocked pair may learn of the block.
+    // Neither of a blocked pair may learn of the block.
     it.each([
       ['hidden from the sender', 'hiddenFor'],
       ['hiding from the sender', 'hiddenFrom'],
@@ -404,7 +419,7 @@ describe('FriendshipService', () => {
       );
     });
 
-    it("removes the recipient's notification of it (#228)", async () => {
+    it("removes the recipient's notification of it", async () => {
       const { repository, notifications, service } = setup();
       repository.withdrawPendingRequest.mockResolvedValue('r1');
       await service.withdrawRequest(me, 'u2');
@@ -434,7 +449,7 @@ describe('FriendshipService', () => {
     });
   });
 
-  describe('listReceivedRequests (#228)', () => {
+  describe('listReceivedRequests', () => {
     const aReceived = (id: string): ReceivedFriendRequest => ({
       id,
       requestedAt: new Date('2026-11-15T10:00:00Z'),
@@ -464,7 +479,7 @@ describe('FriendshipService', () => {
       );
     });
 
-    // Review #257: what cannot be decided (404) is not listed or counted.
+    // What cannot be decided (404) is not listed or counted.
     it('leaves out the requests of people blocked with me, either way', async () => {
       const { repository, blocks, service } = setup();
       blocks.hiddenFor.mockResolvedValue(['b1']);
@@ -517,7 +532,7 @@ describe('FriendshipService', () => {
   describe.each([
     ['acceptRequest', 'acceptPendingRequest', 'friends'],
     ['rejectRequest', 'rejectPendingRequest', 'none'],
-  ] as const)('%s (#228)', (method, repositoryMethod, relation) => {
+  ] as const)('%s', (method, repositoryMethod, relation) => {
     const reachableSender = (): ReturnType<typeof setup> => {
       const context = setup();
       context.repository.isReachable.mockResolvedValue(true);
@@ -572,7 +587,7 @@ describe('FriendshipService', () => {
       expect(repository[repositoryMethod]).not.toHaveBeenCalled();
     });
 
-    // #239: nothing passes between a blocked pair, either way (review #257).
+    // Nothing passes between a blocked pair, either way.
     it.each(['hiddenFor', 'hiddenFrom'] as const)(
       'answers not found when the pair is blocked (%s)',
       async (side) => {
@@ -587,14 +602,14 @@ describe('FriendshipService', () => {
     );
   });
 
-  it('counts the requests waiting for me (#228)', async () => {
+  it('counts the requests waiting for me', async () => {
     const { repository, service } = setup();
     repository.countReceivedRequests.mockResolvedValue(3);
     await expect(service.countReceivedRequests(me)).resolves.toBe(3);
     expect(repository.countReceivedRequests).toHaveBeenCalledWith('u1', []);
   });
 
-  it('tells the sender their request was accepted (#228)', async () => {
+  it('tells the sender their request was accepted', async () => {
     const { repository, notifications, service } = setup();
     repository.isReachable.mockResolvedValue(true);
     repository.acceptPendingRequest.mockResolvedValue('r1');
@@ -606,7 +621,7 @@ describe('FriendshipService', () => {
     });
   });
 
-  it('tells nobody about a rejection (#228)', async () => {
+  it('tells nobody about a rejection', async () => {
     const { repository, notifications, service } = setup();
     repository.isReachable.mockResolvedValue(true);
     repository.rejectPendingRequest.mockResolvedValue('r1');
@@ -615,8 +630,8 @@ describe('FriendshipService', () => {
     expect(notifications.notifyFriendRequest).not.toHaveBeenCalled();
   });
 
-  // #239, ADR-0022: the clean-up of a block by an administrator.
-  describe('countFriends (#226)', () => {
+  // ADR-0022: the clean-up of a block by an administrator.
+  describe('countFriends', () => {
     it('counts the friends of the list, without people blocked either way', async () => {
       const { repository, blocks, service } = setup();
       blocks.hiddenFor.mockResolvedValue(['b1']);
@@ -628,7 +643,7 @@ describe('FriendshipService', () => {
     });
   });
 
-  describe('listFriends (#226)', () => {
+  describe('listFriends', () => {
     const aFriend = (id: string): Friend => ({
       id,
       name: `Friend ${id}`,
@@ -683,7 +698,7 @@ describe('FriendshipService', () => {
     });
   });
 
-  describe('removeFriend (#226)', () => {
+  describe('removeFriend', () => {
     it('removes the friendship for both, silently', async () => {
       const { repository, notifications, service } = setup();
       repository.removeFriendship.mockResolvedValue(true);
@@ -711,7 +726,7 @@ describe('FriendshipService', () => {
     });
   });
 
-  describe('friendIdsShowingEvents (#226)', () => {
+  describe('friendIdsShowingEvents', () => {
     it.each([
       ['upcoming', 'friendsSeeUpcomingEvents'],
       ['past', 'friendsSeeEventHistory'],
@@ -729,7 +744,7 @@ describe('FriendshipService', () => {
     });
   });
 
-  describe('friendVisibilityFor (#226)', () => {
+  describe('friendVisibilityFor', () => {
     it("gives the friend's switches", async () => {
       const { repository, service } = setup();
       const visibility = {

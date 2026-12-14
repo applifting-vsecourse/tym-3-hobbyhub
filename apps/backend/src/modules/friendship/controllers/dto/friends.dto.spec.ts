@@ -50,7 +50,7 @@ describe('SearchFriendsQuery', () => {
     [{ q: ' n ' }],
     [{ q: 'x'.repeat(FRIEND_SEARCH_MAX_LENGTH + 1) }],
     [{ q: 'nov', offset: '-1' }],
-    // Review of #225: no page past the 100th person.
+    // No page past the 100th person.
     [{ q: 'nov', offset: '100' }],
     [{ q: 'nov', offset: 'abc' }],
     [{ q: 'nov', email: 'libor@example.com' }],
@@ -88,6 +88,7 @@ describe('FriendSearchPageResponseDto', () => {
       name: 'NovyHrac',
       image: null,
       relation: 'none',
+      isPremium: false,
       email: 'libor@example.com',
       birthYear: 1990,
     } as unknown as FriendSearchItemResponseDto;
@@ -99,13 +100,14 @@ describe('FriendSearchPageResponseDto', () => {
     expect(Object.keys(response.items[0]).sort()).toEqual([
       'id',
       'image',
+      'isPremium',
       'name',
       'relation',
     ]);
   });
 });
 
-describe('ListReceivedFriendRequestsQuery (#228)', () => {
+describe('ListReceivedFriendRequestsQuery', () => {
   it('starts at the first page', async () => {
     await expect(
       validate(ListReceivedFriendRequestsQuery, {}, 'query'),
@@ -128,7 +130,7 @@ describe('ListReceivedFriendRequestsQuery (#228)', () => {
   );
 });
 
-describe('ReceivedFriendRequestPageResponseDto (#228)', () => {
+describe('ReceivedFriendRequestPageResponseDto', () => {
   it('carries only the public profile of the sender, never the e-mail', () => {
     const request = {
       id: 'r1',
@@ -159,7 +161,7 @@ describe('ReceivedFriendRequestPageResponseDto (#228)', () => {
   });
 });
 
-describe('ListFriendsQuery (#226)', () => {
+describe('ListFriendsQuery', () => {
   it('starts at the first page, newest friendship first', async () => {
     await expect(
       validate(ListFriendsQuery, {}, 'query'),
@@ -187,7 +189,7 @@ describe('ListFriendsQuery (#226)', () => {
   });
 });
 
-describe('FriendPageResponseDto (#226)', () => {
+describe('FriendPageResponseDto', () => {
   it('carries only the public profile and since when, never the e-mail', () => {
     const friend = {
       id: 'u2',

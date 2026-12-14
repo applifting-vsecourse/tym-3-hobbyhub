@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-// #215: the landing page's own view of `GET /landing`. Features do not share
+// The landing page's own view of `GET /landing`. Features do not share
 // schemas, so this holds only what the landing cards show; the server sends
 // the full list item and zod drops the rest.
 
@@ -33,7 +33,7 @@ export const landingEventSchema = z.object({
   imageUrl: z.string().nullable(),
   startAt: z.coerce.date(),
   venueType: z.string(),
-  // No name of a place whose address is not public (#218).
+  // No name of a place whose address is not public.
   placeName: z.string().nullable(),
   district: z.string().nullable(),
   city: z.string().nullable(),
@@ -43,6 +43,10 @@ export const landingEventSchema = z.object({
   maxParticipants: z.number(),
   takenCount: z.number(),
   organizerName: z.string(),
+  /** Its organizer paid to have it sent to people; marked on the card. */
+  isPromoted: z.boolean(),
+  /** Topped by its organizer, so first in the rows; marked on the card too. */
+  isTopped: z.boolean(),
   /** The viewer holds a seat, or asked for one; null for a visitor or neither. */
   viewerState: z.enum(["JOINED", "PENDING"]).nullable(),
   /** Friends going who allow friends to see their upcoming events; nobody else. */

@@ -21,7 +21,7 @@ import { GroupsService } from './services/groups.service';
   ],
   controllers: [GroupsController, AdminGroupsController],
   providers: [GroupsService, GroupRepository],
-  // Membership requests (F-07.3) ask who manages a group and who is in it.
+  // Membership requests ask who manages a group and who is in it.
   exports: [GroupsService],
 })
 export class GroupModule {}

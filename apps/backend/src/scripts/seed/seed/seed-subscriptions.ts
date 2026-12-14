@@ -9,7 +9,7 @@ import {
 const DAY = 24 * 60 * 60 * 1000;
 
 /**
- * #297, ADR-0032: premium for the first example user, renewing with the
+ * ADR-0032: premium for the first example user, renewing with the
  * always-succeeding test card, and for the second one cancelled, running out
  * in five days, so both states of /premium can be clicked through. Additive:
  * skips itself once any subscription exists.

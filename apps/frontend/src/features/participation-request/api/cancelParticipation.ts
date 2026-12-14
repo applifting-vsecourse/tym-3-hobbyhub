@@ -1,7 +1,8 @@
-import { api, HTTPError } from "@/lib/api-client"
+import { api } from "@/lib/api-client"
+import { refusalOf } from "@/lib/apiError"
 
 import {
-  cancelRefusalSchema,
+  cancelRuleViolationSchema,
   type CancelRuleViolation,
 } from "@/features/participation-request/api/participationRequestSchemas"
 
@@ -15,7 +16,7 @@ export class CancelRefusedError extends Error {
 
 export type CancelParticipationInput = { eventId: string; message: string }
 
-/** F-06.4: give the signed-in person's seat back, with a message to the organizers. */
+/** Give the signed-in person's seat back, with a message to the organizers. */
 export async function cancelParticipation({
   eventId,
   message,
@@ -23,11 +24,8 @@ export async function cancelParticipation({
   try {
     await api.post(`events/${eventId}/participations/mine/cancel`, { json: { message } })
   } catch (error) {
-    // ky has already read the body into `error.data`.
-    if (error instanceof HTTPError && error.response.status === 400) {
-      const refusal = cancelRefusalSchema.safeParse(error.data)
-      if (refusal.success) throw new CancelRefusedError(refusal.data.violations)
-    }
+    const violations = refusalOf(error, cancelRuleViolationSchema)
+    if (violations) throw new CancelRefusedError(violations)
     throw error
   }
 }

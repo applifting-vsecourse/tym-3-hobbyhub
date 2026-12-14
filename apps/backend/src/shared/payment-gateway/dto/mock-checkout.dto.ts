@@ -2,10 +2,11 @@ import {
   MOCK_TEST_CARDS,
   MockCardBehaviour,
 } from '@/shared/payment-gateway/mock-payment-gateway';
+import { CheckoutPurpose } from '@/shared/payment-gateway/payment-gateway';
 import { ApiProperty } from '@nestjs/swagger';
 import { IsNotEmpty, IsString, Matches, MaxLength } from 'class-validator';
 
-// #297, ADR-0032: the requests and answers of the mock gateway's own page.
+// ADR-0032: the requests and answers of the mock gateway's own page.
 // The session is the signed checkout from the redirect; it is the only proof
 // the page needs, as on a real gateway, which knows nothing of our sign-in.
 
@@ -48,9 +49,11 @@ export class MockCheckoutResponseDto {
   description!: string;
 
   @ApiProperty({
-    description: 'Charged only to check the card, and refunded right after',
+    enum: ['PREMIUM', 'CARD_VERIFICATION', 'EVENT_TOPPING', 'EVENT_PROMOTION'],
+    description:
+      'What is paid for; CARD_VERIFICATION is refunded right after; EVENT_TOPPING and EVENT_PROMOTION pay for an event',
   })
-  isVerification!: boolean;
+  purpose!: CheckoutPurpose;
 
   @ApiProperty({ type: [MockTestCardResponseDto] })
   testCards!: MockTestCardResponseDto[];

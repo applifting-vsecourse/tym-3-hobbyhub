@@ -17,6 +17,7 @@ describe('notificationTypesOf', () => {
     ['EVENT_CHANGED', 'events'],
     ['EVENT_CANCELLED', 'events'],
     ['EVENT_BOARD', 'events'],
+    ['EVENT_MESSAGE', 'events'],
     ['EVENT_REMINDER', 'events'],
     ['HOSTED_EVENT_REMINDER', 'events'],
     ['GROUP_INVITATION', 'groups'],

@@ -6,14 +6,17 @@ import {
   checkoutViolations,
   hasPremiumAt,
   hasRunOut,
+  isEndingNoticeDue,
   isRenewalDue,
   nextPeriod,
   periodPaidAt,
+  PREMIUM_TEASER_SNOOZE_MS,
   resumeViolations,
   Subscription,
+  teaserHiddenUntil,
 } from './subscription';
 
-// #297, ADR-0032.
+// ADR-0032.
 
 const NOW = new Date('2030-01-15T12:00:00Z');
 const later = (ms: number): Date => new Date(NOW.getTime() + ms);
@@ -175,7 +178,7 @@ describe('checkoutViolations', () => {
     ).toEqual(['ALREADY_SUBSCRIBED']);
   });
 
-  // Review #310: the hourly job has not marked it expired yet, or a renewal
+  // The hourly job has not marked it expired yet, or a renewal
   // got stuck pending; premium does not run, so it can be bought.
   it('lets someone buy whose period ended while still marked active', () => {
     expect(
@@ -250,5 +253,76 @@ describe('cardChangeViolations', () => {
     ['one past its period', subscription({ currentPeriodEnd: NOW })],
   ])('has no card to change with %s', (_name, value) => {
     expect(cardChangeViolations(value, NOW)).toEqual(['NOT_SUBSCRIBED']);
+  });
+});
+
+// ADR-0042.
+describe('isEndingNoticeDue', () => {
+  const cancelled = (
+    extra: Partial<Subscription> & { endingNoticeFor?: Date | null } = {},
+  ): Subscription & { endingNoticeFor: Date | null } => ({
+    ...subscription({
+      cancelAtPeriodEnd: true,
+      currentPeriodEnd: later(2 * DAY),
+    }),
+    endingNoticeFor: null,
+    ...extra,
+  });
+
+  it('is due for a cancelled subscription ending within 3 days', () => {
+    expect(isEndingNoticeDue(cancelled(), NOW)).toBe(true);
+    expect(
+      isEndingNoticeDue(cancelled({ currentPeriodEnd: later(3 * DAY) }), NOW),
+    ).toBe(true);
+  });
+
+  it('waits while the end is further away', () => {
+    expect(
+      isEndingNoticeDue(
+        cancelled({ currentPeriodEnd: later(3 * DAY + HOUR) }),
+        NOW,
+      ),
+    ).toBe(false);
+  });
+
+  it('is told once per period end', () => {
+    expect(
+      isEndingNoticeDue(cancelled({ endingNoticeFor: later(2 * DAY) }), NOW),
+    ).toBe(false);
+    // An earlier period was told; this one was not.
+    expect(
+      isEndingNoticeDue(cancelled({ endingNoticeFor: later(-28 * DAY) }), NOW),
+    ).toBe(true);
+  });
+
+  it('is not due for a renewing, expired or ended subscription', () => {
+    expect(
+      isEndingNoticeDue(cancelled({ cancelAtPeriodEnd: false }), NOW),
+    ).toBe(false);
+    expect(isEndingNoticeDue(cancelled({ status: 'EXPIRED' }), NOW)).toBe(
+      false,
+    );
+    expect(
+      isEndingNoticeDue(cancelled({ currentPeriodEnd: later(-HOUR) }), NOW),
+    ).toBe(false);
+  });
+});
+
+// ADR-0041.
+describe('teaserHiddenUntil', () => {
+  it('shows the offer to someone who never closed it', () => {
+    expect(teaserHiddenUntil(null, NOW)).toBeNull();
+  });
+
+  it('hides it for a week after it was closed', () => {
+    const closed = new Date(NOW.getTime() - 1000);
+    expect(teaserHiddenUntil(closed, NOW)).toEqual(
+      new Date(closed.getTime() + PREMIUM_TEASER_SNOOZE_MS),
+    );
+  });
+
+  it('shows it again exactly when the week is over', () => {
+    const closed = new Date(NOW.getTime() - PREMIUM_TEASER_SNOOZE_MS);
+    expect(teaserHiddenUntil(closed, NOW)).toBeNull();
   });
 });

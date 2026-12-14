@@ -20,7 +20,7 @@ export const myMembershipRequestQueryOptions = (groupId: string, userId: string)
       myMembershipRequestStateSchema.parse(await api.get(`groups/${groupId}/requests/mine`).json()),
   })
 
-/** One section of the signed-in user's own requests across groups (F-07.7), a page at a time. */
+/** One section of the signed-in user's own requests across groups, a page at a time. */
 export const myMembershipRequestsQueryOptions = (
   userId: string,
   section: MyMembershipRequestSection,

@@ -31,7 +31,7 @@ export const GENDERS = ["MALE", "FEMALE"] as const
 
 /** My own profile: the public parts and the private ones only I see. */
 export const profileSchema = z.object({
-  /** The public nickname, unique (#212). */
+  /** The public nickname, unique. */
   name: z.string(),
   /** When the nickname may be changed again; null = now. Only I see it. */
   nicknameChangeableFrom: z.coerce.date().nullable(),
@@ -43,42 +43,44 @@ export const profileSchema = z.object({
   /** The chosen cover id; null = the default of the first sport. */
   cover: z.string().nullable(),
   gender: z.enum(GENDERS).nullable(),
-  /** Only the year, never the full date (#174). */
+  /** Only the year, never the full date. */
   birthYear: z.number().int().nullable(),
   interests: z.array(interestSchema),
   address: homeAddressSchema.nullable(),
-  /** #227: friends see the past events. Only I see this switch. */
+  /** Friends see the past events. Only I see this switch. */
   friendsSeeEventHistory: z.boolean(),
-  /** #227: friends see the upcoming events and my name in an event's detail. */
+  /** Friends see the upcoming events and my name in an event's detail. */
   friendsSeeUpcomingEvents: z.boolean(),
-  /** #236: my scores as an organizer and as a participant, always whole. */
+  /** My scores as an organizer and as a participant, always whole. */
   ratings: userRatingScoresSchema,
 })
 
 export type Profile = z.infer<typeof profileSchema>
 
 /**
- * Someone else's profile (F-04.2): no gender, birth year, address or e-mail.
+ * Someone else's profile: no gender, birth year, address or e-mail.
  */
 export const publicProfileSchema = z.object({
   id: z.string(),
   name: z.string(),
-  /** #225: where I stand with the person; the same values as the friendship feature's. */
+  /** Where I stand with the person; the same values as the friendship feature's. */
   relation: z.enum(["none", "request_sent", "request_received", "friends"]),
   bio: z.string().nullable(),
   image: z.string().nullable(),
   cover: z.string().nullable(),
   interests: z.array(interestSchema),
-  /** #236: both numbers null below three ratings. */
+  /** Both numbers null below three ratings. */
   ratings: userRatingScoresSchema,
-  /** #65: whether I blocked this person; never whether they blocked me. */
+  /** Whether I blocked this person; never whether they blocked me. */
   isBlockedByMe: z.boolean(),
+  /** ADR-0041: whether the person has premium, for the badge. */
+  isPremium: z.boolean().optional(),
   /**
-   * #226: the first page of a friend's upcoming events, only when they let
+   * The first page of a friend's upcoming events, only when they let
    * friends see them; absent otherwise. The event feature reads it.
    */
   upcomingEvents: z.unknown().optional(),
-  /** #226: the first page of the past events, by the history switch the same way. */
+  /** The first page of the past events, by the history switch the same way. */
   pastEvents: z.unknown().optional(),
 })
 
@@ -92,7 +94,7 @@ export type UpdateProfileInput = {
 }
 
 /**
- * `PUT /profile/private`: the gender with the year of birth, (#227) the two
+ * `PUT /profile/private`: the gender with the year of birth, the two
  * switches of what friends see, or both, saved in one write. Each pair is sent
  * whole or not at all; the server refuses half of one.
  */

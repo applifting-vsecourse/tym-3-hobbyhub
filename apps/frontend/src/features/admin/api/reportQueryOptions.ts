@@ -12,7 +12,7 @@ import {
 } from "@/features/admin/api/reportSchemas"
 import { adminApi } from "@/features/admin/lib/admin-api"
 
-// #240, #73, ADR-0023.
+// ADR-0023.
 
 export const adminReportsQueryOptions = (filter: AdminReportFilter) =>
   queryOptions({

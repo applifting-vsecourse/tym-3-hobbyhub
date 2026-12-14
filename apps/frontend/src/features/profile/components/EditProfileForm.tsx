@@ -7,7 +7,8 @@ import { useTranslation } from "react-i18next"
 
 import { ROUTES } from "@/app/routes"
 import { AppForm } from "@/components/form/AppForm"
-import type { ActivityOption, LevelOption } from "@/components/hobbyhub/ActivityPicker"
+import type { ActivityOption } from "@/components/hobbyhub/activity/activityOption"
+import type { LevelOption } from "@/components/hobbyhub/activity/ActivityPicker"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { useNicknameAvailability } from "@/hooks/useNicknameAvailability"
@@ -19,13 +20,11 @@ import {
   nicknameRefusalOf,
 } from "@/features/profile/api/nicknameRefusal"
 import type { Profile } from "@/features/profile/api/profileSchemas"
-import {
-  FriendVisibilityFields,
-  InterestsFields,
-  LocationFields,
-  PrivateFields,
-  PublicFields,
-} from "@/features/profile/components/EditProfileFields"
+import { FriendVisibilityFields } from "@/features/profile/components/EditProfileForm/FriendVisibilityFields"
+import { InterestsFields } from "@/features/profile/components/EditProfileForm/InterestsFields"
+import { LocationFields } from "@/features/profile/components/EditProfileForm/LocationFields"
+import { PrivateFields } from "@/features/profile/components/EditProfileForm/PrivateFields"
+import { PublicFields } from "@/features/profile/components/EditProfileForm/PublicFields"
 import {
   useUpdateInterests,
   useUpdateLocation,
@@ -96,7 +95,7 @@ export function EditProfileForm({
 
   const submit = async (values: EditProfileValues) => {
     setSaveError(null)
-    // #212: the hint under the field already says so; the server would refuse it.
+    // The hint under the field already says so; the server would refuse it.
     if (nicknameAvailability === "taken") {
       form.setFocus("name")
       return
@@ -136,7 +135,7 @@ export function EditProfileForm({
         await updateLocation.mutateAsync({ street, city, postalCode, country, latitude, longitude })
         done = { ...done, address: values.address }
       }
-      // The private details and what friends see (#227) go in one request,
+      // The private details and what friends see go in one request,
       // which the server saves in one write: never one without the other.
       const hasDetailsChange = values.gender !== done.gender || values.birthYear !== done.birthYear
       const hasVisibilityChange =

@@ -3,6 +3,7 @@ import { Prisma } from '@/generated/prisma/client';
 import {
   Friend,
   FriendListSort,
+  friendPairLockKey,
   friendPairOf,
   FriendRequest,
   FriendVisibility,
@@ -24,7 +25,7 @@ export type StoredRelation = {
 };
 
 /**
- * #226: the user's friends, the other side of each pair they are in, from
+ * The user's friends, the other side of each pair they are in, from
  * accounts that still count and without the excluded ones. One `FROM` for the
  * list and its number, so the two never disagree. The index on "userBId"
  * serves the second half of the OR.
@@ -49,8 +50,8 @@ const friendsOf = (
 /** Accounts a request can reach and whose requests still count. */
 const REACHABLE_STATUSES = ['ACTIVE', 'RESTRICTED'] as const;
 
-// #228: the requests waiting for the recipient, from accounts that still
-// count and (review #257) not from `excludedIds`: people blocked with the
+// The requests waiting for the recipient, from accounts that still
+// count and not from `excludedIds`: people blocked with the
 // recipient, whose request could not be decided anyway (404).
 const receivedWhere = (
   recipientId: string,
@@ -64,7 +65,7 @@ const receivedWhere = (
   },
 });
 
-// #226: the order of the list of friends. Fixed SQL per choice, never text
+// The order of the list of friends. Fixed SQL per choice, never text
 // from the request. The id breaks ties, so offset paging stays stable.
 const FRIEND_LIST_ORDER: Record<FriendListSort, Prisma.Sql> = {
   newest: Prisma.sql`f."createdAt" DESC, u."id" ASC`,
@@ -84,7 +85,7 @@ const isUniqueViolation = (error: unknown): boolean =>
 const containsPattern = (text: string): string =>
   `%${text.replace(/[\\%_]/g, (char) => `\\${char}`)}%`;
 
-// #227, #225, ADR-0026. The only place that touches the friendship tables.
+// ADR-0026: The only place that touches the friendship tables.
 // Trusts the layers above: it validates nothing, it only reads and writes.
 @Injectable()
 export class FriendshipRepository {
@@ -124,10 +125,10 @@ export class FriendshipRepository {
   }
 
   /**
-   * #225: people whose nickname (`name`, ADR-0025) contains the text, ignoring case and
+   * People whose nickname (`name`, ADR-0025) contains the text, ignoring case and
    * diacritics (unaccent). Never the e-mail, never the viewer, only accounts
    * that are active or restricted, never `excludedIds` (people blocked from the
-   * viewer, #239). Ordered by name; `limit` rows from `offset`.
+   * viewer). Ordered by name; `limit` rows from `offset`.
    */
   async searchUsers(
     viewerId: string,
@@ -198,7 +199,7 @@ export class FriendshipRepository {
     return relations;
   }
 
-  /** #225, ADR-0026: whether the account may send a request: it is active. */
+  /** ADR-0026: whether the account may send a request: it is active. */
   async isActive(userId: string): Promise<boolean> {
     const user = await this.prisma.user.findFirst({
       where: { id: userId, status: 'ACTIVE' },
@@ -217,9 +218,9 @@ export class FriendshipRepository {
   }
 
   /**
-   * #225: a new pending request. The database keeps one pending request per
+   * A new pending request. The database keeps one pending request per
    * pair in either direction; losing that race throws `PendingRequestExistsError`.
-   * Returns the id of the request (#228 links its notification to it).
+   * Returns the id of the request, which its notification links to.
    */
   async createRequest(senderId: string, recipientId: string): Promise<string> {
     try {
@@ -235,7 +236,7 @@ export class FriendshipRepository {
   }
 
   /**
-   * #225: how many requests the sender made to the recipient since `since`,
+   * How many requests the sender made to the recipient since `since`,
    * whatever became of them (pending, decided or withdrawn).
    */
   countRequestsSince(
@@ -249,7 +250,7 @@ export class FriendshipRepository {
   }
 
   /**
-   * #225: the sender takes back their pending request to the recipient. Only
+   * The sender takes back their pending request to the recipient. Only
    * a request still pending changes, so one decided meanwhile stays decided;
    * returns the id of the withdrawn request, or null when there was none.
    */
@@ -262,7 +263,7 @@ export class FriendshipRepository {
   }
 
   /**
-   * #228: the recipient rejects the pending request from the sender. Like
+   * The recipient rejects the pending request from the sender. Like
    * withdrawing, only a request still pending changes; returns its id, or
    * null when there was none.
    */
@@ -275,7 +276,7 @@ export class FriendshipRepository {
   }
 
   /**
-   * #228: the recipient accepts the pending request from the sender. In one
+   * The recipient accepts the pending request from the sender. In one
    * transaction the request becomes ACCEPTED and the pair becomes friends;
    * a request no longer pending (decided or withdrawn meanwhile, the other
    * of two decisions at once) changes nothing and gives null.
@@ -293,8 +294,8 @@ export class FriendshipRepository {
       });
       if (!accepted) return null;
       const pair = friendPairOf(senderId, recipientId);
-      // Already friends cannot happen next to a pending request (#225 checks
-      // it before sending); should it, the pair stays as it is.
+      // Already friends cannot happen next to a pending request (sending
+      // checks it); should it, the pair stays as it is.
       await tx.friendship.upsert({
         where: { userAId_userBId: pair },
         create: pair,
@@ -305,7 +306,7 @@ export class FriendshipRepository {
   }
 
   /**
-   * #228: the requests waiting for the recipient, newest first, `limit` from
+   * The requests waiting for the recipient, newest first, `limit` from
    * `offset`, and how many there are. Requests from a blocked or deleted
    * account are left out, as the search leaves the account out.
    */
@@ -365,13 +366,13 @@ export class FriendshipRepository {
   }
 
   /**
-   * #239, ADR-0022, ADR-0026: an administrator blocked the two from each
+   * ADR-0022, ADR-0026: an administrator blocked the two from each
    * other. Their friendship goes, and the requests still pending between them
    * in either direction end as REJECTED with today's date: a rejection is
    * silent, so neither learns of the block. Requests are never deleted. Safe
    * to run again.
    *
-   * #228 (review #257): the notifications of the requests it closes go in
+   * The notifications of the requests it closes go in
    * the same transaction, so the recipient never keeps an unread line about
    * someone they no longer see. The one write of this module into the
    * notification table (ADR-0026): the row belongs to the request it points to.
@@ -381,8 +382,12 @@ export class FriendshipRepository {
     otherId: string,
     now: Date,
   ): Promise<void> {
+    const pair = friendPairOf(oneId, otherId);
     await this.prisma.$transaction(async (tx) => {
-      await tx.friendship.deleteMany({ where: friendPairOf(oneId, otherId) });
+      // ADR-0044: waits for a match of the two in Najdi parťáka, which
+      // holds the same lock, so the friendship it makes does not outlive this.
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${friendPairLockKey(pair)}, 0))`;
+      await tx.friendship.deleteMany({ where: pair });
       const closed = await tx.friendRequest.updateManyAndReturn({
         where: {
           status: 'PENDING',
@@ -401,7 +406,7 @@ export class FriendshipRepository {
     });
   }
 
-  /** #228: how many requests wait for the recipient, for the number on the tab. */
+  /** How many requests wait for the recipient, for the number on the tab. */
   countReceivedRequests(
     recipientId: string,
     excludedIds: readonly string[] = [],
@@ -411,7 +416,7 @@ export class FriendshipRepository {
     });
   }
   /**
-   * #215, ADR-0026: the person's friends who switched on "Přátelé vidí moje
+   * ADR-0026: the person's friends who switched on "Přátelé vidí moje
    * budoucí akce". Nobody else, so nobody else can be counted.
    */
   async listFriendsSharingUpcomingEvents(
@@ -437,9 +442,9 @@ export class FriendshipRepository {
   }
 
   /**
-   * #226: a page of the user's friends in the order asked, and how many there
+   * A page of the user's friends in the order asked, and how many there
    * are. Only accounts that still count (not blocked or deleted) and never
-   * `excludedIds` (people blocked with the user, #239), in the page and in the
+   * `excludedIds` (people blocked with the user), in the page and in the
    * total alike.
    */
   async listFriends(
@@ -463,7 +468,7 @@ export class FriendshipRepository {
     return { items, total: Number(totalRows[0]?.total ?? 0) };
   }
 
-  /** #226: how many friends the list has, the number on the tab. */
+  /** How many friends the list has, the number on the tab. */
   async countFriends(
     userId: string,
     excludedIds: readonly string[] = [],
@@ -474,7 +479,7 @@ export class FriendshipRepository {
   }
 
   /**
-   * #226: the user's friends whose switch lets friends see their events of
+   * The user's friends whose switch lets friends see their events of
    * this kind. Filtered here, in the query, so a friend who did not allow it
    * never reaches any list or number (the visibility matrix). Only accounts
    * that still count.
@@ -502,7 +507,7 @@ export class FriendshipRepository {
   }
 
   /**
-   * #226: what the friend lets friends see of their events, or null when the
+   * What the friend lets friends see of their events, or null when the
    * two are not friends (or the friend's account no longer counts).
    */
   async findFriendVisibility(
@@ -521,7 +526,7 @@ export class FriendshipRepository {
   }
 
   /**
-   * #226: the two stop being friends, for both of them. The requests between
+   * The two stop being friends, for both of them. The requests between
    * them stay as history. Whether there was a friendship to remove.
    */
   async removeFriendship(oneId: string, otherId: string): Promise<boolean> {

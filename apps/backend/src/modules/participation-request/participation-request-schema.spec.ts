@@ -183,7 +183,7 @@ describeDb('participation request schema constraints', () => {
     ).rejects.toThrow(constraint);
   });
 
-  // #153, ADR-0019: the message goes with either decision.
+  // ADR-0019: the message goes with either decision.
   it.each([RequestStatus.APPROVED, RequestStatus.REJECTED])(
     'accepts a %s request with and without a message',
     async (status) => {
@@ -263,7 +263,7 @@ describeDb('participation request schema constraints', () => {
     await expect(rejected(`${'🏐'.repeat(500)}x`)).rejects.toThrow();
   });
 
-  // F-06.4, ADR-0017: the participant's message when cancelling a seat.
+  // ADR-0017: the participant's message when cancelling a seat.
   describe('cancellation message', () => {
     const seat = (
       status: ParticipationStatus,

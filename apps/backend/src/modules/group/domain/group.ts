@@ -20,7 +20,7 @@ export const hasGroupAdminRights = (role: GroupRole): boolean =>
 export const ASSIGNABLE_GROUP_ROLES = ['ADMIN', 'MEMBER'] as const;
 export type AssignableGroupRole = (typeof ASSIGNABLE_GROUP_ROLES)[number];
 
-// F-07.3b: what one member does to another in member management.
+// What one member does to another in member management.
 export type MemberAction =
   | { kind: 'remove' }
   | { kind: 'setRole'; role: AssignableGroupRole }
@@ -91,7 +91,7 @@ export type Group = {
   createdAt: Date;
   activity: Activity;
   memberCount: number;
-  // #269: a public event upcoming or ended in the last 60 days.
+  // A public event upcoming or ended in the last 60 days.
   isActive: boolean;
   approvalMode: GroupApprovalMode;
   meetingDays: number[];
@@ -101,7 +101,7 @@ export type Group = {
   nextEvent: GroupNextEvent | null;
 };
 
-// F-02.5: who may see a group's public page. Anything else is shown as "not
+// Who may see a group's public page. Anything else is shown as "not
 // found" (or left out of an event), so nobody can tell it exists.
 export const isPubliclyVisible = (
   group: Pick<Group, 'visibility' | 'status'>,
@@ -163,7 +163,7 @@ export type GroupStats = { playedEvents: number; averageParticipants: number };
 
 export type GroupSort = 'newest' | 'nearest' | 'members';
 
-// F-07.3: a member as the group's admins see them in member management.
+// A member as the group's admins see them in member management.
 export type GroupMember = {
   userId: string;
   name: string;
@@ -172,7 +172,7 @@ export type GroupMember = {
   joinedAt: Date;
 };
 
-/** #225: a member as another member sees them in the list, with their friendship. */
+/** A member as another member sees them in the list, with their friendship. */
 export type GroupMemberListItem = GroupMember & {
   /** The viewer's relation to the member; `none` for the viewer themselves. */
   relation: FriendRelation;
@@ -183,12 +183,33 @@ export type GroupMemberListItem = GroupMember & {
 export type TransferOwnershipResult =
   'TRANSFERRED' | 'NOT_OWNER' | 'TARGET_NOT_MEMBER';
 
-// A group seen by one of its members (F-07.8 "Moje skupiny").
+// A group seen by one of its members ("Moje skupiny").
 export type MyGroup = Group & { myRole: GroupRole };
 
 export const NEARBY_GROUPS_LIMIT = 6;
 
-// #215 "Trendy skupiny": a group with the members who joined lately.
+// "Podobné skupiny" under a group's detail: at most this many.
+export const SIMILAR_GROUPS_LIMIT = 4;
+
+export type GeoPoint = { latitude: number; longitude: number };
+
+// Where a person is now, for ordering by distance: the temporary place while
+// it is valid and has its coordinates, else home. Null when neither is known.
+export const currentPositionOf = (
+  user: {
+    home: GeoPoint | null;
+    temporary: GeoPoint | null;
+    temporaryValidUntil: Date | null;
+  },
+  now: Date,
+): GeoPoint | null =>
+  user.temporary &&
+  user.temporaryValidUntil !== null &&
+  user.temporaryValidUntil > now
+    ? user.temporary
+    : user.home;
+
+// "Trendy skupiny": a group with the members who joined lately.
 export type TrendingGroup = Group & { recentMemberCount: number };
 export const DISCOVER_PAGE_SIZE = 20;
 
@@ -223,7 +244,7 @@ export type GroupPage = {
   nextCursor: string | null;
 };
 
-// #238: a group in the administration, with everyone in it. Private and
+// A group in the administration, with everyone in it. Private and
 // cancelled groups too (visibility matrix: Superadmin).
 export type AdminGroupDetail = {
   group: Group;

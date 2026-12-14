@@ -30,7 +30,7 @@ export class MyMembershipRequestGroupResponseDto {
   isOpen!: boolean;
 }
 
-// F-07.7: a request as its applicant sees it in their overview.
+// A request as its applicant sees it in their overview.
 export class MyMembershipRequestResponseDto {
   @ApiProperty()
   id!: string;
@@ -54,7 +54,7 @@ export class MyMembershipRequestResponseDto {
   @ApiProperty({
     type: String,
     nullable: true,
-    description: "The admins' words with an approval or a rejection (#153)",
+    description: "The admins' words with an approval or a rejection",
   })
   decisionMessage!: string | null;
 

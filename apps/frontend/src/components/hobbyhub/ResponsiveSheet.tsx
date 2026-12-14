@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from "react"
 import { Crown, XIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
+import { PremiumFigure } from "@/components/hobbyhub/ResponsiveSheet/PremiumFigure"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -49,7 +50,7 @@ type ResponsiveSheetProps = {
    */
   isFooterScrolling?: boolean
   /**
-   * The sheet of a HobbyHub Premium feature (#300): a gold header with the
+   * The sheet of a HobbyHub Premium feature: a gold header with the
    * crown, the title and, when there is one, the fact that matters most, big,
    * with a line under it. Pass `{}` while it is not known. It takes the place
    * of `description` and `headerAction`, and always has a close button.
@@ -61,10 +62,6 @@ type ResponsiveSheetProps = {
 // The gold of the header, the same for the dialog and the drawer.
 const PREMIUM_HEADER =
   "items-center gap-2 bg-premium-surface pb-6 text-center text-premium-surface-foreground"
-
-function PremiumFigure({ children }: { children?: string }) {
-  return children ? <p className="typo-display">{children}</p> : null
-}
 
 /**
  * Spodní panel — a bottom drawer on phones, a dialog from `md` up. Every modal

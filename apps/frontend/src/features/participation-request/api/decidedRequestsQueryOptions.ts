@@ -10,7 +10,7 @@ import {
 
 const DECIDED_REQUESTS_PAGE_SIZE = 20
 
-// One state of the participants tab (F-05.6), the latest change first, paged
+// One state of the participants tab, the latest change first, paged
 // like the waiting requests.
 export const decidedRequestsQueryOptions = (eventId: string, status: DecidedStatus) =>
   infiniteQueryOptions({

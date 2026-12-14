@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { HTTPError } from "@/lib/api-client"
+import { apiErrorBody } from "@/test/apiError"
 
 import { JoinRefusedError, requestToJoin } from "@/features/participation-request/api/requestToJoin"
 
@@ -48,7 +49,7 @@ describe("requestToJoin", () => {
     })
   })
 
-  // #301: a header, never the address, so the secret stays out of logs.
+  // A header, never the address, so the secret stays out of logs.
   it("sends the invite link of a private event in a header", async () => {
     respond(201, {
       id: "r1",
@@ -71,12 +72,7 @@ describe("requestToJoin", () => {
   })
 
   it("says why the server refused the request", async () => {
-    respond(400, {
-      statusCode: 400,
-      error: "Bad Request",
-      message: ["The event is full"],
-      violations: ["EVENT_FULL"],
-    })
+    respond(400, apiErrorBody(["EVENT_FULL"]))
 
     const error = await failure(requestToJoin({ eventId: "e1" }))
 
@@ -84,18 +80,15 @@ describe("requestToJoin", () => {
     expect((error as JoinRefusedError).violations).toEqual(["EVENT_FULL"])
   })
 
-  it("passes a refused message on with the server's words", async () => {
-    respond(400, {
-      statusCode: 400,
-      error: "Bad Request",
-      message: ["message must be shorter than or equal to 500 characters"],
-    })
+  it("passes a refused message on, said in the user's language", async () => {
+    respond(
+      400,
+      apiErrorBody(["VALIDATION_FAILED"], { details: { fields: { message: ["maxLength"] } } }),
+    )
 
     const error = await failure(requestToJoin({ eventId: "e1", message: "x" }))
 
     expect(error).toBeInstanceOf(HTTPError)
-    expect((error as HTTPError).message).toBe(
-      "message must be shorter than or equal to 500 characters",
-    )
+    expect((error as HTTPError).message).toBe("Některé údaje nejsou vyplněné správně.")
   })
 })

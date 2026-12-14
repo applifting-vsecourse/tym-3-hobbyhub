@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next"
 import { eventKeys } from "@/features/event/api/eventKeys"
 import type { EventListItem } from "@/features/event/api/eventSchemas"
 import type { MyApplication } from "@/features/event/api/myEventsSchemas"
-import type { ApplicationAction } from "@/features/event/components/MyEventsOverview"
+import type { ApplicationAction } from "@/features/event/components/my-events/applicationAction"
 import { eventClock, eventDate, eventPlaceAndLevel } from "@/features/event/lib/eventLabels"
 import { CancelParticipationSheet } from "@/features/participation-request/components/CancelParticipationSheet"
 
@@ -23,7 +23,7 @@ type ApplicationSheetProps = {
 }
 
 /**
- * #171: the overview row's menu opens the same dialog as the event detail. It
+ * The overview row's menu opens the same dialog as the event detail. It
  * stays mounted, so it animates in and out, and it reads the application from
  * the list on every render instead of keeping a copy from when it opened.
  */

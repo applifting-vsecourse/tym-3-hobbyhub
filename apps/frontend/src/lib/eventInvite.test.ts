@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import { inviteSearchSchema, withInvite } from "@/lib/eventInvite"
 
-describe("the invite link in the page's address (#301)", () => {
+describe("the invite link in the page's address", () => {
   it("takes a token", () => {
     expect(inviteSearchSchema.parse({ invite: "aB3_-x" })).toEqual({ invite: "aB3_-x" })
   })

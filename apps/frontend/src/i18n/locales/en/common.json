@@ -1,4 +1,42 @@
 {
+  "account": {
+    "data": {
+      "description": "Download a ZIP with your data: your profile, group memberships, event requests and participations, ratings, subscription and payments, and the texts you wrote. Your friends list, blocks and notifications are not in it yet. Nobody else's data is in it.",
+      "download": "Download my data",
+      "downloading": "Preparing your data…",
+      "failed": "We couldn't download your data. Please try again.",
+      "title": "Your data"
+    },
+    "delete": {
+      "blockedHint": "Hand each event over to a co-organizer or cancel it; give each group another admin or cancel it. Then you can delete your account.",
+      "blockedIntro": "You can't delete your account yet. First this needs to be sorted out:",
+      "blockerEvent": "Event · {{date}}",
+      "blockerGroup": "Group",
+      "blockerPayment": "Payment for Premium in progress",
+      "blockerPaymentHint": "The payment gateway has not settled this payment yet. Wait until it finishes or is returned, then try again.",
+      "cancel": "Keep my account",
+      "close": "Close",
+      "confirm": "Delete account for good",
+      "deleted": "Your account is deleted. Thanks for playing with us.",
+      "description": "Your account is deleted at once and for good, with everything you wrote in the app. It can't be undone.",
+      "exportHint": "Want to keep your data? Download it first.",
+      "failed": "We couldn't delete your account. Please try again.",
+      "loadError": "We couldn't check whether the account can be deleted.",
+      "loading": "Checking what you organize",
+      "open": "Delete account",
+      "passwordLabel": "Enter your password to confirm",
+      "passwordRequired": "Enter your password.",
+      "retry": "Try again",
+      "sheetTitle": "Delete your account for good?",
+      "title": "Delete account",
+      "tooManyAttempts": "Too many wrong attempts. Try again in 15 minutes.",
+      "warning": "Your profile, group memberships, event requests, ratings and the events and groups you organize alone are deleted. Events and groups with another organizer or admin go to them. You'll be signed out and won't be able to sign in with the same details again.",
+      "word": "DELETE",
+      "wordLabel": "Type {{word}} to confirm",
+      "wordMismatch": "Type the word DELETE exactly.",
+      "wrongPassword": "The password doesn't match. Your account is unchanged."
+    }
+  },
   "admin": {
     "administratorStatus": {
       "ACTIVE": "Active",
@@ -86,6 +124,10 @@
       "group": "Group",
       "noParticipants": "Nobody is on the event yet.",
       "participants": "Participants",
+      "topping": "Topping",
+      "toppingActive": "topped {{date}}, until the event starts",
+      "toppingEnded": "topped {{date}}, ended when the event started",
+      "toppingPaid": "paid for over the monthly limit",
       "waitlistPosition": "{{status}}, number {{position}} in line"
     },
     "eventStatus": {
@@ -283,6 +325,7 @@
       "refused": {
         "ALREADY_ASSIGNED": "The chosen administrator has the report already.",
         "ALREADY_RESOLVED": "The report is resolved already.",
+        "ANOTHER_OPEN": "The reporter has since filed a new report about the same target and it is still open. Carry on with that one.",
         "ASSIGNEE_NOT_ACTIVE": "The chosen administrator no longer has access to the administration.",
         "CHANGED": "A colleague changed the report meanwhile. The page shows where it stands now.",
         "NOT_RESOLVED": "The report is not resolved; there is nothing to reopen."
@@ -520,6 +563,7 @@
   },
   "common": {
     "close": "Close",
+    "newWindow": "(opens in a new window)",
     "scrollToTop": "Back to top",
     "unsavedChanges": {
       "description": "You have changes that were not submitted. Leaving loses them.",
@@ -529,6 +573,75 @@
     }
   },
   "errors": {
+    "codes": {
+      "ACCOUNT_CLOSED": "The account is closed.",
+      "ACTING_ON_SELF": "Use leaving the group for your own membership.",
+      "ACTIVITY_NOT_AVAILABLE": "This activity is no longer offered. Please choose another one.",
+      "ALREADY_FRIENDS": "You are friends already.",
+      "BAD_REQUEST": "The request could not be processed.",
+      "CANCELLATION_REASON_NOT_AVAILABLE": "This cancellation reason is no longer offered. Please choose another one.",
+      "CAPACITY_FROM_AFTER_CAPACITY_TO": "The smallest capacity must not be larger than the largest.",
+      "CONFLICT": "Something changed meanwhile. Reload the page and try again.",
+      "DATE_FROM_AFTER_DATE_TO": "The “from” date must not be after the “to” date.",
+      "DELETION_BLOCKED": "The account cannot be deleted now, something is still in the way.",
+      "DUPLICATE_ACTIVITY": "Choose each activity only once.",
+      "DURATION_FROM_AFTER_DURATION_TO": "The shortest duration must not be longer than the longest.",
+      "EARLIER_STEPS_NOT_DONE": "Finish or skip the earlier steps first.",
+      "EMAIL_NOT_VERIFIED": "Verify your e-mail first.",
+      "END_NOT_AFTER_START": "The event must end after it starts.",
+      "EVENT_CHANGED": "The event changed meanwhile. Please try again.",
+      "EVENT_HIDDEN": "An event hidden by an administrator cannot be edited.",
+      "EVENT_NOT_CANCELLABLE": "Only an event that has not started can be cancelled.",
+      "EVENT_NOT_CHANGEABLE": "The event has started or can no longer be edited.",
+      "EVENT_NOT_ON": "The event is no longer on.",
+      "EVENT_NOT_PRIVATE": "Only a private event has an invitation link.",
+      "EVENT_OVER": "The event is over.",
+      "EXTERNAL_GROUPS_ABOVE_OCCUPIED": "The groups outside the app hold more people than the occupied seats.",
+      "FORBIDDEN": "You are not allowed to do this.",
+      "GENDER_MISSING": "Fill in your gender in your profile first.",
+      "GENDER_NOT_SHOWN": "Make your gender visible in your profile first.",
+      "GROUP_NEEDS_APPROVAL": "This group decides on new members. Ask to join instead.",
+      "GROUP_OPEN": "You can join this group directly, no request is needed.",
+      "IMAGE_FORMAT": "The photo could not be read. Please try another one.",
+      "IMAGE_TOO_LARGE": "The photo is too large.",
+      "INTERNAL_SERVER_ERROR": "Something went wrong on the server. Please try again later.",
+      "INVITATION_SENT_MEANWHILE": "Another invitation was sent meanwhile. Please try again.",
+      "LEVEL_NOT_AVAILABLE": "This level is no longer offered. Please choose another one.",
+      "LOCATION_NOT_ALLOWED": "An online event has no venue.",
+      "LOCATION_REQUIRED": "Fill in the venue.",
+      "MAX_BELOW_OCCUPIED": "The capacity must not be below the occupied seats.",
+      "MIN_ABOVE_MAX": "The minimum number of participants must not exceed the capacity.",
+      "NOTE_WITHOUT_AMOUNT": "A contribution note needs an amount.",
+      "NOT_ALLOWED": "Your role in the group does not allow this.",
+      "NOT_FOUND": "This is no longer on HobbyHub.",
+      "NOT_MAIN_ORGANIZER": "Only the main organizer can do this.",
+      "NOT_PARTICIPANT": "Only the organizers and approved participants can see this.",
+      "NO_ACTIVITY": "Choose at least one activity.",
+      "NO_PENDING_REQUEST": "The request is no longer current.",
+      "OCCUPIED_ABOVE_MAX": "Seats taken outside the app must not exceed the capacity.",
+      "OWNER_CANNOT_LEAVE": "The owner cannot leave the group. Hand it over to someone else first.",
+      "PARTNER_SEARCH_OFF": "Your partner search is turned off.",
+      "PAYLOAD_TOO_LARGE": "The data you are sending is too large.",
+      "PAYMENT_RESULT_INVALID": "The payment result could not be verified.",
+      "PLACE_INCOMPLETE": "A place needs both its name and its position on the map.",
+      "POSITION_INCOMPLETE": "The position of the place is incomplete. Please choose the place again.",
+      "PREMIUM_REQUIRED": "You need HobbyHub Premium for this.",
+      "PRICE_FROM_AFTER_PRICE_TO": "The “from” price must not be higher than the “to” price.",
+      "REQUEST_PENDING": "A friend request is already waiting.",
+      "REQUIRED_FIELD_REMOVED": "A required field cannot be removed.",
+      "ROLES_CHANGED": "The roles in the group changed meanwhile. Please try again.",
+      "SELF_REMOVAL": "You cannot remove yourself from your friends.",
+      "SELF_REQUEST": "You cannot send yourself a friend request.",
+      "SENDER_NOT_ACTIVE": "Your account is restricted, you cannot send friend requests now.",
+      "START_NOT_IN_FUTURE": "The event must start in the future.",
+      "STEPS_NOT_DONE": "Finish or skip every step first.",
+      "TOO_MANY_ATTEMPTS": "Too many attempts. Please try again later.",
+      "TOO_MANY_REQUESTS": "Too many requests. Please try again later.",
+      "UNAUTHORIZED": "Please sign in again.",
+      "USER_ID_OR_EMAIL": "Invite either a person on HobbyHub or an e-mail address, not both.",
+      "VALIDATION_FAILED": "Some of the details are not filled in correctly.",
+      "VENUE_KIND_CHANGED": "An online event cannot become an event at a place, or the reverse."
+    },
     "generic": {
       "description": "An unexpected error occurred.",
       "reload": "Reload",
@@ -540,7 +653,57 @@
       "title": "Page not found"
     }
   },
+  "eventMessage": {
+    "audience": {
+      "ALL": "All participants ({{count}})",
+      "PICKED": "Only the ones I pick"
+    },
+    "audienceLabel": "To",
+    "failed": "The message could not be sent. Please try again.",
+    "intro": "Tell the participants what they need to know. They will see the message in their notifications and get an e-mail saying you wrote to them.",
+    "loadError": "Could not load whom you can write to.",
+    "loading": "Loading the participants",
+    "messageCount": "{{count}} / {{max}}",
+    "messageLabel": "Message",
+    "messagePlaceholder": "E.g. Bring indoor shoes, we meet at the back entrance.",
+    "messageRequired": "Write a message.",
+    "messageTooLong": "The message can have at most {{count}} characters.",
+    "open": "Write to participants",
+    "privacy": "The e-mail contains neither the message nor the event's name, only a notice with a link to the app.",
+    "recipientsLabel": "Recipients",
+    "recipientsRequired": "Pick at least one recipient.",
+    "remaining_few": "You can send {{count}} more of {{limit}} messages about this event within 24 hours.",
+    "remaining_one": "You can send {{count}} more of {{limit}} messages about this event within 24 hours.",
+    "remaining_other": "You can send {{count}} more of {{limit}} messages about this event within 24 hours.",
+    "retry": "Try again",
+    "sent_few": "The message went to {{count}} participants.",
+    "sent_one": "The message went to {{count}} participant.",
+    "sent_other": "The message went to {{count}} participants.",
+    "submit": "Send message",
+    "title": "Message to participants",
+    "violations": {
+      "EVENT_CANCELLED": "The event is cancelled; you can no longer write to its participants.",
+      "EVENT_FINISHED": "The event is over; you can no longer write to its participants.",
+      "EVENT_HIDDEN": "An administrator hid the event; you cannot write to its participants now.",
+      "EVENT_NOT_PUBLISHED": "The event is still a draft and has no participants. You can write to them once it is published.",
+      "LIMIT_REACHED": "{{limit}} messages about this event went out in the last 24 hours. You can send the next one on {{date}}.",
+      "NO_RECIPIENTS": "The event has no approved participants to write to yet.",
+      "RECIPIENT_NOT_PARTICIPANT": "Someone you picked is no longer a participant. Please pick the recipients again."
+    }
+  },
   "eventPromotion": {
+    "care": {
+      "fewFigure": "< 5",
+      "first": "in the event lists",
+      "firstFigure": "1st",
+      "note": "only you can see this",
+      "promotedOn": "promoted on {{date}}",
+      "reached_few": "people nearby got an invitation",
+      "reached_one": "person nearby got an invitation",
+      "reached_other": "people nearby got an invitation",
+      "title": "This event gets extra care",
+      "toppedUntil": "topped until {{date}}"
+    },
     "done": "The event is promoted, the invitations are on their way.",
     "facts": {
       "how": "The invitation comes by e-mail and to the bell.",
@@ -551,9 +714,55 @@
     "fewerThanFive": "Fewer than 5",
     "loadError": "The promotion could not be loaded.",
     "loading": "Finding out whom the event will reach",
+    "offer": {
+      "figure": "up to 50",
+      "returned": "Premium is on. You can promote the event now.",
+      "text": "people nearby invited to your event"
+    },
     "once": "Each event can be promoted only once. If you cancel it afterwards, the promotion is not returned.",
     "open": "Promote event",
     "openPromoted": "Event promotion",
+    "paid": {
+      "allSpent": "This month you have used all promotions, those included and those paid for. You will have more on {{date}} with the next paid month.",
+      "back": "Back",
+      "continue": "Continue to payment",
+      "failed": "The payment could not be started. Please try again.",
+      "outcome": {
+        "CANCELLED": "You cancelled the payment. The event is not promoted and you paid nothing.",
+        "FAILED": "The payment did not go through, the event is not promoted. Try again, perhaps with another card.",
+        "REFUNDED": "The payment went through, but the event could no longer be promoted: it started, filled up, was cancelled or hidden, is promoted already, or there is nobody to reach. We are returning the money.",
+        "SUCCEEDED": "Paid. The event is promoted and the invitations are on their way.",
+        "error": "The payment result could not be verified. You will see how it ended in the payment history on the Premium page.",
+        "finishing": "Finishing the payment…",
+        "succeededCounted_few": "Paid. The event is promoted and invitations go to {{count}} people.",
+        "succeededCounted_one": "Paid. The event is promoted and the invitation goes to {{count}} person.",
+        "succeededCounted_other": "Paid. The event is promoted and invitations go to {{count}} people.",
+        "succeededFew": "Paid. The event is promoted and invitations go to fewer than 5 people."
+      },
+      "summary": {
+        "cap_few": "At most {{limit}} events a month can be promoted for a price; you have {{count}} left this month.",
+        "cap_one": "At most {{limit}} events a month can be promoted for a price; you have {{count}} left this month.",
+        "cap_other": "At most {{limit}} events a month can be promoted for a price; you have {{count}} left this month.",
+        "event": "Event",
+        "figureText": "once, by card at the payment gateway",
+        "label": "The event gets",
+        "labelValue": "the label “Promoted event”",
+        "reach": "Invitation goes to",
+        "reachCounted_few": "{{count}} people nearby",
+        "reachCounted_one": "{{count}} person nearby",
+        "reachCounted_other": "{{count}} people nearby",
+        "reachFew": "fewer than 5 people nearby",
+        "refund": "If you cancel the event or change its time or place, the money is not returned. Should it become impossible to promote while you pay, we return it.",
+        "submit": "Pay {{price}}",
+        "title": "Payment summary"
+      },
+      "teaserText": "You can promote this event right away for {{price}}.",
+      "teaserTitle": "Don’t want to wait?",
+      "tooFew": "A promotion would now reach fewer than 5 people, so it is not offered for a price: it would not be worth it. You will have included promotions again on {{date}}.",
+      "used": "The promotions included in premium are used for this month. You will have more on {{date}}.",
+      "wait": "I’ll wait for the next month",
+      "willReach": "people would be invited to your event"
+    },
     "promotedOn": "You promoted the event on {{date}}. It cannot be promoted again.",
     "reached": "people were invited to your event",
     "remaining_few": "You have {{count}} of {{limit}} promotions left until {{date}}.",
@@ -562,6 +771,12 @@
     "retry": "Try again",
     "soon": "The event starts soon. The e-mail may not arrive in time; the invitation will be in the bell at once.",
     "submit": "Promote event",
+    "teaser": {
+      "action": "How promotion works",
+      "dismiss": "Hide for a week",
+      "text": "Promotion invites people nearby who have this activity among their favourites.",
+      "title": "Find players faster"
+    },
     "title": "Event promotion",
     "usage": {
       "empty": "You have not promoted any event this month yet. You can promote one on its page.",
@@ -569,6 +784,7 @@
       "invitedFew": "fewer than 5 invited",
       "loadError": "The use of promotions could not be loaded.",
       "loading": "Loading promotions",
+      "paid": "Paid",
       "title": "Event promotions"
     },
     "violations": {
@@ -582,6 +798,62 @@
       "NO_RECIPIENTS": "There is nobody to reach now: no one else nearby has this activity among their favourites, or they have had enough invitations. No promotion was used."
     },
     "willReach": "people will be invited to your event"
+  },
+  "eventTopping": {
+    "done": "The event is topped.",
+    "facts": {
+      "first": "The event comes before the others in the event list, on the home page and among similar events.",
+      "label": "The event gets the label “Promoted event”.",
+      "until": "It lasts until the event starts."
+    },
+    "failed": "The event could not be topped. Please try again.",
+    "isFirst": "the event comes first in the lists",
+    "loadError": "The toppings could not be loaded.",
+    "loading": "Loading toppings",
+    "noPremium": "Topping comes with HobbyHub Premium: it lets you top 3 events a month.",
+    "offer": {
+      "returned": "Premium is on. You can top the event now."
+    },
+    "once": "Each event can be topped only once. If you cancel it afterwards, the topping is not returned.",
+    "open": "Top event",
+    "openTopped": "Event topping",
+    "paid": {
+      "failed": "The payment could not be started. Please try again.",
+      "offer": "All toppings of this month are used; you will have more on {{date}}. You can top this event right away for {{price}}.",
+      "once": "You pay for this event only, and only once. If you cancel it later, the money is not returned. Should it become impossible to top while you pay, we return the money.",
+      "outcome": {
+        "CANCELLED": "You cancelled the payment. The event is not topped and you paid nothing.",
+        "FAILED": "The payment did not go through, the event is not topped. Try again, perhaps with another card.",
+        "REFUNDED": "The payment went through, but the event could no longer be topped: it started, was cancelled or hidden, is topped already, or your premium ended. We are returning the money.",
+        "SUCCEEDED": "Paid. The event is topped until it starts.",
+        "error": "The payment result could not be verified. Whether the event is topped, you will see on the Premium page among your toppings.",
+        "finishing": "Finishing the payment…"
+      },
+      "submit": "Pay {{price}} and top"
+    },
+    "remaining_one": "You have {{count}} of {{limit}} toppings left until {{date}}.",
+    "remaining_other": "You have {{count}} of {{limit}} toppings left until {{date}}.",
+    "retry": "Try again",
+    "submit": "Top event",
+    "title": "Event topping",
+    "toPremium": "See Premium",
+    "topped": "The event is topped until it starts. It cannot be topped again.",
+    "until": "until {{date}}",
+    "usage": {
+      "empty": "You are not topping any event right now. You can top one on its page.",
+      "loadError": "The use of toppings could not be loaded.",
+      "paid": "Paid",
+      "title": "Topping events",
+      "until": "Topped until it starts, {{date}}"
+    },
+    "violations": {
+      "ALREADY_TOPPED": "The event is topped already; it cannot be topped again.",
+      "EVENT_NOT_TOPPABLE": "Only a public event that has not started can be topped.",
+      "INCLUDED_TOPPING_LEFT": "While a topping included in Premium is left, that one is used.",
+      "NOT_PREMIUM": "Topping comes with HobbyHub Premium.",
+      "NO_TOPPING_LEFT": "Every topping of this month is used. You get the next on {{date}}."
+    },
+    "willBeFirst": "the event will come first in the lists"
   },
   "events": {
     "addressVisibility": {
@@ -631,6 +903,9 @@
       "country": "Czechia"
     },
     "detail": {
+      "accessNote": {
+        "title": "How to get in"
+      },
       "address": {
         "online": "Link after approval",
         "private": "Exact address after approval"
@@ -698,10 +973,12 @@
       "stats": {
         "coverage": "Age and gender are known for {{included}} of {{total}} people.",
         "female": "Women",
-        "hidden_one": "We show the mix once at least {{count}} person who joined through the app has filled in their age and gender. People from outside the app do not count, we know nothing about them.",
-        "hidden_other": "We show the mix once at least {{count}} people who joined through the app have filled in their age and gender. People from outside the app do not count, we know nothing about them.",
+        "hidden_one": "We show the mix once at least {{count}} person with a known age and gender is coming. People who joined through the app count once at least {{count}} of them have filled in their age and gender; people from outside the app count as the organizer described them.",
+        "hidden_other": "We show the mix once at least {{count}} people with a known age and gender are coming. People who joined through the app count once at least {{count}} of them have filled in their age and gender; people from outside the app count as the organizer described them.",
         "male": "Men",
         "medianAgeLabel": "Median age",
+        "medianFromApp_one": "The median age is of {{count}} person who joined through the app only, without the people from outside the app.",
+        "medianFromApp_other": "The median age is of {{count}} people who joined through the app only, without the people from outside the app.",
         "title": "Who is coming",
         "unknown": "Not stated"
       },
@@ -725,7 +1002,32 @@
       "locked": "The event has started or was cancelled, so it cannot be changed.",
       "lockedTitle": "This event can no longer be edited"
     },
+    "externalGroups": {
+      "age": "Age of the party",
+      "ageHint": "Age in years, from {{min}} to {{max}}",
+      "agePlaceholder": "e.g. 30",
+      "ageUnit": "years",
+      "described_one": "{{described}} of {{count}} spot outside the app described",
+      "described_other": "{{described}} of {{count}} spots outside the app described",
+      "empty": "Nobody described yet.",
+      "hint": "How many men and women they are and roughly how old. People interested see it in the participants' composition.",
+      "men": "Men",
+      "summary": "{{count}}× {{gender}}, {{age}} years",
+      "summaryGender": {
+        "FEMALE": "woman",
+        "MALE": "man"
+      },
+      "title": "Who they are (optional)",
+      "undescribed_one": "{{count}} seat stays unspecified",
+      "undescribed_other": "{{count}} seats stay unspecified",
+      "validation": {
+        "ageInvalid": "Age must be from {{min}} to {{max}}",
+        "tooMany": "The groups hold more people ({{described}}) than the spots outside the app ({{seats}})."
+      },
+      "women": "Women"
+    },
     "fields": {
+      "accessNote": "How to get in (optional)",
       "activity": "Activity",
       "addressSearch": "Find the address",
       "addressVisibility": "Who sees the exact address",
@@ -744,6 +1046,7 @@
       "externalOccupiedSpots": "Already taken outside the app",
       "maxParticipants": "Maximum",
       "minParticipants": "Minimum",
+      "photo": "Event photo",
       "placeName": "Place name (optional)",
       "postalCode": "Postal code",
       "startDate": "Date",
@@ -753,6 +1056,7 @@
       "visibility": "Who can see the event"
     },
     "form": {
+      "accessNoteHint": "Only approved participants and the organizers see this.",
       "activityEmpty": "There are no activities yet",
       "activityError": "Could not load activities.",
       "activityLoading": "Loading activities…",
@@ -773,6 +1077,14 @@
       "missingHint": "The number of missing people comes from the minimum and the taken seats.",
       "missingToMinimum_one": "{{count}} missing to the minimum",
       "missingToMinimum_other": "{{count}} missing to the minimum",
+      "photoChange": "Change photo",
+      "photoNone": "No photo (activity icon)",
+      "photoSheetDescription": "Pick one of the ready-made pictures, or upload your own photo (JPG, PNG or WebP).",
+      "photoSheetTitle": "Event photo",
+      "pinHint": "Drag the pin, or tap the map, to the exact place of the event. We fill in its address for you.",
+      "pinHintEmpty": "Tap the map to put the pin on the exact place of the event. We fill in its address for you. Until you do, no position is saved.",
+      "pinMapLabel": "Map with a pin to refine the place of the event",
+      "pinNoAddress": "We found no address for this place. The address you typed stays, please check it.",
       "premiumRequired": "You need HobbyHub Premium to create a private event. Renew it, or choose a public event.",
       "previewTitle": "This is how others will see the event",
       "previousStep": "Back to the previous step",
@@ -896,7 +1208,7 @@
       },
       "organizedBy": "Organized by {{name}}",
       "reload": "Reload",
-      "searchPlaceholder": "Title, place or activity",
+      "searchPlaceholder": "Event, place, group or organizer",
       "seoTitle": "Events",
       "showAll": "Show all",
       "title": "Events"
@@ -916,7 +1228,9 @@
       "loading": "Loading the map…",
       "missing": "{{count}} missing",
       "pinFull": "{{title}}, minimum reached",
+      "pinFullPromoted": "{{title}}, minimum reached, promoted event",
       "pinMissing": "{{title}}, {{count}} missing",
+      "pinMissingPromoted": "{{title}}, {{count}} missing, promoted event",
       "unavailable": "The map isn't available right now.",
       "you": "Your location"
     },
@@ -940,6 +1254,7 @@
       "title": "Events"
     },
     "placeholders": {
+      "accessNote": "E.g. Ring Novak, door code 1234, 2nd floor.",
       "addressSearch": "Start typing a street and town",
       "city": "E.g. Prague 8",
       "contact": "E-mail or phone",
@@ -969,6 +1284,8 @@
       "final": "Once published, the event cannot change between public and private.",
       "makePrivate": "Create as private",
       "makePublic": "Change to public",
+      "offerKept": "The payment did not go through. Your event is still filled in as you left it.",
+      "offerReturned": "Premium is on. The event is now private; all that is left is to publish it.",
       "open": "Make the event private",
       "text": "only people with the invite link see it",
       "title": "Private event"
@@ -1213,6 +1530,9 @@
         "title": "Membership",
         "withdraw": "Withdraw request"
       },
+      "similar": {
+        "title": "Similar groups"
+      },
       "stats": {
         "average": "players on average",
         "meets": "meets",
@@ -1253,6 +1573,61 @@
       "submit": "Create group",
       "taglineHint": "One line under the name, emoji welcome.",
       "title": "New group"
+    },
+    "invitation": {
+      "accept": "Accept invitation",
+      "answer": {
+        "accepted": "Welcome! You are a member of the group.",
+        "declined": "You declined the invitation.",
+        "failed": "The invitation could not be answered. Please try again.",
+        "refused": {
+          "EMAIL_NOT_VERIFIED": "You can accept the invitation once you verify your e-mail.",
+          "INVALID": "The invitation is no longer valid.",
+          "IS_MEMBER": "You are already a member of the group.",
+          "NOT_FOR_YOU": "This invitation is meant for someone else."
+        }
+      },
+      "decline": "Decline",
+      "invite": {
+        "description": "The invitation goes by e-mail and is valid for 7 days. Whoever accepts it becomes a member at once, without approval.",
+        "emailInvalid": "Enter a valid e-mail.",
+        "emailLabel": "E-mail",
+        "emailNote": "For people who don't have an account yet. They can accept it only with an account on this address.",
+        "emailPlaceholder": "petr@example.com",
+        "emailRequired": "Enter an e-mail.",
+        "emailTitle": "Invite by e-mail",
+        "failed": "The invitation could not be sent. Please try again.",
+        "invite": "Invite",
+        "inviteLabel": "Invite {{name}}",
+        "invited": "Invited",
+        "open": "Invite to group",
+        "refused": {
+          "BLOCKED": "This person cannot be invited.",
+          "DAILY_LIMIT": "The daily limit of invitations is used up, try again tomorrow.",
+          "GROUP_CANCELLED": "A cancelled group cannot invite anyone.",
+          "IS_MEMBER": "Already a member of the group."
+        },
+        "searchLabel": "Search by nickname",
+        "searchTitle": "Find in the app",
+        "sendEmail": "Send invitation",
+        "sentTo": "The invitation for {{name}} is on its way.",
+        "sentToEmail": "The invitation to {{email}} is on its way.",
+        "title": "Invite to group"
+      },
+      "loading": "Loading the invitation",
+      "state": {
+        "EMAIL_NOT_VERIFIED": "You can accept the invitation once you verify your e-mail. The link is in the e-mail you got when signing up.",
+        "INVALID": "This invitation is no longer valid: it expired, was used already, or an admin replaced it with a new one. You can still ask to join the usual way.",
+        "NOT_FOR_YOU": "This invitation is meant for someone else. It can be accepted only with an account on the e-mail it was sent to."
+      },
+      "text": "An admin of the group invites you to join. Once you accept, you are a member at once.",
+      "title": "Invitation to the group",
+      "until": "The invitation is valid until {{date}}.",
+      "unusable": "Invitation not valid",
+      "visitor": {
+        "signUp": "Sign up",
+        "text": "You have an invitation to this group. Sign up or sign in with the e-mail it was sent to, then you can accept it."
+      }
     },
     "list": {
       "create": "New group",
@@ -1794,6 +2169,7 @@
       "label": "Photo or illustration (optional)",
       "upload": "Upload photo"
     },
+    "premiumBadge": "HobbyHub Premium",
     "premiumButton": {
       "hint": "(Premium feature)"
     },
@@ -2153,6 +2529,7 @@
         "organizer": "An administrator hid your event {{title}}",
         "participant": "The event {{title}} was removed by an administrator"
       },
+      "EVENT_MESSAGE": "{{name}} sent a message to the participants of {{title}}",
       "EVENT_PROMOTED": "Promoted event: you might like {{title}}",
       "EVENT_REMINDER": {
         "started": "{{title}} started {{when}}",
@@ -2161,6 +2538,7 @@
       "EVENT_RESTORED": "The event {{title}} is back",
       "FRIEND_REQUEST": "{{name}} is asking you to be friends",
       "FRIEND_REQUEST_ACCEPTED": "{{name}} accepted your friend request",
+      "GROUP_INVITATION": "{{name}} invites you to the group {{title}}",
       "HOSTED_EVENT_REMINDER": {
         "belowMinimum_one": "Your event {{title}} starts {{when}}, {{occupied}} of {{capacity}} spots taken, {{count}} participant short of the minimum",
         "belowMinimum_other": "Your event {{title}} starts {{when}}, {{occupied}} of {{capacity}} spots taken, {{count}} participants short of the minimum",
@@ -2176,6 +2554,24 @@
         "group": "{{name}} asks to join the group {{title}}"
       },
       "PARTICIPANT_CANCELLED": "{{name}} cancelled their place at {{title}}",
+      "PARTNER_MATCH": "You and {{name}} both want to play together: you are friends now",
+      "PREMIUM_CARD_CHANGED": "The card for HobbyHub Premium payments changed.",
+      "PREMIUM_ENDING": {
+        "dated": "Your HobbyHub Premium ends on {{date}}. Until then you can take the cancellation back.",
+        "undated": "Your HobbyHub Premium ends soon. Until then you can take the cancellation back."
+      },
+      "PREMIUM_PAID": {
+        "dated": "Paid. You have HobbyHub Premium until {{date}}.",
+        "undated": "Paid. Your HobbyHub Premium is active."
+      },
+      "PREMIUM_RENEWAL_FAILED": {
+        "dated": "The payment for another month of HobbyHub Premium failed. You keep Premium until {{date}}.",
+        "undated": "The payment for another month of HobbyHub Premium failed. You keep Premium until the end of the paid period."
+      },
+      "PREMIUM_RENEWED": {
+        "dated": "Your subscription renewed; you have HobbyHub Premium until {{date}}.",
+        "undated": "Your HobbyHub Premium subscription renewed."
+      },
       "RATING_PROMPT": {
         "FIRST": "How was {{title}}? Rate the organizer by {{until}}",
         "LAST_CALL": "Last day to rate the organizer of {{title}}, by {{until}}"
@@ -2351,15 +2747,29 @@
       "empty": "No requests yet. They will show up here as soon as someone asks to join.",
       "emptyAutomatic": "Requests to this event are approved on their own: whoever asks takes a free seat at once.",
       "external": {
+        "described_one": "The groups describe {{count}} person. To go below that, change the groups first.",
+        "described_other": "The groups describe {{count}} people. To go below that, change the groups first.",
         "hint": "People from your party who have no account in the app. They count towards the occupancy.",
         "label": "Spots outside the app",
         "locked_one": "Outside the app: {{count}} spot. Once the event starts, the number can no longer change.",
         "locked_other": "Outside the app: {{count}} spots. Once the event starts, the number can no longer change.",
         "refused": {
           "EVENT_NOT_CHANGEABLE": "The event has started or ended, the spots outside the app can no longer change.",
+          "EXTERNAL_GROUPS_ABOVE_OCCUPIED": "The groups describe more people than there would be spots. Change the groups first.",
           "MAX_BELOW_OCCUPIED": "There are not that many free spots any more, someone joined meanwhile."
         },
         "saveFailed": "The spots outside the app could not be saved. Try again."
+      },
+      "externalGroups": {
+        "locked": "Once the event starts, the groups can no longer change.",
+        "refused": {
+          "EVENT_NOT_CHANGEABLE": "The event has started or ended, the groups can no longer change.",
+          "EXTERNAL_GROUPS_ABOVE_OCCUPIED": "The groups hold more people than there are spots outside the app now. The number may have changed meanwhile, check it.",
+          "MAX_BELOW_OCCUPIED": "There are not that many free spots any more, someone joined meanwhile."
+        },
+        "save": "Save the groups",
+        "saveFailed": "The groups could not be saved. Try again.",
+        "saved": "The groups are saved."
       },
       "fillState": {
         "BELOW_MINIMUM": "Below minimum",
@@ -2472,6 +2882,119 @@
       "title": "Withdraw your request to join?"
     }
   },
+  "partners": {
+    "allowance_one": "{{count}} right swipe left today, out of {{limit}} a day.",
+    "allowance_other": "{{count}} right swipes left today, out of {{limit}} a day.",
+    "card": {
+      "block": "Block",
+      "distance": {
+        "OVER_30": "over 30 km",
+        "UP_TO_15": "5–15 km",
+        "UP_TO_30": "15–30 km",
+        "UP_TO_5": "within 5 km"
+      },
+      "gender": {
+        "FEMALE": "Woman",
+        "MALE": "Man"
+      },
+      "groups_one": "Shared group:",
+      "groups_other": "Shared groups:",
+      "menu": "More options: {{name}}",
+      "profile": "View profile",
+      "report": "Report",
+      "shared": "Shared activities"
+    },
+    "empty": {
+      "cta": "Edit profile",
+      "filtered": "Nobody here with this filter right now. Try changing it, or come back later.",
+      "text": "Nobody else near you plays what you play right now. Try later, or add activities or widen your radius.",
+      "title": "Nobody else for now"
+    },
+    "entry": {
+      "text": "People near you who play what you play",
+      "title": "Find a partner"
+    },
+    "error": "Partners could not be loaded.",
+    "filter": {
+      "apply": "Apply",
+      "button": "Filter and settings",
+      "locked": "You can filter by gender only while you show your own.",
+      "options": {
+        "ALL": "Everyone",
+        "FEMALE": "Women only",
+        "MALE": "Men only"
+      },
+      "title": "Filter and settings",
+      "turnOff": "Turn off Find a partner",
+      "turnOffHint": "You leave others' decks. Your friends stay.",
+      "visibility": "My visibility",
+      "who": "Whom I want to see"
+    },
+    "gender": {
+      "hint": "Only then can you filter by gender.",
+      "label": "Show my gender to others",
+      "missing": "Your profile has no gender filled in."
+    },
+    "hint": "Swipe left or right, or use the buttons",
+    "likeLabel": "Want to play together: {{name}}",
+    "limit": {
+      "cta": "Get Premium",
+      "text": "More arrive tomorrow. With Premium you can search without limits.",
+      "title_one": "Today's {{count}} swipe is used up",
+      "title_other": "Today's {{count}} swipes are used up"
+    },
+    "loading": "Looking for partners",
+    "match": {
+      "badge": "It's a match",
+      "continue": "Keep looking",
+      "profile": "View profile",
+      "text": "You and {{name}} are friends now. Agree on your first event.",
+      "title": "You want to play together!"
+    },
+    "noHome": {
+      "cta": "Add an address",
+      "text": "We use it to find people near you. Others never see it.",
+      "title": "Your home address is missing"
+    },
+    "off": {
+      "cta": "Turn on",
+      "text": "You will see partners once you show yourself to others.",
+      "title": "Find a partner is off"
+    },
+    "offer": {
+      "facts": {
+        "nearby": "Still only people near you who play what you play.",
+        "tomorrow": "Without Premium, more swipes arrive tomorrow.",
+        "unlimited": "You can tell anyone “Want to play together”, as often as you like."
+      },
+      "figure": "unlimited",
+      "returned": "Premium is on. Look for partners without limits.",
+      "text": "right swipes every day"
+    },
+    "optIn": {
+      "later": "Not now",
+      "laterNote": "You can turn it off any time in the filter. Then you leave others' decks.",
+      "never": "They will never see",
+      "neverItems": {
+        "home": "Your address or exact location",
+        "skipped": "Whom you skipped and who likes you"
+      },
+      "seen": "Others will see",
+      "seenItems": {
+        "distance": "An approximate distance, such as “5–15 km”",
+        "groups": "Shared groups",
+        "profile": "Your nickname, photo, bio and activities with level"
+      },
+      "submit": "Turn on and start looking",
+      "title": "Turn on Find a partner"
+    },
+    "passLabel": "Skip: {{name}}",
+    "retry": "Try again",
+    "settingsError": "The settings could not be saved. Please try again.",
+    "subtitle": "People with shared interests near you",
+    "title": "Find a partner",
+    "unlimited": "Unlimited with Premium"
+  },
   "premium": {
     "active": {
       "cancel": "Cancel subscription",
@@ -2480,6 +3003,7 @@
     "back": "Back to settings",
     "benefits": {
       "channels": "The invitation comes by e-mail and to the bell.",
+      "partners": "Unlimited swiping in Find a partner.",
       "people": "You reach up to 50 people nearby who have the same activity among their favourites.",
       "promotions": "You can promote 3 of your events every month.",
       "title": "What premium unlocks"
@@ -2500,6 +3024,16 @@
       "current": "You pay with the card ending in {{last4}}.",
       "startFailed": "The card change could not be started. Please try again."
     },
+    "featureOffer": {
+      "more": "Everything premium offers",
+      "returned": {
+        "cancelled": "You cancelled the payment. You do not have premium yet; you can open the offer again.",
+        "failed": "The payment did not go through. You do not have premium yet; you can open the offer again."
+      },
+      "subscribeWithoutPrice": "Subscribe to premium",
+      "terms": "It is part of HobbyHub Premium for {{price}} a month, and you can cancel any time. After paying you come back here.",
+      "termsWithoutPrice": "It is part of HobbyHub Premium, and you can cancel any time. After paying you come back here."
+    },
     "gateway": {
       "backToPremium": "Back to Premium",
       "behaviour": {
@@ -2515,7 +3049,9 @@
       "pay": "Pay {{amount}}",
       "processing": "Checking the payment with the bank…",
       "purpose": {
+        "promotion": "HobbyHub – promoting an event",
         "subscription": "HobbyHub Premium – 1-month subscription",
+        "topping": "HobbyHub – topping an event",
         "verification": "HobbyHub Premium – card verification"
       },
       "testDescription": "This gateway only demonstrates paying. Pick a test card and pay, or cancel the payment.",
@@ -2545,14 +3081,18 @@
       "succeeded": "Paid. You have premium until {{date}}."
     },
     "payments": {
-      "empty": "You have not paid for premium yet. Every payment will show up here.",
+      "empty": "You have not paid for anything yet. Every payment will show up here.",
       "failed": "Declined",
       "loadError": "Payments could not be loaded.",
       "loading": "Loading payments",
       "paid": "Paid",
       "period": "{{from}} – {{to}}",
+      "promotionOf": "Promotion of {{title}}",
       "title": "Payments",
+      "toppingOf": "Topping of {{title}}",
       "type": {
+        "EVENT_PROMOTION": "Event promotion",
+        "EVENT_TOPPING": "Event topping",
         "INITIAL": "One-month subscription",
         "RENEWAL": "Subscription renewal"
       }

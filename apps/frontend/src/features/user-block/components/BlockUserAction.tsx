@@ -10,17 +10,28 @@ import { useBlockUser, useUnblockUser } from "@/features/user-block/hooks/useUse
 
 type BlockUserActionProps = {
   readonly user: { id: string; name: string; isBlockedByMe: boolean }
+  /**
+   * Opened from elsewhere (a menu): only the confirmation, no button of
+   * its own; the caller opens and closes it and hears when the block is done.
+   */
+  readonly sheet?: {
+    isOpen: boolean
+    onOpenChange: (open: boolean) => void
+    onDone?: () => void
+  }
 }
 
 /**
- * #65, ADR-0031: "Zablokovat" on another person's profile, or, once blocked,
+ * ADR-0031: "Zablokovat" on another person's profile, or, once blocked,
  * what the block means and "Odblokovat". Blocking undoes seats, memberships
  * and requests for good, so it asks first; unblocking undoes nothing and does
  * not.
  */
-export function BlockUserAction({ user }: BlockUserActionProps) {
+export function BlockUserAction({ user, sheet }: BlockUserActionProps) {
   const { t } = useTranslation()
-  const [isOpen, setIsOpen] = useState(false)
+  const [isOwnOpen, setIsOwnOpen] = useState(false)
+  const isOpen = sheet ? sheet.isOpen : isOwnOpen
+  const setIsOpen = sheet ? sheet.onOpenChange : setIsOwnOpen
   const block = useBlockUser()
   const unblock = useUnblockUser()
 
@@ -50,18 +61,20 @@ export function BlockUserAction({ user }: BlockUserActionProps) {
 
   return (
     <>
-      <Button
-        type="button"
-        variant="ghost"
-        className="self-start"
-        onClick={() => {
-          block.reset()
-          setIsOpen(true)
-        }}
-      >
-        <Ban aria-hidden />
-        {t("userBlocks.block")}
-      </Button>
+      {sheet ? null : (
+        <Button
+          type="button"
+          variant="ghost"
+          className="self-start"
+          onClick={() => {
+            block.reset()
+            setIsOpen(true)
+          }}
+        >
+          <Ban aria-hidden />
+          {t("userBlocks.block")}
+        </Button>
+      )}
       <ResponsiveSheet
         isOpen={isOpen}
         onOpenChange={setIsOpen}
@@ -78,6 +91,7 @@ export function BlockUserAction({ user }: BlockUserActionProps) {
                   onSuccess: () => {
                     setIsOpen(false)
                     toast.success(t("userBlocks.blocked", { name: user.name }))
+                    sheet?.onDone?.()
                   },
                 })
               }

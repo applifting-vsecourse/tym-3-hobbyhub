@@ -16,7 +16,7 @@ export const NICKNAME_CHECK_DELAY_MS = 400
 export type NicknameAvailability = "idle" | "checking" | "available" | "taken" | "unknown"
 
 /**
- * #212: whether someone else already has the nickname being typed, asked a
+ * Whether someone else already has the nickname being typed, asked a
  * moment after typing stops. `current` is the user's own nickname, which is
  * not "taken" even in another letter case.
  */

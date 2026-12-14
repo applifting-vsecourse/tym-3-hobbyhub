@@ -10,7 +10,7 @@ import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { mock, MockProxy } from 'jest-mock-extended';
 import { UserBlocksService } from './user-blocks.service';
 
-// #239, ADR-0022: an administrator blocks two people from each other. #65,
+// ADR-0022: an administrator blocks two people from each other.
 // ADR-0031: a user blocks another user.
 
 const admin = {
@@ -202,7 +202,7 @@ describe('UserBlocksService', () => {
       NotFoundException,
     );
   });
-  // #65, ADR-0031: the blocker is the signed-in user.
+  // ADR-0031: the blocker is the signed-in user.
   describe('blockAsUser', () => {
     it('writes the block of the signed-in user, then undoes the ties', async () => {
       const {
@@ -258,7 +258,7 @@ describe('UserBlocksService', () => {
       expect(repository.createUserBlock).not.toHaveBeenCalled();
     });
 
-    // Review of PR #267: each block stands on its own. Someone the other
+    // Each block stands on its own. Someone the other
     // blocked first, or a pair an administrator blocked, may still block, so
     // they stay protected once the other block ends. Nothing here asks who
     // blocked whom: the answer would give the other block away.

@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next"
 import { z } from "zod"
 
 import { AppForm } from "@/components/form/AppForm"
-import { ActivityPicker } from "@/components/hobbyhub/ActivityPicker"
+import { ActivityPicker } from "@/components/hobbyhub/activity/ActivityPicker"
 import { Loader } from "@/components/hobbyhub/Loader"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -20,11 +20,9 @@ import type {
   Onboarding,
   SaveActivitiesInput,
 } from "@/features/onboarding/api/onboardingSchemas"
-import {
-  OnboardingStepLayout,
-  SaveError,
-  StepActions,
-} from "@/features/onboarding/components/OnboardingStepLayout"
+import { OnboardingStepLayout } from "@/features/onboarding/components/OnboardingStepLayout"
+import { SaveError } from "@/features/onboarding/components/SaveError"
+import { StepActions } from "@/features/onboarding/components/StepActions"
 
 // Built per render so validation messages follow the current language.
 const createSchema = (t: TFunction) =>

@@ -15,7 +15,7 @@ type LanguageChoiceProps = {
 }
 
 /**
- * Jazyk (#215) — the footer's language switch, the same segmented toggle as
+ * Jazyk — the footer's language switch, the same segmented toggle as
  * the appearance next to it. Each language is named in itself. The quiet
  * links (`LanguageLinks`) stay under the sign-in forms.
  */

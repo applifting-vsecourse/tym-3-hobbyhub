@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-// #240, #73, ADR-0023: reports as the administration sees them.
+// ADR-0023: reports as the administration sees them.
 
 /** Like the server's REPORT_RESOLUTION_NOTE_*_LENGTH. */
 export const REPORT_RESOLUTION_NOTE_MIN_LENGTH = 10
@@ -66,19 +66,17 @@ export const adminUserReportsSchema = z.object({
 
 export const reportCountSchema = z.object({ count: z.number() })
 
-// Why the server refused a step of the queue (400, or 409 for CHANGED).
+// Why the server refused a step of the queue (400, or 409 for CHANGED and
+// ANOTHER_OPEN).
 export const reportTransitionViolationSchema = z.enum([
   "ALREADY_RESOLVED",
   "NOT_RESOLVED",
   "ALREADY_ASSIGNED",
   "ASSIGNEE_NOT_ACTIVE",
   "CHANGED",
+  "ANOTHER_OPEN",
 ])
 export type ReportTransitionViolation = z.infer<typeof reportTransitionViolationSchema>
-
-export const reportRefusalSchema = z.object({
-  violations: z.array(reportTransitionViolationSchema).min(1),
-})
 
 export type AdminReportFilter = {
   status: ReportStatusFilter

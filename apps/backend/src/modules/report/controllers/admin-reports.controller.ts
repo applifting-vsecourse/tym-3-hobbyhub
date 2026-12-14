@@ -30,7 +30,7 @@ import {
 import { AssignReportDto } from './dto/assign-report.dto';
 import { ResolveReportDto } from './dto/resolve-report.dto';
 
-// #240, #73, ADR-0023: the queue of reports. Every step is written to the
+// ADR-0023: the queue of reports. Every step is written to the
 // audit log.
 @ApiTags('admin')
 @Controller('admin/reports')
@@ -133,7 +133,11 @@ export class AdminReportsController {
   @ApiResponse({ status: 200, type: AdminReportDetailResponseDto })
   @ApiResponse({ status: 400, description: 'The report is not resolved' })
   @ApiResponse({ status: 404, description: 'No such report' })
-  @ApiResponse({ status: 409, description: 'Someone changed it meanwhile' })
+  @ApiResponse({
+    status: 409,
+    description:
+      'Someone changed it meanwhile, or the reporter has another open report about the same target',
+  })
   async reopen(
     @Admin() admin: AdminIdentity,
     @Param('id') id: string,

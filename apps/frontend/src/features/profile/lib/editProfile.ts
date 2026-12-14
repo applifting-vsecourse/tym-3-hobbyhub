@@ -1,11 +1,11 @@
 import type { TFunction } from "i18next"
 import { z } from "zod"
 
+import { BIO_MAX_LENGTH } from "@/lib/bio"
 import { BIRTH_YEAR_MESSAGES, birthYearProblem } from "@/lib/birthYear"
 import { NICKNAME_LIMITS, NICKNAME_MESSAGES, nicknameProblem } from "@/lib/nickname"
 
 import { GENDERS, type Profile } from "@/features/profile/api/profileSchemas"
-import { BIO_MAX_LENGTH } from "@/features/profile/lib/profileLimits"
 
 // Built per render so validation messages follow the current language.
 // `savedNickname` is the nickname the profile has now: kept as it is, it is
@@ -14,7 +14,7 @@ import { BIO_MAX_LENGTH } from "@/features/profile/lib/profileLimits"
 export const createEditProfileSchema = (t: TFunction, savedNickname: string) =>
   z
     .object({
-      // #212: the unique nickname; whether it is free is asked while typing.
+      // The unique nickname; whether it is free is asked while typing.
       name: z
         .string()
         .trim()
@@ -52,7 +52,7 @@ export const createEditProfileSchema = (t: TFunction, savedNickname: string) =>
         .nullable(),
       // An account made another way may have neither; both or none are saved.
       gender: z.enum(GENDERS).optional(),
-      // The typed year; only the year is kept, never the full date (#174).
+      // The typed year; only the year is kept, never the full date.
       birthYear: z.string().superRefine((value, context) => {
         const problem = birthYearProblem(value, new Date())
         // An empty year is checked together with the gender below.
@@ -60,7 +60,7 @@ export const createEditProfileSchema = (t: TFunction, savedNickname: string) =>
           context.addIssue({ code: "custom", message: t(BIRTH_YEAR_MESSAGES[problem]) })
         }
       }),
-      // #227: what friends see of the events.
+      // What friends see of the events.
       friendsSeeEventHistory: z.boolean(),
       friendsSeeUpcomingEvents: z.boolean(),
     })

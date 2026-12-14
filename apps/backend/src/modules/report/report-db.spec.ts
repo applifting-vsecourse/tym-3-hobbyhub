@@ -1,4 +1,4 @@
-// #240, ADR-0023: the queue of reports against a real PostgreSQL: one open
+// ADR-0023: the queue of reports against a real PostgreSQL: one open
 // report per reporter and target, the counts the queue shows, the steps with
 // their audit entries, and the reporter told on the first resolution only.
 // On request:
@@ -17,7 +17,7 @@ const describeDb = process.env.DB_TESTS ? describe : describe.skip;
 const TEXT = 'Na akci mi opakovaně posílal nevhodné zprávy.';
 const NOTE = 'Dvojice zablokována, nahlášení odpovídá.';
 
-describeDb('the queue of reports in the database (#240)', () => {
+describeDb('the queue of reports in the database', () => {
   const prisma = new PrismaService();
   const repository = new ReportRepository(prisma);
   const now = new Date('2029-12-31T10:00:00Z');
@@ -276,7 +276,7 @@ describeDb('the queue of reports in the database (#240)', () => {
         expected: { status: 'RESOLVED', assigneeId: admin.id },
         adminId: admin.id,
       }),
-    ).resolves.toBe(true);
+    ).resolves.toBe('REOPENED');
     await expect(
       repository.resolve({
         id,
@@ -367,6 +367,58 @@ describeDb('the queue of reports in the database (#240)', () => {
       ['RESOLVED', 'Druhá', NOTE],
       ['REOPENED', 'První', null],
     ]);
+  });
+
+  it('keeps a report resolved when its reporter has filed a new open one about the same target (#369)', async () => {
+    const reporterId = await aUser();
+    const targetUserId = await aUser();
+    const organizerId = await aUser();
+    const eventId = await anEvent(organizerId);
+    const admin = await anAdministrator();
+
+    for (const target of [
+      { type: 'USER' as const, id: targetUserId },
+      { type: 'EVENT' as const, id: eventId },
+    ]) {
+      const first = await repository.create({
+        reporterId,
+        target,
+        reasonId,
+        text: TEXT,
+      });
+      await repository.resolve({
+        id: first!.id,
+        expected: { status: 'NEW', assigneeId: null },
+        adminId: admin.id,
+        note: NOTE,
+        now,
+      });
+      const second = await repository.create({
+        reporterId,
+        target,
+        reasonId,
+        text: TEXT,
+      });
+      expect(second).not.toBeNull();
+
+      await expect(
+        repository.reopen({
+          id: first!.id,
+          expected: { status: 'RESOLVED', assigneeId: admin.id },
+          adminId: admin.id,
+        }),
+      ).resolves.toBe('ANOTHER_OPEN');
+      await expect(repository.getState(first!.id)).resolves.toEqual({
+        status: 'RESOLVED',
+        assigneeId: admin.id,
+      });
+    }
+    // Nothing of the refused step reached the history.
+    await expect(
+      prisma.auditLogEntry.count({
+        where: { adminId: admin.id, action: 'REPORT_REOPENED' },
+      }),
+    ).resolves.toBe(0);
   });
 
   it('lists the reports about a user and the ones they filed apart', async () => {

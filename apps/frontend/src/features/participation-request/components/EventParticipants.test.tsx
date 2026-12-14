@@ -39,6 +39,7 @@ const anEvent = (overrides: Partial<ManagedEventOverview> = {}): ManagedEventOve
   max: 12,
   approved: 4,
   externalOccupied: 3,
+  externalGroups: [],
   fillState: "BELOW_MINIMUM",
   ...overrides,
 })

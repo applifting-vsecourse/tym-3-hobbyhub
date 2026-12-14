@@ -1,4 +1,4 @@
-// #152, ADR-0015: a notification is one record of "something happened that
+// ADR-0015: a notification is one record of "something happened that
 // concerns you". It stores the type and the data, never the text: the client
 // puts the sentence together in the reader's language from the type, the
 // linked rows (who did it, which event or group) and the small payload.
@@ -7,7 +7,7 @@ export const NOTIFICATION_LIST_DEFAULT_LIMIT = 20;
 export const NOTIFICATION_LIST_MAX_LIMIT = 50;
 
 // The same values as the `notification_type` enum. They double as the
-// categories a user can switch off for e-mail (F-04.3); the bell ignores that.
+// categories a user can switch off for e-mail; the bell ignores that.
 export const NOTIFICATION_TYPES = [
   'NEW_REQUESTS',
   'PARTICIPANT_CANCELLED',
@@ -30,10 +30,19 @@ export const NOTIFICATION_TYPES = [
   'FRIEND_REQUEST',
   'FRIEND_REQUEST_ACCEPTED',
   'EVENT_PROMOTED',
+  // ADR-0042: the recipient's own premium.
+  'PREMIUM_PAID',
+  'PREMIUM_RENEWED',
+  'PREMIUM_RENEWAL_FAILED',
+  'PREMIUM_ENDING',
+  'PREMIUM_CARD_CHANGED',
+  'PARTNER_MATCH',
+  // ADR-0040: an organizer wrote to the approved participants.
+  'EVENT_MESSAGE',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
-// #175: what the notification page filters by. Every type belongs to exactly
+// What the notification page filters by. Every type belongs to exactly
 // one kind; only the server knows which, the client sends the kind.
 export const NOTIFICATION_KINDS = [
   'requests',
@@ -50,9 +59,11 @@ export const NOTIFICATION_TYPES_BY_KIND = {
     'PARTICIPANT_CANCELLED',
     'CONFIRMATION_PROMPT',
     'SPOT_AVAILABLE',
-    // #228: a friend request and its acceptance are requests too.
+    // A friend request and its acceptance are requests too.
     'FRIEND_REQUEST',
     'FRIEND_REQUEST_ACCEPTED',
+    // Both chose "Chci hrát spolu" and are friends now.
+    'PARTNER_MATCH',
   ],
   events: [
     'EVENT_CHANGED',
@@ -64,11 +75,23 @@ export const NOTIFICATION_TYPES_BY_KIND = {
     'HOSTED_EVENT_REMINDER',
     'RATING_PROMPT',
     'HOSTED_RATING_PROMPT',
-    // #300: a paid invitation to an event the person may like.
+    // A paid invitation to an event the person may like.
     'EVENT_PROMOTED',
+    // An organizer wrote to the participants.
+    'EVENT_MESSAGE',
   ],
   groups: ['GROUP_INVITATION'],
-  other: ['ONBOARDING_SERIES', 'MONTHLY_RECOMMENDATION', 'REPORT_RESOLVED'],
+  other: [
+    'ONBOARDING_SERIES',
+    'MONTHLY_RECOMMENDATION',
+    'REPORT_RESOLVED',
+    // The recipient's own premium.
+    'PREMIUM_PAID',
+    'PREMIUM_RENEWED',
+    'PREMIUM_RENEWAL_FAILED',
+    'PREMIUM_ENDING',
+    'PREMIUM_CARD_CHANGED',
+  ],
 } as const satisfies Record<NotificationKind, readonly NotificationType[]>;
 
 export const notificationTypesOf = (
@@ -85,11 +108,11 @@ export type NotificationFilter = {
 export const DECISIONS = ['APPROVED', 'REJECTED'] as const;
 export type Decision = (typeof DECISIONS)[number];
 
-// What an edit of an event changed that its participants care about (F-09.3).
+// What an edit of an event changed that its participants care about.
 export const EVENT_CHANGES = ['TIME', 'PLACE'] as const;
 export type EventChange = (typeof EVENT_CHANGES)[number];
 
-// #233, ADR-0021: which reminder before the start: 24 hours, or 2 hours. The
+// ADR-0021: which reminder before the start: 24 hours, or 2 hours. The
 // same values as the `event_reminder_kind` enum.
 export const EVENT_REMINDERS = ['DAY', 'TWO_HOURS'] as const;
 export type EventReminderKind = (typeof EVENT_REMINDERS)[number];
@@ -101,7 +124,7 @@ export type ReminderOccupancy = {
   missingToMinimum: number;
 };
 
-// #236, ADR-0027: which call to rate an event: FIRST two hours after its end,
+// ADR-0027: which call to rate an event: FIRST two hours after its end,
 // LAST_CALL on the last day of the rating period. The same values as the
 // `rating_prompt_kind` enum.
 export const RATING_PROMPTS = ['FIRST', 'LAST_CALL'] as const;
@@ -112,8 +135,9 @@ export type RatingPromptKind = (typeof RATING_PROMPTS)[number];
 export type NotificationPayload = {
   // REQUEST_DECIDED
   decision?: Decision;
-  // REQUEST_DECIDED: the organizer's or the admins' words, if any (#153).
+  // REQUEST_DECIDED: the organizer's or the admins' words, if any.
   // PARTICIPANT_CANCELLED: the participant's words, always there.
+  // EVENT_MESSAGE: the organizer's message to the participants.
   message?: string;
   // EVENT_CHANGED
   changes?: EventChange[];
@@ -135,13 +159,27 @@ export type NotificationPayload = {
   // EVENT_PROMOTED, for its e-mail only: what is played and in which city;
   // null for an online event. Never more of the address (ADR-0034).
   promotion?: { activity: string; city: string | null };
+  // PREMIUM_PAID, PREMIUM_RENEWED, PREMIUM_RENEWAL_FAILED, PREMIUM_ENDING: the
+  // end of the paid period, an ISO date, for the bell only (ADR-0042). Never
+  // the amount nor the card.
+  premiumUntil?: string;
 };
+
+// ADR-0042: what happened to the recipient's own premium.
+export type PremiumNotificationType = Extract<
+  NotificationType,
+  | 'PREMIUM_PAID'
+  | 'PREMIUM_RENEWED'
+  | 'PREMIUM_RENEWAL_FAILED'
+  | 'PREMIUM_ENDING'
+  | 'PREMIUM_CARD_CHANGED'
+>;
 
 export type NotificationPerson = { id: string; name: string };
 export type NotificationEvent = { id: string; title: string };
 export type NotificationGroup = { id: string; name: string };
 
-// #228: the states of a friend request, as the friendship module has them
+// The states of a friend request, as the friendship module has them
 // (ADR-0026). This module imports no other one, so it keeps its own copy.
 export const FRIEND_REQUEST_STATUSES = [
   'PENDING',
@@ -222,7 +260,7 @@ const samePlace = (
       a.postalCode === b.postalCode &&
       a.country === b.country;
 
-// F-09.3: which of the changes an edit made are worth telling the approved
+// Which of the changes an edit made are worth telling the approved
 // participants about. Empty when nothing they care about changed.
 export const eventChangesOf = (
   before: EventWhenAndWhere,

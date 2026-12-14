@@ -11,8 +11,10 @@ import {
 import { UserBlockRepository } from '@/modules/user-block/repositories/user-block.repository';
 import { AdminIdentity } from '@/shared/admin-auth/domain/administrator';
 import { Identity } from '@/shared/auth/domain/identity';
+import { apiError } from '@/shared/http/api-error';
 import {
-  BadRequestException,
+  HttpException,
+  HttpStatus,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -23,17 +25,12 @@ const VIOLATION_MESSAGES: Record<UserBlockViolation, string> = {
   NOT_BLOCKED: 'The two people are not blocked from each other',
 };
 
-const violationsError = (
-  violations: UserBlockViolation[],
-): BadRequestException =>
-  new BadRequestException({
-    statusCode: 400,
-    error: 'Bad Request',
-    message: violations.map((violation) => VIOLATION_MESSAGES[violation]),
-    violations,
+const violationsError = (violations: UserBlockViolation[]): HttpException =>
+  apiError(HttpStatus.BAD_REQUEST, violations, {
+    messages: VIOLATION_MESSAGES,
   });
 
-// #239, ADR-0022: an administrator blocks two people from each other. #65,
+// ADR-0022: an administrator blocks two people from each other.
 // ADR-0031: a user blocks another user, one way. The other modules then keep
 // them apart (UserBlockVisibility); this service writes the block and tidies
 // up what already ties the two together, the same for both kinds.
@@ -47,15 +44,15 @@ export class UserBlocksService {
     private readonly friendships: FriendshipService,
   ) {}
 
-  // #65: the people the user blocked, for their settings.
+  // The people the user blocked, for their settings.
   listMine(user: Identity): Promise<BlockedUser[]> {
     return this.repository.listBlockedBy(user.id);
   }
 
-  // #65, ADR-0031: the blocker comes from the session. Anyone who exists can
+  // ADR-0031: the blocker comes from the session. Anyone who exists can
   // be blocked, also someone who blocked the user first or a pair an
   // administrator blocked: each block stands on its own and protects its
-  // blocker once the other ends (review of PR #267). The ties go as with an
+  // blocker once the other ends. The ties go as with an
   // administrator's block, quietly, and blocking again finishes a clean-up
   // that failed halfway.
   async blockAsUser(
@@ -72,7 +69,7 @@ export class UserBlocksService {
     if (!created) throw violationsError(['ALREADY_BLOCKED']);
   }
 
-  // #65: ends the user's own block; what it undid stays undone.
+  // Ends the user's own block; what it undid stays undone.
   async unblockAsUser(user: Identity, otherUserId: string): Promise<void> {
     const removed = await this.repository.deleteUserBlock(user.id, otherUserId);
     if (!removed) throw violationsError(['NOT_BLOCKED']);

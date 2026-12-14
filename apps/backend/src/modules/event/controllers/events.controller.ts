@@ -1,9 +1,20 @@
+import { EventToppingsService } from '@/modules/event/services/event-toppings.service';
 import { EventsService } from '@/modules/event/services/events.service';
 import { FriendEventsService } from '@/modules/event/services/friend-events.service';
 import { OptionalUser, User } from '@/shared/auth/decorators/user.decorator';
 import { Identity } from '@/shared/auth/domain/identity';
 import { AuthenticatedUserGuard } from '@/shared/auth/guards/authenticated-user.guard';
 import { OptionalUserGuard } from '@/shared/auth/guards/optional-user.guard';
+import { eventFilterOf } from '@/shared/dto/event-filter.query';
+import {
+  EventDetailResponseDto,
+  EventListResponseDto,
+  SimilarEventsResponseDto,
+} from '@/shared/dto/event-list-item.response.dto';
+import {
+  EventResponseDto,
+  ParticipantEventInfoResponseDto,
+} from '@/shared/dto/event.response.dto';
 import {
   ApiEventInvite,
   EventInvite,
@@ -30,18 +41,10 @@ import {
 } from '@nestjs/swagger';
 import { CancelEventDto } from './dto/cancel-event.dto';
 import { CreateEventDto } from './dto/create-event.dto';
-import { eventFilterOf } from './dto/event-filter.query';
-import {
-  EventDetailResponseDto,
-  EventListResponseDto,
-  SimilarEventsResponseDto,
-} from './dto/event-list-item.response.dto';
-import {
-  EventResponseDto,
-  ParticipantEventInfoResponseDto,
-} from './dto/event.response.dto';
+import { ToppingAllowanceResponseDto } from './dto/event-topping.response.dto';
 import { InviteLinkResponseDto } from './dto/invite-link.response.dto';
 import { ListEventsQuery } from './dto/list-events.query';
+import { ToppingCheckoutResponseDto } from './dto/topping-checkout.dto';
 import { UpdateEventDto } from './dto/update-event.dto';
 import { UpdateExternalSpotsDto } from './dto/update-external-spots.dto';
 import { eventsValidationPipe } from './events-validation.pipe';
@@ -56,10 +59,11 @@ export class EventsController {
   constructor(
     private readonly eventsService: EventsService,
     private readonly friendEventsService: FriendEventsService,
+    private readonly toppingsService: EventToppingsService,
   ) {}
 
   // Public: browsing events needs no account (E2). A signed-in user does not
-  // see the events of people blocked from them (#239).
+  // see the events of people blocked from them.
   @Get()
   @UseGuards(OptionalUserGuard)
   @ApiOperation({
@@ -119,7 +123,7 @@ export class EventsController {
   @ApiResponse({
     status: 400,
     description:
-      'Invalid input, broken rule between fields, or activity; `violations` says PREMIUM_REQUIRED for a private event without premium (#301)',
+      'Invalid input, broken rule between fields, or activity; `violations` says PREMIUM_REQUIRED for a private event without premium',
   })
   @ApiResponse({ status: 401, description: 'Not signed in' })
   async create(
@@ -149,10 +153,13 @@ export class EventsController {
       minParticipants: body.minParticipants,
       maxParticipants: body.maxParticipants,
       externalOccupiedSpots: body.externalOccupiedSpots,
+      externalGroups: body.externalGroups,
       contributionAmount: body.contributionAmount,
       contributionNote: body.contributionNote,
       contact: body.contact,
       externalChatUrl: body.externalChatUrl,
+      imageUrl: body.imageUrl,
+      accessNote: body.accessNote,
     });
     return EventResponseDto.fromDomain(event);
   }
@@ -177,7 +184,7 @@ export class EventsController {
     return EventResponseDto.fromDomain(event);
   }
 
-  // #301, ADR-0035: the invite link of a private event. Only here does the
+  // ADR-0035: the invite link of a private event. Only here does the
   // token ever leave the server, and only to the organizers.
   @Get(':id/invite-link')
   @UseGuards(AuthenticatedUserGuard)
@@ -242,13 +249,13 @@ export class EventsController {
   @ApiCookieAuth()
   @ApiOperation({
     summary:
-      'Change the seats taken outside the app, until the event starts (F-05.6)',
+      'Change the seats taken outside the app and who those people are, until the event starts',
   })
   @ApiResponse({ status: 200, type: EventResponseDto })
   @ApiResponse({
     status: 400,
     description:
-      'Invalid number, or refused; `violations` says why: EVENT_NOT_CHANGEABLE, MAX_BELOW_OCCUPIED',
+      'Invalid input, or refused; `violations` says why: EVENT_NOT_CHANGEABLE, MAX_BELOW_OCCUPIED, EXTERNAL_GROUPS_ABOVE_OCCUPIED (the groups hold more people than the seats)',
   })
   @ApiResponse({ status: 401, description: 'Not signed in' })
   @ApiResponse({
@@ -263,7 +270,10 @@ export class EventsController {
     const event = await this.eventsService.updateExternalOccupiedSpots(
       user,
       id,
-      body.externalOccupiedSpots,
+      {
+        externalOccupiedSpots: body.externalOccupiedSpots,
+        externalGroups: body.externalGroups,
+      },
     );
     return EventResponseDto.fromDomain(event);
   }
@@ -271,16 +281,21 @@ export class EventsController {
   @Patch(':id')
   @UseGuards(AuthenticatedUserGuard)
   @ApiCookieAuth()
-  @ApiOperation({ summary: 'Edit an event that has not started (F-05.10)' })
+  @ApiOperation({
+    summary:
+      'Edit an event that has not started, by any of its organizers (ADR-0005)',
+  })
   @ApiResponse({ status: 200, type: EventResponseDto })
   @ApiResponse({
     status: 400,
     description:
-      'Invalid input, broken rule, event already started, or capacity below the occupied seats',
+      'Invalid input, broken rule, event already started, capacity below the occupied seats, or groups outside the app holding more people than their seats',
   })
   @ApiResponse({ status: 401, description: 'Not signed in' })
-  @ApiResponse({ status: 403, description: 'Not the organizer' })
-  @ApiResponse({ status: 404, description: 'Event not found' })
+  @ApiResponse({
+    status: 404,
+    description: 'Event not found, or not one of its organizers',
+  })
   async update(
     @User() user: Identity,
     @Param('id') id: string,
@@ -310,10 +325,13 @@ export class EventsController {
       minParticipants: body.minParticipants,
       maxParticipants: body.maxParticipants,
       externalOccupiedSpots: body.externalOccupiedSpots,
+      externalGroups: body.externalGroups,
       contributionAmount: body.contributionAmount,
       contributionNote: body.contributionNote,
       contact: body.contact,
       externalChatUrl: body.externalChatUrl,
+      imageUrl: body.imageUrl,
+      accessNote: body.accessNote,
     });
     return EventResponseDto.fromDomain(event);
   }
@@ -322,15 +340,21 @@ export class EventsController {
   @UseGuards(AuthenticatedUserGuard)
   @ApiCookieAuth()
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Cancel a published event that has not started' })
+  @ApiOperation({
+    summary:
+      'Cancel a published event that has not started, by its main organizer (ADR-0005)',
+  })
   @ApiResponse({ status: 200, type: EventResponseDto })
   @ApiResponse({
     status: 400,
     description: 'Unknown reason, or the event cannot be cancelled',
   })
   @ApiResponse({ status: 401, description: 'Not signed in' })
-  @ApiResponse({ status: 403, description: 'Not the organizer' })
-  @ApiResponse({ status: 404, description: 'Event not found' })
+  @ApiResponse({ status: 403, description: 'A co-organizer, not the main one' })
+  @ApiResponse({
+    status: 404,
+    description: 'Event not found, or not one of its organizers',
+  })
   async cancel(
     @User() user: Identity,
     @Param('id') id: string,
@@ -343,7 +367,68 @@ export class EventsController {
     return EventResponseDto.fromDomain(event);
   }
 
-  // F-06.5: the part of the detail a visitor never gets.
+  // ADR-0037: the main organizer tops the event with a topping of
+  // their premium month; it comes first in the lists until it starts.
+  @Post(':id/topping')
+  @UseGuards(AuthenticatedUserGuard)
+  @ApiCookieAuth()
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Top an event I organize (HobbyHub Premium)' })
+  @ApiResponse({
+    status: 201,
+    type: ToppingAllowanceResponseDto,
+    description: 'Topped; what is left of the month',
+  })
+  @ApiResponse({
+    status: 400,
+    description:
+      'Refused; `violations` says why: NOT_PREMIUM, NO_TOPPING_LEFT, ALREADY_TOPPED, EVENT_NOT_TOPPABLE',
+  })
+  @ApiResponse({ status: 401, description: 'Not signed in' })
+  @ApiResponse({ status: 403, description: 'A co-organizer, not the main one' })
+  @ApiResponse({
+    status: 404,
+    description: 'Event not found, or not one of its organizers',
+  })
+  async topEvent(
+    @User() user: Identity,
+    @Param('id') id: string,
+  ): Promise<ToppingAllowanceResponseDto> {
+    return ToppingAllowanceResponseDto.fromDomain(
+      await this.toppingsService.topEvent(user, id),
+    );
+  }
+
+  // ADR-0038: once the month's toppings are spent, the main organizer
+  // pays for one more at the gateway, which sends them back to the event.
+  @Post(':id/topping/checkout')
+  @UseGuards(AuthenticatedUserGuard)
+  @ApiCookieAuth()
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({
+    summary:
+      "Start paying for one more topping of an event I organize; go to the gateway's page next",
+  })
+  @ApiResponse({ status: 201, type: ToppingCheckoutResponseDto })
+  @ApiResponse({
+    status: 400,
+    description:
+      'Refused; `violations` says why: NOT_PREMIUM, INCLUDED_TOPPING_LEFT, ALREADY_TOPPED, EVENT_NOT_TOPPABLE',
+  })
+  @ApiResponse({ status: 401, description: 'Not signed in' })
+  @ApiResponse({ status: 403, description: 'A co-organizer, not the main one' })
+  @ApiResponse({
+    status: 404,
+    description: 'Event not found, or not one of its organizers',
+  })
+  startToppingCheckout(
+    @User() user: Identity,
+    @Param('id') id: string,
+  ): Promise<ToppingCheckoutResponseDto> {
+    return this.toppingsService.startCheckout(user, id);
+  }
+
+  // The part of the detail a visitor never gets.
   @Get(':id/participant-info')
   @UseGuards(AuthenticatedUserGuard)
   @ApiCookieAuth()
@@ -390,12 +475,12 @@ export class EventsController {
     return SimilarEventsResponseDto.fromDomain(items);
   }
 
-  // Detail (F-02.4): the district and the city, and the exact address only
-  // when the organizer made it public (#218, ADR-0029); otherwise it stays,
+  // Detail: the district and the city, and the exact address only
+  // when the organizer made it public (ADR-0029); otherwise it stays,
   // like the online link and the contacts, with the organizers and the people
-  // with a seat (F-10.4, participant-info). Open to visitors; a group-only
-  // event (F-07.2) only to its group's members and those holding a seat, a
-  // private one (#301) to those and to whoever has its invite link.
+  // with a seat (participant-info). Open to visitors; a group-only
+  // event only to its group's members and those holding a seat, a
+  // private one to those and to whoever has its invite link.
   @Get(':id')
   @UseGuards(OptionalUserGuard)
   @ApiOperation({ summary: 'Get an event the viewer may see' })
@@ -410,7 +495,7 @@ export class EventsController {
     @Param('id') id: string,
     @EventInvite() invite: string | undefined,
   ): Promise<EventDetailResponseDto> {
-    // #226: with my friends on it, for a signed-in viewer.
+    // With my friends on it, for a signed-in viewer.
     return EventDetailResponseDto.fromDomainWithFriends(
       await this.friendEventsService.getEventDetail(
         id,

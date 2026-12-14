@@ -1,4 +1,4 @@
-// #240, ADR-0010, ADR-0023: a user reports an event or another user; a report
+// ADR-0010, ADR-0023: a user reports an event or another user; a report
 // of a user asks for the two to be blocked from each other. Only the
 // administration sees reports; it works through them in a queue.
 
@@ -150,6 +150,10 @@ export const resolveViolations = (
   report: ReportState,
 ): ReportTransitionViolation[] =>
   report.status === 'RESOLVED' ? ['ALREADY_RESOLVED'] : [];
+
+// How a reopening ended: done, the report changed since the service read it,
+// or the reporter has another open report about the same target (#369).
+export type ReopenOutcome = 'REOPENED' | 'CHANGED' | 'ANOTHER_OPEN';
 
 export const reopenViolations = (
   report: ReportState,

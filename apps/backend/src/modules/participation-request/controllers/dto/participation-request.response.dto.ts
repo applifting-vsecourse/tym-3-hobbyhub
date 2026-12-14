@@ -41,7 +41,7 @@ const JOIN_RULE_VIOLATIONS: JoinRuleViolation[] = [
 
 const SEAT_STATUSES: SeatStatus[] = ['APPROVED', 'CANCELLED'];
 
-// For the Swagger description of a refused cancellation (F-06.4).
+// For the Swagger description of a refused cancellation.
 export const CANCEL_RULE_VIOLATIONS: CancelRuleViolation[] = [
   'EVENT_CANCELLED',
   'EVENT_NOT_HELD',
@@ -81,7 +81,7 @@ export class ParticipationRequestResponseDto {
     type: String,
     nullable: true,
     description:
-      "The organizer's words with an approval or a rejection (#153); null otherwise",
+      "The organizer's words with an approval or a rejection; null otherwise",
   })
   decisionMessage!: string | null;
 
@@ -153,7 +153,7 @@ export class PendingRequestPageResponseDto {
   }
 }
 
-// F-05.6. The organizer's own decision message stays out.
+// The organizer's own decision message stays out.
 export class DecidedRequestResponseDto {
   @ApiProperty()
   id!: string;
@@ -204,7 +204,7 @@ export class DecidedRequestPageResponseDto {
   }
 }
 
-// F-05.6, F-06.4: a seat on the organizer's participants tab.
+// A seat on the organizer's participants tab.
 export class ParticipantResponseDto {
   @ApiProperty({ description: 'The seat' })
   id!: string;
@@ -238,6 +238,11 @@ export class ParticipantResponseDto {
   @ApiProperty({ type: ApplicantProfileResponseDto })
   person!: ApplicantProfileResponseDto;
 
+  @ApiProperty({
+    description: 'Whether the person has premium, for the badge',
+  })
+  isPremium!: boolean;
+
   static fromDomain(participant: Participant): ParticipantResponseDto {
     return {
       id: participant.id,
@@ -247,6 +252,7 @@ export class ParticipantResponseDto {
       changedAt: participant.changedAt,
       asksAgain: participant.asksAgain,
       person: ApplicantProfileResponseDto.fromDomain(participant.person),
+      isPremium: participant.isPremium,
     };
   }
 }
@@ -281,7 +287,7 @@ export class MyRequestStateResponseDto {
     enum: SEAT_STATUSES,
     nullable: true,
     description:
-      'Their seat, if they ever had one; CANCELLED after they gave it back (F-06.4)',
+      'Their seat, if they ever had one; CANCELLED after they gave it back',
   })
   seat!: SeatStatus | null;
 

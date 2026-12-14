@@ -13,7 +13,7 @@ import { HTTPError } from "@/lib/api-client"
 
 import { activityName } from "@/features/activity/activityName"
 import { useSession } from "@/features/auth/hooks/useSession"
-import { MemberFriendship } from "@/features/friendship/components/MemberFriendship"
+import { MemberFriendship } from "@/features/friendship/components/relation/MemberFriendship"
 import { groupMembershipQueryOptions } from "@/features/group/api/groupMembershipQueryOptions"
 import { groupQueryOptions } from "@/features/group/api/groupQueryOptions"
 import { hasGroupAdminRights } from "@/features/group/api/groupSchemas"
@@ -21,10 +21,10 @@ import {
   groupMembersQueryOptions,
   pendingMembershipRequestsQueryOptions,
 } from "@/features/group/api/membershipRequestQueryOptions"
-import { GroupManageTabs } from "@/features/group/components/GroupManageTabs"
-import { GroupMemberList } from "@/features/group/components/GroupMemberList"
-import { GroupSummary } from "@/features/group/components/GroupSummary"
-import { MembershipRequestList } from "@/features/group/components/MembershipRequestList"
+import { GroupManageTabs } from "@/features/group/components/manage/GroupManageTabs"
+import { GroupMemberList } from "@/features/group/components/manage/GroupMemberList"
+import { GroupSummary } from "@/features/group/components/manage/GroupSummary"
+import { MembershipRequestList } from "@/features/group/components/manage/MembershipRequestList"
 
 const membersSearchSchema = z.object({
   // "Členové" is the default and has no param; anything unknown falls back to it.
@@ -38,8 +38,8 @@ export const Route = createFileRoute("/_ProtectedPages/groups/$groupId/members")
 
 const isNotFound = (error: unknown) => error instanceof HTTPError && error.response.status === 404
 
-// Správa členů (F-07.3, wireframe 32): the members and the waiting requests
-// for the group's admins, with what they may do to each member (F-07.3b). A
+// Správa členů (wireframe 32): the members and the waiting requests
+// for the group's admins, with what they may do to each member. A
 // plain member sees the members only, without the requests or any menu.
 function GroupMembersPage() {
   const { groupId } = Route.useParams()
@@ -86,7 +86,7 @@ function GroupMembersPage() {
   return (
     <>
       <Seo title={groupQuery.data?.name ?? t("groups.manage.title")} />
-      {/* On a large screen (#224) the group at a glance sits beside its members. */}
+      {/* On a large screen the group at a glance sits beside its members. */}
       <section className="mx-auto flex w-full max-w-column-2xl flex-col gap-6 px-page py-6 md:py-12 lg:grid lg:max-w-column-5xl lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-x-8">
         <div className="flex flex-col gap-4 lg:col-start-1">
           <BackLink
@@ -157,7 +157,7 @@ function GroupMembersPage() {
               groupName={groupQuery.data?.name ?? ""}
               members={membersQuery.data ?? []}
               me={me}
-              // #225: ask a member for friendship right here, or see where it stands.
+              // Ask a member for friendship right here, or see where it stands.
               renderFriendship={(member) => (
                 <MemberFriendship
                   userId={member.userId}

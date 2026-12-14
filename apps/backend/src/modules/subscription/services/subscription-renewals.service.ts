@@ -1,6 +1,8 @@
+import { NotificationsService } from '@/modules/notification/services/notifications.service';
 import {
   hasRunOut,
   isAccountClosed,
+  isEndingNoticeDue,
   isRenewalDue,
   periodPaidAt,
   PREMIUM_CURRENCY,
@@ -20,7 +22,7 @@ const errorMessageOf = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
 
 /**
- * #297, ADR-0032 (ADR-0021): every hour, and on start, charges the next month
+ * ADR-0032 (ADR-0021): every hour, and on start, charges the next month
  * of the subscriptions that end within the hour, so premium never drops out
  * between two periods. A failed charge ends the renewals; premium still runs
  * to the end of what was paid. Cancelled subscriptions that ran out, and
@@ -38,6 +40,7 @@ export class SubscriptionRenewalsService implements OnApplicationBootstrap {
     private readonly repository: SubscriptionRepository,
     private readonly gateway: PaymentGateway,
     private readonly refunds: SubscriptionRefundsService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   onApplicationBootstrap(): void {
@@ -77,6 +80,14 @@ export class SubscriptionRenewalsService implements OnApplicationBootstrap {
       );
     }
     try {
+      await this.noticeEndings(now);
+    } catch (error) {
+      this.logger.error(
+        `Telling of ending premium failed: ${errorMessageOf(error)}`,
+        error instanceof Error ? error.stack : undefined,
+      );
+    }
+    try {
       await this.refunds.retryStuck(now);
     } catch (error) {
       this.logger.error(
@@ -88,14 +99,48 @@ export class SubscriptionRenewalsService implements OnApplicationBootstrap {
     }
   }
 
+  // ADR-0042: premium of a cancelled subscription ends within days;
+  // each owner is told once per period. A closed account hears nothing. The
+  // notice is marked before it is written: told at most once, never twice.
+  private async noticeEndings(now: Date): Promise<void> {
+    const candidates = await this.repository.findEndingNoticeCandidates(now);
+    for (const ending of candidates) {
+      if (
+        isAccountClosed(ending.userStatus) ||
+        !isEndingNoticeDue(ending, now)
+      ) {
+        continue;
+      }
+      const claimed = await this.repository.claimEndingNotice(
+        ending.userId,
+        ending.currentPeriodEnd,
+      );
+      if (!claimed) continue;
+      await this.notifications.notifyPremium({
+        type: 'PREMIUM_ENDING',
+        owner: { id: ending.userId },
+        premiumUntil: ending.currentPeriodEnd,
+      });
+    }
+  }
+
   private async handle(candidate: RenewalCandidate, now: Date): Promise<void> {
+    // A closed account hears nothing; a cancelled one that ran out was told
+    // before it ended (PREMIUM_ENDING).
     if (isAccountClosed(candidate.userStatus) || hasRunOut(candidate, now)) {
       await this.repository.expire(candidate.userId);
       return;
     }
     if (!isRenewalDue(candidate, now)) return;
     if (!candidate.paymentMethodId) {
-      await this.repository.expire(candidate.userId);
+      // Nothing to charge: the renewal fails, told once, by whoever ended it.
+      if (await this.repository.expire(candidate.userId)) {
+        await this.notifications.notifyPremium({
+          type: 'PREMIUM_RENEWAL_FAILED',
+          owner: { id: candidate.userId },
+          premiumUntil: candidate.currentPeriodEnd,
+        });
+      }
       return;
     }
 
@@ -147,6 +192,24 @@ export class SubscriptionRenewalsService implements OnApplicationBootstrap {
         amount: payment.amount,
         currency: payment.currency,
       });
+    }
+    // Told only by the pass that decided it.
+    if (decided === 'APPLIED') {
+      if (charge.outcome === 'SUCCEEDED') {
+        // The period the decision wrote: no read that could fail after the
+        // money was taken.
+        await this.notifications.notifyPremium({
+          type: 'PREMIUM_RENEWED',
+          owner: { id: candidate.userId },
+          premiumUntil: periodPaidAt(candidate, now).end,
+        });
+      } else {
+        await this.notifications.notifyPremium({
+          type: 'PREMIUM_RENEWAL_FAILED',
+          owner: { id: candidate.userId },
+          premiumUntil: candidate.currentPeriodEnd,
+        });
+      }
     }
     this.logger.log(
       `Renewal of ${candidate.userId}: ${

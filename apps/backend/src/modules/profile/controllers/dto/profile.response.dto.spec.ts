@@ -20,7 +20,7 @@ describe('PublicProfileResponseDto', () => {
       birthYear: 1990,
       address: { city: 'Praha' },
       phone: '123',
-      // #227: the switches are the owner's own business.
+      // The switches are the owner's own business.
       friendVisibility: {
         friendsSeeEventHistory: true,
         friendsSeeUpcomingEvents: false,
@@ -32,9 +32,11 @@ describe('PublicProfileResponseDto', () => {
         asOrganizer: { count: null, average: null },
         asParticipant: { count: 4, average: 4.5 },
       },
-      // #262: the language is the owner's own business.
+      // The language is the owner's own business.
       preferredLanguage: 'EN',
       isBlockedByMe: false,
+      // The premium badge is for every signed-in viewer.
+      isPremium: true,
     } as unknown as PublicProfile;
     const response = PublicProfileResponseDto.fromDomain(profile);
     expect(response).not.toHaveProperty('email');
@@ -47,13 +49,14 @@ describe('PublicProfileResponseDto', () => {
       'image',
       'interests',
       'isBlockedByMe',
+      'isPremium',
       'name',
       'ratings',
       'relation',
     ]);
   });
 
-  // #226: a friend's events only when the profile carries them.
+  // A friend's events only when the profile carries them.
   it("carries a friend's events only when they are there", () => {
     const page = {
       items: [

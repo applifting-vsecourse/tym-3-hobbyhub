@@ -4,6 +4,11 @@ import { Identity } from '@/shared/auth/domain/identity';
 import { AuthenticatedUserGuard } from '@/shared/auth/guards/authenticated-user.guard';
 import { OptionalUserGuard } from '@/shared/auth/guards/optional-user.guard';
 import {
+  GroupMembershipResponseDto,
+  GroupResponseDto,
+  GroupStatsResponseDto,
+} from '@/shared/dto/group.response.dto';
+import {
   Body,
   Controller,
   Delete,
@@ -30,13 +35,9 @@ import {
   GroupMemberResponseDto,
 } from './dto/group-member.response.dto';
 import { GroupPageResponseDto } from './dto/group-page.response.dto';
-import {
-  GroupMembershipResponseDto,
-  GroupResponseDto,
-  GroupStatsResponseDto,
-} from './dto/group.response.dto';
 import { MyGroupResponseDto } from './dto/my-group.response.dto';
 import { NearbyGroupsResponseDto } from './dto/nearby-groups.response.dto';
+import { SimilarGroupsResponseDto } from './dto/similar-groups.response.dto';
 import { TransferOwnershipDto } from './dto/transfer-ownership.dto';
 import { UpdateGroupDto } from './dto/update-group.dto';
 import { UpdateMemberRoleDto } from './dto/update-member-role.dto';
@@ -99,7 +100,7 @@ export class GroupsController {
     );
   }
 
-  // F-07.8: open to visitors too; a signed-in user does not see their own
+  // Open to visitors too; a signed-in user does not see their own
   // groups here.
   @Get('discover')
   @UseGuards(OptionalUserGuard)
@@ -132,7 +133,7 @@ export class GroupsController {
     );
   }
 
-  // Public detail (F-02.5): a visitor needs no account. It shows the member
+  // Public detail: a visitor needs no account. It shows the member
   // count, never the members.
   @Get(':id')
   @UseGuards(OptionalUserGuard)
@@ -145,6 +146,25 @@ export class GroupsController {
   ): Promise<GroupResponseDto> {
     const group = await this.groupsService.getPublicGroup(id, user);
     return GroupResponseDto.fromDomain(group);
+  }
+
+  // Groups like this one, under the detail. Open to visitors; whoever
+  // may not see the group gets the same 404 as the detail.
+  @Get(':id/similar')
+  @UseGuards(OptionalUserGuard)
+  @ApiOperation({
+    summary:
+      'Up to 4 public groups of the same activity category, nearest first',
+  })
+  @ApiResponse({ status: 200, type: SimilarGroupsResponseDto })
+  @ApiResponse({ status: 404, description: 'Group not found or not public' })
+  async similar(
+    @OptionalUser() user: Identity | undefined,
+    @Param('id') id: string,
+  ): Promise<SimilarGroupsResponseDto> {
+    return SimilarGroupsResponseDto.fromDomain(
+      await this.groupsService.listSimilarGroups(id, user),
+    );
   }
 
   @Get(':id/stats')
@@ -207,7 +227,7 @@ export class GroupsController {
     );
   }
 
-  // F-07.3b member management. ADR-0007 decides who may do what to whom;
+  // Member management. ADR-0007 decides who may do what to whom;
   // a member without the right gets 403, anyone outside the group 404.
   @Patch(':id/members/:userId')
   @UseGuards(AuthenticatedUserGuard)
@@ -217,6 +237,10 @@ export class GroupsController {
   @ApiResponse({ status: 401, description: 'Not signed in' })
   @ApiResponse({ status: 403, description: 'The role does not allow it' })
   @ApiResponse({ status: 404, description: 'Group or member not found' })
+  @ApiResponse({
+    status: 409,
+    description: 'The roles in the group changed meanwhile, try again',
+  })
   async changeMemberRole(
     @User() user: Identity,
     @Param('id') id: string,
@@ -241,6 +265,10 @@ export class GroupsController {
   @ApiResponse({ status: 401, description: 'Not signed in' })
   @ApiResponse({ status: 403, description: 'The role does not allow it' })
   @ApiResponse({ status: 404, description: 'Group or member not found' })
+  @ApiResponse({
+    status: 409,
+    description: 'The roles in the group changed meanwhile, try again',
+  })
   async removeMember(
     @User() user: Identity,
     @Param('id') id: string,
@@ -279,6 +307,10 @@ export class GroupsController {
   @ApiResponse({ status: 400, description: 'The owner cannot leave' })
   @ApiResponse({ status: 401, description: 'Not signed in' })
   @ApiResponse({ status: 404, description: 'Not a member of the group' })
+  @ApiResponse({
+    status: 409,
+    description: 'The owner changed meanwhile, try again',
+  })
   async leave(@User() user: Identity, @Param('id') id: string): Promise<void> {
     await this.groupsService.leaveGroup(id, user.id);
   }

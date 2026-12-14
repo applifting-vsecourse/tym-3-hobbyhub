@@ -15,9 +15,10 @@ import { AppSettingsSection } from "@/features/auth/components/AppSettingsSectio
 import { ChangePassword } from "@/features/auth/components/ChangePassword"
 import { VerifyEmailPrompt } from "@/features/auth/components/VerifyEmailPrompt"
 import { useSession } from "@/features/auth/hooks/useSession"
-import { MyUpcomingEvents } from "@/features/event/components/MyUpcomingEvents"
+import { MyUpcomingEvents } from "@/features/event/components/my-events/MyUpcomingEvents"
 import { ProfilePrompt } from "@/features/onboarding/components/ProfilePrompt"
 import { PremiumSettingsLink } from "@/features/premium/components/PremiumSettingsLink"
+import { useIsPremium } from "@/features/premium/hooks/usePremium"
 import { profileQueryOptions } from "@/features/profile/api/profileQueryOptions"
 import { ProfileView } from "@/features/profile/components/ProfileView"
 
@@ -29,7 +30,9 @@ function ProfilePage() {
   const { t } = useTranslation()
   const profile = useQuery(profileQueryOptions())
   const { user } = useSession()
-  // The side panel and its requests only where there is room for it (#224).
+  // The owner sees their own premium badge, as others do.
+  const isPremium = useIsPremium()
+  // The side panel and its requests only where there is room for it.
   const isWide = useMediaQuery(WIDE_QUERY)
   // A stable function, so the list is not rebuilt on every render.
   const activityLabel = useCallback(
@@ -41,7 +44,7 @@ function ProfilePage() {
     <>
       <Seo title={t("profile.title")} />
       {/* On a large screen the person's own upcoming events sit beside the
-          profile (#224). Only here: nobody else sees them (visibility matrix). */}
+          profile. Only here: nobody else sees them (visibility matrix). */}
       <section className="mx-auto flex w-full max-w-column-2xl flex-col gap-6 px-page py-6 md:py-12 lg:max-w-column-5xl">
         <VerifyEmailPrompt />
         <div className="empty:hidden">
@@ -76,6 +79,7 @@ function ProfilePage() {
             <ProfileView
               profile={profile.data}
               activityLabel={activityLabel}
+              isPremium={isPremium}
               aside={
                 isWide && user ? (
                   <MyUpcomingEvents

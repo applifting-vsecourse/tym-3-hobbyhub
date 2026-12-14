@@ -9,6 +9,7 @@ import {
   canSeeEvent,
   CreateEventData,
   Event,
+  EVENT_IMAGE_MAX_BYTES,
   EventAttendee,
   EventChangeViolation,
   eventChangeViolations,
@@ -24,6 +25,7 @@ import {
   EventRuleViolation,
   eventRuleViolations,
   EventSeatFacts,
+  ExternalSpotsChange,
   externalSpotsViolations,
   GROUP_EVENTS_PAGE_SIZE,
   GroupEventPage,
@@ -53,22 +55,32 @@ import {
 } from '@/shared/admin-auth/domain/administration';
 import { Identity } from '@/shared/auth/domain/identity';
 import { emailNotVerifiedException } from '@/shared/auth/errors/email-not-verified.exception';
+import { apiError } from '@/shared/http/api-error';
+import {
+  COVER_MAX_SIDE_PX,
+  normalizeImage,
+} from '@/shared/image/normalize-image';
 import { premiumRequiredException } from '@/shared/premium/premium-required.exception';
 import { PremiumStatus } from '@/shared/premium/premium-status';
 import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
 import {
-  BadRequestException,
-  ForbiddenException,
+  HttpException,
+  HttpStatus,
   Injectable,
   Logger,
   NotFoundException,
 } from '@nestjs/common';
+
+// The same words for a new event, an edit and the participants page.
+const EXTERNAL_GROUPS_MESSAGE =
+  'externalGroups must not hold more people than externalOccupiedSpots';
 
 const VIOLATION_MESSAGES: Record<EventRuleViolation, string> = {
   START_NOT_IN_FUTURE: 'startAt must be in the future',
   END_NOT_AFTER_START: 'endAt must be after startAt',
   MIN_ABOVE_MAX: 'minParticipants must not exceed maxParticipants',
   OCCUPIED_ABOVE_MAX: 'externalOccupiedSpots must not exceed maxParticipants',
+  EXTERNAL_GROUPS_ABOVE_OCCUPIED: EXTERNAL_GROUPS_MESSAGE,
   NOTE_WITHOUT_AMOUNT: 'contributionNote requires contributionAmount',
   POSITION_INCOMPLETE:
     'location.latitude and location.longitude must be sent together',
@@ -79,6 +91,7 @@ const CHANGE_VIOLATION_MESSAGES: Record<EventChangeViolation, string> = {
   EVENT_NOT_CHANGEABLE: 'The event has started or can no longer be edited',
   EVENT_NOT_CANCELLABLE: 'Only an event that has not started can be cancelled',
   MAX_BELOW_OCCUPIED: 'maxParticipants must not be below the occupied seats',
+  EXTERNAL_GROUPS_ABOVE_OCCUPIED: EXTERNAL_GROUPS_MESSAGE,
   VENUE_KIND_CHANGED: 'An online event cannot become a place, or the reverse',
   LOCATION_REQUIRED: 'location is required for an event at a place',
   LOCATION_NOT_ALLOWED: 'an online event has no location',
@@ -98,42 +111,27 @@ const INVITE_LINK_VIOLATION_MESSAGES: Record<InviteLinkViolation, string> = {
 
 const inviteLinkViolationsError = (
   violations: InviteLinkViolation[],
-): BadRequestException =>
-  new BadRequestException({
-    statusCode: 400,
-    error: 'Bad Request',
-    message: violations.map(
-      (violation) => INVITE_LINK_VIOLATION_MESSAGES[violation],
-    ),
-    violations,
+): HttpException =>
+  apiError(HttpStatus.BAD_REQUEST, violations, {
+    messages: INVITE_LINK_VIOLATION_MESSAGES,
   });
 
-// #301, ADR-0035: 192 random bits, 32 characters that are safe in a URL.
+// ADR-0035: 192 random bits, 32 characters that are safe in a URL.
 const newInviteToken = (): string => randomBytes(24).toString('base64url');
 
 const moderationViolationsError = (
   violations: EventModerationViolation[],
-): BadRequestException =>
-  new BadRequestException({
-    statusCode: 400,
-    error: 'Bad Request',
-    message: violations.map(
-      (violation) => MODERATION_VIOLATION_MESSAGES[violation],
-    ),
-    violations,
+): HttpException =>
+  apiError(HttpStatus.BAD_REQUEST, violations, {
+    messages: MODERATION_VIOLATION_MESSAGES,
   });
 
 // Messages plus the codes, so the client can say why in its language.
 const changeViolationsError = (
   violations: EventChangeViolation[],
-): BadRequestException =>
-  new BadRequestException({
-    statusCode: 400,
-    error: 'Bad Request',
-    message: violations.map(
-      (violation) => CHANGE_VIOLATION_MESSAGES[violation],
-    ),
-    violations,
+): HttpException =>
+  apiError(HttpStatus.BAD_REQUEST, violations, {
+    messages: CHANGE_VIOLATION_MESSAGES,
   });
 
 @Injectable()
@@ -150,14 +148,14 @@ export class EventsService {
     private readonly premium: PremiumStatus,
   ) {}
 
-  // F-06.3: the cards of events another module already picked.
+  // The cards of events another module already picked.
   getListItemsByIds(ids: string[]): Promise<EventListItem[]> {
     return ids.length === 0
       ? Promise.resolve([])
       : this.eventRepository.getListItemsByIds(ids);
   }
 
-  // F-06.3, #177: a page of what the person organizes, what is still ahead
+  // A page of what the person organizes, what is still ahead
   // first. The caller has checked the filter.
   getOrganizedEvents(
     user: Identity,
@@ -169,12 +167,12 @@ export class EventsService {
   }
 
   async createEvent(user: Identity, data: CreateEventData): Promise<Event> {
-    // F-03.2: publishing needs a verified e-mail.
+    // Publishing needs a verified e-mail.
     if (!user.emailVerified) {
       throw emailNotVerifiedException('publishing an event');
     }
     const now = new Date();
-    // #301: a private event is a premium feature; only creating one is.
+    // A private event is a premium feature; only creating one is.
     const isPrivate = data.visibility === 'PRIVATE';
     if (isPrivate && !(await this.premium.isPremium(user.id, now))) {
       throw premiumRequiredException('creating a private event');
@@ -182,25 +180,25 @@ export class EventsService {
     const violations = eventRuleViolations(data, now);
     if (violations.length > 0) {
       // Same shape as class-validator's errors, so the client reads both alike.
-      throw new BadRequestException(
-        violations.map((violation) => VIOLATION_MESSAGES[violation]),
-      );
+      throw apiError(HttpStatus.BAD_REQUEST, violations, {
+        messages: VIOLATION_MESSAGES,
+      });
     }
     if (!(await this.activitiesService.isAvailable(data.activityId))) {
-      throw new BadRequestException(
-        'Activity does not exist or is no longer offered',
-      );
+      throw apiError(HttpStatus.BAD_REQUEST, ['ACTIVITY_NOT_AVAILABLE'], {
+        message: 'Activity does not exist or is no longer offered',
+      });
     }
     return this.eventRepository.createPublishedEvent({
-      ...data,
-      // F-05.1: the organizer is whoever is signed in, never the request body.
+      ...(await this.withNormalizedImage(data)),
+      // The organizer is whoever is signed in, never the request body.
       organizerId: user.id,
       publishedAt: now,
       inviteToken: isPrivate ? newInviteToken() : null,
     });
   }
 
-  // #301, ADR-0035: the invite link of a private event, for its organizers;
+  // ADR-0035: the invite link of a private event, for its organizers;
   // to anyone else the event does not exist. Null when the link is off.
   async getInviteToken(
     user: Identity,
@@ -210,7 +208,7 @@ export class EventsService {
     return (await this.getEventWithInviteLink(user, id, now)).inviteToken;
   }
 
-  // #301: a new invite link; the old one stops working at once. Whoever has a
+  // A new invite link; the old one stops working at once. Whoever has a
   // seat or a pending request keeps it.
   async renewInviteToken(
     user: Identity,
@@ -223,7 +221,7 @@ export class EventsService {
     return token;
   }
 
-  // #301: nobody new gets in until the organizers make a new link.
+  // Nobody new gets in until the organizers make a new link.
   async disableInviteToken(
     user: Identity,
     id: string,
@@ -255,15 +253,17 @@ export class EventsService {
     }
   }
 
-  // F-05.10: only the organizer changes an event, and only until it starts.
+  // Any of the organizers changes an event (ADR-0005), and only
+  // until it starts.
   async updateEvent(
     user: Identity,
     id: string,
     data: UpdateEventData,
   ): Promise<Event> {
-    const event = await this.getEventOfOrganizer(user, id);
+    const event = await this.getManagedEvent(user, id);
     const now = new Date();
-    const violations = [
+    // A rule of both kinds may name the same code (the external groups).
+    const violations = new Set([
       ...eventChangeViolations(
         event,
         {
@@ -275,32 +275,45 @@ export class EventsService {
           isAddressPublic: data.isAddressPublic,
         },
         now,
-      ).map((violation) => CHANGE_VIOLATION_MESSAGES[violation]),
-      ...eventRuleViolations(data, now).map(
-        (violation) => VIOLATION_MESSAGES[violation],
       ),
-    ];
-    if (violations.length > 0) throw new BadRequestException(violations);
+      // An edit without groups keeps the event's, which must still fit.
+      ...eventRuleViolations(
+        {
+          ...data,
+          externalGroups: data.externalGroups ?? event.externalGroups,
+        },
+        now,
+      ),
+    ]);
+    if (violations.size > 0) {
+      throw apiError(HttpStatus.BAD_REQUEST, [...violations], {
+        messages: { ...CHANGE_VIOLATION_MESSAGES, ...VIOLATION_MESSAGES },
+      });
+    }
     if (
       data.activityId !== event.activity.id &&
       !(await this.activitiesService.isAvailable(data.activityId))
     ) {
-      throw new BadRequestException(
-        'Activity does not exist or is no longer offered',
-      );
+      throw apiError(HttpStatus.BAD_REQUEST, ['ACTIVITY_NOT_AVAILABLE'], {
+        message: 'Activity does not exist or is no longer offered',
+      });
     }
     // The write repeats the checks that other requests can change meanwhile.
-    const result = await this.eventRepository.updateEvent(id, data, now);
+    const result = await this.eventRepository.updateEvent(
+      id,
+      await this.withNormalizedImage(data, event.imageUrl),
+      now,
+    );
     if (!result.ok) {
-      throw new BadRequestException(
-        CHANGE_VIOLATION_MESSAGES[result.violation],
-      );
+      throw apiError(HttpStatus.BAD_REQUEST, [result.violation], {
+        messages: CHANGE_VIOLATION_MESSAGES,
+      });
     }
-    // F-09.3: the people who go hear about a moved time or place, once the
+    // The people who go hear about a moved time or place, once the
     // change is saved (ADR-0015). Other edits are theirs to discover.
     const changes = eventChangesOf(event, result.event);
     if (changes.length > 0) {
-      // #300: the invitations still waiting name the old time and city.
+      // The invitations still waiting name the old time and city.
       await this.notificationsService.withdrawEventPromotion(result.event);
       const { participantIds } =
         await this.eventRepository.getEventAudience(id);
@@ -311,7 +324,7 @@ export class EventsService {
         changedBy: user,
       });
     }
-    // #232: a larger maximum, or fewer seats taken outside the app.
+    // A larger maximum, or fewer seats taken outside the app.
     await this.notifyIfSpotFreed(
       id,
       {
@@ -328,32 +341,39 @@ export class EventsService {
     id: string,
     data: CancelEventData,
   ): Promise<Event> {
-    const event = await this.getEventOfOrganizer(user, id);
+    // ADR-0005: only the main organizer calls an event off.
+    const event = await this.getEventOfMainOrganizer(user, id);
     const now = new Date();
     const violations = eventChangeViolations(event, { kind: 'cancel' }, now);
     if (violations.length > 0) {
-      throw new BadRequestException(
-        violations.map((violation) => CHANGE_VIOLATION_MESSAGES[violation]),
-      );
+      throw apiError(HttpStatus.BAD_REQUEST, violations, {
+        messages: CHANGE_VIOLATION_MESSAGES,
+      });
     }
     if (
       !(await this.cancellationReasonsService.isAvailable(
         data.cancellationReasonId,
       ))
     ) {
-      throw new BadRequestException('Cancellation reason does not exist');
+      throw apiError(
+        HttpStatus.BAD_REQUEST,
+        ['CANCELLATION_REASON_NOT_AVAILABLE'],
+        {
+          message: 'Cancellation reason does not exist',
+        },
+      );
     }
     const result = await this.eventRepository.cancelEvent(id, data, now);
     if (!result.ok) {
-      throw new BadRequestException(
-        CHANGE_VIOLATION_MESSAGES[result.violation],
-      );
+      throw apiError(HttpStatus.BAD_REQUEST, [result.violation], {
+        messages: CHANGE_VIOLATION_MESSAGES,
+      });
     }
-    // #300: nobody is invited to a cancelled event any more.
+    // Nobody is invited to a cancelled event any more.
     await this.notificationsService.withdrawEventPromotion(result.event, {
       isEventGone: true,
     });
-    // F-09.3: the participants and the people still waiting came for nothing.
+    // The participants and the people still waiting came for nothing.
     const audience = await this.eventRepository.getEventAudience(id);
     await this.notificationsService.notifyEventCancelled({
       event: result.event,
@@ -363,26 +383,24 @@ export class EventsService {
     return result.event;
   }
 
-  // F-05.6: the seats taken outside the app, changed on the participants page
-  // by any of the organizers. The people who go hear nothing: who goes is
-  // unchanged for them. Those watching a full event do (#232).
+  // The seats taken outside the app, changed on the participants page
+  // by any of the organizers, and with them who those people are (left
+  // out, the event keeps its groups). The people who go hear nothing: who goes
+  // is unchanged for them. Those watching a full event do.
   async updateExternalOccupiedSpots(
     user: Identity,
     id: string,
-    externalOccupiedSpots: number,
+    change: ExternalSpotsChange,
     now: Date = new Date(),
   ): Promise<Event> {
     const event = await this.getManagedEvent(user, id);
-    const violations = externalSpotsViolations(
-      event,
-      externalOccupiedSpots,
-      now,
-    );
+    const violations = externalSpotsViolations(event, change, now);
     if (violations.length > 0) throw changeViolationsError(violations);
-    // The write repeats the check: a seat may have been approved meanwhile.
+    // The write repeats the checks: a seat may have been approved, or the
+    // groups changed by another organizer, meanwhile.
     const result = await this.eventRepository.updateExternalOccupiedSpots(
       id,
-      externalOccupiedSpots,
+      change,
       now,
     );
     if (!result.ok) throw changeViolationsError([result.violation]);
@@ -398,7 +416,7 @@ export class EventsService {
     return result.event;
   }
 
-  // #232: called after a change of the seats is saved, wherever it happened
+  // Called after a change of the seats is saved, wherever it happened
   // (a seat given back, a larger maximum, fewer seats taken outside the app,
   // a seat cancelled by a block). When the event went from full to having a
   // free seat, everyone watching it hears so, all at once: only while it is
@@ -449,8 +467,8 @@ export class EventsService {
     }
   }
 
-  // #232: the checks of `getVisibleEventSeatFacts` for facts already loaded:
-  // nobody blocked from an organizer (#239), and a group-only event only for
+  // The checks of `getVisibleEventSeatFacts` for facts already loaded:
+  // nobody blocked from an organizer, and a group-only event only for
   // those `canSeeEvent` lets in.
   private async mayStillSee(
     facts: EventFacts,
@@ -465,18 +483,22 @@ export class EventsService {
     return this.canSee(facts, userId);
   }
 
-  // The whole event for any of its organizers (F-05.6 participants page, the
+  // The whole event for any of its organizers (the participants page, the
   // edit form); to anyone else it does not exist.
   async getManagedEvent(user: Identity, id: string): Promise<Event> {
     await this.getOrganizedEvent(id, user);
     return this.getEvent(id);
   }
 
-  // The event for its organizer to read or change; anyone else is refused.
-  async getEventOfOrganizer(user: Identity, id: string): Promise<Event> {
-    const event = await this.getEvent(id);
+  // ADR-0005: the whole event for what only its main organizer does (cancel,
+  // top, promote). Anyone who does not organize it gets the same 404 as for a
+  // missing event; a co-organizer, who sees the event anyway, is refused.
+  async getEventOfMainOrganizer(user: Identity, id: string): Promise<Event> {
+    const event = await this.getManagedEvent(user, id);
     if (event.organizerId !== user.id) {
-      throw new ForbiddenException('Only the organizer can manage the event');
+      throw apiError(HttpStatus.FORBIDDEN, ['NOT_MAIN_ORGANIZER'], {
+        message: 'Only the main organizer can do this',
+      });
     }
     return event;
   }
@@ -487,8 +509,33 @@ export class EventsService {
     return event;
   }
 
-  // #215: the ids of the landing rows, one list per selection and in its
-  // order, without the events of people blocked from the viewer (#239). A row
+  // The photo is stored as the server decoded and wrote it, not as the
+  // client sent it; an id of one of the app's covers passes as it is. The
+  // photo the event already has is left alone: the edit form sends it back
+  // with every change, and writing it again would wear it down each time.
+  private async withNormalizedImage<T extends { imageUrl?: string | null }>(
+    data: T,
+    current: string | null = null,
+  ): Promise<T> {
+    if (!data.imageUrl || data.imageUrl === current) return data;
+    const result = await normalizeImage(
+      data.imageUrl,
+      COVER_MAX_SIDE_PX,
+      EVENT_IMAGE_MAX_BYTES,
+    );
+    if (!result.ok) {
+      throw apiError(HttpStatus.BAD_REQUEST, [result.violation], {
+        message:
+          result.violation === 'IMAGE_TOO_LARGE'
+            ? 'The photo is too large'
+            : 'The photo is not a valid WebP image',
+      });
+    }
+    return { ...data, imageUrl: result.image };
+  }
+
+  // The ids of the landing rows, one list per selection and in its
+  // order, without the events of people blocked from the viewer. A row
   // whose query fails is null, so the others still show.
   async getLandingEventIds(
     selections: LandingEventSelection[],
@@ -500,12 +547,18 @@ export class EventsService {
       selections.map((selection) =>
         this.eventRepository
           .getLandingEventIds(now, selection, hidden, viewer?.id)
-          .catch((): null => null),
+          .catch((error: unknown) => {
+            this.logger.error(
+              `Landing row (order ${selection.order}) failed`,
+              error instanceof Error ? error.stack : String(error),
+            );
+            return null;
+          }),
       ),
     );
   }
 
-  // #215: the cities a visitor may pick for "near", most events first.
+  // The cities a visitor may pick for "near", most events first.
   async getLandingCities(
     limit: number,
     viewer?: Identity,
@@ -518,7 +571,7 @@ export class EventsService {
     );
   }
 
-  // #215: what the person already is on these events.
+  // What the person already is on these events.
   getViewerStates(
     eventIds: string[],
     userId: string,
@@ -526,7 +579,7 @@ export class EventsService {
     return this.eventRepository.getViewerStates(eventIds, userId);
   }
 
-  // #215: which of the people organize these events or hold a seat on them.
+  // Which of the people organize these events or hold a seat on them.
   // Whose name may be shown is the caller's business.
   getAttendees(
     eventIds: string[],
@@ -535,22 +588,24 @@ export class EventsService {
     return this.eventRepository.getAttendees(eventIds, userIds);
   }
 
-  // #215: the main organizer of each event, for their score.
+  // The main organizer of each event, for their score.
   getOrganizerIds(eventIds: string[]): Promise<Map<string, string>> {
     return this.eventRepository.getOrganizerIds(eventIds);
   }
 
-  // #239: without the events of people blocked from the one asking.
+  // Without the events of people blocked from the one asking.
   async getUpcomingPublicEvents(
     page: Page,
     filter: EventListFilter = { activityIds: [] },
     now: Date = new Date(),
     viewer?: Identity,
   ): Promise<EventListPage> {
-    if (eventListFilterViolations(filter).length > 0) {
-      throw new BadRequestException(
-        'A range must not start after it ends (dateFrom/dateTo, priceFrom/priceTo, durationHoursFrom/durationHoursTo, capacityFrom/capacityTo)',
-      );
+    const filterViolations = eventListFilterViolations(filter);
+    if (filterViolations.length > 0) {
+      throw apiError(HttpStatus.BAD_REQUEST, filterViolations, {
+        message:
+          'A range must not start after it ends (dateFrom/dateTo, priceFrom/priceTo, durationHoursFrom/durationHoursTo, capacityFrom/capacityTo)',
+      });
     }
     return this.eventRepository.getUpcomingPublicEvents(now, page, {
       ...filter,
@@ -561,7 +616,7 @@ export class EventsService {
   // Events like the one in the detail. Whoever may open the detail gets it
   // (a 404 otherwise, the same as the detail); what is offered is only what the
   // public list would show them: public, upcoming, with a free seat, and not
-  // of someone blocked from them (#239).
+  // of someone blocked from them.
   async getSimilarEvents(
     id: string,
     viewer?: Identity,
@@ -576,7 +631,7 @@ export class EventsService {
     );
   }
 
-  // F-06.5: the exact address and the contacts, for the organizers and the
+  // The exact address and the contacts, for the organizers and the
   // people holding a seat. Everyone else is told no, never the data.
   async getParticipantInfo(
     user: Identity,
@@ -587,12 +642,14 @@ export class EventsService {
     // Only while the event is on: a cancelled or finished one keeps its
     // address and contacts to itself.
     if (facts.status !== 'PUBLISHED' || facts.endAt.getTime() <= Date.now()) {
-      throw new ForbiddenException('The event is no longer on');
+      throw apiError(HttpStatus.FORBIDDEN, ['EVENT_NOT_ON'], {
+        message: 'The event is no longer on',
+      });
     }
     if (!facts.hasSeat && !isOrganizerOf(facts, user.id)) {
-      throw new ForbiddenException(
-        'Only the organizer and approved participants can see this',
-      );
+      throw apiError(HttpStatus.FORBIDDEN, ['NOT_PARTICIPANT'], {
+        message: 'Only the organizer and approved participants can see this',
+      });
     }
     const info = await this.eventRepository.getParticipantInfo(id);
     if (!info) throw new NotFoundException('Event not found');
@@ -600,7 +657,7 @@ export class EventsService {
   }
 
   // The detail: what a visitor may see, nothing of the organizer's private
-  // data. A group-only (F-07.2) or a private event (#301, also with its
+  // data. A group-only or a private event (also with its
   // `invite`) only for those `canSeeEvent` lets in; to anyone else it does not
   // exist. One an administrator hid exists only for its organizers, who also
   // see why (ADR-0022).
@@ -613,7 +670,7 @@ export class EventsService {
     return (await this.loadVisibleEvent(id, viewer, invite, now)).event;
   }
 
-  // #240, ADR-0023: who organizes an event the viewer may report, which is
+  // ADR-0023: who organizes an event the viewer may report, which is
   // any event whose detail they may open. Anything else does not exist for
   // them, the same 404 as the detail.
   async getVisibleEventOrganizerIds(
@@ -653,7 +710,7 @@ export class EventsService {
       }
     }
     if (!event) throw notFound();
-    // #239: an event of someone blocked from the viewer does not exist.
+    // An event of someone blocked from the viewer does not exist.
     if (viewer) {
       const hidden = await this.blocks.hiddenFor(viewer.id);
       if (hidden.length > 0) {
@@ -672,8 +729,8 @@ export class EventsService {
     return { event, loadFacts };
   }
 
-  // F-06.1: null when there is no such event this person may see, also with
-  // the invite link they came with (#301).
+  // Null when there is no such event this person may see, also with
+  // the invite link they came with.
   async getVisibleEventSeatFacts(
     id: string,
     userId: string,
@@ -685,7 +742,7 @@ export class EventsService {
       userId,
     );
     if (!facts) return null;
-    // #239: no request to, nor seat on, an event of someone blocked from them.
+    // No request to, nor seat on, an event of someone blocked from them.
     const hidden = await this.blocks.hiddenFor(userId);
     if (
       facts.organizerIds.some((organizerId) => hidden.includes(organizerId))
@@ -695,7 +752,7 @@ export class EventsService {
     return (await this.canSee(facts, userId, invite, now)) ? facts : null;
   }
 
-  // F-07.2: the events of a group on its page. Everyone who may see the group
+  // The events of a group on its page. Everyone who may see the group
   // gets its upcoming public events (visibility matrix); its members also the
   // group-only ones and the past ones. Anyone else gets the public events of a
   // group that lets anyone in, and of the past the public ones and only the
@@ -714,7 +771,7 @@ export class EventsService {
     const hiddenOrganizerIds = await this.blocks.hiddenFor(viewer?.id);
     if (!role) {
       // Throws "not found" for a group that has no public page, and for
-      // one whose owner is blocked from the viewer (#239).
+      // one whose owner is blocked from the viewer.
       const group = await this.groupsService.assertPublicGroup(groupId, viewer);
       if (group.approvalMode === 'APPROVAL') {
         // A group that decides on requests shows what is coming, and what has
@@ -733,7 +790,7 @@ export class EventsService {
       }
       if (period === 'past') {
         // The past of a public group: its public events in full, the
-        // group-only ones as a count, so the page can blur them (#269).
+        // group-only ones as a count, so the page can blur them.
         const [page, hiddenCount] = await Promise.all([
           this.eventRepository.getGroupEvents(
             groupId,
@@ -794,8 +851,8 @@ export class EventsService {
     });
   }
 
-  // The event for its organizers' own tools (requests F-05.7, participants
-  // F-05.6, editing F-05.10, attendance F-05.11, waitlist F-05.9). To anyone
+  // The event for its organizers' own tools (requests, participants,
+  // editing, attendance, waitlist). To anyone
   // else it does not exist: the same 404 as a missing event, never a 403, so
   // nobody learns that the event, or what it holds, is there.
   async getOrganizedEvent(
@@ -809,20 +866,23 @@ export class EventsService {
     return event;
   }
 
-  // #238: the administration sees every event (visibility matrix: Superadmin).
+  // The administration sees every event (visibility matrix: Superadmin).
   async listEventsForAdministration(
     query: AdminListQuery,
   ): Promise<AdminPage<AdminEventListItem>> {
     return this.eventRepository.listForAdministration(query);
   }
 
-  async getEventForAdministration(id: string): Promise<AdminEventDetail> {
-    const detail = await this.eventRepository.getAdministrationDetail(id);
+  async getEventForAdministration(
+    id: string,
+    now: Date = new Date(),
+  ): Promise<AdminEventDetail> {
+    const detail = await this.eventRepository.getAdministrationDetail(id, now);
     if (!detail) throw new NotFoundException('Event not found');
     return detail;
   }
 
-  // #239, ADR-0022: an administrator hides an event (with a reason) or brings
+  // ADR-0022: an administrator hides an event (with a reason) or brings
   // it back; the audit log records it with the change. Who expects the event
   // hears about it, unless it is over or was called off.
   async moderateEvent(
@@ -855,7 +915,7 @@ export class EventsService {
           : ['EVENT_NOT_HIDDEN'],
       );
     }
-    // #300: for the people invited to it, the event does not exist any more.
+    // For the people invited to it, the event does not exist any more.
     if (moderation.kind === 'HIDE') {
       await this.notificationsService.withdrawEventPromotion(changed, {
         isEventGone: true,
@@ -879,7 +939,7 @@ export class EventsService {
     return this.getEventForAdministration(id);
   }
 
-  // #238: the events of a person, for the user detail in the administration.
+  // The events of a person, for the user detail in the administration.
   getUserEventsForAdministration(userId: string): Promise<AdminUserEvents> {
     return this.eventRepository.getUserEventsForAdministration(userId);
   }

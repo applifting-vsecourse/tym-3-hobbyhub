@@ -64,7 +64,7 @@ type ReportSheetProps = {
 }
 
 /**
- * #240, ADR-0023: the reason and what happened, for the administrators only.
+ * ADR-0023: the reason and what happened, for the administrators only.
  * A report of a person also asks for the two to be blocked from each other.
  */
 export function ReportSheet({

@@ -7,19 +7,21 @@ import {
   GroupMember,
   GroupRole,
   NEARBY_GROUPS_LIMIT,
+  SIMILAR_GROUPS_LIMIT,
 } from '@/modules/group/domain/group';
 import { GroupRepository } from '@/modules/group/repositories/group.repository';
 import { Identity } from '@/shared/auth/domain/identity';
 import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   NotFoundException,
 } from '@nestjs/common';
 import { mock, MockProxy } from 'jest-mock-extended';
 import { GroupsService } from './groups.service';
 
-// #239: nobody is blocked here; blocks have tests of their own.
+// Nobody is blocked here; blocks have tests of their own.
 const noBlocks = (): MockProxy<UserBlockVisibility> => {
   const blocks = mock<UserBlockVisibility>();
   blocks.hiddenFor.mockResolvedValue([]);
@@ -68,6 +70,7 @@ describe('GroupsService', () => {
     isActivityAvailable = true,
   ): { repository: MockProxy<GroupRepository>; service: GroupsService } => {
     const repository = mock<GroupRepository>();
+    repository.removeMember.mockResolvedValue(true);
     const activities = mock<ActivitiesService>();
     activities.isAvailable.mockResolvedValue(isActivityAvailable);
     const friendship = mock<FriendshipService>();
@@ -161,7 +164,7 @@ describe('GroupsService', () => {
     await expect(service.getPublicGroup('g1')).resolves.toBe(group);
   });
 
-  // #239: a group's next event is not shown when the one who runs it is
+  // A group's next event is not shown when the one who runs it is
   // blocked from the viewer, so the repository is told who to leave out.
   it('leaves the events of blocked people out of the group it shows', async () => {
     const repository = mock<GroupRepository>();
@@ -289,7 +292,7 @@ describe('GroupsService', () => {
     });
   });
 
-  describe('managing a group (F-07.3)', () => {
+  describe('managing a group', () => {
     const user = { id: 'u1', emailVerified: true } as Identity;
 
     it.each(['OWNER', 'ADMIN'] as const)(
@@ -331,7 +334,7 @@ describe('GroupsService', () => {
       await expect(service.listMembers('g1', user)).resolves.toEqual([]);
     });
 
-    // #225: the list says where the viewer stands with each member.
+    // The list says where the viewer stands with each member.
     it("gives each member the viewer's friendship to them", async () => {
       const { repository, service } = setup();
       repository.getMemberRole.mockResolvedValue('MEMBER');
@@ -353,7 +356,7 @@ describe('GroupsService', () => {
     });
   });
 
-  describe('member management (F-07.3b)', () => {
+  describe('member management', () => {
     const user = { id: 'me', emailVerified: true } as Identity;
     const roles = (
       actor: GroupRole | null,
@@ -369,7 +372,11 @@ describe('GroupsService', () => {
 
       await service.removeMember('g1', user, 'other');
 
-      expect(repository.removeMember).toHaveBeenCalledWith('g1', 'other');
+      expect(repository.removeMember).toHaveBeenCalledWith(
+        'g1',
+        'other',
+        'MEMBER',
+      );
     });
 
     it('refuses an admin removing another admin', async () => {
@@ -430,6 +437,7 @@ describe('GroupsService', () => {
         'g1',
         'other',
         'ADMIN',
+        'MEMBER',
       );
     });
 
@@ -443,14 +451,51 @@ describe('GroupsService', () => {
       expect(repository.setMemberRole).not.toHaveBeenCalled();
     });
 
-    it('reports a member removed after the check as not found', async () => {
+    it('reports a role that changed after the check as a conflict', async () => {
       const { repository, service } = setup();
       repository.getMemberRole.mockImplementation(roles('OWNER', 'MEMBER'));
       repository.setMemberRole.mockResolvedValue(null);
 
       await expect(
         service.changeMemberRole('g1', user, 'other', 'ADMIN'),
+      ).rejects.toBeInstanceOf(ConflictException);
+    });
+
+    // Two admins remove the same member: the second finds the job done.
+    it('treats removing a member who is already gone as done', async () => {
+      const { repository, service } = setup();
+      repository.getMemberRole
+        .mockResolvedValueOnce('ADMIN')
+        .mockResolvedValueOnce('MEMBER')
+        .mockResolvedValueOnce(null);
+      repository.removeMember.mockResolvedValue(false);
+
+      await expect(
+        service.removeMember('g1', user, 'other'),
+      ).resolves.toBeUndefined();
+    });
+
+    it('reports a member who left during a role change as not found', async () => {
+      const { repository, service } = setup();
+      repository.getMemberRole
+        .mockResolvedValueOnce('OWNER')
+        .mockResolvedValueOnce('MEMBER')
+        .mockResolvedValueOnce(null);
+      repository.setMemberRole.mockResolvedValue(null);
+
+      await expect(
+        service.changeMemberRole('g1', user, 'other', 'ADMIN'),
       ).rejects.toBeInstanceOf(NotFoundException);
+    });
+
+    it('reports a removal that matched nobody as a conflict', async () => {
+      const { repository, service } = setup();
+      repository.getMemberRole.mockImplementation(roles('ADMIN', 'MEMBER'));
+      repository.removeMember.mockResolvedValue(false);
+
+      await expect(
+        service.removeMember('g1', user, 'other'),
+      ).rejects.toBeInstanceOf(ConflictException);
     });
 
     it('reports a new owner who left after the check as not found', async () => {
@@ -504,7 +549,9 @@ describe('GroupsService', () => {
 
     await service.leaveGroup('g1', 'u1');
 
-    expect(repository.removeMember).toHaveBeenCalledWith('g1', 'u1');
+    expect(repository.removeMember).toHaveBeenCalledWith('g1', 'u1', {
+      not: 'OWNER',
+    });
   });
 
   it('lets an admin leave too', async () => {
@@ -513,7 +560,29 @@ describe('GroupsService', () => {
 
     await service.leaveGroup('g1', 'u1');
 
-    expect(repository.removeMember).toHaveBeenCalledWith('g1', 'u1');
+    expect(repository.removeMember).toHaveBeenCalledWith('g1', 'u1', {
+      not: 'OWNER',
+    });
+  });
+
+  it('treats a second leave of the same group as done', async () => {
+    const { repository, service } = setup();
+    repository.getMemberRole
+      .mockResolvedValueOnce('MEMBER')
+      .mockResolvedValueOnce(null);
+    repository.removeMember.mockResolvedValue(false);
+
+    await expect(service.leaveGroup('g1', 'u1')).resolves.toBeUndefined();
+  });
+
+  it('reports a leave that matched nobody as a conflict', async () => {
+    const { repository, service } = setup();
+    repository.getMemberRole.mockResolvedValue('MEMBER');
+    repository.removeMember.mockResolvedValue(false);
+
+    await expect(service.leaveGroup('g1', 'u1')).rejects.toBeInstanceOf(
+      ConflictException,
+    );
   });
 
   it('keeps the owner in the group', async () => {
@@ -534,6 +603,63 @@ describe('GroupsService', () => {
       NotFoundException,
     );
     expect(repository.removeMember).not.toHaveBeenCalled();
+  });
+
+  describe('similar groups', () => {
+    const user = { id: 'u1', emailVerified: true } as Identity;
+    const now = new Date('2030-01-10T12:00:00Z');
+
+    it('orders by where the signed-in user is now', async () => {
+      const { repository, service } = setup();
+      const similar = [aGroup({ id: 'g2' })];
+      const position = { latitude: 50.08, longitude: 14.42 };
+      repository.getGroupAccess.mockResolvedValue(aGroup());
+      repository.getUserPosition.mockResolvedValue(position);
+      repository.listSimilarGroups.mockResolvedValue(similar);
+
+      await expect(service.listSimilarGroups('g1', user, now)).resolves.toBe(
+        similar,
+      );
+      expect(repository.getUserPosition).toHaveBeenCalledWith('u1', now);
+      expect(repository.listSimilarGroups).toHaveBeenCalledWith(
+        'g1',
+        'u1',
+        position,
+        SIMILAR_GROUPS_LIMIT,
+        [],
+      );
+    });
+
+    it('has no place to order by for a visitor', async () => {
+      const { repository, service } = setup();
+      repository.getGroupAccess.mockResolvedValue(aGroup());
+      repository.listSimilarGroups.mockResolvedValue([]);
+
+      await expect(
+        service.listSimilarGroups('g1', undefined, now),
+      ).resolves.toEqual([]);
+      expect(repository.getUserPosition).not.toHaveBeenCalled();
+      expect(repository.listSimilarGroups).toHaveBeenCalledWith(
+        'g1',
+        undefined,
+        null,
+        SIMILAR_GROUPS_LIMIT,
+        [],
+      );
+    });
+
+    it.each([
+      ['missing', null],
+      ['cancelled', aGroup({ status: 'CANCELLED' })],
+    ])('is not found for a %s group', async (_, group) => {
+      const { repository, service } = setup();
+      repository.getGroupAccess.mockResolvedValue(group);
+
+      await expect(
+        service.listSimilarGroups('g1', user, now),
+      ).rejects.toBeInstanceOf(NotFoundException);
+      expect(repository.listSimilarGroups).not.toHaveBeenCalled();
+    });
   });
 
   describe('nearby groups', () => {
@@ -629,7 +755,7 @@ describe('GroupsService', () => {
     );
   });
 
-  // #238: private and cancelled groups too.
+  // Private and cancelled groups too.
   describe('getGroupForAdministration', () => {
     it('returns a private group with its members', async () => {
       const { repository, service } = setup();

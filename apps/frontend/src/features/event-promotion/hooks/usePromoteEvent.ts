@@ -4,7 +4,7 @@ import { eventPromotionKeys } from "@/features/event-promotion/api/eventPromotio
 import { promoteEvent } from "@/features/event-promotion/api/eventPromotionRequests"
 
 /**
- * #300: promotes the event. The limit is shared by all the organizer's events,
+ * Promotes the event. The limit is shared by all the organizer's events,
  * so every promotion state is out of date afterwards; after a refusal the
  * fresh one says why.
  */

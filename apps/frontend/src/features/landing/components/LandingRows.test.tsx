@@ -24,6 +24,8 @@ const anEvent = (id: string, override: Partial<LandingEvent> = {}): LandingEvent
   maxParticipants: 6,
   takenCount: 3,
   organizerName: "hokejka_tom",
+  isPromoted: false,
+  isTopped: false,
   viewerState: null,
   friends: [],
   organizerScore: null,
@@ -85,7 +87,7 @@ const render = (
 const headings = () =>
   screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent)
 
-describe("LandingRows (#215)", () => {
+describe("LandingRows", () => {
   it("puts How it works after Top akce and the invitation to groups after Trendy skupiny", async () => {
     await render(
       landing([row("lastMinute"), row("top"), row("near"), trending, row("today"), row("weekend")]),

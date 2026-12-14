@@ -1,8 +1,9 @@
-import { api, HTTPError } from "@/lib/api-client"
+import { api } from "@/lib/api-client"
+import { refusalOf } from "@/lib/apiError"
 
 import {
-  ratingRefusalSchema,
   ratingSchema,
+  ratingViolationSchema,
   type Rating,
   type RatingInput,
   type RatingViolation,
@@ -20,21 +21,18 @@ async function submit(path: string, { stars, comment }: RatingInput): Promise<Ra
   try {
     return ratingSchema.parse(await api.post(path, { json: { stars, comment } }).json())
   } catch (error) {
-    // ky has already read the body into `error.data`.
-    if (error instanceof HTTPError && error.response.status === 400) {
-      const refusal = ratingRefusalSchema.safeParse(error.data)
-      if (refusal.success) throw new RatingRefusedError(refusal.data.violations)
-    }
+    const violations = refusalOf(error, ratingViolationSchema)
+    if (violations) throw new RatingRefusedError(violations)
     throw error
   }
 }
 
-/** A participant rates the main organizer (#234). Final once sent. */
+/** A participant rates the main organizer. Final once sent. */
 export function rateOrganizer(eventId: string, input: RatingInput) {
   return submit(`events/${eventId}/ratings/organizer`, input)
 }
 
-/** The main organizer rates one participant (#235). Final once sent. */
+/** The main organizer rates one participant. Final once sent. */
 export function rateParticipant(eventId: string, participantId: string, input: RatingInput) {
   return submit(`events/${eventId}/ratings/participants/${participantId}`, input)
 }

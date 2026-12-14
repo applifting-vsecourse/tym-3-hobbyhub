@@ -29,7 +29,7 @@ import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { mock, MockProxy } from 'jest-mock-extended';
 import { UserBlockVisibility } from './user-block-visibility';
 
-// #239, ADR-0022: someone blocked from the viewer does not exist for them,
+// ADR-0022: someone blocked from the viewer does not exist for them,
 // in every place that shows people or what they made. Each test blocks
 // "blocked" from "viewer" and checks that the place answers as if the
 // content were not there.
@@ -54,7 +54,7 @@ const blockedFromViewer = (): MockProxy<UserBlockVisibility> => {
   return blocks;
 };
 
-describe('blocks between two people (#239)', () => {
+describe('blocks between two people', () => {
   describe('events', () => {
     const setup = (): {
       repository: MockProxy<EventRepository>;
@@ -144,6 +144,7 @@ describe('blocks between two people (#239)', () => {
         blockedFromViewer(),
         mock<RatingsService>(),
         mock<FriendEventsService>(),
+        mock<PremiumStatus>(),
       );
 
       await expect(
@@ -242,9 +243,9 @@ describe('blocks between two people (#239)', () => {
   });
 });
 
-// #65, ADR-0031: "viewer" blocked "blocked" themselves. The blocked one
+// ADR-0031: "viewer" blocked "blocked" themselves. The blocked one
 // still exists for the viewer, but the viewer sends them no requests.
-describe('a block by a user (#65)', () => {
+describe('a block by a user', () => {
   const viewerBlocked = (): MockProxy<UserBlockVisibility> => {
     const blocks = mock<UserBlockVisibility>();
     blocks.hiddenFor.mockResolvedValue([]);
@@ -286,6 +287,7 @@ describe('a block by a user (#65)', () => {
       events,
       notifications,
       viewerBlocked(),
+      mock<PremiumStatus>(),
     );
 
     await expect(

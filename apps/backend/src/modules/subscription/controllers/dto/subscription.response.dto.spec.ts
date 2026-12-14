@@ -1,6 +1,6 @@
 import { SubscriptionResponseDto } from './subscription.response.dto';
 
-// #297, ADR-0032, visibility matrix: the saved card never leaves the backend.
+// ADR-0032: visibility matrix: the saved card never leaves the backend.
 
 describe('SubscriptionResponseDto', () => {
   it('leaves out the saved card', () => {
@@ -15,6 +15,7 @@ describe('SubscriptionResponseDto', () => {
         paymentMethodId: 'mock_pm_ok_secret',
         paymentMethodLast4: '4242',
       },
+      teaserHiddenUntil: null,
     });
 
     expect(JSON.stringify(dto)).not.toContain('mock_pm_ok_secret');
@@ -32,6 +33,7 @@ describe('SubscriptionResponseDto', () => {
       SubscriptionResponseDto.fromDomain({
         isPremium: false,
         subscription: null,
+        teaserHiddenUntil: null,
       }),
     ).toEqual({
       isPremium: false,
@@ -41,6 +43,19 @@ describe('SubscriptionResponseDto', () => {
       cancelAtPeriodEnd: false,
       cardLast4: null,
       price: { amount: 9900, currency: 'CZK' },
+      teaserHiddenUntil: null,
     });
+  });
+
+  // ADR-0041: the week the closed offer of premium stays away.
+  it('says until when the closed offer stays hidden', () => {
+    const until = new Date('2030-01-22T12:00:00Z');
+    expect(
+      SubscriptionResponseDto.fromDomain({
+        isPremium: false,
+        subscription: null,
+        teaserHiddenUntil: until,
+      }),
+    ).toMatchObject({ teaserHiddenUntil: until });
   });
 });

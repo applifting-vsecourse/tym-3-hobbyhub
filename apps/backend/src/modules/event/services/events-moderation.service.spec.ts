@@ -16,7 +16,7 @@ import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { mock, MockProxy } from 'jest-mock-extended';
 import { EventsService } from './events.service';
 
-// #239: nobody is blocked here; blocks have tests of their own.
+// Nobody is blocked here; blocks have tests of their own.
 const noBlocks = (): MockProxy<UserBlockVisibility> => {
   const blocks = mock<UserBlockVisibility>();
   blocks.hiddenFor.mockResolvedValue([]);
@@ -24,7 +24,7 @@ const noBlocks = (): MockProxy<UserBlockVisibility> => {
   return blocks;
 };
 
-// #239, ADR-0022: an administrator hides an event and brings it back.
+// ADR-0022: an administrator hides an event and brings it back.
 
 const NOW = new Date('2030-01-01T12:00:00Z');
 const admin = { id: 'admin1' };
@@ -47,7 +47,7 @@ const audience = {
   organizerIds: ['organizer', 'co-organizer'],
 };
 
-describe('EventsService – moderation (#239)', () => {
+describe('EventsService – moderation', () => {
   const setup = (
     event: Event | null = anEvent(),
   ): {
@@ -101,7 +101,7 @@ describe('EventsService – moderation (#239)', () => {
       ...audience,
       reason: REASON,
     });
-    // #300: for the people invited to it the event is gone, bell included.
+    // For the people invited to it the event is gone, bell included.
     expect(notifications.withdrawEventPromotion).toHaveBeenCalledWith(
       expect.objectContaining({ id: 'e1' }),
       { isEventGone: true },

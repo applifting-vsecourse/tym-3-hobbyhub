@@ -1,4 +1,4 @@
-// F-09.5, ADR-0018: the vocabulary of the e-mail outbox. Plain TypeScript:
+// ADR-0018: the vocabulary of the e-mail outbox. Plain TypeScript:
 // the rules for when an e-mail may go, when to try again and when to give up,
 // tested by calling them.
 
@@ -8,15 +8,17 @@ export const EMAIL_KINDS = [
   'NOTIFICATION',
   // ADR-0024: a new administrator sets their password.
   'ADMIN_INVITATION',
+  // ADR-0048: the link to join a group; the address may have no account.
+  'GROUP_INVITATION',
 ] as const;
 export type EmailKind = (typeof EMAIL_KINDS)[number];
 
 export const EMAIL_SKIP_REASONS = [
   'UNVERIFIED',
   'RECIPIENT_CAP',
-  // #300, ADR-0034: `validUntil` passed while it waited.
+  // ADR-0034: `validUntil` passed while it waited.
   'EXPIRED',
-  // #300, ADR-0034: taken back while it waited.
+  // ADR-0034: taken back while it waited.
   'WITHDRAWN',
 ] as const;
 export type EmailSkipReason = (typeof EMAIL_SKIP_REASONS)[number];
@@ -26,10 +28,20 @@ export type EmailRecipient =
   | { recipientId: string; administratorId?: never }
   | { administratorId: string; recipientId?: never };
 
+// ADR-0048: a group invitation to an address that has no account yet is
+// nobody's; the CHECK `email_delivery_one_recipient` allows it for this kind
+// only.
+type NobodysEmail = {
+  kind: 'GROUP_INVITATION';
+  recipientId?: never;
+  administratorId?: never;
+};
+
 // What the places that send an e-mail hand to the outbox: rendered already,
 // so a retry sends exactly what was meant.
-export type OutgoingEmail = EmailRecipient & {
-  kind: EmailKind;
+export type OutgoingEmail = (
+  (EmailRecipient & { kind: EmailKind }) | NobodysEmail
+) & {
   // Goes first, and may use the reserve of the daily budget.
   critical: boolean;
   to: string;
@@ -40,7 +52,7 @@ export type OutgoingEmail = EmailRecipient & {
   notificationId?: string;
   // Recorded, never sent.
   skipReason?: EmailSkipReason;
-  // #300: worth nothing from this moment on; still waiting then, it is
+  // Worth nothing from this moment on; still waiting then, it is
   // skipped instead of sent.
   validUntil?: Date;
 };
@@ -49,7 +61,8 @@ export type OutgoingEmail = EmailRecipient & {
 export type DueEmail = {
   id: string;
   critical: boolean;
-  // Null for an administrator's e-mail, which the per-recipient cap skips.
+  // Null for an administrator's e-mail, or a group invitation to an address
+  // with no account: the per-recipient cap skips both.
   recipientId: string | null;
   to: string;
   subject: string;
@@ -58,7 +71,7 @@ export type DueEmail = {
   validUntil: Date | null;
 };
 
-/** #300: too late to be of use, whatever it waited for. */
+/** Too late to be of use, whatever it waited for. */
 export const isExpired = (
   email: Pick<DueEmail, 'validUntil'>,
   now: Date,

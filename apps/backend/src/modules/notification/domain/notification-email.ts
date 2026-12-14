@@ -4,21 +4,21 @@ import {
   NotificationType,
 } from '@/modules/notification/domain/notification';
 
-// F-09.5, ADR-0018: what the e-mail of a notification says. The visibility
+// ADR-0018: what the e-mail of a notification says. The visibility
 // matrix (docs/visibility-matrix/README.md, "Notifikace a e-mail nesou jen
 // důvod a odkaz") keeps it to the reason and a link: an e-mail lives outside
 // the login, can be forwarded and nobody can take it back. So it names no
 // person and no event or group, not even a public one: the e-mail cannot
 // know whether it stays public. The detail is behind the button, where the
 // matrix applies. Czech only for now. The one exception is EVENT_PROMOTED
-// (#300, ADR-0034): a paid invitation to a public event names the event, its
+// (ADR-0034): a paid invitation to a public event names the event, its
 // activity, time and city, and says that it is paid for.
 
 export type NotificationForEmail = Notification & {
   recipient: {
     email: string;
     emailVerified: boolean;
-    // F-04.3: the types the recipient switched off for e-mail. The bell
+    // The types the recipient switched off for e-mail. The bell
     // shows them all the same (ADR-0015).
     disabledNotifications: readonly NotificationType[];
   };
@@ -32,14 +32,14 @@ export type NotificationEmailContent = {
   // Where the button leads in the frontend, the same page as the bell's link.
   path: string;
   critical: boolean;
-  // #300: an invitation is worth nothing once the event has started.
+  // An invitation is worth nothing once the event has started.
   validUntil?: Date;
 };
 
 // Someone who goes would come for nothing without these, so they go first
-// and may use the reserve of the daily budget. A reminder (#233) is worth
+// and may use the reserve of the daily budget. A reminder is worth
 // nothing once it is late, so it goes first too (ADR-0021). So does a free
-// seat (#232): it goes to whoever signs up first, so a late e-mail is a seat
+// seat: it goes to whoever signs up first, so a late e-mail is a seat
 // already taken (ADR-0030, dodatek).
 export const CRITICAL_NOTIFICATION_TYPES: readonly NotificationType[] = [
   'EVENT_CHANGED',
@@ -80,7 +80,7 @@ const startFormat = new Intl.DateTimeFormat('cs-CZ', {
   timeZone: 'Europe/Prague',
 });
 
-// #300, ADR-0034: the paid invitation. Neither the organizer's name nor more
+// ADR-0034: the paid invitation. Neither the organizer's name nor more
 // of the address than the city; "Propagovaná akce" is the label the matrix
 // asks for. The title is one line, as the subject must be.
 const promotionDraft = (
@@ -142,7 +142,7 @@ const eventDraft = (
         path: eventPath,
       };
     }
-    // #233: no title, time or place; they are behind the button. Nor "zítra"
+    // No title, time or place; they are behind the button. Nor "zítra"
     // or "za 2 hodiny": a late reminder may go after an outage, and the
     // e-mail may be read later still (ADR-0021).
     case 'EVENT_REMINDER':
@@ -152,7 +152,7 @@ const eventDraft = (
         buttonLabel: 'Zobrazit akci',
         path: eventPath,
       };
-    // #233: the organizers; how full it is stays in the app, like the names.
+    // The organizers; how full it is stays in the app, like the names.
     case 'HOSTED_EVENT_REMINDER':
       return {
         heading: 'Tvoje akce se blíží',
@@ -160,7 +160,7 @@ const eventDraft = (
         buttonLabel: 'Zobrazit účastníky',
         path: `${eventPath}/participants?tab=participants`,
       };
-    // #236, ADR-0027: no title and no date; the deadline is behind the
+    // ADR-0027: no title and no date; the deadline is behind the
     // button, and the e-mail may be read later than it went out.
     case 'RATING_PROMPT':
       return payload.prompt === 'LAST_CALL'
@@ -197,7 +197,7 @@ const eventDraft = (
         buttonLabel: 'Zobrazit akci',
         path: eventPath,
       };
-    // #239, ADR-0022: the organizers' copy carries the reason (not in the
+    // ADR-0022: the organizers' copy carries the reason (not in the
     // e-mail, only behind the button); the others' copy does not, and their
     // button leads to their own events, since the event does not exist for
     // them any more.
@@ -222,7 +222,7 @@ const eventDraft = (
         buttonLabel: 'Zobrazit akci',
         path: eventPath,
       };
-    // F-09.2 (#58): to every organizer. The participant's words stay out like
+    // To every organizer. The participant's words stay out like
     // their name: the organizers read both on the participants page, under
     // "Odhlášení", which the event detail links to.
     case 'PARTICIPANT_CANCELLED':
@@ -232,7 +232,7 @@ const eventDraft = (
         buttonLabel: 'Zobrazit akci',
         path: eventPath,
       };
-    // #232: to the people watching the full event. No title and no count of
+    // To the people watching the full event. No title and no count of
     // seats; whether one is still free is behind the button.
     case 'SPOT_AVAILABLE':
       return {
@@ -243,6 +243,17 @@ const eventDraft = (
       };
     case 'EVENT_PROMOTED':
       return promotionDraft(notification, event);
+    // ADR-0040: an organizer's message. Neither the words, nor the
+    // event, nor who wrote: the organizer may write anything, and the e-mail
+    // lives outside the login. The bell shows it whole, so the button leads
+    // there, not to the event, which does not show it.
+    case 'EVENT_MESSAGE':
+      return {
+        heading: 'Máš novou zprávu od organizátora akce',
+        body: 'Organizátor akce, na kterou jdeš, poslal zprávu účastníkům. Co píše, uvidíš v upozorněních v aplikaci.',
+        buttonLabel: 'Zobrazit zprávu',
+        path: '/notifications',
+      };
     default:
       return null;
   }
@@ -281,7 +292,7 @@ const groupDraft = (
   }
 };
 
-// #228: a friend request. Like every e-mail it does not say who asks; the
+// A friend request. Like every e-mail it does not say who asks; the
 // name is behind the button. Its acceptance has no e-mail, only the bell.
 const friendRequestDraft = (notification: Notification): Draft | null =>
   notification.type === 'FRIEND_REQUEST'
@@ -295,9 +306,9 @@ const friendRequestDraft = (notification: Notification): Draft | null =>
 
 /**
  * The e-mail of a notification, or null when it has none: a type nothing
- * creates yet (F-05.8, F-05.9 …), or the event or group is gone.
+ * creates yet, or the event or group is gone.
  */
-// #240, ADR-0023: about neither an event nor a group. Only that the report was
+// ADR-0023: about neither an event nor a group. Only that the report was
 // dealt with: not what it was about, nor how.
 const standaloneDraft = (notification: Notification): Draft | null => {
   switch (notification.type) {
@@ -307,6 +318,37 @@ const standaloneDraft = (notification: Notification): Draft | null => {
         body: 'Děkujeme, že pomáháš udržet HobbyHub bezpečný. Správce tvoje nahlášení prošel a vyřídil.',
         buttonLabel: 'Zobrazit upozornění',
         path: '/notifications',
+      };
+    // ADR-0042: only the reason and the way to /premium: neither the
+    // amount, the card nor the period. A purchase has no e-mail: the page
+    // showed it as it happened.
+    case 'PREMIUM_RENEWED':
+      return {
+        heading: 'Předplatné HobbyHub Premium se obnovilo',
+        body: 'Zaplatili jsme další měsíc z tvojí uložené karty. Podrobnosti platby najdeš na stránce Premium.',
+        buttonLabel: 'Zobrazit Premium',
+        path: '/premium',
+      };
+    case 'PREMIUM_RENEWAL_FAILED':
+      return {
+        heading: 'Platba za HobbyHub Premium se nepovedla',
+        body: 'Další měsíc se nám nepodařilo zaplatit. Premium ti zůstane do konce zaplaceného období, pak skončí. Předplatit si ho můžeš znovu na stránce Premium.',
+        buttonLabel: 'Zobrazit Premium',
+        path: '/premium',
+      };
+    case 'PREMIUM_ENDING':
+      return {
+        heading: 'HobbyHub Premium ti brzy skončí',
+        body: 'Tvoje předplatné je zrušené, takže se další měsíc už nezaplatí. Do konce období můžeš zrušení vzít zpět na stránce Premium.',
+        buttonLabel: 'Zobrazit Premium',
+        path: '/premium',
+      };
+    case 'PREMIUM_CARD_CHANGED':
+      return {
+        heading: 'Karta pro HobbyHub Premium se změnila',
+        body: 'Další měsíce budeme strhávat z nově ověřené karty. Pokud změna nebyla od tebe, podívej se na stránku Premium a změň si heslo.',
+        buttonLabel: 'Zobrazit Premium',
+        path: '/premium',
       };
     default:
       return null;

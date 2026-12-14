@@ -16,7 +16,7 @@ export class PremiumPriceResponseDto {
   currency!: string;
 }
 
-// #297, ADR-0032: the signed-in user's own premium (visibility matrix:
+// ADR-0032: the signed-in user's own premium (visibility matrix:
 // "Předplatné premium", only the owner). The saved card never leaves the
 // backend.
 export class SubscriptionResponseDto {
@@ -55,6 +55,14 @@ export class SubscriptionResponseDto {
   @ApiProperty({ type: PremiumPriceResponseDto })
   price!: PremiumPriceResponseDto;
 
+  @ApiProperty({
+    type: Date,
+    nullable: true,
+    description:
+      'The user closed the offer of premium; it stays hidden until then. Null: it may show',
+  })
+  teaserHiddenUntil!: Date | null;
+
   static fromDomain(view: SubscriptionView): SubscriptionResponseDto {
     const { subscription } = view;
     return {
@@ -65,6 +73,7 @@ export class SubscriptionResponseDto {
       cancelAtPeriodEnd: subscription?.cancelAtPeriodEnd ?? false,
       cardLast4: subscription?.paymentMethodLast4 ?? null,
       price: { amount: PREMIUM_MONTHLY_PRICE, currency: PREMIUM_CURRENCY },
+      teaserHiddenUntil: view.teaserHiddenUntil,
     };
   }
 }

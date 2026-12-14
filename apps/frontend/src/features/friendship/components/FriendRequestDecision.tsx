@@ -29,7 +29,7 @@ type FriendRequestDecisionProps = {
 }
 
 /**
- * #228: "Přijmout" and "Zamítnout" a request someone sent me, side by side,
+ * "Přijmout" and "Zamítnout" a request someone sent me, side by side,
  * full width on phones. Rejecting asks nothing: it is silent and the person
  * may ask again. The call, its answers and what loads again afterwards are
  * shared with the bell (`useDecideFriendRequest`).

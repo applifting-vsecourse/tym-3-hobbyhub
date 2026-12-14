@@ -209,3 +209,61 @@ describe('registrationBeforeHook (sign-in with Google)', () => {
     });
   });
 });
+
+// The generic update would skip the profile's rules, e.g. set the photo
+// to a link to someone else's server (a tracking pixel for every viewer).
+describe('registrationBeforeHook (update-user)', () => {
+  const run = registrationBeforeHook as unknown as (
+    ctx: unknown,
+  ) => Promise<unknown>;
+
+  it.each([
+    ['the photo', { image: 'https://tracker.example/pixel.png' }],
+    ['the name', { name: 'x'.repeat(10_000) }],
+    ['the gender', { gender: 'MALE' }],
+    ['the language', { preferredLanguage: 'EN' }],
+    ['a field added later', { somethingNew: true }],
+    ['an empty update', {}],
+  ])('refuses changing %s', async (_name, body) => {
+    await expect(
+      run({ path: '/update-user', body, ...adapter(false) }),
+    ).rejects.toMatchObject({ body: { code: 'FIELD_NOT_ALLOWED' } });
+  });
+
+  it('leaves the other account routes alone', async () => {
+    await expect(
+      run({
+        path: '/change-password',
+        body: { currentPassword: 'a', newPassword: 'b' },
+        ...adapter(false),
+      }),
+    ).resolves.toBeUndefined();
+  });
+});
+
+// The sign-up body goes on to BetterAuth as it came, so a photo set by
+// the client would become a link to someone else's server.
+describe('registrationBeforeHook (sign-up)', () => {
+  const run = registrationBeforeHook as unknown as (
+    ctx: unknown,
+  ) => Promise<{ context: { body: Record<string, unknown> } }>;
+
+  it('creates the account without a photo, whatever the client sent', async () => {
+    const result = await run({
+      path: '/sign-up/email',
+      body: {
+        email: 'jana@example.com',
+        password: 'secret-password',
+        username: 'Jana.N',
+        gender: 'FEMALE',
+        birthYear: 1990,
+        termsAccepted: true,
+        adulthoodConfirmed: true,
+        image: 'https://tracker.example/pixel.png',
+      },
+      ...adapter(false),
+    });
+    expect(result.context.body.image).toBeNull();
+    expect(result.context.body.email).toBe('jana@example.com');
+  });
+});

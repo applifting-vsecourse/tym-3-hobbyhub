@@ -22,14 +22,16 @@ import { ReportRepository } from '@/modules/report/repositories/report.repositor
 import { AdminPage } from '@/shared/admin-auth/domain/administration';
 import { AdminIdentity } from '@/shared/admin-auth/domain/administrator';
 import { Identity } from '@/shared/auth/domain/identity';
+import { apiError } from '@/shared/http/api-error';
 import {
-  BadRequestException,
-  ConflictException,
+  HttpException,
+  HttpStatus,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 
-type Violation = ReportViolation | ReportTransitionViolation | 'CHANGED';
+type Violation =
+  ReportViolation | ReportTransitionViolation | 'CHANGED' | 'ANOTHER_OPEN';
 
 const VIOLATION_MESSAGES: Record<Violation, string> = {
   SELF: 'Nobody can report themselves',
@@ -41,27 +43,19 @@ const VIOLATION_MESSAGES: Record<Violation, string> = {
   ALREADY_ASSIGNED: 'The report is in their hands already',
   ASSIGNEE_NOT_ACTIVE: 'A report can be handed to an active administrator only',
   CHANGED: 'Someone else changed the report meanwhile; load it again',
+  ANOTHER_OPEN:
+    'The reporter has filed another open report about the same target since; handle that one',
 };
 
-// The same shape as the other modules' refusals: messages and their codes.
-const body = (
-  statusCode: number,
-  error: string,
-  violations: Violation[],
-): Record<string, unknown> => ({
-  statusCode,
-  error,
-  message: violations.map((violation) => VIOLATION_MESSAGES[violation]),
-  violations,
-});
+const refused = (violations: Violation[]): HttpException =>
+  apiError(HttpStatus.BAD_REQUEST, violations, {
+    messages: VIOLATION_MESSAGES,
+  });
 
-const refused = (violations: Violation[]): BadRequestException =>
-  new BadRequestException(body(400, 'Bad Request', violations));
+const conflict = (violations: Violation[]): HttpException =>
+  apiError(HttpStatus.CONFLICT, violations, { messages: VIOLATION_MESSAGES });
 
-const conflict = (violations: Violation[]): ConflictException =>
-  new ConflictException(body(409, 'Conflict', violations));
-
-// #240, ADR-0023: users report events and other users; the administrators
+// ADR-0023: users report events and other users; the administrators
 // work through the reports. Nobody but the administration ever learns that a
 // report exists, so nothing here tells the reported anything.
 @Injectable()
@@ -80,7 +74,7 @@ export class ReportsService {
   // -------------------------------------------------------------------------
 
   // Only what the reporter may see can be reported: anything else is the
-  // same 404 the detail gives (visibility matrix). #301: a private event also
+  // same 404 the detail gives (visibility matrix). A private event also
   // by whoever came with its invite link.
   async report(
     user: Identity,
@@ -208,12 +202,12 @@ export class ReportsService {
     const violations = reopenViolations(state);
     if (violations.length > 0) throw refused(violations);
 
-    const done = await this.repository.reopen({
+    const outcome = await this.repository.reopen({
       id,
       expected: state,
       adminId: admin.id,
     });
-    if (!done) throw conflict(['CHANGED']);
+    if (outcome !== 'REOPENED') throw conflict([outcome]);
     return this.getDetail(id);
   }
 

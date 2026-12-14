@@ -12,7 +12,7 @@ const THEMES = [
 ] as const
 
 /**
- * Vzhled (#215) — light, dark or as the system says, in the footer for
+ * Vzhled — light, dark or as the system says, in the footer for
  * everyone, a visitor included. It applies to this device only, like the
  * same choice in Nastavení.
  */
@@ -37,7 +37,7 @@ export function ThemeChoice({ className }: { className?: string }) {
         <ToggleGroupItem
           key={value}
           value={value}
-          className="h-full gap-1.5 px-3"
+          className="h-full gap-2 px-3"
         >
           <Icon
             aria-hidden

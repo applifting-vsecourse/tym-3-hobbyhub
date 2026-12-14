@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { AdministratorGuard } from '@/shared/admin-auth/guards/administrator.guard';
 import { GUARDS_METADATA, PATH_METADATA } from '@nestjs/common/constants';
 
-// #238: everything under `/api/admin/*` is for administrators only. Every
+// Everything under `/api/admin/*` is for administrators only. Every
 // controller in the codebase whose path starts with `admin` must carry
 // `AdministratorGuard` on the class, so a new admin route cannot forget it.
 const controllerFiles = (dir: string): string[] =>

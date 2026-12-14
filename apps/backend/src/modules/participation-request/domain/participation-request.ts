@@ -10,19 +10,19 @@ import { runByBlocked } from '@/modules/user-block/domain/user-block';
 export const PARTICIPATION_REQUEST_MESSAGE_MAX_LENGTH = 500;
 export const PARTICIPATION_REQUEST_DECISION_MESSAGE_MAX_LENGTH = 500;
 
-// F-06.4, ADR-0017: the participant's required words to the organizers when
+// ADR-0017: the participant's required words to the organizers when
 // cancelling a seat. Same limits as the column and CHECK constraints of
 // `participation.cancellationMessage`.
 export const PARTICIPATION_CANCELLATION_MESSAGE_MIN_LENGTH = 10;
 export const PARTICIPATION_CANCELLATION_MESSAGE_MAX_LENGTH = 500;
 
-// The organizer's list of waiting requests (F-05.7) pages like the event list.
+// The organizer's list of waiting requests pages like the event list.
 export const PENDING_REQUESTS_DEFAULT_LIMIT = 20;
 export const PENDING_REQUESTS_MAX_LIMIT = 50;
 
-// ADR-0003, ADR-0008. PENDING waits for the organizer (F-05.7); APPROVED holds
+// ADR-0003, ADR-0008. PENDING waits for the organizer; APPROVED holds
 // a seat, approved by the organizer or at once on an event with automatic
-// approval (F-05.5); WITHDRAWN was cancelled by the applicant; CLOSED ended
+// approval; WITHDRAWN was cancelled by the applicant; CLOSED ended
 // without a decision because the event was cancelled.
 export type RequestStatus =
   'PENDING' | 'APPROVED' | 'REJECTED' | 'WITHDRAWN' | 'CLOSED';
@@ -40,12 +40,12 @@ export type ParticipationRequest = {
   requestedAt: Date;
   // When it stopped being PENDING, by anyone's hand.
   decidedAt: Date | null;
-  // The organizer's optional words with an approval or a rejection (#153,
-  // ADR-0019). The applicant sees them on the event, and in the notification.
+  // The organizer's optional words with an approval or a rejection
+  // (ADR-0019). The applicant sees them on the event, and in the notification.
   decisionMessage: string | null;
 };
 
-// What the organizer sees of the person asking (F-05.7): no birth year,
+// What the organizer sees of the person asking: no birth year,
 // gender, contact or place. The request form shows the applicant exactly this.
 export type ApplicantProfile = {
   name: string;
@@ -54,7 +54,7 @@ export type ApplicantProfile = {
   hasVerifiedEmail: boolean;
 };
 
-// F-04.2: a person holding an approved seat, as the organizer's list shows it.
+// A person holding an approved seat, as the organizer's list shows it.
 
 export type PendingRequest = ParticipationRequest & {
   applicant: ApplicantProfile;
@@ -62,7 +62,7 @@ export type PendingRequest = ParticipationRequest & {
 
 export type PendingRequestPage = { items: PendingRequest[]; total: number };
 
-// F-05.6: the requests that ended without a seat, under the waiting ones on
+// The requests that ended without a seat, under the waiting ones on
 // the organizer's requests tab. WITHDRAWN are the people who took their
 // request back and asked no more. An approved request is no request to show:
 // its person is on the participants tab. CLOSED stays out: it only follows a
@@ -83,7 +83,7 @@ export type DecidedRequest = {
 
 export type DecidedRequestPage = { items: DecidedRequest[]; total: number };
 
-// F-05.6, F-06.4: the organizer's participants tab, about seats only
+// The organizer's participants tab, about seats only
 // (ADR-0003). APPROVED is everyone with a seat, through a request or added
 // without one; CANCELLED the people who gave theirs back.
 export const PARTICIPANT_STATUSES = ['APPROVED', 'CANCELLED'] as const;
@@ -103,9 +103,20 @@ export type Participant = {
   // CANCELLED only: they have asked to join again since.
   asksAgain: boolean;
   person: ApplicantProfile;
+  // ADR-0041: whether the person has premium, for the badge by their
+  // avatar. Filled in by the service; the repository does not know it.
+  isPremium: boolean;
 };
 
 export type ParticipantPage = { items: Participant[]; total: number };
+
+/** A participant as the database has them, before premium is known. */
+export type ParticipantRecord = Omit<Participant, 'isPremium'>;
+
+export type ParticipantRecordPage = {
+  items: ParticipantRecord[];
+  total: number;
+};
 
 // Why a person cannot ask to join an event now. The client shows the same
 // reasons before sending; the server is the one that counts.
@@ -119,14 +130,14 @@ export type JoinRuleViolation =
   | 'HAS_SEAT'
   | 'ALREADY_REQUESTED'
   | 'REJECTED_BEFORE'
-  // #65, ADR-0031: the applicant blocked one of the organizers, who would
+  // ADR-0031: the applicant blocked one of the organizers, who would
   // never see the request.
   | 'BLOCKED_ORGANIZER';
 
 export type EventStateViolation =
   'EVENT_CANCELLED' | 'EVENT_NOT_HELD' | 'EVENT_FINISHED' | 'EVENT_STARTED';
 
-// Why the organizer cannot decide a request now (F-05.7). APPLICANT_HAS_SEAT
+// Why the organizer cannot decide a request now. APPLICANT_HAS_SEAT
 // shows only once the seat is taken, so the repository reports it.
 export type DecisionRuleViolation =
   | EventStateViolation
@@ -137,7 +148,6 @@ export type DecisionRuleViolation =
 
 export type Decision = 'APPROVE' | 'REJECT';
 
-// F-06.4: why a participant cannot cancel their seat now.
 export type CancelRuleViolation = EventStateViolation | 'NO_SEAT';
 
 // The states the event detail tells apart, decided the same way. Null while
@@ -157,7 +167,7 @@ export const eventStateViolation = (
 
 // The request a person sees on an event: the latest one waiting or decided.
 // Withdrawn and closed requests are history and leave the person free to ask
-// again. So does a seat they cancelled (F-06.4): the approved request stays,
+// again. So does a seat they cancelled: the approved request stays,
 // and a new one asked after it is the current one (ADR-0017).
 const CURRENT_REQUEST_STATUSES: readonly RequestStatus[] = [
   'PENDING',
@@ -173,7 +183,7 @@ export const currentRequestOf = (
     .sort((a, b) => b.requestedAt.getTime() - a.requestedAt.getTime())[0] ??
   null;
 
-// F-06.1: who may ask to join, given the event and the applicant's own
+// Who may ask to join, given the event and the applicant's own
 // requests on it. A pending request takes no seat, so a full event refuses new
 // requests but keeps the ones already waiting. A rejection is final for the
 // event (ADR-0013).
@@ -182,7 +192,7 @@ export const joinRuleViolations = (
   applicantId: string,
   requests: Pick<ParticipationRequest, 'status'>[],
   now: Date,
-  // #65: the people the applicant blocked.
+  // The people the applicant blocked.
   blockedIds: string[] = [],
 ): JoinRuleViolation[] => {
   const violations: JoinRuleViolation[] = [];
@@ -211,7 +221,29 @@ export const joinRuleViolations = (
   return violations;
 };
 
-// F-05.7: whether the organizer may decide the request now. Requests are
+// ADR-0013: how long after withdrawing a request a new one on the same
+// event goes without an e-mail to the organizers. Asking, withdrawing and
+// asking again would otherwise e-mail every organizer each round, from the
+// shared daily budget of e-mails (ADR-0018).
+export const REQUEST_AGAIN_QUIET_HOURS = 6;
+const REQUEST_AGAIN_QUIET_MS = REQUEST_AGAIN_QUIET_HOURS * 60 * 60 * 1000;
+
+// Whether a new request e-mails the organizers, given the applicant's
+// earlier requests on the event. Not within the quiet hours of a withdrawal:
+// the organizers were e-mailed about the request withdrawn. The bell tells
+// them either way.
+export const emailsOrganizersOfNewRequest = (
+  requests: Pick<ParticipationRequest, 'status' | 'decidedAt'>[],
+  now: Date,
+): boolean =>
+  !requests.some(
+    (request) =>
+      request.status === 'WITHDRAWN' &&
+      request.decidedAt !== null &&
+      now.getTime() - request.decidedAt.getTime() < REQUEST_AGAIN_QUIET_MS,
+  );
+
+// Whether the organizer may decide the request now. Requests are
 // decided until the event starts, the boundary of asking too. Approval takes a
 // seat, so a full event can only reject.
 export const decisionRuleViolations = (
@@ -224,7 +256,7 @@ export const decisionRuleViolations = (
   now: Date,
 ): DecisionRuleViolation[] => {
   const violations: DecisionRuleViolation[] = [];
-  // #239, ADR-0022: requests to an event an administrator hid wait until it
+  // ADR-0022: requests to an event an administrator hid wait until it
   // is back.
   if (event.isHidden) {
     violations.push('EVENT_HIDDEN');
@@ -242,8 +274,8 @@ export const decisionRuleViolations = (
   return violations;
 };
 
-// F-06.4: a participant may cancel their seat any time before the event
-// starts, with no penalty in the MVP (custom deadlines are F-05.14).
+// A participant may cancel their seat any time before the event
+// starts, with no penalty in the MVP (no custom deadlines yet).
 export const cancelRuleViolations = (
   event: Pick<EventSeatFacts, 'status' | 'startAt' | 'endAt' | 'hasSeat'>,
   now: Date,
@@ -259,7 +291,7 @@ export const cancelRuleViolations = (
   return violations;
 };
 
-// F-06.3: what the overview of a person's applications reads of one event and
+// What the overview of a person's applications reads of one event and
 // the person's own rows on it. The seat is null without a roster row; only the
 // two seat states that tell a story matter here.
 export type ApplicationFacts = {

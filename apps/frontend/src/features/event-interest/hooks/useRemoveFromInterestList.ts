@@ -9,7 +9,7 @@ import { removeEventInterest } from "@/features/event-interest/api/eventInterest
 import { eventInterestKeys } from "@/features/event-interest/api/eventInterestKeys"
 
 /**
- * #231: "Odebrat ze seznamu" with a way back. The row leaves the list at once
+ * "Odebrat ze seznamu" with a way back. The row leaves the list at once
  * and a toast offers "Vrátit"; the server hears about it only once the toast
  * is gone. So undoing needs no second request, and works for an event that is
  * over or was called off, which could not be saved again.

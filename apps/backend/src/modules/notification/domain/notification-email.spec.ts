@@ -28,7 +28,7 @@ const aboutGroup = {
 };
 
 describe('notificationEmailOf', () => {
-  // #300, ADR-0034: the one e-mail that names the event, and says it is paid.
+  // ADR-0034: the one e-mail that names the event, and says it is paid.
   describe('a paid invitation', () => {
     const promoted = (city: string | null): Notification =>
       aNotification({
@@ -132,7 +132,6 @@ describe('notificationEmailOf', () => {
     );
   });
 
-  // F-09.2 (#58).
   it('tells an organizer a participant cancelled and leads to the event', () => {
     expect(
       notificationEmailOf(
@@ -151,7 +150,7 @@ describe('notificationEmailOf', () => {
     });
   });
 
-  // F-09.3 (#59): every e-mail to an applicant or a participant leads to the
+  // Every e-mail to an applicant or a participant leads to the
   // event as it is now; only a change and a cancellation are critical, so
   // nobody comes for nothing.
   it.each<[NotificationType, Notification['payload'], boolean]>([
@@ -174,7 +173,7 @@ describe('notificationEmailOf', () => {
     },
   );
 
-  // #233, ADR-0021: a reminder says only that the event is near, not what,
+  // ADR-0021: a reminder says only that the event is near, not what,
   // where or when: a late one may go after an outage, so neither "zítra" nor
   // "za 2 hodiny" would hold. Both versions are critical; late is worthless.
   it.each<Notification['payload']>([
@@ -279,6 +278,7 @@ describe('notificationEmailOf', () => {
         'HOSTED_RATING_PROMPT',
         { prompt: 'LAST_CALL', deadline: '2030-01-09T19:00:00.000Z' },
       ],
+      ['EVENT_MESSAGE', { message: MESSAGE }],
     ])('%s %j', (type, payload) => {
       const text = JSON.stringify(
         notificationEmailOf(aNotification({ ...target, type, payload })),
@@ -290,7 +290,36 @@ describe('notificationEmailOf', () => {
     });
   });
 
-  // #236, ADR-0027: the calls to rate lead to the rating page and say no
+  // ADR-0040: the organizer's message stays in the app, and so do the
+  // event and the organizer's name; the bell has it whole.
+  describe('a message from the organizer', () => {
+    const message = aNotification({
+      type: 'EVENT_MESSAGE',
+      actor: { id: 'u2', name: 'Pořadatel Petr' },
+      payload: { message: 'Vezměte si sálovky, sraz u zadního vchodu.' },
+    });
+
+    it('says there is a message and leads to the notifications', () => {
+      expect(notificationEmailOf(message)).toEqual({
+        subject: 'Máš novou zprávu od organizátora akce',
+        heading: 'Máš novou zprávu od organizátora akce',
+        body: 'Organizátor akce, na kterou jdeš, poslal zprávu účastníkům. Co píše, uvidíš v upozorněních v aplikaci.',
+        buttonLabel: 'Zobrazit zprávu',
+        path: '/notifications',
+        critical: false,
+      });
+    });
+
+    it('carries neither the words, nor the event, nor who wrote them', () => {
+      const text = JSON.stringify(notificationEmailOf(message));
+
+      for (const secret of ['sálovky', 'Pořadatel Petr', EVENT_TITLE, 'e1']) {
+        expect(text).not.toContain(secret);
+      }
+    });
+  });
+
+  // ADR-0027: the calls to rate lead to the rating page and say no
   // date: the e-mail may be read after the deadline moved closer.
   describe('a call to rate an event', () => {
     it.each<[NotificationType, 'FIRST' | 'LAST_CALL', string]>([
@@ -325,7 +354,7 @@ describe('notificationEmailOf', () => {
     });
   });
 
-  describe('an event an administrator hid (#239)', () => {
+  describe('an event an administrator hid', () => {
     it('tells an organizer, without the reason, and leads to the event', () => {
       const email = notificationEmailOf(
         aNotification({
@@ -374,7 +403,7 @@ describe('notificationEmailOf', () => {
     });
   });
 
-  // #240, ADR-0023: only that the report was dealt with, never about what or
+  // ADR-0023: only that the report was dealt with, never about what or
   // how: it must not give away a block between two people.
   it('tells a reporter their report was dealt with, and nothing more', () => {
     const content = notificationEmailOf(
@@ -396,7 +425,7 @@ describe('notificationEmailOf', () => {
     });
   });
 
-  // #232: neither the title nor how many seats; a free seat is first come,
+  // Neither the title nor how many seats; a free seat is first come,
   // first served, so it goes first.
   it('tells a watcher a seat freed up, critical and without the title', () => {
     const content = notificationEmailOf(
@@ -420,7 +449,7 @@ describe('notificationEmailOf', () => {
     ).toBeNull();
   });
 
-  describe('a friend request (#228)', () => {
+  describe('a friend request', () => {
     const friendRequest = { id: 'fr1', status: 'PENDING' as const };
 
     it('tells the recipient there is a request, without the name, and leads to the tab', () => {
@@ -461,5 +490,50 @@ describe('notificationEmailOf', () => {
     expect(
       notificationEmailOf(aNotification({ event: null, group: null })),
     ).toBeNull();
+  });
+
+  // ADR-0042: only the reason and the way to /premium; never the
+  // amount, the card nor until when premium runs.
+  describe("the owner's premium", () => {
+    const aboutPremium = (
+      type: NotificationType,
+    ): ReturnType<typeof notificationEmailOf> =>
+      notificationEmailOf(
+        aNotification({
+          type,
+          actor: null,
+          event: null,
+          group: null,
+          payload: { premiumUntil: '2030-02-15T12:00:00.000Z' },
+        }),
+      );
+
+    it.each([
+      ['PREMIUM_RENEWED' as const, 'Předplatné HobbyHub Premium se obnovilo'],
+      [
+        'PREMIUM_RENEWAL_FAILED' as const,
+        'Platba za HobbyHub Premium se nepovedla',
+      ],
+      ['PREMIUM_ENDING' as const, 'HobbyHub Premium ti brzy skončí'],
+      [
+        'PREMIUM_CARD_CHANGED' as const,
+        'Karta pro HobbyHub Premium se změnila',
+      ],
+    ])('says why %s and leads to /premium', (type, heading) => {
+      const content = aboutPremium(type);
+
+      expect(content).toMatchObject({
+        subject: heading,
+        heading,
+        buttonLabel: 'Zobrazit Premium',
+        path: '/premium',
+        critical: false,
+      });
+      expect(content?.body).not.toMatch(/\d/);
+    });
+
+    it('sends no e-mail of a purchase: the page showed it', () => {
+      expect(aboutPremium('PREMIUM_PAID')).toBeNull();
+    });
   });
 });

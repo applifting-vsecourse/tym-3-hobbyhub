@@ -1,13 +1,20 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { HTTPError } from "ky"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
+import { apiRefusal } from "@/test/apiError"
 import { renderWithRouter } from "@/test/renderWithRouter"
 
 import type { Notification } from "@/features/notification/api/notificationSchemas"
 import { NotificationItem } from "@/features/notification/components/NotificationItem"
+
+// What the server answers a decision with, by status.
+const DECISION_FAILURE = {
+  404: "NOT_FOUND",
+  409: "NO_PENDING_REQUEST",
+  500: "INTERNAL_SERVER_ERROR",
+} as const
 
 const { post, toast } = vi.hoisted(() => ({
   post: vi.fn(),
@@ -39,6 +46,7 @@ const aFriendRequest = (
   reminder: null,
   reason: null,
   ratingPrompt: null,
+  premiumUntil: null,
   ...overrides,
 })
 
@@ -63,7 +71,7 @@ beforeEach(() => {
   toast.mockReset()
 })
 
-describe("NotificationItem, a friend request (#228)", () => {
+describe("NotificationItem, a friend request", () => {
   it("leads by the sentence to the person, with the buttons under it", async () => {
     const { onOpen } = await renderItem(aFriendRequest("PENDING"))
 
@@ -92,7 +100,7 @@ describe("NotificationItem, a friend request (#228)", () => {
     )
 
     expect(post).toHaveBeenCalledWith(`friends/requests/u2/${decision}`)
-    // The notifications, the requests and the sender's profile; nothing else (review #257).
+    // The notifications, the requests and the sender's profile; nothing else.
     await vi.waitFor(() => expect(invalidate).toHaveBeenCalledWith({ queryKey: ["notifications"] }))
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ["friendship"] })
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ["profile", "user", "u2"] })
@@ -102,13 +110,7 @@ describe("NotificationItem, a friend request (#228)", () => {
   })
 
   it("says the request is no longer current when it was decided elsewhere (409)", async () => {
-    post.mockRejectedValueOnce(
-      new HTTPError(
-        new Response("{}", { status: 409 }),
-        new Request("http://x/api/friends/requests/u2/accept"),
-        {} as never,
-      ),
-    )
+    post.mockRejectedValueOnce(apiRefusal(["NO_PENDING_REQUEST"], { status: 409 }))
     const { invalidate } = await renderItem(aFriendRequest("PENDING"))
 
     await userEvent.click(
@@ -126,11 +128,7 @@ describe("NotificationItem, a friend request (#228)", () => {
     [500, "Žádost se nepodařilo vyřídit. Zkuste to prosím znovu."],
   ])("says what went wrong (%i)", async (status, text) => {
     post.mockRejectedValueOnce(
-      new HTTPError(
-        new Response("{}", { status }),
-        new Request("http://x/api/friends/requests/u2/accept"),
-        {} as never,
-      ),
+      apiRefusal([DECISION_FAILURE[status as keyof typeof DECISION_FAILURE]], { status }),
     )
     await renderItem(aFriendRequest("PENDING"))
 
@@ -155,7 +153,7 @@ describe("NotificationItem, a friend request (#228)", () => {
   )
 })
 
-describe("NotificationItem, an accepted request (#228)", () => {
+describe("NotificationItem, an accepted request", () => {
   it("leads to the person who accepted, as one link", async () => {
     await renderItem(
       aFriendRequest("ACCEPTED", {
@@ -168,5 +166,60 @@ describe("NotificationItem, an accepted request (#228)", () => {
       await screen.findByRole("link", { name: /Jana přijal\(a\) vaši žádost o přátelství/ }),
     ).toHaveAttribute("href", "/profile/u3")
     expect(screen.queryByRole("button")).toBeNull()
+  })
+})
+
+describe("NotificationItem, a message from the organizer", () => {
+  const message = (text: string) =>
+    aFriendRequest("PENDING", {
+      type: "EVENT_MESSAGE",
+      actor: { id: "u4", name: "Pořadatel Petr" },
+      event: { id: "e1", title: "Čtvrteční florbal" },
+      friendRequest: null,
+      message: text,
+    })
+
+  it("says who wrote where, shows the whole message and leads to the event", async () => {
+    await renderItem(message("Vezměte si sálovky.\nSraz u zadního vchodu."))
+
+    const link = await screen.findByRole("link", {
+      name: /Pořadatel Petr posílá zprávu účastníkům akce Čtvrteční florbal/,
+    })
+    expect(link).toHaveAttribute("href", "/events/e1")
+    expect(link).toHaveTextContent("„Vezměte si sálovky. Sraz u zadního vchodu.“")
+    // The line breaks stay: the text keeps them and the element shows them.
+    const words = screen.getByText("„Vezměte si sálovky.\nSraz u zadního vchodu.“", {
+      normalizer: (text) => text,
+    })
+    expect(words).toHaveClass("whitespace-pre-line")
+  })
+
+  it("shows the message as plain text, never as markup", async () => {
+    await renderItem(message('<b>tučně</b> <a href="https://example.com">odkaz</a>'))
+
+    expect(
+      await screen.findByText('„<b>tučně</b> <a href="https://example.com">odkaz</a>“'),
+    ).toBeInTheDocument()
+    expect(document.body.querySelector("b")).toBeNull()
+    expect(document.body.querySelector('a[href="https://example.com"]')).toBeNull()
+  })
+})
+
+describe("NotificationItem, the recipient's premium", () => {
+  it("leads to the page of premium", async () => {
+    await renderItem(
+      aFriendRequest("PENDING", {
+        type: "PREMIUM_RENEWAL_FAILED",
+        actor: null,
+        friendRequest: null,
+        premiumUntil: new Date(2030, 1, 15, 12, 0),
+      }),
+    )
+
+    expect(
+      await screen.findByRole("link", {
+        name: /Platba za další měsíc HobbyHub Premium se nepovedla/,
+      }),
+    ).toHaveAttribute("href", "/premium")
   })
 })

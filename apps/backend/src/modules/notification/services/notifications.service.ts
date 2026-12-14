@@ -9,6 +9,7 @@ import {
   NotificationPage,
   NotificationPayload,
   Page,
+  PremiumNotificationType,
   RatingPromptKind,
   recipientsExcept,
   ReminderOccupancy,
@@ -40,10 +41,10 @@ export class NotificationsService {
   ) {}
 
   // -------------------------------------------------------------------------
-  // The recipient's side: the bell and the page (#152).
+  // The recipient's side: the bell and the page.
   // -------------------------------------------------------------------------
 
-  // #239: without what people blocked from the user caused. #65: nor what
+  // Without what people blocked from the user caused, nor what
   // the people the user blocked caused.
   async listMine(
     user: Identity,
@@ -77,7 +78,7 @@ export class NotificationsService {
   }
 
   // Without a kind every unread one; with it only the unread ones of that kind
-  // (#175: the page marks read what its filter shows).
+  // (the page marks read what its filter shows).
   markAllRead(
     user: Identity,
     kind?: NotificationKind,
@@ -92,24 +93,30 @@ export class NotificationsService {
   // missing notification (ADR-0015).
   // -------------------------------------------------------------------------
 
-  // F-09.2: every organizer of the event, co-organizers included (ADR-0005).
+  // Every organizer of the event, co-organizers included (ADR-0005).
+  // Without the e-mail when the place asking says so; the bell still
+  // tells them.
   notifyNewParticipationRequest(input: {
     event: AnEvent & { organizerIds: readonly string[] };
     applicant: Who;
+    withEmail?: boolean;
   }): Promise<void> {
-    return this.record({
-      type: 'NEW_REQUESTS',
-      recipientIds: recipientsExcept(
-        input.event.organizerIds,
-        input.applicant.id,
-      ),
-      actorId: input.applicant.id,
-      eventId: input.event.id,
-    });
+    return this.record(
+      {
+        type: 'NEW_REQUESTS',
+        recipientIds: recipientsExcept(
+          input.event.organizerIds,
+          input.applicant.id,
+        ),
+        actorId: input.applicant.id,
+        eventId: input.event.id,
+      },
+      input.withEmail ?? true,
+    );
   }
 
-  // F-06.4: every organizer of the event, with the participant's words, which
-  // a cancellation always has (ADR-0017). Their e-mail (F-09.2, #58) leaves
+  // Every organizer of the event, with the participant's words, which
+  // a cancellation always has (ADR-0017). Their e-mail leaves
   // the words out, as the visibility matrix asks of every e-mail.
   notifyParticipantCancelled(input: {
     event: AnEvent & { organizerIds: readonly string[] };
@@ -128,7 +135,7 @@ export class NotificationsService {
     });
   }
 
-  // F-09.3: the applicant, with the organizer's words when there are any.
+  // The applicant, with the organizer's words when there are any.
   notifyParticipationRequestDecided(input: {
     event: AnEvent;
     request: ARequest;
@@ -152,7 +159,7 @@ export class NotificationsService {
     });
   }
 
-  // F-09.3: the approved participants, when the time or the place moved.
+  // The approved participants, when the time or the place moved.
   // Nothing is sent for an edit that changed neither.
   notifyEventChanged(input: {
     event: AnEvent;
@@ -170,7 +177,7 @@ export class NotificationsService {
     });
   }
 
-  // F-09.3: the approved participants and the people still waiting for a
+  // The approved participants and the people still waiting for a
   // decision; both came for nothing otherwise.
   notifyEventCancelled(input: {
     event: AnEvent;
@@ -189,7 +196,7 @@ export class NotificationsService {
     });
   }
 
-  // #239, ADR-0022: an administrator hid the event, or brought it back. The
+  // ADR-0022: an administrator hid the event, or brought it back. The
   // organizers hear why it was hidden; the participants, the people waiting
   // for a decision and the waitlist only that it is gone or back. Nobody is
   // the actor: an administrator is not a user.
@@ -250,7 +257,7 @@ export class NotificationsService {
     });
   }
 
-  // #232: a seat freed up on a full event; everyone watching it, all at once.
+  // A seat freed up on a full event; everyone watching it, all at once.
   // The caller knows who watches, who may still see the event and who has no
   // seat; whoever freed the seat is left out here too. Nobody is the actor:
   // the watchers must not learn who left, nor the others who watches.
@@ -270,7 +277,7 @@ export class NotificationsService {
     });
   }
 
-  // #300, ADR-0034: an organizer with premium promotes a public event; the
+  // ADR-0034: an organizer with premium promotes a public event; the
   // caller picked the people. The organizer is the actor, so nobody blocked
   // from them hears of it, now or later. The activity and the city are for the
   // e-mail.
@@ -293,7 +300,26 @@ export class NotificationsService {
     });
   }
 
-  // #300, ADR-0034: the event was called off, hidden or moved, so the
+  // ADR-0040: an organizer (co-organizers included) wrote to the
+  // approved participants; the caller picked them and left out the people a
+  // block stands between. The words go in the payload for the bell; the
+  // e-mail leaves them out, like every organizer's words.
+  notifyEventMessage(input: {
+    event: AnEvent;
+    message: string;
+    recipientIds: readonly string[];
+    sentBy: Who;
+  }): Promise<void> {
+    return this.record({
+      type: 'EVENT_MESSAGE',
+      recipientIds: recipientsExcept(input.recipientIds, input.sentBy.id),
+      actorId: input.sentBy.id,
+      eventId: input.event.id,
+      payload: { message: input.message },
+    });
+  }
+
+  // ADR-0034: the event was called off, hidden or moved, so the
   // invitations still waiting in the e-mail queue do not go. When there is
   // nothing left to come to (called off, hidden) the bell loses them too; who
   // signed up hears of that on their own. Never throws, like the rest.
@@ -318,7 +344,7 @@ export class NotificationsService {
     }
   }
 
-  // #240, ADR-0023: a report the user filed was dealt with. It names neither
+  // ADR-0023: a report the user filed was dealt with. It names neither
   // the target nor the outcome, so it gives away no block between two people
   // and nothing of what the administrator did. Nobody is the actor.
   notifyReportResolved(input: { reporterId: string }): Promise<void> {
@@ -329,7 +355,7 @@ export class NotificationsService {
     });
   }
 
-  // #233, ADR-0021: the event starts in a day or in 2 hours. The organizers
+  // ADR-0021: the event starts in a day or in 2 hours. The organizers
   // (co-organizers included) get their own version, with how full the event
   // is; someone who organizes and has a seat gets only that one. Nobody
   // caused it, so there is no actor.
@@ -365,7 +391,7 @@ export class NotificationsService {
     });
   }
 
-  // #236, ADR-0027: the rating period of an event is on. The main organizer
+  // ADR-0027: the rating period of an event is on. The main organizer
   // gets one call for the whole event, each participant one to rate the
   // organizer; the caller decides who still has someone to rate. Nobody
   // caused it, so nobody is left out for a block here: the caller already
@@ -399,7 +425,7 @@ export class NotificationsService {
     });
   }
 
-  // F-07.3: the group's founder and admins (ADR-0007).
+  // The group's founder and admins (ADR-0007).
   notifyNewMembershipRequest(input: {
     group: AGroup;
     adminIds: readonly string[];
@@ -409,6 +435,22 @@ export class NotificationsService {
       type: 'NEW_REQUESTS',
       recipientIds: recipientsExcept(input.adminIds, input.applicant.id),
       actorId: input.applicant.id,
+      groupId: input.group.id,
+    });
+  }
+
+  // ADR-0048: the invited person, when the address has an account. The
+  // bell only: the invitation sends its own e-mail with the link, so this
+  // type makes none (`notificationEmailOf` has no draft for it).
+  notifyGroupInvitation(input: {
+    group: AGroup;
+    inviteeId: string;
+    invitedBy: Who;
+  }): Promise<void> {
+    return this.record({
+      type: 'GROUP_INVITATION',
+      recipientIds: recipientsExcept([input.inviteeId], input.invitedBy.id),
+      actorId: input.invitedBy.id,
       groupId: input.group.id,
     });
   }
@@ -436,7 +478,7 @@ export class NotificationsService {
     });
   }
 
-  // #228: the recipient of a friend request, unless the sender is over the
+  // The recipient of a friend request, unless the sender is over the
   // limit of notified requests (the friendship module decides, ADR-0026).
   notifyFriendRequest(input: {
     request: AFriendRequest;
@@ -451,7 +493,7 @@ export class NotificationsService {
     });
   }
 
-  // #228: the sender, once the recipient accepts. A rejection tells nobody.
+  // The sender, once the recipient accepts. A rejection tells nobody.
   notifyFriendRequestAccepted(input: {
     request: AFriendRequest;
     senderId: string;
@@ -465,7 +507,27 @@ export class NotificationsService {
     });
   }
 
-  // #228: a withdrawn request takes its notification away (ADR-0026). An
+  // ADR-0044: both of a pair chose "Chci hrát spolu" and became friends.
+  // Each hears of the other; only the bell, no e-mail.
+  async notifyPartnerMatch(input: {
+    pair: readonly [Who, Who];
+  }): Promise<void> {
+    const [one, other] = input.pair;
+    await Promise.all([
+      this.record({
+        type: 'PARTNER_MATCH',
+        recipientIds: recipientsExcept([one.id], other.id),
+        actorId: other.id,
+      }),
+      this.record({
+        type: 'PARTNER_MATCH',
+        recipientIds: recipientsExcept([other.id], one.id),
+        actorId: one.id,
+      }),
+    ]);
+  }
+
+  // A withdrawn request takes its notification away (ADR-0026). An
   // e-mail already queued stays: it names nobody and leads to the tab.
   async removeFriendRequestNotifications(
     request: AFriendRequest,
@@ -480,7 +542,26 @@ export class NotificationsService {
     }
   }
 
-  // #228: the recipient decided the request, wherever: its notification is
+  // ADR-0042: something happened to the owner's own premium. Nobody
+  // caused it and only the owner hears of it. The caller tells only once per
+  // payment, card or period; `premiumUntil` is the end of the paid period,
+  // none for a new card.
+  async notifyPremium(input: {
+    type: PremiumNotificationType;
+    owner: Who;
+    premiumUntil: Date | null;
+  }): Promise<void> {
+    await this.record({
+      type: input.type,
+      recipientIds: [input.owner.id],
+      actorId: null,
+      payload: input.premiumUntil
+        ? { premiumUntil: input.premiumUntil.toISOString() }
+        : {},
+    });
+  }
+
+  // The recipient decided the request, wherever: its notification is
   // seen. Like the rest, it never fails the decision.
   async markFriendRequestNotificationRead(
     recipient: Who,
@@ -501,11 +582,11 @@ export class NotificationsService {
     }
   }
 
-  private async record(data: NewNotification): Promise<void> {
+  private async record(data: NewNotification, withEmail = true): Promise<void> {
     if (data.recipientIds.length === 0) return;
     let ids: string[];
     try {
-      // #239: nobody hears from someone blocked from them. #65: nor from
+      // Nobody hears from someone blocked from them, nor from
       // someone they blocked.
       const hidden = data.actorId
         ? await this.blocks.notHearingFrom(data.actorId)
@@ -527,8 +608,9 @@ export class NotificationsService {
       );
       return;
     }
+    if (!withEmail) return;
     try {
-      // F-09.5: the e-mails are made of the rows just written (ADR-0018).
+      // The e-mails are made of the rows just written (ADR-0018).
       await this.emails.queueFor(ids);
     } catch (error) {
       // The bell has them; only the e-mail is missing.

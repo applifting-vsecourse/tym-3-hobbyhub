@@ -1,4 +1,4 @@
-// #239, ADR-0022: blocks between two people against a real PostgreSQL: who is
+// ADR-0022: blocks between two people against a real PostgreSQL: who is
 // hidden from whom, the block with its audit entries, the quiet undoing of
 // what ties the two together, and the filters the lists use. On request:
 //   DB_TESTS=1 pnpm backend test user-block-db
@@ -24,7 +24,7 @@ const describeDb = process.env.DB_TESTS ? describe : describe.skip;
 
 const REASON = 'Opakované obtěžování po akci.';
 
-describeDb('blocks between two people in the database (#239)', () => {
+describeDb('blocks between two people in the database', () => {
   const prisma = new PrismaService();
   const blocks = new UserBlockRepository(prisma);
   const visibility = new UserBlockVisibility(prisma);
@@ -185,7 +185,7 @@ describeDb('blocks between two people in the database (#239)', () => {
       await expect(visibility.hiddenFor(undefined)).resolves.toEqual([]);
     });
 
-    it('hides a blocker by a user (#65) from the blocked only', async () => {
+    it('hides a blocker by a user from the blocked only', async () => {
       const [blocker, blocked] = [await aUser(), await aUser()];
       await blocks.createUserBlock(blocker, blocked);
 
@@ -195,7 +195,7 @@ describeDb('blocks between two people in the database (#239)', () => {
       await expect(visibility.hiddenFrom(blocked)).resolves.toEqual([]);
     });
 
-    // #65, ADR-0031: the blocker still sees the blocked, but hears nothing
+    // ADR-0031: the blocker still sees the blocked, but hears nothing
     // from them, and the blocked hears nothing from the blocker.
     it('keeps both of a block by a user from hearing of each other', async () => {
       const [blocker, blocked, other] = [
@@ -227,7 +227,7 @@ describeDb('blocks between two people in the database (#239)', () => {
     });
   });
 
-  // #65, ADR-0031: a user's own block.
+  // ADR-0031: a user's own block.
   describe('a block by a user', () => {
     it('is stored once and lists the blocked for the blocker only', async () => {
       const [blocker, blocked] = [await aUser(), await aUser()];
@@ -258,7 +258,7 @@ describeDb('blocks between two people in the database (#239)', () => {
       await expect(visibility.hiddenFor(smaller)).resolves.toEqual([larger]);
     });
 
-    // Review of PR #267: the blocked may block back, and stays protected once
+    // The blocked may block back, and stays protected once
     // the first block ends.
     it('lives beside a block the other one made', async () => {
       const [a, b] = [await aUser(), await aUser()];

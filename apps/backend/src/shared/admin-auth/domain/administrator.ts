@@ -1,4 +1,4 @@
-// ADR-0010, #238: who is signed in to the administration. Not a `User`: an
+// ADR-0010: who is signed in to the administration. Not a `User`: an
 // administrator has no profile, events or requests.
 export type AdminIdentity = {
   id: string;

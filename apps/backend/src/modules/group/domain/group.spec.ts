@@ -1,4 +1,5 @@
 import {
+  currentPositionOf,
   hasGroupAdminRights,
   isPubliclyVisible,
   MemberAction,
@@ -70,4 +71,46 @@ describe('memberActionViolations', () => {
       ).toEqual(['ACTING_ON_SELF']);
     },
   );
+});
+
+describe('currentPositionOf', () => {
+  const now = new Date('2030-01-10T12:00:00Z');
+  const home = { latitude: 50.08, longitude: 14.42 };
+  const temporary = { latitude: 49.19, longitude: 16.61 };
+
+  it('uses the temporary place while it is valid', () => {
+    expect(
+      currentPositionOf(
+        { home, temporary, temporaryValidUntil: new Date('2030-01-11') },
+        now,
+      ),
+    ).toEqual(temporary);
+  });
+
+  it('falls back to home once the temporary place has expired', () => {
+    expect(
+      currentPositionOf(
+        { home, temporary, temporaryValidUntil: new Date('2030-01-09') },
+        now,
+      ),
+    ).toEqual(home);
+  });
+
+  it('falls back to home when the temporary place has no coordinates', () => {
+    expect(
+      currentPositionOf(
+        { home, temporary: null, temporaryValidUntil: new Date('2030-01-11') },
+        now,
+      ),
+    ).toEqual(home);
+  });
+
+  it('is null without any position', () => {
+    expect(
+      currentPositionOf(
+        { home: null, temporary: null, temporaryValidUntil: null },
+        now,
+      ),
+    ).toBeNull();
+  });
 });

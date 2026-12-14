@@ -4,7 +4,7 @@ import { EventStatus, ReportStatus, User } from '@/generated/prisma/client';
 const HOUR_IN_MS = 60 * 60 * 1000;
 
 /**
- * #240, ADR-0023: a few reports in every state, so the administrators' queue
+ * ADR-0023: a few reports in every state, so the administrators' queue
  * has something to show. Additive: skips itself once any report exists. The
  * reasons come from the migration.
  */

@@ -7,8 +7,8 @@ import {
   EventVisibility,
 } from '@/modules/event/domain/event';
 import { AdminPage } from '@/shared/admin-auth/domain/administration';
+import { EventResponseDto } from '@/shared/dto/event.response.dto';
 import { ApiProperty } from '@nestjs/swagger';
-import { EventResponseDto } from './event.response.dto';
 
 const EVENT_STATUSES: EventStatus[] = [
   'DRAFT',
@@ -125,6 +125,25 @@ export class AdminEventParticipantResponseDto {
   waitlistPosition!: number | null;
 }
 
+// ADR-0037: the topping of an event, for the administration.
+export class AdminEventToppingResponseDto {
+  @ApiProperty()
+  toppedAt!: Date;
+
+  @ApiProperty({ type: AdminRefResponseDto })
+  toppedBy!: AdminRefResponseDto;
+
+  @ApiProperty({
+    description: 'Still puts the event first: it has not started yet',
+  })
+  isActive!: boolean;
+
+  @ApiProperty({
+    description: 'Paid for over the monthly limit, not one premium includes',
+  })
+  isPaid!: boolean;
+}
+
 export class AdminEventDetailResponseDto {
   @ApiProperty({ type: EventResponseDto })
   event!: EventResponseDto;
@@ -135,7 +154,7 @@ export class AdminEventDetailResponseDto {
   @ApiProperty({
     type: String,
     nullable: true,
-    description: 'Why it was hidden (#239)',
+    description: 'Why it was hidden',
   })
   hiddenReason!: string | null;
 
@@ -154,6 +173,13 @@ export class AdminEventDetailResponseDto {
 
   @ApiProperty({ type: AdminRefResponseDto, nullable: true })
   group!: AdminRefResponseDto | null;
+
+  @ApiProperty({
+    type: AdminEventToppingResponseDto,
+    nullable: true,
+    description: 'Null for an event never topped',
+  })
+  topping!: AdminEventToppingResponseDto | null;
 
   @ApiProperty({ type: [AdminEventParticipantResponseDto] })
   participants!: AdminEventParticipantResponseDto[];
@@ -174,6 +200,15 @@ export class AdminEventDetailResponseDto {
         email: detail.organizer.email,
       },
       group: detail.group && { id: detail.group.id, name: detail.group.name },
+      topping: detail.topping && {
+        toppedAt: detail.topping.toppedAt,
+        toppedBy: {
+          id: detail.topping.toppedBy.id,
+          name: detail.topping.toppedBy.name,
+        },
+        isActive: detail.topping.isActive,
+        isPaid: detail.topping.isPaid,
+      },
       participants: detail.participants.map((participant) => ({
         userId: participant.userId,
         name: participant.name,

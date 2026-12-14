@@ -28,6 +28,7 @@ const anEvent = (overrides: Partial<ManagedEventOverview> = {}): ManagedEventOve
   max: 12,
   approved: 4,
   externalOccupied: 3,
+  externalGroups: [],
   fillState: "BELOW_MINIMUM",
   ...overrides,
 })
@@ -97,7 +98,6 @@ describe("Participants", () => {
     })
   })
 
-  // F-06.4.
   it("lists who gave their seat back, with their words and a new request", async () => {
     answer({
       CANCELLED: {

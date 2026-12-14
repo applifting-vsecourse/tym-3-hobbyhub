@@ -7,7 +7,7 @@ import {
 } from './friendship';
 
 describe('isFriendRequestNotified', () => {
-  // #225: the recipient hears of the first 3 requests from a sender an hour.
+  // The recipient hears of the first 3 requests from a sender an hour.
   it.each([
     [0, true],
     [2, true],

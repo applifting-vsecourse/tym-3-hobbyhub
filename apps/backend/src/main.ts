@@ -1,15 +1,7 @@
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import { toNodeHandler } from 'better-auth/node';
-import * as cookieParser from 'cookie-parser';
-import * as express from 'express';
 import { AppModule } from './app.module';
-import {
-  ADMIN_AUTH,
-  ADMIN_AUTH_BASE_PATH,
-  AdminAuth,
-} from './shared/admin-auth/providers/admin-auth.provider';
-import { BetterAuth } from './shared/auth/providers/better-auth.provider';
+import { configureApp } from './app.setup';
 import { Config } from './shared/config/config.service';
 
 /**
@@ -23,33 +15,8 @@ async function main(): Promise<void> {
   // Get configuration service
   const config = app.get(Config);
 
-  // Configure CORS - Allows cross-origin requests from specific origins
-  app.enableCors({
-    origin: [config.backendUrl, ...config.frontendOrigins],
-    credentials: true,
-  });
-
-  // Setup cookie parser middleware
-  app.use(cookieParser());
-
-  const appInstance = app.getHttpAdapter().getInstance();
-  const betterAuth = app.get<BetterAuth>('BetterAuth');
-  // Express 5 (via NestJS 11) requires named wildcards — a bare `*` throws.
-  appInstance.all('/api/auth/*splat', toNodeHandler(betterAuth));
-  // ADR-0010, #238: the administrators' sign-in, a separate instance.
-  const adminAuth = app.get<AdminAuth>(ADMIN_AUTH);
-  appInstance.all(`${ADMIN_AUTH_BASE_PATH}/*splat`, toNodeHandler(adminAuth));
-  // Room for the profile photo and cover as base64 data URLs (a 2 MB picture
-  // is ~2.8 MB, and both can come in one request); every other route keeps the
-  // default limit. The first parser to read a body wins, so this goes first.
-  appInstance.use(
-    ['/api/profile', '/api/onboarding'],
-    express.json({ limit: '8mb' }),
-  );
-  appInstance.use(express.json());
-
-  // Configure API prefix for all routes
-  app.setGlobalPrefix('api');
+  // CORS, cookies, both BetterAuth instances, body limits, `/api`.
+  configureApp(app);
 
   // Setup Swagger API documentation at /api/docs
   const swaggerConfig = new DocumentBuilder()

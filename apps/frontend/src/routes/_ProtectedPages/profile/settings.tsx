@@ -5,7 +5,9 @@ import { ROUTES } from "@/app/routes"
 import { BackLink } from "@/components/BackLink"
 import { Seo } from "@/components/Seo"
 
+import { AccountDataSection } from "@/features/auth/components/AccountDataSection"
 import { AppSettingsForm } from "@/features/auth/components/AppSettingsForm"
+import { DeleteAccountSection } from "@/features/auth/components/DeleteAccountSection"
 import { PremiumSettingsLink } from "@/features/premium/components/PremiumSettingsLink"
 import { BlockedUsersSection } from "@/features/user-block/components/BlockedUsersSection"
 
@@ -13,8 +15,9 @@ export const Route = createFileRoute("/_ProtectedPages/profile/settings")({
   component: SettingsPage,
 })
 
-// #262: language and theme, out of the header. #297: the way to premium.
-// #65: the people I blocked.
+// Language and theme, out of the header. The way to premium.
+// The people I blocked. My data to download, and deleting the
+// account, last.
 function SettingsPage() {
   const { t } = useTranslation()
 
@@ -33,6 +36,8 @@ function SettingsPage() {
         <AppSettingsForm />
         <PremiumSettingsLink />
         <BlockedUsersSection />
+        <AccountDataSection />
+        <DeleteAccountSection />
       </section>
     </>
   )

@@ -1,8 +1,9 @@
 import { PrismaService } from '@/core/prisma/prisma.service';
+import { Prisma } from '@/generated/prisma/client';
 import { Injectable } from '@nestjs/common';
 import { DueEmail, EmailSkipReason, OutgoingEmail } from './email-delivery';
 
-// F-09.5, ADR-0018: the only place that touches the `email_delivery` table.
+// ADR-0018: the only place that touches the `email_delivery` table.
 // It validates nothing; the outbox and the poller decide.
 @Injectable()
 export class EmailDeliveryRepository {
@@ -10,9 +11,13 @@ export class EmailDeliveryRepository {
 
   // One row per e-mail. A second e-mail for the same notification is dropped
   // by the unique index, so a notification is never e-mailed twice.
-  async createMany(emails: readonly OutgoingEmail[], now: Date): Promise<void> {
+  async createMany(
+    emails: readonly OutgoingEmail[],
+    now: Date,
+    tx: Prisma.TransactionClient = this.prisma,
+  ): Promise<void> {
     if (emails.length === 0) return;
-    await this.prisma.emailDelivery.createMany({
+    await tx.emailDelivery.createMany({
       data: emails.map((email) => ({
         kind: email.kind,
         critical: email.critical,
@@ -138,7 +143,7 @@ export class EmailDeliveryRepository {
     });
   }
 
-  // #300: only what still waits; the HTML goes as with any finished e-mail.
+  // Only what still waits; the HTML goes as with any finished e-mail.
   async withdrawPending(notificationIds: readonly string[]): Promise<void> {
     if (notificationIds.length === 0) return;
     await this.prisma.emailDelivery.updateMany({

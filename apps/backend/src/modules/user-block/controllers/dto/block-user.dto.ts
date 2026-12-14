@@ -7,7 +7,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsNotEmpty, IsString } from 'class-validator';
 
-// #239, ADR-0022: who the person is blocked from, and why. Only the
+// ADR-0022: who the person is blocked from, and why. Only the
 // administration ever reads the reason.
 export class BlockUserDto {
   @ApiProperty({ description: 'The other person of the pair' })

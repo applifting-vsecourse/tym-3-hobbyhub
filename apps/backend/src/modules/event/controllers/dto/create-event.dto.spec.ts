@@ -51,7 +51,7 @@ describe('CreateEventDto', () => {
       expect(dto.endAt).toEqual(new Date(validBody.endAt));
     });
 
-    it('is public unless the organizer says private (#301)', async () => {
+    it('is public unless the organizer says private', async () => {
       await expect(validate(validBody)).resolves.toMatchObject({
         visibility: 'PUBLIC',
       });
@@ -131,7 +131,7 @@ describe('CreateEventDto', () => {
       },
     );
 
-    // #218, ADR-0029: a new event is at a place; the organizer only says who
+    // ADR-0029: a new event is at a place; the organizer only says who
     // sees its exact address. ONLINE waits for the PO (ADR-0006).
     it('refuses a kind of venue, online or not', async () => {
       for (const venueType of ['ONLINE', 'PLACE', 'PUBLIC_VENUE']) {
@@ -199,6 +199,45 @@ describe('CreateEventDto', () => {
       ['a fractional number of people', { minParticipants: 7.5 }],
       ['a minimum of zero', { minParticipants: 0 }],
       ['negative occupied seats', { externalOccupiedSpots: -1 }],
+      // The groups outside the app, one field at a time.
+      ['groups that are not a list', { externalGroups: 'muži' }],
+      ['a group without a gender', { externalGroups: [{ age: 25, count: 3 }] }],
+      [
+        'a group of another gender',
+        { externalGroups: [{ gender: 'OTHER', age: 25, count: 3 }] },
+      ],
+      [
+        'a group younger than 18',
+        { externalGroups: [{ gender: 'MALE', age: 17, count: 3 }] },
+      ],
+      [
+        'a group older than 99',
+        { externalGroups: [{ gender: 'MALE', age: 100, count: 3 }] },
+      ],
+      [
+        'a group of nobody',
+        { externalGroups: [{ gender: 'MALE', age: 25, count: 0 }] },
+      ],
+      [
+        'a fractional group',
+        { externalGroups: [{ gender: 'MALE', age: 25, count: 1.5 }] },
+      ],
+      [
+        'more than 50 groups',
+        {
+          externalGroups: Array.from({ length: 51 }, () => ({
+            gender: 'MALE',
+            age: 25,
+            count: 1,
+          })),
+        },
+      ],
+      [
+        'an unknown field in a group',
+        {
+          externalGroups: [{ gender: 'MALE', age: 25, count: 1, name: 'Petr' }],
+        },
+      ],
       ['a negative contribution', { contributionAmount: -1 }],
       [
         'a contribution with more than two decimals',
@@ -208,6 +247,23 @@ describe('CreateEventDto', () => {
       await expect(
         validate({ ...validBody, ...override }),
       ).rejects.toBeInstanceOf(BadRequestException);
+    });
+
+    // ADR-0039: whether they fit into the seats is the service's rule.
+    it('takes groups of people outside the app, and none', async () => {
+      const externalGroups = [
+        { gender: 'MALE', age: 18, count: 3 },
+        { gender: 'FEMALE', age: 99, count: 1 },
+      ];
+      await expect(
+        validate({ ...validBody, externalGroups }),
+      ).resolves.toMatchObject({ externalGroups });
+      await expect(
+        validate({ ...validBody, externalGroups: [] }),
+      ).resolves.toMatchObject({ externalGroups: [] });
+      await expect(validate(validBody)).resolves.not.toHaveProperty(
+        'externalGroups',
+      );
     });
 
     it.each([
@@ -236,6 +292,56 @@ describe('CreateEventDto', () => {
         externalChatUrl: undefined,
         contact: undefined,
       });
+    });
+
+    it('takes the id of a cover or an own WebP picture, or none', async () => {
+      await expect(
+        validate({ ...validBody, imageUrl: 'florbal' }),
+      ).resolves.toMatchObject({ imageUrl: 'florbal' });
+      const own = 'data:image/webp;base64,UklGRg==';
+      await expect(
+        validate({ ...validBody, imageUrl: own }),
+      ).resolves.toMatchObject({ imageUrl: own });
+      await expect(
+        validate({ ...validBody, imageUrl: null }),
+      ).resolves.toMatchObject({ imageUrl: null });
+      await expect(validate(validBody)).resolves.not.toHaveProperty(
+        'imageUrl',
+        expect.anything(),
+      );
+    });
+
+    it.each([
+      ['a link as the photo', { imageUrl: 'https://example.com/a.png' }],
+      ['a PNG data URL', { imageUrl: 'data:image/png;base64,iVBORw0KGgo=' }],
+      ['a script as the photo', { imageUrl: 'javascript:alert(1)' }],
+      ['an empty photo', { imageUrl: '' }],
+      [
+        'a picture over 2 MB',
+        { imageUrl: 'data:image/webp;base64,' + 'A'.repeat(2796228) },
+      ],
+    ])('refuses %s', async (_, override) => {
+      await expect(
+        validate({ ...validBody, ...override }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+    });
+
+    it('takes a note on how to get in, trimmed, and none when blank', async () => {
+      await expect(
+        validate({ ...validBody, accessNote: ' Kód 1234,\n2. patro ' }),
+      ).resolves.toMatchObject({ accessNote: 'Kód 1234,\n2. patro' });
+      await expect(
+        validate({ ...validBody, accessNote: '   ' }),
+      ).resolves.toMatchObject({ accessNote: undefined });
+    });
+
+    it('refuses a note over 500 characters', async () => {
+      await expect(
+        validate({ ...validBody, accessNote: 'a'.repeat(501) }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      await expect(
+        validate({ ...validBody, accessNote: 'a'.repeat(500) }),
+      ).resolves.toMatchObject({ accessNote: 'a'.repeat(500) });
     });
 
     it.each([

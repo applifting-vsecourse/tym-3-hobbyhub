@@ -6,6 +6,12 @@ import { OnboardingService } from '@/modules/onboarding/services/onboarding.serv
 import { User } from '@/shared/auth/decorators/user.decorator';
 import { Identity } from '@/shared/auth/domain/identity';
 import { AuthenticatedUserGuard } from '@/shared/auth/guards/authenticated-user.guard';
+import { OnboardingResponseDto } from '@/shared/dto/onboarding.response.dto';
+import {
+  SaveActivitiesDto,
+  SaveLocationDto,
+  SaveProfileDto,
+} from '@/shared/dto/save-onboarding.dto';
 import {
   Body,
   Controller,
@@ -26,19 +32,13 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { OnboardingResponseDto } from './dto/onboarding.response.dto';
-import {
-  SaveActivitiesDto,
-  SaveLocationDto,
-  SaveProfileDto,
-} from './dto/save-onboarding.dto';
 import { onboardingValidationPipe } from './onboarding-validation.pipe';
 
 const OnboardingStepEnum = Object.fromEntries(
   ONBOARDING_STEPS.map((step) => [step, step]),
 );
 
-// F-04.8. Everything acts on the signed-in user, never on an id from the
+// Everything acts on the signed-in user, never on an id from the
 // request.
 @ApiTags('onboarding')
 @Controller('onboarding')

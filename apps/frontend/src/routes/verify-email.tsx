@@ -6,7 +6,7 @@ import { z } from "zod"
 
 import { AppShell } from "@/app/AppShell"
 import { ROUTES } from "@/app/routes"
-import { ActivityAvatar } from "@/components/hobbyhub/ActivityAvatar"
+import { ActivityAvatar } from "@/components/hobbyhub/profile/ActivityAvatar"
 import { StatusBadge } from "@/components/hobbyhub/StatusBadge"
 import { Seo } from "@/components/Seo"
 import { Button } from "@/components/ui/button"
@@ -16,7 +16,7 @@ import { ResendVerification } from "@/features/auth/components/ResendVerificatio
 import { redirectTarget } from "@/features/auth/lib/redirect"
 import { currentPath } from "@/features/auth/lib/verifyEmailUrl"
 
-// F-03.2. The link in the verification e-mail ends here. BetterAuth adds
+// The link in the verification e-mail ends here. BetterAuth adds
 // `error` when the link did not work; `next` is the page the person came from.
 const verifyEmailSearchSchema = z.object({
   next: z.string().optional(),
@@ -63,7 +63,7 @@ function VerifyEmailPage() {
   return (
     <>
       <Seo title={t(`auth.verifyEmail.${outcome}.title`)} />
-      <AppShell className="mx-auto flex w-full max-w-column-md flex-col items-center gap-6 px-page py-12 text-center md:py-24">
+      <AppShell className="mx-auto flex w-full max-w-column-md flex-col items-center gap-6 px-page py-12 text-center md:py-16">
         {/* The seat is yours: a person where there was a dashed empty place. */}
         <div className="flex enter flex-col items-center gap-4">
           <ActivityAvatar

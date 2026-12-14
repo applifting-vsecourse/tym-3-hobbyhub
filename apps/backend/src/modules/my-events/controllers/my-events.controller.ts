@@ -1,8 +1,8 @@
-import { eventFilterOf } from '@/modules/event/controllers/dto/event-filter.query';
 import { MyEventsService } from '@/modules/my-events/services/my-events.service';
 import { User } from '@/shared/auth/decorators/user.decorator';
 import { Identity } from '@/shared/auth/domain/identity';
 import { AuthenticatedUserGuard } from '@/shared/auth/guards/authenticated-user.guard';
+import { eventFilterOf } from '@/shared/dto/event-filter.query';
 import { Controller, Get, Query, UseGuards, UsePipes } from '@nestjs/common';
 import {
   ApiCookieAuth,
@@ -21,7 +21,7 @@ import {
 } from './dto/my-events.response.dto';
 import { myEventsValidationPipe } from './my-events-validation.pipe';
 
-// F-06.3: the signed-in user's own overview, never anyone else's.
+// The signed-in user's own overview, never anyone else's.
 @ApiTags('my-events')
 @Controller('my-events')
 @UseGuards(AuthenticatedUserGuard)
@@ -54,7 +54,7 @@ export class MyEventsController {
   @Get('hosted')
   @ApiOperation({
     summary:
-      'Events the user organizes, private ones too (#301): the ones still on first, soonest first; then the ones that are over, latest first',
+      'Events the user organizes, private ones too: the ones still on first, soonest first; then the ones that are over, latest first',
   })
   @ApiResponse({ status: 200, type: MyHostedEventsResponseDto })
   async hosted(
@@ -73,7 +73,7 @@ export class MyEventsController {
   @Get('interested')
   @ApiOperation({
     summary:
-      'Events on the user\'s "Zajímá mě" list (#231): the ones still on first, soonest first; then the ones over or cancelled, latest first. Events the user may no longer see are left out, also from the total',
+      'Events on the user\'s "Zajímá mě" list: the ones still on first, soonest first; then the ones over or cancelled, latest first. Events the user may no longer see are left out, also from the total',
   })
   @ApiResponse({ status: 200, type: MyInterestedEventsResponseDto })
   async interested(

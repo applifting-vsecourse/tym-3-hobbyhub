@@ -11,7 +11,7 @@ import {
 } from 'react-email';
 import * as React from 'react';
 
-// F-03.2, F-09.5: the look every HobbyHub e-mail shares. Mail clients know
+// The look every HobbyHub e-mail shares. Mail clients know
 // nothing of CSS variables, so these are the values of the light theme in
 // apps/frontend/src/styles/global.css, copied here. Change them together with
 // the tokens.

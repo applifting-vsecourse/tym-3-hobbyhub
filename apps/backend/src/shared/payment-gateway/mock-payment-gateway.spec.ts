@@ -1,7 +1,7 @@
 import { Config } from '@/shared/config/config.service';
 import { MOCK_CHECKOUT_PATH, MockPaymentGateway } from './mock-payment-gateway';
 
-// #297, ADR-0032: the mock gateway charges nothing, but nobody can forge what
+// ADR-0032: the mock gateway charges nothing, but nobody can forge what
 // it signs.
 
 const NOW = new Date('2030-01-15T12:00:00Z');
@@ -19,7 +19,7 @@ const request = {
   amount: 9900,
   currency: 'CZK',
   description: 'HobbyHub Premium',
-  isVerification: false,
+  purpose: 'PREMIUM' as const,
   returnUrl: 'http://front.test/premium',
 };
 
@@ -51,7 +51,7 @@ describe('MockPaymentGateway', () => {
         amount: 9900,
         currency: 'CZK',
         description: 'HobbyHub Premium',
-        isVerification: false,
+        purpose: 'PREMIUM',
       },
     );
   });

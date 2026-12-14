@@ -11,6 +11,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { HTTPError } from "@/lib/api-client"
 
+import { EventMessageAction } from "@/features/event-message/components/EventMessageAction"
 import { eventKeys } from "@/features/event/api/eventKeys"
 import { manageEventQueryOptions } from "@/features/event/api/manageEventQueryOptions"
 import { eventDay, eventTime } from "@/features/event/lib/eventLabels"
@@ -18,8 +19,8 @@ import { pendingRequestsQueryOptions } from "@/features/participation-request/ap
 import { EventParticipants } from "@/features/participation-request/components/EventParticipants"
 import { PARTICIPANTS_TABS } from "@/features/participation-request/components/ParticipantsTabs"
 
-// Which part of the page is open: the requests (F-05.7, F-05.6, the default)
-// or the participants, taken and given-back seats (F-05.6, F-06.4).
+// Which part of the page is open: the requests (the default)
+// or the participants, taken and given-back seats.
 const participantsSearchSchema = z.object({
   tab: z.enum(PARTICIPANTS_TABS).catch("requests"),
 })
@@ -108,9 +109,12 @@ function ParticipantsPage() {
               max: eventQuery.data.maxParticipants,
               approved: eventQuery.data.approvedCount,
               externalOccupied: eventQuery.data.externalOccupiedSpots,
+              externalGroups: eventQuery.data.externalGroups,
               fillState: eventQuery.data.fillState,
             }}
             tab={tab}
+            // A message to the people with a seat, beside the seats.
+            tools={<EventMessageAction eventId={eventId} />}
             onChange={refreshEvents}
           />
         )}

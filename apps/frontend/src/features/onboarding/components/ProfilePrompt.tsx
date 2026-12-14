@@ -10,7 +10,7 @@ import { onboardingQueryOptions } from "@/features/onboarding/api/onboardingQuer
 
 /**
  * Asks to finish the profile after the onboarding was skipped, or left
- * half-way, until it is finished (F-04.8). Says nothing while loading or when
+ * half-way, until it is finished. Says nothing while loading or when
  * the question does not apply.
  */
 export function ProfilePrompt() {

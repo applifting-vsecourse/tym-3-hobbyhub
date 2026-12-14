@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next"
 import { z } from "zod"
 
 import { AppForm } from "@/components/form/AppForm"
-import { StarRatingInput } from "@/components/hobbyhub/StarRatingInput"
+import { StarRatingInput } from "@/components/hobbyhub/rating/StarRatingInput"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { FormField, FormItem, FormMessage } from "@/components/ui/form"
@@ -48,7 +48,7 @@ type RatingFormProps = {
 }
 
 /**
- * One rating (#234, #235): 1–5 stars and an optional comment. A sent rating is
+ * One rating: 1–5 stars and an optional comment. A sent rating is
  * final, so the form says so next to its button instead of asking twice.
  * Whoever uses it sends the rating and says why it was refused.
  */

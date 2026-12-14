@@ -61,7 +61,7 @@ describe('mapPrismaEventToListItem', () => {
     expect(item).not.toHaveProperty('locationLatitude');
   });
 
-  // #218: a hidden address may be someone's home.
+  // A hidden address may be someone's home.
   it('neither names nor exactly locates a place whose address is hidden', () => {
     const item = mapPrismaEventToListItem(
       anEvent({
@@ -118,7 +118,7 @@ describe('mapPrismaEventToListItem', () => {
     expect(mapPrismaEventToListItem(anEvent({}, 0, null)).level).toBeNull();
   });
 
-  // #224: a row on a large screen says who runs the event and what a seat costs.
+  // A row on a large screen says who runs the event and what a seat costs.
   it('names the organizer, a public group and the contribution', () => {
     const item = mapPrismaEventToListItem({
       ...anEvent({
@@ -262,8 +262,9 @@ describe('EventRepository.getShowableEventById', () => {
       approvalMode: 'MANUAL',
       organizer: { name: 'Jana Nováková' },
       participations: [{ user: { birthYear: 1990, gender: 'MALE' } }],
+      externalGroups: [],
     });
-    // #236: two revealed ratings, below what others may see.
+    // Two revealed ratings, below what others may see.
     const $queryRaw = jest
       .fn()
       .mockResolvedValue([{ count: 2, publicAverage: null }]);
@@ -287,7 +288,42 @@ describe('EventRepository.getShowableEventById', () => {
     expect(JSON.stringify(detail)).not.toContain('birthYear');
   });
 
-  // #218, ADR-0029: the exact address goes to everyone only when the
+  // ADR-0039: the groups count in the stats, and stay with the organizers.
+  it('counts the groups outside the app in the stats, without sending them', async () => {
+    const findFirst = jest.fn().mockResolvedValue({
+      ...anEvent({ externalOccupiedSpots: 5 } as Partial<Event>),
+      description: 'Popis',
+      equipment: null,
+      status: 'PUBLISHED',
+      approvalMode: 'MANUAL',
+      organizer: { name: 'Jana Nováková' },
+      participations: [],
+      externalGroups: [
+        { gender: 'MALE', age: 25, count: 3 },
+        { gender: 'FEMALE', age: 30, count: 2 },
+      ],
+    });
+    const $queryRaw = jest
+      .fn()
+      .mockResolvedValue([{ count: 0, publicAverage: null }]);
+    const prisma = {
+      event: { findFirst },
+      $queryRaw,
+    } as unknown as PrismaService;
+
+    const detail = await new EventRepository(prisma).getShowableEventById('e1');
+
+    expect(detail?.stats).toEqual({
+      included: 5,
+      total: 5,
+      medianAge: 25,
+      medianAgeIncluded: 5,
+      gender: { male: 3, female: 2, unknown: 0 },
+    });
+    expect(detail).not.toHaveProperty('externalGroups');
+  });
+
+  // ADR-0029: the exact address goes to everyone only when the
   // organizer made it public (visibility matrix, "Přesná adresa").
   describe('the exact address', () => {
     const detailOf = async (
@@ -307,8 +343,9 @@ describe('EventRepository.getShowableEventById', () => {
         locationLongitude: new Prisma.Decimal(14.45),
         organizer: { name: 'Jana Nováková' },
         participations: [],
+        externalGroups: [],
       });
-      // #236: the detail also asks for the event's revealed ratings.
+      // The detail also asks for the event's revealed ratings.
       const $queryRaw = jest
         .fn()
         .mockResolvedValue([{ count: 0, publicAverage: null }]);
@@ -424,7 +461,7 @@ describe('EventRepository.getEventFacts', () => {
     participations: [{ userId: 'u1' }],
   };
 
-  // The organizer runs a hidden or private event too (F-05.2).
+  // The organizer runs a hidden or private event too.
   it('reads the event whatever its visibility', async () => {
     const findUnique = jest.fn().mockResolvedValue(row);
     const prisma = { event: { findUnique } } as unknown as PrismaService;
@@ -466,6 +503,25 @@ describe('EventRepository: guarded writes', () => {
     externalOccupiedSpots: 0,
   } as Parameters<EventRepository['updateEvent']>[1];
 
+  // The groups outside the app the event has, and their writes.
+  const externalGroupsTx = (
+    calls: string[],
+    stored: { gender: 'MALE' | 'FEMALE'; age: number; count: number }[],
+  ): Record<string, jest.Mock> => ({
+    findMany: jest.fn(() => {
+      calls.push('groups');
+      return Promise.resolve(stored);
+    }),
+    deleteMany: jest.fn(() => {
+      calls.push('delete groups');
+      return Promise.resolve({ count: stored.length });
+    }),
+    createMany: jest.fn(() => {
+      calls.push('create groups');
+      return Promise.resolve({ count: 1 });
+    }),
+  });
+
   // A transaction whose calls are recorded in order.
   const setup = (
     count: number,
@@ -482,12 +538,13 @@ describe('EventRepository: guarded writes', () => {
           return Promise.resolve(0);
         }),
       },
+      eventExternalGroup: externalGroupsTx(calls, []),
       event: {
         updateMany: jest.fn(() => {
           calls.push('write');
           return Promise.resolve({ count });
         }),
-        // #232: the seats before the edit are read under the lock; reading
+        // The seats before the edit are read under the lock; reading
         // the saved event afterwards ends the test.
         findUniqueOrThrow: jest.fn((args: { select?: object }) => {
           if (args.select && 'minParticipants' in args.select) {
@@ -513,7 +570,33 @@ describe('EventRepository: guarded writes', () => {
 
     await expect(repository.updateEvent('e1', edit, now)).rejects.toThrow(STOP);
 
-    expect(calls).toEqual(['lock', 'count', 'seats', 'write']);
+    expect(calls).toEqual(['lock', 'count', 'seats', 'groups', 'write']);
+  });
+
+  // Groups sent with an edit replace the event's after the write.
+  it('replaces the groups outside the app after writing an edit', async () => {
+    const { calls, repository } = setup(1);
+
+    await expect(
+      repository.updateEvent(
+        'e1',
+        {
+          ...edit,
+          externalOccupiedSpots: 3,
+          externalGroups: [{ gender: 'MALE', age: 25, count: 3 }],
+        },
+        now,
+      ),
+    ).rejects.toThrow(STOP);
+
+    expect(calls).toEqual([
+      'lock',
+      'count',
+      'seats',
+      'write',
+      'delete groups',
+      'create groups',
+    ]);
   });
 
   it('locks the event before writing a cancellation', async () => {
@@ -538,18 +621,27 @@ describe('EventRepository: guarded writes', () => {
     // Four approved people on an event of at most eight.
     const setupSpots = (
       count: number,
-    ): { calls: string[]; repository: EventRepository } => {
+      storedGroups: Parameters<typeof externalGroupsTx>[1] = [],
+    ): {
+      calls: string[];
+      repository: EventRepository;
+      updateMany: jest.Mock;
+    } => {
       const calls: string[] = [];
       const findUniqueOrThrow = jest
         .fn()
-        // #232: the free seats before the write, then the maximum.
+        // The free seats before the write, then the maximum.
         .mockResolvedValueOnce({
           minParticipants: 2,
           maxParticipants: 8,
           externalOccupiedSpots: 4,
         })
-        .mockResolvedValueOnce({ maxParticipants: 8 })
+        .mockResolvedValueOnce({ maxParticipants: 8, externalOccupiedSpots: 4 })
         .mockRejectedValue(new Error(STOP));
+      const updateMany = jest.fn(() => {
+        calls.push('write');
+        return Promise.resolve({ count });
+      });
       const tx = {
         $queryRaw: jest.fn(() => {
           calls.push('lock');
@@ -561,35 +653,121 @@ describe('EventRepository: guarded writes', () => {
             return Promise.resolve(4);
           }),
         },
-        event: {
-          updateMany: jest.fn(() => {
-            calls.push('write');
-            return Promise.resolve({ count });
-          }),
-          findUniqueOrThrow,
-        },
+        eventExternalGroup: externalGroupsTx(calls, storedGroups),
+        event: { updateMany, findUniqueOrThrow },
       };
       const prisma = {
         $transaction: (work: (tx: unknown) => Promise<unknown>) => work(tx),
       } as unknown as PrismaService;
-      return { calls, repository: new EventRepository(prisma) };
+      return { calls, repository: new EventRepository(prisma), updateMany };
     };
 
     it('locks the event before counting seats and writing', async () => {
       const { calls, repository } = setupSpots(1);
 
       await expect(
-        repository.updateExternalOccupiedSpots('e1', 4, now),
+        repository.updateExternalOccupiedSpots(
+          'e1',
+          { externalOccupiedSpots: 4 },
+          now,
+        ),
       ).rejects.toThrow(STOP);
 
-      expect(calls).toEqual(['lock', 'count', 'write']);
+      expect(calls).toEqual(['lock', 'count', 'groups', 'write']);
+    });
+
+    // Another organizer described more people meanwhile.
+    it('refuses fewer seats than the stored groups hold, writing nothing', async () => {
+      const { calls, repository } = setupSpots(1, [
+        { gender: 'MALE', age: 25, count: 3 },
+      ]);
+
+      await expect(
+        repository.updateExternalOccupiedSpots(
+          'e1',
+          { externalOccupiedSpots: 2 },
+          now,
+        ),
+      ).resolves.toEqual({
+        ok: false,
+        violation: 'EXTERNAL_GROUPS_ABOVE_OCCUPIED',
+      });
+      expect(calls).not.toContain('write');
+    });
+
+    // Groups alone never undo a number changed meanwhile.
+    it('checks groups sent alone against the seats under the lock and keeps them', async () => {
+      const { calls, repository, updateMany } = setupSpots(1);
+
+      await expect(
+        repository.updateExternalOccupiedSpots(
+          'e1',
+          { externalGroups: [{ gender: 'MALE', age: 25, count: 4 }] },
+          now,
+        ),
+      ).rejects.toThrow(STOP);
+      expect(calls).toEqual([
+        'lock',
+        'count',
+        'write',
+        'delete groups',
+        'create groups',
+      ]);
+      // The four seats the locked event has, not a number from the client.
+      expect(updateMany).toHaveBeenCalledWith(
+        expect.objectContaining({ data: { externalOccupiedSpots: 4 } }),
+      );
+    });
+
+    it('refuses groups sent alone that the seats under the lock cannot hold', async () => {
+      const { calls, repository } = setupSpots(1);
+
+      await expect(
+        repository.updateExternalOccupiedSpots(
+          'e1',
+          { externalGroups: [{ gender: 'MALE', age: 25, count: 5 }] },
+          now,
+        ),
+      ).resolves.toEqual({
+        ok: false,
+        violation: 'EXTERNAL_GROUPS_ABOVE_OCCUPIED',
+      });
+      expect(calls).not.toContain('write');
+    });
+
+    it('checks and writes the groups that come along instead', async () => {
+      const { calls, repository } = setupSpots(1, [
+        { gender: 'MALE', age: 25, count: 3 },
+      ]);
+
+      await expect(
+        repository.updateExternalOccupiedSpots(
+          'e1',
+          {
+            externalOccupiedSpots: 2,
+            externalGroups: [{ gender: 'FEMALE', age: 30, count: 2 }],
+          },
+          now,
+        ),
+      ).rejects.toThrow(STOP);
+      expect(calls).toEqual([
+        'lock',
+        'count',
+        'write',
+        'delete groups',
+        'create groups',
+      ]);
     });
 
     it('refuses more outside seats than the approved leave, writing nothing', async () => {
       const { calls, repository } = setupSpots(1);
 
       await expect(
-        repository.updateExternalOccupiedSpots('e1', 5, now),
+        repository.updateExternalOccupiedSpots(
+          'e1',
+          { externalOccupiedSpots: 5 },
+          now,
+        ),
       ).resolves.toEqual({ ok: false, violation: 'MAX_BELOW_OCCUPIED' });
       expect(calls).not.toContain('write');
     });
@@ -598,7 +776,11 @@ describe('EventRepository: guarded writes', () => {
       const { repository } = setupSpots(0);
 
       await expect(
-        repository.updateExternalOccupiedSpots('e1', 1, now),
+        repository.updateExternalOccupiedSpots(
+          'e1',
+          { externalOccupiedSpots: 1 },
+          now,
+        ),
       ).resolves.toEqual({ ok: false, violation: 'EVENT_NOT_CHANGEABLE' });
     });
   });

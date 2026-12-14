@@ -12,13 +12,17 @@ import {
   subscriptionSchema,
 } from "@/features/premium/api/premiumSchemas"
 
-// #297, ADR-0032: always the session's user; nothing here names anyone.
+// ADR-0032: always the session's user; nothing here names anyone.
 
 export const getSubscription = async () =>
   subscriptionSchema.parse(await api.get("subscription").json())
 
 export const getPayments = async () =>
   paymentsSchema.parse(await api.get("subscription/payments").json())
+
+/** ADR-0041: closes the offer of premium for a week, on every device. */
+export const dismissPremiumTeaser = async () =>
+  subscriptionSchema.parse(await api.post("subscription/teaser/dismiss").json())
 
 /** Where to send the user: the payment gateway's page. */
 export const startCheckout = async () =>

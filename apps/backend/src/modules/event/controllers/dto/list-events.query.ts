@@ -7,6 +7,10 @@ import {
   EVENT_LIST_MAX_STARTS_WITHIN_HOURS,
   EVENT_PARTICIPANTS_LIMIT,
 } from '@/modules/event/domain/event';
+import {
+  blankToUndefined,
+  EventFilterQuery,
+} from '@/shared/dto/event-filter.query';
 import { applyDecorators } from '@nestjs/common';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
@@ -21,7 +25,6 @@ import {
   Min,
   ValidateIf,
 } from 'class-validator';
-import { blankToUndefined, EventFilterQuery } from './event-filter.query';
 
 // "?priceFrom=" is no value, not 0 CZK.
 const optionalNumber = (
@@ -39,7 +42,7 @@ const optionalNumber = (
     Max(maximum),
   );
 
-// The ranges only the public list offers (#214); both ends are inclusive.
+// The ranges only the public list offers; both ends are inclusive.
 export class ListEventsRangesQuery extends EventFilterQuery {
   @ApiPropertyOptional({
     description: 'Only events that still have a free seat',
@@ -59,7 +62,7 @@ export class ListEventsRangesQuery extends EventFilterQuery {
     minimum: 1,
     maximum: EVENT_LIST_MAX_STARTS_WITHIN_HOURS,
     description:
-      '"Last minute" (#215): only events that have not started and start within this many hours',
+      '"Last minute": only events that have not started and start within this many hours',
   })
   @Transform(blankToUndefined)
   @IsOptional()

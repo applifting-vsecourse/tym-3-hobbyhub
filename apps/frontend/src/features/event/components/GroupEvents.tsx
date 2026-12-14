@@ -2,9 +2,9 @@ import { Link } from "@tanstack/react-router"
 import { Loader2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
+import { eventPhotoOf } from "@/components/hobbyhub/cards/eventPhotoSource"
+import { ScheduleRow } from "@/components/hobbyhub/cards/ScheduleRow"
 import { Loader } from "@/components/hobbyhub/Loader"
-import { ScheduleRow } from "@/components/hobbyhub/ScheduleRow"
-import { StatusBadge } from "@/components/hobbyhub/StatusBadge"
 import { Button } from "@/components/ui/button"
 import { toggleVariants } from "@/components/ui/toggle"
 import { cn } from "@/lib/utils"
@@ -15,12 +15,14 @@ import {
   type GroupEventPeriod,
 } from "@/features/event/api/eventSchemas"
 import { EventsLoadError } from "@/features/event/components/EventsLoadError"
+import { GroupEventBadges } from "@/features/event/components/GroupEvents/GroupEventBadges"
+import { HiddenEvents } from "@/features/event/components/GroupEvents/HiddenEvents"
 import { eventClock, eventDate, eventMeta } from "@/features/event/lib/eventLabels"
 
 type GroupEventsProps = {
   groupId: string
   period: GroupEventPeriod
-  /** A non-member's past: group-only events, which are shown as blurred places only (#269). */
+  /** A non-member's past: group-only events, which are shown as blurred places only. */
   hiddenCount?: number
   events: GroupEvent[]
   /** All the events of the period, which can be more than the ones loaded. */
@@ -38,7 +40,7 @@ type GroupEventsProps = {
 }
 
 /**
- * Akce skupiny (F-07.2) on the group page: its upcoming events for everyone
+ * Akce skupiny on the group page: its upcoming events for everyone
  * who may see the group, and for its members the group-only ones and the
  * past. The period lives in the URL, so a link keeps it.
  */
@@ -96,13 +98,13 @@ export function GroupEvents({
                   day={eventDate(t, event.startAt, now, i18n.language)}
                   time={eventClock(t, event.startAt, now, i18n.language)}
                   title={event.title}
-                  isPromoted={event.isPromoted}
+                  isPromoted={event.isPromoted || event.isTopped}
                   subtitle={eventMeta(t, event, activityLabel(event.activity))}
                   taken={event.takenCount}
                   min={event.minParticipants}
                   max={event.maxParticipants}
                   // The title next to it says what the photo shows.
-                  photo={event.imageUrl ? { src: event.imageUrl, alt: "" } : undefined}
+                  photo={eventPhotoOf(event.imageUrl)}
                   activity={event.activity.icon}
                   badge={
                     event.status === "CANCELLED" || event.visibility === "GROUP_ONLY" ? (
@@ -184,60 +186,5 @@ export function GroupEvents({
       ) : null}
       {body}
     </section>
-  )
-}
-
-/** "Jen pro skupinu" and "Zrušeno": what sets a row apart from a plain public event. */
-function GroupEventBadges({ event }: { event: GroupEvent }) {
-  const { t } = useTranslation()
-  const isCancelled = event.status === "CANCELLED"
-  const isGroupOnly = event.visibility === "GROUP_ONLY"
-  return (
-    <div className="flex flex-wrap gap-1.5">
-      {isCancelled ? (
-        <StatusBadge status="rejected">{t("groups.detail.events.cancelled")}</StatusBadge>
-      ) : null}
-      {isGroupOnly ? (
-        <StatusBadge status="neutral">{t("groups.detail.events.groupOnly")}</StatusBadge>
-      ) : null}
-    </div>
-  )
-}
-
-// Placeholders for the group-only events a non-member may not see. Bars, not the
-// events themselves: nothing about them left the server, and the blur only says
-// so to the eye (#269).
-function HiddenEvents({ count, period }: { count: number; period: GroupEventPeriod }) {
-  const { t } = useTranslation()
-  return (
-    <div className="relative">
-      <ul
-        aria-hidden
-        className="pointer-events-none select-none"
-      >
-        {Array.from({ length: Math.min(count, 3) }, (_, index) => (
-          <li
-            key={index}
-            className="flex items-center gap-3 border-t border-border py-4 blur-sm"
-          >
-            <div className="h-10 w-16 shrink-0 rounded-md bg-muted" />
-            <div className="flex flex-1 flex-col gap-2">
-              <div className="h-4 w-2/3 rounded-md bg-muted" />
-              <div className="h-3 w-1/2 rounded-md bg-muted" />
-            </div>
-          </li>
-        ))}
-      </ul>
-      <p className="absolute inset-0 flex items-center justify-center px-4 text-center typo-label-lg text-foreground">
-        {t(
-          period === "upcoming"
-            ? "groups.detail.events.hiddenUpcoming"
-            : "groups.detail.events.hidden",
-          {
-            count,
-          },
-        )}
-      </p>
-    </div>
   )
 }

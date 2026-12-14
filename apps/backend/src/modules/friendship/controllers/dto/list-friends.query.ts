@@ -7,7 +7,7 @@ import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsIn, IsInt, IsOptional, Min } from 'class-validator';
 
-// #226: the order of my friends and where the page starts. The page size is
+// The order of my friends and where the page starts. The page size is
 // fixed (`FRIENDS_PAGE_SIZE`).
 export class ListFriendsQuery {
   @ApiPropertyOptional({

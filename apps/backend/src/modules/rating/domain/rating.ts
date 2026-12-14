@@ -1,4 +1,4 @@
-// #236, ADR-0027: the vocabulary of ratings after an event. Plain TypeScript:
+// ADR-0027: the vocabulary of ratings after an event. Plain TypeScript:
 // no Nest, no Prisma, no HTTP.
 
 export const RATING_DIRECTIONS = ['TO_ORGANIZER', 'TO_PARTICIPANT'] as const;
@@ -105,7 +105,7 @@ export type RatingEventFacts = {
   status: 'DRAFT' | 'PUBLISHED' | 'CANCELLED' | 'FINISHED' | 'NOT_HELD';
   endAt: Date;
   isHidden: boolean;
-  // #301, ADR-0035: ratings of a private event would lift public scores.
+  // ADR-0035: ratings of a private event would lift public scores.
   isPrivate: boolean;
   organizerId: string;
   organizerName: string;
@@ -138,7 +138,7 @@ export type RatingViolation =
 /**
  * Whether the event can be rated now: it took place, is over, and the rating
  * period is still on. A draft has never taken place, so it is "not over". A
- * private event is never rated (#301).
+ * private event is never rated.
  */
 export function ratingEventViolations(
   event: RatingEventFacts,

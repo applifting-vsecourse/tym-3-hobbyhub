@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-// #238: what `/api/admin/*` answers, read only. Mirrors the server's admin
+// What `/api/admin/*` answers, read only. Mirrors the server's admin
 // DTOs; a feature does not import another one, so nothing is shared with
 // `event` or `group`.
 
@@ -116,12 +116,22 @@ export const adminEventDetailSchema = z.object({
     cancellationNote: z.string().nullable(),
   }),
   isHidden: z.boolean(),
-  /** #239: why, when and by whom; `hiddenBy` is null for events hidden before ADR-0022. */
+  /** Why, when and by whom; `hiddenBy` is null for events hidden before ADR-0022. */
   hiddenReason: z.string().nullable(),
   hiddenAt: z.coerce.date().nullable(),
   hiddenBy: refSchema.nullable(),
   organizer: refSchema.extend({ email: z.string() }),
   group: refSchema.nullable(),
+  /** ADR-0037: when and by whom the event was topped; `isActive` until it starts. */
+  topping: z
+    .object({
+      toppedAt: z.coerce.date(),
+      toppedBy: refSchema,
+      isActive: z.boolean(),
+      // Paid for over the monthly limit, not one premium included.
+      isPaid: z.boolean(),
+    })
+    .nullable(),
   participants: z.array(
     z.object({
       userId: z.string(),
@@ -189,7 +199,7 @@ export const administratorSchema = z.object({
 })
 export type Administrator = z.infer<typeof administratorSchema>
 
-// #237, ADR-0024: why the server refused a change to an administrator.
+// ADR-0024: why the server refused a change to an administrator.
 export const administratorViolationSchema = z.enum([
   "ALREADY_ADMINISTRATOR",
   "DEACTIVATED_ADMINISTRATOR",
@@ -201,12 +211,7 @@ export const administratorViolationSchema = z.enum([
 ])
 export type AdministratorViolation = z.infer<typeof administratorViolationSchema>
 
-// The body of a refusal (400, or 409 for an address taken).
-export const administratorRefusalSchema = z.object({
-  violations: z.array(administratorViolationSchema),
-})
-
-// #239: the limits of HideEventDto; the server checks them again.
+// The limits of HideEventDto; the server checks them again.
 export const EVENT_HIDDEN_REASON_MIN_LENGTH = 10
 export const EVENT_HIDDEN_REASON_MAX_LENGTH = 500
 
@@ -217,15 +222,11 @@ export const eventModerationViolationSchema = z.enum([
 ])
 export type EventModerationViolation = z.infer<typeof eventModerationViolationSchema>
 
-export const eventModerationRefusalSchema = z.object({
-  violations: z.array(eventModerationViolationSchema),
-})
-
-// #239: who a person is blocked from, by an administrator (ADR-0022).
+// Who a person is blocked from, by an administrator (ADR-0022).
 export const USER_BLOCK_REASON_MIN_LENGTH = 10
 export const USER_BLOCK_REASON_MAX_LENGTH = 500
 
-// #65: a user's own block is listed too: one way, no reason, no administrator.
+// A user's own block is listed too: one way, no reason, no administrator.
 export const adminUserBlockSchema = z.object({
   source: z.enum(["ADMINISTRATOR", "USER"]),
   otherUser: refSchema,
@@ -240,6 +241,3 @@ export const adminUserBlocksSchema = z.array(adminUserBlockSchema)
 
 export const userBlockViolationSchema = z.enum(["SAME_USER", "ALREADY_BLOCKED", "NOT_BLOCKED"])
 export type UserBlockViolation = z.infer<typeof userBlockViolationSchema>
-export const userBlockRefusalSchema = z.object({
-  violations: z.array(userBlockViolationSchema),
-})

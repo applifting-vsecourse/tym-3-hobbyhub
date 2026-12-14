@@ -6,7 +6,7 @@ import {
   SubscriptionRefundsService,
 } from './subscription-refunds.service';
 
-// #297, ADR-0032, review #310: a refused refund waits and is tried again.
+// ADR-0032: a refused refund waits and is tried again.
 
 const NOW = new Date('2030-01-15T12:00:00Z');
 const due = {

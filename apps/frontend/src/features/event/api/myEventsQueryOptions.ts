@@ -21,10 +21,10 @@ const MY_EVENTS_STALE_TIME = 60_000
 // The overview is sorted by the server (what is still on first), never by distance.
 type MyEventsFilters = Omit<EventListFilters, "near">
 
-/** #301: the organizer's own events can be narrowed to the private ones. */
+/** The organizer's own events can be narrowed to the private ones. */
 type MyHostedEventsFilters = MyEventsFilters & { onlyPrivate?: boolean }
 
-// Offset paging, like the event list, and the same filter (#177). The
+// Offset paging, like the event list, and the same filter. The
 // applications page says where the next one starts, because the server may
 // skip a row it cannot show; the hosted list drops nothing, so its next page
 // starts after the rows it has.
@@ -65,7 +65,7 @@ export const myHostedEventsQueryOptions = (
     },
   })
 
-// #231: the "Zajímá mě" list pages like the hosted one: it drops nothing, so
+// The "Zajímá mě" list pages like the hosted one: it drops nothing, so
 // its next page starts after the rows it has.
 export const myInterestedEventsQueryOptions = (
   userId: string,

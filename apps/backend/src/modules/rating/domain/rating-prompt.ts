@@ -6,7 +6,7 @@ import {
   SeatStatus,
 } from '@/modules/rating/domain/rating';
 
-// #236, ADR-0021, ADR-0027: the calls to rate an event after it ended. FIRST
+// ADR-0021, ADR-0027: the calls to rate an event after it ended. FIRST
 // goes two hours after the end, LAST_CALL when the last day of the rating
 // period begins, to whoever still has someone to rate. Each is due from its
 // moment until the next one takes over, so a backend that was down at the

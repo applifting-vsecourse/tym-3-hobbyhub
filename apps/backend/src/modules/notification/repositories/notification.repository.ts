@@ -15,7 +15,7 @@ import { NotificationForEmail } from '@/modules/notification/domain/notification
 import { Injectable } from '@nestjs/common';
 
 // The rows the text is made of, besides the notification itself. Only public
-// names come along (visibility matrix F-13.8).
+// names come along (visibility matrix).
 const include = {
   actor: { select: { id: true, name: true } },
   event: { select: { id: true, title: true } },
@@ -27,7 +27,7 @@ type NotificationRow = Prisma.NotificationGetPayload<{
   include: typeof include;
 }>;
 
-// #239, ADR-0022: what people blocked from the recipient caused does not
+// ADR-0022: what people blocked from the recipient caused does not
 // exist for them. A notification without an actor stays (`NOT IN` alone
 // would drop it with the NULL).
 const notCausedBy = (
@@ -65,7 +65,7 @@ export class NotificationRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   // One row per recipient, all in one write. Returns the ids of the rows, for
-  // the e-mails made of them (F-09.5).
+  // the e-mails made of them.
   async createForRecipients(data: NewNotification): Promise<string[]> {
     if (data.recipientIds.length === 0) return [];
     const rows = await this.prisma.notification.createManyAndReturn({
@@ -83,7 +83,7 @@ export class NotificationRepository {
     return rows.map((row) => row.id);
   }
 
-  // F-09.5: the notifications with what their e-mail needs besides the text:
+  // The notifications with what their e-mail needs besides the text:
   // the recipient's own address, and whether they have verified it.
   async findForEmail(ids: readonly string[]): Promise<NotificationForEmail[]> {
     if (ids.length === 0) return [];
@@ -162,7 +162,7 @@ export class NotificationRepository {
     return row ? mapToDomain(row) : null;
   }
 
-  // #300: the notifications of one type about an event, whoever got them.
+  // The notifications of one type about an event, whoever got them.
   async findIdsOfEvent(
     eventId: string,
     type: NotificationType,
@@ -180,7 +180,7 @@ export class NotificationRepository {
     });
   }
 
-  // #228: a withdrawn friend request takes its notifications away, read or
+  // A withdrawn friend request takes its notifications away, read or
   // not. Returns how many went.
   async deleteOfFriendRequest(friendRequestId: string): Promise<number> {
     const { count } = await this.prisma.notification.deleteMany({
@@ -189,7 +189,7 @@ export class NotificationRepository {
     return count;
   }
 
-  // #228: the recipient decided the request elsewhere (the tab, the profile),
+  // The recipient decided the request elsewhere (the tab, the profile),
   // so its notification counts as seen.
   async markReadOfFriendRequest(
     recipientId: string,

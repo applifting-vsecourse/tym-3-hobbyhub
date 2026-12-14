@@ -15,7 +15,7 @@ type DecideFriendRequestOptions = {
 }
 
 /**
- * #228: "Přijmout" / "Zamítnout" a request the person sent me, wherever the
+ * "Přijmout" / "Zamítnout" a request the person sent me, wherever the
  * buttons are (the tab „Žádosti“, the profile, the bell). Whatever the answer,
  * the requests, the notifications and that person's profile load again,
  * nothing more. A request no longer waiting is a failure of its own

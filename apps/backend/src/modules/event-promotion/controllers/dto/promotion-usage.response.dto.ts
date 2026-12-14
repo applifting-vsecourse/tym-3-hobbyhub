@@ -18,6 +18,9 @@ class UsedPromotionDto {
   @ApiProperty({ type: PromotionRecipientsDto })
   recipients!: PromotionRecipientsDto;
 
+  @ApiProperty({ description: 'Paid for over the monthly limit' })
+  isPaid!: boolean;
+
   static fromDomain(promotion: UsedPromotion): UsedPromotionDto {
     return {
       eventId: promotion.eventId,
@@ -27,11 +30,12 @@ class UsedPromotionDto {
         size: promotion.recipients.size,
         count: promotion.recipients.count,
       },
+      isPaid: promotion.isPaid,
     };
   }
 }
 
-// #300, ADR-0034: the signed-in user's own promotions; nobody else's, and
+// ADR-0034: the signed-in user's own promotions; nobody else's, and
 // nothing about the people they reached but how many (visibility matrix).
 export class PromotionUsageResponseDto {
   @ApiProperty({ description: 'Promotions per paid month' })
@@ -39,6 +43,11 @@ export class PromotionUsageResponseDto {
 
   @ApiProperty({ description: 'Promotions left in the paid month' })
   remaining!: number;
+
+  @ApiProperty({
+    description: 'Promotions over the limit left to buy this month',
+  })
+  paidRemaining!: number;
 
   @ApiProperty({
     type: String,
@@ -57,6 +66,7 @@ export class PromotionUsageResponseDto {
     return {
       limit: usage.limit,
       remaining: usage.remaining,
+      paidRemaining: usage.paidRemaining,
       periodEndsAt: usage.periodEndsAt,
       promotions: usage.promotions.map((promotion) =>
         UsedPromotionDto.fromDomain(promotion),

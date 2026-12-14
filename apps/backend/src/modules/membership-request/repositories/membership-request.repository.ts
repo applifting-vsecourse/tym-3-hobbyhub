@@ -47,7 +47,7 @@ const mapApplicant = (user: {
   hasVerifiedEmail: user.emailVerified,
 });
 
-// The sections of the overview (F-07.7). A waiting request on a cancelled
+// The sections of the overview. A waiting request on a cancelled
 // group is history: no admin can decide it any more.
 const sectionWhere: Record<
   MyMembershipRequestSection,
@@ -96,7 +96,7 @@ export class MembershipRequestRepository {
     return requests.map(mapToDomain);
   }
 
-  // F-07.7: a page of one section of the person's requests across groups,
+  // A page of one section of the person's requests across groups,
   // newest first; the id breaks ties so cursor pages never skip or repeat.
   async listRequestsOfUser(
     userId: string,
@@ -148,7 +148,7 @@ export class MembershipRequestRepository {
   // The requests waiting on the group, oldest first, so none is forgotten.
   async getPendingRequests(
     groupId: string,
-    // #239: applicants blocked from the admin who asks are left out.
+    // Applicants blocked from the admin who asks are left out.
     hiddenUserIds: string[] = [],
   ): Promise<PendingMembershipRequest[]> {
     const requests = await this.prisma.membershipRequest.findMany({
@@ -205,7 +205,7 @@ export class MembershipRequestRepository {
     return count > 0;
   }
 
-  // F-07.3: the approval and the membership it creates, in one transaction.
+  // The approval and the membership it creates, in one transaction.
   // The write is conditional, so a withdrawal or another admin's decision in
   // the meantime returns NOT_PENDING instead of a second decision. Returns
   // APPLICANT_IS_MEMBER when the person is in the group already; the
@@ -258,7 +258,7 @@ export class MembershipRequestRepository {
     }
   }
 
-  // F-07.3: null when the request no longer waits, withdrawn or decided by
+  // Null when the request no longer waits, withdrawn or decided by
   // someone else meanwhile.
   async rejectPending(data: {
     groupId: string;
@@ -285,7 +285,7 @@ export class MembershipRequestRepository {
     return mapToDomain(request);
   }
 
-  // #239, ADR-0022: the waiting request of one of two blocked people to a
+  // ADR-0022: the waiting request of one of two blocked people to a
   // group the other owns or runs is closed, quietly.
   async closeBlockedPair(a: string, b: string, at: Date): Promise<void> {
     await this.prisma.$transaction(

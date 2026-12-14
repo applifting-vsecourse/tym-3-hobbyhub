@@ -9,7 +9,8 @@ import { z } from "zod"
 
 import { ROUTES } from "@/app/routes"
 import { AppForm } from "@/components/form/AppForm"
-import { NicknameAvailabilityHint } from "@/components/hobbyhub/NicknameAvailabilityHint"
+import { PasswordInput } from "@/components/hobbyhub/fields/PasswordInput"
+import { NicknameAvailabilityHint } from "@/components/hobbyhub/profile/NicknameAvailabilityHint"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -33,6 +34,7 @@ import { useNicknameAvailability } from "@/hooks/useNicknameAvailability"
 import { useRevalidateOnLanguageChange } from "@/hooks/useRevalidateOnLanguageChange"
 import { languageOf, toAccountLanguage } from "@/i18n/resources"
 import { BIRTH_YEAR_MESSAGES, birthYearProblem } from "@/lib/birthYear"
+import { GENDER_LABELS } from "@/lib/gender"
 import {
   NICKNAME_LIMITS,
   NICKNAME_MAX_LENGTH,
@@ -40,15 +42,10 @@ import {
   nicknameProblem,
 } from "@/lib/nickname"
 
-import { OrDivider, type GoogleRegistration } from "@/features/auth/components/GoogleButton"
-import { PasswordInput } from "@/features/auth/components/PasswordInput"
+import { type GoogleRegistration } from "@/features/auth/components/GoogleButton"
+import { OrDivider } from "@/features/auth/components/OrDivider"
 
 const GENDERS = ["MALE", "FEMALE"] as const
-
-const GENDER_LABELS = {
-  MALE: "auth.gender.male",
-  FEMALE: "auth.gender.female",
-} as const
 
 // Built per render so validation messages follow the current language.
 // Signing up with Google has no e-mail or password: those fields are not
@@ -56,7 +53,7 @@ const GENDER_LABELS = {
 const createSchema = (t: TFunction, isGoogleOnly: boolean) =>
   z
     .object({
-      // #212: whether someone else has it is asked while typing, see below.
+      // Whether someone else has it is asked while typing, see below.
       username: z
         .string()
         .trim()
@@ -81,13 +78,13 @@ const createSchema = (t: TFunction, isGoogleOnly: boolean) =>
         ? z.string()
         : z.string().min(1, t("auth.validation.confirmPasswordRequired")),
       gender: z.enum(GENDERS, { message: t("auth.validation.genderRequired") }),
-      // #174: only the year, never the full date.
+      // Only the year, never the full date.
       birthYear: z.string().superRefine((value, context) => {
         const problem = birthYearProblem(value, new Date())
         if (problem) context.addIssue({ code: "custom", message: t(BIRTH_YEAR_MESSAGES[problem]) })
       }),
       // A year cannot tell whether someone born late in the year is 18 yet;
-      // the user confirms it (#174).
+      // the user confirms it.
       adulthoodConfirmed: z.boolean().refine(Boolean, t("auth.validation.adulthoodRequired")),
       termsAccepted: z.boolean().refine(Boolean, t("auth.validation.termsRequired")),
     })

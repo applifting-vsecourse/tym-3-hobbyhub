@@ -74,7 +74,7 @@ export async function openPendingGoogleUser(
 
 /**
  * The columns of the account made for a Google user who has filled in the
- * registration: the nickname they typed is the public name (#212, ADR-0025),
+ * registration: the nickname they typed is the public name (ADR-0025),
  * Google vouches for the e-mail, and the consents are recorded now.
  */
 export function googleUserRecord(

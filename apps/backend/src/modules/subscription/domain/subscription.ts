@@ -1,4 +1,4 @@
-// #297, ADR-0032: HobbyHub Premium, a monthly subscription. Plain TypeScript:
+// ADR-0032: HobbyHub Premium, a monthly subscription. Plain TypeScript:
 // the price, the periods and the rules of buying, cancelling and renewing.
 
 /** 99 Kč a month, in haléře. */
@@ -14,6 +14,12 @@ export const CARD_VERIFICATION_AMOUNT = 100;
  */
 export const RENEWAL_LEAD_MS = 60 * 60 * 1000;
 
+/**
+ * ADR-0042: a cancelled subscription is told this long before premium
+ * ends that it will, once per period.
+ */
+export const ENDING_NOTICE_LEAD_MS = 3 * 24 * 60 * 60 * 1000;
+
 export const SUBSCRIPTION_STATUSES = ['ACTIVE', 'EXPIRED'] as const;
 // Whether the next period will be charged. It never ends premium: that is
 // `currentPeriodEnd` alone.
@@ -23,6 +29,10 @@ export const PAYMENT_TYPES = [
   'INITIAL',
   'RENEWAL',
   'CARD_VERIFICATION',
+  // ADR-0038: one topping of one event over the monthly limit.
+  'EVENT_TOPPING',
+  // ADR-0043: one promotion of one event over the monthly limit.
+  'EVENT_PROMOTION',
 ] as const;
 export type PaymentType = (typeof PAYMENT_TYPES)[number];
 
@@ -52,7 +62,9 @@ export type Subscription = {
 
 export type Payment = {
   id: string;
-  userId: string;
+  // Null once the owner has deleted the account (ADR-0036): the record
+  // stays as an accounting document.
+  userId: string | null;
   type: PaymentType;
   status: PaymentStatus;
   amount: number;
@@ -61,6 +73,10 @@ export type Payment = {
   periodEnd: Date | null;
   createdAt: Date;
   decidedAt: Date | null;
+  // ADR-0038: the event an EVENT_TOPPING (or an EVENT_PROMOTION)
+  // paid for; null otherwise, or
+  // once the event is gone.
+  event: { id: string; title: string } | null;
 };
 
 /** The single source of truth: premium runs to the end of the paid period. */
@@ -70,6 +86,25 @@ export const hasPremiumAt = (
 ): boolean =>
   subscription !== null &&
   subscription.currentPeriodEnd.getTime() > now.getTime();
+
+/**
+ * ADR-0041: once the user closes the card that offers premium on their
+ * own event, it stays away this long, on every device.
+ */
+export const PREMIUM_TEASER_SNOOZE_MS = 7 * 24 * 60 * 60 * 1000;
+
+/**
+ * Until when the offer of premium stays hidden after it was closed at
+ * `dismissedAt`; null when it may show (never closed, or the week is over).
+ */
+export const teaserHiddenUntil = (
+  dismissedAt: Date | null,
+  now: Date,
+): Date | null => {
+  if (!dismissedAt) return null;
+  const until = new Date(dismissedAt.getTime() + PREMIUM_TEASER_SNOOZE_MS);
+  return until.getTime() > now.getTime() ? until : null;
+};
 
 /**
  * One calendar month later, in UTC. A day the next month lacks becomes its
@@ -230,3 +265,23 @@ export const cardChangeViolations = (
   !hasPremiumAt(subscription, now)
     ? ['NOT_SUBSCRIBED']
     : [];
+
+/**
+ * ADR-0042: whether the owner of a cancelled subscription is to be told
+ * now that premium ends soon: it still runs, ends within the lead, and the
+ * notice has not gone out for this period end yet (`endingNoticeFor`).
+ */
+export const isEndingNoticeDue = (
+  subscription: Pick<
+    Subscription,
+    'status' | 'cancelAtPeriodEnd' | 'currentPeriodEnd'
+  > & { endingNoticeFor: Date | null },
+  now: Date,
+): boolean =>
+  subscription.status === 'ACTIVE' &&
+  subscription.cancelAtPeriodEnd &&
+  hasPremiumAt(subscription, now) &&
+  subscription.currentPeriodEnd.getTime() - now.getTime() <=
+    ENDING_NOTICE_LEAD_MS &&
+  subscription.endingNoticeFor?.getTime() !==
+    subscription.currentPeriodEnd.getTime();

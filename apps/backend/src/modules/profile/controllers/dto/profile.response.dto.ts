@@ -1,17 +1,17 @@
-import { ActivityResponseDto } from '@/modules/activity/controllers/dto/activity.response.dto';
-import { PersonEventPageResponseDto } from '@/modules/event/controllers/dto/friend-events.response.dto';
 import {
   FRIEND_RELATIONS,
   FriendRelation,
 } from '@/modules/friendship/domain/friendship';
-import { LevelResponseDto } from '@/modules/level/controllers/dto/level.response.dto';
+import { Profile, PublicProfile } from '@/modules/profile/domain/profile';
+import { GENDERS } from '@/shared/auth/registration/registration';
+import { ActivityResponseDto } from '@/shared/dto/activity.response.dto';
+import { PersonEventPageResponseDto } from '@/shared/dto/friend-events.response.dto';
+import { LevelResponseDto } from '@/shared/dto/level.response.dto';
 import {
   HomeAddressResponseDto,
   InterestResponseDto,
-} from '@/modules/onboarding/controllers/dto/onboarding.response.dto';
-import { Profile, PublicProfile } from '@/modules/profile/domain/profile';
-import { UserRatingScoresResponseDto } from '@/modules/rating/controllers/dto/rating.response.dto';
-import { GENDERS } from '@/shared/auth/registration/registration';
+} from '@/shared/dto/onboarding.response.dto';
+import { UserRatingScoresResponseDto } from '@/shared/dto/rating.response.dto';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class ProfileResponseDto {
@@ -79,7 +79,7 @@ export class ProfileResponseDto {
   @ApiProperty({
     type: UserRatingScoresResponseDto,
     description:
-      'Revealed ratings as an organizer and as a participant (#236); the owner sees both numbers even below 3 ratings',
+      'Revealed ratings as an organizer and as a participant; the owner sees both numbers even below 3 ratings',
   })
   ratings!: UserRatingScoresResponseDto;
 
@@ -138,35 +138,41 @@ export class PublicProfileResponseDto {
   @ApiProperty({
     enum: FRIEND_RELATIONS,
     description:
-      "#225: the viewer's relation to the person: none, request_sent, request_received, friends",
+      "The viewer's relation to the person: none, request_sent, request_received, friends",
   })
   relation!: FriendRelation;
 
   @ApiProperty({
     type: UserRatingScoresResponseDto,
     description:
-      'Revealed ratings as an organizer and as a participant (#236); both numbers null below 3 ratings',
+      'Revealed ratings as an organizer and as a participant; both numbers null below 3 ratings',
   })
   ratings!: UserRatingScoresResponseDto;
   @ApiPropertyOptional({
     type: PersonEventPageResponseDto,
     description:
-      '#226: the first page of upcoming events (approved seat or organized). Only for a friend whose switch allows it; absent otherwise',
+      'The first page of upcoming events (approved seat or organized). Only for a friend whose switch allows it; absent otherwise',
   })
   upcomingEvents?: PersonEventPageResponseDto;
 
   @ApiPropertyOptional({
     type: PersonEventPageResponseDto,
     description:
-      '#226: the first page of past events (seat or organized). Only for a friend whose switch allows it; absent otherwise',
+      'The first page of past events (seat or organized). Only for a friend whose switch allows it; absent otherwise',
   })
   pastEvents?: PersonEventPageResponseDto;
 
   @ApiProperty({
     description:
-      'Whether the viewer blocked this person (#65); never says whether the person blocked the viewer',
+      'Whether the viewer blocked this person; never says whether the person blocked the viewer',
   })
   isBlockedByMe!: boolean;
+
+  @ApiProperty({
+    description:
+      'Whether the person has premium, for the badge on their profile',
+  })
+  isPremium!: boolean;
 
   static fromDomain(profile: PublicProfile): PublicProfileResponseDto {
     return {
@@ -184,6 +190,7 @@ export class PublicProfileResponseDto {
       })),
       ratings: UserRatingScoresResponseDto.fromDomain(profile.ratings),
       isBlockedByMe: profile.isBlockedByMe,
+      isPremium: profile.isPremium,
       ...(profile.upcomingEvents && {
         upcomingEvents: PersonEventPageResponseDto.fromDomain(
           profile.upcomingEvents,

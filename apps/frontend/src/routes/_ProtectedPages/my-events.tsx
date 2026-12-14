@@ -10,10 +10,10 @@ import { createFileRoute } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 import { z } from "zod"
 
-import type { FiltersSheetField } from "@/components/hobbyhub/FiltersSheet"
 import { Seo } from "@/components/Seo"
 import { useFiltersPanel } from "@/hooks/useFiltersPanel"
 import { useSearchText } from "@/hooks/useSearchText"
+import type { FiltersSheetField } from "@/lib/eventFilters"
 
 import { activityName } from "@/features/activity/activityName"
 import { useActivityOptions } from "@/features/activity/hooks/useActivityOptions"
@@ -25,13 +25,16 @@ import {
   myHostedEventsQueryOptions,
   myInterestedEventsQueryOptions,
 } from "@/features/event/api/myEventsQueryOptions"
-import { EventFiltersBar } from "@/features/event/components/EventFiltersBar"
+import { EventFiltersBar } from "@/features/event/components/listing/EventFiltersBar"
 import {
   EventFiltersPanel,
   isPanelOpen,
   panelFiltersButton,
-} from "@/features/event/components/EventFiltersPanel"
-import { MyEventsOverview, type MyEventsList } from "@/features/event/components/MyEventsOverview"
+} from "@/features/event/components/listing/EventFiltersPanel"
+import {
+  MyEventsOverview,
+  type MyEventsList,
+} from "@/features/event/components/my-events/MyEventsOverview"
 import {
   eventsSearchSchema,
   filtersFromSearch,
@@ -44,7 +47,7 @@ import {
 import { ApplicationSheet, type ApplicationSheetState } from "./-my-events/ApplicationSheet"
 
 // The filters of the event list, and the tab: "Přihlášky" is the default and
-// has no param; anything unknown falls back to it. #301: "Pořádám" can also be
+// has no param; anything unknown falls back to it. "Pořádám" can also be
 // narrowed to the private events.
 const myEventsSearchSchema = eventsSearchSchema.extend({
   tab: z.enum(["hosted", "interested"]).optional().catch(undefined),
@@ -55,7 +58,7 @@ const myEventsSearchSchema = eventsSearchSchema.extend({
     .catch(undefined),
 })
 
-/** What the filters offer on every tab; "Pořádám" adds the private events (#301). */
+/** What the filters offer on every tab; "Pořádám" adds the private events. */
 const SHARED_FIELDS: FiltersSheetField[] = ["activity", "when", "location"]
 const HOSTED_FIELDS: FiltersSheetField[] = [...SHARED_FIELDS, "private"]
 
@@ -88,9 +91,9 @@ function toList<T>(query: UseInfiniteQueryResult<Pages<T>, Error>): MyEventsList
   }
 }
 
-// F-06.3 (#41): applications with their state and the events the person
-// organizes; #177 adds history (what is over goes last), the tab in the URL
-// and the search and filters of the event list, shared by every tab; #231 the
+// Applications with their state and the events the person
+// organizes, with history (what is over goes last), the tab in the URL
+// and the search and filters of the event list, shared by every tab; and the
 // events saved to "Zajímá mě". The
 // layout around the page sends visitors without a session to the sign-in, so
 // there is one.
@@ -119,9 +122,9 @@ function MyEventsPage() {
     ...myInterestedEventsQueryOptions(userId, filters),
     placeholderData: keepPreviousData,
   })
-  // #231: a removed row leaves at once; the toast offers it back.
+  // A removed row leaves at once; the toast offers it back.
   const interestRemoval = useRemoveFromInterestList()
-  // #232: the row switches the watching at once; a failure reloads the list.
+  // The row switches the watching at once; a failure reloads the list.
   const toggleWatch = useToggleFreeSpotWatch(userId)
   const activityOptions = useActivityOptions()
   const filtersPanel = useFiltersPanel()
@@ -145,7 +148,7 @@ function MyEventsPage() {
   const remainingInterested = interestedList.items.filter(
     (event) => !interestRemoval.hiddenIds.has(event.id),
   )
-  // #171: the row's menu opens the same dialog as the event detail. The event
+  // The row's menu opens the same dialog as the event detail. The event
   // stays chosen after the sheet closes, so it animates out with its content.
   const [sheet, setSheet] = useState<ApplicationSheetState>({ eventId: null, step: null })
 
@@ -154,7 +157,7 @@ function MyEventsPage() {
       <Seo title={t("myEvents.title")} />
       <section className="mx-auto w-full max-w-page px-page py-6 md:py-12">
         <h1 className="typo-h1 text-foreground">{t("myEvents.title")}</h1>
-        {/* On a large screen the filters are open beside both tabs (#224). */}
+        {/* On a large screen the filters are open beside both tabs. */}
         <div className="mt-6 xl:grid xl:grid-cols-[auto_minmax(0,1fr)] xl:items-start xl:gap-8">
           <EventFiltersPanel
             filters={filters}

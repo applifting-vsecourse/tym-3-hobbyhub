@@ -17,7 +17,7 @@ type AuthLayoutProps = {
   backTo?: string
   /**
    * The administration's sign-in pages keep the language and theme switchers
-   * in the header, like the rest of the administration (#262).
+   * in the header, like the rest of the administration.
    */
   isAdministration?: boolean
 }
@@ -70,7 +70,7 @@ export function AuthLayout({
             <p className="mt-6 text-center typo-small text-muted-foreground">{footer}</p>
           ) : null}
 
-          {/* #262: nobody is signed in here, so the choice stays in this browser. */}
+          {/* Nobody is signed in here, so the choice stays in this browser. */}
           {isAdministration ? null : <LanguageLinks className="mt-6 justify-center" />}
         </section>
       </main>

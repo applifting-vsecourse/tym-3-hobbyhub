@@ -2,7 +2,6 @@ import {
   INTERESTED_EVENT_STATES,
   InterestedEventState,
 } from '@/modules/event-interest/domain/event-interest';
-import { EventListItemResponseDto } from '@/modules/event/controllers/dto/event-list-item.response.dto';
 import {
   APPLICATION_STATUSES,
   ApplicationStatus,
@@ -13,6 +12,7 @@ import {
   MyInterestedEvent,
   MyInterestedEventPage,
 } from '@/modules/my-events/domain/my-events';
+import { EventListItemResponseDto } from '@/shared/dto/event-list-item.response.dto';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class MyApplicationResponseDto {
@@ -24,7 +24,7 @@ export class MyApplicationResponseDto {
 
   @ApiProperty({
     description:
-      'The event is over and the signed-in person may still rate its organizer (#234): they had a seat, the rating period is on and they have not rated yet',
+      'The event is over and the signed-in person may still rate its organizer: they had a seat, the rating period is on and they have not rated yet',
   })
   canRateOrganizer!: boolean;
 
@@ -63,21 +63,20 @@ export class MyApplicationPageResponseDto {
   }
 }
 
-// #239: the organizer's own list also holds what an administrator hid.
+// The organizer's own list also holds what an administrator hid.
 export class HostedEventResponseDto extends EventListItemResponseDto {
-  @ApiProperty({ description: 'Hidden by an administrator (#239)' })
+  @ApiProperty({ description: 'Hidden by an administrator' })
   isHidden!: boolean;
 
   @ApiProperty({
     description:
-      'How many participants the signed-in main organizer may still rate (#235): the event is over and its rating period is on; 0 otherwise',
+      'How many participants the signed-in main organizer may still rate: the event is over and its rating period is on; 0 otherwise',
   })
   participantsToRate!: number;
 
   @ApiProperty({
     enum: ['PUBLIC', 'GROUP_ONLY', 'PRIVATE'],
-    description:
-      'Who may see the event; PRIVATE only with its invite link (#301)',
+    description: 'Who may see the event; PRIVATE only with its invite link',
   })
   visibility!: MyHostedEvent['visibility'];
 
@@ -111,7 +110,7 @@ export class MyHostedEventsResponseDto {
   }
 }
 
-// #231: an event on the "Zajímá mě" list. Nothing about who else saved it.
+// An event on the "Zajímá mě" list. Nothing about who else saved it.
 export class InterestedEventResponseDto extends EventListItemResponseDto {
   @ApiProperty({
     enum: INTERESTED_EVENT_STATES,
@@ -122,7 +121,7 @@ export class InterestedEventResponseDto extends EventListItemResponseDto {
 
   @ApiProperty({
     description:
-      'The signed-in user watches the event for a free seat (#232); only they ever see it',
+      'The signed-in user watches the event for a free seat; only they ever see it',
   })
   watchesFreeSpot!: boolean;
 
