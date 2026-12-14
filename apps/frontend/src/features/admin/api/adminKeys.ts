@@ -2,7 +2,7 @@ import type { AdminReportFilter } from "@/features/admin/api/reportSchemas"
 
 // Everything the administration caches sits under one root, so signing
 // out of it drops all of it and nothing of the app's own cache.
-// #354: a mutation refreshes a whole kind of query through its root
+// A mutation refreshes a whole kind of query through its root
 // (`userDetails()`, `eventLists()`, …), never by spelling the prefix out.
 export const adminKeys = {
   all: () => ["admin"] as const,
