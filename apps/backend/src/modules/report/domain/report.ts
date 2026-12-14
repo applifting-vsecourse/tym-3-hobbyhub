@@ -151,6 +151,10 @@ export const resolveViolations = (
 ): ReportTransitionViolation[] =>
   report.status === 'RESOLVED' ? ['ALREADY_RESOLVED'] : [];
 
+// How a reopening ended: done, the report changed since the service read it,
+// or the reporter has another open report about the same target (#369).
+export type ReopenOutcome = 'REOPENED' | 'CHANGED' | 'ANOTHER_OPEN';
+
 export const reopenViolations = (
   report: ReportState,
 ): ReportTransitionViolation[] =>
