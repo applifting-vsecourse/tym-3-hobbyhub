@@ -15,7 +15,7 @@ import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { mock, MockProxy } from 'jest-mock-extended';
 import { ParticipationRequestsService } from './participation-requests.service';
 
-// #239: nobody is blocked here; blocks have tests of their own.
+// Nobody is blocked here; blocks have tests of their own.
 const noBlocks = (): MockProxy<UserBlockVisibility> => {
   const blocks = mock<UserBlockVisibility>();
   blocks.hiddenFor.mockResolvedValue([]);
@@ -120,7 +120,7 @@ describe('ParticipationRequestsService', () => {
   };
 
   describe('requestToJoin', () => {
-    // #301: the event module decides with the invite link the person came with.
+    // The event module decides with the invite link the person came with.
     it('passes the invite link of a private event on', async () => {
       const { repository, events, service } = setup();
       repository.createPending.mockResolvedValue(aRequest());
@@ -150,7 +150,7 @@ describe('ParticipationRequestsService', () => {
       });
     });
 
-    // F-09.2, ADR-0015: the organizers have a decision to make.
+    // ADR-0015: the organizers have a decision to make.
     it('tells the organizers about the waiting request', async () => {
       const { repository, notifications, service } = setup();
       repository.createPending.mockResolvedValue(aRequest());
@@ -164,7 +164,7 @@ describe('ParticipationRequestsService', () => {
       });
     });
 
-    // #371: asking, withdrawing and asking again e-mails the organizers once.
+    // Asking, withdrawing and asking again e-mails the organizers once.
     describe('asked again after withdrawing one', () => {
       const withdrawnAt = (decidedAt: Date): ParticipationRequest =>
         aRequest({ id: 'r0', status: 'WITHDRAWN', decidedAt });
@@ -347,7 +347,7 @@ describe('ParticipationRequestsService', () => {
       );
     });
 
-    // F-06.4, ADR-0017.
+    // ADR-0017.
     it('shows a participant their seat and that they may cancel it', async () => {
       const approved = aRequest({ status: 'APPROVED', decidedAt: now });
       const { repository, service } = setup(anEvent({ hasSeat: true }), [
@@ -381,7 +381,6 @@ describe('ParticipationRequestsService', () => {
     });
   });
 
-  // F-06.4.
   describe('cancelMySeat', () => {
     const message = 'Onemocněl jsem, promiňte.';
 
@@ -408,7 +407,7 @@ describe('ParticipationRequestsService', () => {
       });
     });
 
-    // #232: the event module decides whether it went from full to free, and
+    // The event module decides whether it went from full to free, and
     // leaves out whoever gave the seat back.
     it('hands the free seats before and after to the watchers', async () => {
       const { repository, events, service } = setup(
@@ -480,7 +479,7 @@ describe('ParticipationRequestsService', () => {
     });
   });
 
-  // #239, #232: the seats a block cancelled may free one on a full event.
+  // The seats a block cancelled may free one on a full event.
   describe('detachBlockedPair', () => {
     it('hands every event where a seat went to the watchers, naming nobody', async () => {
       const { repository, events, service } = setup();
@@ -507,7 +506,7 @@ describe('ParticipationRequestsService', () => {
     });
   });
 
-  // #232: what the "Zajímá mě" list asks before letting someone watch.
+  // What the "Zajímá mě" list asks before letting someone watch.
   describe('getJoinViolations', () => {
     it('says why the person may not ask to join, as on the detail', async () => {
       const { service } = setup(anEvent({ freeSpots: 0 }), [
@@ -680,7 +679,7 @@ describe('ParticipationRequestsService', () => {
             items: [seat('u1'), seat('u2')],
             total: 2,
           });
-          // #303, ADR-0041: the badge by the avatar, asked for the whole page at once.
+          // ADR-0041: the badge by the avatar, asked for the whole page at once.
           premium.premiumAmong.mockResolvedValue(new Set(['u2']));
 
           await expect(
@@ -718,7 +717,7 @@ describe('ParticipationRequestsService', () => {
     });
 
     describe('approveRequest', () => {
-      it('approves the waiting request with the message (#153)', async () => {
+      it('approves the waiting request with the message', async () => {
         const { repository, service } = setup();
         repository.getRequest.mockResolvedValue(aRequest());
         const approved = aRequest({
@@ -739,7 +738,7 @@ describe('ParticipationRequestsService', () => {
         });
       });
 
-      // F-09.3, ADR-0015: the applicant hears the outcome.
+      // ADR-0015: the applicant hears the outcome.
       it('tells the applicant about the approval', async () => {
         const { repository, notifications, service } = setup();
         repository.getRequest.mockResolvedValue(aRequest());
@@ -854,7 +853,7 @@ describe('ParticipationRequestsService', () => {
         });
       });
 
-      // F-09.3, ADR-0015: the applicant hears the outcome, with the message.
+      // ADR-0015: the applicant hears the outcome, with the message.
       it('tells the applicant about the rejection', async () => {
         const { repository, notifications, service } = setup();
         repository.getRequest.mockResolvedValue(aRequest());

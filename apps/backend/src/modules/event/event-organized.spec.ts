@@ -1,4 +1,4 @@
-// The events a person organizes (F-06.3, #177) against a real PostgreSQL. Like the
+// The events a person organizes against a real PostgreSQL. Like the
 // schema specs it only runs on request:
 //   DB_TESTS=1 pnpm backend test event-organized
 import 'dotenv/config';
@@ -149,7 +149,7 @@ describeDb('EventRepository: organized events', () => {
     expect(ids(second)).toEqual([late]);
   });
 
-  // #177: what is still on first, soonest first; then what is over, latest first.
+  // What is still on first, soonest first; then what is over, latest first.
   it('puts the events that are over after the ones still on, latest first', async () => {
     const me = await aUser();
     const activityId = await anActivity();
@@ -225,7 +225,7 @@ describeDb('EventRepository: organized events', () => {
     expect(result).toEqual({ items: [], total: 0 });
   });
 
-  // #301: it is in no public list, so this is where the organizer finds it.
+  // It is in no public list, so this is where the organizer finds it.
   it.each(['PRIVATE', 'GROUP_ONLY'])('keeps an own %s event', async (value) => {
     const me = await aUser();
     const id = await anEvent(me, await anActivity(), 5, { visibility: value });
@@ -233,7 +233,7 @@ describeDb('EventRepository: organized events', () => {
     expect(ids(await repository.getOrganizedBy(me, now, page))).toEqual([id]);
   });
 
-  // #239, ADR-0022: the organizer still has the event an administrator hid.
+  // ADR-0022: the organizer still has the event an administrator hid.
   it('keeps an event hidden by an administrator, marked as such', async () => {
     const me = await aUser();
     const hidden = await anEvent(me, await anActivity(), 5, HIDDEN);

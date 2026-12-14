@@ -184,7 +184,7 @@ describe("GroupMemberList", () => {
     expect(screen.getByRole("dialog")).toBeVisible()
   })
 
-  // #225: from a group to a member's profile, where a friend request goes.
+  // From a group to a member's profile, where a friend request goes.
   it("leads from each member to their profile", async () => {
     await renderList({ userId: "member", role: "MEMBER" })
 

@@ -25,7 +25,7 @@ export function VisibilityChoice({
   const form = useFormContext<EventFormValues>()
   const visibility = useWatch({ control: form.control, name: "visibility" })
 
-  // #301: whoever gets the invite link was invited, so a private event starts
+  // Whoever gets the invite link was invited, so a private event starts
   // with automatic approval; the organizer can still change it right below.
   const chooseVisibility = (value: NewEventVisibility) => {
     form.setValue("visibility", value, { shouldDirty: true })
@@ -43,7 +43,7 @@ export function VisibilityChoice({
       </div>
     )
   }
-  // #303: shown without premium too, where the button offers premium.
+  // Shown without premium too, where the button offers premium.
   // A chosen PRIVATE stays in sight even if premium runs out meanwhile.
   if (!canBePrivate && !privateEventOffer && visibility !== "PRIVATE") return null
 

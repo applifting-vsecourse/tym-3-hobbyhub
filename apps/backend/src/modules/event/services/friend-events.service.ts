@@ -18,7 +18,7 @@ import { PremiumStatus } from '@/shared/premium/premium-status';
 import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
 import { Injectable } from '@nestjs/common';
 
-// #226, ADR-0026: events seen through friends: a friend's events on their
+// ADR-0026: events seen through friends: a friend's events on their
 // profile, the upcoming events of all my friends, and my friends on an event's
 // detail. Which friends may be shown is the friendship module's (the two
 // switches, filtered in the database); which events the viewer may see is
@@ -99,7 +99,7 @@ export class FriendEventsService {
    * signed-in viewer the friends who go to or organize it and allowed it:
    * by „budoucí akce“ until it ends, by „historie akcí“ after. A cancelled
    * event, or one that did not take place, has none; nor does a private one,
-   * which is never shown through a friend (#301, ADR-0035).
+   * which is never shown through a friend (ADR-0035).
    */
   async getEventDetail(
     id: string,
@@ -115,7 +115,7 @@ export class FriendEventsService {
     );
     if (!viewer) return { event };
     const [isOrganizerPremium, friends] = await Promise.all([
-      // #303, ADR-0041: the badge by the organizer's name, for the signed-in.
+      // ADR-0041: the badge by the organizer's name, for the signed-in.
       this.premium.isPremium(event.organizerId, now),
       this.friendsOn(event, viewer, now),
     ]);

@@ -1,4 +1,4 @@
-// F-03.2: the verification e-mail goes to one address at most once a minute.
+// The verification e-mail goes to one address at most once a minute.
 // BetterAuth's own limiter counts per client IP, and behind a proxy that can be
 // one bucket for everybody, so one person's click would block the next
 // person's; it stays only as a coarse cap on top. Kept in memory: one backend

@@ -7,7 +7,7 @@ import {
 } from '@/modules/subscription/domain/subscription';
 import { ApiProperty } from '@nestjs/swagger';
 
-// #299, ADR-0038: the event a topping over the monthly limit paid for.
+// ADR-0038: the event a topping over the monthly limit paid for.
 export class PaymentEventResponseDto {
   @ApiProperty()
   id!: string;
@@ -16,7 +16,7 @@ export class PaymentEventResponseDto {
   title!: string;
 }
 
-// #297, ADR-0032: one of the signed-in user's own payments (visibility
+// ADR-0032: one of the signed-in user's own payments (visibility
 // matrix: "Platby za premium, topování a propagaci", only the owner). The gateway's ids stay in the backend.
 export class PaymentResponseDto {
   @ApiProperty()

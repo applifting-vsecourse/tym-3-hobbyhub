@@ -83,7 +83,7 @@ export class MembershipRequestsService {
     };
   }
 
-  // F-07.7: one section of the person's own requests, in every group.
+  // One section of the person's own requests, in every group.
   async listMyRequests(
     user: Identity,
     section: MyMembershipRequestSection,
@@ -114,7 +114,7 @@ export class MembershipRequestsService {
     const [role, requests, blocks] = await Promise.all([
       this.groupsService.getMemberRole(groupId, user.id),
       this.repository.getRequestsOf(groupId, user.id),
-      // #65: nor into a group run by someone the person blocked.
+      // Nor into a group run by someone the person blocked.
       this.blocksOf(groupId, user),
     ]);
     // A waiting request is no obstacle here: it is closed below.
@@ -128,14 +128,14 @@ export class MembershipRequestsService {
     await this.repository.withdrawPending(groupId, user.id, new Date());
   }
 
-  // F-07.3: a request waits for the group's admins; automatic approval is
-  // F-05.5. Only a public, active group can be asked to join (else 404).
+  // A request waits for the group's admins; automatic approval is
+  // later. Only a public, active group can be asked to join (else 404).
   async requestMembership(
     user: Identity,
     groupId: string,
     message?: string,
   ): Promise<MembershipRequest> {
-    // #239: no request to the group of an owner blocked from the applicant.
+    // No request to the group of an owner blocked from the applicant.
     const group = await this.groupsService.getPublicGroup(groupId, user);
     // ADR-0028: a group that lets anyone in has nothing to decide; the person
     // joins directly (POST /groups/:groupId/requests/join).
@@ -185,7 +185,7 @@ export class MembershipRequestsService {
       throw new NotFoundException('No pending request to withdraw');
   }
 
-  // F-07.3: the requests waiting on the group, for its admins.
+  // The requests waiting on the group, for its admins.
   async getPendingRequests(
     user: Identity,
     groupId: string,
@@ -197,8 +197,8 @@ export class MembershipRequestsService {
     );
   }
 
-  // F-07.3: the applicant becomes a member and counts towards the group. The
-  // message goes to them (#153).
+  // The applicant becomes a member and counts towards the group. The
+  // message goes to them.
   async approveRequest(
     user: Identity,
     groupId: string,
@@ -230,8 +230,8 @@ export class MembershipRequestsService {
     return approved;
   }
 
-  // F-07.3. Final for the group (ADR-0014); the applicant sees the message on
-  // the group and in their overview (F-07.7).
+  // Final for the group (ADR-0014); the applicant sees the message on
+  // the group and in their overview.
   async rejectRequest(
     user: Identity,
     groupId: string,
@@ -275,7 +275,7 @@ export class MembershipRequestsService {
     return { group, request };
   }
 
-  // #238: the requests waiting on any group, for the administration
+  // The requests waiting on any group, for the administration
   // (visibility matrix: Superadmin sees the applicants and their messages).
   async getPendingRequestsForAdministration(
     groupId: string,
@@ -284,7 +284,7 @@ export class MembershipRequestsService {
     return this.repository.getPendingRequests(groupId);
   }
 
-  // #239, ADR-0022: called by the administration once two people are blocked
+  // ADR-0022: called by the administration once two people are blocked
   // from each other. Nobody is told: the block must not show.
   closeBlockedPair(
     a: string,
@@ -294,7 +294,7 @@ export class MembershipRequestsService {
     return this.repository.closeBlockedPair(a, b, now);
   }
 
-  // #65, ADR-0031: whether the person blocked someone who runs the group.
+  // ADR-0031: whether the person blocked someone who runs the group.
   private async blocksOf(
     groupId: string,
     user: Identity,

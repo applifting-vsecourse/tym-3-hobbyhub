@@ -15,7 +15,7 @@ type PartnerLimitProps = {
 }
 
 /**
- * Limit (#302): today's 20 "Chci hrát spolu" are gone. The deck stops under
+ * Limit: today's 20 "Chci hrát spolu" are gone. The deck stops under
  * a blur, with what premium unlocks and the way to it; tomorrow it goes on.
  */
 export function PartnerLimit({ allowance, premiumBenefits, onOpenOffer }: PartnerLimitProps) {

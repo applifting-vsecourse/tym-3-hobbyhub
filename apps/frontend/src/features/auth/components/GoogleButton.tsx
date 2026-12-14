@@ -11,7 +11,7 @@ import { GoogleLogo } from "@/features/auth/components/GoogleButton/GoogleLogo"
 import { authClient } from "@/features/auth/lib/auth-client"
 import { AuthError, authErrorMessage } from "@/features/auth/lib/authErrors"
 
-/** What a new account needs besides Google's own data (F-03.1, #174). */
+/** What a new account needs besides Google's own data. */
 export type GoogleRegistration = {
   readonly username: string
   readonly gender: "MALE" | "FEMALE"

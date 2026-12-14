@@ -10,7 +10,7 @@ type VerifyEmailSheetProps = {
 }
 
 /**
- * F-03.2: what a person with an unverified e-mail gets when they try something
+ * What a person with an unverified e-mail gets when they try something
  * that needs it (publishing an event, founding a group): why it did not go
  * through, and the way to send the e-mail again.
  */

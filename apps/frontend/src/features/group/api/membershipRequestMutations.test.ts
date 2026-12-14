@@ -46,7 +46,7 @@ describe("membership request mutations", () => {
     expect(post).toHaveBeenCalledWith("groups/g1/requests", { json: { message: "Ahoj" } })
   })
 
-  // #153: either decision may carry a message for the applicant.
+  // Either decision may carry a message for the applicant.
   it("decides on the request's own path, with the message", async () => {
     post.mockReturnValue({ json: () => Promise.resolve({ ...request, status: "REJECTED" }) })
 

@@ -78,7 +78,7 @@ type EventMessageFormProps = {
 }
 
 /**
- * #329: the message to the participants, to all of them or to the ones
+ * The message to the participants, to all of them or to the ones
  * picked. The sheet around it holds the button. The e-mail carries none of
  * it, which the form says, so nobody counts on it.
  */

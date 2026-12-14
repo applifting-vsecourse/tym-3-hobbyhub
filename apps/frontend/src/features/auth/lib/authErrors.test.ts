@@ -33,7 +33,7 @@ describe("authErrorMessage", () => {
     ["NICKNAME_TOO_SHORT", "Přezdívka musí mít alespoň 3 znaky"],
     ["USERNAME_TOO_LONG", "Přezdívka může mít nejvýše 30 znaků"],
     ["INVALID_USERNAME", "Použijte jen písmena bez diakritiky, číslice, _ a tečku"],
-  ])("translates the nickname code %s (#212)", (code, message) => {
+  ])("translates the nickname code %s", (code, message) => {
     expect(authErrorMessage(i18n.t, new AuthError(code), "signUpFailed")).toBe(message)
   })
 

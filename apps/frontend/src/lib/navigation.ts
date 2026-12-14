@@ -19,10 +19,10 @@ export const NAV_TARGETS: Record<NavPlace, NavRoute> = {
 
 /**
  * The places each kind of viewer gets a link to, in navigation order. A
- * visitor has only the public ones (#151): Moje akce and Přátelé have nothing
+ * visitor has only the public ones: Moje akce and Přátelé have nothing
  * to show without an account. "Přidat akci" is not here — both navigations draw it
  * for everyone, since it is the way a visitor finds out they need an account.
- * Profil is not a place either (#227): the avatar menu in the header has it,
+ * Profil is not a place either: the avatar menu in the header has it,
  * on phones too, and Přátelé took its place in the BottomNav.
  */
 export function navPlacesFor(isSignedIn: boolean): NavPlace[] {

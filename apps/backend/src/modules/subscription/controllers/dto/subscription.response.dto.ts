@@ -16,7 +16,7 @@ export class PremiumPriceResponseDto {
   currency!: string;
 }
 
-// #297, ADR-0032: the signed-in user's own premium (visibility matrix:
+// ADR-0032: the signed-in user's own premium (visibility matrix:
 // "Předplatné premium", only the owner). The saved card never leaves the
 // backend.
 export class SubscriptionResponseDto {
@@ -59,7 +59,7 @@ export class SubscriptionResponseDto {
     type: Date,
     nullable: true,
     description:
-      '#303: the user closed the offer of premium; it stays hidden until then. Null: it may show',
+      'The user closed the offer of premium; it stays hidden until then. Null: it may show',
   })
   teaserHiddenUntil!: Date | null;
 

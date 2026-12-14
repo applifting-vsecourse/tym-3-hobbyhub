@@ -21,7 +21,7 @@ type ExternalSpotsCounterProps = {
 }
 
 /**
- * Místa mimo aplikaci (F-05.6): the organizer's own party, people without an
+ * Místa mimo aplikaci: the organizer's own party, people without an
  * account. Saved shortly after the last change, so three clicks on plus or
  * typing "12" is one save, not one per step. Never above what the approved
  * participants leave free.
@@ -32,7 +32,7 @@ export function ExternalSpotsCounter({ event, isLocked, onChange }: ExternalSpot
   // The number shown while it waits to be saved; null shows the saved one.
   const [draft, setDraft] = useState<number | null>(null)
   const saved = event.externalOccupied
-  // #320: never fewer seats than the people the groups describe.
+  // Never fewer seats than the people the groups describe.
   const described = externalGroupsTotal(event.externalGroups)
 
   useEffect(() => {

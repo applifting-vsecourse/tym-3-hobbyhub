@@ -34,7 +34,7 @@ export type DeletionCheck = {
 const badRequest = (violations: string[]): HttpException =>
   apiError(HttpStatus.BAD_REQUEST, violations);
 
-// #307, ADR-0036: the owner downloads their data and deletes their account.
+// ADR-0036: the owner downloads their data and deletes their account.
 // Both act on the session's user only.
 @Injectable()
 export class AccountService {

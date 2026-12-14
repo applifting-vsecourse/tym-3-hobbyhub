@@ -30,7 +30,7 @@ import {
 import { AssignReportDto } from './dto/assign-report.dto';
 import { ResolveReportDto } from './dto/resolve-report.dto';
 
-// #240, #73, ADR-0023: the queue of reports. Every step is written to the
+// ADR-0023: the queue of reports. Every step is written to the
 // audit log.
 @ApiTags('admin')
 @Controller('admin/reports')

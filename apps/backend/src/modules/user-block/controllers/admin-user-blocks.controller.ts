@@ -24,7 +24,7 @@ import {
 import { AdminUserBlockResponseDto } from './dto/admin-user-block.response.dto';
 import { BlockUserDto } from './dto/block-user.dto';
 
-// #239, ADR-0022: an administrator blocks two people from each other, from
+// ADR-0022: an administrator blocks two people from each other, from
 // the detail of one of them.
 @ApiTags('admin')
 @Controller('admin/users/:userId/blocks')

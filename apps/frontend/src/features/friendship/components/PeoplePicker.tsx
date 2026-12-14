@@ -24,12 +24,12 @@ export type PickedPerson = { id: string; name: string }
 type PeoplePickerProps = {
   /** Accessible name of the field. */
   label: string
-  /** What another feature offers for each person found, e.g. "Pozvat" (#296). */
+  /** What another feature offers for each person found, e.g. "Pozvat". */
   renderAction: (person: PickedPerson) => ReactNode
 }
 
 /**
- * The people search of #225 for another feature's action: by part of the
+ * The people search of the friends, for another feature's action: by part of the
  * nickname, never by e-mail, as a card per person with that feature's button.
  * The search runs once typing pauses.
  */

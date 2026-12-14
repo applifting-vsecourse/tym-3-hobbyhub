@@ -71,7 +71,7 @@ describeDb('user schema constraints', () => {
     ).rejects.toThrow('user_birth_year_range');
   });
 
-  // #212, ADR-0025: the nickname in its three columns.
+  // ADR-0025: the nickname in its three columns.
   describe('the nickname', () => {
     const nickname = (
       displayUsername: string | null,
@@ -124,7 +124,7 @@ describeDb('user schema constraints', () => {
       ).rejects.toThrow('user_name_is_display_username');
     });
 
-    // Review of #258: the 30 days hold even for two requests sent at once.
+    // The 30 days hold even for two requests sent at once.
     it('changes the nickname only once for two saves sent at the same time', async () => {
       const id = `test-${unique()}`;
       const now = new Date();
@@ -164,7 +164,7 @@ describeDb('user schema constraints', () => {
     });
   });
 
-  // #24: "remove my location" must leave nothing behind. The columns are read
+  // "remove my location" must leave nothing behind. The columns are read
   // from the database, so a location column added later fails here until
   // clearLocation covers it.
   it('clearLocation empties every home, temporary and radius column', async () => {

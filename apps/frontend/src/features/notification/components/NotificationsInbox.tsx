@@ -22,7 +22,7 @@ type NotificationsInboxProps = {
 }
 
 /**
- * The notification page (#152, #175): the filter chips, then "Nové" above
+ * The notification page: the filter chips, then "Nové" above
  * "Přečtené", each section paged on its own. Opening a new one marks it read,
  * and the refetch after it moves it to "Přečtené".
  */

@@ -42,7 +42,7 @@ export const thisWeekendRange = (now: Date = new Date()): DateRange => {
   return { dateFrom: toIsoDay(saturday), dateTo: toIsoDay(addDays(today, 7 - day)) }
 }
 
-/** Today in Prague, as a one-day range (#215). */
+/** Today in Prague, as a one-day range. */
 export const todayRange = (now: Date = new Date()): DateRange => {
   const today = toIsoDay(pragueToday(now))
   return { dateFrom: today, dateTo: today }

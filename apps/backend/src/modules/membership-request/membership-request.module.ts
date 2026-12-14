@@ -26,7 +26,7 @@ import { MembershipRequestsService } from './services/membership-requests.servic
     AdminMembershipRequestsController,
   ],
   providers: [MembershipRequestsService, MembershipRequestRepository],
-  // #239: the administration closes requests between two blocked people.
+  // The administration closes requests between two blocked people.
   exports: [MembershipRequestsService],
 })
 export class MembershipRequestModule {}

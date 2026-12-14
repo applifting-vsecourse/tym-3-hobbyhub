@@ -7,7 +7,7 @@
 export type GroupApprovalFilter = "" | "OPEN" | "APPROVAL"
 export type GroupSortFilter = "newest" | "members" | "nearest"
 
-/** The place picked for the radius filter (#261): the line of its address and its position. */
+/** The place picked for the radius filter: the line of its address and its position. */
 export type PlaceFilter = { label: string; latitude: number; longitude: number }
 
 /** The radii offered around a place, in km, and the one preselected with it. The server takes up to the last. */
@@ -22,12 +22,12 @@ export type EventFilters = {
   /** Last day (YYYY-MM-DD) of the date range; empty means no upper bound. */
   dateTo: string
   location: string
-  /** The place and radius of the public list (#261); no place means no radius filter. */
+  /** The place and radius of the public list; no place means no radius filter. */
   place: PlaceFilter | null
   radiusKm: number
   /** Only events with a free seat. */
   freeSpotsOnly: boolean
-  /** #215: only events that start within a few hours ("Last minute"). */
+  /** Only events that start within a few hours ("Last minute"). */
   lastMinute: boolean
   /** Ranges as typed (number text); empty means no bound. Price in CZK, duration in hours. */
   priceFrom: string
@@ -42,7 +42,7 @@ export type EventFilters = {
   hasUpcomingEvent: boolean
   /** Groups: the order of the list. */
   groupSort: GroupSortFilter
-  /** #301: the organizer's own events, only the private ones. */
+  /** The organizer's own events, only the private ones. */
   onlyPrivate: boolean
 }
 
@@ -83,7 +83,7 @@ export type FiltersSheetField =
   | "approval"
   | "upcomingEvent"
   | "groupSort"
-  // Only for the organizer's own events (#301).
+  // Only for the organizer's own events.
   | "private"
 
 /** True when both ends are set and the start is past the end. Empty or missing means open. */
@@ -91,7 +91,7 @@ export const isNumberRangeReversed = (from: string | number = "", to: string | n
   from !== "" && to !== "" && Number(from) > Number(to)
 
 /**
- * What the server takes of each range (#214): it refuses more with a 400, so
+ * What the server takes of each range: it refuses more with a 400, so
  * the panel and the address keep to it. Price in CZK, duration in hours.
  */
 export const RANGE_LIMITS = {

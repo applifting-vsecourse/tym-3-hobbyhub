@@ -18,12 +18,12 @@ type FriendRequestsProps = {
 }
 
 /**
- * Žádosti (#228): the friend requests waiting for me, newest first, 20 at a
+ * Žádosti: the friend requests waiting for me, newest first, 20 at a
  * time. Each a card with the person, a link to their profile and the buttons;
  * a decided one leaves the list when it loads again.
  */
 export function FriendRequests({ now: fixedNow }: FriendRequestsProps) {
-  // A minute's "now" for every card, not a new one each render (review #257).
+  // A minute's "now" for every card, not a new one each render.
   const minuteNow = useNow()
   const now = fixedNow ?? minuteNow
   const { t } = useTranslation()

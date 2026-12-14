@@ -4,7 +4,7 @@ export type Activity = {
   // Key of the activity in the frontend (`ACTIVITIES` in ActivityIcon.tsx): its
   // translation and icon. One without its own drawing shows its category's icon.
   icon: string;
-  // Usual size of a game: the event form starts from these (F-05.1).
+  // Usual size of a game: the event form starts from these.
   defaultMinParticipants: number;
   defaultMaxParticipants: number;
 };

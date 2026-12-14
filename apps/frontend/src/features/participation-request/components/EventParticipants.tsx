@@ -33,7 +33,7 @@ const FILL_STATE_BADGE: Record<ManagedEventOverview["fillState"], Status> = {
 type EventParticipantsProps = {
   event: ManagedEventOverview
   tab: ParticipantsTab
-  /** More of the organizer's tools under the seats, e.g. the message to the participants (#329). */
+  /** More of the organizer's tools under the seats, e.g. the message to the participants. */
   tools?: ReactNode
   /** Refreshes the event after a decision or a changed number of seats. */
   onChange?: () => Promise<unknown>
@@ -45,8 +45,8 @@ type EventParticipantsProps = {
  * Žádosti a přehled účastníků: the organizer's view of one event, two tabs
  * under one occupancy that the organizer completes with the seats of people
  * outside the app. They follow ADR-0003: the requests tab is about requests
- * (waiting, F-05.7; rejected and withdrawn, F-05.6), the participants tab
- * about seats (taken; given back, F-06.4). Attendance (F-05.11) joins the
+ * (waiting, rejected and withdrawn), the participants tab
+ * about seats (taken, given back). Attendance joins the
  * participants later. A component of
  * its own, so the organizer's overview (wireframe 37) can show it next to the
  * event list.
@@ -64,7 +64,7 @@ export function EventParticipants({
   const isLocked = decisionLockOf(event, now) !== null
 
   return (
-    // On a large screen (#224) the event at a glance sits beside the lists, so
+    // On a large screen the event at a glance sits beside the lists, so
     // the seats stay in view while the requests are decided.
     <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-x-8">
       <header className="flex flex-col gap-1 lg:col-span-2">

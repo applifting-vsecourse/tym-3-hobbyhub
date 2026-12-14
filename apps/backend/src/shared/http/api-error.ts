@@ -10,7 +10,7 @@ import {
 import type { ValidationError } from 'class-validator';
 
 /**
- * #374: the one body of every failed request. The client tells the reasons
+ * The one body of every failed request. The client tells the reasons
  * apart by `code` and translates them; `message` is English for logs and
  * Swagger and is never shown to a person.
  *

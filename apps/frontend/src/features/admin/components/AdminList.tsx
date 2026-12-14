@@ -30,7 +30,7 @@ type AdminListProps<T> = {
   columns: AdminColumn<T>[]
 }
 
-/** #238: a page of records with a search, in the administration. */
+/** A page of records with a search, in the administration. */
 export function AdminList<T>({
   title,
   searchLabel,

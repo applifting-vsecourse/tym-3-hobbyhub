@@ -9,7 +9,7 @@ import {
   type SharedEvent,
 } from "@/features/event/components/actions/EventShareSheet"
 
-/** F-05.4: copy the public link of an event, with a ready message for a chat. */
+/** Copy the public link of an event, with a ready message for a chat. */
 export function ShareEventAction({ event }: { readonly event: SharedEvent }) {
   const { t } = useTranslation()
   const [isOpen, setIsOpen] = useState(false)

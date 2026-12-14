@@ -17,7 +17,7 @@ const myRatingsSearchSchema = z.object({
   tab: z.enum(["participant", "given"]).optional().catch(undefined),
 })
 
-// #234: "Moje hodnocení", reached from one's own profile. Only ever the
+// "Moje hodnocení", reached from one's own profile. Only ever the
 // signed-in person's own ratings (visibility matrix).
 export const Route = createFileRoute("/_ProtectedPages/profile/ratings")({
   component: MyRatingsPage,

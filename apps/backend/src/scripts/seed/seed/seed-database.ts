@@ -37,13 +37,13 @@ export const seedDatabase = async (
     // Lookups, example events and groups are additive, so an existing database
     // gets them too (they skip themselves when already there).
     await seedLookups(prisma);
-    // Databases seeded before #238 still have the old admin as a `User`
+    // Databases seeded before the separate administration still have the old admin as a `User`
     // ("Admin (Delete in Prod)"); it does not take part in example events.
     const allUsers = await prisma.user.findMany({
       where: { email: { not: config.superadminEmail } },
       orderBy: { createdAt: 'asc' },
     });
-    // #300: the players are there to be invited, not to fill the examples.
+    // The players are there to be invited, not to fill the examples.
     const users = allUsers.filter((user) => !isSeededPlayer(user));
     await seedEvents(prisma, users);
     await seedGroups(prisma, users);
@@ -99,7 +99,7 @@ export const seedDatabase = async (
     username: 'PondAdmin',
   });
 
-  // F-07.3: two newcomers in no group, who ask to join one of
+  // Two newcomers in no group, who ask to join one of
   // CaffeinatedDuck's groups, so member management has something to decide.
   const freshDuckling = await createUser(prisma, auth, {
     email: 'freshduckling@example.com',
@@ -143,7 +143,7 @@ export const seedDatabase = async (
   await seedPlayers(prisma, auth);
 };
 
-// ADR-0010, #238: the administrator is its own account, not a `User`.
+// ADR-0010: the administrator is its own account, not a `User`.
 // Skips itself when the address is already there.
 const seedAdministrator = async (
   adminAuth: AdminAuth,

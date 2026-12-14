@@ -8,7 +8,7 @@ export const Route = createFileRoute("/terms")({
   component: TermsPage,
 })
 
-// Registration links here (F-03.1). The wording itself comes from the operator;
+// Registration links here. The wording itself comes from the operator;
 // until then the page only holds its place.
 function TermsPage() {
   const { t } = useTranslation()

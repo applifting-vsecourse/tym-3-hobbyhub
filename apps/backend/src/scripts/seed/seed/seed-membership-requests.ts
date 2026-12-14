@@ -16,7 +16,7 @@ const MESSAGES = [
 const REQUESTS_PER_GROUP = 2;
 
 /**
- * F-07.3: waiting requests to join the groups the first user manages, from
+ * Waiting requests to join the groups the first user manages, from
  * users outside them, so member management has something to decide. Additive:
  * a person who ever asked to join a group is left alone there.
  */

@@ -17,7 +17,7 @@ type InterestActionProps =
     }
 
 /**
- * #231: "Zajímá mě" on the event detail. One button that saves the event to
+ * "Zajímá mě" on the event detail. One button that saves the event to
  * the person's list and shows "Uloženo" until tapped again (`aria-pressed`).
  * A visitor is sent to sign in (the sign-in links to the sign-up) and brought
  * back here.

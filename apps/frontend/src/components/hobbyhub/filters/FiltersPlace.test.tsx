@@ -38,7 +38,7 @@ const renderPanel = (value = EMPTY_FILTERS) => {
   return { onApply }
 }
 
-// #261: a picked place comes with a radius, preselected to 10 km.
+// A picked place comes with a radius, preselected to 10 km.
 describe("the place filter", () => {
   it("offers no radius until a place is picked, then preselects 10 km", async () => {
     const user = userEvent.setup()

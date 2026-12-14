@@ -8,7 +8,7 @@ const errorMessageOf = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
 
 /**
- * #233, ADR-0021: the reminder poller. Every minute (`@nestjs/schedule`) it
+ * ADR-0021: the reminder poller. Every minute (`@nestjs/schedule`) it
  * looks at the events starting within a day, sends the reminders that are due
  * (24 h and 2 h before the start) and marks each as sent for that start, so
  * none goes twice. One backend instance runs it; two passes never overlap.

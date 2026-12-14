@@ -6,7 +6,7 @@ import type { EventPromotionState } from "@/features/event-promotion/api/eventPr
 import { formatLongDate } from "@/features/event-promotion/lib/formatLongDate"
 
 /**
- * #334, step 1: the included promotions are used up, and here is one more.
+ * Step 1: the included promotions are used up, and here is one more.
  * The limit of paid ones is not the point here; the summary mentions it.
  */
 export function PaidOffer({ state, price }: { state: EventPromotionState; price: string }) {

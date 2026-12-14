@@ -17,7 +17,7 @@ type PlaceRadiusFilterProps = {
   readonly onRadiusChange: (radiusKm: number) => void
 }
 
-/** A place to measure from (#261) and how far around it. */
+/** A place to measure from and how far around it. */
 export function PlaceRadiusFilter({
   place,
   radiusKm,

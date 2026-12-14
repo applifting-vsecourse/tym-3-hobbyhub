@@ -313,7 +313,7 @@ describe("GroupDetail", () => {
       expect(screen.queryByRole("button", { name: "Požádat o členství" })).not.toBeInTheDocument()
     })
 
-    // #153: what the admins wrote with the rejection.
+    // What the admins wrote with the rejection.
     it("reads the message that came with the rejection", async () => {
       server.request = { ...pending, status: "REJECTED", decisionMessage: "Skupina je plná." }
       server.violations = ["REJECTED_BEFORE"]
@@ -325,7 +325,7 @@ describe("GroupDetail", () => {
   })
 
   describe("a member", () => {
-    // #153: the approval message stays under the role.
+    // The approval message stays under the role.
     it("reads the message that came with the approval", async () => {
       server.role = "MEMBER"
       server.request = { ...pending, status: "APPROVED", decisionMessage: "Vítejte!" }

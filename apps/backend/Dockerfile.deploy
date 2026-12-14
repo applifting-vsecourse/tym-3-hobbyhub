@@ -65,7 +65,7 @@ COPY --from=builder /app/apps/backend/prisma ./apps/backend/prisma
 ARG CI_COMMIT_SHA
 ENV CI_COMMIT_SHA=$CI_COMMIT_SHA
 
-# Mail over SMTP (Mailjet, F-09.5), from GitHub variables and secrets via
+# Mail over SMTP (Mailjet), from GitHub variables and secrets via
 # build-args in deploy.yml — Coolify's own variables are fixed by the course.
 # Empty SMTP_HOST = e-mails only go to the log. Anyone who can pull this image
 # can read the password: use a key meant only for this deployment.

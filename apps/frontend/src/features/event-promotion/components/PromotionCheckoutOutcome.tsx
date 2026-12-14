@@ -28,7 +28,7 @@ const succeededText = (t: TFunction, recipients: PromotionCheckoutCompletion["re
       : t("eventPromotion.paid.outcome.SUCCEEDED")
 
 /**
- * #334, ADR-0043: what came of paying for a promotion, on the event the user
+ * ADR-0043: what came of paying for a promotion, on the event the user
  * paid for. The result is handed over as the page opens and then dropped from
  * the address, so a reload does not send it again; what came of it stays.
  * Like `ToppingCheckoutOutcome`, it holds the result itself, so the page

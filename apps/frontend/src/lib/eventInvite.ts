@@ -1,7 +1,7 @@
 import { z } from "zod"
 
 /**
- * #301, ADR-0035: the token of a private event's invite link, as it comes in
+ * ADR-0035: the token of a private event's invite link, as it comes in
  * the page's address (`?invite=…`). Anything that cannot be one is dropped, so
  * it never reaches a header.
  */

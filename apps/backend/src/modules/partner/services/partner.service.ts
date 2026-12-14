@@ -58,7 +58,7 @@ export type PartnerSwipe = {
   allowance: PartnerAllowance;
 };
 
-// #302, ADR-0044: "Najdi parťáka". Who is in the deck is decided here and in
+// ADR-0044: "Najdi parťáka". Who is in the deck is decided here and in
 // one query, never by the client; who swipes is the session.
 @Injectable()
 export class PartnerService {
@@ -144,7 +144,7 @@ export class PartnerService {
       dayStart,
       now,
       // Inside the swipe's transaction, so a block or a switch-off that lands
-      // meanwhile stops the match (review of #302). The blocks are read fresh.
+      // meanwhile stops the match. The blocks are read fresh.
       isStillInDeck: async (tx) => {
         const query = await this.deckQueryOf(
           user,
@@ -192,7 +192,7 @@ export class PartnerService {
   }
 
   // Everyone a block stands between, whoever made it and either way: neither
-  // side may meet the other in the deck (#239, #65).
+  // side may meet the other in the deck.
   private async deckQueryOf(
     user: Identity,
     home: NonNullable<PartnerUserRow['home']>,

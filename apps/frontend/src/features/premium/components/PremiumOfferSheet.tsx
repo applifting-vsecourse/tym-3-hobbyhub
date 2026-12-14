@@ -34,7 +34,7 @@ type PremiumOfferSheetProps = {
 }
 
 /**
- * #303: the offer of HobbyHub Premium behind a feature someone without it
+ * The offer of HobbyHub Premium behind a feature someone without it
  * clicked. One sheet for every feature: only the header and the facts change.
  * "Předplatit" goes straight to the payment and remembers this page, so the
  * user comes back here after paying, to the feature they wanted; the page of

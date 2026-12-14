@@ -23,7 +23,7 @@ import {
 
 const GENDERS = ['MALE', 'FEMALE'] as const satisfies readonly Gender[];
 
-// #320, ADR-0039: a group of people outside the app, such as "3× muž, 25 let".
+// ADR-0039: a group of people outside the app, such as "3× muž, 25 let".
 export class ExternalGroupDto {
   @ApiProperty({ enum: GENDERS })
   @IsIn(GENDERS)

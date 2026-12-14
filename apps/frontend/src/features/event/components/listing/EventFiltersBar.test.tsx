@@ -59,7 +59,7 @@ const renderBar = (
 }
 
 describe("EventFiltersBar", () => {
-  // #261: the picked place is a chip with its radius, and one tap clears it.
+  // The picked place is a chip with its radius, and one tap clears it.
   it("shows the place with its radius as a chip that clears it", async () => {
     const place = { label: "Praha 8", latitude: 50.1, longitude: 14.45 }
     const { onFiltersChange } = renderBar({ place, radiusKm: 25 })
@@ -77,7 +77,7 @@ describe("EventFiltersBar", () => {
     expect(onSearchTextChange).toHaveBeenCalledWith("f")
   })
 
-  // #224: beside the side panel the button opens a folded panel, and is gone while it is open.
+  // Beside the side panel the button opens a folded panel, and is gone while it is open.
   it("lets the page decide what the filters button does", async () => {
     const onOpenFilters = vi.fn()
     renderBar({}, { onOpenFilters })
@@ -126,7 +126,7 @@ describe("EventFiltersBar", () => {
     expect(onFiltersChange).toHaveBeenLastCalledWith({ dateFrom: "", dateTo: "" })
   })
 
-  it("shows the ranges and the free-spot switch as chips that remove them (#214)", async () => {
+  it("shows the ranges and the free-spot switch as chips that remove them", async () => {
     const { onFiltersChange } = renderBar({
       freeSpotsOnly: true,
       priceFrom: "0",
@@ -153,7 +153,7 @@ describe("EventFiltersBar", () => {
     expect(screen.getByRole("button", { name: /^Kapacita od 1\s000$/ })).toBeInTheDocument()
   })
 
-  it("applies the ready-made choices picked in the panel (#214)", async () => {
+  it("applies the ready-made choices picked in the panel", async () => {
     const { onFiltersChange } = renderBar({}, { fields: ["price", "capacity", "freeSpots"] })
 
     await userEvent.click(screen.getByRole("button", { name: /filtr/i }))
@@ -291,7 +291,7 @@ describe("EventFiltersBar", () => {
     expect(onFiltersChange).toHaveBeenCalledWith({ hasUpcomingEvent: false })
   })
 
-  // #301: only "Pořádám" offers it.
+  // Only "Pořádám" offers it.
   it("offers the private events only where the page asks for them, and applies them", async () => {
     const { onFiltersChange } = renderBar({}, { fields: ["activity", "private"] })
 

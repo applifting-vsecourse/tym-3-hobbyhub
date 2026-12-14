@@ -30,7 +30,7 @@ describe('configureBodyLimits', () => {
       body: JSON.stringify({ imageUrl: 'A'.repeat(bytes) }),
     }).then((response) => response.status);
 
-  it('takes a photo of a real size on the event routes (#319)', async () => {
+  it('takes a photo of a real size on the event routes', async () => {
     expect(await post('/api/events', 500_000)).toBe(200);
     expect(await post('/api/events', 2_800_000)).toBe(200);
   });

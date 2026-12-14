@@ -8,7 +8,7 @@ import { PromotionOfferSheet } from "@/features/premium/components/PromotionOffe
 import { useDismissPremiumTeaser } from "@/features/premium/hooks/usePremium"
 
 /**
- * #303, ADR-0041: the quiet card under the roster of one's own upcoming event,
+ * ADR-0041: the quiet card under the roster of one's own upcoming event,
  * for a main organizer without premium. Closed, it stays away from every
  * event for a week, on every device; the button among the tools stays.
  */

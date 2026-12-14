@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-// #240, ADR-0023: the same limits as the server's `domain/report.ts`.
+// ADR-0023: the same limits as the server's `domain/report.ts`.
 export const REPORT_TEXT_MIN = 10
 export const REPORT_TEXT_MAX = 500
 
@@ -24,7 +24,7 @@ export type FileReportInput = {
   target: ReportTarget
   reasonId: string
   text: string
-  /** The invite link a private event was opened with (#301). */
+  /** The invite link a private event was opened with. */
   invite?: string
 }
 

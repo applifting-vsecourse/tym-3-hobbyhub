@@ -20,7 +20,7 @@ const SEEN = ["profile", "distance", "groups"] as const
 const NEVER = ["home", "skipped"] as const
 
 /**
- * Zapnutí (#302): the consent to be in the deck of others, with what they
+ * Zapnutí: the consent to be in the deck of others, with what they
  * will and will never see, and the switch for showing the gender.
  */
 export function PartnerOptInSheet({ settings, isOpen, onOpenChange }: PartnerOptInSheetProps) {

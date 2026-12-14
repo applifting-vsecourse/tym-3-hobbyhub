@@ -4,7 +4,7 @@ import {
   toReportSearch,
 } from "@/features/admin/lib/reportSearch"
 
-// #240, #73: the queue's filter lives in the URL.
+// The queue's filter lives in the URL.
 describe("the queue filter in the URL", () => {
   it("shows everyone's open reports from the first page without a search", () => {
     expect(toReportFilter(reportSearchSchema.parse({}))).toEqual({

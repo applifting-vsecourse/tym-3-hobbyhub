@@ -6,7 +6,7 @@ import { readableNestError } from "@/lib/api-client"
 
 import { adminKeys } from "@/features/admin/api/adminKeys"
 
-// #238: `/api/admin/*` with the admin cookie. Its own client: a 401 here means
+// `/api/admin/*` with the admin cookie. Its own client: a 401 here means
 // the administrator's session ended, which says nothing about the app's user
 // session that `api` looks after.
 export const adminApi = ky.create({

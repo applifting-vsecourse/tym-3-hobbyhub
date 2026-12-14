@@ -60,7 +60,7 @@ const toItem = (
   assignee: row.assignee,
 });
 
-// #240, ADR-0023: the reports, and the administration's work on them. Every
+// ADR-0023: the reports, and the administration's work on them. Every
 // change of state happens only while the report is still as the service read
 // it, and is written to the audit log in the same transaction.
 @Injectable()

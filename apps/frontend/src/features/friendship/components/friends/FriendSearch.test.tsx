@@ -89,12 +89,12 @@ describe("FriendSearch", () => {
     expect(cards[1]).toHaveTextContent("Žádost odeslána")
     expect(cards[2]).toHaveTextContent("Chce se spřátelit")
     expect(cards[3]).toHaveTextContent("Přítel")
-    // #226: only a friend can be removed right from the search.
+    // Only a friend can be removed right from the search.
     expect(within(list).getAllByRole("button", { name: /Odebrat z přátel/ })).toHaveLength(1)
     expect(
       within(cards[3]!).getByRole("button", { name: "Odebrat z přátel: Tereza Novotná" }),
     ).toBeInTheDocument()
-    // #226: and only someone with no relation can be asked right from here.
+    // And only someone with no relation can be asked right from here.
     expect(within(list).getAllByRole("button", { name: /^Spřátelit/ })).toHaveLength(1)
     expect(
       within(cards[0]!).getByRole("button", { name: "Spřátelit: janca_n" }),
@@ -103,7 +103,7 @@ describe("FriendSearch", () => {
     expect(screen.queryByRole("button", { name: "Načíst další" })).toBeNull()
   })
 
-  it("asks for friendship right from the search and loads it again (#226)", async () => {
+  it("asks for friendship right from the search and loads it again", async () => {
     answer({ items: [person({ id: "u2", name: "janca_n" })], nextOffset: null, isCapped: false })
     answer({
       items: [person({ id: "u2", name: "janca_n", relation: "request_sent" })],
@@ -120,7 +120,7 @@ describe("FriendSearch", () => {
     expect(screen.queryByRole("button", { name: /^Spřátelit/ })).toBeNull()
   })
 
-  // Review of #225: the pages stop at 100 people, so nobody lists everyone.
+  // The pages stop at 100 people, so nobody lists everyone.
   it("asks to narrow the nickname when more people match than it shows", async () => {
     answer({ items: [person({ id: "u2" })], nextOffset: null, isCapped: true })
     await renderSearch("no")

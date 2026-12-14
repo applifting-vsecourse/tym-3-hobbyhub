@@ -53,7 +53,7 @@ describe("AppSettingsForm", () => {
     expect(screen.getByRole("radio", { name: "Podle systému" })).toBeChecked()
   })
 
-  // #262, scenario 2: nothing changes until "Uložit".
+  // Nothing changes until "Uložit".
   it("saves the language to the account and switches the app only after Uložit", async () => {
     const user = userEvent.setup()
     await renderForm()
@@ -82,7 +82,6 @@ describe("AppSettingsForm", () => {
     expect(requests.updateLanguage).not.toHaveBeenCalled()
   })
 
-  // #262, scenario 4.
   it("changes nothing and keeps the choice when the language cannot be saved", async () => {
     const user = userEvent.setup()
     requests.updateLanguage.mockRejectedValue(new Error("offline"))
@@ -100,7 +99,6 @@ describe("AppSettingsForm", () => {
     expect(screen.getByRole("radio", { name: "English" })).toBeChecked()
   })
 
-  // #262, scenario 3.
   it("asks before leaving with a change that was not saved", async () => {
     const user = userEvent.setup()
     const { navigateAway } = await renderForm()

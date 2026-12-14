@@ -40,29 +40,29 @@ export type EventDetailViewer = {
  */
 export type EventDetailRights = {
   /**
-   * #239: hidden by an administrator; only its organizers get it at all, and
+   * Hidden by an administrator; only its organizers get it at all, and
    * it is not run until it is back: no seats, no requests, no contacts.
    */
   isHidden: boolean
-  /** #301: not saved, not watched, not rated; shared by its organizers only. */
+  /** Not saved, not watched, not rated; shared by its organizers only. */
   isPrivate: boolean
   isMainOrganizer: boolean
-  /** F-06.5: the exact place and the contacts, while the event is on. */
+  /** The exact place and the contacts, while the event is on. */
   hasInfoRight: boolean
-  /** #240: anyone signed in who does not organize it. */
+  /** Anyone signed in who does not organize it. */
   canReport: boolean
-  /** #234, #235: someone who had a seat, or the main organizer, once it is over. */
+  /** Someone who had a seat, or the main organizer, once it is over. */
   canHaveRating: boolean
   /**
-   * F-05.10, ADR-0005: the organizer's tools until the start. Any of the
-   * organizers edits (not a hidden event, #239), only the main one cancels.
+   * ADR-0005: the organizer's tools until the start. Any of the
+   * organizers edits (not a hidden event), only the main one cancels.
    */
   organizerActions: OrganizerActionsAccess
-  /** #301: the invite link of a private event, for any of its organizers until it ends. */
+  /** The invite link of a private event, for any of its organizers until it ends. */
   canShareInvite: boolean
-  /** #298: an event the public list can show. */
+  /** An event the public list can show. */
   isToppable: boolean
-  /** #231, #232: the person's own "Zajímá mě" and watching may be asked for. */
+  /** The person's own "Zajímá mě" and watching may be asked for. */
   hasInterestState: boolean
 }
 
@@ -116,20 +116,19 @@ export function eventDetailRights(
   }
 }
 
-/** What premium lets the main organizer do on the event (#298, #300, #303, #334). */
+/** What premium lets the main organizer do on the event. */
 export type EventPremiumRights = {
   hasPremium: boolean
-  /** #300: promote the event to people around. */
+  /** Promote the event to people around. */
   canPromote: boolean
-  /** #303: the promote button offers premium instead; only once it is known to be missing. */
+  /** The promote button offers premium instead; only once it is known to be missing. */
   canOfferPromotion: boolean
-  /** #303, ADR-0041: the card under the roster, unless it was closed this week. */
+  /** ADR-0041: the card under the roster, unless it was closed this week. */
   hasPromotionTeaser: boolean
-  /** #298: top the event. */
   canTop: boolean
-  /** #303: the top button offers premium instead. */
+  /** The top button offers premium instead. */
   canOfferTopping: boolean
-  /** #334: what premium did for the event, instead of the badge everyone else sees. */
+  /** What premium did for the event, instead of the badge everyone else sees. */
   isCareBandShown: boolean
 }
 
@@ -189,7 +188,7 @@ const isUpcoming = (event: EventForRights, now: Date) =>
   event.status === "PUBLISHED" && event.startAt > now
 
 /**
- * #231: "Zajímá mě", offered while the event may still be saved (published,
+ * "Zajímá mě", offered while the event may still be saved (published,
  * not started, not one's own, as the server says), and to take off an event
  * saved earlier whatever happened to it since.
  */
@@ -208,7 +207,7 @@ export function interestOffer(
 }
 
 /**
- * #232: "Hlídat volné místo", offered on a full event while being full is the
+ * "Hlídat volné místo", offered on a full event while being full is the
  * one thing keeping the person from asking to join (as the server says), and
  * to switch off while they watch, even once a seat freed up.
  */

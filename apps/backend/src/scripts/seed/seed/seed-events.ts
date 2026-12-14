@@ -397,22 +397,22 @@ type Example = {
   min: number;
   max: number;
   external?: number;
-  // #320, ADR-0039: who the people outside the app are, at most `external`.
+  // ADR-0039: who the people outside the app are, at most `external`.
   externalGroups?: { gender: Gender; age: number; count: number }[];
   contribution?: number;
   venueType?: VenueType;
-  // #218: a place's address is public unless the example says otherwise.
+  // A place's address is public unless the example says otherwise.
   isAddressPublic?: boolean;
   place?: Place;
   onlineUrl?: string;
-  // F-06.5: shown to approved participants only.
+  // Shown to approved participants only.
   contact?: string;
   externalChatUrl?: string;
   // Everything below defaults to a public, published event. The odd ones out
   // exist to check that the listing leaves them out.
   status?: EventStatus;
   visibility?: EventVisibility;
-  // #301: opens the private example at /events/<id>?invite=<token>.
+  // Opens the private example at /events/<id>?invite=<token>.
   inviteToken?: string;
   isHidden?: boolean;
   seats?: Seat[];
@@ -560,7 +560,7 @@ export async function seedEvents(
       seats: approved(1),
     },
     {
-      // #232: full, with nobody blocked from it; the second user watches it
+      // Full, with nobody blocked from it; the second user watches it
       // for a free seat (seed-event-interests.ts) and the third can give a
       // seat back, so the notification can be clicked through.
       title: 'Sobotní tenisová čtyřhra',
@@ -759,7 +759,7 @@ export async function seedEvents(
       },
       seats: approved(4),
     },
-    // #320, ADR-0039: the organizer described the friends they bring, so the
+    // ADR-0039: the organizer described the friends they bring, so the
     // detail shows the composition before anyone joined from the app.
     {
       title: 'Volejbal s partou z práce',
@@ -903,7 +903,7 @@ export async function seedEvents(
       seats: approved(3),
     },
     {
-      // #236, ADR-0027: over for longer than the rating period, so its
+      // ADR-0027: over for longer than the rating period, so its
       // ratings (seed-ratings.ts) are revealed and count in the scores.
       title: 'Badminton před dvěma týdny',
       description: 'Proběhlo a hodnocení jsou už odkrytá.',
@@ -1112,8 +1112,8 @@ export async function seedEvents(
   );
 }
 
-// F-02.5: one public group that organizes "Čtvrteční florbal", so the event
-// links to a group page, and the group-only training (F-07.2), so its members
+// One public group that organizes "Čtvrteční florbal", so the event
+// links to a group page, and the group-only training, so its members
 // see it on the group page. Additive like the events: nothing is added twice.
 async function seedExampleGroup(
   prisma: PrismaService,

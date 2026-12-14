@@ -1,6 +1,6 @@
 import { EventPromotionStateResponseDto } from './event-promotion.response.dto';
 
-// Visibility matrix (#300): the organizer gets numbers, never people.
+// Visibility matrix: the organizer gets numbers, never people.
 describe('EventPromotionStateResponseDto', () => {
   it('carries nothing about the people it reaches but how many', () => {
     const response = EventPromotionStateResponseDto.fromDomain({

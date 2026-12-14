@@ -26,7 +26,7 @@ const SIZES = {
 } as const
 
 /**
- * Tlačítko premium — the way into any feature of HobbyHub Premium (#300): a
+ * Tlačítko premium — the way into any feature of HobbyHub Premium: a
  * gold outline and a crown in its own field. Every such button is this one, so
  * premium always looks the same. With `asChild` the look goes to the link
  * inside. Screen readers hear that the feature is premium after the label (`hasHint`).

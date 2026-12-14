@@ -17,10 +17,10 @@ type ReportActionProps = {
   readonly target: ReportTarget
   /** The event's title or the person's name, for the sheet. */
   readonly targetName: string
-  /** The invite link a private event was opened with (#301). */
+  /** The invite link a private event was opened with. */
   readonly invite?: string
   /**
-   * Opened from elsewhere (a menu, #302): no button of its own, the caller
+   * Opened from elsewhere (a menu): no button of its own, the caller
    * opens and closes the sheet and hears when the report went through.
    */
   readonly sheet?: {
@@ -44,7 +44,7 @@ function errorMessageOf(t: TFunction, error: unknown): string {
 }
 
 /**
- * #240, ADR-0023: "Nahlásit" under an event or on a person's profile. The
+ * ADR-0023: "Nahlásit" under an event or on a person's profile. The
  * page shows it only to a signed-in person who may report the target; the
  * server decides again.
  */

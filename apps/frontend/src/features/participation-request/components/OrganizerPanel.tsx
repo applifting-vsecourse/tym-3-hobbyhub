@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 import { pendingRequestsQueryOptions } from "@/features/participation-request/api/pendingRequestsQueryOptions"
 
 /**
- * The organizer's place on their own event: the way to its requests (F-05.7).
+ * The organizer's place on their own event: the way to its requests.
  * The count comes from the first page of the list, so the page it links to
  * opens from the cache.
  */

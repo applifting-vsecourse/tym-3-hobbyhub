@@ -18,7 +18,7 @@ export class MessageRecipientDto {
   image!: string | null;
 }
 
-// #329, ADR-0040: the organizers' own view. The names are the participants
+// ADR-0040: the organizers' own view. The names are the participants
 // they already see on the participants page (visibility matrix).
 export class EventMessagingStateResponseDto {
   @ApiProperty({

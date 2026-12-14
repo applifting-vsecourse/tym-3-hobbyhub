@@ -10,9 +10,9 @@ import { promotionUsageQueryOptions } from "@/features/event-promotion/api/event
 import { Usage } from "@/features/event-promotion/components/EventPromotionUsage/Usage"
 
 /**
- * #300: the promotions of the paid month on the page of premium: how many are
+ * The promotions of the paid month on the page of premium: how many are
  * left, and which events the others went to. For someone with premium only.
- * #334: one paid for over the monthly limit says so.
+ * One paid for over the monthly limit says so.
  */
 export function EventPromotionUsage({ userId }: { userId: string }) {
   const { t } = useTranslation()

@@ -8,7 +8,7 @@ import { defaultValues, restoreValues } from "@/features/event/lib/eventFormValu
 export type RestoredDraft = { readonly values: unknown; readonly isPrivate: boolean }
 
 /**
- * #303: the typed event comes back as typed, still unsaved: the defaults
+ * The typed event comes back as typed, still unsaved: the defaults
  * stay, so the form knows it has changes and keeps guarding them.
  */
 export function useRestoredDraft(

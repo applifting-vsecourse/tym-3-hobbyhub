@@ -4,7 +4,7 @@ const DEFAULT_TITLE = "HobbyHub"
 
 type SeoProps = {
   title?: string
-  /** #215: the page's own description for search results; otherwise the one in index.html stays. */
+  /** The page's own description for search results; otherwise the one in index.html stays. */
   description?: string
 }
 

@@ -27,7 +27,7 @@ describe("Footer", () => {
     }
   })
 
-  it("switches the language with the same toggle as the appearance (#215)", async () => {
+  it("switches the language with the same toggle as the appearance", async () => {
     await renderWithRouter(<Footer language={<LanguageChoice />} />)
 
     expect(
@@ -38,7 +38,7 @@ describe("Footer", () => {
     expect(screen.getByRole("radio", { name: "Čeština" })).toBeChecked()
   })
 
-  it("lets anyone pick the appearance, a visitor too (#215)", async () => {
+  it("lets anyone pick the appearance, a visitor too", async () => {
     await renderWithRouter(<Footer />)
 
     const appearance = screen.getByLabelText("Vzhled")

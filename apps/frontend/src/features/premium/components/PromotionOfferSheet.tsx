@@ -8,7 +8,7 @@ export type PromotionOfferSheetProps = {
   onOpenChange: (open: boolean) => void
 }
 
-// #303: the offer of premium behind each premium feature, for someone without
+// The offer of premium behind each premium feature, for someone without
 // it. The premium feature owns them; the pages compose them where the feature is.
 
 /** The offer behind "Propagovat akci". */

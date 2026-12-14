@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-// #240, #73, ADR-0023: reports as the administration sees them.
+// ADR-0023: reports as the administration sees them.
 
 /** Like the server's REPORT_RESOLUTION_NOTE_*_LENGTH. */
 export const REPORT_RESOLUTION_NOTE_MIN_LENGTH = 10

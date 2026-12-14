@@ -35,13 +35,13 @@ import { FriendEventsService } from './services/friend-events.service';
     ActivityModule,
     CancellationReasonModule,
     NotificationModule,
-    // F-07.2: who is in the group that runs a group-only event.
+    // Who is in the group that runs a group-only event.
     GroupModule,
-    // #226: which friends let friends see their events.
+    // Which friends let friends see their events.
     FriendshipModule,
-    // #301: who may create a private event; #298: topping is part of premium.
+    // Who may create a private event; topping is part of premium too.
     PremiumModule,
-    // #299, ADR-0038: a topping over the monthly limit is paid at the gateway
+    // ADR-0038: a topping over the monthly limit is paid at the gateway
     // and refunded like a payment for premium.
     PaymentGatewayModule,
     SubscriptionModule,
@@ -58,12 +58,12 @@ import { FriendEventsService } from './services/friend-events.service';
   providers: [
     EventsService,
     EventRepository,
-    // #233, ADR-0021: reminders before the start, sent by a poller.
+    // ADR-0021: reminders before the start, sent by a poller.
     EventRemindersService,
     EventReminderRepository,
-    // #226: events seen through friends.
+    // Events seen through friends.
     FriendEventsService,
-    // #298, ADR-0037: topping an event.
+    // ADR-0037: topping an event.
     EventToppingsService,
   ],
   exports: [EventsService, FriendEventsService],

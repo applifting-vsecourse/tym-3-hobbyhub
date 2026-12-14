@@ -6,7 +6,7 @@ import {
 } from '@/modules/rating/domain/rating-prompt';
 import { Injectable } from '@nestjs/common';
 
-// #236, ADR-0021: what the rating-prompt cron reads and the record that a
+// ADR-0021: what the rating-prompt cron reads and the record that a
 // call went out. Validates nothing; the rules are in `domain/rating-prompt.ts`.
 @Injectable()
 export class RatingPromptRepository {
@@ -24,7 +24,7 @@ export class RatingPromptRepository {
       where: {
         status: { in: ['PUBLISHED', 'FINISHED'] },
         isHidden: false,
-        // #301: a private event is not rated.
+        // A private event is not rated.
         visibility: { not: 'PRIVATE' },
         endAt: { gt: endedAfter, lte: endedBefore },
         // Nothing is left to send once the last call went out.
@@ -35,7 +35,7 @@ export class RatingPromptRepository {
         endAt: true,
         organizerId: true,
         coOrganizers: { select: { id: true } },
-        // A deleted account is nobody to call nor anyone left to rate (#235).
+        // A deleted account is nobody to call nor anyone left to rate.
         participations: {
           where: { user: { status: { not: 'DELETED' } } },
           select: { userId: true, status: true },

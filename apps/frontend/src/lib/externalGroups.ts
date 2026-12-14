@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-// #320, ADR-0039: groups of people outside the app on an event, such as
+// ADR-0039: groups of people outside the app on an event, such as
 // "3× muž, 25 let". Shared by the event form and the participants page; the
 // limits mirror the server's (EXTERNAL_GROUP_* in the event domain).
 export const EXTERNAL_GROUP_LIMITS = {

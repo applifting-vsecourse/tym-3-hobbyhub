@@ -30,7 +30,7 @@ type ForgotPasswordFormProps = {
   readonly onSubmit: (values: ForgotPasswordFormValues) => void | Promise<void>
 }
 
-/** F-03.5: the e-mail of the account that lost its password. */
+/** The e-mail of the account that lost its password. */
 export function ForgotPasswordForm({ isLoading, errorMessage, onSubmit }: ForgotPasswordFormProps) {
   const { t } = useTranslation()
   const schema = useMemo(() => createSchema(t), [t])

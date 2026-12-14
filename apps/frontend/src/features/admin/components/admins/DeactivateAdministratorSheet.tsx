@@ -16,7 +16,7 @@ type DeactivateAdministratorSheetProps = {
   onConfirm: (administrator: Administrator) => void
 }
 
-/** #237: removing takes the access away at once, so it asks first. */
+/** Removing takes the access away at once, so it asks first. */
 export function DeactivateAdministratorSheet({
   administrator,
   isPending,

@@ -5,7 +5,7 @@ import { renderWithRouter } from "@/test/renderWithRouter"
 import { HowItWorks } from "@/features/landing/components/HowItWorks"
 
 describe("HowItWorks", () => {
-  it("lists three steps, the event first and the crew last (#215)", async () => {
+  it("lists three steps, the event first and the crew last", async () => {
     await renderWithRouter(<HowItWorks />)
 
     const steps = within(screen.getByRole("list")).getAllByRole("listitem")

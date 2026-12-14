@@ -30,7 +30,7 @@ async function withRefusal(send: () => Promise<unknown>): Promise<AdminReportDet
 }
 
 /**
- * #240: a step changes the report, the queue, the count in the navigation
+ * A step changes the report, the queue, the count in the navigation
  * and the report sections of the user and event details. After a refusal too:
  * it usually means the report changed meanwhile.
  */

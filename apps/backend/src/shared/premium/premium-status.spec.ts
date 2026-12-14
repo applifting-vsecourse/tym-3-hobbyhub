@@ -2,7 +2,7 @@ import { PrismaService } from '@/core/prisma/prisma.service';
 import { mockDeep } from 'jest-mock-extended';
 import { PremiumStatus } from './premium-status';
 
-// #297, ADR-0032: premium is the paid period, nothing else.
+// ADR-0032: premium is the paid period, nothing else.
 
 const NOW = new Date('2030-01-15T12:00:00Z');
 
@@ -34,7 +34,7 @@ describe('PremiumStatus', () => {
     await expect(setup(null).premium.isPremium('u1', NOW)).resolves.toBe(false);
   });
 
-  // #300: the monthly limits of premium features count from it.
+  // The monthly limits of premium features count from it.
   describe('paidPeriodAt', () => {
     const currentPeriodEnd = new Date('2030-03-01T12:00:00Z');
 

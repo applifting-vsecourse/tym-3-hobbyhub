@@ -6,7 +6,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import type { EventPromotionState } from "@/features/event-promotion/api/eventPromotionSchemas"
 import type { PromoteEventActionProps } from "@/features/event-promotion/components/PromoteEventAction/promoteEventActionProps"
 
-/** #334, step 2: what is paid for, before leaving for the gateway. */
+/** Step 2: what is paid for, before leaving for the gateway. */
 export function PaidSummary({
   event,
   state,

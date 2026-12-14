@@ -56,7 +56,7 @@ export function AddressFields() {
         label={t("events.fields.placeName")}
         placeholder={t("events.placeholders.placeName")}
       />
-      {/* #318: how to get in, for the approved only, whatever the address visibility. */}
+      {/* How to get in, for the approved only, whatever the address visibility. */}
       <FormField
         control={form.control}
         name="accessNote"
@@ -75,7 +75,7 @@ export function AddressFields() {
           </FormItem>
         )}
       />
-      {/* #218: instead of a type of place, who sees the exact address. */}
+      {/* Instead of a type of place, who sees the exact address. */}
       <ChipChoiceField
         name="addressVisibility"
         label={t("events.fields.addressVisibility")}

@@ -3,7 +3,7 @@ import { HTTPError } from "ky"
 import { z } from "zod"
 
 /**
- * #374: the one body of every failed API request (`ApiErrorBody` on the
+ * The one body of every failed API request (`ApiErrorBody` on the
  * backend). `code` is the main reason, `violations` every reason at once;
  * `message` is English for developers and is never shown.
  */

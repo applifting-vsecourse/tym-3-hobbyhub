@@ -13,7 +13,7 @@ import {
   RefundRequest,
 } from './payment-gateway';
 
-// #297, ADR-0032: a payment gateway that charges nothing. It behaves like a
+// ADR-0032: a payment gateway that charges nothing. It behaves like a
 // real one (a page of its own, declined cards, charging a saved card later)
 // but keeps no state: every checkout and every result travels signed (HMAC),
 // so a restart loses nothing and nobody can forge a payment.

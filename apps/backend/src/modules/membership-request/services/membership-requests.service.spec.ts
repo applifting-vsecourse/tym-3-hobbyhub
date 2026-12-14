@@ -12,7 +12,7 @@ import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { mock, MockProxy } from 'jest-mock-extended';
 import { MembershipRequestsService } from './membership-requests.service';
 
-// #239: nobody is blocked here; blocks have tests of their own.
+// Nobody is blocked here; blocks have tests of their own.
 const noBlocks = (): MockProxy<UserBlockVisibility> => {
   const blocks = mock<UserBlockVisibility>();
   blocks.hiddenFor.mockResolvedValue([]);
@@ -372,7 +372,7 @@ describe('MembershipRequestsService', () => {
       expect(repository.getRequest).toHaveBeenCalledWith('g1', 'r-elsewhere');
     });
 
-    it('approves a waiting request with the message (#153)', async () => {
+    it('approves a waiting request with the message', async () => {
       const { repository, notifications, service } = setup();
       const approved = aRequest({
         status: 'APPROVED',
@@ -472,7 +472,7 @@ describe('MembershipRequestsService', () => {
     });
   });
 
-  // #238: the administration reads the requests of any group.
+  // The administration reads the requests of any group.
   describe('getPendingRequestsForAdministration', () => {
     it('reads the requests without asking who manages the group', async () => {
       const { repository, groups, service } = setup();

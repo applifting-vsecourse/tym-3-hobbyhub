@@ -1,7 +1,7 @@
 import { errorCodesOf } from "@/lib/apiError"
 import { NICKNAME_MESSAGES } from "@/lib/nickname"
 
-// #212: why the server refused a new nickname (profile/services on the
+// Why the server refused a new nickname (profile/services on the
 // backend), among the codes of its refusal.
 const NICKNAME_REFUSALS = [
   "NICKNAME_TAKEN",

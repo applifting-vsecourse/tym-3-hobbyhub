@@ -55,11 +55,11 @@ describe("PublicProfilePage", () => {
 
     expect(await screen.findByRole("heading", { level: 1, name: "Petr" })).toBeInTheDocument()
     expect(get).toHaveBeenCalledWith("profile/u2")
-    // #225: my relation to the person comes with the profile.
+    // My relation to the person comes with the profile.
     expect(screen.getByText("relation:request_sent")).toBeInTheDocument()
   })
 
-  // #240: the route hands in "Nahlásit uživatele" for the loaded person.
+  // The route hands in "Nahlásit uživatele" for the loaded person.
   it("offers the report action for the loaded person", async () => {
     answer({
       id: "u2",
