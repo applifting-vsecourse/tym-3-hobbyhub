@@ -2,23 +2,41 @@ import { createFileRoute } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 
 import { AppShell } from "@/app/AppShell"
+import { ROUTES } from "@/app/routes"
+import { Footer } from "@/components/Footer"
 import { Seo } from "@/components/Seo"
+
+import { AccountLanguageChoice } from "@/features/auth/components/AccountLanguageChoice"
+import { legalSearchSchema } from "@/features/legal/api/legalSchemas"
+import { LegalDocumentPage } from "@/features/legal/components/LegalDocumentPage"
 
 export const Route = createFileRoute("/terms")({
   component: TermsPage,
+  validateSearch: legalSearchSchema,
 })
 
-// Registration links here. The wording itself comes from the operator;
-// until then the page only holds its place.
+// Public; the registration, the footer and Nastavení link here.
 function TermsPage() {
   const { t } = useTranslation()
+  const { version } = Route.useSearch()
 
   return (
     <>
-      <Seo title={t("terms.title")} />
-      <AppShell className="mx-auto w-full max-w-column-2xl px-page py-8">
-        <h1 className="typo-h1 text-foreground">{t("terms.title")}</h1>
-        <p className="mt-4 typo-body text-muted-foreground">{t("terms.placeholder")}</p>
+      <Seo
+        title={t("legal.terms.title")}
+        description={t("legal.terms.description")}
+      />
+      <AppShell
+        className="mx-auto w-full max-w-column-2xl px-page py-6 md:py-12"
+        // The whole page depends on the language, so its switch is here too.
+        footer={<Footer language={<AccountLanguageChoice />} />}
+      >
+        <LegalDocumentPage
+          type="TERMS"
+          title={t("legal.terms.title")}
+          route={ROUTES.terms}
+          version={version}
+        />
       </AppShell>
     </>
   )

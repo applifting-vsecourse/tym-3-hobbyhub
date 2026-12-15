@@ -9,6 +9,7 @@ type Target =
   | { kind: "event"; id: string }
   | { kind: "group"; id: string }
   | { kind: "report"; id: string }
+  | { kind: "administrators" }
 
 /** A link to a record's detail in the administration. */
 export function AdminLink({ to, children }: { to: Target; children: ReactNode }) {
@@ -48,6 +49,16 @@ export function AdminLink({ to, children }: { to: Target; children: ReactNode })
         <Link
           to="/admin/reports/$reportId"
           params={{ reportId: to.id }}
+          className={linkClass}
+        >
+          {children}
+        </Link>
+      )
+    // Administrators have no detail; their list is short (ADR-0024).
+    case "administrators":
+      return (
+        <Link
+          to="/admin/administrators"
           className={linkClass}
         >
           {children}

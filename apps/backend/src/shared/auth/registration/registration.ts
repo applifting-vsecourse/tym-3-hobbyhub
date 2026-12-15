@@ -2,10 +2,12 @@
 // gender, year of birth (18+), confirmation of adulthood and consent to the
 // terms. Only the year is collected, never the full date (ADR-0016). The frontend checks the same, but only the server can be trusted.
 
+import { CurrentLegalVersions } from '@/modules/legal-document/domain/legal-document';
 import { NicknameViolation, nicknameViolation } from './nickname';
 
-/** Version of the terms a new user agrees to. Bump it when the text changes. */
-export const TERMS_VERSION = '2026-10';
+// ADR-0047: the versions of the legal documents live in the database; a
+// sign-up asks for the ones valid at the moment the account is created.
+export type ReadCurrentLegalVersions = () => Promise<CurrentLegalVersions>;
 
 export const MIN_AGE = 18;
 export const OLDEST_BIRTH_YEAR = 1900;
@@ -142,17 +144,23 @@ export function validateRegistration(
 
 /**
  * What an account created by sign-up records about the consents: which terms
- * the user agreed to, and when they confirmed being 18 or older.
+ * the user agreed to, which privacy policy they were shown, and when they
+ * confirmed being 18 or older.
  * Only called once `validateRegistration` has accepted both.
  */
-export function consentsAtSignUp(now: Date): {
+export function consentsAtSignUp(
+  now: Date,
+  versions: CurrentLegalVersions,
+): {
   termsAcceptedAt: Date;
   termsVersion: string;
+  privacyVersion: string;
   adulthoodConfirmedAt: Date;
 } {
   return {
     termsAcceptedAt: now,
-    termsVersion: TERMS_VERSION,
+    termsVersion: versions.termsVersion,
+    privacyVersion: versions.privacyVersion,
     adulthoodConfirmedAt: now,
   };
 }

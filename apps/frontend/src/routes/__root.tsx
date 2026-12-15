@@ -7,6 +7,7 @@ import { Toaster } from "@/components/ui/sonner"
 import { RootNotFound } from "@/routes/-root/RootNotFound"
 
 import { useAccountLanguage } from "@/features/auth/hooks/useAccountLanguage"
+import { CookieConsent } from "@/features/legal/components/CookieConsent"
 
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient
@@ -24,6 +25,7 @@ function RootComponent() {
   return (
     <>
       <Outlet />
+      <CookieConsent />
       <Toaster
         richColors
         position="top-right"

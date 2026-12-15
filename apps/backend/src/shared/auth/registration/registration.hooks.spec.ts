@@ -26,7 +26,10 @@ jest.mock('better-auth/api', () => ({
   getOAuthState: jest.fn(),
 }));
 
-const createBefore = registrationDatabaseHooks!.user!.create!.before!;
+const legalVersions = { termsVersion: '2026-12', privacyVersion: '2027-01' };
+const createBefore = registrationDatabaseHooks(() =>
+  Promise.resolve(legalVersions),
+).user!.create!.before!;
 const user = {
   name: 'Jana Nováková',
   email: 'jana@example.com',
@@ -79,7 +82,7 @@ describe('registrationDatabaseHooks (Google sign-up)', () => {
       birthYear: 1990,
       preferredLanguage: 'EN',
       image: 'data:image/webp;base64,AAAA',
-      termsVersion: expect.any(String) as string,
+      ...legalVersions,
     });
     expect(result.data.termsAcceptedAt).toBeInstanceOf(Date);
     expect(result.data.adulthoodConfirmedAt).toBeInstanceOf(Date);
@@ -131,6 +134,15 @@ describe('registrationDatabaseHooks (Google sign-up)', () => {
         ...adapter(true),
       } as never),
     ).rejects.toMatchObject({ body: { code: 'USERNAME_IS_ALREADY_TAKEN' } });
+  });
+
+  it('records the versions of both documents at an e-mail sign-up', async () => {
+    const result = (await createBefore(user, {
+      path: '/sign-up/email',
+    } as never)) as { data: Record<string, unknown> };
+
+    expect(result.data).toMatchObject(legalVersions);
+    expect(result.data.termsAcceptedAt).toBeInstanceOf(Date);
   });
 
   it('leaves other paths alone', async () => {

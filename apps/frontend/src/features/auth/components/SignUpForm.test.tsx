@@ -103,11 +103,14 @@ describe("SignUpForm", () => {
     })
   })
 
-  it("links the consent to the terms, in a new tab", async () => {
+  it.each([
+    ["podmínkami používání", "/terms"],
+    ["zásadami ochrany osobních údajů", "/privacy"],
+  ])("links the consent to %s, in a new tab", async (name, href) => {
     renderForm()
 
-    const link = await screen.findByRole("link", { name: "podmínkami a zásadami ochrany údajů" })
-    expect(link).toHaveAttribute("href", "/terms")
+    const link = await screen.findByRole("link", { name })
+    expect(link).toHaveAttribute("href", href)
     expect(link).toHaveAttribute("target", "_blank")
   })
 

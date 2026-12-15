@@ -1,5 +1,6 @@
 import { EmailOutbox } from '@/core/email/outbox/email-outbox.interface';
 import { PrismaService } from '@/core/prisma/prisma.service';
+import { LegalDocumentsService } from '@/modules/legal-document/services/legal-documents.service';
 import { createAuth } from '@/shared/auth/providers/better-auth.provider';
 import { Config } from '@/shared/config/config.service';
 
@@ -14,6 +15,7 @@ describe('betterAuth options', () => {
       frontendOrigins: ['http://localhost:5173'],
     } as Config,
     { enqueue: jest.fn() } as unknown as EmailOutbox,
+    {} as LegalDocumentsService,
   );
   const rateLimit = auth.options.rateLimit;
 

@@ -131,6 +131,14 @@ enum EventVisibility {
   @@map("event_visibility")
 }
 
+// ADR-0047.
+enum LegalDocumentType {
+  TERMS
+  PRIVACY
+
+  @@map("legal_document_type")
+}
+
 enum ApprovalMode {
   MANUAL
   AUTOMATIC
@@ -1088,15 +1096,19 @@ model RateLimit {
 // ---------------------------------------------------------------------------
 
 model Administrator {
-  id            String         @id
-  name          String
-  email         String
-  emailVerified Boolean        @default(false)
-  image         String?        @db.Text
-  createdAt     DateTime
-  updatedAt     DateTime
-  sessions      AdminSession[]
-  accounts      AdminAccount[]
+  id               String           @id
+  name             String
+  email            String
+  emailVerified    Boolean          @default(false)
+  image            String?          @db.Text
+  createdAt        DateTime
+  updatedAt        DateTime
+  sessions         AdminSession[]
+  accounts         AdminAccount[]
+  // ADR-0046: BetterAuth's `twoFactor` plugin. True once the first code from
+  // the authenticator app confirmed the setup.
+  twoFactorEnabled Boolean          @default(false)
+  twoFactors       AdminTwoFactor[]
 
   // ADR-0024: who invited them; null for the first one (seed, admin:create).
   createdById               String?
@@ -1135,6 +1147,23 @@ model AdminSession {
   @@unique([token])
   @@index([userId])
   @@map("admin_session")
+}
+
+// ADR-0046: the administrator's TOTP secret and backup codes, both encrypted
+// with BETTER_AUTH_SECRET by the plugin. `verified` is false between asking
+// for the QR code and confirming it with the first code.
+model AdminTwoFactor {
+  id                      String        @id
+  secret                  String        @db.Text
+  backupCodes             String        @db.Text
+  verified                Boolean       @default(true)
+  failedVerificationCount Int           @default(0)
+  lockedUntil             DateTime?
+  userId                  String
+  administrator           Administrator @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("admin_two_factor")
 }
 
 model AdminAccount {
@@ -1226,6 +1255,10 @@ model User {
   onboardingStepsDone      Int                @default(0)
   termsAcceptedAt          DateTime?
   termsVersion             String?            @db.VarChar(20)
+  // ADR-0047: the privacy policy shown at sign-up, at `termsAcceptedAt`;
+  // null for accounts made before it existed. Both are the names of versions,
+  // not foreign keys: "2026-10" of the first accounts never had a text.
+  privacyVersion           String?            @db.VarChar(20)
   // When the user confirmed at sign-up that they are 18 or older; null
   // for accounts created before the confirmation existed (ADR-0016).
   adulthoodConfirmedAt     DateTime?
@@ -1395,22 +1428,22 @@ model Payment {
 
   // ADR-0036: a payment is an accounting record that outlives the
   // account; deleting the user leaves it with no user.
-  user              User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  user              User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
   userId            String?
   type              PaymentType
   status            PaymentStatus
   amount            Int
-  currency          String        @db.VarChar(3)
+  currency          String          @db.VarChar(3)
   periodStart       DateTime?
   periodEnd         DateTime?
-  gatewayCheckoutId String?       @db.VarChar(100)
-  gatewayPaymentId  String?       @db.VarChar(100)
-  createdAt         DateTime      @default(now())
+  gatewayCheckoutId String?         @db.VarChar(100)
+  gatewayPaymentId  String?         @db.VarChar(100)
+  createdAt         DateTime        @default(now())
   decidedAt         DateTime?
   // ADR-0038: the event an EVENT_TOPPING pays for, ADR-0043: or
   // an EVENT_PROMOTION, and only there (CHECK payment_event_when_for_event).
   // Kept as history if the event goes.
-  event             Event?        @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  event             Event?          @relation(fields: [eventId], references: [id], onDelete: SetNull)
   eventId           String?
   // The topping it paid for, once decided.
   topping           EventTopping?
@@ -1514,4 +1547,24 @@ model Report {
   @@index([reporterId])
   @@index([assigneeId])
   @@map("report")
+}
+
+// ADR-0047: one version of the terms of use or of the privacy policy. Rows
+// are only ever added, by a migration: a version someone agreed to must not
+// change or disappear. Valid from `effectiveFrom` (a day in Europe/Prague)
+// until a newer one is. The format of the texts is in `legalBlocks.ts` on the
+// frontend. CHECK legal_document_not_blank in the migration.
+model LegalDocument {
+  id            String            @id @default(cuid())
+  type          LegalDocumentType
+  version       String            @db.VarChar(20)
+  effectiveFrom DateTime          @db.Date
+  // The Czech text is the binding one.
+  contentCs     String            @db.Text
+  contentEn     String            @db.Text
+  createdAt     DateTime          @default(now())
+
+  @@unique([type, version])
+  @@unique([type, effectiveFrom])
+  @@map("legal_document")
 }

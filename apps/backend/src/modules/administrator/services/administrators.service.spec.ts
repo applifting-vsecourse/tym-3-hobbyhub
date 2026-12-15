@@ -19,6 +19,7 @@ const anAdministrator = (
   email: 'petr@example.com',
   createdAt: new Date('2026-11-01T10:00:00Z'),
   status: 'ACTIVE',
+  mfaEnabled: true,
   createdBy: { id: 'a1', name: 'Jana' },
   deactivatedAt: null,
   deactivatedBy: null,
@@ -109,17 +110,21 @@ describe('AdministratorsService', () => {
   });
 
   describe('resendInvitation', () => {
-    it('revokes the old links before sending a new one', async () => {
+    it('revokes the old links, in the name of the actor, before sending a new one', async () => {
       const { repository, invitations, service } = setup();
       const invited = anAdministrator({ status: 'INVITED' });
       repository.getAdministrator.mockResolvedValue(invited);
 
-      await service.resendInvitation('a2');
+      await service.resendInvitation(actor, 'a2');
 
-      expect(repository.revokePasswordLinks).toHaveBeenCalledWith('a2');
+      expect(repository.renewInvitation).toHaveBeenCalledWith({
+        id: 'a2',
+        name: 'Petr',
+        adminId: 'a1',
+      });
       expect(invitations.send).toHaveBeenCalledWith(invited);
       expect(
-        repository.revokePasswordLinks.mock.invocationCallOrder[0],
+        repository.renewInvitation.mock.invocationCallOrder[0],
       ).toBeLessThan(invitations.send.mock.invocationCallOrder[0] ?? 0);
     });
 
@@ -128,7 +133,7 @@ describe('AdministratorsService', () => {
       repository.getAdministrator.mockResolvedValue(anAdministrator());
 
       await expect(
-        violationsOf(service.resendInvitation('a2')),
+        violationsOf(service.resendInvitation(actor, 'a2')),
       ).resolves.toEqual(['NOT_INVITED']);
     });
 
@@ -136,9 +141,9 @@ describe('AdministratorsService', () => {
       const { repository, service } = setup();
       repository.getAdministrator.mockResolvedValue(null);
 
-      await expect(service.resendInvitation('missing')).rejects.toBeInstanceOf(
-        NotFoundException,
-      );
+      await expect(
+        service.resendInvitation(actor, 'missing'),
+      ).rejects.toBeInstanceOf(NotFoundException);
     });
   });
 
@@ -158,6 +163,7 @@ describe('AdministratorsService', () => {
       );
       expect(repository.deactivate).toHaveBeenCalledWith({
         id: 'a2',
+        name: 'Petr',
         deactivatedById: 'a1',
         keepOneActive: true,
         now,
@@ -204,17 +210,67 @@ describe('AdministratorsService', () => {
     });
   });
 
+  // ADR-0046.
+  describe('resetMfa', () => {
+    it("resets a colleague's MFA in the name of the actor", async () => {
+      const { repository, service } = setup();
+      const reset = anAdministrator({ mfaEnabled: false });
+      repository.getAdministrator
+        .mockResolvedValueOnce(anAdministrator())
+        .mockResolvedValueOnce(reset);
+      repository.resetMfa.mockResolvedValue(true);
+      const now = new Date('2026-12-08T10:00:00Z');
+
+      await expect(service.resetMfa(actor, 'a2', now)).resolves.toBe(reset);
+      expect(repository.resetMfa).toHaveBeenCalledWith({
+        id: 'a2',
+        name: 'Petr',
+        adminId: 'a1',
+        now,
+      });
+    });
+
+    it("refuses one's own MFA without writing anything", async () => {
+      const { repository, service } = setup();
+      repository.getAdministrator.mockResolvedValue(
+        anAdministrator({ id: 'a1' }),
+      );
+
+      await expect(
+        violationsOf(service.resetMfa(actor, 'a1')),
+      ).resolves.toEqual(['SELF']);
+      expect(repository.resetMfa).not.toHaveBeenCalled();
+    });
+
+    it('says MFA_NOT_ENABLED when a colleague reset it meanwhile', async () => {
+      const { repository, service } = setup();
+      repository.getAdministrator.mockResolvedValue(anAdministrator());
+      repository.resetMfa.mockResolvedValue(false);
+
+      await expect(
+        violationsOf(service.resetMfa(actor, 'a2')),
+      ).resolves.toEqual(['MFA_NOT_ENABLED']);
+    });
+  });
+
   describe('reactivate', () => {
-    it('clears the old access and sends a new invitation', async () => {
+    it('clears the old access, in the name of the actor, and sends a new invitation', async () => {
       const { repository, invitations, service } = setup();
       const deactivated = anAdministrator({ status: 'DEACTIVATED' });
       repository.getAdministrator
         .mockResolvedValueOnce(deactivated)
         .mockResolvedValueOnce(anAdministrator({ status: 'INVITED' }));
       repository.reactivate.mockResolvedValue(true);
+      const now = new Date('2026-11-13T10:00:00Z');
 
-      await expect(service.reactivate('a2')).resolves.toMatchObject({
-        status: 'INVITED',
+      await expect(service.reactivate(actor, 'a2', now)).resolves.toMatchObject(
+        { status: 'INVITED' },
+      );
+      expect(repository.reactivate).toHaveBeenCalledWith({
+        id: 'a2',
+        name: 'Petr',
+        adminId: 'a1',
+        now,
       });
       expect(invitations.send).toHaveBeenCalledWith(deactivated);
     });
@@ -223,9 +279,9 @@ describe('AdministratorsService', () => {
       const { repository, invitations, service } = setup();
       repository.getAdministrator.mockResolvedValue(anAdministrator());
 
-      await expect(violationsOf(service.reactivate('a2'))).resolves.toEqual([
-        'NOT_DEACTIVATED',
-      ]);
+      await expect(
+        violationsOf(service.reactivate(actor, 'a2')),
+      ).resolves.toEqual(['NOT_DEACTIVATED']);
       expect(invitations.send).not.toHaveBeenCalled();
     });
   });

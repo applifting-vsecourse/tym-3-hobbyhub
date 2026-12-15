@@ -1,3 +1,4 @@
+import type { AuditLogFilter } from "@/features/admin/api/auditLogSchemas"
 import type { AdminReportFilter } from "@/features/admin/api/reportSchemas"
 
 // Everything the administration caches sits under one root, so signing
@@ -35,4 +36,6 @@ export const adminKeys = {
   newReportsCount: () => [...adminKeys.all(), "reports-new-count"] as const,
   userReports: (id: string) => [...adminKeys.user(id), "reports"] as const,
   eventReports: (id: string) => [...adminKeys.event(id), "reports"] as const,
+  // #70.
+  auditLog: (filter: AuditLogFilter) => [...adminKeys.all(), "audit-log", filter] as const,
 }

@@ -5,6 +5,7 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { AccountModule } from './modules/account/account.module';
 import { ActivityModule } from './modules/activity/activity.module';
 import { AdministratorModule } from './modules/administrator/administrator.module';
+import { AuditLogModule } from './modules/audit-log/audit-log.module';
 import { CancellationReasonModule } from './modules/cancellation-reason/cancellation-reason.module';
 import { EventInterestModule } from './modules/event-interest/event-interest.module';
 import { EventMessageModule } from './modules/event-message/event-message.module';
@@ -14,6 +15,7 @@ import { FriendshipModule } from './modules/friendship/friendship.module';
 import { GroupInvitationModule } from './modules/group-invitation/group-invitation.module';
 import { GroupModule } from './modules/group/group.module';
 import { LandingModule } from './modules/landing/landing.module';
+import { LegalDocumentModule } from './modules/legal-document/legal-document.module';
 import { LevelModule } from './modules/level/level.module';
 import { MembershipRequestModule } from './modules/membership-request/membership-request.module';
 import { MyEventsModule } from './modules/my-events/my-events.module';
@@ -41,12 +43,15 @@ const imports = [
   // ADR-0010: the administrators' sign-in, mounted in main.ts.
   AdminAuthModule,
   AdministratorModule,
+  AuditLogModule,
   WelcomeModule,
   ActivityModule,
   CancellationReasonModule,
   EventModule,
   GroupModule,
   LevelModule,
+  // ADR-0047: the terms of use and the privacy policy.
+  LegalDocumentModule,
   OnboardingModule,
   ProfileModule,
   UserBlockModule,

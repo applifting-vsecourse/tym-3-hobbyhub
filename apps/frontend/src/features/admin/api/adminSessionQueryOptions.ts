@@ -5,6 +5,8 @@ import { adminAuthClient } from "@/features/admin/lib/admin-auth-client"
 
 export type AdminSession = {
   administrator: { id: string; email: string; name: string }
+  /** ADR-0046: false until the setup is confirmed; the administration waits for it. */
+  mfaEnabled: boolean
 } | null
 
 export const adminSessionQueryOptions = () =>
@@ -15,7 +17,7 @@ export const adminSessionQueryOptions = () =>
       if (error) throw new Error(error.message ?? "Failed to load session")
       if (!data?.user) return null
       const { id, email, name } = data.user
-      return { administrator: { id, email, name } }
+      return { administrator: { id, email, name }, mfaEnabled: data.user.twoFactorEnabled === true }
     },
     staleTime: 30_000,
   })

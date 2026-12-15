@@ -19,6 +19,7 @@ const anAdministrator = (overrides: Partial<Administrator>): Administrator => ({
   email: "petr@example.com",
   createdAt: new Date("2026-11-01T10:00:00Z"),
   status: "ACTIVE",
+  mfaEnabled: true,
   createdBy: { id: "a1", name: "Jana Nováková" },
   deactivatedAt: null,
   deactivatedBy: null,
@@ -117,5 +118,31 @@ describe("Administrators", () => {
     await user.click(within(dialog).getByRole("button", { name: "Odebrat" }))
 
     expect(post).toHaveBeenCalledWith("administrators/a2/deactivate")
+  })
+
+  // ADR-0046.
+  it("shows who has MFA and resets a colleague's only after confirming, never one's own", async () => {
+    const user = userEvent.setup()
+    const colleague = anAdministrator({})
+    const newcomer = anAdministrator({ id: "a3", name: "Eva Malá", mfaEnabled: false })
+    post.mockReturnValue({
+      json: () => Promise.resolve({ ...colleague, mfaEnabled: false }),
+    })
+    await renderPage([me, colleague, newcomer])
+
+    expect(rowOf("Petr Svoboda").getByText("Zapnuté")).toBeInTheDocument()
+    expect(rowOf("Eva Malá").getByText("Nenastavené")).toBeInTheDocument()
+    expect(rowOf("Jana Nováková").queryByRole("button", { name: "Zrušit ověření" })).toBeNull()
+    expect(rowOf("Eva Malá").queryByRole("button", { name: "Zrušit ověření" })).toBeNull()
+
+    await user.click(rowOf("Petr Svoboda").getByRole("button", { name: "Zrušit ověření" }))
+    expect(post).not.toHaveBeenCalled()
+
+    const dialog = await screen.findByRole("dialog", {
+      name: "Zrušit dvoufázové ověření správci Petr Svoboda?",
+    })
+    await user.click(within(dialog).getByRole("button", { name: "Zrušit ověření" }))
+
+    expect(post).toHaveBeenCalledWith("administrators/a2/mfa-reset")
   })
 })

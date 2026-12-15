@@ -18,7 +18,10 @@ const COLUMNS = [
   },
   {
     titleKey: "footer.about",
-    links: [{ to: ROUTES.terms, labelKey: "terms.title" }],
+    links: [
+      { to: ROUTES.terms, labelKey: "legal.terms.title" },
+      { to: ROUTES.privacy, labelKey: "legal.privacy.title" },
+    ],
   },
 ] as const
 

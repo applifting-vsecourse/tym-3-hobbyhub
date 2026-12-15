@@ -51,6 +51,7 @@ Správce aplikace ([#70][70], [#71][71], [#72][72]) je v každé tabulce samosta
 
 - **Soukromý obsah nevidí automaticky.** Slovní hodnocení a zprávy mezi uživateli vidí jen na základě nahlášení ([#64][64], [#73][73]) a jen to, co nahlášení popisuje. V tabulkách „jen na report“.
 - **Každý přístup superadmina k soukromému obsahu se zaznamenává.**
+- **Údaje o správcích** vidí jen správci, v seznamu správců: kdo koho pozval a odebral a jestli má zapnuté dvoufázové ověření ([ADR-0024](../adr/adr-0024.md), [ADR-0046](../adr/adr-0046.md)). Tajný klíč autentizační aplikace a záložní kódy neukáže server nikomu, ani správci samotnému; ten je vidí jednou, při nastavení.
 
 ## Zablokovaný uživatel
 
@@ -197,6 +198,7 @@ Co ostatní vidí o jednom konkrétním člověku („dotyčném“). Záleží 
 | Seznam mých přátel: přezdívka, fotka, odkdy jsme přátelé                                   | ✅  | ❌         | ❌          | ❌               | ❌                   | ❌                      | ❌            | ❌          | [#226][226], [ADR-0026](../adr/adr-0026.md)                                                                                           |
 | Akce přátel: nadcházející akce mých přátel a kdo z nich na nich je                         | ✅  | ❌         | ❌          | ❌               | ❌                   | ❌                      | ❌            | ❌          | [#226][226], [ADR-0026](../adr/adr-0026.md)                                                                                           |
 | Export vlastních dat (ZIP s CSV)                                                           | ✅  | ❌         | ❌          | ❌               | ❌                   | ❌                      | ❌            | ❌          | [#307][307], [ADR-0036](../adr/adr-0036.md)                                                                                           |
+| Kdy a s jakou verzí podmínek a zásad ochrany údajů se registroval                          | ✅  | ❌         | ❌          | ❌               | ❌                   | ❌                      | ❌            | ❌          | [#2][2], [ADR-0047](../adr/adr-0047.md)                                                                                               |
 | Co brání smazání účtu: akce a skupiny, které pořádá sám, a platba, kterou brána nedořešila | ✅  | ❌         | ❌          | ❌               | ❌                   | ❌                      | ❌            | ❌          | [#307][307], [ADR-0036](../adr/adr-0036.md)                                                                                           |
 
 - **Veřejný profil** je přezdívka, fotka, bio, seznam zájmů a průměrné hodnocení. Nic víc.
@@ -209,6 +211,7 @@ Co ostatní vidí o jednom konkrétním člověku („dotyčném“). Záleží 
 - **Akce přátel** ([#226][226]): nadcházející akce, na které jdou nebo které pořádají přátelé s povoleným přepínačem „Přátelé vidí moje budoucí akce“, každá jednou a se jmény těch přátel. Jen akce, které vlastník sám vidět smí.
 - **Export vlastních dat** ([#307][307], [ADR-0036](../adr/adr-0036.md)) dostane jen vlastník účtu, nikdy nikdo jiný ani superadmin: ZIP s CSV za profil, členství ve skupinách, akce (pořádané, účasti, žádosti, „Zajímá mě“), texty, které sám napsal, jeho hodnocení (`ratings.csv`) a předplatné s platbami (`subscription.csv`: částky, stavy, období). Jen jeho data: u řádků je název akce nebo skupiny, ale ne jména, e-maily ani slova jiných lidí; u jeho slovního hodnocení není, koho hodnotil.
 - **Smazaný účet neexistuje** ([#307][307], [ADR-0036](../adr/adr-0036.md)). Smaže se okamžitě a celý, včetně slovních hodnocení, která dal i dostal, a nahlášení, která podal nebo která se ho týkají. Nikde nezůstane jako „smazaný uživatel“; akce a skupiny, které spolupořádal, přejdou na dalšího organizátora nebo správce.
+- **Verze právních dokumentů** ([#2][2], [ADR-0047](../adr/adr-0047.md)), se kterými se člověk registroval, a čas vidí jen on sám, v exportu svých dat (`profile.csv`). API je jinde nevrací, ani v administraci. Samotné dokumenty jsou veřejné ve všech verzích, které už začaly platit; verze s budoucím datem se nevydá nikomu.
 - **Lokalitu, dojezd, rok narození, věk a pohlaví nevidí nikdo** kromě vlastníka účtu. Ani přítel, ani organizátor akce, na kterou je člověk přihlášený. Věk a pohlaví se ostatním ukazují jen souhrnně ve složení účastníků akce, v rozpětí a jen tomu, kdo nevidí jmenný seznam ([#45][45]). Pohlaví ukáže Najdi parťáka, jen když ho tam člověk sám ukazuje; lokalitu jen jako pásmo vzdálenosti ([#302][302]).
 - **Přesné datum narození aplikace nezná.** Drží jen rok, věk ve složení účastníků je proto přesný na rok ([#174][174], [ADR-0016](../adr/adr-0016.md)).
 - **E-mailovou adresu nevidí nikdo**, ani organizátor u svého účastníka.
@@ -321,9 +324,23 @@ Uživatel nahlásí akci nebo jiného uživatele a správce nahlášení vyřizu
 - **Upozornění o vyřízení** dostane nahlašující jednou, do zvonečku i e-mailem. Nenese cíl, kategorii, výsledek ani poznámku správce, aby neprozradilo blokaci dvojice ani to, co správce udělal.
 - **Nahlásit jde jen to, co nahlašující vidí.** Akce nebo profil, které pro něj neexistují, vrací při nahlášení 404 jako v detailu.
 
+## Záznam zásahů správců
+
+Každý zásah správce se zapisuje do audit logu: kdo, kdy a co změnil ([#70][70], [ADR-0010](../adr/adr-0010.md)). Zapisuje se skrytí a obnovení akce, blokace dvojice a její zrušení, kroky nahlášení a správa správců (pozvání, nová pozvánka, odebrání a vrácení přístupu, zrušení dvoufázového ověření). Uživatelé ani návštěvníci do něj nevidí.
+
+| Pole                                                      | Kdokoli v aplikaci | Superadmin | Zdroj                                     |
+| --------------------------------------------------------- | ------------------ | ---------- | ----------------------------------------- |
+| Že zásah proběhl, kdo ho udělal a kdy                     | ❌                 | ✅         | [#70][70], [ADR-0010](../adr/adr-0010.md) |
+| Čeho se týká (akce, uživatel, nahlášení, správce) a popis | ❌                 | ✅         | [#70][70], [ADR-0022](../adr/adr-0022.md) |
+
+- **Superadmin vidí celý záznam, i zásahy kolegů.** Role správce je jedna (ADR-0010), proto žádné „jen své“.
+- **Popis** je důvod, který správce zadal (skrytí akce, blokace dvojice, poznámka k vyřešení), nebo jméno toho, koho se zásah týká (správce, komu bylo nahlášení předáno). Zůstává i po smazání uživatele ([ADR-0036](../adr/adr-0036.md)).
+- **Kdo koho odebral** zůstává v záznamu i po vrácení přístupu, kdy se u správce `deactivatedBy` vyprázdní.
+
 [po]: review-2026-11-05.md
 [6]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/6
 [7]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/7
+[2]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/2
 [8]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/8
 [9]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/9
 [12]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/12

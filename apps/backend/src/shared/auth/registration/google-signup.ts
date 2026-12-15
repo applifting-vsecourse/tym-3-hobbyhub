@@ -1,3 +1,4 @@
+import { CurrentLegalVersions } from '@/modules/legal-document/domain/legal-document';
 import { symmetricDecrypt, symmetricEncrypt } from 'better-auth/crypto';
 import { consentsAtSignUp, Gender, Language } from './registration';
 
@@ -87,6 +88,7 @@ export function googleUserRecord(
   },
   image: string | null,
   now: Date,
+  legalVersions: CurrentLegalVersions,
 ): Record<string, unknown> {
   return {
     email: pending.email,
@@ -98,6 +100,6 @@ export function googleUserRecord(
     gender: registration.gender,
     birthYear: registration.birthYear,
     preferredLanguage: registration.preferredLanguage,
-    ...consentsAtSignUp(now),
+    ...consentsAtSignUp(now, legalVersions),
   };
 }

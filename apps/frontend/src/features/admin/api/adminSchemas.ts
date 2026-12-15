@@ -193,6 +193,8 @@ export const administratorSchema = z.object({
   email: z.string(),
   createdAt: z.coerce.date(),
   status: administratorStatusSchema,
+  // ADR-0046.
+  mfaEnabled: z.boolean(),
   createdBy: refSchema.nullable(),
   deactivatedAt: z.coerce.date().nullable(),
   deactivatedBy: refSchema.nullable(),
@@ -208,6 +210,8 @@ export const administratorViolationSchema = z.enum([
   "ALREADY_DEACTIVATED",
   "LAST_ACTIVE",
   "NOT_DEACTIVATED",
+  // ADR-0046: resetting MFA.
+  "MFA_NOT_ENABLED",
 ])
 export type AdministratorViolation = z.infer<typeof administratorViolationSchema>
 

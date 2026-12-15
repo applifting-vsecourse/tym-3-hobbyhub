@@ -11,6 +11,7 @@ import {
   consentsAtSignUp,
   Gender,
   Language,
+  ReadCurrentLegalVersions,
   RegistrationErrorCode,
   validateRegistration,
 } from './registration';
@@ -149,77 +150,87 @@ export const registrationBeforeHook = createAuthMiddleware(async (ctx) => {
  * at the moment the account is created. The before hook has refused a
  * sign-up without either, so reaching this point means both were given.
  */
-export const registrationDatabaseHooks: BetterAuthOptions['databaseHooks'] = {
-  user: {
-    create: {
-      before: async (user, ctx) => {
-        if (ctx?.path === SIGN_UP_PATH) {
-          return { data: { ...user, ...consentsAtSignUp(new Date()) } };
-        }
-        if (ctx?.path?.startsWith(OAUTH_CALLBACK_PREFIX)) {
-          // Google is set to create accounts only on an explicit sign-up, which
-          // validated and stored these in the sign-in step; nothing else may
-          // get here.
-          const state = await getOAuthState();
-          const registration = state?.serverContext?.registration as
-            | {
-                username: string;
-                gender: Gender;
-                birthYear: number;
-                preferredLanguage: Language;
-              }
-            | undefined;
-          if (!registration) {
-            // A Google account with no account here, signing in. BetterAuth
-            // puts the code and this message on the return address
-            // (`error`, `error_description`): the message is a sealed token of
-            // the Google user, which lets the sign-up page finish without a
-            // second round trip to Google.
-            const token = await sealPendingGoogleUser(
-              ctx.context.secret,
-              user,
-              new Date(),
-            );
-            throw APIError.from('BAD_REQUEST', {
-              code: token ? GOOGLE_SIGNUP_REQUIRED : 'EMAIL_NOT_VERIFIED',
-              message: token ?? 'The Google e-mail is not verified',
-            });
+export const registrationDatabaseHooks = (
+  currentLegalVersions: ReadCurrentLegalVersions,
+): NonNullable<BetterAuthOptions['databaseHooks']> => {
+  const hooks: NonNullable<BetterAuthOptions['databaseHooks']> = {
+    user: {
+      create: {
+        before: async (user, ctx) => {
+          if (ctx?.path === SIGN_UP_PATH) {
+            return {
+              data: {
+                ...user,
+                ...consentsAtSignUp(new Date(), await currentLegalVersions()),
+              },
+            };
           }
-          const { username, gender, birthYear, preferredLanguage } =
-            registration;
-          // The nickname was free when the user left for Google; someone may
-          // have taken it since. BetterAuth turns an API error with a code
-          // into `?error=<code>` on the return address.
-          const taken = await ctx.context.adapter.findOne({
-            model: 'user',
-            where: [{ field: 'username', value: username.toLowerCase() }],
-          });
-          if (taken) {
-            throw APIError.from('BAD_REQUEST', {
-              code: 'USERNAME_IS_ALREADY_TAKEN',
-              message: 'Username is already taken. Please try another.',
+          if (ctx?.path?.startsWith(OAUTH_CALLBACK_PREFIX)) {
+            // Google is set to create accounts only on an explicit sign-up, which
+            // validated and stored these in the sign-in step; nothing else may
+            // get here.
+            const state = await getOAuthState();
+            const registration = state?.serverContext?.registration as
+              | {
+                  username: string;
+                  gender: Gender;
+                  birthYear: number;
+                  preferredLanguage: Language;
+                }
+              | undefined;
+            if (!registration) {
+              // A Google account with no account here, signing in. BetterAuth
+              // puts the code and this message on the return address
+              // (`error`, `error_description`): the message is a sealed token of
+              // the Google user, which lets the sign-up page finish without a
+              // second round trip to Google.
+              const token = await sealPendingGoogleUser(
+                ctx.context.secret,
+                user,
+                new Date(),
+              );
+              throw APIError.from('BAD_REQUEST', {
+                code: token ? GOOGLE_SIGNUP_REQUIRED : 'EMAIL_NOT_VERIFIED',
+                message: token ?? 'The Google e-mail is not verified',
+              });
+            }
+            const { username, gender, birthYear, preferredLanguage } =
+              registration;
+            // The nickname was free when the user left for Google; someone may
+            // have taken it since. BetterAuth turns an API error with a code
+            // into `?error=<code>` on the return address.
+            const taken = await ctx.context.adapter.findOne({
+              model: 'user',
+              where: [{ field: 'username', value: username.toLowerCase() }],
             });
+            if (taken) {
+              throw APIError.from('BAD_REQUEST', {
+                code: 'USERNAME_IS_ALREADY_TAKEN',
+                message: 'Username is already taken. Please try another.',
+              });
+            }
+            return {
+              data: {
+                ...user,
+                // The app keeps only its own pictures in `user.image`: the
+                // Google photo is stored as a WebP data URL, not as a link.
+                image: await googleAvatarAsDataUrl(user.image),
+                // The nickname the user typed, not the Google name, is the
+                // public name (ADR-0025); `username` is its lower-cased form.
+                name: username,
+                username: username.toLowerCase(),
+                displayUsername: username,
+                gender,
+                birthYear,
+                // The language the sign-up form was shown in, as with e-mail.
+                preferredLanguage,
+                ...consentsAtSignUp(new Date(), await currentLegalVersions()),
+              },
+            };
           }
-          return {
-            data: {
-              ...user,
-              // The app keeps only its own pictures in `user.image`: the
-              // Google photo is stored as a WebP data URL, not as a link.
-              image: await googleAvatarAsDataUrl(user.image),
-              // The nickname the user typed, not the Google name, is the
-              // public name (ADR-0025); `username` is its lower-cased form.
-              name: username,
-              username: username.toLowerCase(),
-              displayUsername: username,
-              gender,
-              birthYear,
-              // The language the sign-up form was shown in, as with e-mail.
-              preferredLanguage,
-              ...consentsAtSignUp(new Date()),
-            },
-          };
-        }
+        },
       },
     },
-  },
+  };
+  return hooks;
 };

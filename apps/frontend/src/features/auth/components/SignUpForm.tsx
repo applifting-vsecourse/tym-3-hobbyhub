@@ -1,13 +1,11 @@
 import { useMemo, type ReactNode } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { Link } from "@tanstack/react-router"
 import type { TFunction } from "i18next"
 import { Loader2 } from "lucide-react"
 import { useForm, useWatch, type DefaultValues } from "react-hook-form"
-import { Trans, useTranslation } from "react-i18next"
+import { useTranslation } from "react-i18next"
 import { z } from "zod"
 
-import { ROUTES } from "@/app/routes"
 import { AppForm } from "@/components/form/AppForm"
 import { PasswordInput } from "@/components/hobbyhub/fields/PasswordInput"
 import { NicknameAvailabilityHint } from "@/components/hobbyhub/profile/NicknameAvailabilityHint"
@@ -44,6 +42,7 @@ import {
 
 import { type GoogleRegistration } from "@/features/auth/components/GoogleButton"
 import { OrDivider } from "@/features/auth/components/OrDivider"
+import { LegalConsentText } from "@/features/auth/components/SignUpForm/LegalConsentText"
 
 const GENDERS = ["MALE", "FEMALE"] as const
 
@@ -368,21 +367,7 @@ export function SignUpForm({
             </FormControl>
             <div className="grid gap-1">
               <FormLabel className="block typo-small text-muted-foreground">
-                <Trans
-                  i18nKey="auth.signUp.terms"
-                  components={{
-                    // Not <link>: that is a void HTML element, so it would drop the text.
-                    terms: (
-                      // A new tab, so the half-filled form stays where it is.
-                      <Link
-                        to={ROUTES.terms}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-medium text-foreground underline underline-offset-4"
-                      />
-                    ),
-                  }}
-                />
+                <LegalConsentText />
               </FormLabel>
               <FormMessage />
             </div>

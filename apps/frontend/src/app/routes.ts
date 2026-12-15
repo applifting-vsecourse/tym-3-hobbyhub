@@ -7,6 +7,7 @@ export const ROUTES = {
   verifyEmail: "/verify-email",
   designSystem: "/design-system",
   terms: "/terms",
+  privacy: "/privacy",
   groups: "/groups",
   newGroup: "/groups/new",
   events: "/events",
@@ -29,9 +30,13 @@ export const ROUTES = {
   adminLogin: "/admin/login",
   adminForgotPassword: "/admin/forgot-password",
   adminSetPassword: "/admin/set-password",
+  // ADR-0046: the code after the password, and setting MFA up.
+  adminTwoFactor: "/admin/two-factor",
+  adminMfaSetup: "/admin/mfa-setup",
   adminUsers: "/admin/users",
   adminEvents: "/admin/events",
   adminGroups: "/admin/groups",
   adminAdministrators: "/admin/administrators",
   adminReports: "/admin/reports",
+  adminAuditLog: "/admin/audit-log",
 } as const

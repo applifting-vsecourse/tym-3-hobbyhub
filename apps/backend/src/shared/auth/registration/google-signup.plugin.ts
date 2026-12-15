@@ -3,7 +3,7 @@ import { APIError, createAuthEndpoint } from 'better-auth/api';
 import { setSessionCookie } from 'better-auth/cookies';
 import { googleAvatarAsDataUrl } from './google-avatar';
 import { googleUserRecord, openPendingGoogleUser } from './google-signup';
-import { validateRegistration } from './registration';
+import { ReadCurrentLegalVersions, validateRegistration } from './registration';
 import { REGISTRATION_MESSAGES } from './registration.hooks';
 
 const PATH = '/google-signup';
@@ -15,7 +15,9 @@ const PATH = '/google-signup';
  * go to Google a second time. The only proof of the Google identity is the
  * encrypted, short-lived token the callback issued.
  */
-export const googleSignUp = (): BetterAuthPlugin => ({
+export const googleSignUp = (
+  currentLegalVersions: ReadCurrentLegalVersions,
+): BetterAuthPlugin => ({
   id: 'google-signup',
   endpoints: {
     // Whose Google account is it? So the page can greet it.
@@ -89,6 +91,7 @@ export const googleSignUp = (): BetterAuthPlugin => ({
             result,
             await googleAvatarAsDataUrl(pending.image),
             now,
+            await currentLegalVersions(),
           ) as never,
           { method: 'google-signup' },
         );
