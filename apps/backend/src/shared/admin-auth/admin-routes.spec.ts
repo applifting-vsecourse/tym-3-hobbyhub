@@ -31,6 +31,7 @@ const adminControllers = controllerFiles(join(__dirname, '../..'))
 describe('admin routes', () => {
   it('finds the admin controllers', () => {
     expect(adminControllers.map((c) => c.name).sort()).toEqual([
+      'AdminAuditLogController',
       'AdminEventsController',
       'AdminGroupsController',
       'AdminMembershipRequestsController',

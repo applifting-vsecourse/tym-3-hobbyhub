@@ -28,7 +28,9 @@ import { Route as ProtectedPagesPremiumRouteImport } from './routes/_ProtectedPa
 import { Route as AdminAdminPagesRouteImport } from './routes/admin/_AdminPages'
 import { Route as AdminForgotPasswordRouteImport } from './routes/admin/forgot-password'
 import { Route as AdminLoginRouteImport } from './routes/admin/login'
+import { Route as AdminMfaSetupRouteImport } from './routes/admin/mfa-setup'
 import { Route as AdminSetPasswordRouteImport } from './routes/admin/set-password'
+import { Route as AdminTwoFactorRouteImport } from './routes/admin/two-factor'
 import { Route as EventsIndexRouteImport } from './routes/events/index'
 import { Route as EventsEventIdRouteImport } from './routes/events/$eventId'
 import { Route as GroupsIndexRouteImport } from './routes/groups/index'
@@ -43,6 +45,7 @@ import { Route as ProtectedPagesProfileRatingsRouteImport } from './routes/_Prot
 import { Route as ProtectedPagesProfileSettingsRouteImport } from './routes/_ProtectedPages/profile/settings'
 import { Route as AdminAdminPagesIndexRouteImport } from './routes/admin/_AdminPages/index'
 import { Route as AdminAdminPagesAdministratorsRouteImport } from './routes/admin/_AdminPages/administrators'
+import { Route as AdminAdminPagesAuditLogRouteImport } from './routes/admin/_AdminPages/audit-log'
 import { Route as ProtectedPagesEventsEventIdEditRouteImport } from './routes/_ProtectedPages/events/$eventId.edit'
 import { Route as ProtectedPagesEventsEventIdParticipantsRouteImport } from './routes/_ProtectedPages/events/$eventId/participants'
 import { Route as ProtectedPagesEventsEventIdRatingsRouteImport } from './routes/_ProtectedPages/events/$eventId/ratings'
@@ -153,9 +156,19 @@ const AdminLoginRoute = AdminLoginRouteImport.update({
   path: '/admin/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminMfaSetupRoute = AdminMfaSetupRouteImport.update({
+  id: '/admin/mfa-setup',
+  path: '/admin/mfa-setup',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminSetPasswordRoute = AdminSetPasswordRouteImport.update({
   id: '/admin/set-password',
   path: '/admin/set-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminTwoFactorRoute = AdminTwoFactorRouteImport.update({
+  id: '/admin/two-factor',
+  path: '/admin/two-factor',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EventsIndexRoute = EventsIndexRouteImport.update({
@@ -234,6 +247,11 @@ const AdminAdminPagesAdministratorsRoute =
     path: '/administrators',
     getParentRoute: () => AdminAdminPagesRoute,
   } as any)
+const AdminAdminPagesAuditLogRoute = AdminAdminPagesAuditLogRouteImport.update({
+  id: '/audit-log',
+  path: '/audit-log',
+  getParentRoute: () => AdminAdminPagesRoute,
+} as any)
 const ProtectedPagesEventsEventIdEditRoute =
   ProtectedPagesEventsEventIdEditRouteImport.update({
     id: '/events/$eventId/edit',
@@ -332,7 +350,9 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminAdminPagesRouteWithChildren
   '/admin/forgot-password': typeof AdminForgotPasswordRoute
   '/admin/login': typeof AdminLoginRoute
+  '/admin/mfa-setup': typeof AdminMfaSetupRoute
   '/admin/set-password': typeof AdminSetPasswordRoute
+  '/admin/two-factor': typeof AdminTwoFactorRoute
   '/events/$eventId': typeof EventsEventIdRoute
   '/groups/$groupId': typeof GroupsGroupIdRoute
   '/mock-gateway/checkout': typeof MockGatewayCheckoutRoute
@@ -345,6 +365,7 @@ export interface FileRoutesByFullPath {
   '/profile/ratings': typeof ProtectedPagesProfileRatingsRoute
   '/profile/settings': typeof ProtectedPagesProfileSettingsRoute
   '/admin/administrators': typeof AdminAdminPagesAdministratorsRoute
+  '/admin/audit-log': typeof AdminAdminPagesAuditLogRoute
   '/profile/': typeof ProtectedPagesProfileIndexRoute
   '/admin/': typeof AdminAdminPagesIndexRoute
   '/events/$eventId/edit': typeof ProtectedPagesEventsEventIdEditRoute
@@ -379,7 +400,9 @@ export interface FileRoutesByTo {
   '/premium': typeof ProtectedPagesPremiumRoute
   '/admin/forgot-password': typeof AdminForgotPasswordRoute
   '/admin/login': typeof AdminLoginRoute
+  '/admin/mfa-setup': typeof AdminMfaSetupRoute
   '/admin/set-password': typeof AdminSetPasswordRoute
+  '/admin/two-factor': typeof AdminTwoFactorRoute
   '/events/$eventId': typeof EventsEventIdRoute
   '/groups/$groupId': typeof GroupsGroupIdRoute
   '/mock-gateway/checkout': typeof MockGatewayCheckoutRoute
@@ -392,6 +415,7 @@ export interface FileRoutesByTo {
   '/profile/ratings': typeof ProtectedPagesProfileRatingsRoute
   '/profile/settings': typeof ProtectedPagesProfileSettingsRoute
   '/admin/administrators': typeof AdminAdminPagesAdministratorsRoute
+  '/admin/audit-log': typeof AdminAdminPagesAuditLogRoute
   '/profile': typeof ProtectedPagesProfileIndexRoute
   '/admin': typeof AdminAdminPagesIndexRoute
   '/events/$eventId/edit': typeof ProtectedPagesEventsEventIdEditRoute
@@ -429,7 +453,9 @@ export interface FileRoutesById {
   '/admin/_AdminPages': typeof AdminAdminPagesRouteWithChildren
   '/admin/forgot-password': typeof AdminForgotPasswordRoute
   '/admin/login': typeof AdminLoginRoute
+  '/admin/mfa-setup': typeof AdminMfaSetupRoute
   '/admin/set-password': typeof AdminSetPasswordRoute
+  '/admin/two-factor': typeof AdminTwoFactorRoute
   '/events/$eventId': typeof EventsEventIdRoute
   '/groups/$groupId': typeof GroupsGroupIdRoute
   '/mock-gateway/checkout': typeof MockGatewayCheckoutRoute
@@ -442,6 +468,7 @@ export interface FileRoutesById {
   '/_ProtectedPages/profile/ratings': typeof ProtectedPagesProfileRatingsRoute
   '/_ProtectedPages/profile/settings': typeof ProtectedPagesProfileSettingsRoute
   '/admin/_AdminPages/administrators': typeof AdminAdminPagesAdministratorsRoute
+  '/admin/_AdminPages/audit-log': typeof AdminAdminPagesAuditLogRoute
   '/_ProtectedPages/profile/': typeof ProtectedPagesProfileIndexRoute
   '/admin/_AdminPages/': typeof AdminAdminPagesIndexRoute
   '/_ProtectedPages/events/$eventId/edit': typeof ProtectedPagesEventsEventIdEditRoute
@@ -479,7 +506,9 @@ export interface FileRouteTypes {
     | '/admin'
     | '/admin/forgot-password'
     | '/admin/login'
+    | '/admin/mfa-setup'
     | '/admin/set-password'
+    | '/admin/two-factor'
     | '/events/$eventId'
     | '/groups/$groupId'
     | '/mock-gateway/checkout'
@@ -492,6 +521,7 @@ export interface FileRouteTypes {
     | '/profile/ratings'
     | '/profile/settings'
     | '/admin/administrators'
+    | '/admin/audit-log'
     | '/profile/'
     | '/admin/'
     | '/events/$eventId/edit'
@@ -526,7 +556,9 @@ export interface FileRouteTypes {
     | '/premium'
     | '/admin/forgot-password'
     | '/admin/login'
+    | '/admin/mfa-setup'
     | '/admin/set-password'
+    | '/admin/two-factor'
     | '/events/$eventId'
     | '/groups/$groupId'
     | '/mock-gateway/checkout'
@@ -539,6 +571,7 @@ export interface FileRouteTypes {
     | '/profile/ratings'
     | '/profile/settings'
     | '/admin/administrators'
+    | '/admin/audit-log'
     | '/profile'
     | '/admin'
     | '/events/$eventId/edit'
@@ -575,7 +608,9 @@ export interface FileRouteTypes {
     | '/admin/_AdminPages'
     | '/admin/forgot-password'
     | '/admin/login'
+    | '/admin/mfa-setup'
     | '/admin/set-password'
+    | '/admin/two-factor'
     | '/events/$eventId'
     | '/groups/$groupId'
     | '/mock-gateway/checkout'
@@ -588,6 +623,7 @@ export interface FileRouteTypes {
     | '/_ProtectedPages/profile/ratings'
     | '/_ProtectedPages/profile/settings'
     | '/admin/_AdminPages/administrators'
+    | '/admin/_AdminPages/audit-log'
     | '/_ProtectedPages/profile/'
     | '/admin/_AdminPages/'
     | '/_ProtectedPages/events/$eventId/edit'
@@ -619,7 +655,9 @@ export interface RootRouteChildren {
   AdminAdminPagesRoute: typeof AdminAdminPagesRouteWithChildren
   AdminForgotPasswordRoute: typeof AdminForgotPasswordRoute
   AdminLoginRoute: typeof AdminLoginRoute
+  AdminMfaSetupRoute: typeof AdminMfaSetupRoute
   AdminSetPasswordRoute: typeof AdminSetPasswordRoute
+  AdminTwoFactorRoute: typeof AdminTwoFactorRoute
   EventsEventIdRoute: typeof EventsEventIdRoute
   GroupsGroupIdRoute: typeof GroupsGroupIdRoute
   MockGatewayCheckoutRoute: typeof MockGatewayCheckoutRoute
@@ -762,11 +800,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/mfa-setup': {
+      id: '/admin/mfa-setup'
+      path: '/admin/mfa-setup'
+      fullPath: '/admin/mfa-setup'
+      preLoaderRoute: typeof AdminMfaSetupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/set-password': {
       id: '/admin/set-password'
       path: '/admin/set-password'
       fullPath: '/admin/set-password'
       preLoaderRoute: typeof AdminSetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/two-factor': {
+      id: '/admin/two-factor'
+      path: '/admin/two-factor'
+      fullPath: '/admin/two-factor'
+      preLoaderRoute: typeof AdminTwoFactorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/events/': {
@@ -865,6 +917,13 @@ declare module '@tanstack/react-router' {
       path: '/administrators'
       fullPath: '/admin/administrators'
       preLoaderRoute: typeof AdminAdminPagesAdministratorsRouteImport
+      parentRoute: typeof AdminAdminPagesRoute
+    }
+    '/admin/_AdminPages/audit-log': {
+      id: '/admin/_AdminPages/audit-log'
+      path: '/audit-log'
+      fullPath: '/admin/audit-log'
+      preLoaderRoute: typeof AdminAdminPagesAuditLogRouteImport
       parentRoute: typeof AdminAdminPagesRoute
     }
     '/_ProtectedPages/events/$eventId/edit': {
@@ -1012,6 +1071,7 @@ const ProtectedPagesRouteWithChildren = ProtectedPagesRoute._addFileChildren(
 
 interface AdminAdminPagesRouteChildren {
   AdminAdminPagesAdministratorsRoute: typeof AdminAdminPagesAdministratorsRoute
+  AdminAdminPagesAuditLogRoute: typeof AdminAdminPagesAuditLogRoute
   AdminAdminPagesIndexRoute: typeof AdminAdminPagesIndexRoute
   AdminAdminPagesEventsEventIdRoute: typeof AdminAdminPagesEventsEventIdRoute
   AdminAdminPagesGroupsGroupIdRoute: typeof AdminAdminPagesGroupsGroupIdRoute
@@ -1025,6 +1085,7 @@ interface AdminAdminPagesRouteChildren {
 
 const AdminAdminPagesRouteChildren: AdminAdminPagesRouteChildren = {
   AdminAdminPagesAdministratorsRoute: AdminAdminPagesAdministratorsRoute,
+  AdminAdminPagesAuditLogRoute: AdminAdminPagesAuditLogRoute,
   AdminAdminPagesIndexRoute: AdminAdminPagesIndexRoute,
   AdminAdminPagesEventsEventIdRoute: AdminAdminPagesEventsEventIdRoute,
   AdminAdminPagesGroupsGroupIdRoute: AdminAdminPagesGroupsGroupIdRoute,
@@ -1054,7 +1115,9 @@ const rootRouteChildren: RootRouteChildren = {
   AdminAdminPagesRoute: AdminAdminPagesRouteWithChildren,
   AdminForgotPasswordRoute: AdminForgotPasswordRoute,
   AdminLoginRoute: AdminLoginRoute,
+  AdminMfaSetupRoute: AdminMfaSetupRoute,
   AdminSetPasswordRoute: AdminSetPasswordRoute,
+  AdminTwoFactorRoute: AdminTwoFactorRoute,
   EventsEventIdRoute: EventsEventIdRoute,
   GroupsGroupIdRoute: GroupsGroupIdRoute,
   MockGatewayCheckoutRoute: MockGatewayCheckoutRoute,

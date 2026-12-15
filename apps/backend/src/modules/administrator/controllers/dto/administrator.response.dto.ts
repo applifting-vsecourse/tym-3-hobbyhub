@@ -39,6 +39,11 @@ export class AdministratorResponseDto {
   status!: AdministratorStatus;
 
   @ApiProperty({
+    description: 'Two-factor authentication is set up (ADR-0046)',
+  })
+  mfaEnabled!: boolean;
+
+  @ApiProperty({
     type: AdministratorRefResponseDto,
     nullable: true,
     description: 'Who invited them; null for the first one',
@@ -60,6 +65,7 @@ export class AdministratorResponseDto {
       email: administrator.email,
       createdAt: administrator.createdAt,
       status: administrator.status,
+      mfaEnabled: administrator.mfaEnabled,
       createdBy: refOf(administrator.createdBy),
       deactivatedAt: administrator.deactivatedAt,
       deactivatedBy: refOf(administrator.deactivatedBy),
