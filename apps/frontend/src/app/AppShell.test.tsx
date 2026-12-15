@@ -51,4 +51,14 @@ describe("AppShell", () => {
     expect(screen.queryByRole("button", { name: "zvoneček" })).not.toBeInTheDocument()
     expect(screen.getByRole("main")).toHaveTextContent("obsah")
   })
+
+  it("tells the whole page the height of the bottom nav while it is there", async () => {
+    session(null)
+    const height = () => document.documentElement.style.getPropertyValue("--bottom-nav-height")
+    const { unmount } = await renderWithRouter(<AppShell>obsah</AppShell>)
+
+    expect(height()).toBe("0px")
+    unmount()
+    expect(height()).toBe("")
+  })
 })

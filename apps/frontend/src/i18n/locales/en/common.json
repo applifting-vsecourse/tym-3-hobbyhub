@@ -612,7 +612,7 @@
       "privacyNote": "Just the year, we don't want the exact date. Private, nobody else sees it. Used to check you are 18+ and for combined event statistics.",
       "signInLink": "I already have an account · Sign in",
       "submit": "Create account and continue",
-      "terms": "I agree to the <terms>terms and privacy policy</terms>.",
+      "terms": "I agree to the <terms>terms of use</terms> and I have read the <privacy>privacy policy</privacy>.",
       "title": "Quick sign-up"
     },
     "validation": {
@@ -2497,6 +2497,39 @@
     "label": "Language",
     "saveFailed": "The language could not be saved. Please try again."
   },
+  "legal": {
+    "cookies": {
+      "accept": "Accept",
+      "description": "We need the necessary cookies for the app to work. You decide about the others:",
+      "more": "More in the privacy policy",
+      "reject": "Reject",
+      "title": "Optional cookies"
+    },
+    "loadError": "The document could not be loaded.",
+    "loading": "Loading the document…",
+    "olderVersion": "You are reading an older version that is no longer valid.",
+    "privacy": {
+      "description": "What personal data HobbyHub processes, why, for how long, and what rights you have.",
+      "title": "Privacy policy"
+    },
+    "retry": "Try again",
+    "settings": {
+      "title": "Legal documents"
+    },
+    "showCurrent": "Show the valid version",
+    "terms": {
+      "description": "The rules of HobbyHub: responsibility for meetings, the age limit of 18 and the rules of conduct.",
+      "title": "Terms of use"
+    },
+    "validFrom": "Version {{version}}, valid from {{date}}",
+    "versionNotFound": "We do not know this version of the document.",
+    "versions": {
+      "current": "Version {{version}}, valid from {{date}} (current)",
+      "older": "Version {{version}}, was valid from {{date}}",
+      "title": "All versions"
+    },
+    "wasValidFrom": "Version {{version}}, was valid from {{date}}"
+  },
   "myEvents": {
     "actions": {
       "hostedLabel": "Options for the event: {{title}}",
@@ -3487,10 +3520,6 @@
       "system": "System"
     },
     "title": "Settings"
-  },
-  "terms": {
-    "placeholder": "The terms are being prepared. The HobbyHub operator will add them before launch.",
-    "title": "Terms of use"
   },
   "userBlocks": {
     "block": "Block",

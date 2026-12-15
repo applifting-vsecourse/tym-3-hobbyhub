@@ -54,6 +54,13 @@ export const betterAuthCoreConfig: BetterAuthOptions = {
         input: false,
         returned: false,
       },
+      // The privacy policy shown at sign-up, at `termsAcceptedAt`.
+      privacyVersion: {
+        type: 'string',
+        required: false,
+        input: false,
+        returned: false,
+      },
       // CS or EN, checked by the registration hook. Returned with the
       // session, so the app speaks the account's language from the first
       // page after sign-in. Changed only through PUT /api/profile/language.

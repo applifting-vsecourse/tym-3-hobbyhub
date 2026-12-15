@@ -190,4 +190,21 @@ describeDb('visibility matrix over HTTP: the public profile (#367)', () => {
       email: person.email,
     });
   });
+
+  it('the session does not carry what the person agreed to at sign-up', async () => {
+    const stored = await t.prisma.user.findUniqueOrThrow({
+      where: { id: person.id },
+    });
+    const response = await t
+      .http()
+      .get('/api/auth/get-session')
+      .set('cookie', person.cookie);
+
+    // Without a stored value the test would pass whatever the session returns.
+    expect(stored.privacyVersion).not.toBeNull();
+    expect(response.body.user.id).toBe(person.id);
+    for (const key of ['termsAcceptedAt', 'termsVersion', 'privacyVersion']) {
+      expect(response.body.user).not.toHaveProperty(key);
+    }
+  });
 });

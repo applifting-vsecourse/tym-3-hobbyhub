@@ -16,6 +16,7 @@ describe("Footer", () => {
       "/groups",
       "/events/new",
       "/terms",
+      "/privacy",
     ])
   })
 

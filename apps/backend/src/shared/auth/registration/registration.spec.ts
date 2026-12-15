@@ -3,7 +3,6 @@ import {
   birthYearViolation,
   consentsAtSignUp,
   parseBirthYear,
-  TERMS_VERSION,
   validateRegistration,
   yearIn,
 } from './registration';
@@ -135,10 +134,16 @@ describe('validateRegistration', () => {
 });
 
 describe('consentsAtSignUp', () => {
-  it('records the terms and the confirmation of adulthood at the same moment', () => {
-    expect(consentsAtSignUp(TODAY)).toEqual({
+  it('records the versions of both documents and the confirmation of adulthood at the same moment', () => {
+    expect(
+      consentsAtSignUp(TODAY, {
+        termsVersion: '2026-12',
+        privacyVersion: '2027-01',
+      }),
+    ).toEqual({
       termsAcceptedAt: TODAY,
-      termsVersion: TERMS_VERSION,
+      termsVersion: '2026-12',
+      privacyVersion: '2027-01',
       adulthoodConfirmedAt: TODAY,
     });
   });

@@ -113,3 +113,7 @@ No user-facing strings in components — not text, `aria-label`s, placeholders o
 ### Who sees what lives in the visibility matrix
 
 [`docs/visibility-matrix/README.md`](docs/visibility-matrix/README.md) says which role sees which data. Read it before adding a field to a response DTO or a page that shows someone's data, and update it in the same PR when you add a field or a role. A cell marked ❓ is undecided: ask, don't pick an answer in code.
+
+### Legal documents are versions in the database
+
+The terms of use and the privacy policy live in `legal_document` ([ADR-0047](docs/adr/adr-0047.md)); a sign-up records the versions valid at that moment. Rows are only added, in a new migration, with a new `version` and the day it is valid from: never change or delete one, someone agreed to it. A change in what personal data the app collects, whom it passes it to or what it keeps in the browser needs a new version of the privacy policy. An optional cookie goes through `OPTIONAL_COOKIES` in `src/features/legal/lib/optionalCookies.ts`, which turns the cookie banner on.
