@@ -251,6 +251,10 @@ Co ostatní vidí o jednom konkrétním člověku („dotyčném“). Záleží 
 
 **Soukromá skupina je dohledatelná, ale zavřená.** Skupina, kterou nejde najít, nemůže shánět lidi, a to je důvod, proč produkt existuje. Vidět má jít, že existuje a čemu se věnuje; co se v ní děje, ne.
 
+**Akci za skupinu vypisuje jen admin skupiny** ([#304][304], [ADR-0045](../adr/adr-0045.md)), veřejnou nebo jen pro členy; soukromá akce skupinu nemá. Každý člen kromě toho, kdo akci vypsal, dostane upozornění: ve zvonečku s názvem skupiny a akce (obojí člen smí vidět), e-mailem jen důvod a odkaz. Kdo vstoupí do skupiny později, upozornění na starší akce nedostane.
+
+**Filtr „Moje skupiny“ ve výpisu akcí** ([#304][304], [ADR-0045](../adr/adr-0045.md)) má jen přihlášený člen aspoň jedné skupiny. Ukáže mu veřejné akce a akce jen pro skupinu ze skupin, kde je členem, tedy nic, co by nesměl vidět; bez filtru zůstávají ve výpisu jen veřejné akce. Které skupiny filtr použije, ví server ze session; v adrese ani v dotazu není.
+
 **Akce jen pro skupinu vidí i ten, kdo na ní má místo** ([#47][47]). Kdo má schválenou účast, je náhradník nebo má čekající žádost, vidí akci dál, i když ze skupiny odejde nebo je odebrán. Jinak by se z akce nemohl odhlásit a zmizela by mu z přehledu. Pro všechny ostatní mimo skupinu akce neexistuje: není ve výpisu skupiny a na odkaz vrací „nenalezeno“.
 
 ## Nahlášení
@@ -347,6 +351,7 @@ Uživatel nahlásí akci nebo jiného uživatele a správce nahlášení vyřizu
 [301]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/301
 [303]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/303
 [319]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/319
+[304]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/304
 [305]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/305
 [318]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/318
 [320]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/320

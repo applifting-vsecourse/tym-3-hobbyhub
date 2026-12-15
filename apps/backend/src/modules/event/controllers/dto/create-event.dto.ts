@@ -157,10 +157,21 @@ export class CreateEventDto {
     enum: NEW_EVENT_VISIBILITIES,
     default: 'PUBLIC',
     description:
-      'PRIVATE: only its organizers, people with a seat and whoever has the invite link see it; needs HobbyHub Premium',
+      'PRIVATE: only its organizers, people with a seat and whoever has the invite link see it; needs HobbyHub Premium. GROUP_ONLY: only the members of `groupId` (#304)',
   })
   @IsIn(NEW_EVENT_VISIBILITIES)
   visibility: NewEventVisibility = 'PUBLIC';
+
+  // #304, ADR-0045: published for a group the signed-in user manages.
+  @ApiPropertyOptional({
+    description:
+      'The group the event is published for; only a group the signed-in user owns or administers. Required for GROUP_ONLY, not allowed for PRIVATE',
+  })
+  @Transform(trimToUndefined)
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  groupId?: string;
 
   @ApiProperty({
     example: 'Čtvrteční florbal',

@@ -152,6 +152,7 @@ function GroupDetailPage() {
                 <GroupAdminPanel
                   groupId={groupId}
                   pendingCount={requestsQuery.data?.length}
+                  canPublishEvent={groupQuery.data.status === "ACTIVE"}
                 />
               ) : undefined
             }

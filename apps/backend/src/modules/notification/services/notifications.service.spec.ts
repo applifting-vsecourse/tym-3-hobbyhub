@@ -504,6 +504,41 @@ describe('NotificationsService', () => {
     });
   });
 
+  // #304, ADR-0045: a group published an event.
+  describe('notifyGroupEventPublished', () => {
+    it('tells every member once, but not who published it', async () => {
+      const { repository, service } = setup();
+
+      await service.notifyGroupEventPublished({
+        event: { id: 'e1' },
+        group: { id: 'g1' },
+        memberIds: ['organizer', 'm1', 'm2', 'm1'],
+        publishedBy: { id: 'organizer' },
+      });
+
+      expect(repository.createForRecipients).toHaveBeenCalledWith({
+        type: 'GROUP_EVENT_PUBLISHED',
+        recipientIds: ['m1', 'm2'],
+        actorId: 'organizer',
+        eventId: 'e1',
+        groupId: 'g1',
+      });
+    });
+
+    it('records nothing for a group of one', async () => {
+      const { repository, service } = setup();
+
+      await service.notifyGroupEventPublished({
+        event: { id: 'e1' },
+        group: { id: 'g1' },
+        memberIds: ['organizer'],
+        publishedBy: { id: 'organizer' },
+      });
+
+      expect(repository.createForRecipients).not.toHaveBeenCalled();
+    });
+  });
+
   // #232: a seat freed up on a full event.
   describe('notifySpotAvailable', () => {
     it('tells every watcher once, without naming who freed the seat', async () => {

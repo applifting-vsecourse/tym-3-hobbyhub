@@ -60,7 +60,19 @@ describe('CreateEventDto', () => {
       ).resolves.toMatchObject({ visibility: 'PRIVATE' });
     });
 
-    it.each(['GROUP_ONLY', 'SECRET', null])(
+    // #304: a group-only event, for a group; the service checks the pair.
+    it('takes a group and a group-only visibility', async () => {
+      await expect(
+        validate({ ...validBody, visibility: 'GROUP_ONLY', groupId: ' g1 ' }),
+      ).resolves.toMatchObject({ visibility: 'GROUP_ONLY', groupId: 'g1' });
+    });
+
+    it('reads a blank group as none', async () => {
+      const dto = await validate({ ...validBody, groupId: '  ' });
+      expect(dto.groupId).toBeUndefined();
+    });
+
+    it.each(['SECRET', null])(
       'refuses the visibility %s',
       async (visibility) => {
         await expect(

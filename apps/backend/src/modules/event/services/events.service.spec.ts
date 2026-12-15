@@ -10,6 +10,7 @@ import {
   UpdateEventData,
 } from '@/modules/event/domain/event';
 import { EventRepository } from '@/modules/event/repositories/event.repository';
+import { Group } from '@/modules/group/domain/group';
 import { GroupsService } from '@/modules/group/services/groups.service';
 import { NotificationsService } from '@/modules/notification/services/notifications.service';
 import { Identity } from '@/shared/auth/domain/identity';
@@ -20,6 +21,7 @@ import {
   ForbiddenException,
   Logger,
   NotFoundException,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { mock, MockProxy } from 'jest-mock-extended';
 import { EventsService } from './events.service';
@@ -231,6 +233,120 @@ describe('EventsService', () => {
       ),
     ).rejects.toBeInstanceOf(BadRequestException);
     expect(repository.createPublishedEvent).not.toHaveBeenCalled();
+  });
+
+  // #304, ADR-0045: an event published for a group.
+  describe('for a group', () => {
+    const owner = { id: 'u1', emailVerified: true } as Identity;
+    const managed = (status: Group['status'] = 'ACTIVE'): Group =>
+      ({ id: 'g1', status }) as Group;
+
+    it('publishes it for a group the organizer manages and tells the other members', async () => {
+      const { repository, groups, notifications, service } = setup();
+      const created = anEvent({ id: 'e9' });
+      repository.createPublishedEvent.mockResolvedValue(created);
+      groups.getManagedGroup.mockResolvedValue(managed());
+      groups.getMemberIds.mockResolvedValue(['u1', 'u2', 'u3']);
+
+      await service.createEvent(owner, {
+        ...input(),
+        visibility: 'GROUP_ONLY',
+        groupId: 'g1',
+      });
+
+      expect(groups.getManagedGroup).toHaveBeenCalledWith('g1', owner);
+      expect(repository.createPublishedEvent).toHaveBeenCalledWith(
+        expect.objectContaining({ groupId: 'g1', visibility: 'GROUP_ONLY' }),
+      );
+      expect(notifications.notifyGroupEventPublished).toHaveBeenCalledWith({
+        event: created,
+        group: { id: 'g1' },
+        memberIds: ['u1', 'u2', 'u3'],
+        publishedBy: owner,
+      });
+    });
+
+    it('tells nobody about an event without a group', async () => {
+      const { repository, groups, notifications, service } = setup();
+      repository.createPublishedEvent.mockResolvedValue(anEvent());
+
+      await service.createEvent(owner, input());
+
+      expect(groups.getManagedGroup).not.toHaveBeenCalled();
+      expect(notifications.notifyGroupEventPublished).not.toHaveBeenCalled();
+    });
+
+    it('is a 404 for a group the organizer does not manage, and nothing is saved', async () => {
+      const { repository, groups, service } = setup();
+      groups.getManagedGroup.mockRejectedValue(
+        new NotFoundException('Group not found'),
+      );
+
+      await expect(
+        service.createEvent(owner, { ...input(), groupId: 'g1' }),
+      ).rejects.toBeInstanceOf(NotFoundException);
+      expect(repository.createPublishedEvent).not.toHaveBeenCalled();
+    });
+
+    it('refuses a cancelled group', async () => {
+      const { repository, groups, service } = setup();
+      groups.getManagedGroup.mockResolvedValue(managed('CANCELLED'));
+
+      await expect(
+        service.createEvent(owner, { ...input(), groupId: 'g1' }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(repository.createPublishedEvent).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['a group-only event without a group', { visibility: 'GROUP_ONLY' as const }],
+      [
+        'a private event with a group',
+        { visibility: 'PRIVATE' as const, groupId: 'g1' },
+      ],
+    ])('refuses %s', async (_, override) => {
+      const { repository, premium, service } = setup();
+      premium.isPremium.mockResolvedValue(true);
+
+      await expect(
+        service.createEvent(owner, { ...input(), ...override }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(repository.createPublishedEvent).not.toHaveBeenCalled();
+    });
+
+    it("narrows the list to the viewer's groups", async () => {
+      const { repository, service } = setup();
+      const now = new Date();
+      repository.getUpcomingPublicEvents.mockResolvedValue({
+        items: [],
+        total: 0,
+      });
+
+      await service.getUpcomingPublicEvents(
+        { limit: 20, offset: 0 },
+        { activityIds: [], onlyMyGroups: true },
+        now,
+        owner,
+      );
+
+      expect(repository.getUpcomingPublicEvents).toHaveBeenCalledWith(
+        now,
+        { limit: 20, offset: 0 },
+        expect.objectContaining({ groupMemberId: 'u1' }),
+      );
+    });
+
+    it('refuses "my groups" to a visitor', async () => {
+      const { repository, service } = setup();
+
+      await expect(
+        service.getUpcomingPublicEvents(
+          { limit: 20, offset: 0 },
+          { activityIds: [], onlyMyGroups: true },
+        ),
+      ).rejects.toBeInstanceOf(UnauthorizedException);
+      expect(repository.getUpcomingPublicEvents).not.toHaveBeenCalled();
+    });
   });
 
   it('passes the page and the activity filter to the list', async () => {

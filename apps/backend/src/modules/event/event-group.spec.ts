@@ -236,4 +236,42 @@ describeDb('EventRepository: group events', () => {
       false,
     );
   });
+
+  // #304, ADR-0045: "Moje skupiny" in the public list.
+  it("lists the public and group-only events of the member's groups only", async () => {
+    const mine = await aGroup();
+    const other = await aGroup();
+    const member = await aUser();
+    await prisma.groupMembership.create({
+      data: { groupId: mine.groupId, userId: member },
+    });
+    const publicOfMine = await anEvent(mine, 12);
+    const groupOnlyOfMine = await anEvent(mine, 13, {
+      visibility: EventVisibility.GROUP_ONLY,
+    });
+    await anEvent(mine, 14, { ...HIDDEN });
+    await anEvent(other, 12);
+    const withoutGroup = await anEvent(mine, 15, { groupId: null });
+
+    const page = await repository.getUpcomingPublicEvents(
+      now,
+      { limit: 50, offset: 0 },
+      { activityIds: [], onlyMyGroups: true, groupMemberId: member },
+    );
+
+    expect(page.items.map((item) => item.id).sort()).toEqual(
+      [publicOfMine, groupOnlyOfMine].sort(),
+    );
+    expect(page.total).toBe(2);
+
+    // Without the filter the list stays public: the group-only event is not in it.
+    const publicList = await repository.getUpcomingPublicEvents(
+      now,
+      { limit: 50, offset: 0 },
+      { activityIds: [mine.activityId] },
+    );
+    expect(publicList.items.map((item) => item.id).sort()).toEqual(
+      [publicOfMine, withoutGroup].sort(),
+    );
+  });
 });

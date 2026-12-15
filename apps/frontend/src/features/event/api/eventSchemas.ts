@@ -32,9 +32,9 @@ export type ApprovalMode = (typeof APPROVAL_MODES)[number]
 // for a PO decision (ADR-0006).
 export const VENUE_TYPES = ["PLACE", "ONLINE"] as const
 
-// #301, ADR-0035: what the organizer of a new event picks. GROUP_ONLY does not
-// come from the form.
-export const NEW_EVENT_VISIBILITIES = ["PUBLIC", "PRIVATE"] as const
+// #301, ADR-0035: what the organizer of a new event picks. #304, ADR-0045:
+// GROUP_ONLY only for an event of a group, PRIVATE never for one.
+export const NEW_EVENT_VISIBILITIES = ["PUBLIC", "GROUP_ONLY", "PRIVATE"] as const
 export type NewEventVisibility = (typeof NEW_EVENT_VISIBILITIES)[number]
 
 export const eventLocationSchema = z.object({
@@ -102,6 +102,8 @@ export type EventLocation = z.infer<typeof eventLocationSchema>
 export type CreateEventInput = {
   /** #301: PRIVATE needs premium; who may see an event never changes later. */
   visibility: NewEventVisibility
+  /** #304: the group the event is published for, one the organizer manages; left out: their own. */
+  groupId?: string
   title: string
   activityId: string
   description: string
@@ -144,7 +146,7 @@ export type CreateEventInput = {
  * created yet, but one that exists can be edited, and keeps its kind. A new
  * event is always at a place, so the API refuses the field there.
  */
-export type UpdateEventInput = Omit<CreateEventInput, "visibility"> & {
+export type UpdateEventInput = Omit<CreateEventInput, "visibility" | "groupId"> & {
   venueType: Event["venueType"]
 }
 

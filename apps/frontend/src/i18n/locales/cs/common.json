@@ -895,6 +895,7 @@
       "externalOccupiedSpots": "Už obsazeno mimo aplikaci",
       "maxParticipants": "Maximum",
       "minParticipants": "Minimum",
+      "organizedBy": "Pořádá",
       "photo": "Fotka akce",
       "placeName": "Název místa (nepovinné)",
       "postalCode": "PSČ",
@@ -973,6 +974,14 @@
       "loadMoreError": "Další akce se nepodařilo načíst. Zkuste to znovu.",
       "loading": "Načítáme akce přátel…",
       "previewTitle": "Kam jdou přátelé"
+    },
+    "groupVisibility": {
+      "GROUP_ONLY": "Jen pro členy",
+      "PUBLIC": "Veřejná"
+    },
+    "groupVisibilityHint": {
+      "GROUP_ONLY": "Akci uvidí jen členové skupiny.",
+      "PUBLIC": "Akci najde kdokoli v seznamu i na mapě."
     },
     "inviteLink": {
       "changeFailed": "Odkaz se nepodařilo změnit. Zkuste to prosím znovu.",
@@ -1056,6 +1065,7 @@
       "loadError": "Akce se nepodařilo načíst",
       "loadMore": "Načíst další",
       "loading": "Načítáme akce…",
+      "myGroups": "Moje skupiny",
       "nearMe": {
         "denied": "Polohu nemáme povolenou. Povol ji v prohlížeči a zkus to znovu.",
         "label": "Nejblíž mně",
@@ -1091,6 +1101,11 @@
       "you": "Tvoje poloha"
     },
     "online": "Online",
+    "organizedBy": {
+      "groupHint": "Akci vypisujete za skupinu. Její členové dostanou upozornění.",
+      "self": "Já, bez skupiny",
+      "selfHint": "Akci vypisujete sami za sebe."
+    },
     "personEvents": {
       "empty": {
         "past": "Zatím žádné proběhlé akce.",
@@ -1184,6 +1199,7 @@
       "PUBLIC": "Veřejná"
     },
     "visibilityHint": {
+      "GROUP_ONLY": "Akci uvidí jen členové skupiny.",
       "PRIVATE": "Na akci se dostane jen ten, komu pošlete zvací odkaz. Najdete ho po zveřejnění v detailu akce.",
       "PUBLIC": "Akci najde kdokoli v seznamu i na mapě."
     }
@@ -1536,6 +1552,7 @@
       "membersLink": "Zobrazit všechny členy",
       "membersMore": "+{{count}}",
       "membersTitle": "Členové ({{count}})",
+      "newEventLink": "Vypsat akci skupiny",
       "openGroup": "Zobrazit skupinu",
       "outcome_few": "Po schválení budou {{count}} členové.",
       "outcome_one": "Po schválení bude {{count}} člen.",
@@ -2365,6 +2382,10 @@
       "EVENT_RESTORED": "Akce {{title}} je zpět",
       "FRIEND_REQUEST": "{{name}} vás žádá o přátelství",
       "FRIEND_REQUEST_ACCEPTED": "{{name}} přijal(a) vaši žádost o přátelství",
+      "GROUP_EVENT_PUBLISHED": {
+        "group": "Skupina {{group}} vypsala akci {{title}}",
+        "noGroup": "Tvoje skupina vypsala akci {{title}}"
+      },
       "HOSTED_EVENT_REMINDER": {
         "belowMinimum_few": "Tvoje akce {{title}} začíná {{when}}, obsazeno {{occupied}} z {{capacity}}, do minima chybí {{count}} účastníci",
         "belowMinimum_one": "Tvoje akce {{title}} začíná {{when}}, obsazeno {{occupied}} z {{capacity}}, do minima chybí {{count}} účastník",

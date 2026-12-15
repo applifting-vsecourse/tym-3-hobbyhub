@@ -75,9 +75,10 @@ export type EventStatus =
   'DRAFT' | 'PUBLISHED' | 'CANCELLED' | 'FINISHED' | 'NOT_HELD';
 export type EventVisibility = 'PUBLIC' | 'GROUP_ONLY' | 'PRIVATE';
 // #301, ADR-0035: what the organizer picks for a new event. It never changes
-// afterwards; a group-only event does not come from the form.
+// afterwards. #304, ADR-0045: GROUP_ONLY only with a group, PRIVATE never.
 export const NEW_EVENT_VISIBILITIES = [
   'PUBLIC',
+  'GROUP_ONLY',
   'PRIVATE',
 ] as const satisfies readonly EventVisibility[];
 export type NewEventVisibility = (typeof NEW_EVENT_VISIBILITIES)[number];
@@ -303,6 +304,9 @@ export const isOrganizerOf = (
 export type CreateEventData = {
   // #301: PRIVATE needs HobbyHub Premium.
   visibility: NewEventVisibility;
+  // #304, ADR-0045: the group the event is published for; only a group the
+  // organizer manages. Left out: the organizer's own event.
+  groupId?: string;
   title: string;
   activityId: string;
   description: string;
@@ -403,11 +407,28 @@ export const eventRuleViolations = (
   return violations;
 };
 
+// #304, ADR-0045: who may see an event goes with whether it has a group. A
+// group-only event needs its group; a private one has none (ADR-0035).
+export type EventGroupViolation =
+  'GROUP_ONLY_WITHOUT_GROUP' | 'PRIVATE_WITH_GROUP';
+
+export const eventGroupViolations = (
+  data: Pick<CreateEventData, 'visibility' | 'groupId'>,
+): EventGroupViolation[] => {
+  if (data.visibility === 'GROUP_ONLY' && data.groupId === undefined) {
+    return ['GROUP_ONLY_WITHOUT_GROUP'];
+  }
+  if (data.visibility === 'PRIVATE' && data.groupId !== undefined) {
+    return ['PRIVATE_WITH_GROUP'];
+  }
+  return [];
+};
+
 // An edit keeps the kind of event: an online event stays online and has no
 // address, the others always have one. Who may see it never changes (#301).
 export type UpdateEventData = Omit<
   CreateEventData,
-  'location' | 'visibility'
+  'location' | 'visibility' | 'groupId'
 > & {
   venueType: VenueType;
   location?: CreateEventData['location'];
@@ -701,7 +722,15 @@ export type AroundFilter = GeoPoint & { radiusKm: number };
 export const EVENT_LIST_MAX_RADIUS_KM = 50;
 
 export type EventListFilter = EventFilter &
-  EventListRanges & { near?: GeoPoint; around?: AroundFilter };
+  EventListRanges & {
+    near?: GeoPoint;
+    around?: AroundFilter;
+    // #304, ADR-0045: only events of the groups the viewer is a member of,
+    // their group-only ones included. Needs a signed-in viewer.
+    onlyMyGroups?: boolean;
+    // The viewer `onlyMyGroups` reads, filled in by the service.
+    groupMemberId?: string;
+  };
 
 // #301: the organizer's own list ("Pořádám") can be narrowed to the private
 // events, so one whose invite link got lost is easy to find again.

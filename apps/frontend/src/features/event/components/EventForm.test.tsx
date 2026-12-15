@@ -297,6 +297,68 @@ describe("EventForm on a phone", () => {
     )
   })
 
+  // #304, ADR-0045: an event for a group the organizer manages.
+  it("asks who organizes only someone who manages a group", async () => {
+    const { user } = await renderForm()
+    await fillFirstStep(user)
+    await continueToNextStep(user)
+
+    await screen.findByText("Krok 2 ze 3 · Kdo a kolik")
+    expect(screen.queryByRole("combobox", { name: "Pořádá" })).not.toBeInTheDocument()
+  })
+
+  it("publishes a group-only event for the group it started with", async () => {
+    const { onSubmit, user } = await renderForm({
+      canBePrivate: true,
+      managedGroups: [{ id: "g1", name: "Florbalisté" }],
+      initialGroupId: "g1",
+    })
+    await fillFirstStep(user)
+    await continueToNextStep(user)
+    await screen.findByText("Krok 2 ze 3 · Kdo a kolik")
+
+    expect(screen.getByRole("combobox", { name: "Pořádá" })).toHaveTextContent("Florbalisté")
+    expect(screen.getByText(/Její členové dostanou upozornění/)).toBeVisible()
+    // A group's event is public or for its members, never private.
+    expect(screen.getByRole("radio", { name: "Veřejná" })).toBeChecked()
+    expect(
+      screen.queryByRole("button", { name: "Udělat akci soukromou (funkce Premium)" }),
+    ).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole("radio", { name: "Jen pro členy" }))
+    expect(await screen.findByText("Akci uvidí jen členové skupiny.")).toBeVisible()
+    await continueToNextStep(user)
+    await user.type(await screen.findByLabelText("Popis akce"), "Trénink pro členy.")
+    await user.click(screen.getByRole("button", { name: "Zveřejnit akci" }))
+
+    await waitFor(() =>
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ groupId: "g1", visibility: "GROUP_ONLY" }),
+      ),
+    )
+  })
+
+  it("ignores a group the organizer does not manage", async () => {
+    const { onSubmit, user } = await renderForm({
+      managedGroups: [{ id: "g1", name: "Florbalisté" }],
+      initialGroupId: "someone-elses",
+    })
+    await fillFirstStep(user)
+    await continueToNextStep(user)
+    await screen.findByText("Krok 2 ze 3 · Kdo a kolik")
+
+    expect(screen.getByRole("combobox", { name: "Pořádá" })).toHaveTextContent("Já, bez skupiny")
+    await continueToNextStep(user)
+    await user.type(await screen.findByLabelText("Popis akce"), "Hra.")
+    await user.click(screen.getByRole("button", { name: "Zveřejnit akci" }))
+
+    await waitFor(() =>
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ groupId: undefined, visibility: "PUBLIC" }),
+      ),
+    )
+  })
+
   it("takes a typed count without clicking a hundred times", async () => {
     const { user } = await renderForm()
     await fillFirstStep(user)

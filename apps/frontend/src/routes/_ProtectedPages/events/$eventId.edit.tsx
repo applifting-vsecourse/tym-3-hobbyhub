@@ -79,7 +79,11 @@ function EditEventPage() {
   // A failed save throws on purpose: the form then keeps guarding the typed
   // values, and the message comes from the mutation state below.
   // #301: who may see the event never changes, so the API refuses the field.
-  const handleSubmit = ({ visibility: _visibility, ...values }: EventFormInput) => {
+  const handleSubmit = ({
+    visibility: _visibility,
+    groupId: _groupId,
+    ...values
+  }: EventFormInput) => {
     const event = eventQuery.data
     if (!event || event.approvedCount === 0 || !changesWhenOrWhere(event, values)) {
       return save(values)

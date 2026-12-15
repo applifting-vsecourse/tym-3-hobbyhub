@@ -39,21 +39,32 @@ const optionalNumber = (
     Max(maximum),
   );
 
+// "true", "TRUE" and "1" switch it on, "false" and "0" off; anything else is refused.
+const toSwitch = ({ value }: { value: unknown }): unknown => {
+  const text = String(value).toLowerCase();
+  if (text === 'true' || text === '1') return true;
+  if (text === 'false' || text === '0') return false;
+  return value;
+};
+
 // The ranges only the public list offers (#214); both ends are inclusive.
 export class ListEventsRangesQuery extends EventFilterQuery {
   @ApiPropertyOptional({
     description: 'Only events that still have a free seat',
   })
-  // "true", "TRUE" and "1" switch it on, "false" and "0" off; anything else is refused.
-  @Transform(({ value }: { value: unknown }) => {
-    const text = String(value).toLowerCase();
-    if (text === 'true' || text === '1') return true;
-    if (text === 'false' || text === '0') return false;
-    return value;
-  })
+  @Transform(toSwitch)
   @IsOptional()
   @IsBoolean()
   onlyWithFreeSpots?: boolean;
+
+  @ApiPropertyOptional({
+    description:
+      "#304: only events of the signed-in user's groups, their group-only events included; 401 without a session",
+  })
+  @Transform(toSwitch)
+  @IsOptional()
+  @IsBoolean()
+  onlyMyGroups?: boolean;
 
   @ApiPropertyOptional({
     minimum: 1,

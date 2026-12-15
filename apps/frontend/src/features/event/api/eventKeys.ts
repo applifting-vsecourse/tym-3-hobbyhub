@@ -33,6 +33,11 @@ export type EventListFilters = {
   near?: NearPoint
   /** #261: only events within `radiusKm` of this place; nearest first around it. */
   around?: NearPoint & { radiusKm: number }
+  /**
+   * #304: only events of the groups of this signed-in user, their group-only
+   * ones included. The id keeps one person's list from showing to another.
+   */
+  myGroupsOf?: string
 }
 
 export const eventKeys = {

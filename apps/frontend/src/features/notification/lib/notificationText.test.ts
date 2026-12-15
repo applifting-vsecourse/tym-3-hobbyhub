@@ -370,3 +370,28 @@ describe("premium", () => {
     expect(notificationTarget(aboutPremium(type, until))).toEqual({ kind: "premium" })
   })
 })
+
+// #304, ADR-0045: a group the recipient is a member of published an event.
+describe("a new event of a group", () => {
+  const published = (group: Notification["group"]): Notification =>
+    aNotification({ type: "GROUP_EVENT_PUBLISHED", group })
+
+  it("names the group and the event", () => {
+    expect(notificationText(i18n.t, published({ id: "g1", name: "Florbalisté" }))).toBe(
+      "Skupina Florbalisté vypsala akci Čtvrteční florbal",
+    )
+  })
+
+  it("does without a group that is gone", () => {
+    expect(notificationText(i18n.t, published(null))).toBe(
+      "Tvoje skupina vypsala akci Čtvrteční florbal",
+    )
+  })
+
+  it("leads to the event", () => {
+    expect(notificationTarget(published({ id: "g1", name: "Florbalisté" }))).toEqual({
+      kind: "event",
+      eventId: "e1",
+    })
+  })
+})

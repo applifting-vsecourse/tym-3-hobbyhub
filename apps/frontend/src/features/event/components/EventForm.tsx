@@ -44,6 +44,13 @@ import {
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { Separator } from "@/components/ui/separator"
 import { Textarea } from "@/components/ui/textarea"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
@@ -195,6 +202,8 @@ const createSchema = (t: TFunction, now: () => Date, approvedCount: number, isOn
         venueType: z.enum(VENUE_TYPES),
         addressVisibility: z.enum(ADDRESS_VISIBILITIES),
         visibility: z.enum(NEW_EVENT_VISIBILITIES),
+        // #304: the group the event is for; "" is the organizer's own event.
+        groupId: z.string(),
         approvalMode: z.enum(APPROVAL_MODES),
       })
       // Rules between fields. Each lands on the field the organizer has to change.
@@ -293,6 +302,7 @@ const defaultValues = (t: TFunction): FormValues => ({
   // #218: safer by default; the organizer makes an address public on purpose.
   addressVisibility: "afterApproval",
   visibility: "PUBLIC",
+  groupId: "",
   approvalMode: "MANUAL",
 })
 
@@ -341,7 +351,9 @@ const valuesOfEvent = (event: Event): FormValues => {
     venueType: event.venueType,
     addressVisibility: event.isAddressPublic ? "public" : "afterApproval",
     // Never sent for an edit (#301): the form only says what the event is.
-    visibility: event.visibility === "PRIVATE" ? "PRIVATE" : "PUBLIC",
+    visibility: event.visibility,
+    // Never sent for an edit either: the group of an event never changes.
+    groupId: "",
     approvalMode: event.approvalMode,
   }
 }
@@ -377,6 +389,7 @@ const toInput = (values: FormValues): EventFormInput => {
 
   return {
     visibility: values.visibility,
+    groupId: values.groupId || undefined,
     title: values.title.trim(),
     activityId: values.activityId,
     description: values.description.trim(),
@@ -422,6 +435,15 @@ const toInput = (values: FormValues): EventFormInput => {
 }
 
 const STEPS = ["what", "who", "details"] as const
+
+// #304: who may see an event of a group.
+const GROUP_EVENT_VISIBILITIES = [
+  "PUBLIC",
+  "GROUP_ONLY",
+] as const satisfies readonly NewEventVisibility[]
+
+// The value of "Já, bez skupiny" in the picker: a Select item cannot be empty.
+const OWN_EVENT = "own"
 type Step = (typeof STEPS)[number]
 
 // Which fields each step of the phone wizard checks before moving on.
@@ -447,6 +469,7 @@ const STEP_FIELDS: Record<Step, (keyof FormValues)[]> = {
     "maxParticipants",
     "externalOccupiedSpots",
     "externalGroups",
+    "groupId",
     "visibility",
     "approvalMode",
     "contributionAmount",
@@ -490,7 +513,19 @@ type EventFormProps = {
    * and whether it is to be private now that premium is paid.
    */
   readonly restoredDraft?: { readonly values: unknown; readonly isPrivate: boolean }
+  /**
+   * #304: the groups the organizer may publish for (founder or admin of an
+   * active group); none hides the choice.
+   */
+  readonly managedGroups?: readonly ManagedGroup[]
+  /** #304: the group to start with, from "Vypsat akci skupiny"; one of `managedGroups`. */
+  readonly initialGroupId?: string
 }
+
+/** #304: a group the organizer may publish an event for. */
+export type ManagedGroup = { readonly id: string; readonly name: string }
+
+const NO_GROUPS: readonly ManagedGroup[] = []
 
 const realNow = () => new Date()
 
@@ -526,6 +561,8 @@ export function EventForm({
   cancelAction,
   now = realNow,
   restoredDraft,
+  managedGroups = NO_GROUPS,
+  initialGroupId,
 }: EventFormProps) {
   const { t, i18n } = useTranslation()
   const isDesktop = useMediaQuery(DESKTOP_QUERY)
@@ -557,11 +594,20 @@ export function EventForm({
     if (!values) return
     form.reset(
       restoredDraft.isPrivate
-        ? { ...values, visibility: "PRIVATE", approvalMode: "AUTOMATIC" }
+        ? { ...values, visibility: "PRIVATE", groupId: "", approvalMode: "AUTOMATIC" }
         : values,
       { keepDefaultValues: true },
     )
   }, [form, restoredDraft, t])
+  // #304: "Vypsat akci skupiny" starts with the group picked, once the groups
+  // the organizer manages are known; the organizer can still change it.
+  const pickedInitialGroup = useRef(false)
+  useEffect(() => {
+    if (pickedInitialGroup.current || isEditing || restoredDraft || !initialGroupId) return
+    if (!managedGroups.some((group) => group.id === initialGroupId)) return
+    pickedInitialGroup.current = true
+    form.reset({ ...form.getValues(), groupId: initialGroupId }, { keepDirty: true })
+  }, [form, initialGroupId, isEditing, managedGroups, restoredDraft])
   const step = STEPS[stepIndex] ?? "what"
   const isLastStep = stepIndex === STEPS.length - 1
 
@@ -590,7 +636,12 @@ export function EventForm({
     isActivitiesError,
     onRetryActivities,
   }
-  const whoProps = { editedVisibility: event?.visibility, canBePrivate, privateEventOffer }
+  const whoProps = {
+    editedVisibility: event?.visibility,
+    canBePrivate,
+    privateEventOffer,
+    managedGroups,
+  }
 
   const error = errorMessage ? (
     <Alert variant="destructive">
@@ -754,6 +805,7 @@ type WhoFieldsProps = {
   readonly editedVisibility?: Event["visibility"]
   readonly canBePrivate: boolean
   readonly privateEventOffer?: PrivateEventOfferSlot
+  readonly managedGroups: readonly ManagedGroup[]
 }
 
 function StepFields({
@@ -761,6 +813,7 @@ function StepFields({
   editedVisibility,
   canBePrivate,
   privateEventOffer,
+  managedGroups,
   ...activityProps
 }: ActivityFieldProps & WhoFieldsProps & { readonly step: Step }) {
   switch (step) {
@@ -772,6 +825,7 @@ function StepFields({
           editedVisibility={editedVisibility}
           canBePrivate={canBePrivate}
           privateEventOffer={privateEventOffer}
+          managedGroups={managedGroups}
         />
       )
     case "details":
@@ -1154,20 +1208,32 @@ function AddressPicker() {
   )
 }
 
-function WhoFields({ editedVisibility, canBePrivate, privateEventOffer }: WhoFieldsProps) {
+function WhoFields({
+  editedVisibility,
+  canBePrivate,
+  privateEventOffer,
+  managedGroups,
+}: WhoFieldsProps) {
   const { t } = useTranslation()
   const form = useFormContext<FormValues>()
-  const [maxParticipants, externalOccupiedSpots, externalGroups, visibility, approvalMode] =
-    useWatch({
-      control: form.control,
-      name: [
-        "maxParticipants",
-        "externalOccupiedSpots",
-        "externalGroups",
-        "visibility",
-        "approvalMode",
-      ],
-    })
+  const [
+    maxParticipants,
+    externalOccupiedSpots,
+    externalGroups,
+    visibility,
+    approvalMode,
+    groupId,
+  ] = useWatch({
+    control: form.control,
+    name: [
+      "maxParticipants",
+      "externalOccupiedSpots",
+      "externalGroups",
+      "visibility",
+      "approvalMode",
+      "groupId",
+    ],
+  })
 
   // #301: whoever gets the invite link was invited, so a private event starts
   // with automatic approval; the organizer can still change it right below.
@@ -1178,8 +1244,23 @@ function WhoFields({ editedVisibility, canBePrivate, privateEventOffer }: WhoFie
     })
   }
 
+  // #304, ADR-0045: an event of a group is public or for its members; a
+  // private event has no group, and a group-only one needs it.
+  const chooseGroup = (nextGroupId: string) => {
+    form.setValue("groupId", nextGroupId, { shouldDirty: true })
+    if (nextGroupId !== "" && visibility === "PRIVATE") chooseVisibility("PUBLIC")
+    if (nextGroupId === "" && visibility === "GROUP_ONLY") chooseVisibility("PUBLIC")
+  }
+
   return (
     <>
+      {!editedVisibility && managedGroups.length > 0 ? (
+        <OrganizedByField
+          value={groupId}
+          groups={managedGroups}
+          onValueChange={chooseGroup}
+        />
+      ) : null}
       <CounterField
         name="minParticipants"
         label={t("events.fields.minParticipants")}
@@ -1208,6 +1289,16 @@ function WhoFields({ editedVisibility, canBePrivate, privateEventOffer }: WhoFie
           <p className="typo-body text-foreground">{t(`events.visibility.${editedVisibility}`)}</p>
           <p className="typo-small text-muted-foreground">{t("events.form.visibilityFixed")}</p>
         </div>
+      ) : groupId !== "" ? (
+        <ChipChoiceField
+          name="visibility"
+          label={t("events.fields.visibility")}
+          options={GROUP_EVENT_VISIBILITIES}
+          optionLabel={(option) => t(`events.groupVisibility.${option}`)}
+          description={t(
+            `events.groupVisibilityHint.${visibility === "GROUP_ONLY" ? "GROUP_ONLY" : "PUBLIC"}`,
+          )}
+        />
       ) : // #303: shown without premium too, where the button offers premium.
       // A chosen PRIVATE stays in sight even if premium runs out meanwhile.
       canBePrivate || privateEventOffer || visibility === "PRIVATE" ? (
@@ -1421,8 +1512,62 @@ function TextField({ name, label, description, ...inputProps }: TextFieldProps) 
   )
 }
 
+type OrganizedByFieldProps = {
+  /** The chosen group, or "" for the organizer's own event. */
+  readonly value: string
+  readonly groups: readonly ManagedGroup[]
+  readonly onValueChange: (groupId: string) => void
+}
+
+/** #304: whether the organizer publishes the event as their own or for a group they manage. */
+function OrganizedByField({ value, groups, onValueChange }: OrganizedByFieldProps) {
+  const { t } = useTranslation()
+  const { control } = useFormContext<FormValues>()
+
+  return (
+    <FormField
+      control={control}
+      name="groupId"
+      render={({ field }) => (
+        <FormItem>
+          <FormLabel>{t("events.fields.organizedBy")}</FormLabel>
+          <Select
+            name={field.name}
+            value={value === "" ? OWN_EVENT : value}
+            onValueChange={(next) => onValueChange(next === OWN_EVENT ? "" : next)}
+          >
+            <FormControl>
+              <SelectTrigger
+                ref={field.ref}
+                onBlur={field.onBlur}
+                className="w-full"
+              >
+                <SelectValue />
+              </SelectTrigger>
+            </FormControl>
+            <SelectContent>
+              <SelectItem value={OWN_EVENT}>{t("events.organizedBy.self")}</SelectItem>
+              {groups.map((group) => (
+                <SelectItem
+                  key={group.id}
+                  value={group.id}
+                >
+                  {group.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <FormDescription>
+            {t(value === "" ? "events.organizedBy.selfHint" : "events.organizedBy.groupHint")}
+          </FormDescription>
+        </FormItem>
+      )}
+    />
+  )
+}
+
 type ChipChoiceFieldProps<Option extends string> = {
-  readonly name: "addressVisibility" | "approvalMode" | "durationChoice"
+  readonly name: "addressVisibility" | "approvalMode" | "durationChoice" | "visibility"
   readonly label: string
   readonly options: readonly Option[]
   readonly optionLabel: (option: Option) => string

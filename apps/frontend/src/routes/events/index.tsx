@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react"
 import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query"
 import { createFileRoute } from "@tanstack/react-router"
-import { LocateFixed } from "lucide-react"
+import { LocateFixed, Users } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import { AppShell } from "@/app/AppShell"
@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils"
 
 import { activityName } from "@/features/activity/activityName"
 import { useActivityOptions } from "@/features/activity/hooks/useActivityOptions"
+import { useSession } from "@/features/auth/hooks/useSession"
 import { eventsMapQueryOptions, eventsQueryOptions } from "@/features/event/api/eventsQueryOptions"
 import { EventFiltersBar } from "@/features/event/components/EventFiltersBar"
 import {
@@ -28,6 +29,7 @@ import { EventList } from "@/features/event/components/EventList"
 import { SelectedEventCard } from "@/features/event/components/SelectedEventCard"
 import { useNearMe } from "@/features/event/hooks/useNearMe"
 import { eventsInBounds, type MapBounds } from "@/features/event/lib/clusterEvents"
+import { myGroupsQueryOptions } from "@/features/group/api/groupListQueryOptions"
 import {
   eventsListSearchSchema,
   filtersFromSearch,
@@ -76,7 +78,14 @@ function EventsPage() {
   const { t } = useTranslation()
   const [view, setView] = useState<EventsView>("list")
   const navigate = Route.useNavigate()
-  const { filters, isRangeReversed } = filtersFromSearch(Route.useSearch())
+  const search = Route.useSearch()
+  const { filters, isRangeReversed } = filtersFromSearch(search)
+  // #304: "Moje skupiny" is for a signed-in member of some group; for anyone
+  // else the chip is not there and a `mine` in the address does nothing.
+  const { user } = useSession()
+  const myGroupsQuery = useQuery({ ...myGroupsQueryOptions(), enabled: user !== null })
+  const hasGroups = user !== null && (myGroupsQuery.data?.length ?? 0) > 0
+  const isMyGroups = hasGroups && search.mine === true
   const nearMe = useNearMe()
   const filtersPanel = useFiltersPanel()
   const activityOptions = useActivityOptions()
@@ -97,6 +106,7 @@ function EventsPage() {
     ...filters,
     near: nearMe.position ?? undefined,
     around: filters.place ? { ...filters.place, radiusKm: filters.radiusKm } : undefined,
+    myGroupsOf: isMyGroups ? user?.id : undefined,
   }
   const eventsQuery = useInfiniteQuery({
     ...eventsQueryOptions(listFilters),
@@ -184,17 +194,35 @@ function EventsPage() {
               onOpenFilters={panelFiltersButton(filtersPanel)}
               shouldShowChips={!isPanelOpen(filtersPanel)}
               leadingChips={
-                <FilterChip
-                  pressed={nearMe.position !== null || nearMe.status === "locating"}
-                  disabled={nearMe.status === "locating"}
-                  onPressedChange={(isPressed) => (isPressed ? nearMe.request() : nearMe.clear())}
-                >
-                  <LocateFixed
-                    aria-hidden
-                    className="size-4 text-muted-foreground"
-                  />
-                  {t("events.list.nearMe.label")}
-                </FilterChip>
+                <>
+                  <FilterChip
+                    pressed={nearMe.position !== null || nearMe.status === "locating"}
+                    disabled={nearMe.status === "locating"}
+                    onPressedChange={(isPressed) => (isPressed ? nearMe.request() : nearMe.clear())}
+                  >
+                    <LocateFixed
+                      aria-hidden
+                      className="size-4 text-muted-foreground"
+                    />
+                    {t("events.list.nearMe.label")}
+                  </FilterChip>
+                  {hasGroups ? (
+                    <FilterChip
+                      pressed={isMyGroups}
+                      onPressedChange={(isPressed) =>
+                        void navigate({
+                          search: (previous) => ({ ...previous, mine: isPressed || undefined }),
+                        })
+                      }
+                    >
+                      <Users
+                        aria-hidden
+                        className="size-4 text-muted-foreground"
+                      />
+                      {t("events.list.myGroups")}
+                    </FilterChip>
+                  ) : null}
+                </>
               }
             >
               {nearMe.status === "denied" || nearMe.status === "unavailable" ? (
@@ -265,7 +293,7 @@ function EventsPage() {
                 hasMore={!eventsOnMap && eventsQuery.hasNextPage && !eventsQuery.isPlaceholderData}
                 isLoadingMore={eventsQuery.isFetchingNextPage}
                 onLoadMore={() => void eventsQuery.fetchNextPage()}
-                isFiltered={hasFilters(filters) || eventsOnMap !== null}
+                isFiltered={hasFilters(filters) || isMyGroups || eventsOnMap !== null}
                 selectedId={selectedId}
                 onClearFilters={clearFilters}
               />

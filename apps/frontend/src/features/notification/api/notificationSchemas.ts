@@ -33,6 +33,8 @@ export const notificationTypeSchema = z.enum([
   "PREMIUM_RENEWAL_FAILED",
   "PREMIUM_ENDING",
   "PREMIUM_CARD_CHANGED",
+  // #304, ADR-0045: a group the recipient is a member of published an event.
+  "GROUP_EVENT_PUBLISHED",
 ])
 
 // #175: the kinds the notification page filters by, as the server names them

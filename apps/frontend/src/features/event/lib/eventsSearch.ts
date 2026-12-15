@@ -90,6 +90,12 @@ export const eventsListSearchSchema = eventsSearchSchema.extend({
     .transform((value) => value === true || value === "true")
     .optional()
     .catch(undefined),
+  // #304: only the events of the signed-in user's groups.
+  mine: z
+    .union([z.boolean(), z.literal("true")])
+    .transform((value) => value === true || value === "true")
+    .optional()
+    .catch(undefined),
   // #215: "Last minute", as the landing page's row links to it.
   soon: z
     .union([z.boolean(), z.literal("true")])

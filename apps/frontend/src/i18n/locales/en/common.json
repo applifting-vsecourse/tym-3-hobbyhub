@@ -886,6 +886,7 @@
       "externalOccupiedSpots": "Already taken outside the app",
       "maxParticipants": "Maximum",
       "minParticipants": "Minimum",
+      "organizedBy": "Organized by",
       "photo": "Event photo",
       "placeName": "Place name (optional)",
       "postalCode": "Postal code",
@@ -960,6 +961,14 @@
       "loadMoreError": "More events couldn't be loaded. Try again.",
       "loading": "Loading friends' events…",
       "previewTitle": "Where friends are going"
+    },
+    "groupVisibility": {
+      "GROUP_ONLY": "Members only",
+      "PUBLIC": "Public"
+    },
+    "groupVisibilityHint": {
+      "GROUP_ONLY": "Only the group’s members see the event.",
+      "PUBLIC": "Anyone can find the event in the list and on the map."
     },
     "inviteLink": {
       "changeFailed": "The link could not be changed. Please try again.",
@@ -1041,6 +1050,7 @@
       "loadError": "Could not load events",
       "loadMore": "Load more",
       "loading": "Loading events…",
+      "myGroups": "My groups",
       "nearMe": {
         "denied": "Location access is blocked. Allow it in your browser and try again.",
         "label": "Nearest to me",
@@ -1075,6 +1085,11 @@
       "you": "Your location"
     },
     "online": "Online",
+    "organizedBy": {
+      "groupHint": "You publish the event for the group. Its members get a notification.",
+      "self": "Me, no group",
+      "selfHint": "You publish the event as your own."
+    },
     "personEvents": {
       "empty": {
         "past": "No past events yet.",
@@ -1166,6 +1181,7 @@
       "PUBLIC": "Public"
     },
     "visibilityHint": {
+      "GROUP_ONLY": "Only the group’s members see the event.",
       "PRIVATE": "Only people you send the invite link to can get in. You will find the link in the event detail once it is published.",
       "PUBLIC": "Anyone can find the event in the list and on the map."
     }
@@ -1509,6 +1525,7 @@
       "membersLink": "Show all members",
       "membersMore": "+{{count}}",
       "membersTitle": "Members ({{count}})",
+      "newEventLink": "Publish a group event",
       "openGroup": "View group",
       "outcome_one": "After approval there will be {{count}} member.",
       "outcome_other": "After approval there will be {{count}} members.",
@@ -2322,6 +2339,10 @@
       "EVENT_RESTORED": "The event {{title}} is back",
       "FRIEND_REQUEST": "{{name}} is asking you to be friends",
       "FRIEND_REQUEST_ACCEPTED": "{{name}} accepted your friend request",
+      "GROUP_EVENT_PUBLISHED": {
+        "group": "Group {{group}} published the event {{title}}",
+        "noGroup": "Your group published the event {{title}}"
+      },
       "HOSTED_EVENT_REMINDER": {
         "belowMinimum_one": "Your event {{title}} starts {{when}}, {{occupied}} of {{capacity}} spots taken, {{count}} participant short of the minimum",
         "belowMinimum_other": "Your event {{title}} starts {{when}}, {{occupied}} of {{capacity}} spots taken, {{count}} participants short of the minimum",

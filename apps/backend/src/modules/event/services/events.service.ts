@@ -14,6 +14,8 @@ import {
   eventChangeViolations,
   EventDetail,
   EventFacts,
+  EventGroupViolation,
+  eventGroupViolations,
   EventListFilter,
   eventListFilterViolations,
   EventListItem,
@@ -63,6 +65,7 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  UnauthorizedException,
 } from '@nestjs/common';
 
 // #320: the same words for a new event, an edit and the participants page.
@@ -78,6 +81,11 @@ const VIOLATION_MESSAGES: Record<EventRuleViolation, string> = {
   NOTE_WITHOUT_AMOUNT: 'contributionNote requires contributionAmount',
   POSITION_INCOMPLETE:
     'location.latitude and location.longitude must be sent together',
+};
+
+const GROUP_VIOLATION_MESSAGES: Record<EventGroupViolation, string> = {
+  GROUP_ONLY_WITHOUT_GROUP: 'A GROUP_ONLY event needs groupId',
+  PRIVATE_WITH_GROUP: 'A PRIVATE event cannot have a group',
 };
 
 const CHANGE_VIOLATION_MESSAGES: Record<EventChangeViolation, string> = {
@@ -186,25 +194,53 @@ export class EventsService {
     if (isPrivate && !(await this.premium.isPremium(user.id, now))) {
       throw premiumRequiredException('creating a private event');
     }
-    const violations = eventRuleViolations(data, now);
+    const violations = [
+      ...eventRuleViolations(data, now).map(
+        (violation) => VIOLATION_MESSAGES[violation],
+      ),
+      ...eventGroupViolations(data).map(
+        (violation) => GROUP_VIOLATION_MESSAGES[violation],
+      ),
+    ];
     if (violations.length > 0) {
       // Same shape as class-validator's errors, so the client reads both alike.
-      throw new BadRequestException(
-        violations.map((violation) => VIOLATION_MESSAGES[violation]),
-      );
+      throw new BadRequestException(violations);
     }
     if (!(await this.activitiesService.isAvailable(data.activityId))) {
       throw new BadRequestException(
         'Activity does not exist or is no longer offered',
       );
     }
-    return this.eventRepository.createPublishedEvent({
+    // #304, ADR-0045: only the owner and the admins publish for a group
+    // (ADR-0007); to anyone else the group is not found.
+    if (data.groupId !== undefined) {
+      const group = await this.groupsService.getManagedGroup(
+        data.groupId,
+        user,
+      );
+      if (group.status !== 'ACTIVE') {
+        throw new BadRequestException(
+          'A cancelled group cannot publish events',
+        );
+      }
+    }
+    const event = await this.eventRepository.createPublishedEvent({
       ...data,
       // F-05.1: the organizer is whoever is signed in, never the request body.
       organizerId: user.id,
       publishedAt: now,
       inviteToken: isPrivate ? newInviteToken() : null,
     });
+    if (data.groupId !== undefined) {
+      // #304: the members hear of it once it is saved (ADR-0015).
+      await this.notificationsService.notifyGroupEventPublished({
+        event,
+        group: { id: data.groupId },
+        memberIds: await this.groupsService.getMemberIds(data.groupId),
+        publishedBy: user,
+      });
+    }
+    return event;
   }
 
   // #301, ADR-0035: the invite link of a private event, for its organizers;
@@ -562,8 +598,13 @@ export class EventsService {
         'A range must not start after it ends (dateFrom/dateTo, priceFrom/priceTo, durationHoursFrom/durationHoursTo, capacityFrom/capacityTo)',
       );
     }
+    // #304: "my groups" are the signed-in viewer's; a visitor has none.
+    if (filter.onlyMyGroups && !viewer) {
+      throw new UnauthorizedException('onlyMyGroups needs a signed-in user');
+    }
     return this.eventRepository.getUpcomingPublicEvents(now, page, {
       ...filter,
+      groupMemberId: filter.onlyMyGroups ? viewer?.id : undefined,
       hiddenOrganizerIds: await this.blocks.hiddenFor(viewer?.id),
     });
   }

@@ -3,6 +3,7 @@ import {
   eventChangeViolations,
   eventListFilterViolations,
   eventModerationViolations,
+  eventGroupViolations,
   eventRuleViolations,
   externalGroupsTotal,
   externalSpotsViolations,
@@ -221,6 +222,36 @@ describe('eventRuleViolations', () => {
         now,
       ),
     ).toEqual(['EXTERNAL_GROUPS_ABOVE_OCCUPIED']);
+  });
+});
+
+// #304, ADR-0045: who may see an event goes with whether it has a group.
+describe('eventGroupViolations', () => {
+  it.each([
+    ['a public event of its organizer', { visibility: 'PUBLIC' as const }],
+    [
+      'a public event of a group',
+      { visibility: 'PUBLIC' as const, groupId: 'g1' },
+    ],
+    [
+      'a group-only event of a group',
+      { visibility: 'GROUP_ONLY' as const, groupId: 'g1' },
+    ],
+    ['a private event without a group', { visibility: 'PRIVATE' as const }],
+  ])('allows %s', (_, data) => {
+    expect(eventGroupViolations(data)).toEqual([]);
+  });
+
+  it('wants a group for a group-only event', () => {
+    expect(eventGroupViolations({ visibility: 'GROUP_ONLY' })).toEqual([
+      'GROUP_ONLY_WITHOUT_GROUP',
+    ]);
+  });
+
+  it('refuses a group to a private event', () => {
+    expect(
+      eventGroupViolations({ visibility: 'PRIVATE', groupId: 'g1' }),
+    ).toEqual(['PRIVATE_WITH_GROUP']);
   });
 });
 

@@ -202,7 +202,12 @@ const listCondition = (
 ): Prisma.Sql =>
   allOf([
     Prisma.sql`e."status" = 'PUBLISHED'`,
-    Prisma.sql`e."visibility" = 'PUBLIC'`,
+    // #304, ADR-0045: "my groups" shows the events of the viewer's groups,
+    // their group-only ones too, which a member may see (`visibleTo`).
+    filter.groupMemberId
+      ? Prisma.sql`e."visibility" IN ('PUBLIC', 'GROUP_ONLY') AND e."groupId" IN (
+          SELECT m."groupId" FROM "group_membership" m WHERE m."userId" = ${filter.groupMemberId})`
+      : Prisma.sql`e."visibility" = 'PUBLIC'`,
     Prisma.sql`NOT e."isHidden"`,
     Prisma.sql`e."endAt" > ${now}`,
     ...eventFilterConditions(filter),
@@ -686,6 +691,10 @@ export class EventRepository {
         locationLongitude: data.location.longitude ?? null,
         activity: { connect: { id: data.activityId } },
         organizer: { connect: { id: data.organizerId } },
+        // #304: published for a group the service checked.
+        ...(data.groupId !== undefined && {
+          group: { connect: { id: data.groupId } },
+        }),
       },
       include,
     });

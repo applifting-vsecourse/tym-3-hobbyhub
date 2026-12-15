@@ -121,6 +121,26 @@ describe('notificationEmailOf', () => {
     );
   });
 
+  // #304, ADR-0045: names neither the group nor the event.
+  it('tells a member their group published an event and leads to it', () => {
+    const email = notificationEmailOf(
+      aNotification({
+        type: 'GROUP_EVENT_PUBLISHED',
+        group: { id: 'g1', name: GROUP_NAME },
+      }),
+    );
+
+    expect(email).toEqual(
+      expect.objectContaining({
+        subject: 'Tvoje skupina vypsala novou akci',
+        path: '/events/e1',
+        critical: false,
+      }),
+    );
+    expect(JSON.stringify(email)).not.toContain(GROUP_NAME);
+    expect(JSON.stringify(email)).not.toContain(EVENT_TITLE);
+  });
+
   it('a cancellation is critical', () => {
     expect(
       notificationEmailOf(aNotification({ type: 'EVENT_CANCELLED' })),

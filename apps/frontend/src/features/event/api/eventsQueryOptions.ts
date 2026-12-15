@@ -22,6 +22,7 @@ export const filterSearchParams = (filters: EventListFilters, limit: number, off
   if (filters.dateFrom) searchParams.set("dateFrom", filters.dateFrom)
   if (filters.dateTo) searchParams.set("dateTo", filters.dateTo)
   if (filters.freeSpotsOnly) searchParams.set("onlyWithFreeSpots", "true")
+  if (filters.myGroupsOf) searchParams.set("onlyMyGroups", "true")
   if (filters.lastMinute) searchParams.set("startsWithinHours", String(LAST_MINUTE_HOURS))
   if (filters.priceFrom) searchParams.set("priceFrom", filters.priceFrom)
   if (filters.priceTo) searchParams.set("priceTo", filters.priceTo)

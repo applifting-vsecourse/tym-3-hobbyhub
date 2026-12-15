@@ -271,6 +271,24 @@ export class NotificationsService {
     });
   }
 
+  // #304, ADR-0045: a group published an event; every member hears of it,
+  // whoever published it does not. The organizer is the actor, so a member
+  // who blocked them, or whom they blocked, is left out.
+  notifyGroupEventPublished(input: {
+    event: AnEvent;
+    group: AGroup;
+    memberIds: readonly string[];
+    publishedBy: Who;
+  }): Promise<void> {
+    return this.record({
+      type: 'GROUP_EVENT_PUBLISHED',
+      recipientIds: recipientsExcept(input.memberIds, input.publishedBy.id),
+      actorId: input.publishedBy.id,
+      eventId: input.event.id,
+      groupId: input.group.id,
+    });
+  }
+
   // #300, ADR-0034: an organizer with premium promotes a public event; the
   // caller picked the people. The organizer is the actor, so nobody blocked
   // from them hears of it, now or later. The activity and the city are for the

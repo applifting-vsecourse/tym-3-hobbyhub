@@ -36,6 +36,8 @@ export const NOTIFICATION_TYPES = [
   'PREMIUM_RENEWAL_FAILED',
   'PREMIUM_ENDING',
   'PREMIUM_CARD_CHANGED',
+  // #304, ADR-0045: the recipient's group published an event.
+  'GROUP_EVENT_PUBLISHED',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
@@ -73,7 +75,8 @@ export const NOTIFICATION_TYPES_BY_KIND = {
     // #300: a paid invitation to an event the person may like.
     'EVENT_PROMOTED',
   ],
-  groups: ['GROUP_INVITATION'],
+  // #304: a new event of a group the recipient is a member of.
+  groups: ['GROUP_INVITATION', 'GROUP_EVENT_PUBLISHED'],
   other: [
     'ONBOARDING_SERIES',
     'MONTHLY_RECOMMENDATION',

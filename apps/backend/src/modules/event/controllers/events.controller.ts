@@ -75,6 +75,10 @@ export class EventsController {
     status: 400,
     description: 'Invalid limit, offset or filter',
   })
+  @ApiResponse({
+    status: 401,
+    description: 'onlyMyGroups without a session',
+  })
   async list(
     @OptionalUser() user: Identity | undefined,
     @Query() query: ListEventsQuery,
@@ -84,6 +88,7 @@ export class EventsController {
       {
         ...eventFilterOf(query),
         onlyWithFreeSpots: query.onlyWithFreeSpots,
+        onlyMyGroups: query.onlyMyGroups,
         startsWithinHours: query.startsWithinHours,
         priceFrom: query.priceFrom,
         priceTo: query.priceTo,
@@ -123,7 +128,7 @@ export class EventsController {
   @ApiResponse({
     status: 400,
     description:
-      'Invalid input, broken rule between fields, or activity; `violations` says PREMIUM_REQUIRED for a private event without premium (#301)',
+      'Invalid input, broken rule between fields, activity or group; `violations` says PREMIUM_REQUIRED for a private event without premium (#301)',
   })
   @ApiResponse({ status: 401, description: 'Not signed in' })
   async create(
@@ -132,6 +137,7 @@ export class EventsController {
   ): Promise<EventResponseDto> {
     const event = await this.eventsService.createEvent(user, {
       visibility: body.visibility,
+      groupId: body.groupId,
       title: body.title,
       activityId: body.activityId,
       description: body.description,

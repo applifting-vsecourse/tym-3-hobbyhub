@@ -311,6 +311,15 @@ export class GroupRepository {
     return memberships.map((membership) => membership.userId);
   }
 
+  // #304: who is told about a new event of the group: every member.
+  async listMemberIds(groupId: string): Promise<string[]> {
+    const memberships = await this.prisma.groupMembership.findMany({
+      where: { groupId },
+      select: { userId: true },
+    });
+    return memberships.map((membership) => membership.userId);
+  }
+
   async removeMember(groupId: string, userId: string): Promise<void> {
     await this.prisma.groupMembership.deleteMany({
       where: { groupId, userId },

@@ -131,7 +131,7 @@ describe('NotificationRepository', () => {
       where: {
         recipientId: 'u1',
         readAt: null,
-        type: { in: ['GROUP_INVITATION'] },
+        type: { in: ['GROUP_INVITATION', 'GROUP_EVENT_PUBLISHED'] },
       },
       data: { readAt: at },
     });
@@ -141,7 +141,7 @@ describe('NotificationRepository', () => {
     await expect(whereOf({ read: false, kind: 'groups' })).resolves.toEqual({
       recipientId: 'u1',
       readAt: null,
-      type: { in: ['GROUP_INVITATION'] },
+      type: { in: ['GROUP_INVITATION', 'GROUP_EVENT_PUBLISHED'] },
     });
   });
 });

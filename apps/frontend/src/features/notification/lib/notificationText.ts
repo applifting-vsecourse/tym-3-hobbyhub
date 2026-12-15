@@ -183,6 +183,11 @@ export function notificationText(
     }
     case "PREMIUM_CARD_CHANGED":
       return t("notifications.text.PREMIUM_CARD_CHANGED")
+    // #304: the group may be gone since; the event says enough then.
+    case "GROUP_EVENT_PUBLISHED":
+      return group
+        ? t("notifications.text.GROUP_EVENT_PUBLISHED.group", { group: group.name, title })
+        : t("notifications.text.GROUP_EVENT_PUBLISHED.noGroup", { title })
     case "FRIEND_REQUEST":
       return t("notifications.text.FRIEND_REQUEST", { name })
     case "FRIEND_REQUEST_ACCEPTED":

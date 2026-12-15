@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query"
 import { createFileRoute, Link, useLocation, useNavigate } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
+import { z } from "zod"
 
 import { ROUTES } from "@/app/routes"
 import { BackLink } from "@/components/BackLink"
@@ -17,6 +18,8 @@ import { PremiumRequiredError } from "@/features/event/api/createEvent"
 import type { EventFormInput } from "@/features/event/api/eventSchemas"
 import { EventForm } from "@/features/event/components/EventForm"
 import { useCreateEvent } from "@/features/event/hooks/useCreateEvent"
+import { myGroupsQueryOptions } from "@/features/group/api/groupListQueryOptions"
+import { hasGroupAdminRights } from "@/features/group/api/groupSchemas"
 import { PrivateEventOffer } from "@/features/premium/components/PremiumFeatureOffers"
 import { useIsPremium } from "@/features/premium/hooks/usePremium"
 import {
@@ -25,8 +28,14 @@ import {
   peekPremiumReturn,
 } from "@/features/premium/lib/premiumReturn"
 
+// #304: "Vypsat akci skupiny" on a group's page starts with that group.
+const newEventSearchSchema = z.object({
+  groupId: z.string().min(1).optional().catch(undefined),
+})
+
 export const Route = createFileRoute("/_ProtectedPages/events/new")({
   component: NewEventPage,
+  validateSearch: newEventSearchSchema,
 })
 
 function NewEventPage() {
@@ -34,6 +43,16 @@ function NewEventPage() {
   const navigate = useNavigate()
   const activitiesQuery = useQuery(activitiesQueryOptions())
   const createEvent = useCreateEvent()
+  const { groupId: initialGroupId } = Route.useSearch()
+  // #304, ADR-0045: the active groups the organizer founded or administers.
+  const myGroupsQuery = useQuery(myGroupsQueryOptions())
+  const managedGroups = useMemo(
+    () =>
+      (myGroupsQuery.data ?? [])
+        .filter((group) => group.status === "ACTIVE" && hasGroupAdminRights(group.myRole))
+        .map((group) => ({ id: group.id, name: group.name })),
+    [myGroupsQuery.data],
+  )
   // #301: a private event is a premium feature. Without premium the form
   // offers premium in its place (#303).
   const isPremium = useIsPremium()
@@ -121,6 +140,8 @@ function NewEventPage() {
           canBePrivate={isPremium}
           privateEventOffer={(props) => <PrivateEventOffer {...props} />}
           restoredDraft={restoredDraft}
+          managedGroups={managedGroups}
+          initialGroupId={initialGroupId}
           backLink={
             <BackLink
               to={ROUTES.home}

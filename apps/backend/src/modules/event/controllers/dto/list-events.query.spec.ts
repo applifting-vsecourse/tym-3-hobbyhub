@@ -65,6 +65,15 @@ describe('ListEventsQuery', () => {
     ).rejects.toBeInstanceOf(BadRequestException);
   });
 
+  // #304: "Moje skupiny".
+  it('takes the my-groups switch like the free-seat one', async () => {
+    expect((await validate({ onlyMyGroups: 'true' })).onlyMyGroups).toBe(true);
+    expect((await validate({})).onlyMyGroups).toBeUndefined();
+    await expect(validate({ onlyMyGroups: 'maybe' })).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+  });
+
   it('reads a blank number as no value, not as 0', async () => {
     const query = await validate({ priceFrom: '', capacityTo: '' });
     expect(query.priceFrom).toBeUndefined();

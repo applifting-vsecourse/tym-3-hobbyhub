@@ -243,6 +243,14 @@ const eventDraft = (
       };
     case 'EVENT_PROMOTED':
       return promotionDraft(notification, event);
+    // #304, ADR-0045: names neither the group nor the event, like the rest.
+    case 'GROUP_EVENT_PUBLISHED':
+      return {
+        heading: 'Tvoje skupina vypsala novou akci',
+        body: 'Co se chystá, kdy a kde, uvidíš v detailu akce.',
+        buttonLabel: 'Zobrazit akci',
+        path: eventPath,
+      };
     default:
       return null;
   }

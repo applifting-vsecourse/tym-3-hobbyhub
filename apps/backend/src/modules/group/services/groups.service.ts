@@ -203,6 +203,12 @@ export class GroupsService {
     return this.groupRepository.listAdminIds(groupId);
   }
 
+  // #304: every member of the group, for the notification about its new
+  // event (ADR-0015). Ids only.
+  getMemberIds(groupId: string): Promise<string[]> {
+    return this.groupRepository.listMemberIds(groupId);
+  }
+
   // F-07.3: the member list is for the group's members (visibility matrix);
   // F-02.5 shows a visitor the count, never the members. Anyone else gets
   // "not found", as for the admin-only features.
