@@ -39,3 +39,5 @@ overrides:
   better-auth>next: '-'
   '@nestjs/platform-express>multer': ^2.5.0
   '@nestjs/swagger>js-yaml': ^5.4.1
+  # Prisma 7 pins effect 3.20.0 exactly.
+  '@prisma/config>effect': ^3.22.6
