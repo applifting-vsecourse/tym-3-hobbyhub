@@ -2,6 +2,7 @@ import {
   administratorStatusOf,
   deactivationViolations,
   invitationViolations,
+  mfaResetViolations,
   normalizeAdministratorEmail,
   reactivationViolations,
   resendViolations,
@@ -87,6 +88,21 @@ describe('deactivationViolations', () => {
     expect(
       deactivationViolations({ id: 'a2', status: 'DEACTIVATED' }, 'a1', 2),
     ).toEqual(['ALREADY_DEACTIVATED']);
+  });
+});
+
+describe('mfaResetViolations', () => {
+  it("resets a colleague's MFA", () => {
+    expect(mfaResetViolations({ id: 'a2', mfaEnabled: true }, 'a1')).toEqual(
+      [],
+    );
+  });
+
+  it("refuses one's own MFA and one that is not set up", () => {
+    expect(mfaResetViolations({ id: 'a1', mfaEnabled: false }, 'a1')).toEqual([
+      'SELF',
+      'MFA_NOT_ENABLED',
+    ]);
   });
 });
 

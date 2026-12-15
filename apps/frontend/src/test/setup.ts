@@ -12,6 +12,12 @@ globalThis.ResizeObserver ??= class {
   disconnect = () => undefined
 }
 
+// jsdom has no layout; input-otp (the kit's InputOTP) asks what lies under
+// its field to make room for password managers' badges.
+if (typeof document.elementFromPoint !== "function") {
+  document.elementFromPoint = () => null
+}
+
 // jsdom has no matchMedia; render the computer layout unless a test says otherwise
 // (it can replace window.matchMedia, as the phone cases of ActivityCombobox do).
 if (typeof window.matchMedia !== "function") {
