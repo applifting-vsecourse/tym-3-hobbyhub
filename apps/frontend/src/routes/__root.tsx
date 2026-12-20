@@ -1,12 +1,15 @@
 import type { QueryClient } from "@tanstack/react-query"
-import { createRootRouteWithContext, Outlet } from "@tanstack/react-router"
+import { createRootRouteWithContext, Outlet, useLocation } from "@tanstack/react-router"
 
 import "@/styles/global.css"
 
+import { ROUTES } from "@/app/routes"
 import { Toaster } from "@/components/ui/sonner"
 import { RootNotFound } from "@/routes/-root/RootNotFound"
 
 import { useAccountLanguage } from "@/features/auth/hooks/useAccountLanguage"
+import { useSession } from "@/features/auth/hooks/useSession"
+import { ChatDock } from "@/features/chat/components/ChatDock"
 import { CookieConsent } from "@/features/legal/components/CookieConsent"
 
 export const Route = createRootRouteWithContext<{
@@ -21,10 +24,20 @@ export const Route = createRootRouteWithContext<{
 function RootComponent() {
   // A signed-in user gets the account's language on every page.
   useAccountLanguage()
+  const { user } = useSession()
+  const pathname = useLocation({ select: (location) => location.pathname })
+  const isAdministration = pathname === ROUTES.admin || pathname.startsWith(`${ROUTES.admin}/`)
 
   return (
     <>
       <Outlet />
+      {/* ADR-0049: above the pages, so an open conversation outlives a page change. */}
+      <ChatDock
+        isEnabled={user !== null && !isAdministration}
+        isOnMessagesPage={
+          pathname === ROUTES.messages || pathname.startsWith(`${ROUTES.messages}/`)
+        }
+      />
       <CookieConsent />
       <Toaster
         richColors

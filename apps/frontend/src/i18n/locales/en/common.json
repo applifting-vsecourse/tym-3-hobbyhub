@@ -662,6 +662,53 @@
       }
     }
   },
+  "chat": {
+    "backToOverview": "Back to messages",
+    "badgeOverflow": "{{max}}+",
+    "close": "Close messages",
+    "composer": {
+      "label": "Message",
+      "placeholder": "Write a message…",
+      "send": "Send message",
+      "tooLong": "The message can have at most {{count}} characters."
+    },
+    "conversation": {
+      "empty": "You haven't written to each other yet. Say hi to {{name}} first.",
+      "error": "The conversation could not be loaded.",
+      "label": "Conversation with {{name}}",
+      "loading": "Loading the conversation…",
+      "older": "Load older messages",
+      "olderError": "Older messages could not be loaded.",
+      "unavailable": "This conversation is no longer available."
+    },
+    "entry": "Messages",
+    "entryUnread_one": "Messages, {{count}} unread",
+    "entryUnread_other": "Messages, {{count}} unread",
+    "loadingMore": "Loading…",
+    "message": {
+      "mine": "You:",
+      "theirs": "Friend:"
+    },
+    "overview": {
+      "empty": "You aren't writing to anyone yet. You can write to your friends from their profile or from the list of friends.",
+      "error": "Messages could not be loaded.",
+      "label": "Conversations",
+      "loadMore": "Load more conversations",
+      "loading": "Loading messages…",
+      "mine": "You: {{text}}",
+      "toFriends": "Go to the list of friends",
+      "unread_one": "{{count}} unread",
+      "unread_other": "{{count}} unread"
+    },
+    "refused": {
+      "MESSAGE_LIMIT_REACHED": "You are sending messages too fast. Wait a moment and send it again.",
+      "NOT_FOUND": "You can't write to this person now."
+    },
+    "retry": "Try again",
+    "title": "Messages",
+    "write": "Write a message",
+    "writeTo": "Write a message: {{name}}"
+  },
   "common": {
     "close": "Close",
     "newWindow": "(opens in a new window)",
@@ -711,6 +758,7 @@
       "LOCATION_NOT_ALLOWED": "An online event has no venue.",
       "LOCATION_REQUIRED": "Fill in the venue.",
       "MAX_BELOW_OCCUPIED": "The capacity must not be below the occupied seats.",
+      "MESSAGE_LIMIT_REACHED": "You are sending messages too fast. Wait a moment.",
       "MIN_ABOVE_MAX": "The minimum number of participants must not exceed the capacity.",
       "NOTE_WITHOUT_AMOUNT": "A contribution note needs an amount.",
       "NOT_ALLOWED": "Your role in the group does not allow this.",

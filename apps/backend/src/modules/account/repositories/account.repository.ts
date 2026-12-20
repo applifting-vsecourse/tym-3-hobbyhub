@@ -229,6 +229,11 @@ export class AccountRepository {
           select: { text: true, createdAt: true },
           orderBy: { createdAt: 'asc' },
         },
+        // ADR-0049: only what the person wrote, never the friend's words.
+        sentDirectMessages: {
+          select: { body: true, createdAt: true },
+          orderBy: { createdAt: 'asc' },
+        },
       },
     });
     if (!user) return null;
@@ -467,6 +472,9 @@ export class AccountRepository {
       ),
       ...user.filedReports.flatMap((report) =>
         text('REPORT', null, report.createdAt, report.text),
+      ),
+      ...user.sentDirectMessages.flatMap((message) =>
+        text('DIRECT_MESSAGE', null, message.createdAt, message.body),
       ),
     ];
 

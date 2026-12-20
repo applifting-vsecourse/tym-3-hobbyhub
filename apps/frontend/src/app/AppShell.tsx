@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils"
 
 import { HeaderMenu } from "@/features/auth/components/HeaderMenu"
 import { useSession } from "@/features/auth/hooks/useSession"
+import { ChatHeaderLink } from "@/features/chat/components/ChatHeaderLink"
 import { NotificationBell } from "@/features/notification/components/NotificationBell"
 
 type AppShellProps = {
@@ -29,10 +30,11 @@ type AppShellProps = {
 /**
  * The app chrome every page keeps: the header and the navigation — links and
  * "Přidat akci" in the header from `md`, the BottomNav below it. A signed-in user
- * also gets the notification bell and, in the navigation, Moje akce and
- * Profil; a visitor has Akce, Přidat akci and Skupiny with "Sign in" in the
- * header. It lives in `app/`, not in a feature: it composes the auth
- * menu and the notifications, and a feature may not import another one.
+ * also gets the messages (an icon on a phone), the notification bell and, in
+ * the navigation, Moje akce and Profil; a visitor has Akce, Přidat akci and
+ * Skupiny with "Sign in" in the header. It lives in `app/`, not in a feature:
+ * it composes the auth menu, the messages and the notifications, and a
+ * feature may not import another one.
  */
 export function AppShell({ children, className, shellClassName, search, footer }: AppShellProps) {
   const { t } = useTranslation()
@@ -90,7 +92,15 @@ export function AppShell({ children, className, shellClassName, search, footer }
             <Link to={ROUTES.newEvent}>{t("hobbyhub.nav.add")}</Link>
           </Button>
         }
-        notifications={isSignedIn ? <NotificationBell /> : null}
+        notifications={
+          isSignedIn ? (
+            <>
+              {/* Messages: the header's icon on a phone, the floating button from `md`. */}
+              <ChatHeaderLink />
+              <NotificationBell />
+            </>
+          ) : null
+        }
         userMenu={<HeaderMenu />}
       />
       <main

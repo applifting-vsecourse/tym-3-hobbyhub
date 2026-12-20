@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import { Clock, Mail, UserPlus } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
@@ -20,19 +21,22 @@ type FriendRelationActionProps = {
   relation: FriendRelation
   /** Fetches the profile again after a request, so it shows the real state. */
   reload: () => Promise<unknown>
+  /** "Napsat zprávu" for a friend, beside the badge; the chat feature owns it. */
+  messageAction?: ReactNode
 }
 
 /**
  * Under the bio of someone's profile, what I can do about friendship.
  * No relation: ask. Asked: a disabled "Žádost odeslána" and "Zrušit žádost".
- * They ask me: a band with the note and Přijmout / Zamítnout. Friends: the "Přítel" badge and
- * "Odebrat z přátel".
+ * They ask me: a band with the note and Přijmout / Zamítnout. Friends: the "Přítel" badge,
+ * "Napsat zprávu" and "Odebrat z přátel".
  */
 export function FriendRelationAction({
   userId,
   userName,
   relation,
   reload,
+  messageAction,
 }: FriendRelationActionProps) {
   const { t } = useTranslation()
   const send = useSendFriendRequest(userId, reload)
@@ -104,6 +108,7 @@ export function FriendRelationAction({
             <FriendHeartIcon aria-hidden />
             {t("friends.relation.friends")}
           </Badge>
+          {messageAction}
           <RemoveFriend
             friendId={userId}
             friendName={userName}

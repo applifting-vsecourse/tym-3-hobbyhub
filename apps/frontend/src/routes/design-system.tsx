@@ -5,10 +5,12 @@ import { ThemeSwitcher } from "@/components/Header/ThemeSwitcher"
 import { Logo } from "@/components/hobbyhub/Logo"
 import { Seo } from "@/components/Seo"
 
+import { ChatDockDemo } from "@/features/chat/components/ChatDockDemo"
 import { BrandSections } from "@/features/design-system/components/BrandSections"
 import { ControlSections } from "@/features/design-system/components/ControlSections"
 import { DomainSections } from "@/features/design-system/components/DomainSections"
 import { FoundationSections } from "@/features/design-system/components/FoundationSections"
+import { MessagesSection } from "@/features/design-system/components/MessagesSection"
 import { SheetSection } from "@/features/design-system/components/SheetSection"
 
 export const Route = createFileRoute("/design-system")({
@@ -38,6 +40,7 @@ const CONTENTS = [
   { id: "navigace", label: "Navigace" },
   { id: "cookie-lista", label: "Cookie lišta" },
   { id: "loadery", label: "Loadery" },
+  { id: "zpravy", label: "Zprávy" },
 ]
 
 /**
@@ -85,6 +88,8 @@ function DesignSystemPage() {
           <ControlSections />
           <SheetSection />
           <DomainSections />
+          {/* The chat feature owns its demo; a feature may not import another one. */}
+          <MessagesSection demo={<ChatDockDemo />} />
         </div>
       </AppShell>
     </>

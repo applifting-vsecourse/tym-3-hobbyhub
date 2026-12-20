@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { RefreshCw } from "lucide-react"
@@ -22,9 +23,16 @@ import { RemoveFriend } from "@/features/friendship/components/RemoveFriend"
 /**
  * Přátelé: my friends, 20 at a time, the newest friendship first or as
  * chosen. The order lives in the address, so going back from a profile keeps
- * it. Each friend a card leading to the profile, with "Odebrat z přátel".
+ * it. Each friend a card leading to the profile, with "Napsat zprávu" (from
+ * the chat feature) and "Odebrat z přátel".
  */
-export function FriendsList({ sort }: { sort: FriendListSort }) {
+export function FriendsList({
+  sort,
+  messageAction,
+}: {
+  sort: FriendListSort
+  messageAction?: (friend: { id: string; name: string }) => ReactNode
+}) {
   const { t, i18n } = useTranslation()
   const query = useInfiniteQuery({
     ...friendsListQueryOptions(sort),
@@ -123,11 +131,14 @@ export function FriendsList({ sort }: { sort: FriendListSort }) {
               person={friend}
               detail={t("friends.list.since", { date: since.format(friend.friendsSince) })}
               action={
-                <RemoveFriend
-                  friendId={friend.id}
-                  friendName={friend.name}
-                  variant="icon"
-                />
+                <span className="flex items-center gap-1">
+                  {messageAction?.(friend)}
+                  <RemoveFriend
+                    friendId={friend.id}
+                    friendName={friend.name}
+                    variant="icon"
+                  />
+                </span>
               }
             />
           </li>

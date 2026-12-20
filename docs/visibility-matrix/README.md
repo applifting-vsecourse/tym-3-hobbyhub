@@ -27,7 +27,7 @@ Je to živý dokument: popisuje cílový stav, i pro pole a role, které v aplik
 
 - Přidává Issue nové pole nebo roli? Uprav matici ve stejném PR.
 - Padlo rozhodnutí? Nahraď ❓ výsledkem.
-- Ke každému ❌ patří jeden test proti API, který tvrdí, že pole v odpovědi není. Ne test, že se nevykreslí: test, že nepřijde. Dokud test neexistuje, je řádek návrh, ne hotová věc. Testy přes HTTP (přihlášení, guardy, controller i DTO, jeden požadavek za sloupec) jsou v `apps/backend/src/visibility-matrix/`; pomocník `createHttpTestApp` z `src/test/` založí a přihlásí uživatele. Zatím pokrývají přesnou adresu, kontakt, popis cesty a chat v detailu akce a e-mail, rok narození a pohlaví v profilu ([#367][367]).
+- Ke každému ❌ patří jeden test proti API, který tvrdí, že pole v odpovědi není. Ne test, že se nevykreslí: test, že nepřijde. Dokud test neexistuje, je řádek návrh, ne hotová věc. Testy přes HTTP (přihlášení, guardy, controller i DTO, jeden požadavek za sloupec) jsou v `apps/backend/src/visibility-matrix/`; pomocník `createHttpTestApp` z `src/test/` založí a přihlásí uživatele. Zatím pokrývají přesnou adresu, kontakt, popis cesty a chat v detailu akce, e-mail, rok narození a pohlaví v profilu ([#367][367]) a soukromé zprávy ([#387][387]).
 
 ## Pravidla napříč maticí
 
@@ -228,6 +228,27 @@ Co ostatní vidí o jednom konkrétním člověku („dotyčném“). Záleží 
 - **Že můžu organizátora ještě ohodnotit** ([#234][234]) se dozvím jen já sám: v přehledu svých přihlášek a v detailu akce, na které jsem měl schválené místo, dokud běží lhůta a hodnocení jsem neodeslal. Nikdo jiný, ani organizátor, nevidí, kdo ještě hodnotit může a kdo už hodnotil; organizátor se to dozví až po konci lhůty z odkrytých hodnocení. Přehled „Moje hodnocení“ je dostupný jen z vlastního profilu a ukazuje výhradně řádky „Hodnocení, která obdržel“ a „Hodnocení, která sám dal“ z tabulky výše.
 - **Kolik účastníků můžu ještě ohodnotit** ([#235][235]) vidí jen hlavní organizátor sám: v přehledu akcí, které pořádá, a v detailu akce, dokud běží lhůta. Spoluorganizátoři ani účastníci to nevidí a účastník se nedozví, jestli už ho organizátor ohodnotil. Rozpracované hodnocení (vybrané, ale neodeslané hvězdičky) zůstává jen na otevřené stránce organizátora a nikam se neukládá. V seznamu k hodnocení nejsou spoluorganizátoři, lidé zablokovaní s organizátorem ani smazané účty.
 
+## Soukromé zprávy
+
+Konverzace dvou přátel ([#387][387], [ADR-0049](../adr/adr-0049.md)). Pro dvojici je nejvýš jedna a přežije konec přátelství, ale vidí ji jen ti dva a jen dokud jsou přátelé.
+
+- **Přítel v konverzaci:** jeden z dvojice, dokud jsou přátelé, účet toho druhého není zablokovaný ani smazaný a mezi nimi není blokace žádným směrem.
+- **Bývalý přítel:** jeden z dvojice po odebrání z přátel, po blokaci (uživatelem i správcem, oběma směry) nebo když je účet toho druhého zablokovaný. Kdo jen čeká na přijetí žádosti o přátelství, je **přihlášený**.
+
+| Pole                                                                  | Přítel v konverzaci | Bývalý přítel | Přihlášený | Návštěvník | Superadmin | Zdroj                                       |
+| --------------------------------------------------------------------- | ------------------- | ------------- | ---------- | ---------- | ---------- | ------------------------------------------- |
+| Text zprávy, kdo ji napsal a kdy                                      | ✅                  | ❌            | ❌         | ❌         | ❌         | [#387][387], [ADR-0049](../adr/adr-0049.md) |
+| Přehled konverzací: přezdívka a fotka přítele, ukázka poslední zprávy | jen své             | ❌            | ❌         | ❌         | ❌         | [#387][387], [ADR-0049](../adr/adr-0049.md) |
+| Počet nepřečtených zpráv, v konverzaci i celkem                       | jen své             | ❌            | ❌         | ❌         | ❌         | [#387][387], [ADR-0049](../adr/adr-0049.md) |
+| Jestli druhý moji zprávu přečetl                                      | ❌                  | ❌            | ❌         | ❌         | ❌         | [#387][387], [ADR-0049](../adr/adr-0049.md) |
+
+- **Konec přátelství konverzaci jen skryje** oběma: zmizí z přehledu i z počtu nepřečtených a nejde otevřít ani přímým odkazem. Nikdo nedostane upozornění, takže blokaci nejde poznat od odebrání. Když se znovu spřátelí, vidí oba původní zprávy.
+- **Konverzace, která mi nepatří, neexistuje:** API ji adresuje id přítele a komukoli mimo dvojici, bývalému příteli i u neexistujícího člověka odpoví stejně (404).
+- **Na novou zprávu upozorní jen počet nepřečtených** u vstupu do zpráv. Zvoneček ani e-mail se nepošlou, takže zpráva nikdy neopustí aplikaci.
+- **Superadmin zprávy nevidí**, ani v administraci, ani v záznamu zásahů. Nevhodné chování se hlásí nahlášením uživatele; nahlášení konkrétní zprávy (pak „jen na report“) je navazující práce.
+- **Smazání účtu** smaže jeho konverzace celé, i zprávy druhé strany ([ADR-0036](../adr/adr-0036.md)). Export dat obsahuje jen zprávy, které jsem napsal, bez jména adresáta.
+- Testy proti API ke každému ❌ jsou v `apps/backend/src/visibility-matrix/direct-messages.http.spec.ts`.
+
 ## Najdi parťáka
 
 Karta člověka v balíčku Najdi parťáka ([#302][302], [ADR-0044](../adr/adr-0044.md)). V balíčku je jen ten, kdo funkci sám zapnul, a vidí ho jen hledající, který ji má také zapnutou, sdílí s ním aspoň jednu aktivitu a má ho v okruhu svého dojezdu.
@@ -420,3 +441,4 @@ Každý zásah správce se zapisuje do audit logu: kdo, kdy a co změnil ([#70][
 [309]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/309
 [329]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/329
 [367]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/367
+[387]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/387

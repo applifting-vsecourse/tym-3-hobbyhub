@@ -665,6 +665,55 @@
       }
     }
   },
+  "chat": {
+    "backToOverview": "Zpět na přehled zpráv",
+    "badgeOverflow": "{{max}}+",
+    "close": "Zavřít zprávy",
+    "composer": {
+      "label": "Zpráva",
+      "placeholder": "Napiš zprávu…",
+      "send": "Odeslat zprávu",
+      "tooLong": "Zpráva může mít nejvýš {{count}} znaků."
+    },
+    "conversation": {
+      "empty": "Zatím jste si nenapsali. Pozdrav {{name}} jako první.",
+      "error": "Konverzaci se nepodařilo načíst.",
+      "label": "Konverzace s {{name}}",
+      "loading": "Načítám konverzaci…",
+      "older": "Načíst starší zprávy",
+      "olderError": "Starší zprávy se nepodařilo načíst.",
+      "unavailable": "Tahle konverzace už není dostupná."
+    },
+    "entry": "Zprávy",
+    "entryUnread_few": "Zprávy, {{count}} nepřečtené",
+    "entryUnread_one": "Zprávy, {{count}} nepřečtená",
+    "entryUnread_other": "Zprávy, {{count}} nepřečtených",
+    "loadingMore": "Načítám…",
+    "message": {
+      "mine": "Ty:",
+      "theirs": "Přítel:"
+    },
+    "overview": {
+      "empty": "Zatím si s nikým nepíšeš. Zprávu můžeš napsat svým přátelům z jejich profilu nebo ze seznamu přátel.",
+      "error": "Zprávy se nepodařilo načíst.",
+      "label": "Konverzace",
+      "loadMore": "Načíst další konverzace",
+      "loading": "Načítám zprávy…",
+      "mine": "Ty: {{text}}",
+      "toFriends": "Přejít na seznam přátel",
+      "unread_few": "{{count}} nepřečtené",
+      "unread_one": "{{count}} nepřečtená",
+      "unread_other": "{{count}} nepřečtených"
+    },
+    "refused": {
+      "MESSAGE_LIMIT_REACHED": "Posíláš zprávy moc rychle. Počkej chvilku a odešli ji znovu.",
+      "NOT_FOUND": "Tomuhle člověku teď napsat nejde."
+    },
+    "retry": "Zkusit znovu",
+    "title": "Zprávy",
+    "write": "Napsat zprávu",
+    "writeTo": "Napsat zprávu: {{name}}"
+  },
   "common": {
     "close": "Zavřít",
     "newWindow": "(otevře se v novém okně)",
@@ -714,6 +763,7 @@
       "LOCATION_NOT_ALLOWED": "Online akce nemá místo konání.",
       "LOCATION_REQUIRED": "Vyplň místo konání.",
       "MAX_BELOW_OCCUPIED": "Kapacita nesmí být menší než počet obsazených míst.",
+      "MESSAGE_LIMIT_REACHED": "Posíláš zprávy moc rychle. Počkej chvilku.",
       "MIN_ABOVE_MAX": "Nejmenší počet účastníků nesmí být větší než kapacita.",
       "NOTE_WITHOUT_AMOUNT": "Poznámka k příspěvku patří jen k vyplněné částce.",
       "NOT_ALLOWED": "Tvoje role ve skupině tohle nedovoluje.",

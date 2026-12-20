@@ -506,6 +506,25 @@ export class FriendshipRepository {
     );
   }
 
+  /** The user's friends whose accounts still count (not blocked or deleted). */
+  async findFriendIds(userId: string): Promise<string[]> {
+    const friend = {
+      status: { in: [...REACHABLE_STATUSES] },
+    } satisfies Prisma.UserWhereInput;
+    const pairs = await this.prisma.friendship.findMany({
+      where: {
+        OR: [
+          { userAId: userId, userB: friend },
+          { userBId: userId, userA: friend },
+        ],
+      },
+      select: { userAId: true, userBId: true },
+    });
+    return pairs.map((pair) =>
+      pair.userAId === userId ? pair.userBId : pair.userAId,
+    );
+  }
+
   /**
    * What the friend lets friends see of their events, or null when the
    * two are not friends (or the friend's account no longer counts).
