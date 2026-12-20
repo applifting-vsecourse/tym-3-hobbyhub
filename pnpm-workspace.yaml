@@ -41,3 +41,5 @@ overrides:
   '@nestjs/swagger>js-yaml': ^5.4.1
   # Prisma 7 pins effect 3.20.0 exactly.
   '@prisma/config>effect': ^3.22.6
+  # react-email > conf pins semver ^7 below the ReDoS fix.
+  'semver@>=7.0.0 <7.8.6': ^7.8.6
