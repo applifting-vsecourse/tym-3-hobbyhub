@@ -35,6 +35,8 @@ const aMessage = (id: string) => ({
   body: "Ahoj",
   createdAt: "2026-12-20T10:00:00.000Z",
   senderId: "libor",
+  replyTo: null,
+  reactions: [] as { userId: string; reaction: string }[],
 })
 
 const setup = (isEnabled = true) => {
@@ -78,6 +80,24 @@ describe("useChatEvents", () => {
     expect(data?.pages[0]?.items.map((item) => item.id)).toEqual(["m1"])
     expect(invalidate).toHaveBeenCalledWith({ queryKey: chatKeys.unreadCount() })
     expect(invalidate).toHaveBeenCalledWith({ queryKey: chatKeys.conversations() })
+  })
+
+  it("shows a changed reaction without touching the counts", () => {
+    const { client, invalidate, source } = setup()
+    act(() => source!.emit("message", { friendId: "libor", message: aMessage("m1") }))
+    invalidate.mockClear()
+
+    const reactions = [{ userId: "libor", reaction: "HEART" }]
+    act(() =>
+      source!.emit("message-changed", {
+        friendId: "libor",
+        message: { ...aMessage("m1"), reactions },
+      }),
+    )
+
+    const data = client.getQueryData<{ pages: DirectMessagePage[] }>(chatKeys.messages("libor"))
+    expect(data?.pages[0]?.items.map((item) => item.reactions)).toEqual([reactions])
+    expect(invalidate).not.toHaveBeenCalled()
   })
 
   it("refreshes the counts when another window read a conversation", () => {

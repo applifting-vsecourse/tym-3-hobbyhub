@@ -3,6 +3,7 @@ import { createRootRouteWithContext, Outlet, useLocation } from "@tanstack/react
 
 import "@/styles/global.css"
 
+import { ChatLinkPreview } from "@/app/ChatLinkPreview"
 import { ROUTES } from "@/app/routes"
 import { Toaster } from "@/components/ui/sonner"
 import { RootNotFound } from "@/routes/-root/RootNotFound"
@@ -37,6 +38,12 @@ function RootComponent() {
         isOnMessagesPage={
           pathname === ROUTES.messages || pathname.startsWith(`${ROUTES.messages}/`)
         }
+        renderLinkPreview={(link, fallback) => (
+          <ChatLinkPreview
+            link={link}
+            fallback={fallback}
+          />
+        )}
       />
       <CookieConsent />
       <Toaster

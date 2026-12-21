@@ -5,11 +5,15 @@ import { Button } from "@/components/ui/button"
 
 import type { DirectMessagePage } from "@/features/chat/api/chatSchemas"
 import { MessageBubble } from "@/features/chat/components/Conversation/MessageBubble"
+import { useReactToMessage } from "@/features/chat/hooks/useReactToMessage"
+import { chatReplies } from "@/features/chat/lib/chatReplies"
+import type { RenderLinkPreview } from "@/features/chat/lib/messageParts"
 
 type MessageListProps = {
   friendId: string
   friendName: string
   query: UseInfiniteQueryResult<InfiniteData<DirectMessagePage>>
+  renderLinkPreview?: RenderLinkPreview
 }
 
 /**
@@ -18,12 +22,20 @@ type MessageListProps = {
  * message and stays there as new ones come, without measuring; older ones
  * load at its top.
  */
-export function MessageList({ friendId, friendName, query }: MessageListProps) {
+export function MessageList({ friendId, friendName, query, renderLinkPreview }: MessageListProps) {
   const { t } = useTranslation()
+  const react = useReactToMessage(friendId)
   const messages = query.data?.pages.flatMap((page) => page.items) ?? []
 
   // Oldest first in the document, so a screen reader reads it in order.
   const oldestFirst = [...messages].reverse()
+  // An answer is newer than its message, so whenever the message is loaded, so
+  // is my answer to it.
+  const answeredByMe = new Set(
+    messages.flatMap(({ senderId, replyTo }) =>
+      senderId !== friendId && replyTo ? [replyTo.id] : [],
+    ),
+  )
 
   return (
     <div className="flex min-h-0 flex-1 flex-col-reverse overflow-y-auto">
@@ -64,7 +76,12 @@ export function MessageList({ friendId, friendName, query }: MessageListProps) {
               <MessageBubble
                 key={message.id}
                 message={message}
-                isMine={message.senderId !== friendId}
+                friendId={friendId}
+                friendName={friendName}
+                hasMyReply={answeredByMe.has(message.id)}
+                onReact={(reaction) => react.mutate({ messageId: message.id, reaction })}
+                onReply={() => chatReplies.start(friendId, message)}
+                renderLinkPreview={renderLinkPreview}
               />
             ))}
           </ol>

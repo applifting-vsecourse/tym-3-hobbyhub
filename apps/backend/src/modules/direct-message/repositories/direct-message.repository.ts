@@ -4,7 +4,9 @@ import {
   ConversationPartner,
   ConversationSummary,
   DirectMessage,
+  DirectMessageViolation,
 } from '@/modules/direct-message/domain/direct-message';
+import { MessageReaction } from '@/modules/direct-message/domain/message-reactions';
 import { friendPairOf } from '@/modules/friendship/domain/friendship';
 import { Injectable } from '@nestjs/common';
 
@@ -18,7 +20,15 @@ export type CreateDirectMessageResult =
       sentAtInWindow: Date[];
     }
   // Another request of the sender got there first and the window is full now.
-  | { ok: false; sentAtInWindow: Date[] };
+  | {
+      ok: false;
+      violation: Extract<DirectMessageViolation, 'MESSAGE_LIMIT_REACHED'>;
+      sentAtInWindow: Date[];
+    }
+  | {
+      ok: false;
+      violation: Exclude<DirectMessageViolation, 'MESSAGE_LIMIT_REACHED'>;
+    };
 
 // The first key of the lock the messages of one sender take; the second is
 // the sender. Any number no other lock of the app uses.
@@ -29,6 +39,11 @@ const MESSAGE_SELECT = {
   body: true,
   createdAt: true,
   senderId: true,
+  replyTo: { select: { id: true, senderId: true, body: true } },
+  reactions: {
+    select: { userId: true, reaction: true },
+    orderBy: [{ createdAt: 'asc' }, { userId: 'asc' }],
+  },
 } satisfies Prisma.DirectMessageSelect;
 
 type SummaryRow = {
@@ -195,13 +210,15 @@ export class DirectMessageRepository {
 
   /**
    * Records the message, and the conversation with its first one, unless the
-   * sender sent `limit` messages since `windowStart` already: in one
+   * sender sent `limit` messages since `windowStart` already, or answers a
+   * message that is not there or that they answered before: in one
    * transaction under a lock of the sender.
    */
   create(input: {
     senderId: string;
     recipientId: string;
     body: string;
+    replyToId?: string;
     windowStart: Date;
     limit: number;
     now: Date;
@@ -214,9 +231,25 @@ export class DirectMessageRepository {
         tx,
       );
       if (sentAtInWindow.length >= input.limit) {
-        return { ok: false, sentAtInWindow };
+        return {
+          ok: false,
+          violation: 'MESSAGE_LIMIT_REACHED',
+          sentAtInWindow,
+        };
       }
       const pair = friendPairOf(input.senderId, input.recipientId);
+      if (input.replyToId !== undefined) {
+        const target = await tx.directMessage.findFirst({
+          where: { id: input.replyToId, conversation: pair },
+          select: {
+            replies: { where: { senderId: input.senderId }, take: 1 },
+          },
+        });
+        if (!target) return { ok: false, violation: 'REPLY_TARGET_NOT_FOUND' };
+        if (target.replies.length > 0) {
+          return { ok: false, violation: 'ALREADY_REPLIED' };
+        }
+      }
       const conversation = await tx.conversation.upsert({
         where: { userAId_userBId: pair },
         create: { ...pair, lastMessageAt: input.now },
@@ -228,6 +261,7 @@ export class DirectMessageRepository {
           conversationId: conversation.id,
           senderId: input.senderId,
           body: input.body,
+          replyToId: input.replyToId,
           createdAt: input.now,
         },
         select: MESSAGE_SELECT,
@@ -237,6 +271,45 @@ export class DirectMessageRepository {
         message,
         sentAtInWindow: [message.createdAt, ...sentAtInWindow],
       };
+    });
+  }
+
+  /**
+   * Sets the user's one reaction to a message of the two people's
+   * conversation, or takes it away (null). The message as it is now; null when
+   * the conversation has no such message.
+   */
+  async setReaction(input: {
+    userId: string;
+    friendId: string;
+    messageId: string;
+    reaction: MessageReaction | null;
+    now: Date;
+  }): Promise<DirectMessage | null> {
+    const { userId, messageId, reaction, now } = input;
+    const where = {
+      id: messageId,
+      conversation: friendPairOf(userId, input.friendId),
+    };
+    const found = await this.prisma.directMessage.findFirst({
+      where,
+      select: { id: true },
+    });
+    if (!found) return null;
+    if (reaction === null) {
+      await this.prisma.directMessageReaction.deleteMany({
+        where: { messageId, userId },
+      });
+    } else {
+      await this.prisma.directMessageReaction.upsert({
+        where: { messageId_userId: { messageId, userId } },
+        create: { messageId, userId, reaction, createdAt: now },
+        update: { reaction, createdAt: now },
+      });
+    }
+    return this.prisma.directMessage.findFirst({
+      where,
+      select: MESSAGE_SELECT,
     });
   }
 

@@ -10,7 +10,13 @@ export const DIRECT_MESSAGE_WINDOW_MS = 60 * 1000;
 export const CONVERSATIONS_PAGE_SIZE = 20;
 export const DIRECT_MESSAGES_PAGE_SIZE = 30;
 
-export const DIRECT_MESSAGE_VIOLATIONS = ['MESSAGE_LIMIT_REACHED'] as const;
+export const DIRECT_MESSAGE_VIOLATIONS = [
+  'MESSAGE_LIMIT_REACHED',
+  // The message to answer is not in this conversation.
+  'REPLY_TARGET_NOT_FOUND',
+  // One person answers one message once (ADR-0050).
+  'ALREADY_REPLIED',
+] as const;
 export type DirectMessageViolation = (typeof DIRECT_MESSAGE_VIOLATIONS)[number];
 
 /** Where the window that counts towards the limit starts. */
@@ -53,6 +59,13 @@ export type DirectMessage = {
   body: string;
   createdAt: Date;
   senderId: string;
+  /** The message this one answers, for its quote. */
+  replyTo: { id: string; senderId: string; body: string } | null;
+  /**
+   * At most one per person. A plain string: an older row may hold a key that
+   * is no longer offered.
+   */
+  reactions: { userId: string; reaction: string }[];
 };
 
 /** A row of the overview: whom, the last message and what is unread. */
@@ -79,4 +92,6 @@ export type DirectMessagePage = {
 /** What happened, for the event stream of the people concerned. */
 export type DirectMessageEvent =
   | { type: 'message'; friendId: string; message: DirectMessage }
+  // A reaction to it changed; nothing new to read.
+  | { type: 'message-changed'; friendId: string; message: DirectMessage }
   | { type: 'read'; friendId: string };

@@ -240,13 +240,16 @@ Konverzace dvou přátel ([#387][387], [ADR-0049](../adr/adr-0049.md)). Pro dvoj
 | Text zprávy, kdo ji napsal a kdy                                      | ✅                  | ❌            | ❌         | ❌         | ❌         | [#387][387], [ADR-0049](../adr/adr-0049.md) |
 | Přehled konverzací: přezdívka a fotka přítele, ukázka poslední zprávy | jen své             | ❌            | ❌         | ❌         | ❌         | [#387][387], [ADR-0049](../adr/adr-0049.md) |
 | Počet nepřečtených zpráv, v konverzaci i celkem                       | jen své             | ❌            | ❌         | ❌         | ❌         | [#387][387], [ADR-0049](../adr/adr-0049.md) |
+| Reakce na zprávu a kdo ji dal                                         | ✅                  | ❌            | ❌         | ❌         | ❌         | [#387][387], [ADR-0050](../adr/adr-0050.md) |
+| Zpráva, na kterou jiná odpovídá: autor a text                         | ✅                  | ❌            | ❌         | ❌         | ❌         | [#387][387], [ADR-0050](../adr/adr-0050.md) |
 | Jestli druhý moji zprávu přečetl                                      | ❌                  | ❌            | ❌         | ❌         | ❌         | [#387][387], [ADR-0049](../adr/adr-0049.md) |
 
 - **Konec přátelství konverzaci jen skryje** oběma: zmizí z přehledu i z počtu nepřečtených a nejde otevřít ani přímým odkazem. Nikdo nedostane upozornění, takže blokaci nejde poznat od odebrání. Když se znovu spřátelí, vidí oba původní zprávy.
 - **Konverzace, která mi nepatří, neexistuje:** API ji adresuje id přítele a komukoli mimo dvojici, bývalému příteli i u neexistujícího člověka odpoví stejně (404).
+- **Náhled odkazu na akci nebo skupinu** ve zprávě se načítá pod účtem toho, kdo zprávu čte, takže ukáže jen to, co mu dovolují tabulky akcí a skupin. Co vidět nesmí, má místo náhledu větu, že není k dispozici.
 - **Na novou zprávu upozorní jen počet nepřečtených** u vstupu do zpráv. Zvoneček ani e-mail se nepošlou, takže zpráva nikdy neopustí aplikaci.
 - **Superadmin zprávy nevidí**, ani v administraci, ani v záznamu zásahů. Nevhodné chování se hlásí nahlášením uživatele; nahlášení konkrétní zprávy (pak „jen na report“) je navazující práce.
-- **Smazání účtu** smaže jeho konverzace celé, i zprávy druhé strany ([ADR-0036](../adr/adr-0036.md)). Export dat obsahuje jen zprávy, které jsem napsal, bez jména adresáta.
+- **Smazání účtu** smaže jeho konverzace celé, i zprávy druhé strany ([ADR-0036](../adr/adr-0036.md)). Export dat obsahuje jen zprávy, které jsem napsal, a moje reakce, bez jména adresáta.
 - Testy proti API ke každému ❌ jsou v `apps/backend/src/visibility-matrix/direct-messages.http.spec.ts`.
 
 ## Najdi parťáka

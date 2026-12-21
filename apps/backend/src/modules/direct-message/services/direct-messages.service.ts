@@ -10,6 +10,7 @@ import {
   directMessageWindowStart,
   nextDirectMessageAllowedAt,
 } from '@/modules/direct-message/domain/direct-message';
+import { MessageReaction } from '@/modules/direct-message/domain/message-reactions';
 import { DirectMessageRepository } from '@/modules/direct-message/repositories/direct-message.repository';
 import { FriendshipService } from '@/modules/friendship/services/friendship.service';
 import { Identity } from '@/shared/auth/domain/identity';
@@ -24,7 +25,14 @@ import { DirectMessageEvents } from './direct-message-events';
 
 const VIOLATION_MESSAGES: Record<DirectMessageViolation, string> = {
   MESSAGE_LIMIT_REACHED: `The sender sent ${DIRECT_MESSAGES_PER_WINDOW} messages in the last minute`,
+  REPLY_TARGET_NOT_FOUND: 'The message to reply to is not in this conversation',
+  ALREADY_REPLIED: 'The sender already replied to this message',
 };
+
+const REPLY_STATUS = {
+  REPLY_TARGET_NOT_FOUND: HttpStatus.NOT_FOUND,
+  ALREADY_REPLIED: HttpStatus.CONFLICT,
+} as const;
 
 const limitError = (sentAtInWindow: readonly Date[]): HttpException => {
   const nextAllowedAt = nextDirectMessageAllowedAt(sentAtInWindow);
@@ -103,7 +111,7 @@ export class DirectMessagesService {
   async send(
     user: Identity,
     friendId: string,
-    body: string,
+    { body, replyToId }: { body: string; replyToId?: string },
     now: Date = new Date(),
   ): Promise<DirectMessage> {
     await this.assertFriend(user, friendId);
@@ -119,25 +127,43 @@ export class DirectMessagesService {
       senderId: user.id,
       recipientId: friendId,
       body,
+      replyToId,
       windowStart,
       limit: DIRECT_MESSAGES_PER_WINDOW,
       now,
     });
-    // Another message of the sender, from another window, got there first.
-    if (!result.ok) throw limitError(result.sentAtInWindow);
-
-    // The recipient sees it at once; the sender's other windows too.
-    this.events.publish(friendId, {
-      type: 'message',
-      friendId: user.id,
-      message: result.message,
-    });
-    this.events.publish(user.id, {
-      type: 'message',
-      friendId,
-      message: result.message,
-    });
+    if (!result.ok) {
+      // Another message of the sender, from another window, got there first.
+      if (result.violation === 'MESSAGE_LIMIT_REACHED') {
+        throw limitError(result.sentAtInWindow);
+      }
+      throw apiError(REPLY_STATUS[result.violation], [result.violation], {
+        messages: VIOLATION_MESSAGES,
+      });
+    }
+    this.publishToBoth('message', user, friendId, result.message);
     return result.message;
+  }
+
+  /** The user's one reaction to a message of either side; null takes it away. */
+  async react(
+    user: Identity,
+    friendId: string,
+    messageId: string,
+    reaction: MessageReaction | null,
+    now: Date = new Date(),
+  ): Promise<DirectMessage> {
+    await this.assertFriend(user, friendId);
+    const message = await this.repository.setReaction({
+      userId: user.id,
+      friendId,
+      messageId,
+      reaction,
+      now,
+    });
+    if (!message) throw new NotFoundException();
+    this.publishToBoth('message-changed', user, friendId, message);
+    return message;
   }
 
   /** The friend's messages are read; the reader's other windows are told. */
@@ -146,6 +172,17 @@ export class DirectMessagesService {
     if (await this.repository.markRead(user.id, friendId)) {
       this.events.publish(user.id, { type: 'read', friendId });
     }
+  }
+
+  // The friend sees it at once; the user's other windows too.
+  private publishToBoth(
+    type: 'message' | 'message-changed',
+    user: Identity,
+    friendId: string,
+    message: DirectMessage,
+  ): void {
+    this.events.publish(friendId, { type, friendId: user.id, message });
+    this.events.publish(user.id, { type, friendId, message });
   }
 
   private async assertFriend(user: Identity, friendId: string): Promise<void> {

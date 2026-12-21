@@ -7,12 +7,14 @@ import { AuthenticatedUserGuard } from '@/shared/auth/guards/authenticated-user.
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
   MessageEvent,
   Param,
   Post,
+  Put,
   Query,
   Sse,
   UseGuards,
@@ -35,6 +37,7 @@ import {
 } from './dto/direct-message.response.dto';
 import { ListConversationsQuery } from './dto/list-conversations.query';
 import { ListDirectMessagesQuery } from './dto/list-direct-messages.query';
+import { ReactToMessageDto } from './dto/react-to-message.dto';
 import { SendDirectMessageDto } from './dto/send-direct-message.dto';
 
 /** Often enough that no proxy closes a quiet stream. */
@@ -46,15 +49,20 @@ const NOT_FRIENDS = {
     'Not friends (now), oneself, or no such person: the same answer as for a conversation that does not exist',
 };
 
+const NO_SUCH_MESSAGE = {
+  status: 404,
+  description: `${NOT_FRIENDS.description}; or a message of another conversation`,
+};
+
 const toMessageEvent = (event: DirectMessageEvent): MessageEvent => ({
   type: event.type,
   data:
-    event.type === 'message'
-      ? {
+    event.type === 'read'
+      ? { friendId: event.friendId }
+      : {
           friendId: event.friendId,
           message: DirectMessageResponseDto.fromDomain(event.message),
-        }
-      : { friendId: event.friendId },
+        },
 });
 
 // ADR-0049: private messages between friends. The reader and the sender
@@ -101,7 +109,7 @@ export class DirectMessagesController {
   @Sse('events')
   @ApiOperation({
     summary:
-      'Server-sent events: `message` when a message to or from the user is written, `read` when the user read a conversation in another window, `ping` to keep the stream open',
+      'Server-sent events: `message` when a message to or from the user is written, `message-changed` when a reaction to one changed, `read` when the user read a conversation in another window, `ping` to keep the stream open',
   })
   @ApiProduces('text/event-stream')
   @ApiResponse({ status: 200, description: 'The stream of events' })
@@ -138,7 +146,14 @@ export class DirectMessagesController {
   })
   @ApiResponse({ status: 201, type: DirectMessageResponseDto })
   @ApiResponse({ status: 400, description: 'Empty, blank or too long' })
-  @ApiResponse(NOT_FRIENDS)
+  @ApiResponse({
+    status: 404,
+    description: `${NOT_FRIENDS.description}; \`REPLY_TARGET_NOT_FOUND\`: the message to answer is not in this conversation`,
+  })
+  @ApiResponse({
+    status: 409,
+    description: '`ALREADY_REPLIED`: the user answered that message before',
+  })
   @ApiResponse({
     status: 429,
     description:
@@ -150,7 +165,42 @@ export class DirectMessagesController {
     @Body() body: SendDirectMessageDto,
   ): Promise<DirectMessageResponseDto> {
     return DirectMessageResponseDto.fromDomain(
-      await this.service.send(user, friendId, body.body),
+      await this.service.send(user, friendId, body),
+    );
+  }
+
+  @Put(':friendId/messages/:messageId/reaction')
+  @ApiOperation({
+    summary:
+      "The user's one reaction to a message, their own or the friend's; another one replaces it",
+  })
+  @ApiResponse({ status: 200, type: DirectMessageResponseDto })
+  @ApiResponse({ status: 400, description: 'Not a reaction on offer' })
+  @ApiResponse(NO_SUCH_MESSAGE)
+  async react(
+    @User() user: Identity,
+    @Param('friendId') friendId: string,
+    @Param('messageId') messageId: string,
+    @Body() body: ReactToMessageDto,
+  ): Promise<DirectMessageResponseDto> {
+    return DirectMessageResponseDto.fromDomain(
+      await this.service.react(user, friendId, messageId, body.reaction),
+    );
+  }
+
+  @Delete(':friendId/messages/:messageId/reaction')
+  @ApiOperation({
+    summary: "Takes the user's reaction away; nothing happens without one",
+  })
+  @ApiResponse({ status: 200, type: DirectMessageResponseDto })
+  @ApiResponse(NO_SUCH_MESSAGE)
+  async unreact(
+    @User() user: Identity,
+    @Param('friendId') friendId: string,
+    @Param('messageId') messageId: string,
+  ): Promise<DirectMessageResponseDto> {
+    return DirectMessageResponseDto.fromDomain(
+      await this.service.react(user, friendId, messageId, null),
     );
   }
 

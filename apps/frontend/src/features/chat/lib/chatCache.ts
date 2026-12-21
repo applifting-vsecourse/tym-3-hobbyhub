@@ -23,3 +23,22 @@ export function addMessageToCache(
     },
   )
 }
+
+/** Puts the message as it is now in the place of the loaded one: its reactions changed. */
+export function replaceMessageInCache(
+  queryClient: QueryClient,
+  friendId: string,
+  message: DirectMessage,
+): void {
+  queryClient.setQueryData<InfiniteData<DirectMessagePage, string | null>>(
+    chatKeys.messages(friendId),
+    (data) =>
+      data && {
+        ...data,
+        pages: data.pages.map((page) => ({
+          ...page,
+          items: page.items.map((item) => (item.id === message.id ? message : item)),
+        })),
+      },
+  )
+}

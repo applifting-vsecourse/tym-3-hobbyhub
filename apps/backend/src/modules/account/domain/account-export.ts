@@ -59,10 +59,11 @@ export type AccountExport = {
       | 'MEMBERSHIP_REQUEST_MESSAGE'
       | 'RATING_COMMENT'
       | 'REPORT'
-      | 'DIRECT_MESSAGE';
+      | 'DIRECT_MESSAGE'
+      | 'DIRECT_MESSAGE_REACTION';
     /**
-     * The event or group the text belongs to; empty for the bio, reports and
-     * direct messages, which would name another person.
+     * The event or group the text belongs to; empty for the bio, reports,
+     * direct messages and the reactions to them, which would name another person.
      */
     about: string | null;
     date: Date | null;

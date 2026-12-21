@@ -6,6 +6,7 @@ import { Logo } from "@/components/hobbyhub/Logo"
 import { Seo } from "@/components/Seo"
 
 import { ChatDockDemo } from "@/features/chat/components/ChatDockDemo"
+import { ChatMessagesDemo } from "@/features/chat/components/ChatMessagesDemo"
 import { BrandSections } from "@/features/design-system/components/BrandSections"
 import { ControlSections } from "@/features/design-system/components/ControlSections"
 import { DomainSections } from "@/features/design-system/components/DomainSections"
@@ -89,7 +90,10 @@ function DesignSystemPage() {
           <SheetSection />
           <DomainSections />
           {/* The chat feature owns its demo; a feature may not import another one. */}
-          <MessagesSection demo={<ChatDockDemo />} />
+          <MessagesSection
+            panel={<ChatDockDemo />}
+            messages={<ChatMessagesDemo />}
+          />
         </div>
       </AppShell>
     </>

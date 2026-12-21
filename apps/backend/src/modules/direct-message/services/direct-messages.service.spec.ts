@@ -23,6 +23,8 @@ const aMessage = (id: string, senderId = 'me'): DirectMessage => ({
   body: `Zpráva ${id}`,
   createdAt: now,
   senderId,
+  replyTo: null,
+  reactions: [],
 });
 
 const aSummary = (friendId: string): ConversationSummary => ({
@@ -160,9 +162,9 @@ describe('DirectMessagesService', () => {
       const heardByLibor = firstValueFrom(events.for('libor'));
       const heardByMe = firstValueFrom(events.for('me'));
 
-      await expect(service.send(me, 'libor', 'Ahoj', now)).resolves.toEqual(
-        message,
-      );
+      await expect(
+        service.send(me, 'libor', { body: 'Ahoj' }, now),
+      ).resolves.toEqual(message);
 
       expect(repository.create).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -186,9 +188,9 @@ describe('DirectMessagesService', () => {
 
     it('refuses someone who is not a friend, even with a pending request', async () => {
       const { repository, service } = setup();
-      await expect(service.send(me, 'cizi', 'Ahoj', now)).rejects.toThrow(
-        NotFoundException,
-      );
+      await expect(
+        service.send(me, 'cizi', { body: 'Ahoj' }, now),
+      ).rejects.toThrow(NotFoundException);
       expect(repository.create).not.toHaveBeenCalled();
     });
 
@@ -201,7 +203,7 @@ describe('DirectMessagesService', () => {
       repository.findSentAtSince.mockResolvedValue(sent);
 
       const error = await service
-        .send(me, 'libor', 'Ahoj', now)
+        .send(me, 'libor', { body: 'Ahoj' }, now)
         .catch((e: unknown) => e);
 
       expect(error).toBeInstanceOf(HttpException);
@@ -221,15 +223,97 @@ describe('DirectMessagesService', () => {
       const { repository, service } = setup();
       repository.create.mockResolvedValue({
         ok: false,
+        violation: 'MESSAGE_LIMIT_REACHED',
         sentAtInWindow: Array.from(
           { length: DIRECT_MESSAGES_PER_WINDOW },
           () => now,
         ),
       });
       const error = await service
-        .send(me, 'libor', 'Ahoj', now)
+        .send(me, 'libor', { body: 'Ahoj' }, now)
         .catch((e: unknown) => e);
       expect((error as HttpException).getStatus()).toBe(429);
+    });
+  });
+
+  describe('a reply', () => {
+    it('hands on which message it answers', async () => {
+      const { repository, service } = setup();
+      repository.create.mockResolvedValue({
+        ok: true,
+        message: aMessage('m2'),
+        sentAtInWindow: [now],
+      });
+      await service.send(me, 'libor', { body: 'Jdu', replyToId: 'm1' }, now);
+      expect(repository.create).toHaveBeenCalledWith(
+        expect.objectContaining({ body: 'Jdu', replyToId: 'm1' }),
+      );
+    });
+
+    it.each([
+      ['ALREADY_REPLIED', 409],
+      ['REPLY_TARGET_NOT_FOUND', 404],
+    ] as const)('is refused with %s', async (violation, status) => {
+      const { repository, service } = setup();
+      repository.create.mockResolvedValue({ ok: false, violation });
+      const error = await service
+        .send(me, 'libor', { body: 'Jdu', replyToId: 'm1' }, now)
+        .catch((e: unknown) => e);
+      expect((error as HttpException).getStatus()).toBe(status);
+      expect((error as HttpException).getResponse()).toMatchObject({
+        code: violation,
+      });
+    });
+  });
+
+  describe('react', () => {
+    it('sets the reaction and tells both sides', async () => {
+      const { repository, events, service } = setup();
+      const message = {
+        ...aMessage('m1', 'libor'),
+        reactions: [{ userId: 'me', reaction: 'HEART' }],
+      };
+      repository.setReaction.mockResolvedValue(message);
+      const heardByLibor = firstValueFrom(events.for('libor'));
+      const heardByMe = firstValueFrom(events.for('me'));
+
+      await expect(
+        service.react(me, 'libor', 'm1', 'HEART', now),
+      ).resolves.toEqual(message);
+
+      expect(repository.setReaction).toHaveBeenCalledWith({
+        userId: 'me',
+        friendId: 'libor',
+        messageId: 'm1',
+        reaction: 'HEART',
+        now,
+      });
+      await expect(heardByLibor).resolves.toEqual({
+        type: 'message-changed',
+        friendId: 'me',
+        message,
+      });
+      await expect(heardByMe).resolves.toEqual({
+        type: 'message-changed',
+        friendId: 'libor',
+        message,
+      });
+    });
+
+    it('answers 404 for a message that is not in the conversation', async () => {
+      const { repository, service } = setup();
+      repository.setReaction.mockResolvedValue(null);
+      await expect(service.react(me, 'libor', 'x', 'HEART')).rejects.toThrow(
+        NotFoundException,
+      );
+    });
+
+    it('refuses someone who is not a friend', async () => {
+      const { repository, service } = setup();
+      await expect(service.react(me, 'cizi', 'm1', null)).rejects.toThrow(
+        NotFoundException,
+      );
+      expect(repository.setReaction).not.toHaveBeenCalled();
     });
   });
 

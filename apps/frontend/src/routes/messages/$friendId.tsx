@@ -3,6 +3,7 @@ import { ArrowLeft } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import { AppShell } from "@/app/AppShell"
+import { ChatLinkPreview } from "@/app/ChatLinkPreview"
 import { ROUTES } from "@/app/routes"
 import { Seo } from "@/components/Seo"
 import { Button } from "@/components/ui/button"
@@ -33,6 +34,12 @@ function ConversationPage() {
         <Conversation
           key={friendId}
           friendId={friendId}
+          renderLinkPreview={(link, fallback) => (
+            <ChatLinkPreview
+              link={link}
+              fallback={fallback}
+            />
+          )}
           back={
             <Button
               asChild

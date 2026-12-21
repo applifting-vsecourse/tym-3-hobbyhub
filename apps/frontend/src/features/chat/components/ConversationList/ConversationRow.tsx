@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils"
 
 import type { ConversationSummary } from "@/features/chat/api/chatSchemas"
 import { UnreadBadge } from "@/features/chat/components/UnreadBadge"
+import { messageSummary } from "@/features/chat/lib/messageParts"
 import { messageTime } from "@/features/chat/lib/messageTime"
 
 const rowClassName =
@@ -22,6 +23,7 @@ export function ConversationRow({ conversation, onOpen }: ConversationRowProps) 
   const { t, i18n } = useTranslation()
   const { friend, lastMessage, unreadCount } = conversation
   const isUnread = unreadCount > 0
+  const lastText = messageSummary(t, lastMessage.body)
 
   const body = (
     <>
@@ -43,9 +45,7 @@ export function ConversationRow({ conversation, onOpen }: ConversationRowProps) 
               isUnread ? "text-foreground" : "text-muted-foreground",
             )}
           >
-            {lastMessage.isMine
-              ? t("chat.overview.mine", { text: lastMessage.body })
-              : lastMessage.body}
+            {lastMessage.isMine ? t("chat.overview.mine", { text: lastText }) : lastText}
           </span>
           <UnreadBadge
             count={unreadCount}

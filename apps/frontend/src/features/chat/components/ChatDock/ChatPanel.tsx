@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils"
 import { Conversation } from "@/features/chat/components/Conversation"
 import { ConversationList } from "@/features/chat/components/ConversationList"
 import { chatPanel } from "@/features/chat/lib/chatPanel"
+import type { RenderLinkPreview } from "@/features/chat/lib/messageParts"
 
 type ChatPanelProps = {
   id: string
@@ -15,6 +16,7 @@ type ChatPanelProps = {
   onClose: () => void
   /** `demo`: in its box on the design-system page, without taking the focus. */
   placement?: "window" | "demo"
+  renderLinkPreview?: RenderLinkPreview
 }
 
 /**
@@ -22,7 +24,13 @@ type ChatPanelProps = {
  * scrim, so the page under it stays usable. The overview, and a conversation
  * in its place with a way back. Escape closes it.
  */
-export function ChatPanel({ id, friendId, onClose, placement = "window" }: ChatPanelProps) {
+export function ChatPanel({
+  id,
+  friendId,
+  onClose,
+  placement = "window",
+  renderLinkPreview,
+}: ChatPanelProps) {
   const { t } = useTranslation()
   const panelRef = useRef<HTMLElement>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
@@ -83,6 +91,7 @@ export function ChatPanel({ id, friendId, onClose, placement = "window" }: ChatP
           key={friendId}
           friendId={friendId}
           onLeave={onClose}
+          renderLinkPreview={renderLinkPreview}
           back={
             <Button
               type="button"

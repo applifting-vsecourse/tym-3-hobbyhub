@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from "react"
 
+import { chatReplies } from "@/features/chat/lib/chatReplies"
+
 /**
  * The messages panel on a computer, outside React: it stays as it was across
  * pages, including the pages with an `AppShell` of their own. Null `friendId`
@@ -34,10 +36,14 @@ export function useChatPanel(): PanelState {
   )
 }
 
-/** For tests: the panel closed on the overview again. */
+/**
+ * The panel closed on the overview and nothing half-written: after a sign-out,
+ * so the next person in this window finds nothing of the one before.
+ */
 export function resetChatPanel(): void {
   set({ isOpen: false, friendId: null })
   drafts.clear()
+  chatReplies.clear()
 }
 
 // What the person started writing to each friend, kept until it is sent:

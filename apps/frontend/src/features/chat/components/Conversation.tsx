@@ -13,6 +13,7 @@ import { ConversationHeader } from "@/features/chat/components/Conversation/Conv
 import { MessageComposer } from "@/features/chat/components/Conversation/MessageComposer"
 import { MessageList } from "@/features/chat/components/Conversation/MessageList"
 import { useMarkConversationRead } from "@/features/chat/hooks/useMarkConversationRead"
+import type { RenderLinkPreview } from "@/features/chat/lib/messageParts"
 
 type ConversationProps = {
   friendId: string
@@ -20,6 +21,8 @@ type ConversationProps = {
   back: ReactNode
   /** Leaving for another page from inside (the friend's profile) closes the panel. */
   onLeave?: () => void
+  /** The preview of a link to an event or a group, under the message. */
+  renderLinkPreview?: RenderLinkPreview
 }
 
 /**
@@ -27,7 +30,7 @@ type ConversationProps = {
  * in the panel on a computer and on the page on a phone; it fills the height
  * its wrapper gives it. While it is on screen, the friend's messages are read.
  */
-export function Conversation({ friendId, back, onLeave }: ConversationProps) {
+export function Conversation({ friendId, back, onLeave, renderLinkPreview }: ConversationProps) {
   const { t } = useTranslation()
   const query = useInfiniteQuery({ ...messagesQueryOptions(friendId), retry: false })
   const friend = query.data?.pages[0]?.friend
@@ -76,10 +79,12 @@ export function Conversation({ friendId, back, onLeave }: ConversationProps) {
           friendId={friendId}
           friendName={friend?.name ?? ""}
           query={query}
+          renderLinkPreview={renderLinkPreview}
         />
         <MessageComposer
           key={friendId}
           friendId={friendId}
+          friendName={friend?.name ?? ""}
         />
       </>
     )

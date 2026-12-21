@@ -99,8 +99,61 @@ describeDb('visibility matrix over HTTP: private messages', () => {
       'body',
       'createdAt',
       'id',
+      'reactions',
+      'replyTo',
       'senderId',
     ]);
+  });
+
+  it('a reaction and a reply show to the two friends and to nobody else', async () => {
+    const [message] = (await messagesWith(jana, libor)).body.items;
+    const reactAs = (viewer: TestUser | undefined, friend: TestUser): Test =>
+      as(
+        viewer,
+        t
+          .http()
+          .put(
+            `/api/conversations/${friend.id}/messages/${message.id}/reaction`,
+          )
+          .send({ reaction: 'HEART' }),
+      );
+    const reply = (viewer: TestUser, friend: TestUser): Test =>
+      as(
+        viewer,
+        t
+          .http()
+          .post(`/api/conversations/${friend.id}/messages`)
+          .send({ body: 'Jdu', replyToId: message.id }),
+      );
+
+    expect((await reactAs(jana, libor)).status).toBe(200);
+    const seen = (await messagesWith(jana, libor)).body.items[0];
+    expect(seen.reactions).toEqual([{ userId: jana.id, reaction: 'HEART' }]);
+
+    expect((await reply(jana, libor)).status).toBe(201);
+    const [answer] = (await messagesWith(jana, libor)).body.items;
+    expect(answer.replyTo).toEqual({
+      id: message.id,
+      senderId: libor.id,
+      body: TEXT,
+    });
+    const again = await reply(jana, libor);
+    expect(again.status).toBe(409);
+    expect(again.body.code).toBe('ALREADY_REPLIED');
+
+    // Even a friend of one of them, who knows the id, learns nothing.
+    expect((await reactAs(undefined, libor)).status).toBe(401);
+    expect((await reactAs(stranger, jana)).status).toBe(404);
+    await befriend(stranger, jana);
+    try {
+      expect((await reactAs(stranger, jana)).status).toBe(404);
+      const stolen = await reply(stranger, jana);
+      expect(stolen.status).toBe(404);
+      expect(stolen.body.code).toBe('REPLY_TARGET_NOT_FOUND');
+      expect(JSON.stringify(stolen.body)).not.toContain(TEXT);
+    } finally {
+      await unfriend(stranger, jana);
+    }
   });
 
   it('a visitor gets nothing', async () => {

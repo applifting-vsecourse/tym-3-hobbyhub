@@ -46,11 +46,13 @@ describeDb('direct messages in the database', () => {
     recipientId: string,
     when: Date,
     body = 'Ahoj',
+    replyToId?: string,
   ): ReturnType<DirectMessageRepository['create']> =>
     repository.create({
       senderId,
       recipientId,
       body,
+      replyToId,
       windowStart: new Date(when.getTime() - MINUTE),
       limit: DIRECT_MESSAGES_PER_WINDOW,
       now: when,
@@ -272,9 +274,121 @@ describeDb('direct messages in the database', () => {
     });
   });
 
+  // The id of a message that must have gone out.
+  const sent = async (...args: Parameters<typeof send>): Promise<string> => {
+    const result = await send(...args);
+    if (!result.ok) throw new Error(result.violation);
+    return result.message.id;
+  };
+
+  describe('replies', () => {
+    it("quotes the message answered, the friend's or one's own", async () => {
+      const question = await sent(libor, jana, at(0), 'Jdeš?');
+      await sent(jana, libor, at(1), 'Jdu', question);
+      await sent(libor, jana, at(2), 'V šest', question);
+      const messages = await repository.findMessages(jana, libor, undefined, 9);
+      expect(messages.map((m) => m.replyTo)).toEqual([
+        { id: question, senderId: libor, body: 'Jdeš?' },
+        { id: question, senderId: libor, body: 'Jdeš?' },
+        null,
+      ]);
+    });
+
+    it('lets one person answer a message once, even at the same moment', async () => {
+      const question = await sent(libor, jana, at(0));
+      const results = await Promise.all(
+        [1, 2, 3].map(() => send(jana, libor, at(1), 'Jdu', question)),
+      );
+      expect(results.filter((result) => result.ok)).toHaveLength(1);
+      expect(results.filter((result) => !result.ok)).toEqual([
+        { ok: false, violation: 'ALREADY_REPLIED' },
+        { ok: false, violation: 'ALREADY_REPLIED' },
+      ]);
+    });
+
+    it('refuses to answer a message of another conversation, in the database too', async () => {
+      const eva = await aUser('eva');
+      const toEva = await sent(jana, eva, at(0));
+      await sent(jana, libor, at(0));
+      await expect(send(jana, libor, at(1), 'Ahoj', toEva)).resolves.toEqual({
+        ok: false,
+        violation: 'REPLY_TARGET_NOT_FOUND',
+      });
+      const { id } = await prisma.conversation.findUniqueOrThrow({
+        where: { userAId_userBId: friendPairOf(jana, libor) },
+      });
+      await expect(
+        prisma.directMessage.create({
+          data: {
+            conversationId: id,
+            senderId: jana,
+            body: 'Ahoj',
+            replyToId: toEva,
+          },
+        }),
+      ).rejects.toThrow();
+    });
+  });
+
+  describe('reactions', () => {
+    const react = (
+      userId: string,
+      friendId: string,
+      messageId: string,
+      reaction: 'HEART' | 'LAUGH' | null,
+    ): ReturnType<DirectMessageRepository['setReaction']> =>
+      repository.setReaction({
+        userId,
+        friendId,
+        messageId,
+        reaction,
+        now: at(5),
+      });
+
+    it('keeps one reaction per person, the last one, and takes it away', async () => {
+      const message = await sent(jana, libor, at(0));
+      await react(libor, jana, message, 'HEART');
+      await react(jana, libor, message, 'HEART');
+      const changed = await react(libor, jana, message, 'LAUGH');
+      expect(changed?.reactions).toHaveLength(2);
+      expect(changed?.reactions).toEqual(
+        expect.arrayContaining([
+          { userId: libor, reaction: 'LAUGH' },
+          { userId: jana, reaction: 'HEART' },
+        ]),
+      );
+      const without = await react(libor, jana, message, null);
+      expect(without?.reactions).toEqual([{ userId: jana, reaction: 'HEART' }]);
+    });
+
+    it('touches no message of another conversation', async () => {
+      const eva = await aUser('eva');
+      const toEva = await sent(jana, eva, at(0));
+      await sent(jana, libor, at(0));
+      await expect(react(libor, jana, toEva, 'HEART')).resolves.toBeNull();
+      await expect(
+        prisma.directMessageReaction.count({ where: { messageId: toEva } }),
+      ).resolves.toBe(0);
+    });
+
+    it('is nothing to read', async () => {
+      const message = await sent(jana, libor, at(0));
+      await react(libor, jana, message, 'HEART');
+      await expect(repository.countUnread(jana, [libor])).resolves.toBe(0);
+    });
+  });
+
   it("deletes the conversation with an account, the other side's messages too", async () => {
-    await send(libor, jana, at(0));
-    await send(jana, libor, at(1));
+    const first = await sent(libor, jana, at(0));
+    // Answers and reactions across the two sides do not stand in the way.
+    const answer = await sent(jana, libor, at(1), 'Ahoj', first);
+    await sent(libor, jana, at(2), 'Ahoj', answer);
+    await prisma.directMessageReaction.createMany({
+      data: [
+        { messageId: first, userId: jana, reaction: 'HEART' },
+        { messageId: answer, userId: libor, reaction: 'HEART' },
+      ],
+    });
     await prisma.user.delete({ where: { id: libor } });
     await expect(
       prisma.conversation.count({

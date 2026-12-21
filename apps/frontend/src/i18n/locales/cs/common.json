@@ -666,12 +666,20 @@
     }
   },
   "chat": {
+    "actions": {
+      "open": "Reagovat nebo odpovědět",
+      "react": "Reakce",
+      "replied": "Na tuhle zprávu už máš odpověď",
+      "reply": "Odpovědět"
+    },
     "backToOverview": "Zpět na přehled zpráv",
     "badgeOverflow": "{{max}}+",
     "close": "Zavřít zprávy",
     "composer": {
+      "cancelReply": "Zrušit odpověď",
       "label": "Zpráva",
       "placeholder": "Napiš zprávu…",
+      "replyTo": "Odpovídáš na zprávu: {{name}}",
       "send": "Odeslat zprávu",
       "tooLong": "Zpráva může mít nejvýš {{count}} znaků."
     },
@@ -690,8 +698,16 @@
     "entryUnread_other": "Zprávy, {{count}} nepřečtených",
     "loadingMore": "Načítám…",
     "message": {
+      "link": {
+        "event": "Odkaz na akci",
+        "group": "Odkaz na skupinu"
+      },
       "mine": "Ty:",
-      "theirs": "Přítel:"
+      "reaction": "{{reaction}}: {{who}}",
+      "reactions": "Reakce",
+      "replyTo": "Odpověď na zprávu: {{name}}",
+      "theirs": "Přítel:",
+      "you": "Ty"
     },
     "overview": {
       "empty": "Zatím si s nikým nepíšeš. Zprávu můžeš napsat svým přátelům z jejich profilu nebo ze seznamu přátel.",
@@ -705,14 +721,27 @@
       "unread_one": "{{count}} nepřečtená",
       "unread_other": "{{count}} nepřečtených"
     },
+    "reactions": {
+      "HEART": "Srdíčko",
+      "LAUGH": "Smích",
+      "SAD": "Smutek",
+      "SURPRISED": "Překvapení",
+      "THUMBS_DOWN": "Palec dolů",
+      "THUMBS_UP": "Palec nahoru"
+    },
     "refused": {
+      "ALREADY_REPLIED": "Na tuhle zprávu už máš odpověď. Zruš odpověď a pošli text jako běžnou zprávu.",
       "MESSAGE_LIMIT_REACHED": "Posíláš zprávy moc rychle. Počkej chvilku a odešli ji znovu.",
-      "NOT_FOUND": "Tomuhle člověku teď napsat nejde."
+      "NOT_FOUND": "Tomuhle člověku teď napsat nejde.",
+      "REPLY_TARGET_NOT_FOUND": "Zpráva, na kterou odpovídáš, už není dostupná."
     },
     "retry": "Zkusit znovu",
     "title": "Zprávy",
     "write": "Napsat zprávu",
-    "writeTo": "Napsat zprávu: {{name}}"
+    "writeTo": "Napsat zprávu: {{name}}",
+    "reactionRefused": {
+      "NOT_FOUND": "Na tuhle zprávu teď reagovat nejde."
+    }
   },
   "common": {
     "close": "Zavřít",
@@ -731,6 +760,7 @@
       "ACTING_ON_SELF": "Na vlastní členství použij odchod ze skupiny.",
       "ACTIVITY_NOT_AVAILABLE": "Tato aktivita už není v nabídce. Vyber jinou.",
       "ALREADY_FRIENDS": "Už jste přátelé.",
+      "ALREADY_REPLIED": "Na tuhle zprávu už máš odpověď.",
       "BAD_REQUEST": "Požadavek se nepodařilo zpracovat.",
       "CANCELLATION_REASON_NOT_AVAILABLE": "Tento důvod zrušení už není v nabídce. Vyber jiný.",
       "CAPACITY_FROM_AFTER_CAPACITY_TO": "Nejmenší kapacita nesmí být větší než největší.",
@@ -781,6 +811,7 @@
       "POSITION_INCOMPLETE": "Poloha místa není úplná. Vyber místo znovu.",
       "PREMIUM_REQUIRED": "Na tohle potřebuješ HobbyHub Premium.",
       "PRICE_FROM_AFTER_PRICE_TO": "Cena „od“ nesmí být vyšší než cena „do“.",
+      "REPLY_TARGET_NOT_FOUND": "Zpráva, na kterou odpovídáš, už není dostupná.",
       "REQUEST_PENDING": "Žádost o přátelství už čeká na vyřízení.",
       "REQUIRED_FIELD_REMOVED": "Povinný údaj nejde odebrat.",
       "ROLES_CHANGED": "Role ve skupině se mezitím změnily. Zkus to znovu.",
@@ -1324,6 +1355,15 @@
       "shareNote": "Odkaz otevře soukromou akci každému, kdo ho má, i bez účtu. Přihlášení na akci už účet vyžaduje.",
       "title": "Zvací odkaz"
     },
+    "linkPreview": {
+      "kind": "Akce",
+      "status": {
+        "CANCELLED": "Zrušená",
+        "FINISHED": "Proběhlá",
+        "NOT_HELD": "Nekonala se"
+      },
+      "unavailable": "Náhled akce není k dispozici."
+    },
     "list": {
       "count_few": "{{count}} akce",
       "count_one": "{{count}} akce",
@@ -1807,6 +1847,11 @@
         "signUp": "Zaregistrovat se",
         "text": "Máte pozvánku do této skupiny. Zaregistrujte se nebo se přihlaste s e-mailem, na který pozvánka přišla, a pak ji můžete přijmout."
       }
+    },
+    "linkPreview": {
+      "cancelled": "Zrušená",
+      "kind": "Skupina",
+      "unavailable": "Náhled skupiny není k dispozici."
     },
     "list": {
       "create": "Nová skupina",

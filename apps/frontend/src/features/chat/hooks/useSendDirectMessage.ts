@@ -9,7 +9,8 @@ export function useSendDirectMessage(friendId: string) {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (body: string) => sendDirectMessage({ friendId, body }),
+    mutationFn: (message: { body: string; replyToId?: string }) =>
+      sendDirectMessage({ friendId, ...message }),
     onSuccess: (message) => {
       addMessageToCache(queryClient, friendId, message)
       void queryClient.invalidateQueries({ queryKey: chatKeys.conversations() })

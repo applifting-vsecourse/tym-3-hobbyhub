@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import { renderWithRouter } from "@/test/renderWithRouter"
 
 import { ChatDock } from "@/features/chat/components/ChatDock"
-import { chatPanel, resetChatPanel } from "@/features/chat/lib/chatPanel"
+import { chatDrafts, chatPanel, resetChatPanel } from "@/features/chat/lib/chatPanel"
 
 const { get, post } = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }))
 vi.mock("@/lib/api-client", async (importOriginal) => ({
@@ -59,6 +59,18 @@ describe("ChatDock", () => {
   ])("is not there for %s", async (_, props) => {
     await renderDock(props)
     expect(screen.queryByRole("button", { name: /Zprávy/ })).toBeNull()
+  })
+
+  it("forgets the open conversation and what was half-written after a sign-out", async () => {
+    chatPanel.open("libor")
+    chatDrafts.set("libor", "Rozepsané")
+    await renderDock({ isEnabled: false, isOnMessagesPage: false })
+    expect(chatDrafts.get("libor")).toBe("")
+    await renderDock()
+    expect(await screen.findByRole("button", { name: /Zprávy/ })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    )
   })
 
   it("opens the panel with the overview, leaves the page usable and closes with Escape", async () => {

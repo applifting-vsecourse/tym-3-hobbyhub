@@ -5,7 +5,7 @@ import { env } from "@/config/env"
 
 import { chatKeys } from "@/features/chat/api/chatKeys"
 import { chatMessageEventSchema, chatReadEventSchema } from "@/features/chat/api/chatSchemas"
-import { addMessageToCache } from "@/features/chat/lib/chatCache"
+import { addMessageToCache, replaceMessageInCache } from "@/features/chat/lib/chatCache"
 
 /**
  * ADR-0049: listens to the server's event stream while someone is signed in,
@@ -33,6 +33,13 @@ export function useChatEvents(isEnabled: boolean) {
       addMessageToCache(queryClient, parsed.data.friendId, parsed.data.message)
       refreshCounts()
     }
+    // A reaction: nothing new to read, so the counts stay.
+    const onMessageChanged = (event: MessageEvent<string>) => {
+      const parsed = chatMessageEventSchema.safeParse(JSON.parse(event.data))
+      if (parsed.success) {
+        replaceMessageInCache(queryClient, parsed.data.friendId, parsed.data.message)
+      }
+    }
     const onRead = (event: MessageEvent<string>) => {
       if (chatReadEventSchema.safeParse(JSON.parse(event.data)).success) refreshCounts()
     }
@@ -44,6 +51,7 @@ export function useChatEvents(isEnabled: boolean) {
     }
 
     source.addEventListener("message", onMessage)
+    source.addEventListener("message-changed", onMessageChanged)
     source.addEventListener("read", onRead)
     source.addEventListener("open", onOpen)
     return () => source.close()

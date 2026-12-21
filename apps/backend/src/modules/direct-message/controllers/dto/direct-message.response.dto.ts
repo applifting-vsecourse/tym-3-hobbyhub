@@ -25,6 +25,29 @@ export class ConversationPartnerDto {
   }
 }
 
+export class RepliedMessageDto {
+  @ApiProperty()
+  id!: string;
+
+  @ApiProperty()
+  senderId!: string;
+
+  @ApiProperty({ description: 'Plain text, never markup' })
+  body!: string;
+}
+
+export class MessageReactionDto {
+  @ApiProperty({ description: 'Who reacted: the user or the friend' })
+  userId!: string;
+
+  @ApiProperty({
+    description:
+      'One of the reactions on offer, or an older one no longer offered',
+    example: 'HEART',
+  })
+  reaction!: string;
+}
+
 export class DirectMessageResponseDto {
   @ApiProperty()
   id!: string;
@@ -38,12 +61,36 @@ export class DirectMessageResponseDto {
   @ApiProperty({ description: 'Who wrote it: the user or the friend' })
   senderId!: string;
 
+  @ApiProperty({
+    type: RepliedMessageDto,
+    nullable: true,
+    description: 'The message this one answers',
+  })
+  replyTo!: RepliedMessageDto | null;
+
+  @ApiProperty({
+    type: [MessageReactionDto],
+    description: 'At most one of each side, the earliest first',
+  })
+  reactions!: MessageReactionDto[];
+
   static fromDomain(message: DirectMessage): DirectMessageResponseDto {
     return {
       id: message.id,
       body: message.body,
       createdAt: message.createdAt,
       senderId: message.senderId,
+      replyTo: message.replyTo
+        ? {
+            id: message.replyTo.id,
+            senderId: message.replyTo.senderId,
+            body: message.replyTo.body,
+          }
+        : null,
+      reactions: message.reactions.map(({ userId, reaction }) => ({
+        userId,
+        reaction,
+      })),
     };
   }
 }

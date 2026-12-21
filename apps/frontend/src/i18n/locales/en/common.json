@@ -663,12 +663,20 @@
     }
   },
   "chat": {
+    "actions": {
+      "open": "React or reply",
+      "react": "Reactions",
+      "replied": "You already replied to this message",
+      "reply": "Reply"
+    },
     "backToOverview": "Back to messages",
     "badgeOverflow": "{{max}}+",
     "close": "Close messages",
     "composer": {
+      "cancelReply": "Cancel the reply",
       "label": "Message",
       "placeholder": "Write a message…",
+      "replyTo": "Replying to: {{name}}",
       "send": "Send message",
       "tooLong": "The message can have at most {{count}} characters."
     },
@@ -686,8 +694,16 @@
     "entryUnread_other": "Messages, {{count}} unread",
     "loadingMore": "Loading…",
     "message": {
+      "link": {
+        "event": "Link to an event",
+        "group": "Link to a group"
+      },
       "mine": "You:",
-      "theirs": "Friend:"
+      "reaction": "{{reaction}}: {{who}}",
+      "reactions": "Reactions",
+      "replyTo": "Reply to: {{name}}",
+      "theirs": "Friend:",
+      "you": "You"
     },
     "overview": {
       "empty": "You aren't writing to anyone yet. You can write to your friends from their profile or from the list of friends.",
@@ -700,14 +716,27 @@
       "unread_one": "{{count}} unread",
       "unread_other": "{{count}} unread"
     },
+    "reactions": {
+      "HEART": "Heart",
+      "LAUGH": "Laughing",
+      "SAD": "Sad",
+      "SURPRISED": "Surprised",
+      "THUMBS_DOWN": "Thumbs down",
+      "THUMBS_UP": "Thumbs up"
+    },
     "refused": {
+      "ALREADY_REPLIED": "You already replied to this message. Cancel the reply and send the text as an ordinary message.",
       "MESSAGE_LIMIT_REACHED": "You are sending messages too fast. Wait a moment and send it again.",
-      "NOT_FOUND": "You can't write to this person now."
+      "NOT_FOUND": "You can't write to this person now.",
+      "REPLY_TARGET_NOT_FOUND": "The message you are replying to is no longer available."
     },
     "retry": "Try again",
     "title": "Messages",
     "write": "Write a message",
-    "writeTo": "Write a message: {{name}}"
+    "writeTo": "Write a message: {{name}}",
+    "reactionRefused": {
+      "NOT_FOUND": "You can't react to this message now."
+    }
   },
   "common": {
     "close": "Close",
@@ -726,6 +755,7 @@
       "ACTING_ON_SELF": "Use leaving the group for your own membership.",
       "ACTIVITY_NOT_AVAILABLE": "This activity is no longer offered. Please choose another one.",
       "ALREADY_FRIENDS": "You are friends already.",
+      "ALREADY_REPLIED": "You already replied to this message.",
       "BAD_REQUEST": "The request could not be processed.",
       "CANCELLATION_REASON_NOT_AVAILABLE": "This cancellation reason is no longer offered. Please choose another one.",
       "CAPACITY_FROM_AFTER_CAPACITY_TO": "The smallest capacity must not be larger than the largest.",
@@ -776,6 +806,7 @@
       "POSITION_INCOMPLETE": "The position of the place is incomplete. Please choose the place again.",
       "PREMIUM_REQUIRED": "You need HobbyHub Premium for this.",
       "PRICE_FROM_AFTER_PRICE_TO": "The “from” price must not be higher than the “to” price.",
+      "REPLY_TARGET_NOT_FOUND": "The message you are replying to is no longer available.",
       "REQUEST_PENDING": "A friend request is already waiting.",
       "REQUIRED_FIELD_REMOVED": "A required field cannot be removed.",
       "ROLES_CHANGED": "The roles in the group changed meanwhile. Please try again.",
@@ -1308,6 +1339,15 @@
       "shareNote": "The link opens the private event to anyone who has it, even without an account. Joining the event needs one.",
       "title": "Invite link"
     },
+    "linkPreview": {
+      "kind": "Event",
+      "status": {
+        "CANCELLED": "Cancelled",
+        "FINISHED": "Finished",
+        "NOT_HELD": "Did not take place"
+      },
+      "unavailable": "No preview of the event is available."
+    },
     "list": {
       "count_one": "{{count}} event",
       "count_other": "{{count}} events",
@@ -1777,6 +1817,11 @@
         "signUp": "Sign up",
         "text": "You have an invitation to this group. Sign up or sign in with the e-mail it was sent to, then you can accept it."
       }
+    },
+    "linkPreview": {
+      "cancelled": "Cancelled",
+      "kind": "Group",
+      "unavailable": "No preview of the group is available."
     },
     "list": {
       "create": "New group",

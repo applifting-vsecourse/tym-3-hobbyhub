@@ -4,7 +4,11 @@ import { z } from "zod"
 export const DIRECT_MESSAGE_MAX_LENGTH = 1000
 
 /** Why the server refused a message the composer can explain. */
-export const chatRefusalSchema = z.enum(["MESSAGE_LIMIT_REACHED"])
+export const chatRefusalSchema = z.enum([
+  "MESSAGE_LIMIT_REACHED",
+  "REPLY_TARGET_NOT_FOUND",
+  "ALREADY_REPLIED",
+])
 
 export const conversationPartnerSchema = z.object({
   id: z.string(),
@@ -17,6 +21,10 @@ export const directMessageSchema = z.object({
   body: z.string(),
   createdAt: z.coerce.date(),
   senderId: z.string(),
+  /** The message this one answers. */
+  replyTo: z.object({ id: z.string(), senderId: z.string(), body: z.string() }).nullable(),
+  // Not an enum: an older message may hold a reaction no longer on offer.
+  reactions: z.array(z.object({ userId: z.string(), reaction: z.string() })),
 })
 
 export const conversationSummarySchema = z.object({

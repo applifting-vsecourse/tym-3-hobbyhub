@@ -410,8 +410,28 @@ describeDb('deleting an account in the database', () => {
       ],
     });
 
+    const [own] = await prisma.directMessage.findMany({
+      where: { senderId: jana },
+    });
+    await prisma.directMessageReaction.createMany({
+      data: [
+        { messageId: own!.id, userId: jana, reaction: 'LAUGH', createdAt: now },
+        { messageId: own!.id, userId: petr, reaction: 'SAD', createdAt: now },
+      ],
+    });
+
     const data = await repository.exportOf(jana);
 
+    expect(
+      data?.texts.filter((text) => text.kind === 'DIRECT_MESSAGE_REACTION'),
+    ).toEqual([
+      {
+        kind: 'DIRECT_MESSAGE_REACTION',
+        about: null,
+        date: now,
+        text: 'LAUGH',
+      },
+    ]);
     expect(data?.texts).toEqual(
       expect.arrayContaining([
         {
