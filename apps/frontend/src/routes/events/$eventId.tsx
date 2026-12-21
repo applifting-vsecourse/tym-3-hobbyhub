@@ -1,9 +1,7 @@
-import { useCallback, useEffect, useState } from "react"
+import { useState } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { createFileRoute, Link, useLocation, useNavigate } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
-import { toast } from "sonner"
-import { z } from "zod"
 
 import { AppShell } from "@/app/AppShell"
 import { ROUTES } from "@/app/routes"
@@ -15,7 +13,6 @@ import { Seo } from "@/components/Seo"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { HTTPError } from "@/lib/api-client"
-import { inviteSearchSchema } from "@/lib/eventInvite"
 
 import { activityName } from "@/features/activity/activityName"
 import { useSession } from "@/features/auth/hooks/useSession"
@@ -58,11 +55,6 @@ import { PromoteEventOffer } from "@/features/premium/components/PromoteEventOff
 import { PromotionTeaser } from "@/features/premium/components/PromotionTeaser"
 import { TopEventOffer } from "@/features/premium/components/TopEventOffer"
 import { useSubscription } from "@/features/premium/hooks/usePremium"
-import {
-  clearPremiumReturn,
-  hasPaid,
-  peekPremiumReturn,
-} from "@/features/premium/lib/premiumReturn"
 import { eventRatingStateQueryOptions } from "@/features/rating/api/ratingQueryOptions"
 import { RateOrganizerPrompt } from "@/features/rating/components/RateOrganizerPrompt"
 import { RateParticipantsPrompt } from "@/features/rating/components/RateParticipantsPrompt"
@@ -75,16 +67,8 @@ import {
   interestOffer,
   type ToggleOffer,
 } from "./-detail/eventDetailRights"
-
-// The invite link of a private event; `top` offers topping right
-// after the event was created; `checkout` is the signed result the
-// payment gateway sends the user back with after paying for a topping;
-// `pay=promotion` says it paid for a promotion instead.
-const eventDetailSearchSchema = inviteSearchSchema.extend({
-  top: z.boolean().optional(),
-  checkout: z.string().optional(),
-  pay: z.enum(["promotion"]).optional(),
-})
+import { eventDetailSearchSchema } from "./-detail/eventDetailSearch"
+import { useEventDetailReturn } from "./-detail/useEventDetailReturn"
 
 export const Route = createFileRoute("/events/$eventId")({
   validateSearch: eventDetailSearchSchema,
@@ -133,23 +117,8 @@ function freeSpotWatchOf(
 // a signed-in user asks to join right on the page.
 function EventDetailPage() {
   const { eventId } = Route.useParams()
-  const { invite, top: isToppingOffered = false, checkout, pay } = Route.useSearch()
+  const { invite } = Route.useSearch()
   const navigate = useNavigate()
-  const navigateHere = Route.useNavigate()
-  // The offer is shown once; the invite link, if any, stays in the address.
-  const dropToppingOffer = useCallback(
-    () => void navigateHere({ search: (prev) => ({ ...prev, top: undefined }), replace: true }),
-    [navigateHere],
-  )
-  const dropCheckout = useCallback(
-    () =>
-      void navigateHere({
-        search: (prev) => ({ ...prev, checkout: undefined, pay: undefined }),
-        replace: true,
-      }),
-    [navigateHere],
-  )
-  const isPromotionPaid = pay === "promotion"
   const { t, i18n } = useTranslation()
   const location = useLocation()
   const { user, isPending: isSessionPending } = useSession()
@@ -182,38 +151,7 @@ function EventDetailPage() {
   const subscription = useSubscription({ isEnabled: isMainOrganizer })
   const premium = eventPremiumRights(event, rights, subscription, now)
   const { hasPremium, canOfferTopping } = premium
-  // Right after creating the event, someone without premium is not pushed
-  // the offer: the button among the tools stays. Only the flag goes.
-  useEffect(() => {
-    if (isToppingOffered && canOfferTopping) dropToppingOffer()
-  }, [isToppingOffered, canOfferTopping, dropToppingOffer])
-  // Back from paying for premium to promote or top this event: the
-  // feature opens at once; a payment that did not go through is said so.
-  const [premiumReturn] = useState(
-    () => peekPremiumReturn(location.href, "promote") ?? peekPremiumReturn(location.href, "top"),
-  )
-  const hasJustPaid = premiumReturn !== null && hasPaid(premiumReturn.outcome)
-  const hasJustPaidToTop = hasJustPaid && premiumReturn.feature === "top"
-  useEffect(() => {
-    if (!premiumReturn) return
-    clearPremiumReturn()
-    // One toast however often the effect runs (StrictMode).
-    const id = "premium-return"
-    if (hasPaid(premiumReturn.outcome)) {
-      toast.success(
-        t(
-          premiumReturn.feature === "top"
-            ? "eventTopping.offer.returned"
-            : "eventPromotion.offer.returned",
-        ),
-        { id },
-      )
-    } else if (premiumReturn.outcome === "CANCELLED") {
-      toast(t("premium.featureOffer.returned.cancelled"), { id })
-    } else {
-      toast.error(t("premium.featureOffer.returned.failed"), { id })
-    }
-  }, [premiumReturn, t])
+  const arrival = useEventDetailReturn({ canOfferTopping })
   const inviteAction =
     rights.canShareInvite && user && event ? (
       <InviteLinkAction
@@ -359,14 +297,14 @@ function EventDetailPage() {
               // Rendered whether or not the address holds a result: it keeps
               // what came of it once the result is dropped from the address.
               key={eventId}
-              result={isPromotionPaid ? undefined : checkout}
-              onHandled={dropCheckout}
+              result={arrival.toppingCheckout}
+              onHandled={arrival.dropCheckout}
               className="mb-6"
             />
             <PromotionCheckoutOutcome
               key={`promotion-${eventId}`}
-              result={isPromotionPaid ? checkout : undefined}
-              onHandled={dropCheckout}
+              result={arrival.promotionCheckout}
+              onHandled={arrival.dropCheckout}
               className="mb-6"
             />
           </>
@@ -452,7 +390,7 @@ function EventDetailPage() {
                             userId={user.id}
                             surface="dark"
                             onPromoted={() => void refreshEvent()}
-                            isInitiallyOpen={hasJustPaid && !hasJustPaidToTop}
+                            isInitiallyOpen={arrival.isPromotionOpen}
                           />
                         ) : premium.canOfferPromotion ? (
                           <PromoteEventOffer surface="dark" />
@@ -467,8 +405,8 @@ function EventDetailPage() {
                       <TopEventAction
                         event={eventQuery.data}
                         userId={user.id}
-                        isOffered={isToppingOffered || hasJustPaidToTop}
-                        onOfferShown={dropToppingOffer}
+                        isOffered={arrival.isToppingOpen}
+                        onOfferShown={arrival.dropToppingOffer}
                         surface="dark"
                       />
                     ) : canOfferTopping ? (
