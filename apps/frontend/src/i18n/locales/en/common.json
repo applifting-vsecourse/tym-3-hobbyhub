@@ -716,6 +716,9 @@
       "unread_one": "{{count}} unread",
       "unread_other": "{{count}} unread"
     },
+    "reactionRefused": {
+      "NOT_FOUND": "You can't react to this message now."
+    },
     "reactions": {
       "HEART": "Heart",
       "LAUGH": "Laughing",
@@ -733,10 +736,7 @@
     "retry": "Try again",
     "title": "Messages",
     "write": "Write a message",
-    "writeTo": "Write a message: {{name}}",
-    "reactionRefused": {
-      "NOT_FOUND": "You can't react to this message now."
-    }
+    "writeTo": "Write a message: {{name}}"
   },
   "common": {
     "close": "Close",

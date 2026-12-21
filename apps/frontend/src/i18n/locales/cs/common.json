@@ -721,6 +721,9 @@
       "unread_one": "{{count}} nepřečtená",
       "unread_other": "{{count}} nepřečtených"
     },
+    "reactionRefused": {
+      "NOT_FOUND": "Na tuhle zprávu teď reagovat nejde."
+    },
     "reactions": {
       "HEART": "Srdíčko",
       "LAUGH": "Smích",
@@ -738,10 +741,7 @@
     "retry": "Zkusit znovu",
     "title": "Zprávy",
     "write": "Napsat zprávu",
-    "writeTo": "Napsat zprávu: {{name}}",
-    "reactionRefused": {
-      "NOT_FOUND": "Na tuhle zprávu teď reagovat nejde."
-    }
+    "writeTo": "Napsat zprávu: {{name}}"
   },
   "common": {
     "close": "Zavřít",
