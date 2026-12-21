@@ -94,6 +94,42 @@ describe('EmailDeliveryWorker', () => {
     expect(emailService.sendEmail).not.toHaveBeenCalled();
   });
 
+  describe('when the backend stops', () => {
+    it('finishes the e-mail being sent and leaves the rest in the outbox', async () => {
+      const { repository, emailService, worker } = setup([
+        aDueEmail({ id: 'held' }),
+        aDueEmail({ id: 'next' }),
+      ]);
+      let deliver: (sent: { messageId: string }) => void = () => undefined;
+      emailService.sendEmail.mockReturnValue(
+        new Promise((resolve) => (deliver = resolve)),
+      );
+      void worker.tick(now);
+      await new Promise(setImmediate);
+      expect(emailService.sendEmail).toHaveBeenCalledTimes(1);
+
+      let hasStopped = false;
+      const stop = worker.onModuleDestroy().then(() => (hasStopped = true));
+      await new Promise(setImmediate);
+      expect(hasStopped).toBe(false);
+
+      deliver({ messageId: 'msg-1' });
+      await stop;
+
+      expect(repository.markSent).toHaveBeenCalledWith('held', 1, 'msg-1', now);
+      expect(repository.claim).not.toHaveBeenCalledWith('next');
+    });
+
+    it('starts no other pass', async () => {
+      const { emailService, worker } = setup([aDueEmail()]);
+
+      await worker.onModuleDestroy();
+      await worker.tick(now);
+
+      expect(emailService.sendEmail).not.toHaveBeenCalled();
+    });
+  });
+
   describe('a failed send', () => {
     it('is tried again later after a temporary failure', async () => {
       const { repository, emailService, worker } = setup([
