@@ -46,10 +46,7 @@ export function LandingHero({ days, selected, today }: LandingHeroProps) {
       }
     >
       <p className="typo-lead md:hidden">{t("landing.hero.textShort")}</p>
-      {/* The line break before the last words is in the translation. */}
-      <p className="max-w-[24em] typo-lead whitespace-pre-line max-md:hidden">
-        {t("landing.hero.text")}
-      </p>
+      <p className="max-w-[24em] typo-lead max-md:hidden">{t("landing.hero.text")}</p>
       <Button
         asChild
         size="2xl"

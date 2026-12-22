@@ -2439,8 +2439,8 @@
       "host": "Or host something yourself →",
       "photoAlt": "Beach volleyball in a park at sunset",
       "seeDay": "See what's on {{day}}",
-      "text": "There's volleyball in the park and board games on the café table. There's still room everywhere, even for someone who comes alone.",
-      "textShort": "There's still room everywhere, even for someone who comes alone.",
+      "text": "Whether you're looking for people to play sports or board games with, or want to organize an event of your own.",
+      "textShort": "Whether you're looking for people to play sports or board games with, or want to organize an event of your own.",
       "title": "Plans for"
     },
     "host": {
@@ -2485,7 +2485,7 @@
       "placeholder": "Name, place or activity"
     },
     "seoDescription": "Find an event with a free spot near you: football, board games, trips and more. Join, play and find your crew.",
-    "seoTitle": "Find an event, the crew comes with it",
+    "seoTitle": "Find and create events",
     "top": {
       "text": "Lots of people and a highly rated organizer",
       "title": "Top events"
