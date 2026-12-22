@@ -29,12 +29,12 @@ export function CityPicker({
     : [{ city, eventCount: 0 }, ...cities]
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <>
       <Label
         htmlFor={id}
-        className="typo-small text-muted-foreground"
+        className="typo-note text-muted-foreground"
       >
-        {t("landing.rows.near.cityLabel")}
+        {t("landing.near.cityLabel")}
       </Label>
       <Select
         value={city}
@@ -42,7 +42,7 @@ export function CityPicker({
       >
         <SelectTrigger
           id={id}
-          className="w-auto min-w-36"
+          className="bg-transparent text-base"
         >
           <SelectValue />
         </SelectTrigger>
@@ -53,12 +53,12 @@ export function CityPicker({
               value={option.city}
             >
               {option.eventCount > 0
-                ? t("landing.rows.near.cityOption", { city: option.city, count: option.eventCount })
+                ? t("landing.near.cityOption", { city: option.city, count: option.eventCount })
                 : option.city}
             </SelectItem>
           ))}
         </SelectContent>
       </Select>
-    </div>
+    </>
   )
 }

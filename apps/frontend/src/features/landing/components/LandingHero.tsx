@@ -1,123 +1,71 @@
-import type { CSSProperties } from "react"
 import { Link } from "@tanstack/react-router"
-import { ArrowRight } from "lucide-react"
-import { Trans, useTranslation } from "react-i18next"
+import { useTranslation } from "react-i18next"
 
 import { ROUTES } from "@/app/routes"
-import { ActivityAvatar, type AvatarKind } from "@/components/hobbyhub/profile/ActivityAvatar"
+import heroPhoto from "@/assets/event-photos/volejbal.jpg"
+import { FlipDay } from "@/components/hobbyhub/landing/FlipDay"
+import { PhotoHero } from "@/components/hobbyhub/landing/PhotoHero"
 import { Button } from "@/components/ui/button"
-import { cn } from "@/lib/utils"
+import { useNow } from "@/hooks/useNow"
 
-// The crew of the hero: illustrated people of different activities, and one
-// dashed free place with a plus at the end, the one the visitor would take.
-const CREW: AvatarKind[] = [
-  "fotbalista",
-  "volejbalistka",
-  "deskar",
-  "bezec",
-  "tenistka",
-  "cyklista",
-]
+import type { LandingDay } from "@/features/landing/api/landingSchemas"
+import { landingDate, landingTime } from "@/features/landing/lib/landingLabels"
+import { dayNameOf, introDaysOf, WEEK_ID } from "@/features/landing/lib/landingWeek"
 
-const rise = (index: number) => ({
-  className: "enter",
-  style: { "--enter-index": index } as CSSProperties,
-})
+type LandingHeroProps = {
+  days: readonly LandingDay[]
+  /** The day of the title; undefined until the week loads, then it is "dnes". */
+  selected: LandingDay | undefined
+  /** YYYY-MM-DD in Prague. */
+  today: string
+}
 
-/**
- * The landing hero for everyone, signed in or not, without a greeting:
- * a crew with one free place, and a title in two parts that speaks to both
- * sides at once: the one who is short of players and the one looking for a
- * game. The page's one `h1` and its one coloured surface.
- */
-export function LandingHero({ freeEventCount }: { freeEventCount?: number }) {
-  const { t } = useTranslation()
+/** "Co děláš ve čtvrtek?": the page's `h1`, asking about the day picked under it. */
+export function LandingHero({ days, selected, today }: LandingHeroProps) {
+  const { t, i18n } = useTranslation()
+  const now = useNow()
+  const dayName = selected ? dayNameOf(selected.date, today) : "today"
+  const intro = selected
+    ? introDaysOf(days, selected, today).map((day) =>
+        t(`landing.days.${dayNameOf(day.date, today)}.question`),
+      )
+    : null
 
   return (
-    <section className="flex flex-col items-center gap-6 rounded-xl bg-signal px-6 py-8 text-center md:gap-6 md:px-12 md:py-16">
-      <div
-        aria-hidden
-        className="flex flex-wrap items-end justify-center gap-1 md:gap-2"
-      >
-        {CREW.map((kind, index) => (
-          <span
-            key={kind}
-            className="flex seat-enter even:-translate-y-2"
-            style={{ "--seat-index": index } as CSSProperties}
-          >
-            <ActivityAvatar
-              avatar={kind}
-              size="lg"
-              tone="inverse"
-              className="md:size-22"
-            />
-          </span>
-        ))}
-        <span
-          className="flex seat-enter"
-          style={{ "--seat-index": CREW.length } as CSSProperties}
-        >
-          <span className="flex seat-invite">
-            <ActivityAvatar
-              avatar="free"
-              size="lg"
-              tone="inverse"
-              className="md:size-22"
-            />
-          </span>
-        </span>
-      </div>
-      <h1
-        className={cn(
-          "max-w-3xl typo-h1 text-balance text-signal-foreground lg:typo-display",
-          rise(0).className,
-        )}
-        style={rise(0).style}
-      >
-        {t("landing.hero.titleFirst")}{" "}
-        <span className="text-signal-soft">{t("landing.hero.titleSecond")}</span>
-      </h1>
-      <p
-        className={cn("max-w-xl typo-body text-signal-soft md:typo-body-lg", rise(1).className)}
-        style={rise(1).style}
-      >
-        {freeEventCount ? (
-          // The number changes as events come and go: it stands out as a live figure.
-          <Trans
-            t={t}
-            i18nKey="landing.hero.textCount"
-            count={freeEventCount}
-            values={{ count: freeEventCount }}
-            components={{
-              count: (
-                <span className="mx-1 inline-flex items-center rounded-full bg-signal-foreground/10 px-2 align-baseline typo-numeral text-signal-foreground" />
-              ),
-            }}
+    <PhotoHero
+      photo={{ src: heroPhoto, alt: t("landing.hero.photoAlt") }}
+      kicker={`${landingDate(now, i18n.language)} · ${landingTime(now, i18n.language)}`}
+      title={
+        <>
+          {t("landing.hero.title")}
+          <br />
+          <FlipDay
+            day={t(`landing.days.${dayName}.question`)}
+            intro={intro}
           />
-        ) : (
-          t("landing.hero.textPlain")
-        )}
+        </>
+      }
+    >
+      <p className="typo-lead md:hidden">{t("landing.hero.textShort")}</p>
+      {/* The line break before the last words is in the translation. */}
+      <p className="max-w-[24em] typo-lead whitespace-pre-line max-md:hidden">
+        {t("landing.hero.text")}
       </p>
-      <div className="flex w-full flex-col justify-center gap-3 pt-1 md:w-auto md:flex-row">
-        <Button
-          asChild
-          className="group"
-        >
-          <Link to={ROUTES.events}>
-            {t("landing.actions.find")}
-            <ArrowRight
-              aria-hidden
-              className="transition-transform duration-200 motion-safe:group-hover:translate-x-1"
-            />
-          </Link>
-        </Button>
-        <Button
-          asChild
-          variant="secondary"
-        >
-          <Link to={ROUTES.newEvent}>{t("landing.actions.create")}</Link>
-        </Button>
-      </div>
-    </section>
+      <Button
+        asChild
+        size="2xl"
+        className="bg-photo-foreground text-photo-ink hover:bg-photo-foreground/90 focus-visible:ring-photo-accent max-md:w-full"
+      >
+        <a href={`#${WEEK_ID}`}>
+          {t("landing.hero.seeDay", { day: t(`landing.days.${dayName}.to`) })}
+        </a>
+      </Button>
+      <Link
+        to={ROUTES.newEvent}
+        className="rounded-md typo-action font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-photo-foreground max-md:hidden"
+      >
+        {t("landing.hero.host")}
+      </Link>
+    </PhotoHero>
   )
 }
