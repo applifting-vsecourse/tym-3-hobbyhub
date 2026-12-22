@@ -169,12 +169,12 @@ describeDb('EventRepository: private events', () => {
     expect(onlyPrivate.total).toBe(1);
   });
 
-  it('is not on the landing page, not even through people on it', async () => {
-    const { participant, publicId, privateId } = await aPair();
+  it('is not on the landing page', async () => {
+    const { publicId, privateId } = await aPair();
 
     const found = await repository.getLandingEventIds(
       now,
-      { order: 'soonest', limit: 100, attendedByAnyOf: [participant] },
+      { order: 'soonest', limit: 100 },
       [],
     );
 

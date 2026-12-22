@@ -8,18 +8,19 @@ type HeaderNavLinkProps = {
   to: NavRoute
   isActive: boolean
   children: ReactNode
-  className?: string
+  /** `lg` on the photo of the landing page. */
+  size?: "md" | "lg"
 }
 
-export function HeaderNavLink({ to, isActive, children, className }: HeaderNavLinkProps) {
+export function HeaderNavLink({ to, isActive, children, size = "md" }: HeaderNavLinkProps) {
   return (
     <NavLink
       to={to}
       isActive={isActive}
       className={cn(
-        "rounded-md px-2 py-1 typo-label whitespace-nowrap transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
+        "rounded-md py-1 whitespace-nowrap transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
+        size === "lg" ? "typo-label-lg underline-offset-4 hover:underline" : "px-2 typo-label",
         isActive ? "font-medium text-foreground" : "text-muted-foreground hover:text-foreground",
-        className,
       )}
     >
       {children}

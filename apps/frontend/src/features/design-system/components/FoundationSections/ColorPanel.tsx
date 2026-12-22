@@ -27,6 +27,17 @@ const COLOR_GROUPS = [
     label: "Stav: úspěch",
     tokens: ["success", "success-foreground", "success-soft", "success-ink"],
   },
+  {
+    label: "Úvodní stránka",
+    tokens: [
+      "hairline",
+      "hairline-strong",
+      "highlight",
+      "photo-foreground",
+      "photo-ink",
+      "photo-accent",
+    ],
+  },
   { label: "Stav: čeká", tokens: ["pending", "pending-foreground", "pending-soft", "pending-ink"] },
   {
     label: "Stav: chyba, nevratná akce",

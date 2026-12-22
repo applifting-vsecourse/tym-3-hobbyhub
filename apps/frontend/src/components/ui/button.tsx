@@ -26,6 +26,9 @@ const buttonVariants = cva(
         xs: "h-7 gap-1 px-2 has-[>svg]:px-1.5 [&_svg:not([class*='size-'])]:size-3",
         sm: "h-9 gap-1.5 px-3 has-[>svg]:px-2.5",
         lg: "h-12 px-6 has-[>svg]:px-4",
+        // The landing page's calls to action.
+        xl: "h-12 px-5.5 text-base font-semibold",
+        "2xl": "h-13 px-6.5 text-base font-semibold",
         icon: "size-11",
         "icon-xs": "size-7 [&_svg:not([class*='size-'])]:size-3",
         "icon-sm": "size-9",

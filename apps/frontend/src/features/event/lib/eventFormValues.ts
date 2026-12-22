@@ -37,11 +37,12 @@ export const durationValuesOf = (minutes: number) =>
         durationMinutes: String(minutes % 60),
       }
 
-// Before an activity is picked; its defaults replace these.
-export const defaultValues = (t: TFunction): EventFormValues => ({
+// Before an activity is picked; its defaults replace these. `startDate` is the
+// day the visitor chose on the way here, if any.
+export const defaultValues = (t: TFunction, startDate = ""): EventFormValues => ({
   activityId: "",
   title: "",
-  startDate: "",
+  startDate,
   startTime: "",
   durationChoice: String(DEFAULT_DURATION_MINUTES),
   durationHours: "",

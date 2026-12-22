@@ -233,3 +233,10 @@ describe("restoreValues", () => {
     expect(restoreValues("draft", defaults)).toBeNull()
   })
 })
+
+describe("defaultValues", () => {
+  it("starts with the day chosen on the way to the form, else with none", () => {
+    expect(defaultValues(t, "2026-12-18").startDate).toBe("2026-12-18")
+    expect(defaultValues(t).startDate).toBe("")
+  })
+})

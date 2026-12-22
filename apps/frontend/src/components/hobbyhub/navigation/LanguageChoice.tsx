@@ -37,14 +37,14 @@ export function LanguageChoice({ onSelect, isDisabled = false, className }: Lang
         if (language && language.code !== current) select(language.code)
       }}
       aria-label={t("footer.language")}
-      className={cn("h-11 rounded-full bg-muted p-1", className)}
+      className={cn("max-w-full flex-wrap rounded-[1.625rem] bg-muted p-1", className)}
     >
       {LANGUAGES.map(({ code, label }) => (
         <ToggleGroupItem
           key={code}
           value={code}
           lang={code}
-          className="h-full px-3"
+          className="h-11 px-2.5 typo-label-lg data-[state=on]:border-transparent data-[state=on]:bg-background md:px-3.5"
         >
           {label}
         </ToggleGroupItem>
