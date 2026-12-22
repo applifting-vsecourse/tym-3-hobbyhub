@@ -1,8 +1,5 @@
 import { EventModule } from '@/modules/event/event.module';
-import { FriendshipModule } from '@/modules/friendship/friendship.module';
-import { GroupModule } from '@/modules/group/group.module';
 import { OnboardingModule } from '@/modules/onboarding/onboarding.module';
-import { RatingModule } from '@/modules/rating/rating.module';
 import { AuthModule } from '@/shared/auth/auth.module';
 import { Module } from '@nestjs/common';
 import { LandingController } from './controllers/landing.controller';
@@ -13,13 +10,8 @@ import { LandingService } from './services/landing.service';
   imports: [
     AuthModule,
     EventModule,
-    GroupModule,
-    // Friends who allowed friends to see their upcoming events (ADR-0026).
-    FriendshipModule,
-    // The home, the travel radius and the activities of the profile.
+    // The home and the travel radius, for "Ve tvém okolí".
     OnboardingModule,
-    // The organizer's public score on "Top akce".
-    RatingModule,
   ],
   controllers: [LandingController],
   providers: [LandingService],
