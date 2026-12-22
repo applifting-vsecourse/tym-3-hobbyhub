@@ -566,6 +566,22 @@
 }
 
 /*
+ * A white field lying on the photo (the search in the header). The photo looks
+ * the same in both themes, so the field does too; inside `on-photo` it also has
+ * to take the text back from white.
+ */
+@utility photo-paper {
+  color-scheme: light;
+  --card: var(--photo-foreground);
+  --foreground: var(--photo-ink);
+  --muted-foreground: color-mix(in srgb, var(--photo-ink) 70%, var(--photo-foreground));
+  --accent: color-mix(in srgb, var(--photo-ink) 8%, transparent);
+  --accent-foreground: var(--photo-ink);
+  --border: transparent;
+  --ring: var(--photo-accent);
+}
+
+/*
  * The page frame: the header, the footer and the discovery pages share
  * one width, so the navigation stays put between pages. It reaches almost to
  * the edges of the window and stops only on an ultrawide monitor; what fills

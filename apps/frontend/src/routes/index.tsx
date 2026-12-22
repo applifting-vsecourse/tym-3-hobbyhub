@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next"
 import { AppShell } from "@/app/AppShell"
 import { Footer } from "@/components/hobbyhub/navigation/Footer"
 import { Seo } from "@/components/Seo"
+import { LandingSearch } from "@/routes/-index/LandingSearch"
 
 import { AccountLanguageChoice } from "@/features/auth/components/AccountLanguageChoice"
 import { useSession } from "@/features/auth/hooks/useSession"
@@ -46,6 +47,7 @@ function LandingPage() {
       />
       <AppShell
         isHeaderOnPhoto
+        search={<LandingSearch />}
         footer={<Footer language={<AccountLanguageChoice />} />}
       >
         <LandingContent

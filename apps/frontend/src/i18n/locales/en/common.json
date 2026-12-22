@@ -2480,6 +2480,10 @@
       "title": "Near you"
     },
     "rowError": "This row could not be loaded.",
+    "search": {
+      "label": "Search events",
+      "placeholder": "Name, place or activity"
+    },
     "seoDescription": "Find an event with a free spot near you: football, board games, trips and more. Join, play and find your crew.",
     "seoTitle": "Find an event, the crew comes with it",
     "top": {

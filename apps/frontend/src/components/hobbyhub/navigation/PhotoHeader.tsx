@@ -3,35 +3,35 @@ import { Link } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 
 import { ROUTES } from "@/app/routes"
+import { HeaderLogo } from "@/components/Header/HeaderLogo"
 import { Button } from "@/components/ui/button"
-
-// A name, the same in every language.
-const BRAND = "HobbyHub"
 
 type PhotoHeaderProps = {
   /** Slots for the same reason as in `Header`: what they show depends on the session. */
   nav: ReactNode
+  search?: ReactNode
   notifications: ReactNode
   userMenu: ReactNode
 }
 
 /**
- * The header of the landing page: the name, the navigation and the actions of
+ * The header of the landing page: the logo, the search, the navigation and the actions of
  * `Header`, in white straight on the photo of `PhotoHero` under it. It scrolls
- * away with the photo, since below it white on nothing would not read.
+ * away with the photo, since below it white on nothing would not read. The
+ * search moves to a line of its own where the navigation leaves it no room.
  */
-export function PhotoHeader({ nav, notifications, userMenu }: PhotoHeaderProps) {
+export function PhotoHeader({ nav, search, notifications, userMenu }: PhotoHeaderProps) {
   const { t } = useTranslation()
   return (
     <header className="absolute inset-x-0 top-0 z-40 on-photo">
-      <div className="mx-auto flex w-full max-w-page items-center gap-4 px-page py-3.75 max-md:[--page-gutter:1.25rem] md:py-4.75 lg:gap-8">
-        <Link
-          to={ROUTES.home}
-          className="rounded-md font-heading text-[1.375rem] font-bold tracking-[-0.02em] outline-none focus-visible:ring-[3px] focus-visible:ring-ring md:text-2xl"
-        >
-          {BRAND}
-        </Link>
-        <div className="flex min-w-0 grow items-center lg:[&>nav]:gap-7">{nav}</div>
+      <div className="mx-auto flex w-full max-w-page flex-wrap items-center gap-4 px-page py-3.75 max-md:[--page-gutter:1.25rem] md:py-4.75 xl:flex-nowrap xl:gap-6">
+        <HeaderLogo />
+        {search ? (
+          <div className="order-last w-full photo-paper md:max-w-xl xl:order-none xl:w-auto xl:min-w-0 xl:flex-1">
+            {search}
+          </div>
+        ) : null}
+        <div className="ml-auto flex items-center">{nav}</div>
         <Button
           asChild
           variant="outline"

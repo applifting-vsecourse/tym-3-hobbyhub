@@ -2517,6 +2517,10 @@
       "title": "Ve tvém okolí"
     },
     "rowError": "Tuhle řadu se nepodařilo načíst.",
+    "search": {
+      "label": "Hledat akce",
+      "placeholder": "Název, místo nebo aktivita"
+    },
     "seoDescription": "Najdi akci s volným místem kousek od tebe: fotbal, deskovky, výlety a další. Přidej se, zahraj si a najdi partu.",
     "seoTitle": "Najdi akci, parta přijde sama",
     "top": {

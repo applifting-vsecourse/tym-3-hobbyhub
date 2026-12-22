@@ -23,6 +23,8 @@ type AppShellProps = {
   shellClassName?: string
   /** The page opens with a photo and the header lies on it (the landing page). */
   isHeaderOnPhoto?: boolean
+  /** The event search in the header on a photo; the other header has no room for it. */
+  search?: ReactNode
   /** The page's footer, under `<main>` and above the BottomNav (the landing page). */
   footer?: ReactNode
 }
@@ -40,6 +42,7 @@ export function AppShell({
   className,
   shellClassName,
   isHeaderOnPhoto = false,
+  search,
   footer,
 }: AppShellProps) {
   const { t } = useTranslation()
@@ -81,6 +84,7 @@ export function AppShell({
       </a>
       {isHeaderOnPhoto ? (
         <PhotoHeader
+          search={search}
           nav={
             <HeaderNav
               active={active}

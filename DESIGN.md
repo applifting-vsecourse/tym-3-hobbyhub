@@ -46,7 +46,7 @@ These are rules, not suggestions. When a rule and a "nicer looking" idea disagre
 
 The landing page has its own look, in `components/hobbyhub/landing/`. None of it is used elsewhere.
 
-- **It opens with `PhotoHero`**: one photo over the whole width under a `photo-ink` scrim, the same in both themes. Text on it is `photo-foreground`, and so is the one filled button. `PhotoHeader` lies on the photo (`AppShell` with `isHeaderOnPhoto`) and scrolls away with it; its `on-photo` utility turns the page's colours white, so the header's controls work there as they are.
+- **It opens with `PhotoHero`**: one photo over the whole width under a `photo-ink` scrim, the same in both themes. Text on it is `photo-foreground`, and so is the one filled button. `PhotoHeader` lies on the photo (`AppShell` with `isHeaderOnPhoto`) and scrolls away with it; its `on-photo` utility turns the page's colours white, so the header's controls work there as they are. The one thing in it that stays a solid surface is the search field, white in both themes (`photo-paper`): beside the logo from `xl`, on a line of its own under it below that. Searching or filtering there opens Akce already filtered.
 - **The title asks about a day** ("Co děláš ve čtvrtek?") and the day turns over like a flip calendar (`FlipDay`). It runs through two other days once when the page opens, and flips whenever the visitor picks a day under it. A screen reader hears only the day itself.
 - **The week is the page's main content**: seven `DayTile`s, the picked one in `primary`, a day nobody hosts on dashed. Under them is the program of that day as `AgendaRow`s, not cards, and beside it `HostInvitation` with the day filled in. On a phone the invitation shows only for a day with no event.
 - **At most two card styles**: `OrganizerCard` in "Top akce" and `TicketCard` in "Ve tvém okolí". A third needs a new rule here first. The time never sits over a photo, where an organizer's picture could hide it. Once the viewer holds a seat or asked for one, `TicketCard` stamps its stub with the state (`success-soft` "Jdeš", `pending-soft` "Čeká na schválení") and its foot keeps the seats; `OrganizerCard` and `AgendaRow` say it in place of the seats.
@@ -84,7 +84,7 @@ The landing page has its own look, in `components/hobbyhub/landing/`. None of it
 - Icons are decorative (`aria-hidden`) unless they stand alone — then they get a label.
 - Profile covers (`src/assets/covers/`, listed in `profileCovers.ts`) are drawn like the avatars — graphite 4 px outline, the avatar palette, round caps, no faces — one per sport plus mixed and brand ones. A new one follows that style.
 - People are drawn as `ActivityAvatar` illustrations — never photos or initials, and the face is always blank. An empty place is the dashed free avatar with a plus.
-- The logo comes from `Logo`; the header shows the wordmark at every width, as in the Figma header. The one exception is `PhotoHeader` on the landing page, which writes the name out in Outfit: the thin wordmark gets lost on a photo.
+- The logo comes from `Logo`; the header shows the wordmark at every width, as in the Figma header. On the photo of the landing page it is white.
 
 ## Forms
 
