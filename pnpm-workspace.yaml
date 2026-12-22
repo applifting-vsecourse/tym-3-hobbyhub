@@ -43,3 +43,7 @@ overrides:
   '@prisma/config>effect': ^3.22.6
   # react-email > conf pins semver ^7 below the ReDoS fix.
   'semver@>=7.0.0 <7.8.6': ^7.8.6
+  # Prisma 7 pins mysql2 3.24.4 exactly; HobbyHub runs on Postgres and never loads it.
+  prisma>mysql2: ^3.25.0
+  # Arrives through better-auth's optional vitest peer.
+  jsdom>parse5: ^8.1.1
