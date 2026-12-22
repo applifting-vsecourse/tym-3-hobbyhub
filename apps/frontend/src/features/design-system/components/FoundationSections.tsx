@@ -70,6 +70,30 @@ const TYPE_STYLES = [
   },
 ]
 
+// The landing page's own scale; each style steps up from a phone to a desktop.
+const LANDING_TYPE_STYLES = [
+  { name: "Poster", className: "typo-poster", spec: "68 → 60–156, −4 %", sample: "ve čtvrtek?" },
+  { name: "Section", className: "typo-section", spec: "26 → 28–38, −3 %", sample: "Top akce" },
+  {
+    name: "Section L",
+    className: "typo-section-lg",
+    spec: "30–46, −3 %",
+    sample: "Čtvrtek 17. prosince",
+  },
+  { name: "Invite", className: "typo-invite", spec: "28 → 34, −2 %", sample: "Začni ty." },
+  { name: "Frame", className: "typo-frame", spec: "24 → 30, −2 %", sample: "Jak to funguje" },
+  { name: "Day", className: "typo-day", spec: "32 → 44", sample: "17" },
+  { name: "Clock", className: "typo-clock", spec: "28 → 40", sample: "18:30" },
+  { name: "Event", className: "typo-event", spec: "18 → 24", sample: "Čtvrteční florbal" },
+  { name: "Card title", className: "typo-card-title", spec: "19/24", sample: "Okruh kolem Slap" },
+  { name: "Ticket time", className: "typo-ticket-time", spec: "22/24", sample: "19:00" },
+  { name: "Ticket title", className: "typo-ticket-title", spec: "18/23", sample: "Deskovky" },
+  { name: "Lead", className: "typo-lead", spec: "16 → 19/28", sample: "Všude je ještě místo." },
+  { name: "Text", className: "typo-text", spec: "16/25", sample: "Datum už máš předvyplněné." },
+  { name: "Action", className: "typo-action", spec: "SemiBold 16/20", sample: "Najít akci" },
+  { name: "Note", className: "typo-note", spec: "14/18", sample: "so 19. 12. · 17:00" },
+]
+
 const SPACES = [
   { name: "space/1", px: 4, className: "w-1" },
   { name: "space/2", px: 8, className: "w-2" },
@@ -85,6 +109,8 @@ const RADII = [
   { name: "md", value: "12 px", className: "rounded-md" },
   { name: "lg", value: "16 px", className: "rounded-lg" },
   { name: "xl", value: "24 px", className: "rounded-xl" },
+  { name: "tile", value: "20 px", className: "rounded-tile" },
+  { name: "frame", value: "28 px", className: "rounded-frame" },
   { name: "pill", value: "pill", className: "rounded-full" },
 ]
 
@@ -108,7 +134,7 @@ export function FoundationSections() {
         description="Nadpisy a čísla v Outfit, ostatní text v Inter. Čas a počet míst mají vlastní styly, protože jsou hlavním obsahem karty. Třídy typo-*."
       >
         <dl className="flex flex-col">
-          {TYPE_STYLES.map((style) => (
+          {[...TYPE_STYLES, ...LANDING_TYPE_STYLES].map((style) => (
             <div
               key={style.name}
               className="grid gap-2 border-b border-border py-3 sm:grid-cols-[12rem_1fr] sm:items-center"
