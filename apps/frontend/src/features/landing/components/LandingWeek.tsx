@@ -1,7 +1,10 @@
+import { Link } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 
+import { ROUTES } from "@/app/routes"
 import { DayTile } from "@/components/hobbyhub/landing/DayTile"
 import { WeekLayout } from "@/components/hobbyhub/landing/WeekLayout"
+import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
 import type { LandingDay } from "@/features/landing/api/landingSchemas"
@@ -20,7 +23,8 @@ type LandingWeekProps = {
 
 /**
  * The week from today: its days as buttons, the program of the picked one, and
- * an invitation to host an event on a day nobody does yet.
+ * an invitation to host an event on a day nobody does yet. It ends with the way
+ * to every event, whatever the day.
  */
 export function LandingWeek({ days, selected, onSelect, today }: LandingWeekProps) {
   const { t, i18n } = useTranslation()
@@ -39,31 +43,43 @@ export function LandingWeek({ days, selected, onSelect, today }: LandingWeekProp
   const hostDay = hostDayOf(days, selected)
 
   return (
-    <WeekLayout
-      label={t("landing.week.label")}
-      days={days.map((day) => (
-        <DayTile
-          key={day.date}
-          label={labelOf(day, "long")}
-          shortLabel={labelOf(day, "short")}
-          dayOfMonth={dateOfDay(day.date).getDate()}
-          note={noteOf(day)}
-          name={`${landingDate(dateOfDay(day.date), locale)}, ${noteOf(day)}`}
-          isEmpty={day.eventCount === 0}
-          isSelected={day === selected}
-          onSelect={() => onSelect(day)}
-        />
-      ))}
-      program={<DayProgram day={selected} />}
-      invitation={
-        <HostDay
-          day={hostDay}
-          dayName={dayNameOf(hostDay.date, today)}
-          // On a phone it would only stand between the program and the rest of
-          // the page, so there it shows for a day that has no program.
-          className={cn(selected.eventCount > 0 && "max-md:hidden")}
-        />
-      }
-    />
+    <>
+      <WeekLayout
+        label={t("landing.week.label")}
+        days={days.map((day) => (
+          <DayTile
+            key={day.date}
+            label={labelOf(day, "long")}
+            shortLabel={labelOf(day, "short")}
+            dayOfMonth={dateOfDay(day.date).getDate()}
+            note={noteOf(day)}
+            name={`${landingDate(dateOfDay(day.date), locale)}, ${noteOf(day)}`}
+            isEmpty={day.eventCount === 0}
+            isSelected={day === selected}
+            onSelect={() => onSelect(day)}
+          />
+        ))}
+        program={<DayProgram day={selected} />}
+        invitation={
+          <HostDay
+            day={hostDay}
+            dayName={dayNameOf(hostDay.date, today)}
+            // On a phone it would only stand between the program and the rest of
+            // the page, so there it shows for a day that has no program.
+            className={cn(selected.eventCount > 0 && "max-md:hidden")}
+          />
+        }
+      />
+      <div className="flex justify-center pt-6 md:pt-12">
+        <Button
+          asChild
+          variant="outline"
+          size="xl"
+          className="max-md:w-full"
+        >
+          <Link to={ROUTES.events}>{t("landing.week.showAll")}</Link>
+        </Button>
+      </div>
+    </>
   )
 }

@@ -115,6 +115,12 @@ describe("LandingContent", () => {
     )
   })
 
+  it("leads from the week to every event, whatever the day", async () => {
+    await render(aLanding())
+
+    expect(screen.getByRole("link", { name: "Zobrazit vše" })).toHaveAttribute("href", "/events")
+  })
+
   it("leaves Top akce out when there is nothing in it", async () => {
     await render(aLanding({ top: { status: "ok", events: [] } }))
 

@@ -2540,7 +2540,8 @@
       "missing_one": "Chybí {{count}} do počtu",
       "missing_other": "Chybí {{count}} do počtu",
       "nothing": "Zatím tu žádná akce s volným místem není.",
-      "organizer": "pořádá {{name}}"
+      "organizer": "pořádá {{name}}",
+      "showAll": "Zobrazit vše"
     }
   },
   "language": {

@@ -2500,7 +2500,8 @@
       "missing_one": "{{count}} more needed",
       "missing_other": "{{count}} more needed",
       "nothing": "No event with a free spot here yet.",
-      "organizer": "hosted by {{name}}"
+      "organizer": "hosted by {{name}}",
+      "showAll": "Show all"
     }
   },
   "language": {
