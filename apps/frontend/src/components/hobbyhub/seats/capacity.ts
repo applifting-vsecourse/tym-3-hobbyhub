@@ -42,7 +42,7 @@ export function capacityLabel(t: TFunction, capacity: Capacity) {
 export const PLENTY_OF_FREE_SEATS = 4
 
 /** A roster with more seats than this is summed up, not drawn seat by seat. */
-export const ROSTER_SUMMARY_ABOVE = 6
+export const ROSTER_SUMMARY_ABOVE = 4
 
 /** Seats still free up to the cap, the number an attendee cares about. */
 export function freeCount({ taken, max }: { taken: number; max: number }) {

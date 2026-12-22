@@ -8,8 +8,8 @@ import { LandingQuery } from './dto/landing.query';
 import { LandingResponseDto } from './dto/landing.response.dto';
 import { landingValidationPipe } from './landing-validation.pipe';
 
-// The rows of the landing page in one go, so an event shows in one row
-// only. Open to visitors; a signed-in person also gets the rows about them.
+// The whole landing page in one go. Open to visitors; a signed-in person gets
+// "near" around their home and their own state on the cards.
 @ApiTags('landing')
 @Controller('landing')
 @UsePipes(landingValidationPipe)
@@ -20,7 +20,7 @@ export class LandingController {
   @UseGuards(OptionalUserGuard)
   @ApiOperation({
     summary:
-      'The pre-filtered rows of events and groups for the landing page, in its order',
+      'The events of the landing page: the week day by day, the top ones and the ones nearby',
   })
   @ApiResponse({ status: 200, type: LandingResponseDto })
   @ApiResponse({ status: 400, description: 'City too long' })

@@ -28,7 +28,6 @@ type Fixture = {
   organizer: string;
   viewer: string;
   friend: string;
-  activityIds: string[];
   event: (
     override?: Partial<Prisma.EventUncheckedCreateInput>,
   ) => Promise<string>;
@@ -77,19 +76,15 @@ describeDb('landing rows', () => {
             order: Math.floor(Math.random() * 2_000_000_000),
           },
         });
-        const activityIds: string[] = [];
-        for (const name of ['Florbal', 'Šachy']) {
-          const activity = await tx.activity.create({
-            data: {
-              name: `${name} ${suffix}`,
-              icon: 'florbal',
-              categoryId: category.id,
-              defaultMinParticipants: 2,
-              defaultMaxParticipants: 10,
-            },
-          });
-          activityIds.push(activity.id);
-        }
+        const activity = await tx.activity.create({
+          data: {
+            name: `Florbal ${suffix}`,
+            icon: 'florbal',
+            categoryId: category.id,
+            defaultMinParticipants: 2,
+            defaultMaxParticipants: 10,
+          },
+        });
         let index = 0;
         const event = async (
           override: Partial<Prisma.EventUncheckedCreateInput> = {},
@@ -111,7 +106,7 @@ describeDb('landing rows', () => {
               locationCity: 'Praha',
               locationPostalCode: '11000',
               locationCountry: 'Česko',
-              activityId: activityIds[0],
+              activityId: activity.id,
               organizerId: organizer,
               ...override,
             },
@@ -140,7 +135,6 @@ describeDb('landing rows', () => {
           organizer,
           viewer,
           friend,
-          activityIds,
           event,
           seat,
         });
@@ -184,26 +178,6 @@ describeDb('landing rows', () => {
     });
   });
 
-  it('keeps "Last minute" to the events that start before the limit', async () => {
-    await withFixture(async ({ repository, event }) => {
-      const soon = await event({
-        startAt: new Date(NOW.getTime() + 3 * HOUR),
-        endAt: new Date(NOW.getTime() + 5 * HOUR),
-      });
-      const later = await event({
-        startAt: new Date(NOW.getTime() + 5 * HOUR),
-        endAt: new Date(NOW.getTime() + 7 * HOUR),
-      });
-
-      const ids = await row(repository, {
-        startsBefore: new Date(NOW.getTime() + 4 * HOUR),
-      });
-
-      expect(ids).toEqual([soon]);
-      expect(ids).not.toContain(later);
-    });
-  });
-
   it('narrows the public list to "Last minute"', async () => {
     await withFixture(async ({ repository, event }) => {
       const soon = await event({
@@ -239,77 +213,39 @@ describeDb('landing rows', () => {
     });
   });
 
-  it('finds liked events by the profile, the history and the groups', async () => {
-    await withFixture(
-      async ({
-        repository,
-        tx,
-        event,
-        seat,
+  it('counts the events of each day in Prague and names the first few', async () => {
+    await withFixture(async ({ repository, event, seat, viewer, friend }) => {
+      const at = (iso: string): { startAt: Date; endAt: Date } => ({
+        startAt: new Date(iso),
+        endAt: new Date(new Date(iso).getTime() + HOUR),
+      });
+      const evening = await event(at('2039-06-01T17:00:00Z'));
+      const noon = await event(at('2039-06-01T12:00:00Z'));
+      await event(at('2039-06-01T18:00:00Z'));
+      const full = await event({
+        ...at('2039-06-01T11:00:00Z'),
+        minParticipants: 1,
+        maxParticipants: 1,
+      });
+      await seat(full, friend);
+      await event({ ...at('2039-06-02T12:00:00Z'), organizerId: viewer });
+      // 23:30 on 2 June in UTC is already 3 June in Prague.
+      const pastMidnight = await event(at('2039-06-02T23:30:00Z'));
+      await event(at('2039-06-04T12:00:00Z'));
+
+      const days = await repository.getLandingDays(
+        NOW,
+        ['2039-06-01', '2039-06-02', '2039-06-03'],
+        2,
+        [],
         viewer,
-        organizer,
-        activityIds,
-      }) => {
-        const [florbal, sachy] = activityIds;
-        // Nothing liked yet.
-        const byInterest = await event({ activityId: florbal });
-        const otherOrganizer = (
-          await tx.user.create({
-            data: {
-              id: `other-${viewer}`,
-              name: `other ${viewer}`,
-              email: `other-${viewer}@example.com`,
-              emailVerified: true,
-              createdAt: NOW,
-              updatedAt: NOW,
-            },
-          })
-        ).id;
-        const byHistory = await event({
-          activityId: sachy,
-          organizerId: otherOrganizer,
-        });
-        expect(await row(repository, { likedBy: viewer }, viewer)).toEqual([]);
+      );
 
-        // A profile activity.
-        await tx.userActivity.create({
-          data: { userId: viewer, activityId: florbal },
-        });
-        expect(await row(repository, { likedBy: viewer }, viewer)).toEqual([
-          byInterest,
-        ]);
-
-        // A played event of that organizer: their other events are liked too.
-        const played = await event({
-          activityId: florbal,
-          organizerId: otherOrganizer,
-          startAt: new Date(NOW.getTime() - 48 * HOUR),
-          endAt: new Date(NOW.getTime() - 46 * HOUR),
-        });
-        await seat(played, viewer, ParticipationStatus.ATTENDED);
-        expect(await row(repository, { likedBy: viewer }, viewer)).toEqual([
-          byInterest,
-          byHistory,
-        ]);
-        expect(organizer).toBeDefined();
-      },
-    );
-  });
-
-  it('finds events a friend organizes or holds an approved seat on', async () => {
-    await withFixture(async ({ repository, event, seat, friend }) => {
-      const seated = await event();
-      await seat(seated, friend);
-      const waiting = await event();
-      await seat(waiting, friend, ParticipationStatus.WAITLISTED);
-      const organized = await event({ organizerId: friend });
-      await event();
-
-      expect(await row(repository, { attendedByAnyOf: [friend] })).toEqual([
-        seated,
-        organized,
+      expect(days).toEqual([
+        { date: '2039-06-01', eventCount: 3, eventIds: [noon, evening] },
+        { date: '2039-06-02', eventCount: 0, eventIds: [] },
+        { date: '2039-06-03', eventCount: 1, eventIds: [pastMidnight] },
       ]);
-      expect(await row(repository, { attendedByAnyOf: [] })).toEqual([]);
     });
   });
 
@@ -338,12 +274,11 @@ describeDb('landing rows', () => {
     });
   });
 
-  it("tells the viewer's own state and who of the friends goes", async () => {
+  it("tells the viewer's own state", async () => {
     await withFixture(
       async ({ repository, tx, event, seat, viewer, friend }) => {
         const joined = await event();
         await seat(joined, viewer);
-        await seat(joined, friend);
         const asked = await event({ organizerId: friend });
         await tx.participationRequest.create({
           data: { eventId: asked, userId: viewer, status: 'PENDING' },
@@ -357,17 +292,6 @@ describeDb('landing rows', () => {
           [joined]: 'JOINED',
           [asked]: 'PENDING',
         });
-        const attendees = await repository.getAttendees(
-          [joined, asked],
-          [friend],
-        );
-        expect(attendees).toEqual(
-          expect.arrayContaining([
-            { eventId: joined, userId: friend },
-            { eventId: asked, userId: friend },
-          ]),
-        );
-        expect(attendees).toHaveLength(2);
       },
     );
   });

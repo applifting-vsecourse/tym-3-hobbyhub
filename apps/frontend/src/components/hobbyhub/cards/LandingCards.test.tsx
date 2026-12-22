@@ -1,12 +1,10 @@
-import { act, render, screen } from "@testing-library/react"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { render, screen } from "@testing-library/react"
+import { describe, expect, it } from "vitest"
 
 import { CardSeats } from "@/components/hobbyhub/cards/CardFoot/CardSeats"
-import { CountdownCard, timeUntil } from "@/components/hobbyhub/cards/CountdownCard"
-import { FriendsGoing } from "@/components/hobbyhub/cards/FriendsGoing"
+import { ClockTime } from "@/components/hobbyhub/cards/ClockTime"
 import { OrganizerCard } from "@/components/hobbyhub/cards/OrganizerCard"
 import { TicketCard } from "@/components/hobbyhub/cards/TicketCard"
-import { TicketTime } from "@/components/hobbyhub/cards/TicketCard/TicketTime"
 import { FreeSeatsLabel } from "@/components/hobbyhub/seats/FreeSeatsLabel"
 
 const seats = { taken: 3, min: 4, max: 6 }
@@ -41,8 +39,17 @@ describe("FreeSeatsLabel", () => {
 
 describe("CardSeats", () => {
   it("draws a small roster seat by seat", () => {
-    render(<CardSeats {...seats} />)
-    expect(screen.getByRole("img").querySelectorAll("[data-slot=activity-avatar]")).toHaveLength(6)
+    render(
+      <CardSeats
+        taken={1}
+        min={2}
+        max={3}
+      />,
+    )
+    const roster = screen.getByRole("img")
+    expect(roster.querySelectorAll("[data-slot=activity-avatar]")).toHaveLength(1)
+    expect(roster.querySelectorAll("[data-slot=open-seat][data-state=missing]")).toHaveLength(1)
+    expect(roster.querySelectorAll("[data-slot=open-seat][data-state=free]")).toHaveLength(1)
   })
 
   it("sums up a big roster: who goes, then at most three open seats", () => {
@@ -56,24 +63,7 @@ describe("CardSeats", () => {
     const roster = screen.getByRole("img")
     expect(roster).toHaveAccessibleName("Obsazeno 9 z 20, chybí 3")
     expect(roster).toHaveTextContent("9")
-    expect(roster.querySelectorAll("[data-slot=activity-avatar]")).toHaveLength(3)
-  })
-})
-
-describe("FriendsGoing", () => {
-  it("names one, two, or the first and how many more", () => {
-    const anna = { name: "anna_k", photo: null }
-    const tomas = { name: "tomas.b", photo: null }
-    const mira = { name: "mira_z", photo: null }
-    const { rerender, container } = render(<FriendsGoing friends={[]} />)
-    expect(container).toBeEmptyDOMElement()
-
-    rerender(<FriendsGoing friends={[anna]} />)
-    expect(screen.getByText("anna_k jde")).toBeInTheDocument()
-    rerender(<FriendsGoing friends={[anna, tomas]} />)
-    expect(screen.getByText("anna_k a tomas.b jdou")).toBeInTheDocument()
-    rerender(<FriendsGoing friends={[anna, tomas, mira]} />)
-    expect(screen.getByText("anna_k a 2 další jdou")).toBeInTheDocument()
+    expect(roster.querySelectorAll("[data-slot=open-seat]")).toHaveLength(3)
   })
 })
 
@@ -115,75 +105,50 @@ describe("TicketCard", () => {
   })
 })
 
-describe("TicketTime", () => {
+describe("ClockTime", () => {
   it("keeps the clock big and puts AM or PM small under it", () => {
-    const { rerender } = render(<TicketTime time="5:00 PM" />)
-    expect(screen.getByText("5:00")).toHaveClass("typo-h3")
+    const { rerender } = render(
+      <ClockTime
+        time="5:00 PM"
+        className="typo-clock"
+      />,
+    )
+    expect(screen.getByText("5:00")).toHaveClass("typo-clock")
     expect(screen.getByText("PM")).toHaveClass("typo-caption")
 
-    rerender(<TicketTime time="17:00" />)
-    expect(screen.getByText("17:00")).toHaveClass("typo-h3")
+    rerender(
+      <ClockTime
+        time="17:00"
+        className="typo-clock"
+      />,
+    )
+    expect(screen.getByText("17:00")).toHaveClass("typo-clock")
   })
 })
 
 describe("OrganizerCard", () => {
-  it("shows the organizer's score only when it is given", () => {
-    const { rerender } = render(
-      <OrganizerCard
-        {...seats}
-        title="Okruh kolem Slap"
-        when="so 28. 11. · 9:00"
-        organizerName="pedal_petra"
-      />,
-    )
+  const props = {
+    ...seats,
+    title: "Okruh kolem Slap",
+    when: "so 28. 11. · 9:00",
+    organizerName: "pedal_petra",
+  }
+
+  it("shows who runs the event, when, and the free seats", () => {
+    render(<OrganizerCard {...props} />)
+    expect(screen.getByRole("heading", { name: "Okruh kolem Slap" })).toBeInTheDocument()
     expect(screen.getByText("pedal_petra")).toBeInTheDocument()
-    expect(screen.queryByRole("img", { name: /4,9/ })).not.toBeInTheDocument()
-
-    rerender(
-      <OrganizerCard
-        {...seats}
-        title="Okruh kolem Slap"
-        when="so 28. 11. · 9:00"
-        organizerName="pedal_petra"
-        organizerScore={{ average: 4.9, count: 44 }}
-      />,
-    )
-    expect(screen.getByRole("img", { name: /4,9/ })).toBeInTheDocument()
-  })
-})
-
-describe("CountdownCard", () => {
-  beforeEach(() => vi.useFakeTimers())
-  afterEach(() => vi.useRealTimers())
-
-  it("splits the time left into hours, minutes and seconds", () => {
-    const now = new Date("2026-11-19T15:00:00Z")
-    expect(timeUntil(new Date("2026-11-19T17:19:55Z"), now)).toMatchObject({
-      hours: 2,
-      minutes: 19,
-      seconds: 55,
-    })
-    expect(timeUntil(new Date("2026-11-19T14:00:00Z"), now).total).toBe(0)
+    expect(screen.getByText("so 28. 11. · 9:00")).toBeInTheDocument()
+    expect(screen.getByText("3 volná místa")).toBeInTheDocument()
   })
 
-  it("counts down every second", () => {
-    const now = new Date("2026-11-19T15:00:00Z")
-    vi.setSystemTime(now)
+  it("puts the viewer's own state in place of the free seats", () => {
     render(
-      <CountdownCard
-        {...seats}
-        title="Malá kopaná"
-        startAt={new Date("2026-11-19T15:20:05Z")}
-        now={now}
-        activityLabel="Fotbal"
-        place="Kobylisy"
+      <OrganizerCard
+        {...props}
+        viewerState="JOINED"
       />,
     )
-    expect(screen.getByText("20 min 05 s")).toBeInTheDocument()
-
-    act(() => {
-      vi.advanceTimersByTime(1000)
-    })
-    expect(screen.getByText("20 min 04 s")).toBeInTheDocument()
+    expect(screen.queryByText("3 volná místa")).not.toBeInTheDocument()
   })
 })

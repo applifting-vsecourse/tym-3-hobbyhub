@@ -17,6 +17,7 @@ import { PremiumRequiredError } from "@/features/event/api/createEvent"
 import type { EventFormInput } from "@/features/event/api/eventSchemas"
 import { EventForm } from "@/features/event/components/form/EventForm"
 import { useCreateEvent } from "@/features/event/hooks/useCreateEvent"
+import { newEventSearchSchema } from "@/features/event/lib/eventsSearch"
 import { PrivateEventOffer } from "@/features/premium/components/PrivateEventOffer"
 import { useIsPremium } from "@/features/premium/hooks/usePremium"
 import {
@@ -26,12 +27,14 @@ import {
 } from "@/features/premium/lib/premiumReturn"
 
 export const Route = createFileRoute("/_ProtectedPages/events/new")({
+  validateSearch: newEventSearchSchema,
   component: NewEventPage,
 })
 
 function NewEventPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const { date } = Route.useSearch()
   const activitiesQuery = useQuery(activitiesQueryOptions())
   const createEvent = useCreateEvent()
   // A private event is a premium feature. Without premium the form
@@ -121,6 +124,7 @@ function NewEventPage() {
           canBePrivate={isPremium}
           privateEventOffer={(props) => <PrivateEventOffer {...props} />}
           restoredDraft={restoredDraft}
+          startDate={date}
           backLink={
             <BackLink
               to={ROUTES.home}

@@ -1031,18 +1031,6 @@ export type LandingEventOrder = 'soonest' | 'top' | 'nearest';
 export type LandingEventSelection = {
   order: LandingEventOrder;
   limit: number;
-  /** Starts no later than this instant ("Last minute"). */
-  startsBefore?: Date;
-  /** First and last day (YYYY-MM-DD, `EVENT_LIST_TIME_ZONE`) of the start. */
-  dateFrom?: string;
-  dateTo?: string;
-  /**
-   * "Tvoje oblíbené aktivity": an activity of this person's profile, an
-   * activity or an organizer of an event they played, or one of their groups.
-   */
-  likedBy?: string;
-  /** Organized by one of these people, or one of them holds an approved seat. */
-  attendedByAnyOf?: string[];
   /** Within the radius of a point; an event without a position is left out. */
   around?: AroundFilter;
   /** In this city, ignoring case. */
@@ -1055,5 +1043,10 @@ export type ViewerEventState = 'JOINED' | 'PENDING';
 // A city with upcoming events, for the visitor's choice of "near".
 export type LandingCity = { city: string; eventCount: number };
 
-// Someone organizes the event or holds an approved seat on it.
-export type EventAttendee = { eventId: string; userId: string };
+// A day of the landing page's week (YYYY-MM-DD, `EVENT_LIST_TIME_ZONE`): how
+// many events a row could show on it, and the first few of them.
+export type LandingDayEvents = {
+  date: string;
+  eventCount: number;
+  eventIds: string[];
+};

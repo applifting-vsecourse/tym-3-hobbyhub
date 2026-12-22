@@ -22,7 +22,7 @@ import {
   CancelEventData,
   CreateEventData,
   Event,
-  EventAttendee,
+  EVENT_LIST_TIME_ZONE,
   EventAudience,
   EventChangeResult,
   EventDetail,
@@ -47,6 +47,7 @@ import {
   HiddenEventAudience,
   INVOLVED_PARTICIPATION_STATUSES,
   LandingCity,
+  LandingDayEvents,
   LandingEventSelection,
   MIN_STATS_PARTICIPANTS,
   NO_EVENT_FILTER,
@@ -226,7 +227,7 @@ const listCondition = (
 // a free seat left, and never what the viewer organizes.
 const landingBaseCondition = (
   now: Date,
-  selection: LandingEventSelection,
+  filter: Pick<EventListFilter, 'around' | 'dateFrom' | 'dateTo'>,
   hiddenOrganizerIds: string[],
   viewerId: string | undefined,
 ): Prisma.Sql[] => [
@@ -234,41 +235,11 @@ const landingBaseCondition = (
     activityIds: [],
     hiddenOrganizerIds,
     onlyWithFreeSpots: true,
-    dateFrom: selection.dateFrom,
-    dateTo: selection.dateTo,
-    around: selection.around,
+    ...filter,
   }),
   Prisma.sql`e."startAt" > ${now}`,
   ...(viewerId ? [notOrganizedBy([viewerId])] : []),
 ];
-
-// "Tvoje oblíbené aktivity": an activity of the person's profile, one of
-// their groups, or the activity or the organizer of an event they played.
-const likedByCondition = (userId: string, now: Date): Prisma.Sql =>
-  Prisma.sql`(
-    e."activityId" IN (SELECT ua."activityId" FROM "user_activity" ua WHERE ua."userId" = ${userId})
-    OR e."groupId" IN (SELECT m."groupId" FROM "group_membership" m WHERE m."userId" = ${userId})
-    OR EXISTS (
-      SELECT 1 FROM "participation" p
-      JOIN "event" played ON played."id" = p."eventId"
-      WHERE p."userId" = ${userId}
-        AND p."status" IN (${Prisma.join(LIST_TAKEN_STATUSES)})
-        AND played."endAt" <= ${now}
-        AND (played."activityId" = e."activityId" OR played."organizerId" = e."organizerId")
-    )
-  )`;
-
-// "Jdou tvoji přátelé": one of the people organizes the event or holds
-// an approved seat on it. Who may be counted is the caller's business.
-const attendedByCondition = (userIds: string[]): Prisma.Sql =>
-  Prisma.sql`(
-    e."organizerId" IN (${Prisma.join(userIds)})
-    OR EXISTS (SELECT 1 FROM "_EventCoOrganizers" c WHERE c."A" = e."id" AND c."B" IN (${Prisma.join(userIds)}))
-    OR EXISTS (
-      SELECT 1 FROM "participation" p
-      WHERE p."eventId" = e."id" AND p."status" = 'APPROVED' AND p."userId" IN (${Prisma.join(userIds)})
-    )
-  )`;
 
 // "Top akce": how full the event is and how the organizer is rated, with
 // the same weight. A rating counts from the public average only (three
@@ -1742,20 +1713,17 @@ export class EventRepository {
     hiddenOrganizerIds: string[],
     viewerId?: string,
   ): Promise<string[]> {
-    if (selection.attendedByAnyOf?.length === 0) return [];
     const where = allOf([
-      ...landingBaseCondition(now, selection, hiddenOrganizerIds, viewerId),
-      ...(selection.startsBefore
-        ? [Prisma.sql`e."startAt" <= ${selection.startsBefore}`]
-        : []),
+      ...landingBaseCondition(
+        now,
+        { around: selection.around },
+        hiddenOrganizerIds,
+        viewerId,
+      ),
       ...(selection.city
         ? [
             Prisma.sql`lower(trim(e."locationCity")) = lower(trim(${selection.city}))`,
           ]
-        : []),
-      ...(selection.likedBy ? [likedByCondition(selection.likedBy, now)] : []),
-      ...(selection.attendedByAnyOf
-        ? [attendedByCondition(selection.attendedByAnyOf)]
         : []),
     ]);
     // Topped events first, except in a row by distance.
@@ -1774,6 +1742,52 @@ export class EventRepository {
     return rows.map((row) => row.id);
   }
 
+  // The given days (in order, YYYY-MM-DD) with how many events start on each
+  // and the ids of the first `perDay`: topped first, then as they start. A day
+  // without events stays, with zero.
+  async getLandingDays(
+    now: Date,
+    days: string[],
+    perDay: number,
+    hiddenOrganizerIds: string[],
+    viewerId?: string,
+  ): Promise<LandingDayEvents[]> {
+    const where = allOf(
+      landingBaseCondition(
+        now,
+        { dateFrom: days[0], dateTo: days[days.length - 1] },
+        hiddenOrganizerIds,
+        viewerId,
+      ),
+    );
+    const day = Prisma.sql`to_char(e."startAt" AT TIME ZONE 'UTC' AT TIME ZONE ${EVENT_LIST_TIME_ZONE}, 'YYYY-MM-DD')`;
+    const rows = await this.prisma.$queryRaw<
+      { id: string; day: string; eventCount: number }[]
+    >`
+      SELECT "id", "day", "eventCount" FROM (
+        SELECT e."id",
+          ${day} AS "day",
+          count(*) OVER (PARTITION BY ${day})::int AS "eventCount",
+          row_number() OVER (
+            PARTITION BY ${day}
+            ORDER BY ${toppedFirstSql(now)}, e."startAt" ASC, e."id" ASC
+          ) AS "rank"
+        FROM "event" e
+        JOIN "activity" a ON a."id" = e."activityId"
+        WHERE ${where}
+      ) ranked
+      WHERE "rank" <= ${perDay}
+      ORDER BY "day", "rank"`;
+    return days.map((date) => {
+      const ofDay = rows.filter((row) => row.day === date);
+      return {
+        date,
+        eventCount: ofDay[0]?.eventCount ?? 0,
+        eventIds: ofDay.map((row) => row.id),
+      };
+    });
+  }
+
   // The cities with upcoming events a landing row could show, most
   // events first. Spelled as most of their events spell them.
   async getLandingCities(
@@ -1782,12 +1796,7 @@ export class EventRepository {
     limit: number,
   ): Promise<LandingCity[]> {
     const where = allOf([
-      ...landingBaseCondition(
-        now,
-        { order: 'soonest', limit },
-        hiddenOrganizerIds,
-        undefined,
-      ),
+      ...landingBaseCondition(now, {}, hiddenOrganizerIds, undefined),
       Prisma.sql`trim(coalesce(e."locationCity", '')) <> ''`,
     ]);
     const rows = await this.prisma.$queryRaw<
@@ -1837,65 +1846,6 @@ export class EventRepository {
         ({ eventId }) => [eventId, 'JOINED'] as [string, ViewerEventState],
       ),
     ]);
-  }
-
-  // Which of the people organize these events or hold an approved seat.
-  async getAttendees(
-    eventIds: string[],
-    userIds: string[],
-  ): Promise<EventAttendee[]> {
-    if (eventIds.length === 0 || userIds.length === 0) return [];
-    const [events, participations] = await Promise.all([
-      this.prisma.event.findMany({
-        where: { id: { in: eventIds } },
-        select: {
-          id: true,
-          organizerId: true,
-          coOrganizers: {
-            where: { id: { in: userIds } },
-            select: { id: true },
-          },
-        },
-      }),
-      this.prisma.participation.findMany({
-        where: {
-          eventId: { in: eventIds },
-          userId: { in: userIds },
-          status: ParticipationStatus.APPROVED,
-        },
-        select: { eventId: true, userId: true },
-      }),
-    ]);
-    const attendees = [
-      ...events.flatMap((event) => [
-        ...(userIds.includes(event.organizerId)
-          ? [{ eventId: event.id, userId: event.organizerId }]
-          : []),
-        ...event.coOrganizers.map((coOrganizer) => ({
-          eventId: event.id,
-          userId: coOrganizer.id,
-        })),
-      ]),
-      ...participations,
-    ];
-    // Someone both organizing and holding a seat counts once.
-    const seen = new Set<string>();
-    return attendees.filter(({ eventId, userId }) => {
-      const key = `${eventId}:${userId}`;
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
-  }
-
-  // The main organizer of each of the events.
-  async getOrganizerIds(eventIds: string[]): Promise<Map<string, string>> {
-    if (eventIds.length === 0) return new Map();
-    const events = await this.prisma.event.findMany({
-      where: { id: { in: eventIds } },
-      select: { id: true, organizerId: true },
-    });
-    return new Map(events.map((event) => [event.id, event.organizerId]));
   }
 
   /**

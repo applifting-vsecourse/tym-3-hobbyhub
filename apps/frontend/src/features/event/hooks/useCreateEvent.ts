@@ -13,7 +13,7 @@ export function useCreateEvent() {
     onSuccess: () =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: myEventsKeys.all() }),
-        // A new event may belong in a landing row.
+        // A new event may belong on the landing page.
         queryClient.invalidateQueries({ queryKey: landingKeys.all() }),
       ]),
   })

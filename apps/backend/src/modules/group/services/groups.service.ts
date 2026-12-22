@@ -23,7 +23,6 @@ import {
   NEARBY_GROUPS_LIMIT,
   NearbyGroups,
   SIMILAR_GROUPS_LIMIT,
-  TrendingGroup,
   UpdateGroupData,
 } from '@/modules/group/domain/group';
 import { GroupRepository } from '@/modules/group/repositories/group.repository';
@@ -410,35 +409,6 @@ export class GroupsService {
       viewer?.id,
       from,
       SIMILAR_GROUPS_LIMIT,
-      await this.blocks.hiddenFor(viewer?.id),
-    );
-  }
-
-  // "Skupiny pro tebe": groups of the person's activities they are not in.
-  async listGroupsForActivities(
-    user: Identity,
-    activityIds: string[],
-    limit: number,
-  ): Promise<Group[]> {
-    return this.groupRepository.listGroupsOfActivities(
-      user.id,
-      activityIds,
-      limit,
-      await this.blocks.hiddenFor(user.id),
-    );
-  }
-
-  // "Trendy skupiny": the most new members since `since`. A signed-in
-  // person does not get the groups they are already in.
-  async listTrendingGroups(
-    viewer: Identity | undefined,
-    since: Date,
-    limit: number,
-  ): Promise<TrendingGroup[]> {
-    return this.groupRepository.listTrendingGroups(
-      viewer?.id,
-      since,
-      limit,
       await this.blocks.hiddenFor(viewer?.id),
     );
   }
