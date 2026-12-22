@@ -2475,8 +2475,8 @@
       "host": "Nebo něco uspořádej sám →",
       "photoAlt": "Plážový volejbal v parku při západu slunce",
       "seeDay": "Podívat se na {{day}}",
-      "text": "V parku se hraje volejbal, v kavárně se rozkládají deskovky. Všude je ještě místo, i pro někoho, \nkdo přijde sám.",
-      "textShort": "Všude je ještě místo, i pro někoho, kdo přijde sám.",
+      "text": "Ať už hledáš spoluhráče pro sport, deskovky, nebo chceš zorganizovat svojí akci.",
+      "textShort": "Ať už hledáš spoluhráče pro sport, deskovky, nebo chceš zorganizovat svojí akci.",
       "title": "Co děláš"
     },
     "host": {
@@ -2522,7 +2522,7 @@
       "placeholder": "Název, místo nebo aktivita"
     },
     "seoDescription": "Najdi akci s volným místem kousek od tebe: fotbal, deskovky, výlety a další. Přidej se, zahraj si a najdi partu.",
-    "seoTitle": "Najdi akci, parta přijde sama",
+    "seoTitle": "Najdi a vytvářej akce",
     "top": {
       "text": "Plno lidí a skvěle hodnocený organizátor",
       "title": "Top akce"

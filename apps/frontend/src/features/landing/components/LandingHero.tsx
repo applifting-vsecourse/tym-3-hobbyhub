@@ -20,7 +20,6 @@ type LandingHeroProps = {
   today: string
 }
 
-/** "Co děláš ve čtvrtek?": the page's `h1`, asking about the day picked under it. */
 export function LandingHero({ days, selected, today }: LandingHeroProps) {
   const { t, i18n } = useTranslation()
   const now = useNow()
