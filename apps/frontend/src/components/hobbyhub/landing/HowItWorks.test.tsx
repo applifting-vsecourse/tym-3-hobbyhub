@@ -1,0 +1,23 @@
+import { screen, within } from "@testing-library/react"
+
+import { HowItWorks } from "@/components/hobbyhub/landing/HowItWorks"
+import { renderWithRouter } from "@/test/renderWithRouter"
+
+describe("HowItWorks", () => {
+  it("lists three steps, the event first and the crew last", async () => {
+    await renderWithRouter(<HowItWorks />)
+
+    const steps = within(screen.getByRole("list")).getAllByRole("listitem")
+
+    expect(steps).toHaveLength(3)
+    expect(
+      steps.map((step) => within(step).getByRole("heading", { level: 3 }).textContent),
+    ).toEqual(["Najdi akci", "Přidej se", "Zahraj si a najdi partu"])
+  })
+
+  it("leads to the events from inside the frame", async () => {
+    await renderWithRouter(<HowItWorks />)
+
+    expect(screen.getByRole("link", { name: "Najít akci" })).toHaveAttribute("href", "/events")
+  })
+})

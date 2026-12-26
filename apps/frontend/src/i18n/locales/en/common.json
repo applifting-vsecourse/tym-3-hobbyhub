@@ -1423,6 +1423,7 @@
       "unavailable": "The map isn't available right now.",
       "you": "Your location"
     },
+    "noUpcoming": "No upcoming events yet. Create one yourself and it will show up here.",
     "online": "Online",
     "personEvents": {
       "empty": {
@@ -2232,12 +2233,6 @@
       "link": "event link",
       "share": "Share"
     },
-    "countdown": {
-      "hours": "{{hours}} h {{minutes}} min {{seconds}} s",
-      "label": "Starts in",
-      "minutes": "{{minutes}} min {{seconds}} s",
-      "now": "Starting now"
-    },
     "counter": {
       "less": "{{label}}: less",
       "more": "{{label}}: more"
@@ -2319,12 +2314,6 @@
       "week": "This week",
       "weekend": "Weekend",
       "when": "When"
-    },
-    "friendsGoing": {
-      "many_one": "{{first}} and {{count}} other are going",
-      "many_other": "{{first}} and {{count}} others are going",
-      "one": "{{name}} is going",
-      "two": "{{first}} and {{second}} are going"
     },
     "joinRequest": {
       "approve": "Approve",
@@ -2489,8 +2478,49 @@
   },
   "landing": {
     "actions": {
-      "create": "Add an event",
       "find": "Find an event"
+    },
+    "days": {
+      "friday": {
+        "on": "on Friday",
+        "question": "Friday?",
+        "to": "Friday"
+      },
+      "monday": {
+        "on": "on Monday",
+        "question": "Monday?",
+        "to": "Monday"
+      },
+      "saturday": {
+        "on": "on Saturday",
+        "question": "Saturday?",
+        "to": "Saturday"
+      },
+      "sunday": {
+        "on": "on Sunday",
+        "question": "Sunday?",
+        "to": "Sunday"
+      },
+      "thursday": {
+        "on": "on Thursday",
+        "question": "Thursday?",
+        "to": "Thursday"
+      },
+      "today": {
+        "on": "today",
+        "question": "today?",
+        "to": "today"
+      },
+      "tuesday": {
+        "on": "on Tuesday",
+        "question": "Tuesday?",
+        "to": "Tuesday"
+      },
+      "wednesday": {
+        "on": "on Wednesday",
+        "question": "Wednesday?",
+        "to": "Wednesday"
+      }
     },
     "groups": {
       "browse": "Browse groups",
@@ -2499,11 +2529,18 @@
       "title": "Play regularly? Find a group"
     },
     "hero": {
-      "textCount_one": "Football, board games, trips: <count>{{count}}</count> event with a free spot right now. Join, play! – and keep playing with the people you clicked with.",
-      "textCount_other": "Football, board games, trips: <count>{{count}}</count> events with a free spot right now. Join, play! – and keep playing with the people you clicked with.",
-      "textPlain": "Football, board games, trips: find an event with a free spot. Join, play! – and keep playing with the people you clicked with.",
-      "titleFirst": "Short of a player?",
-      "titleSecond": "Or looking for a game?"
+      "host": "Or host something yourself →",
+      "photoAlt": "Beach volleyball in a park at sunset",
+      "seeDay": "See what's on {{day}}",
+      "text": "Whether you're looking for people to play sports or board games with, or want to organize an event of your own.",
+      "textShort": "Whether you're looking for people to play sports or board games with, or want to organize an event of your own.",
+      "title": "Plans for"
+    },
+    "host": {
+      "action": "Host an event {{onDay}}",
+      "text": "Add an event, say how many people you need and let the spots fill up. The date is already filled in.",
+      "title": "Nobody is hosting {{onDay}} yet. You start.",
+      "titleBusy": "Nothing for you {{onDay}}? You start."
     },
     "how": {
       "crew": {
@@ -2515,75 +2552,49 @@
         "text": "Football tonight, board games at the weekend. Free spots show right away.",
         "title": "Find an event"
       },
-      "intro": "Find an event with a free spot, join and play. The crew comes with it.",
+      "intro": "Find an event with a free spot, join and play.",
       "join": {
+        "badge": "You're going",
         "text": "One tap. The organizer confirms and the spot is yours.",
         "title": "Join in"
       },
       "title": "How it works"
     },
-    "rows": {
-      "empty": "There are no events with a free spot yet. Add your own: once one appears, you'll find it here.",
-      "friends": {
-        "text": "Where the people you know are heading",
-        "title": "Where your friends are heading"
-      },
-      "groupsForYou": {
-        "all": "All groups",
-        "text": "Crews around your activities that you're not in yet",
-        "title": "Groups for you"
-      },
-      "lastMinute": {
-        "all": "All last minute",
-        "text": "Starts within 4 hours",
-        "title": "Last minute"
-      },
-      "liked": {
-        "all": "Events of my activities",
-        "text": "From your activities, your groups and where you've played",
-        "title": "Your favourite activities"
-      },
-      "loadError": "Could not load the events",
-      "loading": "Loading events…",
-      "near": {
-        "all": "Events near you",
-        "city": "In {{city}}",
-        "cityLabel": "Events in",
-        "cityOption_one": "{{city}} · {{count}} event",
-        "cityOption_other": "{{city}} · {{count}} events",
-        "radius": "Within {{radiusKm}} km of home",
-        "title": "Near you"
-      },
-      "rowError": "This row could not be loaded.",
-      "today": {
-        "all": "All of today's events",
-        "text": "Still today",
-        "title": "Today"
-      },
-      "top": {
-        "text": "Lots of people and a highly rated organizer",
-        "title": "Top events"
-      },
-      "trendingGroups": {
-        "all": "All groups",
-        "recent_one": "+{{count}} new member this month",
-        "recent_other": "+{{count}} new members this month",
-        "text": "Most new members in 30 days",
-        "title": "Trending groups"
-      },
-      "weekend": {
-        "all": "The whole weekend",
-        "title": "This weekend"
-      }
+    "loadError": "Could not load the events",
+    "loading": "Loading events…",
+    "near": {
+      "all": "Events near you →",
+      "city": "In {{city}}",
+      "cityLabel": "Events in",
+      "cityOption_one": "{{city}} · {{count}} event",
+      "cityOption_other": "{{city}} · {{count}} events",
+      "empty": "No events with a free spot here yet. Once someone hosts one, it will show up here.",
+      "radius": "Within {{radiusKm}} km of home",
+      "title": "Near you"
     },
+    "rowError": "This row could not be loaded.",
     "search": {
       "label": "Search events",
       "placeholder": "Name, place or activity"
     },
     "seoDescription": "Find an event with a free spot near you: football, board games, trips and more. Join, play and find your crew.",
-    "seoTitle": "Find an event, the crew comes with it",
-    "upcoming": {
-      "empty": "No upcoming events yet. Create one yourself and it will show up here."
+    "seoTitle": "Find and create events",
+    "top": {
+      "text": "Lots of people and a highly rated organizer",
+      "title": "Top events"
+    },
+    "week": {
+      "all_one": "See {{count}} event →",
+      "all_other": "See all {{count}} events →",
+      "empty": "You start",
+      "events_one": "{{count}} event",
+      "events_other": "{{count}} events",
+      "label": "Events this week",
+      "missing_one": "{{count}} more needed",
+      "missing_other": "{{count}} more needed",
+      "nothing": "No event with a free spot here yet.",
+      "organizer": "hosted by {{name}}",
+      "showAll": "Show all"
     }
   },
   "language": {

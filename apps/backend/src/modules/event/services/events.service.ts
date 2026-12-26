@@ -10,7 +10,6 @@ import {
   CreateEventData,
   Event,
   EVENT_IMAGE_MAX_BYTES,
-  EventAttendee,
   EventChangeViolation,
   eventChangeViolations,
   EventDetail,
@@ -35,6 +34,7 @@ import {
   isInviteValid,
   isOrganizerOf,
   LandingCity,
+  LandingDayEvents,
   LandingEventSelection,
   moderationConcernsPeople,
   OrganizedEventFilter,
@@ -558,6 +558,22 @@ export class EventsService {
     );
   }
 
+  // The landing page's week day by day, by the same rules as its rows.
+  async getLandingDays(
+    days: string[],
+    perDay: number,
+    viewer?: Identity,
+    now: Date = new Date(),
+  ): Promise<LandingDayEvents[]> {
+    return this.eventRepository.getLandingDays(
+      now,
+      days,
+      perDay,
+      await this.blocks.hiddenFor(viewer?.id),
+      viewer?.id,
+    );
+  }
+
   // The cities a visitor may pick for "near", most events first.
   async getLandingCities(
     limit: number,
@@ -577,20 +593,6 @@ export class EventsService {
     userId: string,
   ): Promise<Map<string, ViewerEventState>> {
     return this.eventRepository.getViewerStates(eventIds, userId);
-  }
-
-  // Which of the people organize these events or hold a seat on them.
-  // Whose name may be shown is the caller's business.
-  getAttendees(
-    eventIds: string[],
-    userIds: string[],
-  ): Promise<EventAttendee[]> {
-    return this.eventRepository.getAttendees(eventIds, userIds);
-  }
-
-  // The main organizer of each event, for their score.
-  getOrganizerIds(eventIds: string[]): Promise<Map<string, string>> {
-    return this.eventRepository.getOrganizerIds(eventIds);
   }
 
   // Without the events of people blocked from the one asking.

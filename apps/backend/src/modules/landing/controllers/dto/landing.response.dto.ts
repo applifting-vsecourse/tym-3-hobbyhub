@@ -1,34 +1,19 @@
 import { LandingCity } from '@/modules/event/domain/event';
 import {
   Landing,
-  LANDING_ROW_KINDS,
+  LandingDay,
   LandingEvent,
-  LandingFriend,
-  LandingGroup,
-  LandingNear,
+  LandingPlace,
   LandingRow,
+  LandingWeek,
 } from '@/modules/landing/domain/landing';
 import { EventListItemResponseDto } from '@/shared/dto/event-list-item.response.dto';
-import { GroupResponseDto } from '@/shared/dto/group.response.dto';
-import { RatingScoreResponseDto } from '@/shared/dto/rating.response.dto';
 import { ApiProperty } from '@nestjs/swagger';
 
-// A friend who allowed friends to see their upcoming events: the public
-// profile only (visibility matrix).
-export class LandingFriendResponseDto {
-  @ApiProperty()
-  id!: string;
-
-  @ApiProperty({ description: 'The nickname, the one public name (ADR-0025)' })
-  name!: string;
-
-  @ApiProperty({ type: String, nullable: true })
-  image!: string | null;
-
-  static fromDomain(friend: LandingFriend): LandingFriendResponseDto {
-    return { id: friend.id, name: friend.name, image: friend.image };
-  }
-}
+const STATUS_PROPERTY = {
+  enum: ['ok', 'error'],
+  description: 'error: this part could not be loaded; the others are fine',
+};
 
 export class LandingEventResponseDto extends EventListItemResponseDto {
   @ApiProperty({
@@ -39,83 +24,78 @@ export class LandingEventResponseDto extends EventListItemResponseDto {
   })
   viewerState!: LandingEvent['viewerState'];
 
-  @ApiProperty({
-    type: [LandingFriendResponseDto],
-    description:
-      "The viewer's friends going who allow friends to see their upcoming events (ADR-0026); nobody else is counted",
-  })
-  friends!: LandingFriendResponseDto[];
-
-  @ApiProperty({
-    type: RatingScoreResponseDto,
-    nullable: true,
-    description:
-      'The organizer\'s public score on "Top akce", from three revealed ratings; null for a visitor',
-  })
-  organizerScore!: RatingScoreResponseDto | null;
-
   static fromLanding(event: LandingEvent): LandingEventResponseDto {
     return {
       ...EventListItemResponseDto.fromDomain(event),
       viewerState: event.viewerState,
-      friends: event.friends.map(LandingFriendResponseDto.fromDomain),
-      organizerScore: event.organizerScore
-        ? RatingScoreResponseDto.fromDomain(event.organizerScore)
-        : null,
     };
   }
 }
 
-export class LandingGroupResponseDto extends GroupResponseDto {
-  @ApiProperty({
-    type: Number,
-    nullable: true,
-    description:
-      'Members who joined in the last 30 days; "Trendy skupiny" only',
-  })
-  recentMemberCount!: number | null;
+export class LandingDayResponseDto {
+  @ApiProperty({ example: '2026-12-17', description: 'The day in Prague' })
+  date!: string;
 
-  static fromLanding(group: LandingGroup): LandingGroupResponseDto {
+  @ApiProperty({
+    description: "All the day's events with a free seat, not just the named",
+  })
+  eventCount!: number;
+
+  @ApiProperty({
+    type: [LandingEventResponseDto],
+    description: 'The first few of them',
+  })
+  events!: LandingEventResponseDto[];
+
+  static fromDomain(day: LandingDay): LandingDayResponseDto {
     return {
-      ...GroupResponseDto.fromDomain(group),
-      recentMemberCount: group.recentMemberCount,
+      date: day.date,
+      eventCount: day.eventCount,
+      events: day.events.map(LandingEventResponseDto.fromLanding),
+    };
+  }
+}
+
+export class LandingWeekResponseDto {
+  @ApiProperty(STATUS_PROPERTY)
+  status!: LandingWeek['status'];
+
+  @ApiProperty({
+    type: [LandingDayResponseDto],
+    description: 'Today and the six days after it, a day without events too',
+  })
+  days!: LandingDayResponseDto[];
+
+  static fromDomain(week: LandingWeek): LandingWeekResponseDto {
+    return {
+      status: week.status,
+      days: week.days.map(LandingDayResponseDto.fromDomain),
     };
   }
 }
 
 export class LandingRowResponseDto {
-  @ApiProperty({ enum: LANDING_ROW_KINDS })
-  kind!: LandingRow['kind'];
-
-  @ApiProperty({
-    enum: ['ok', 'error'],
-    description: 'error: the row could not be loaded; the others are fine',
-  })
+  @ApiProperty(STATUS_PROPERTY)
   status!: LandingRow['status'];
 
   @ApiProperty({ type: [LandingEventResponseDto] })
   events!: LandingEventResponseDto[];
 
-  @ApiProperty({ type: [LandingGroupResponseDto] })
-  groups!: LandingGroupResponseDto[];
-
   static fromDomain(row: LandingRow): LandingRowResponseDto {
     return {
-      kind: row.kind,
       status: row.status,
       events: row.events.map(LandingEventResponseDto.fromLanding),
-      groups: row.groups.map(LandingGroupResponseDto.fromLanding),
     };
   }
 }
 
-export class LandingNearResponseDto {
+export class LandingPlaceResponseDto {
   @ApiProperty({
     enum: ['radius', 'city'],
     description:
       'radius: around the home within the travel radius; city: in the city below',
   })
-  mode!: LandingNear['mode'];
+  mode!: LandingPlace['mode'];
 
   @ApiProperty({ type: Number, nullable: true })
   radiusKm!: number | null;
@@ -136,23 +116,28 @@ export class LandingNearResponseDto {
   @ApiProperty({ type: Number, nullable: true })
   longitude!: number | null;
 
-  static fromDomain(near: LandingNear): LandingNearResponseDto {
-    return near.mode === 'radius'
+  static fromDomain(place: LandingPlace): LandingPlaceResponseDto {
+    return place.mode === 'radius'
       ? {
           mode: 'radius',
-          radiusKm: near.radiusKm,
-          city: near.city,
-          latitude: near.latitude,
-          longitude: near.longitude,
+          radiusKm: place.radiusKm,
+          city: place.city,
+          latitude: place.latitude,
+          longitude: place.longitude,
         }
       : {
           mode: 'city',
           radiusKm: null,
-          city: near.city,
+          city: place.city,
           latitude: null,
           longitude: null,
         };
   }
+}
+
+export class LandingNearResponseDto extends LandingRowResponseDto {
+  @ApiProperty({ type: LandingPlaceResponseDto })
+  place!: LandingPlaceResponseDto;
 }
 
 export class LandingCityResponseDto {
@@ -168,14 +153,20 @@ export class LandingCityResponseDto {
 }
 
 export class LandingResponseDto {
-  @ApiProperty({
-    type: [LandingRowResponseDto],
-    description:
-      'In the order of the page; a row with nothing to show is left out',
-  })
-  rows!: LandingRowResponseDto[];
+  @ApiProperty({ type: LandingWeekResponseDto })
+  week!: LandingWeekResponseDto;
 
-  @ApiProperty({ type: LandingNearResponseDto, nullable: true })
+  @ApiProperty({
+    type: LandingRowResponseDto,
+    description: '"Top akce": the fullest, with the best rated organizers',
+  })
+  top!: LandingRowResponseDto;
+
+  @ApiProperty({
+    type: LandingNearResponseDto,
+    nullable: true,
+    description: '"Ve tvém okolí"; null when there is no city to look in',
+  })
   near!: LandingNearResponseDto | null;
 
   @ApiProperty({
@@ -185,21 +176,15 @@ export class LandingResponseDto {
   })
   cities!: LandingCityResponseDto[];
 
-  @ApiProperty({
-    type: [String],
-    description:
-      "The viewer's own profile activities, for the link of their row; empty for a visitor",
-  })
-  interestActivityIds!: string[];
-
   static fromDomain(landing: Landing): LandingResponseDto {
     return {
-      rows: landing.rows.map(LandingRowResponseDto.fromDomain),
-      near: landing.near
-        ? LandingNearResponseDto.fromDomain(landing.near)
-        : null,
+      week: LandingWeekResponseDto.fromDomain(landing.week),
+      top: LandingRowResponseDto.fromDomain(landing.top),
+      near: landing.near && {
+        ...LandingRowResponseDto.fromDomain(landing.near),
+        place: LandingPlaceResponseDto.fromDomain(landing.near.place),
+      },
       cities: landing.cities.map(LandingCityResponseDto.fromDomain),
-      interestActivityIds: landing.interestActivityIds,
     };
   }
 }

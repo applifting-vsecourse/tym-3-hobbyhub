@@ -41,7 +41,7 @@ type RosterSeatsProps = {
   maxVisible?: number
   /** Seats pop in one after another on first render. Off by default: rosters in lists must not replay it. */
   isAnimated?: boolean
-  /** The missing seats breathe (with `isAnimated`, once the roster has filled in): the hero and the landing page invitations. */
+  /** The missing seats breathe (with `isAnimated`, once the roster has filled in): the hero. */
   isInviting?: boolean
   className?: string
 }

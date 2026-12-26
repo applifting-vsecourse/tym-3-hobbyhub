@@ -6,6 +6,7 @@ import { ROUTES } from "@/app/routes"
 import { Header } from "@/components/Header/Header"
 import { HeaderNav } from "@/components/Header/HeaderNav"
 import { BottomNav } from "@/components/hobbyhub/navigation/BottomNav"
+import { PhotoHeader } from "@/components/hobbyhub/navigation/PhotoHeader"
 import { Button } from "@/components/ui/button"
 import { navSectionForPath } from "@/lib/navigation"
 import { cn } from "@/lib/utils"
@@ -21,7 +22,9 @@ type AppShellProps = {
   className?: string
   /** Classes of the outermost element, for a page that must be exactly one screen tall. */
   shellClassName?: string
-  /** Location search in the header on discovery pages (landing only for now). */
+  /** The page opens with a photo and the header lies on it (the landing page). */
+  isHeaderOnPhoto?: boolean
+  /** The event search in the header on a photo; the other header has no room for it. */
   search?: ReactNode
   /** The page's footer, under `<main>` and above the BottomNav (the landing page). */
   footer?: ReactNode
@@ -36,12 +39,26 @@ type AppShellProps = {
  * it composes the auth menu, the messages and the notifications, and a
  * feature may not import another one.
  */
-export function AppShell({ children, className, shellClassName, search, footer }: AppShellProps) {
+export function AppShell({
+  children,
+  className,
+  shellClassName,
+  isHeaderOnPhoto = false,
+  search,
+  footer,
+}: AppShellProps) {
   const { t } = useTranslation()
   const { user } = useSession()
   const pathname = useLocation({ select: (location) => location.pathname })
   const active = navSectionForPath(pathname)
   const isSignedIn = user !== null
+  const notifications = isSignedIn ? (
+    <>
+      {/* Messages: the header's icon on a phone, the floating button from `md`. */}
+      <ChatHeaderLink />
+      <NotificationBell />
+    </>
+  ) : null
   const bottomNavRef = useRef<HTMLDivElement>(null)
 
   // Action bars fixed to the bottom of a phone screen (form submits) sit above
@@ -66,43 +83,49 @@ export function AppShell({ children, className, shellClassName, search, footer }
   }, [])
 
   return (
-    <div className={cn("flex min-h-svh flex-col", shellClassName)}>
+    <div className={cn("relative flex min-h-svh flex-col", shellClassName)}>
       <a
         href="#main-content"
         className="sr-only z-50 rounded-md bg-primary px-4 py-3 typo-label text-primary-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus-visible:ring-[3px] focus-visible:ring-ring"
       >
         {t("hobbyhub.nav.skipToContent")}
       </a>
-      <Header
-        search={search}
-        nav={
-          <HeaderNav
-            active={active}
-            isSignedIn={isSignedIn}
-          />
-        }
-        actions={
-          // A visitor is sent to sign in and comes back to the form.
-          <Button
-            asChild
-            size="sm"
-            variant="outline"
-            className="max-md:hidden"
-          >
-            <Link to={ROUTES.newEvent}>{t("hobbyhub.nav.add")}</Link>
-          </Button>
-        }
-        notifications={
-          isSignedIn ? (
-            <>
-              {/* Messages: the header's icon on a phone, the floating button from `md`. */}
-              <ChatHeaderLink />
-              <NotificationBell />
-            </>
-          ) : null
-        }
-        userMenu={<HeaderMenu />}
-      />
+      {isHeaderOnPhoto ? (
+        <PhotoHeader
+          search={search}
+          nav={
+            <HeaderNav
+              active={active}
+              isSignedIn={isSignedIn}
+              size="lg"
+            />
+          }
+          notifications={notifications}
+          userMenu={<HeaderMenu signInLook="link" />}
+        />
+      ) : (
+        <Header
+          nav={
+            <HeaderNav
+              active={active}
+              isSignedIn={isSignedIn}
+            />
+          }
+          actions={
+            // A visitor is sent to sign in and comes back to the form.
+            <Button
+              asChild
+              size="sm"
+              variant="outline"
+              className="max-md:hidden"
+            >
+              <Link to={ROUTES.newEvent}>{t("hobbyhub.nav.add")}</Link>
+            </Button>
+          }
+          notifications={notifications}
+          userMenu={<HeaderMenu />}
+        />
+      )}
       <main
         id="main-content"
         tabIndex={-1}

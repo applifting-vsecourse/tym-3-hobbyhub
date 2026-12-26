@@ -5,11 +5,9 @@ import florbalPhoto from "@/assets/event-photos/florbal.jpg"
 import volejbalPhoto from "@/assets/event-photos/volejbal.jpg"
 import vyletPhoto from "@/assets/event-photos/vylet.jpg"
 import { AdminTable } from "@/components/hobbyhub/AdminTable"
-import { CountdownCard } from "@/components/hobbyhub/cards/CountdownCard"
 import { EventCard } from "@/components/hobbyhub/cards/EventCard"
 import { EventDetailCard } from "@/components/hobbyhub/cards/EventDetailCard"
 import { EventPhoto } from "@/components/hobbyhub/cards/EventPhoto"
-import { FriendsGoing } from "@/components/hobbyhub/cards/FriendsGoing"
 import { GroupRow } from "@/components/hobbyhub/cards/GroupRow"
 import { JoinRequestCard } from "@/components/hobbyhub/cards/JoinRequestCard"
 import { OrganizerCard } from "@/components/hobbyhub/cards/OrganizerCard"
@@ -39,6 +37,7 @@ import { Button } from "@/components/ui/button"
 import { AddressSearchExample } from "@/features/design-system/components/DomainSections/AddressSearchExample"
 import { BottomNavExample } from "@/features/design-system/components/DomainSections/BottomNavExample"
 import { CookieBannerSection } from "@/features/design-system/components/DomainSections/CookieBannerSection"
+import { LandingSection } from "@/features/design-system/components/DomainSections/LandingSection"
 import { RatingInputDemo } from "@/features/design-system/components/DomainSections/RatingInputDemo"
 import { Example } from "@/features/design-system/components/Example"
 import { ShareEventDemo } from "@/features/design-system/components/ShareEventDemo"
@@ -66,9 +65,6 @@ const LOADER_VARIANTS: { variant: LoaderVariant; usage: string }[] = [
 ]
 
 const notify = (message: string) => () => toast(message)
-
-// Two hours from when the page was opened, so the countdown runs.
-const COUNTDOWN_DEMO_START = new Date(Date.now() + 2 * 60 * 60 * 1000)
 
 export function DomainSections() {
   return (
@@ -192,8 +188,8 @@ export function DomainSections() {
             />
           </div>
         </Example>
-        <Example label="Karty úvodní stránky: Vstupenka, Odpočet, Organizátor">
-          <div className="grid w-full gap-4 md:grid-cols-3">
+        <Example label="Karty úvodní stránky: Vstupenka, Organizátor">
+          <div className="grid w-full gap-4 md:grid-cols-2">
             <TicketCard
               title="Středeční florbal Letná"
               day="st 25. 11."
@@ -203,24 +199,12 @@ export function DomainSections() {
               taken={10}
               min={10}
               max={14}
-              friends={[{ name: "tomas.b", photo: null }]}
               viewerState="PENDING"
-            />
-            <CountdownCard
-              title="Malá kopaná na umělce"
-              startAt={COUNTDOWN_DEMO_START}
-              activity="fotbal"
-              activityLabel="Fotbal"
-              place="Kobylisy, Praha 8"
-              taken={3}
-              min={4}
-              max={4}
             />
             <OrganizerCard
               title="Okruh kolem Slap, 70 km"
               when="so 28. 11. · 9:00"
               organizerName="pedal_petra"
-              organizerScore={{ average: 4.9, count: 44 }}
               activity="cyklistika"
               taken={7}
               min={6}
@@ -229,7 +213,7 @@ export function DomainSections() {
             />
           </div>
         </Example>
-        <Example label="Volná místa, souhrn velké soupisky a přátelé">
+        <Example label="Volná místa a souhrn velké soupisky">
           <div className="flex w-full flex-col gap-3">
             <div className="flex flex-wrap items-center gap-6">
               <FreeSeatsLabel
@@ -249,12 +233,6 @@ export function DomainSections() {
               taken={9}
               min={12}
               max={20}
-            />
-            <FriendsGoing
-              friends={[
-                { name: "anna_k", photo: null },
-                { name: "tomas.b", photo: null },
-              ]}
             />
           </div>
         </Example>
@@ -537,6 +515,8 @@ export function DomainSections() {
       >
         <BottomNavExample />
       </ShowcaseSection>
+
+      <LandingSection />
 
       <CookieBannerSection />
 

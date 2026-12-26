@@ -1,5 +1,9 @@
 import { PrismaClient } from '@/generated/prisma/client';
-import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import {
+  Injectable,
+  OnApplicationShutdown,
+  OnModuleInit,
+} from '@nestjs/common';
 import { PrismaPg } from '@prisma/adapter-pg';
 
 // Prisma 7 connects through a driver adapter rather than a `url` in the schema,
@@ -8,7 +12,7 @@ import { PrismaPg } from '@prisma/adapter-pg';
 @Injectable()
 export class PrismaService
   extends PrismaClient
-  implements OnModuleInit, OnModuleDestroy
+  implements OnModuleInit, OnApplicationShutdown
 {
   constructor() {
     super({
@@ -20,7 +24,9 @@ export class PrismaService
     await this.$connect();
   }
 
-  async onModuleDestroy(): Promise<void> {
+  // The last step of a stop, not `onModuleDestroy`: until then the requests in
+  // flight and the e-mail being sent still need the database.
+  async onApplicationShutdown(): Promise<void> {
     await this.$disconnect();
   }
 }

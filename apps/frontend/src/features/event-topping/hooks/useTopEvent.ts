@@ -9,7 +9,7 @@ import { topEvent } from "@/features/event-topping/api/eventToppingRequests"
 
 /**
  * Tops the event. Every list may now put it first and mark it as paid
- * promotion, so the events, the landing rows, Moje akce and the toppings
+ * promotion, so the events, the landing page, Moje akce and the toppings
  * refresh.
  */
 export function useTopEvent(eventId: string) {

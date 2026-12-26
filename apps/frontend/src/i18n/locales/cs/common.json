@@ -1442,6 +1442,7 @@
       "unavailable": "Mapu teď nemůžeme zobrazit.",
       "you": "Tvoje poloha"
     },
+    "noUpcoming": "Zatím tu žádné nadcházející akce nejsou. Vypište akci sami, až se objeví, najdete ji tady.",
     "online": "Online",
     "personEvents": {
       "empty": {
@@ -2267,12 +2268,6 @@
       "link": "odkaz na akci",
       "share": "Sdílet"
     },
-    "countdown": {
-      "hours": "{{hours}} h {{minutes}} min {{seconds}} s",
-      "label": "Začíná za",
-      "minutes": "{{minutes}} min {{seconds}} s",
-      "now": "Právě začíná"
-    },
     "counter": {
       "less": "{{label}}: méně",
       "more": "{{label}}: více"
@@ -2356,13 +2351,6 @@
       "week": "Tento týden",
       "weekend": "Víkend",
       "when": "Kdy"
-    },
-    "friendsGoing": {
-      "many_few": "{{first}} a {{count}} další jdou",
-      "many_one": "{{first}} a {{count}} další jdou",
-      "many_other": "{{first}} a {{count}} dalších jde",
-      "one": "{{name}} jde",
-      "two": "{{first}} a {{second}} jdou"
     },
     "joinRequest": {
       "approve": "Schválit",
@@ -2528,8 +2516,49 @@
   },
   "landing": {
     "actions": {
-      "create": "Přidat akci",
       "find": "Najít akci"
+    },
+    "days": {
+      "friday": {
+        "on": "v pátek",
+        "question": "v pátek?",
+        "to": "pátek"
+      },
+      "monday": {
+        "on": "v pondělí",
+        "question": "v pondělí?",
+        "to": "pondělí"
+      },
+      "saturday": {
+        "on": "v sobotu",
+        "question": "v sobotu?",
+        "to": "sobotu"
+      },
+      "sunday": {
+        "on": "v neděli",
+        "question": "v neděli?",
+        "to": "neděli"
+      },
+      "thursday": {
+        "on": "ve čtvrtek",
+        "question": "ve čtvrtek?",
+        "to": "čtvrtek"
+      },
+      "today": {
+        "on": "dnes",
+        "question": "dnes?",
+        "to": "dnešek"
+      },
+      "tuesday": {
+        "on": "v úterý",
+        "question": "v úterý?",
+        "to": "úterý"
+      },
+      "wednesday": {
+        "on": "ve středu",
+        "question": "ve středu?",
+        "to": "středu"
+      }
     },
     "groups": {
       "browse": "Prohlédnout skupiny",
@@ -2538,12 +2567,18 @@
       "title": "Hraješ pravidelně? Najdi si skupinu"
     },
     "hero": {
-      "textCount_few": "Fotbal, deskovky, výlety: právě jsou vypsané <count>{{count}}</count> akce s volným místem. Přidej se, zahraj si! – a s lidmi, se kterými ti to sedlo, hraj i příště.",
-      "textCount_one": "Fotbal, deskovky, výlety: právě je vypsaná <count>{{count}}</count> akce s volným místem. Přidej se, zahraj si! – a s lidmi, se kterými ti to sedlo, hraj i příště.",
-      "textCount_other": "Fotbal, deskovky, výlety: právě je vypsaných <count>{{count}}</count> akcí s volným místem. Přidej se, zahraj si! – a s lidmi, se kterými ti to sedlo, hraj i příště.",
-      "textPlain": "Fotbal, deskovky, výlety: najdi akci s volným místem. Přidej se, zahraj si! – a s lidmi, se kterými ti to sedlo, hraj i příště.",
-      "titleFirst": "Chybí ti hráč?",
-      "titleSecond": "Nebo hledáš, kde si zahrát?"
+      "host": "Nebo něco uspořádej sám →",
+      "photoAlt": "Plážový volejbal v parku při západu slunce",
+      "seeDay": "Podívat se na {{day}}",
+      "text": "Ať už hledáš spoluhráče pro sport, deskovky, nebo chceš zorganizovat svojí akci.",
+      "textShort": "Ať už hledáš spoluhráče pro sport, deskovky, nebo chceš zorganizovat svojí akci.",
+      "title": "Co děláš"
+    },
+    "host": {
+      "action": "Vypsat akci na {{toDay}}",
+      "text": "Vypiš akci, řekni, kolik lidí potřebuješ, a nech místa zaplnit. Datum už máš předvyplněné.",
+      "title": "{{onDayCapitalized}} zatím nikdo nezve. Začni ty.",
+      "titleBusy": "{{onDayCapitalized}} ti nic nesedí? Začni ty."
     },
     "how": {
       "crew": {
@@ -2555,77 +2590,53 @@
         "text": "Fotbal dnes večer, deskovky o víkendu. Volná místa vidíš hned.",
         "title": "Najdi akci"
       },
-      "intro": "Najdeš akci, kde je volné místo, přidáš se a zahraješ si. Parta pak přijde sama.",
+      "intro": "Najdeš akci, kde je volné místo, přidáš se a zahraješ si.",
       "join": {
+        "badge": "Jdeš",
         "text": "Jedno klepnutí. Organizátor potvrdí a místo je tvoje.",
         "title": "Přidej se"
       },
       "title": "Jak to funguje"
     },
-    "rows": {
-      "empty": "Zatím tu žádné akce s volným místem nejsou. Přidej vlastní akci: jakmile se objeví, najdeš ji tady.",
-      "friends": {
-        "text": "Kam míří lidé, se kterými se znáš",
-        "title": "Kam se chystají tvoji přátelé"
-      },
-      "groupsForYou": {
-        "all": "Všechny skupiny",
-        "text": "Parta kolem tvých aktivit, kde ještě nejsi",
-        "title": "Skupiny pro tebe"
-      },
-      "lastMinute": {
-        "all": "Všechny last minute",
-        "text": "Začíná do 4 hodin",
-        "title": "Last minute"
-      },
-      "liked": {
-        "all": "Akce mých aktivit",
-        "text": "Podle tvých aktivit, skupin a akcí, které máš za sebou",
-        "title": "Tvoje oblíbené aktivity"
-      },
-      "loadError": "Akce se nepodařilo načíst",
-      "loading": "Načítáme akce…",
-      "near": {
-        "all": "Akce v okolí",
-        "city": "Ve městě {{city}}",
-        "cityLabel": "Akce ve městě",
-        "cityOption_few": "{{city}} · {{count}} akce",
-        "cityOption_one": "{{city}} · {{count}} akce",
-        "cityOption_other": "{{city}} · {{count}} akcí",
-        "radius": "Do {{radiusKm}} km od domova",
-        "title": "Ve tvém okolí"
-      },
-      "rowError": "Tuhle řadu se nepodařilo načíst.",
-      "today": {
-        "all": "Všechny dnešní akce",
-        "text": "Ještě dnes",
-        "title": "Dnes"
-      },
-      "top": {
-        "text": "Plno lidí a skvěle hodnocený organizátor",
-        "title": "Top akce"
-      },
-      "trendingGroups": {
-        "all": "Všechny skupiny",
-        "recent_few": "+{{count}} noví členové za měsíc",
-        "recent_one": "+{{count}} nový člen za měsíc",
-        "recent_other": "+{{count}} nových členů za měsíc",
-        "text": "Nejvíc nových členů za 30 dní",
-        "title": "Trendy skupiny"
-      },
-      "weekend": {
-        "all": "Celý víkend",
-        "title": "Tento víkend"
-      }
+    "loadError": "Akce se nepodařilo načíst",
+    "loading": "Načítáme akce…",
+    "near": {
+      "all": "Akce v okolí →",
+      "city": "Ve městě {{city}}",
+      "cityLabel": "Akce ve městě",
+      "cityOption_few": "{{city}} · {{count}} akce",
+      "cityOption_one": "{{city}} · {{count}} akce",
+      "cityOption_other": "{{city}} · {{count}} akcí",
+      "empty": "Zatím tu žádná akce s volným místem není. Jakmile ji někdo vypíše, objeví se tady.",
+      "radius": "Do {{radiusKm}} km od domova",
+      "title": "Ve tvém okolí"
     },
+    "rowError": "Tuhle řadu se nepodařilo načíst.",
     "search": {
       "label": "Hledat akce",
       "placeholder": "Název, místo nebo aktivita"
     },
     "seoDescription": "Najdi akci s volným místem kousek od tebe: fotbal, deskovky, výlety a další. Přidej se, zahraj si a najdi partu.",
-    "seoTitle": "Najdi akci, parta přijde sama",
-    "upcoming": {
-      "empty": "Zatím tu žádné nadcházející akce nejsou. Vypište akci sami, až se objeví, najdete ji tady."
+    "seoTitle": "Najdi a vytvářej akce",
+    "top": {
+      "text": "Plno lidí a skvěle hodnocený organizátor",
+      "title": "Top akce"
+    },
+    "week": {
+      "all_few": "Zobrazit všechny {{count}} akce →",
+      "all_one": "Zobrazit {{count}} akci →",
+      "all_other": "Zobrazit všech {{count}} akcí →",
+      "empty": "Začni ty",
+      "events_few": "{{count}} akce",
+      "events_one": "{{count}} akce",
+      "events_other": "{{count}} akcí",
+      "label": "Akce tento týden",
+      "missing_few": "Chybí {{count}} do počtu",
+      "missing_one": "Chybí {{count}} do počtu",
+      "missing_other": "Chybí {{count}} do počtu",
+      "nothing": "Zatím tu žádná akce s volným místem není.",
+      "organizer": "pořádá {{name}}",
+      "showAll": "Zobrazit vše"
     }
   },
   "language": {

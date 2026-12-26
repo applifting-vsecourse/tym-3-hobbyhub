@@ -6,6 +6,7 @@ import {
   eventsSearchSchema,
   filtersFromSearch,
   hasFilters,
+  newEventSearchSchema,
   nonEmpty,
   searchWithFilters,
 } from "@/features/event/lib/eventsSearch"
@@ -146,7 +147,7 @@ describe("filtersFromSearch", () => {
     })
   })
 
-  it('reads "Last minute" from the landing page\'s link, and writes it back', () => {
+  it('reads "Last minute" from the address, and writes it back', () => {
     expect(filtersFromSearch({ soon: true }).filters.lastMinute).toBe(true)
     expect(eventsListSearchSchema.parse({ soon: "true" }).soon).toBe(true)
     expect(eventsListSearchSchema.parse({ soon: "maybe" }).soon).toBeUndefined()
@@ -351,5 +352,14 @@ describe("the private-only filter", () => {
 
   it("counts as a filter, so an empty list says nothing matches", () => {
     expect(hasFilters({ ...filtersFromSearch({}).filters, onlyPrivate: true })).toBe(true)
+  })
+})
+
+describe("newEventSearchSchema", () => {
+  it("keeps a real day and drops anything else", () => {
+    expect(newEventSearchSchema.parse({ date: "2026-12-18" })).toEqual({ date: "2026-12-18" })
+    expect(newEventSearchSchema.parse({ date: "2026-02-31" }).date).toBeUndefined()
+    expect(newEventSearchSchema.parse({ date: "zítra" }).date).toBeUndefined()
+    expect(newEventSearchSchema.parse({})).toEqual({})
   })
 })

@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 
-import { LanguageChoice } from "@/components/LanguageChoice"
+import { LanguageChoice } from "@/components/hobbyhub/navigation/LanguageChoice"
 
 import { useSaveLanguage } from "@/features/auth/hooks/useSaveLanguage"
 import { useSession } from "@/features/auth/hooks/useSession"
