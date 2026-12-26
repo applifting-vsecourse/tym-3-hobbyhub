@@ -6,6 +6,7 @@ import { ROUTES } from "@/app/routes"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import type { AccountLanguage } from "@/i18n/resources"
+import type { Gender } from "@/lib/gender"
 
 import { GoogleLogo } from "@/features/auth/components/GoogleButton/GoogleLogo"
 import { authClient } from "@/features/auth/lib/auth-client"
@@ -14,7 +15,7 @@ import { AuthError, authErrorMessage } from "@/features/auth/lib/authErrors"
 /** What a new account needs besides Google's own data. */
 export type GoogleRegistration = {
   readonly username: string
-  readonly gender: "MALE" | "FEMALE"
+  readonly gender: Gender
   /** The language the form is shown in, kept as the account's language. */
   readonly preferredLanguage: AccountLanguage
   readonly birthYear: number

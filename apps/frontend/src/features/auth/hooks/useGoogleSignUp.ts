@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next"
 
 import { languageOf, toAccountLanguage } from "@/i18n/resources"
 import { authKeys } from "@/lib/auth-keys"
+import type { Gender } from "@/lib/gender"
 
 import { authClient } from "@/features/auth/lib/auth-client"
 import { AuthError } from "@/features/auth/lib/authErrors"
@@ -38,7 +39,7 @@ export function useGooglePending(token: string | undefined) {
 export type GoogleSignUpInput = {
   token: string
   username: string
-  gender: "MALE" | "FEMALE"
+  gender: Gender
   /** Only the year, never the full date. */
   birthYear: number
   adulthoodConfirmed: boolean

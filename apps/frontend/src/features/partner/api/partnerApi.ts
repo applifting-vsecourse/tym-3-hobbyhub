@@ -1,12 +1,12 @@
 import { queryOptions } from "@tanstack/react-query"
 
 import { api, HTTPError } from "@/lib/api-client"
+import type { Gender } from "@/lib/gender"
 
 import {
   partnerDeckSchema,
   partnerSettingsSchema,
   partnerSwipeSchema,
-  type Gender,
   type PartnerSettings,
   type PartnerSwipe,
   type PartnerSwipeDirection,

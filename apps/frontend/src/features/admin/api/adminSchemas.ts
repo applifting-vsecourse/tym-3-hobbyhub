@@ -1,5 +1,7 @@
 import { z } from "zod"
 
+import { genderSchema } from "@/lib/gender"
+
 // What `/api/admin/*` answers, read only. Mirrors the server's admin
 // DTOs; a feature does not import another one, so nothing is shared with
 // `event` or `group`.
@@ -45,7 +47,7 @@ export const adminUserDetailSchema = z.object({
   account: adminUserSchema,
   profile: z.object({
     bio: z.string().nullable(),
-    gender: z.enum(["MALE", "FEMALE"]).nullable(),
+    gender: genderSchema.nullable(),
     birthYear: z.number().nullable(),
     interests: z.array(
       z.object({

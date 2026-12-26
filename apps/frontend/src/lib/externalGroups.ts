@@ -1,5 +1,7 @@
 import { z } from "zod"
 
+import { genderSchema } from "@/lib/gender"
+
 // ADR-0039: groups of people outside the app on an event, such as
 // "3× muž, 25 let". Shared by the event form and the participants page; the
 // limits mirror the server's (EXTERNAL_GROUP_* in the event domain).
@@ -10,12 +12,9 @@ export const EXTERNAL_GROUP_LIMITS = {
   groupsMax: 50,
 } as const
 
-export const GENDERS = ["MALE", "FEMALE"] as const
-export type Gender = (typeof GENDERS)[number]
-
 /** People outside the app the organizer described; age at the event. */
 export const externalGroupSchema = z.object({
-  gender: z.enum(GENDERS),
+  gender: genderSchema,
   age: z.number(),
   count: z.number(),
 })

@@ -9,8 +9,9 @@ import { useSession } from "@/features/auth/hooks/useSession"
 import { EventPromotionUsage } from "@/features/event-promotion/components/EventPromotionUsage"
 import { EventToppingUsage } from "@/features/event-topping/components/EventToppingUsage"
 import type { CheckoutOutcome } from "@/features/premium/api/premiumSchemas"
-import { PremiumPage } from "@/features/premium/components/PremiumPage"
 import { settlePremiumReturn } from "@/features/premium/lib/premiumReturn"
+
+import { PremiumPage } from "./-premium/PremiumPage"
 
 // ADR-0032: `checkout` is the signed result the payment gateway sends
 // the user back with.

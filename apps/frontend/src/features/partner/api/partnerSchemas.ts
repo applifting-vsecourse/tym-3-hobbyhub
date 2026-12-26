@@ -1,11 +1,9 @@
 import { z } from "zod"
 
+import { genderSchema } from "@/lib/gender"
+
 // ADR-0044: Najdi parťáka. What the server sends; the card never holds
 // the age, the home or an exact distance.
-
-export const GENDERS = ["MALE", "FEMALE"] as const
-export const genderSchema = z.enum(GENDERS)
-export type Gender = z.infer<typeof genderSchema>
 
 export const PARTNER_DISTANCE_BANDS = ["UP_TO_5", "UP_TO_15", "UP_TO_30", "OVER_30"] as const
 export const partnerDistanceSchema = z.enum(PARTNER_DISTANCE_BANDS)
