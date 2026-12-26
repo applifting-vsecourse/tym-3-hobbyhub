@@ -209,8 +209,6 @@ export const currentPositionOf = (
     ? user.temporary
     : user.home;
 
-// "Trendy skupiny": a group with the members who joined lately.
-export type TrendingGroup = Group & { recentMemberCount: number };
 export const DISCOVER_PAGE_SIZE = 20;
 
 export const GROUP_LIST_SEARCH_MAX_LENGTH = 100;

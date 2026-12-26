@@ -18,11 +18,26 @@ import {
 import { useSession } from "@/features/auth/hooks/useSession"
 import { useSignOut } from "@/features/auth/hooks/useSignOut"
 
-export function HeaderMenu() {
+type HeaderMenuProps = {
+  /** How a visitor's "Přihlásit se" looks: a plain link on the photo of the landing page. */
+  signInLook?: "button" | "link"
+}
+
+export function HeaderMenu({ signInLook = "button" }: HeaderMenuProps) {
   const { user } = useSession()
   const signOut = useSignOut()
   const { t } = useTranslation()
 
+  if (!user && signInLook === "link") {
+    return (
+      <Link
+        to={ROUTES.login}
+        className="flex min-h-11 items-center rounded-md typo-label-lg whitespace-nowrap underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring"
+      >
+        {t("header.signIn")}
+      </Link>
+    )
+  }
   if (!user) {
     return (
       <Button

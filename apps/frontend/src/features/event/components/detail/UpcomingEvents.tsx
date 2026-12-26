@@ -55,7 +55,7 @@ export function UpcomingEvents({
   }
 
   if (events.length === 0) {
-    return <p className="typo-body text-muted-foreground">{t("landing.upcoming.empty")}</p>
+    return <p className="typo-body text-muted-foreground">{t("events.noUpcoming")}</p>
   }
 
   return (

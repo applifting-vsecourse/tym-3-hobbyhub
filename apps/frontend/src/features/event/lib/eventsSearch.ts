@@ -70,6 +70,9 @@ export const eventsSearchSchema = z.object({
   to: day,
 })
 
+/** The address of the new event form: the day chosen on the way to it. */
+export const newEventSearchSchema = z.object({ date: day })
+
 /**
  * The address of the public list: the filters "Moje akce" shares, and the
  * ranges only the public list offers.
@@ -90,7 +93,7 @@ export const eventsListSearchSchema = eventsSearchSchema.extend({
     .transform((value) => value === true || value === "true")
     .optional()
     .catch(undefined),
-  // "Last minute", as the landing page's row links to it.
+  // "Last minute": starts within hours.
   soon: z
     .union([z.boolean(), z.literal("true")])
     .transform((value) => value === true || value === "true")

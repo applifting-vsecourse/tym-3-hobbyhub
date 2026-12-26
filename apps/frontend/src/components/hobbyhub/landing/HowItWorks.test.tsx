@@ -1,8 +1,7 @@
 import { screen, within } from "@testing-library/react"
 
+import { HowItWorks } from "@/components/hobbyhub/landing/HowItWorks"
 import { renderWithRouter } from "@/test/renderWithRouter"
-
-import { HowItWorks } from "@/features/landing/components/HowItWorks"
 
 describe("HowItWorks", () => {
   it("lists three steps, the event first and the crew last", async () => {
