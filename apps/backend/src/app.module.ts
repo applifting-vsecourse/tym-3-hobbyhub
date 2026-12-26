@@ -7,6 +7,7 @@ import { ActivityModule } from './modules/activity/activity.module';
 import { AdministratorModule } from './modules/administrator/administrator.module';
 import { AuditLogModule } from './modules/audit-log/audit-log.module';
 import { CancellationReasonModule } from './modules/cancellation-reason/cancellation-reason.module';
+import { DirectMessageModule } from './modules/direct-message/direct-message.module';
 import { EventInterestModule } from './modules/event-interest/event-interest.module';
 import { EventMessageModule } from './modules/event-message/event-message.module';
 import { EventPromotionModule } from './modules/event-promotion/event-promotion.module';
@@ -65,6 +66,7 @@ const imports = [
   PartnerModule,
   // ADR-0040: messages from the organizers to the participants.
   EventMessageModule,
+  DirectMessageModule,
   MyEventsModule,
   MembershipRequestModule,
   // ADR-0048: personal invitations to a group.

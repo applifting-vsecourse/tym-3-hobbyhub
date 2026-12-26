@@ -425,6 +425,32 @@ export class FriendshipService {
     return this.friendshipRepository.findFriendVisibility(viewerId, otherId);
   }
 
+  /**
+   * ADR-0049: the user's friends, whose accounts still count and who are not
+   * blocked with the user either way: the people the user may write to.
+   */
+  async friendIdsOf(userId: string): Promise<string[]> {
+    const [friendIds, blocked] = await Promise.all([
+      this.friendshipRepository.findFriendIds(userId),
+      this.blockedWith(userId),
+    ]);
+    const excluded = new Set(blocked);
+    return friendIds.filter((id) => !excluded.has(id));
+  }
+
+  /**
+   * ADR-0049: whether the two are friends now, the other's account still
+   * counts and no block stands between them either way. Never with oneself.
+   */
+  async isFriend(viewerId: string, otherId: string): Promise<boolean> {
+    if (viewerId === otherId) return false;
+    const [visibility, blocked] = await Promise.all([
+      this.friendshipRepository.findFriendVisibility(viewerId, otherId),
+      this.blockedWith(viewerId),
+    ]);
+    return visibility !== null && !blocked.includes(otherId);
+  }
+
   // The people blocked with the user either way: by an administrator
   // (both ways), or by one of them. They do not find each other and no
   // request goes between them.

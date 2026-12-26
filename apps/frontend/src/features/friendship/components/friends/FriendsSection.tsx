@@ -25,6 +25,8 @@ type FriendsSectionProps = {
   friendsEvents?: { preview: ReactNode; list: ReactNode }
   /** The way to Najdi parťáka; the partner feature owns it. */
   partnerEntry?: ReactNode
+  /** "Napsat zprávu" on each friend; the chat feature owns it. */
+  messageAction?: (friend: { id: string; name: string }) => ReactNode
 }
 
 /**
@@ -37,6 +39,7 @@ export function FriendsSection({
   search,
   friendsEvents,
   partnerEntry,
+  messageAction,
 }: FriendsSectionProps) {
   const { t } = useTranslation()
 
@@ -60,7 +63,10 @@ export function FriendsSection({
           <div className="flex flex-col gap-8">
             {partnerEntry}
             {friendsEvents?.preview}
-            <FriendsList sort={sort} />
+            <FriendsList
+              sort={sort}
+              messageAction={messageAction}
+            />
           </div>
         )}
       </section>

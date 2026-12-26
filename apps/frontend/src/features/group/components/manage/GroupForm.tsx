@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next"
 import { z } from "zod"
 
 import { AppForm } from "@/components/form/AppForm"
+import { FloatingActionBar } from "@/components/form/FloatingActionBar"
 import { ActivityCombobox } from "@/components/hobbyhub/activity/ActivityCombobox"
 import { AddressSearch } from "@/components/hobbyhub/fields/AddressSearch"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -353,7 +354,7 @@ export function GroupForm({
         wireframe, above the BottomNav and under it (z-40) so its raised
         "Přidat akci" stays on top.
       */}
-      <div className="fixed inset-x-0 bottom-0 z-30 bg-background px-4 pt-3 pb-above-bottom-nav md:static md:z-auto md:mt-8 md:flex md:justify-end md:p-0">
+      <FloatingActionBar className="fixed inset-x-0 bottom-0 z-30 bg-background px-4 pt-3 pb-above-bottom-nav md:static md:z-auto md:mt-8 md:flex md:justify-end md:p-0">
         <Button
           type="submit"
           size="lg"
@@ -363,7 +364,7 @@ export function GroupForm({
           {isSubmitting ? <Loader2 className="size-4 animate-spin" /> : null}
           {submitLabel ?? t("groups.form.submit")}
         </Button>
-      </div>
+      </FloatingActionBar>
     </AppForm>
   )
 }

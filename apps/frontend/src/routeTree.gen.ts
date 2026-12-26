@@ -35,6 +35,8 @@ import { Route as EventsIndexRouteImport } from './routes/events/index'
 import { Route as EventsEventIdRouteImport } from './routes/events/$eventId'
 import { Route as GroupsIndexRouteImport } from './routes/groups/index'
 import { Route as GroupsGroupIdRouteImport } from './routes/groups/$groupId'
+import { Route as MessagesIndexRouteImport } from './routes/messages/index'
+import { Route as MessagesFriendIdRouteImport } from './routes/messages/$friendId'
 import { Route as MockGatewayCheckoutRouteImport } from './routes/mock-gateway/checkout'
 import { Route as ProtectedPagesEventsNewRouteImport } from './routes/_ProtectedPages/events/new'
 import { Route as ProtectedPagesGroupsNewRouteImport } from './routes/_ProtectedPages/groups/new'
@@ -189,6 +191,16 @@ const GroupsIndexRoute = GroupsIndexRouteImport.update({
 const GroupsGroupIdRoute = GroupsGroupIdRouteImport.update({
   id: '/groups/$groupId',
   path: '/groups/$groupId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MessagesIndexRoute = MessagesIndexRouteImport.update({
+  id: '/messages/',
+  path: '/messages/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MessagesFriendIdRoute = MessagesFriendIdRouteImport.update({
+  id: '/messages/$friendId',
+  path: '/messages/$friendId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MockGatewayCheckoutRoute = MockGatewayCheckoutRouteImport.update({
@@ -355,9 +367,11 @@ export interface FileRoutesByFullPath {
   '/admin/two-factor': typeof AdminTwoFactorRoute
   '/events/$eventId': typeof EventsEventIdRoute
   '/groups/$groupId': typeof GroupsGroupIdRoute
+  '/messages/$friendId': typeof MessagesFriendIdRoute
   '/mock-gateway/checkout': typeof MockGatewayCheckoutRoute
   '/events/': typeof EventsIndexRoute
   '/groups/': typeof GroupsIndexRoute
+  '/messages/': typeof MessagesIndexRoute
   '/events/new': typeof ProtectedPagesEventsNewRoute
   '/groups/new': typeof ProtectedPagesGroupsNewRoute
   '/profile/$userId': typeof ProtectedPagesProfileUserIdRoute
@@ -405,9 +419,11 @@ export interface FileRoutesByTo {
   '/admin/two-factor': typeof AdminTwoFactorRoute
   '/events/$eventId': typeof EventsEventIdRoute
   '/groups/$groupId': typeof GroupsGroupIdRoute
+  '/messages/$friendId': typeof MessagesFriendIdRoute
   '/mock-gateway/checkout': typeof MockGatewayCheckoutRoute
   '/events': typeof EventsIndexRoute
   '/groups': typeof GroupsIndexRoute
+  '/messages': typeof MessagesIndexRoute
   '/events/new': typeof ProtectedPagesEventsNewRoute
   '/groups/new': typeof ProtectedPagesGroupsNewRoute
   '/profile/$userId': typeof ProtectedPagesProfileUserIdRoute
@@ -458,9 +474,11 @@ export interface FileRoutesById {
   '/admin/two-factor': typeof AdminTwoFactorRoute
   '/events/$eventId': typeof EventsEventIdRoute
   '/groups/$groupId': typeof GroupsGroupIdRoute
+  '/messages/$friendId': typeof MessagesFriendIdRoute
   '/mock-gateway/checkout': typeof MockGatewayCheckoutRoute
   '/events/': typeof EventsIndexRoute
   '/groups/': typeof GroupsIndexRoute
+  '/messages/': typeof MessagesIndexRoute
   '/_ProtectedPages/events/new': typeof ProtectedPagesEventsNewRoute
   '/_ProtectedPages/groups/new': typeof ProtectedPagesGroupsNewRoute
   '/_ProtectedPages/profile/$userId': typeof ProtectedPagesProfileUserIdRoute
@@ -511,9 +529,11 @@ export interface FileRouteTypes {
     | '/admin/two-factor'
     | '/events/$eventId'
     | '/groups/$groupId'
+    | '/messages/$friendId'
     | '/mock-gateway/checkout'
     | '/events/'
     | '/groups/'
+    | '/messages/'
     | '/events/new'
     | '/groups/new'
     | '/profile/$userId'
@@ -561,9 +581,11 @@ export interface FileRouteTypes {
     | '/admin/two-factor'
     | '/events/$eventId'
     | '/groups/$groupId'
+    | '/messages/$friendId'
     | '/mock-gateway/checkout'
     | '/events'
     | '/groups'
+    | '/messages'
     | '/events/new'
     | '/groups/new'
     | '/profile/$userId'
@@ -613,9 +635,11 @@ export interface FileRouteTypes {
     | '/admin/two-factor'
     | '/events/$eventId'
     | '/groups/$groupId'
+    | '/messages/$friendId'
     | '/mock-gateway/checkout'
     | '/events/'
     | '/groups/'
+    | '/messages/'
     | '/_ProtectedPages/events/new'
     | '/_ProtectedPages/groups/new'
     | '/_ProtectedPages/profile/$userId'
@@ -660,9 +684,11 @@ export interface RootRouteChildren {
   AdminTwoFactorRoute: typeof AdminTwoFactorRoute
   EventsEventIdRoute: typeof EventsEventIdRoute
   GroupsGroupIdRoute: typeof GroupsGroupIdRoute
+  MessagesFriendIdRoute: typeof MessagesFriendIdRoute
   MockGatewayCheckoutRoute: typeof MockGatewayCheckoutRoute
   EventsIndexRoute: typeof EventsIndexRoute
   GroupsIndexRoute: typeof GroupsIndexRoute
+  MessagesIndexRoute: typeof MessagesIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -847,6 +873,20 @@ declare module '@tanstack/react-router' {
       path: '/groups/$groupId'
       fullPath: '/groups/$groupId'
       preLoaderRoute: typeof GroupsGroupIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/messages/': {
+      id: '/messages/'
+      path: '/messages'
+      fullPath: '/messages/'
+      preLoaderRoute: typeof MessagesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/messages/$friendId': {
+      id: '/messages/$friendId'
+      path: '/messages/$friendId'
+      fullPath: '/messages/$friendId'
+      preLoaderRoute: typeof MessagesFriendIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mock-gateway/checkout': {
@@ -1120,9 +1160,11 @@ const rootRouteChildren: RootRouteChildren = {
   AdminTwoFactorRoute: AdminTwoFactorRoute,
   EventsEventIdRoute: EventsEventIdRoute,
   GroupsGroupIdRoute: GroupsGroupIdRoute,
+  MessagesFriendIdRoute: MessagesFriendIdRoute,
   MockGatewayCheckoutRoute: MockGatewayCheckoutRoute,
   EventsIndexRoute: EventsIndexRoute,
   GroupsIndexRoute: GroupsIndexRoute,
+  MessagesIndexRoute: MessagesIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

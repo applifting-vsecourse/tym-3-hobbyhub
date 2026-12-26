@@ -15,6 +15,8 @@ export const notificationsRootKey = ["notifications"] as const
 export const profileRootKey = ["profile"] as const
 // The events, where friends show (the detail, „Akce přátel“).
 export const eventsRootKey = ["events"] as const
+// The conversations, open only between friends (ADR-0049).
+export const chatRootKey = ["chat"] as const
 
 /** One person's profile; `profileKeys.user` is this one. */
 export const profileUserKey = (userId: string) => [...profileRootKey, "user", userId] as const
@@ -32,10 +34,11 @@ export const friendRequestDecisionRefreshes = (senderId: string) =>
 /**
  * What removing a friend refreshes: the friends, their number and the
  * search (the relation), the friend's profile (the relation and their
- * events) and the events, which no longer name the one removed.
+ * events), the events, which no longer name the one removed, and the
+ * conversations, which close with the friendship.
  */
 export const friendRemovalRefreshes = (friendId: string) =>
-  [friendshipRootKey, profileUserKey(friendId), eventsRootKey] as const
+  [friendshipRootKey, profileUserKey(friendId), eventsRootKey, chatRootKey] as const
 
 export type FriendRequestDecision = "accept" | "reject"
 
