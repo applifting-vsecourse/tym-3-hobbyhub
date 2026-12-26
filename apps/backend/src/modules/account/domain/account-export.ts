@@ -99,13 +99,14 @@ export const accountExportFiles = (
     data.groups.map((row) => [row.group, row.kind, row.state, row.date]),
   ),
   'events.csv': toCsv(
-    ['event', 'event_start', 'kind', 'state', 'date'],
+    ['event', 'event_start', 'kind', 'state', 'date', 'attended'],
     data.events.map((row) => [
       row.event,
       row.eventStartAt,
       row.kind,
       row.state,
       row.date,
+      row.attended,
     ]),
   ),
   'ratings.csv': toCsv(
