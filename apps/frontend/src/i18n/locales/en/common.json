@@ -690,12 +690,16 @@
       "EARLIER_STEPS_NOT_DONE": "Finish or skip the earlier steps first.",
       "EMAIL_NOT_VERIFIED": "Verify your e-mail first.",
       "END_NOT_AFTER_START": "The event must end after it starts.",
+      "EVENT_CANCELLED": "The event was cancelled.",
       "EVENT_CHANGED": "The event changed meanwhile. Please try again.",
       "EVENT_HIDDEN": "An event hidden by an administrator cannot be edited.",
       "EVENT_NOT_CANCELLABLE": "Only an event that has not started can be cancelled.",
       "EVENT_NOT_CHANGEABLE": "The event has started or can no longer be edited.",
+      "EVENT_NOT_HELD": "The event did not take place.",
       "EVENT_NOT_ON": "The event is no longer on.",
       "EVENT_NOT_PRIVATE": "Only a private event has an invitation link.",
+      "EVENT_NOT_PUBLISHED": "The event is not published.",
+      "EVENT_NOT_STARTED": "The event has not started yet.",
       "EVENT_OVER": "The event is over.",
       "EXTERNAL_GROUPS_ABOVE_OCCUPIED": "The groups outside the app hold more people than the occupied seats.",
       "FORBIDDEN": "You are not allowed to do this.",
@@ -2811,6 +2815,13 @@
       "cancel": "Cancel my place",
       "description": "The organizer approved your participation.",
       "descriptionAutomatic": "You have a seat at this event."
+    },
+    "attendance": {
+      "came": "Came",
+      "label": "Attendance: {{name}}",
+      "missed": "Didn't come",
+      "ownCame": "The organizer confirmed you were there.",
+      "ownMissed": "The organizer marked that you didn't come."
     },
     "cancel": {
       "confirm": "Cancel my place",

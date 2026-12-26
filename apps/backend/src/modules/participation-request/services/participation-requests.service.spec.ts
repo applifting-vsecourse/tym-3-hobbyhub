@@ -673,6 +673,7 @@ describe('ParticipationRequestsService', () => {
             message: null,
             changedAt: now,
             asksAgain: false,
+            attended: null,
             person: profile,
           });
           repository.getParticipants.mockResolvedValue({
@@ -713,6 +714,57 @@ describe('ParticipationRequestsService', () => {
           service.getParticipants(user, 'e1', 'CANCELLED', page),
         ).rejects.toBeInstanceOf(NotFoundException);
         expect(repository.getParticipants).not.toHaveBeenCalled();
+      });
+    });
+
+    // ADR-0051.
+    describe('setAttendance', () => {
+      const startsAt = (startAt: Date, status = 'PUBLISHED') => {
+        const context = setup();
+        context.events.getManagedEvent.mockResolvedValue({
+          status,
+          startAt,
+        } as never);
+        context.repository.setAttendance.mockResolvedValue(true);
+        return context;
+      };
+      const earlier = new Date(now.getTime() - 1000);
+      const later = new Date(now.getTime() + 1000);
+
+      it('saves the mark once the event started', async () => {
+        const { repository, service } = startsAt(earlier);
+
+        await service.setAttendance(organizer, 'e1', 'p1', false, now);
+
+        expect(repository.setAttendance).toHaveBeenCalledWith(
+          'e1',
+          'p1',
+          false,
+          [],
+        );
+      });
+
+      it.each([
+        [later, 'PUBLISHED', 'EVENT_NOT_STARTED'],
+        [earlier, 'CANCELLED', 'EVENT_CANCELLED'],
+        [earlier, 'NOT_HELD', 'EVENT_NOT_HELD'],
+        [earlier, 'DRAFT', 'EVENT_NOT_PUBLISHED'],
+      ])('refuses a start at %s on a %s event', async (at, status, code) => {
+        const { repository, service } = startsAt(at, status);
+
+        await expect(
+          violationsOf(service.setAttendance(organizer, 'e1', 'p1', true, now)),
+        ).resolves.toEqual([code]);
+        expect(repository.setAttendance).not.toHaveBeenCalled();
+      });
+
+      it('answers 404 for a seat the event does not have', async () => {
+        const { repository, service } = startsAt(earlier);
+        repository.setAttendance.mockResolvedValue(false);
+
+        await expect(
+          service.setAttendance(organizer, 'e1', 'p2', true, now),
+        ).rejects.toBeInstanceOf(NotFoundException);
       });
     });
 

@@ -24,6 +24,8 @@ export type AccountExport = {
       | 'INTEREST';
     /** The participation's or request's status; empty where there is none. */
     state: string | null;
+    /** ADR-0051: of a participation, whether an organizer marked them as there. */
+    attended?: boolean | null;
     date: Date;
   }[];
   /** Every rating the person gave, with or without a comment. */
@@ -97,13 +99,14 @@ export const accountExportFiles = (
     data.groups.map((row) => [row.group, row.kind, row.state, row.date]),
   ),
   'events.csv': toCsv(
-    ['event', 'event_start', 'kind', 'state', 'date'],
+    ['event', 'event_start', 'kind', 'state', 'date', 'attended'],
     data.events.map((row) => [
       row.event,
       row.eventStartAt,
       row.kind,
       row.state,
       row.date,
+      row.attended,
     ]),
   ),
   'ratings.csv': toCsv(

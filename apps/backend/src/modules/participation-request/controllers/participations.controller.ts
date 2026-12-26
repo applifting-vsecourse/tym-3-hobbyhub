@@ -1,3 +1,4 @@
+import { ATTENDANCE_RULE_VIOLATIONS } from '@/modules/participation-request/domain/participation-request';
 import { ParticipationRequestsService } from '@/modules/participation-request/services/participation-requests.service';
 import { User } from '@/shared/auth/decorators/user.decorator';
 import { Identity } from '@/shared/auth/domain/identity';
@@ -10,6 +11,7 @@ import {
   HttpStatus,
   Param,
   Post,
+  Put,
   Query,
   UseGuards,
   UsePipes,
@@ -26,6 +28,7 @@ import {
   CANCEL_RULE_VIOLATIONS,
   ParticipantPageResponseDto,
 } from './dto/participation-request.response.dto';
+import { SetAttendanceDto } from './dto/set-attendance.dto';
 import { participationRequestsValidationPipe } from './participation-requests-validation.pipe';
 
 // The seats a request leads to (ADR-0003): the holder gives theirs
@@ -63,6 +66,32 @@ export class ParticipationsController {
       },
     );
     return ParticipantPageResponseDto.fromDomain(page);
+  }
+
+  @Put(':participationId/attendance')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary:
+      'Mark whether a participant came, from the start of the event (organizers only)',
+  })
+  @ApiResponse({ status: 204, description: 'Saved' })
+  @ApiResponse({
+    status: 400,
+    description: `Invalid body, or attendance cannot be marked; \`violations\` says why: ${ATTENDANCE_RULE_VIOLATIONS.join(', ')}`,
+  })
+  @ApiResponse({ status: 404, description: 'Not an organizer, or no seat' })
+  async setAttendance(
+    @User() user: Identity,
+    @Param('eventId') eventId: string,
+    @Param('participationId') participationId: string,
+    @Body() body: SetAttendanceDto,
+  ): Promise<void> {
+    await this.service.setAttendance(
+      user,
+      eventId,
+      participationId,
+      body.attended,
+    );
   }
 
   @Post('mine/cancel')

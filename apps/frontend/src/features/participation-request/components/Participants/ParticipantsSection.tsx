@@ -6,18 +6,22 @@ import { JoinRequestCard } from "@/components/hobbyhub/cards/JoinRequestCard"
 import { participantsQueryOptions } from "@/features/participation-request/api/participantsQueryOptions"
 import type { SeatStatus } from "@/features/participation-request/api/participationRequestSchemas"
 import { PagedSection } from "@/features/participation-request/components/PagedSection"
+import { AttendanceToggle } from "@/features/participation-request/components/Participants/AttendanceToggle"
 
 type ParticipantsSectionProps = {
   eventId: string
   status: SeatStatus
   /** Seats outside the app, said under the people who come. */
   externalOccupied: number
+  /** The event started and took place, so the organizer marks who came. */
+  isAttendanceOpen?: boolean
 }
 
 export function ParticipantsSection({
   eventId,
   status,
   externalOccupied,
+  isAttendanceOpen = false,
 }: ParticipantsSectionProps) {
   const { t, i18n } = useTranslation()
   const query = useInfiniteQuery(participantsQueryOptions(eventId, status))
@@ -62,7 +66,16 @@ export function ParticipantsSection({
           ]
             .filter(Boolean)
             .join(" · ")}
-        />
+        >
+          {isAttendanceOpen && participant.status === "APPROVED" ? (
+            <AttendanceToggle
+              eventId={eventId}
+              participationId={participant.id}
+              name={participant.person.name}
+              hasAttended={participant.attended ?? null}
+            />
+          ) : null}
+        </JoinRequestCard>
       )}
     />
   )

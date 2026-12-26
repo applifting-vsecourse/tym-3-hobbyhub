@@ -97,6 +97,7 @@ Blokovaný nemůže podat žádost o účast ani o členství ([#65][65]), v tab
 | Poznámka, jak se dostat dovnitř (i u veřejné adresy)                             | ❌                              | ✅                       | ✅                       | ✅            | ❌          | [#318][318]                                   |
 | Kontakt, který organizátor sám vyplnil pro účastníky                             | ❌                              | ✅                       | ✅                       | ✅            | ❌          | [#43][43], [PO][po]                           |
 | Jmenný seznam schválených účastníků: jména a profily                             | ❌                              | ✅                       | ✅                       | ✅            | ❌          | [#31][31], [#90][90], [PO][po]                |
+| Docházka: zda účastník přišel                                                    | ❌                              | jen svoje                | ✅                       | ❌            | ❌          | [#36][36], [ADR-0051](../adr/adr-0051.md)     |
 | Složení účastníků: věk v rozpětí desetiletí, pohlaví slovní kategorií, od 5 lidí | ✅                              | ❌                       | ❌                       | ✅            | ❌          | [#45][45], [#320][320], [PO][po]              |
 | Složení lidí mimo aplikaci od organizátora: skupiny „počet × pohlaví, věk“       | ❌                              | ❌                       | ✅                       | ✅            | ❌          | [#320][320], [ADR-0039](../adr/adr-0039.md)   |
 | Průměr hodnocení akce a počet hodnocení, od 3 odkrytých                          | ✅                              | ✅                       | ✅                       | ✅            | ❌          | [#44][44], [#236][236], [PO][po]              |
@@ -357,6 +358,7 @@ Každý zásah správce se zapisuje do audit logu: kdo, kdy a co změnil ([#70][
 [37]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/37
 [41]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/41
 [42]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/42
+[36]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/36
 [43]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/43
 [44]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/44
 [234]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/234

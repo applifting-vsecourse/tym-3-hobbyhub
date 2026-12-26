@@ -1,4 +1,4 @@
-import { useId } from "react"
+import { useId, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
 import {
@@ -24,6 +24,8 @@ type JoinRequestCardProps = JoinRequestApplicantProps & {
   onReject?: () => void
   isPending?: boolean
   className?: string
+  /** What else the organizer does with the person, e.g. their attendance. */
+  children?: ReactNode
 }
 
 /** Žádost o účast — what the organiser sees before approving a request. */
@@ -36,6 +38,7 @@ export function JoinRequestCard({
   onReject,
   isPending = false,
   className,
+  children,
   ...applicant
 }: JoinRequestCardProps) {
   const { t } = useTranslation()
@@ -77,6 +80,8 @@ export function JoinRequestCard({
           </Button>
         </div>
       ) : null}
+
+      {children}
 
       {note ? <p className="typo-small text-muted-foreground">{note}</p> : null}
 

@@ -23,6 +23,8 @@ type OwnRequestPanelProps = {
   rejoinAction?: ReactNode
   /** What the organizer wrote with the approval or the rejection. */
   decisionMessage?: string | null
+  /** What the organizers marked on the seat, once they did. */
+  hasAttended?: boolean | null
 }
 
 const BADGES = {
@@ -40,6 +42,7 @@ export function OwnRequestPanel({
   onCancel,
   rejoinAction,
   decisionMessage,
+  hasAttended,
 }: OwnRequestPanelProps) {
   const { t } = useTranslation()
 
@@ -59,6 +62,15 @@ export function OwnRequestPanel({
           <dt className="typo-label">{t("participationRequests.decisionMessage")}</dt>
           <dd className="typo-body break-words whitespace-pre-line">{decisionMessage}</dd>
         </dl>
+      ) : null}
+      {view === "approved" && hasAttended != null ? (
+        <p className="typo-label">
+          {t(
+            hasAttended
+              ? "participationRequests.attendance.ownCame"
+              : "participationRequests.attendance.ownMissed",
+          )}
+        </p>
       ) : null}
       {view === "pending" ? (
         <Button

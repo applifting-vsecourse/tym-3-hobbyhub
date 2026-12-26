@@ -569,6 +569,9 @@ model Participation {
   cancellationMessage String?             @db.VarChar(500)
   isLateCancellation  Boolean             @default(false)
   checkInCode         String?             @db.VarChar(20)
+  // ADR-0051: whether the person came, as an organizer marked it from the
+  // start on; null while nobody said. The status stays APPROVED.
+  attended            Boolean?
   createdAt           DateTime            @default(now())
   updatedAt           DateTime            @updatedAt
 

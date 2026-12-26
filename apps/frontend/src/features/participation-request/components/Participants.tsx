@@ -7,7 +7,16 @@ import type { ManagedEventOverview } from "@/features/participation-request/lib/
  * Who comes, with the seats outside the app, and who gave their seat back,
  * with their words to the organizers.
  */
-export function Participants({ event }: { event: ManagedEventOverview }) {
+export function Participants({
+  event,
+  now = new Date(),
+}: {
+  event: ManagedEventOverview
+  now?: Date
+}) {
+  const isAttendanceOpen =
+    event.status !== "CANCELLED" && event.status !== "NOT_HELD" && event.startAt <= now
+
   return (
     <div className="flex flex-col gap-8">
       {PARTICIPANT_STATUSES.map((status) => (
@@ -15,6 +24,7 @@ export function Participants({ event }: { event: ManagedEventOverview }) {
           key={status}
           eventId={event.id}
           status={status}
+          isAttendanceOpen={isAttendanceOpen}
           externalOccupied={status === "APPROVED" ? event.externalOccupied : 0}
         />
       ))}

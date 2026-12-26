@@ -46,8 +46,8 @@ type EventParticipantsProps = {
  * under one occupancy that the organizer completes with the seats of people
  * outside the app. They follow ADR-0003: the requests tab is about requests
  * (waiting, rejected and withdrawn), the participants tab
- * about seats (taken, given back). Attendance joins the
- * participants later. A component of
+ * about seats (taken, given back). Attendance is marked
+ * among the participants from the start on (ADR-0051). A component of
  * its own, so the organizer's overview (wireframe 37) can show it next to the
  * event list.
  */
@@ -140,7 +140,10 @@ export function EventParticipants({
         />
 
         {tab === "participants" ? (
-          <Participants event={event} />
+          <Participants
+            event={event}
+            now={now}
+          />
         ) : (
           <div className="flex flex-col gap-8">
             <PendingRequests
