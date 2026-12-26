@@ -2,6 +2,7 @@
 // CHECK constraints the migration adds, whom a message may reach and the limit
 // under concurrent requests. On request:
 //   DB_TESTS=1 pnpm backend test event-message-db
+import { NoticeboardRepository } from '@/modules/event-message/repositories/noticeboard.repository';
 import 'dotenv/config';
 import { PrismaService } from '@/core/prisma/prisma.service';
 import { EVENT_MESSAGES_PER_WINDOW } from './domain/event-message';
@@ -114,10 +115,66 @@ describeDb('event messages in the database', () => {
       senderId: organizerId,
       body: 'Sraz u zadního vchodu.',
       recipientCount: 2,
+      pickedIds: null,
+      pollOptions: [],
       windowStart: new Date(at.getTime() - DAY),
       limit: EVENT_MESSAGES_PER_WINDOW,
       now: at,
     });
+
+  // ADR-0052.
+  describe('the noticeboard', () => {
+    it('shows a picked message only to the picked and the organizers', async () => {
+      const board = new NoticeboardRepository(prisma);
+      await repository.create({
+        eventId,
+        senderId: organizerId,
+        body: 'Jen pro tebe.',
+        recipientCount: 1,
+        pickedIds: [organizerId],
+        pollOptions: ['Ano', 'Ne'],
+        windowStart: new Date(now.getTime() - DAY),
+        limit: EVENT_MESSAGES_PER_WINDOW,
+        now,
+      });
+      const page = { offset: 0, limit: 10 };
+      const read = (userId: string, isOrganizer: boolean) =>
+        board.findPage(eventId, { userId, isOrganizer, mutedIds: [] }, page);
+
+      await expect(read('someone-else', false)).resolves.toMatchObject({
+        total: 0,
+      });
+      const { items } = await read(organizerId, false);
+      const [message] = items;
+      expect(message!.pollOptions.map((o) => o.label)).toEqual(['Ano', 'Ne']);
+
+      const [yes, no] = message!.pollOptions;
+      await board.vote(message!.id, organizerId, yes!.id);
+      await board.vote(message!.id, organizerId, no!.id);
+      await board.setReaction(message!.id, organizerId, '👍', true);
+      await board.setReaction(message!.id, organizerId, '👍', true);
+      await expect(
+        board.setReaction(message!.id, organizerId, '💩', true),
+      ).rejects.toThrow();
+      await expect(read(organizerId, true)).resolves.toMatchObject({
+        items: [
+          {
+            pollVotes: [{ optionId: no!.id }],
+            reactions: [{ emoji: '👍' }],
+          },
+        ],
+      });
+
+      await board.softDelete(message!.id, now);
+      await expect(read(organizerId, true)).resolves.toMatchObject({
+        total: 0,
+      });
+      // It still counts towards the limit of the day.
+      await expect(
+        repository.findSentAtSince(eventId, new Date(now.getTime() - DAY)),
+      ).resolves.toHaveLength(1);
+    });
+  });
 
   describe('the CHECK constraints', () => {
     it('keeps a message of 1000 characters, an emoji counting as one', async () => {

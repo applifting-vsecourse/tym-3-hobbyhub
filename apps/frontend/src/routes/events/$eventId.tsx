@@ -68,6 +68,7 @@ import {
   type ToggleOffer,
 } from "./-detail/eventDetailRights"
 import { eventDetailSearchSchema } from "./-detail/eventDetailSearch"
+import { EventNoticeboard } from "./-detail/EventNoticeboard"
 import { useEventDetailReturn } from "./-detail/useEventDetailReturn"
 
 export const Route = createFileRoute("/events/$eventId")({
@@ -464,6 +465,16 @@ function EventDetailPage() {
                   longitude={eventQuery.data.longitude}
                   radiusM={eventQuery.data.approximateRadiusM}
                   pin={pinOf(eventQuery.data)}
+                />
+              ) : undefined
+            }
+            noticeboard={
+              user ? (
+                <EventNoticeboard
+                  eventId={eventId}
+                  userId={user.id}
+                  ownView={ownView}
+                  isHidden={isHidden}
                 />
               ) : undefined
             }

@@ -225,6 +225,30 @@ export class AccountRepository {
           },
           orderBy: { createdAt: 'asc' },
         },
+        sentEventMessages: {
+          select: {
+            body: true,
+            createdAt: true,
+            event: { select: { title: true } },
+            pollOptions: {
+              select: { label: true },
+              orderBy: { position: 'asc' },
+            },
+          },
+          orderBy: { createdAt: 'asc' },
+        },
+        eventMessageReactions: {
+          select: {
+            emoji: true,
+            message: { select: { event: { select: { title: true } } } },
+          },
+        },
+        eventPollVotes: {
+          select: {
+            option: { select: { label: true } },
+            message: { select: { event: { select: { title: true } } } },
+          },
+        },
         filedReports: {
           select: { text: true, createdAt: true },
           orderBy: { createdAt: 'asc' },
@@ -465,6 +489,28 @@ export class AccountRepository {
           rating.comment ? `${rating.stars}/5: ${rating.comment}` : null,
         ),
       ),
+      ...user.sentEventMessages.flatMap((message) =>
+        text(
+          'EVENT_MESSAGE',
+          message.event.title,
+          message.createdAt,
+          [
+            message.body,
+            ...message.pollOptions.map((option) => `- ${option.label}`),
+          ].join('\n'),
+        ),
+      ),
+      ...user.eventMessageReactions.flatMap((reaction) =>
+        text(
+          'BOARD_REACTION',
+          reaction.message.event.title,
+          null,
+          reaction.emoji,
+        ),
+      ),
+      ...user.eventPollVotes.flatMap((vote) =>
+        text('BOARD_VOTE', vote.message.event.title, null, vote.option.label),
+      ),
       ...user.filedReports.flatMap((report) =>
         text('REPORT', null, report.createdAt, report.text),
       ),
@@ -541,6 +587,57 @@ export class AccountRepository {
     );
   }
 
+  // What the person wrote or what carries their e-mail and no foreign key
+  // would take away with them. Runs before their notifications are deleted:
+  // those say which answers to requests were theirs.
+  private async deleteWrittenWords(
+    tx: Prisma.TransactionClient,
+    userId: string,
+  ): Promise<void> {
+    // With the recipients, reactions and polls of each.
+    await tx.eventMessage.deleteMany({ where: { senderId: userId } });
+
+    const decisions = await tx.notification.findMany({
+      where: { actorId: userId, type: 'REQUEST_DECIDED' },
+      select: {
+        recipientId: true,
+        eventId: true,
+        groupId: true,
+        payload: true,
+      },
+    });
+    for (const { recipientId, eventId, groupId, payload } of decisions) {
+      const { message } = payload as { message?: string };
+      if (!message) continue;
+      const where = { userId: recipientId, decisionMessage: message };
+      if (eventId) {
+        await tx.participationRequest.updateMany({
+          where: { ...where, eventId },
+          data: { decisionMessage: null },
+        });
+      }
+      if (groupId) {
+        await tx.membershipRequest.updateMany({
+          where: { ...where, groupId },
+          data: { decisionMessage: null },
+        });
+      }
+    }
+
+    const { email } = await tx.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { email: true },
+    });
+    const sameEmail = { equals: email, mode: 'insensitive' as const };
+    // Invitations keep their address lower-cased (a CHECK constraint).
+    await tx.groupInvitation.deleteMany({
+      where: { email: email.toLowerCase() },
+    });
+    await tx.emailDelivery.deleteMany({ where: { toAddress: sameEmail } });
+    // BetterAuth's password reset tokens point at the user by value.
+    await tx.verification.deleteMany({ where: { value: userId } });
+  }
+
   private async deleteWithPlan(
     tx: Prisma.TransactionClient,
     userId: string,
@@ -569,6 +666,7 @@ export class AccountRepository {
           ],
         },
       });
+      await this.deleteWrittenWords(tx, userId);
       // ON DELETE SET NULL would leave the others a notification about
       // nobody; it goes instead.
       await tx.notification.deleteMany({ where: { actorId: userId } });
