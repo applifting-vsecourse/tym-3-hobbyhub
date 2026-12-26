@@ -19,15 +19,15 @@ export function FreeSeatsLabel({
 
   if (free >= PLENTY_OF_FREE_SEATS) {
     return (
-      <span className={cn("typo-label text-success-ink", className)}>
+      <span className={cn("typo-label whitespace-nowrap text-success-ink", className)}>
         {t("hobbyhub.capacity.freePlenty")}
       </span>
     )
   }
   if (free === 1) {
-    // The viewer's own place: `primary`, like a seat they would take.
+    // The viewer's own place, violet like a seat they would take.
     return (
-      <span className={cn("typo-label text-primary", className)}>
+      <span className={cn("typo-label whitespace-nowrap text-highlight", className)}>
         {t("hobbyhub.capacity.freeLast")}
       </span>
     )
@@ -35,7 +35,7 @@ export function FreeSeatsLabel({
   return (
     <span
       className={cn(
-        "typo-caption",
+        "typo-note whitespace-nowrap",
         free === 0 ? "text-muted-foreground" : "text-foreground",
         className,
       )}

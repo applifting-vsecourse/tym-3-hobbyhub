@@ -20,7 +20,7 @@ function useRefreshAfterDecision(eventId: string, onChange?: () => Promise<unkno
       queryClient.invalidateQueries({
         queryKey: participationRequestKeys.participantsAll(eventId),
       }),
-      // An approval takes a seat the landing rows count.
+      // An approval takes a seat the landing page counts.
       queryClient.invalidateQueries({ queryKey: landingKeys.all() }),
       onChange?.(),
     ])

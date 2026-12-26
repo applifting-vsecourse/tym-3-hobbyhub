@@ -1,7 +1,7 @@
 import { screen, within } from "@testing-library/react"
 
-import { Footer } from "@/components/Footer"
-import { LanguageChoice } from "@/components/LanguageChoice"
+import { Footer } from "@/components/hobbyhub/navigation/Footer"
+import { LanguageChoice } from "@/components/hobbyhub/navigation/LanguageChoice"
 import { renderWithRouter } from "@/test/renderWithRouter"
 
 const footerLinks = () =>

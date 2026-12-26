@@ -52,6 +52,8 @@ type EventFormProps = {
    * and whether it is to be private now that premium is paid.
    */
   readonly restoredDraft?: RestoredDraft
+  /** The day a new event starts with (YYYY-MM-DD), chosen before the form opened. */
+  readonly startDate?: string
 }
 
 const realNow = () => new Date()
@@ -71,6 +73,7 @@ export function EventForm({
   cancelAction,
   now = realNow,
   restoredDraft,
+  startDate,
 }: EventFormProps) {
   const { t, i18n } = useTranslation()
   const isDesktop = useMediaQuery(DESKTOP_QUERY)
@@ -83,7 +86,7 @@ export function EventForm({
   )
   const form = useForm<EventFormValues>({
     resolver: zodResolver(schema),
-    defaultValues: event ? valuesOfEvent(event) : defaultValues(t),
+    defaultValues: event ? valuesOfEvent(event) : defaultValues(t, startDate),
   })
   const title = t(isEditing ? "events.form.editTitle" : "events.form.title")
   const submitLabel = t(isEditing ? "events.form.save" : "events.form.publish")

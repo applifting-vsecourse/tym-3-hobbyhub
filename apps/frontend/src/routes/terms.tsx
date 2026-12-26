@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next"
 
 import { AppShell } from "@/app/AppShell"
 import { ROUTES } from "@/app/routes"
-import { Footer } from "@/components/Footer"
+import { Footer } from "@/components/hobbyhub/navigation/Footer"
 import { Seo } from "@/components/Seo"
 
 import { AccountLanguageChoice } from "@/features/auth/components/AccountLanguageChoice"

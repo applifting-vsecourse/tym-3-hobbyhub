@@ -1,80 +1,52 @@
-import {
-  EventListItem,
-  LandingEventSelection,
-} from '@/modules/event/domain/event';
+import { LandingEventSelection } from '@/modules/event/domain/event';
 import { EventsService } from '@/modules/event/services/events.service';
-import { FriendshipService } from '@/modules/friendship/services/friendship.service';
-import { Group } from '@/modules/group/domain/group';
-import { GroupsService } from '@/modules/group/services/groups.service';
 import {
-  candidateLimitOf,
-  isGroupRow,
   Landing,
   LANDING_CITIES_LIMIT,
-  LANDING_ROW_ORDER,
+  LANDING_EVENTS_PER_DAY,
+  LANDING_EVENTS_PER_ROW,
   LandingEvent,
-  LandingEventRow,
-  LandingFriend,
-  LandingGroup,
-  LandingGroupRow,
-  LandingNear,
-  LandingRowKind,
-  lastMinuteUntil,
-  pickRows,
-  todayOf,
-  trendingSince,
-  weekendOf,
+  LandingPlace,
+  LandingRow,
+  landingWeekOf,
 } from '@/modules/landing/domain/landing';
 import { Onboarding } from '@/modules/onboarding/domain/onboarding';
 import { OnboardingService } from '@/modules/onboarding/services/onboarding.service';
-import { RatingsService } from '@/modules/rating/services/ratings.service';
 import { Identity } from '@/shared/auth/domain/identity';
 import { Injectable, Logger } from '@nestjs/common';
 
-type Viewer = {
-  identity: Identity;
-  profile: Pick<Onboarding, 'address' | 'travelRadiusKm' | 'interests'>;
-  friends: LandingFriend[];
-};
+type Profile = Pick<Onboarding, 'address' | 'travelRadiusKm'>;
 
-// A signed-in person whose profile cannot be read: no home, no radius, no
-// activities. Their rows that need none of it still show.
-const EMPTY_PROFILE: Viewer['profile'] = {
-  address: null,
-  travelRadiusKm: null,
-  interests: [],
-};
+// A visitor, or a signed-in person whose profile cannot be read.
+const EMPTY_PROFILE: Profile = { address: null, travelRadiusKm: null };
 
-// The landing page puts its rows together from what the other modules
-// answer; it owns no data. Who may see what stays with them: the event
-// module keeps to the public list and the blocks, the friendship module
-// gives only friends who allowed it.
+// The landing page puts itself together from what the other modules answer; it
+// owns no data. Who may see what stays with the event module: it keeps to the
+// public list and the blocks.
 @Injectable()
 export class LandingService {
   private readonly logger = new Logger(LandingService.name);
 
   constructor(
     private readonly events: EventsService,
-    private readonly groups: GroupsService,
-    private readonly friendships: FriendshipService,
     private readonly onboarding: OnboardingService,
-    private readonly ratings: RatingsService,
   ) {}
 
   async getLanding(
-    identity: Identity | undefined,
+    viewer: Identity | undefined,
     query: { city?: string },
     now: Date = new Date(),
   ): Promise<Landing> {
-    const viewer = identity ? await this.viewerOf(identity) : undefined;
-    const order: readonly LandingRowKind[] = viewer
-      ? LANDING_ROW_ORDER.member
-      : LANDING_ROW_ORDER.visitor;
+    const { address: home, travelRadiusKm: radiusKm } = viewer
+      ? await this.onboarding
+          .getOnboardingOf(viewer.id)
+          .catch((error: unknown) =>
+            this.degrade('profile', error, EMPTY_PROFILE),
+          )
+      : EMPTY_PROFILE;
 
     // Around the home within the travel radius; without both, by city: the
     // one picked on the page, else the home city, else the busiest one.
-    const home = viewer?.profile.address;
-    const radiusKm = viewer?.profile.travelRadiusKm;
     const around =
       home && radiusKm
         ? { latitude: home.latitude, longitude: home.longitude, radiusKm }
@@ -84,141 +56,63 @@ export class LandingService {
     const cities = around
       ? []
       : await this.events
-          .getLandingCities(LANDING_CITIES_LIMIT, identity, now)
+          .getLandingCities(LANDING_CITIES_LIMIT, viewer, now)
           .catch((error: unknown) => this.degrade('cities', error, []));
-    const city = around
-      ? undefined
-      : query.city?.trim() || home?.city || cities[0]?.city || undefined;
-    const near: LandingNear | null =
+    const city = query.city?.trim() || home?.city || cities[0]?.city;
+    const place: LandingPlace | null =
       around && home
         ? { mode: 'radius', city: home.city, ...around }
         : city
           ? { mode: 'city', city }
           : null;
 
-    const selectionOf = (
-      kind: LandingEventRow,
-    ): LandingEventSelection | null => {
-      const limit = candidateLimitOf(order, kind);
-      switch (kind) {
-        case 'lastMinute':
-          return {
-            order: 'soonest',
-            limit,
-            startsBefore: lastMinuteUntil(now),
-          };
-        case 'top':
-          return { order: 'top', limit };
-        case 'liked':
-          return viewer
-            ? { order: 'soonest', limit, likedBy: viewer.identity.id }
-            : null;
-        case 'friends':
-          return viewer && viewer.friends.length > 0
-            ? {
-                order: 'soonest',
-                limit,
-                attendedByAnyOf: viewer.friends.map((friend) => friend.id),
-              }
-            : null;
-        case 'near':
-          return around
-            ? { order: 'nearest', limit, around }
-            : city
-              ? { order: 'soonest', limit, city }
-              : null;
-        case 'today':
-          return { order: 'soonest', limit, ...todayOf(now) };
-        case 'weekend':
-          return { order: 'soonest', limit, ...weekendOf(now) };
-      }
-    };
-
-    const eventRows = order
-      .filter((kind): kind is LandingEventRow => !isGroupRow(kind))
-      .flatMap((kind) => {
-        const selection = selectionOf(kind);
-        return selection ? [{ kind, selection }] : [];
-      });
-    const groupRows = order.filter(isGroupRow);
-
-    const [eventIds, groupLists] = await Promise.all([
-      this.events.getLandingEventIds(
-        eventRows.map((row) => row.selection),
-        identity,
-        now,
-      ),
-      Promise.all(
-        groupRows.map((kind) =>
-          this.groupsOf(kind, viewer, candidateLimitOf(order, kind), now),
-        ),
-      ),
+    const limit = LANDING_EVENTS_PER_ROW;
+    const selections: LandingEventSelection[] = [
+      { order: 'top', limit },
+      ...(around
+        ? [{ order: 'nearest' as const, limit, around }]
+        : city
+          ? [{ order: 'soonest' as const, limit, city }]
+          : []),
+    ];
+    const days = landingWeekOf(now);
+    const [[topIds, nearIds], week] = await Promise.all([
+      this.events.getLandingEventIds(selections, viewer, now),
+      this.events
+        .getLandingDays(days, LANDING_EVENTS_PER_DAY, viewer, now)
+        .catch((error: unknown) => this.degrade('week', error, null)),
     ]);
 
-    const groupsById = new Map<string, LandingGroup>();
-    const candidates = new Map<LandingRowKind, string[] | null>(
-      eventRows.map((row, index) => [row.kind, eventIds[index]]),
+    const cards = await this.landingEvents(
+      [
+        ...(topIds ?? []),
+        ...(nearIds ?? []),
+        ...(week ?? []).flatMap((day) => day.eventIds),
+      ],
+      viewer,
     );
-    groupRows.forEach((kind, index) => {
-      const list = groupLists[index];
-      if (list === undefined) return;
-      list?.forEach((group) => groupsById.set(group.id, group));
-      candidates.set(kind, list?.map((group) => group.id) ?? null);
-    });
-    const picked = pickRows(order, candidates);
-
-    const pickedEventIds = [
-      ...new Set(
-        picked.flatMap((row) =>
-          row.status === 'ok' && !isGroupRow(row.kind) ? row.ids : [],
-        ),
-      ),
-    ];
-    const topRow = picked.find((row) => row.kind === 'top');
-    const topIds = topRow?.status === 'ok' ? topRow.ids : [];
-    const eventsById = await this.landingEvents(pickedEventIds, topIds, viewer);
+    const cardsOf = (ids: string[]): LandingEvent[] =>
+      ids.flatMap((id) => cards?.get(id) ?? []);
+    const rowOf = (ids: string[] | null): LandingRow =>
+      ids && cards
+        ? { status: 'ok', events: cardsOf(ids) }
+        : { status: 'error', events: [] };
 
     return {
-      rows: picked.map((row) =>
-        // Without the cards, every event row fails on its own; the group
-        // rows and the rest of the page still show.
-        row.status === 'error' || (!isGroupRow(row.kind) && eventsById === null)
-          ? { kind: row.kind, status: 'error', events: [], groups: [] }
-          : {
-              kind: row.kind,
+      week:
+        week && cards
+          ? {
               status: 'ok',
-              events: isGroupRow(row.kind)
-                ? []
-                : row.ids.flatMap((id) => eventsById?.get(id) ?? []),
-              groups: isGroupRow(row.kind)
-                ? row.ids.flatMap((id) => groupsById.get(id) ?? [])
-                : [],
-            },
-      ),
-      near,
+              days: week.map(({ eventIds, ...day }) => ({
+                ...day,
+                events: cardsOf(eventIds),
+              })),
+            }
+          : { status: 'error', days: [] },
+      top: rowOf(topIds),
+      near: place && { ...rowOf(nearIds), place },
       cities,
-      interestActivityIds:
-        viewer?.profile.interests.map((interest) => interest.activity.id) ?? [],
     };
-  }
-
-  // What the rows need to know about a signed-in person. Neither part may
-  // take the page down: without a profile they get the rows that need none,
-  // and without the friends list nobody is named (the safe side, ADR-0026).
-  private async viewerOf(identity: Identity): Promise<Viewer> {
-    const [profile, friends] = await Promise.all([
-      this.onboarding
-        .getOnboardingOf(identity.id)
-        .catch((error: unknown) =>
-          this.degrade('profile', error, EMPTY_PROFILE),
-        ),
-      this.friendships
-        .listFriendsSharingUpcomingEvents(identity.id)
-        .catch((error: unknown) =>
-          this.degrade('friends', error, [] as LandingFriend[]),
-        ),
-    ]);
-    return { identity, profile, friends };
   }
 
   // A part of the page that failed: logged, and replaced by what the page can
@@ -230,102 +124,31 @@ export class LandingService {
     return fallback;
   }
 
-  // A group row's candidates; undefined when the row does not apply to the
-  // viewer, null when its query failed.
-  private async groupsOf(
-    kind: LandingGroupRow,
-    viewer: Viewer | undefined,
-    limit: number,
-    now: Date,
-  ): Promise<LandingGroup[] | null | undefined> {
-    const withoutRecent = (group: Group): LandingGroup => ({
-      ...group,
-      recentMemberCount: null,
-    });
-    try {
-      if (kind === 'trendingGroups') {
-        return await this.groups.listTrendingGroups(
-          viewer?.identity,
-          trendingSince(now),
-          limit,
-        );
-      }
-      const activityIds =
-        viewer?.profile.interests.map((interest) => interest.activity.id) ?? [];
-      if (!viewer || activityIds.length === 0) return undefined;
-      const groups = await this.groups.listGroupsForActivities(
-        viewer.identity,
-        activityIds,
-        limit,
-      );
-      return groups.map(withoutRecent);
-    } catch (error) {
-      return this.degrade(kind, error, null);
-    }
-  }
-
-  // The cards of the picked events, with what the viewer adds to them: their
-  // own state, the friends going who allowed it, and on "Top akce" the
-  // organizer's public score. Null when the cards cannot be loaded; each
-  // addition that fails is just left off the cards.
+  // The cards of the picked events with the viewer's own state on them. Null
+  // when the cards cannot be loaded; a state that fails is just left off.
   private async landingEvents(
-    ids: string[],
-    topIds: string[],
-    viewer: Viewer | undefined,
+    pickedIds: string[],
+    viewer: Identity | undefined,
   ): Promise<Map<string, LandingEvent> | null> {
-    const friendIds = viewer?.friends.map((friend) => friend.id) ?? [];
-    const [items, states, attendees, organizers] = await Promise.all([
+    const ids = [...new Set(pickedIds)];
+    const [items, states] = await Promise.all([
       this.events
         .getListItemsByIds(ids)
         .catch((error: unknown) => this.degrade('event cards', error, null)),
       viewer
         ? this.events
-            .getViewerStates(ids, viewer.identity.id)
+            .getViewerStates(ids, viewer.id)
             .catch((error: unknown) =>
               this.degrade('viewer states', error, new Map<string, never>()),
             )
-        : Promise.resolve(new Map<string, never>()),
-      this.events
-        .getAttendees(ids, friendIds)
-        .catch((error: unknown) => this.degrade('friends going', error, [])),
-      viewer && topIds.length > 0
-        ? this.events
-            .getOrganizerIds(topIds)
-            .catch((error: unknown) =>
-              this.degrade('organizers', error, new Map<string, string>()),
-            )
-        : Promise.resolve(new Map<string, string>()),
+        : new Map<string, never>(),
     ]);
     if (!items) return null;
-    const scores = await this.ratings
-      .getPublicOrganizerScores([...new Set(organizers.values())])
-      .catch((error: unknown) =>
-        this.degrade('organizer scores', error, new Map()),
-      );
-    const friendById = new Map(
-      (viewer?.friends ?? []).map((friend) => [friend.id, friend]),
-    );
-    const friendsOf = (eventId: string): LandingFriend[] =>
-      attendees.flatMap((attendee) =>
-        attendee.eventId === eventId
-          ? (friendById.get(attendee.userId) ?? [])
-          : [],
-      );
     return new Map(
-      items.map((item: EventListItem): [string, LandingEvent] => {
-        const organizerId = organizers.get(item.id);
-        return [
-          item.id,
-          {
-            ...item,
-            viewerState: states.get(item.id) ?? null,
-            friends: friendsOf(item.id),
-            organizerScore: organizerId
-              ? (scores.get(organizerId) ?? null)
-              : null,
-          },
-        ];
-      }),
+      items.map((item) => [
+        item.id,
+        { ...item, viewerState: states.get(item.id) ?? null },
+      ]),
     );
   }
 }

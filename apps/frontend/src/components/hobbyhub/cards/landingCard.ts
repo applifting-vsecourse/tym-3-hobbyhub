@@ -1,5 +1,3 @@
-import type { FriendGoing } from "@/components/hobbyhub/cards/FriendsGoing"
-
 export type ViewerState = "JOINED" | "PENDING" | null
 
 export type LandingCardBase = {
@@ -11,8 +9,6 @@ export type LandingCardBase = {
   min: number
   /** Seats on the roster. */
   max: number
-  /** The viewer's friends going who allowed it (ADR-0026). */
-  friends?: FriendGoing[]
   /** What the viewer already is on the event: a seat, or a request. */
   viewerState?: ViewerState
   /** Promoted or topped; the gold crown after the title. */
