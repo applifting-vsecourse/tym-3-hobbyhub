@@ -2812,6 +2812,14 @@
       "description": "The organizer approved your participation.",
       "descriptionAutomatic": "You have a seat at this event."
     },
+    "attendance": {
+      "came": "Came",
+      "error": "Attendance could not be saved. Try again.",
+      "label": "Attendance: {{name}}",
+      "missed": "Didn't come",
+      "ownCame": "The organizer confirmed you were there.",
+      "ownMissed": "The organizer marked that you didn't come."
+    },
     "cancel": {
       "confirm": "Cancel my place",
       "done": "Place cancelled",

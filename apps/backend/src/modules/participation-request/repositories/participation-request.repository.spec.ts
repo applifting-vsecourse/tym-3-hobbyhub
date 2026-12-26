@@ -749,6 +749,37 @@ describeDb('ParticipationRequestRepository', () => {
     });
   });
 
+  // ADR-0051.
+  describe('setAttendance', () => {
+    it('marks the seat without moving since when it is held', async () => {
+      const {
+        eventId,
+        userIds: [userId],
+      } = await eventWith(1, 1);
+      await repository.createApproved({ eventId, userId: userId!, at });
+      const where = { eventId_userId: { eventId, userId: userId! } };
+      const before = await prisma.participation.findUniqueOrThrow({ where });
+
+      await expect(
+        repository.setAttendance(eventId, before.id, false, []),
+      ).resolves.toBe(true);
+
+      await expect(
+        prisma.participation.findUniqueOrThrow({ where }),
+      ).resolves.toMatchObject({
+        attended: false,
+        updatedAt: before.updatedAt,
+      });
+      await expect(repository.getAttendance(eventId, userId!)).resolves.toBe(
+        false,
+      );
+      // Someone hidden from the organizer is not on their list.
+      await expect(
+        repository.setAttendance(eventId, before.id, true, [userId!]),
+      ).resolves.toBe(false);
+    });
+  });
+
   // The seats a block cancels, and what that frees.
   describe('detachBlockedPair', () => {
     it("cancels the seat on the other one's event and says it freed one", async () => {

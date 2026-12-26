@@ -24,6 +24,8 @@ export type AccountExport = {
       | 'INTEREST';
     /** The participation's or request's status; empty where there is none. */
     state: string | null;
+    /** ADR-0051: of a participation, whether an organizer marked them as there. */
+    attended?: boolean | null;
     date: Date;
   }[];
   /** Every rating the person gave, with or without a comment. */

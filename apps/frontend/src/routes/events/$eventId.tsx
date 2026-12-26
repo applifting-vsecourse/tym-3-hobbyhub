@@ -544,6 +544,7 @@ function EventDetailPage() {
                       : undefined
                   }
                   rejoinAction={joinAction}
+                  hasAttended={myRequestQuery.data?.attended}
                   decisionMessage={
                     myRequestQuery.data ? decisionMessageOf(myRequestQuery.data, ownView) : null
                   }

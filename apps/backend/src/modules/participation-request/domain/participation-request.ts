@@ -1,3 +1,4 @@
+import { EventStatus } from '@/modules/event/domain/event';
 import {
   EventFacts,
   EventSeatFacts,
@@ -103,6 +104,8 @@ export type Participant = {
   // CANCELLED only: they have asked to join again since.
   asksAgain: boolean;
   person: ApplicantProfile;
+  // ADR-0051: whether they came; null until an organizer says.
+  attended: boolean | null;
   // ADR-0041: whether the person has premium, for the badge by their
   // avatar. Filled in by the service; the repository does not know it.
   isPremium: boolean;
@@ -305,4 +308,25 @@ export type EventApplicationFacts = ApplicationFacts & { eventId: string };
 export type ApplicationFactsPage = {
   items: EventApplicationFacts[];
   total: number;
+};
+
+// ADR-0051: why the organizers cannot mark who came.
+export const ATTENDANCE_RULE_VIOLATIONS = [
+  'EVENT_NOT_PUBLISHED',
+  'EVENT_CANCELLED',
+  'EVENT_NOT_HELD',
+  'EVENT_NOT_STARTED',
+] as const;
+export type AttendanceRuleViolation =
+  (typeof ATTENDANCE_RULE_VIOLATIONS)[number];
+
+/** Attendance is marked from the start on, with no end. */
+export const attendanceViolations = (
+  event: { status: EventStatus; startAt: Date },
+  now: Date,
+): AttendanceRuleViolation[] => {
+  if (event.status === 'DRAFT') return ['EVENT_NOT_PUBLISHED'];
+  if (event.status === 'CANCELLED') return ['EVENT_CANCELLED'];
+  if (event.status === 'NOT_HELD') return ['EVENT_NOT_HELD'];
+  return event.startAt.getTime() > now.getTime() ? ['EVENT_NOT_STARTED'] : [];
 };

@@ -235,6 +235,13 @@ export class ParticipantResponseDto {
   })
   asksAgain!: boolean;
 
+  @ApiProperty({
+    type: Boolean,
+    nullable: true,
+    description: 'APPROVED only: whether they came; null until marked',
+  })
+  attended!: boolean | null;
+
   @ApiProperty({ type: ApplicantProfileResponseDto })
   person!: ApplicantProfileResponseDto;
 
@@ -251,6 +258,7 @@ export class ParticipantResponseDto {
       message: participant.message,
       changedAt: participant.changedAt,
       asksAgain: participant.asksAgain,
+      attended: participant.attended,
       person: ApplicantProfileResponseDto.fromDomain(participant.person),
       isPremium: participant.isPremium,
     };
@@ -299,6 +307,13 @@ export class MyRequestStateResponseDto {
   cancelViolations!: CancelRuleViolation[];
 
   @ApiProperty({
+    type: Boolean,
+    nullable: true,
+    description: 'What the organizers marked on the own seat',
+  })
+  attended!: boolean | null;
+
+  @ApiProperty({
     type: ApplicantProfileResponseDto,
     description: 'What the organizer sees of the signed-in user',
   })
@@ -312,6 +327,7 @@ export class MyRequestStateResponseDto {
       violations: state.violations,
       seat: state.seat,
       cancelViolations: state.cancelViolations,
+      attended: state.attended,
       applicant: ApplicantProfileResponseDto.fromDomain(state.applicant),
     };
   }

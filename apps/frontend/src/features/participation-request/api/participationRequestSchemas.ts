@@ -75,6 +75,8 @@ export const myRequestStateSchema = z.object({
   violations: z.array(joinRuleViolationSchema),
   seat: seatStatusSchema.nullable(),
   cancelViolations: z.array(cancelRuleViolationSchema),
+  /** ADR-0051: what the organizers marked on the own seat. */
+  attended: z.boolean().nullable().optional(),
   applicant: applicantProfileSchema,
 })
 
@@ -125,6 +127,8 @@ export const participantSchema = z.object({
   changedAt: z.coerce.date(),
   /** CANCELLED only: they have asked to join again since. */
   asksAgain: z.boolean(),
+  /** APPROVED only: whether they came; null until an organizer says. */
+  attended: z.boolean().nullable().optional(),
   person: applicantProfileSchema,
   /** ADR-0041: whether the person has premium, for the badge. */
   isPremium: z.boolean().optional(),

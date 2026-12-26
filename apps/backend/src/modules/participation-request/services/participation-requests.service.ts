@@ -8,6 +8,8 @@ import { EventsService } from '@/modules/event/services/events.service';
 import { NotificationsService } from '@/modules/notification/services/notifications.service';
 import {
   ApplicantProfile,
+  AttendanceRuleViolation,
+  attendanceViolations,
   ApplicationFactsPage,
   CancelRuleViolation,
   cancelRuleViolations,
@@ -38,7 +40,10 @@ import {
 } from '@nestjs/common';
 
 type Violation =
-  JoinRuleViolation | DecisionRuleViolation | CancelRuleViolation;
+  | JoinRuleViolation
+  | DecisionRuleViolation
+  | CancelRuleViolation
+  | AttendanceRuleViolation;
 
 const VIOLATION_MESSAGES: Record<Violation, string> = {
   EVENT_CANCELLED: 'The event was cancelled',
@@ -55,6 +60,8 @@ const VIOLATION_MESSAGES: Record<Violation, string> = {
   NOT_PENDING: 'The request no longer waits for a decision',
   APPLICANT_HAS_SEAT: 'The applicant already has a seat at this event',
   NO_SEAT: 'You have no seat at this event to cancel',
+  EVENT_NOT_PUBLISHED: 'The event is a draft',
+  EVENT_NOT_STARTED: 'Attendance is marked once the event starts',
 };
 
 // Event messages plus the codes, so the client can say why in its language.
@@ -73,6 +80,8 @@ export type MyRequestState = {
   seat: SeatStatus | null;
   // Empty when they may cancel their seat now.
   cancelViolations: CancelRuleViolation[];
+  // ADR-0051: what the organizers marked on their own seat.
+  attended: boolean | null;
   // What the organizer sees of them, so the request form can show it.
   applicant: ApplicantProfile;
 };
@@ -120,9 +129,10 @@ export class ParticipationRequestsService {
     invite?: string,
   ): Promise<MyRequestState> {
     const event = await this.getEvent(eventId, user, invite);
-    const [requests, seat, applicant, blockedIds] = await Promise.all([
+    const [requests, seat, attended, applicant, blockedIds] = await Promise.all([
       this.repository.getRequestsOf(eventId, user.id),
       this.repository.getSeatStatus(eventId, user.id),
+      this.repository.getAttendance(eventId, user.id),
       this.repository.getApplicantProfile(user.id),
       this.blocks.blockedBy(user.id),
     ]);
@@ -130,6 +140,7 @@ export class ParticipationRequestsService {
       request: currentRequestOf(requests),
       violations: joinRuleViolations(event, user.id, requests, now, blockedIds),
       seat,
+      attended,
       cancelViolations: cancelRuleViolations(event, now),
       applicant,
     };
@@ -278,6 +289,26 @@ export class ParticipationRequestsService {
       })),
       total,
     };
+  }
+
+  // ADR-0051: an organizer, co-organizers included, says who came.
+  async setAttendance(
+    user: Identity,
+    eventId: string,
+    participationId: string,
+    attended: boolean | null,
+    now: Date = new Date(),
+  ): Promise<void> {
+    const event = await this.eventsService.getManagedEvent(user, eventId);
+    const violations = attendanceViolations(event, now);
+    if (violations.length > 0) throw violationsError(violations);
+    const isMarked = await this.repository.setAttendance(
+      eventId,
+      participationId,
+      attended,
+      await this.blocks.hiddenFor(user.id),
+    );
+    if (!isMarked) throw new NotFoundException('Participant not found');
   }
 
   // The rejected and withdrawn requests, for the event's organizers.

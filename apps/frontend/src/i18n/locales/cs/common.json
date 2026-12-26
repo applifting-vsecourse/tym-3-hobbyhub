@@ -2857,6 +2857,14 @@
       "description": "Organizátor tvou účast schválil.",
       "descriptionAutomatic": "Na akci máš místo."
     },
+    "attendance": {
+      "came": "Přišel",
+      "error": "Docházku se nepodařilo uložit. Zkuste to znovu.",
+      "label": "Docházka: {{name}}",
+      "missed": "Nepřišel",
+      "ownCame": "Organizátor potvrdil, že jste na akci byli.",
+      "ownMissed": "Organizátor označil, že jste na akci nepřišli."
+    },
     "cancel": {
       "confirm": "Zrušit účast",
       "done": "Účast zrušena",
