@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
@@ -119,5 +120,38 @@ describe("OwnRequestPanel", () => {
     ).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Požádat o účast" })).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Zrušit účast" })).not.toBeInTheDocument()
+  })
+})
+
+describe("OwnRequestPanel for a substitute", () => {
+  const renderSubstitute = (canLeave: boolean) =>
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <OwnRequestPanel
+          view="substitute"
+          approvalMode="AUTOMATIC"
+          onWithdraw={vi.fn()}
+          substitutePosition={2}
+          leaveSubstitutes={canLeave ? { eventId: "e1" } : undefined}
+        />
+      </QueryClientProvider>,
+    )
+
+  it("says where they stand and asks before they leave", async () => {
+    renderSubstitute(true)
+
+    expect(screen.getByText("Náhradník")).toBeInTheDocument()
+    expect(screen.getByText("Jsi 2. v pořadí.")).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Přestat být náhradníkem" }))
+
+    expect(
+      await screen.findByRole("heading", { name: "Přestat být náhradníkem?" }),
+    ).toBeInTheDocument()
+  })
+
+  it("offers no way out once leaving is closed", () => {
+    renderSubstitute(false)
+
+    expect(screen.queryByRole("button")).not.toBeInTheDocument()
   })
 })

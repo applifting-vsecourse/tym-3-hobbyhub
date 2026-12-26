@@ -55,8 +55,10 @@ import {
   OrganizedEventFilter,
   Page,
   ParticipantEventInfo,
+  promotesSubstitutes,
   SIMILAR_EVENTS_LIMIT,
   SIMILAR_EVENTS_WINDOW_DAYS,
+  SubstitutePromotion,
   UpdateEventData,
   ViewerEventState,
 } from '@/modules/event/domain/event';
@@ -346,10 +348,16 @@ const eventFactsSelect = {
   externalOccupiedSpots: true,
   organizerId: true,
   isHidden: true,
+  allowsSubstitutes: true,
+  maxSubstitutes: true,
   coOrganizers: { select: { id: true } },
   participations: {
-    where: { status: ParticipationStatus.APPROVED },
-    select: { userId: true },
+    where: {
+      status: {
+        in: [ParticipationStatus.APPROVED, ParticipationStatus.WAITLISTED],
+      },
+    },
+    select: { userId: true, status: true },
   },
 } as const satisfies Prisma.EventSelect;
 
@@ -357,12 +365,20 @@ type EventFactsRow = Prisma.EventGetPayload<{
   select: typeof eventFactsSelect;
 }>;
 
+const holdersOf = (
+  event: EventFactsRow,
+  status: ParticipationStatus,
+): string[] =>
+  event.participations
+    .filter((participation) => participation.status === status)
+    .map((participation) => participation.userId);
+
 const mapEventFacts = (event: EventFactsRow): EventFacts => {
   const { freeSpots } = occupancyOf({
     minParticipants: event.minParticipants,
     maxParticipants: event.maxParticipants,
     externalOccupiedSpots: event.externalOccupiedSpots,
-    approvedCount: event.participations.length,
+    approvedCount: holdersOf(event, ParticipationStatus.APPROVED).length,
   });
   return {
     id: event.id,
@@ -379,6 +395,9 @@ const mapEventFacts = (event: EventFactsRow): EventFacts => {
     ],
     freeSpots,
     isHidden: event.isHidden,
+    allowsSubstitutes: event.allowsSubstitutes,
+    maxSubstitutes: event.maxSubstitutes,
+    substituteCount: holdersOf(event, ParticipationStatus.WAITLISTED).length,
   };
 };
 
@@ -531,6 +550,8 @@ const mapPrismaEventToDomain = (event: PrismaEventWithRelations): Event => ({
     defaultMaxParticipants: event.activity.defaultMaxParticipants,
   },
   approvalMode: event.approvalMode,
+  allowsSubstitutes: event.allowsSubstitutes,
+  maxSubstitutes: event.maxSubstitutes,
   organizerId: event.organizerId,
   cancellationReason: event.cancellationReason?.name ?? null,
   cancellationNote: event.cancellationNote,
@@ -630,6 +651,8 @@ export class EventRepository {
         venueType: 'PLACE',
         isAddressPublic: data.isAddressPublic,
         approvalMode: data.approvalMode,
+        allowsSubstitutes: data.allowsSubstitutes,
+        maxSubstitutes: data.maxSubstitutes,
         startAt: data.startAt,
         endAt: data.endAt,
         minParticipants: data.minParticipants,
@@ -710,6 +733,8 @@ export class EventRepository {
           venueType: data.venueType,
           isAddressPublic: data.isAddressPublic,
           approvalMode: data.approvalMode,
+          allowsSubstitutes: data.allowsSubstitutes,
+          maxSubstitutes: data.maxSubstitutes,
           startAt: data.startAt,
           endAt: data.endAt,
           minParticipants: data.minParticipants,
@@ -1063,28 +1088,34 @@ export class EventRepository {
   async getEventAudience(eventId: string): Promise<EventAudience> {
     const [participations, requests] = await Promise.all([
       this.prisma.participation.findMany({
-        where: { eventId, status: ParticipationStatus.APPROVED },
-        select: { userId: true },
+        where: {
+          eventId,
+          status: {
+            in: [ParticipationStatus.APPROVED, ParticipationStatus.WAITLISTED],
+          },
+        },
+        select: { userId: true, status: true },
       }),
       this.prisma.participationRequest.findMany({
         where: { eventId, status: RequestStatus.PENDING },
         select: { userId: true },
       }),
     ]);
+    const holdersOf = (status: ParticipationStatus): string[] =>
+      participations
+        .filter((row) => row.status === status)
+        .map((row) => row.userId);
     return {
-      participantIds: participations.map((row) => row.userId),
+      participantIds: holdersOf(ParticipationStatus.APPROVED),
       applicantIds: requests.map((row) => row.userId),
+      waitlistedIds: holdersOf(ParticipationStatus.WAITLISTED),
     };
   }
 
-  // Who hiding the event concerns, the waitlist and organizers too.
+  // Who hiding the event concerns, the organizers too.
   async getHiddenEventAudience(eventId: string): Promise<HiddenEventAudience> {
-    const [audience, waitlisted, event] = await Promise.all([
+    const [audience, event] = await Promise.all([
       this.getEventAudience(eventId),
-      this.prisma.participation.findMany({
-        where: { eventId, status: ParticipationStatus.WAITLISTED },
-        select: { userId: true },
-      }),
       this.prisma.event.findUniqueOrThrow({
         where: { id: eventId },
         select: { organizerId: true, coOrganizers: { select: { id: true } } },
@@ -1092,7 +1123,6 @@ export class EventRepository {
     ]);
     return {
       ...audience,
-      waitlistedIds: waitlisted.map((row) => row.userId),
       organizerIds: [
         event.organizerId,
         ...event.coOrganizers.map((coOrganizer) => coOrganizer.id),
@@ -1126,6 +1156,57 @@ export class EventRepository {
       select: { userId: true },
     });
     return rows.map((row) => row.userId);
+  }
+
+  // ADR-0051: the free seats of the event go to its first substitutes, in
+  // their order, under the same lock as every other change of the seats. Only
+  // while the substitutes may move up (`promotesSubstitutes`); otherwise
+  // nobody does and the seats stay free.
+  async promoteSubstitutes(
+    eventId: string,
+    now: Date,
+  ): Promise<SubstitutePromotion> {
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT "id" FROM "event" WHERE "id" = ${eventId} FOR UPDATE`;
+      const event = await tx.event.findUniqueOrThrow({
+        where: { id: eventId },
+        select: { status: true, isHidden: true, startAt: true },
+      });
+      const approved = await tx.participation.count({
+        where: { eventId, status: ParticipationStatus.APPROVED },
+      });
+      const freeSpots = await freeSpotsOfLocked(tx, eventId, approved);
+      if (freeSpots <= 0 || !promotesSubstitutes(event, now)) {
+        return { promotedIds: [], freeSpots };
+      }
+      const promoted = await tx.participation.findMany({
+        where: { eventId, status: ParticipationStatus.WAITLISTED },
+        orderBy: [
+          { waitlistPosition: 'asc' },
+          { createdAt: 'asc' },
+          { id: 'asc' },
+        ],
+        take: freeSpots,
+        select: { id: true, userId: true },
+      });
+      if (promoted.length === 0) return { promotedIds: [], freeSpots };
+      await tx.participation.updateMany({
+        where: { id: { in: promoted.map((row) => row.id) } },
+        data: {
+          status: ParticipationStatus.APPROVED,
+          waitlistPosition: null,
+          offerExpiresAt: null,
+        },
+      });
+      const promotedIds = promoted.map((row) => row.userId);
+      // The "Zajímá mě" rows (ADR-0030): someone with a seat watches for
+      // none, as taking a seat in the request module clears it too.
+      await tx.eventInterest.updateMany({
+        where: { eventId, userId: { in: promotedIds }, watchesFreeSpot: true },
+        data: { watchesFreeSpot: false },
+      });
+      return { promotedIds, freeSpots: freeSpots - promoted.length };
+    });
   }
 
   // ADR-0022: an administrator hides an event, or brings it back, and
@@ -1400,6 +1481,9 @@ export class EventRepository {
     if (!event) return null;
 
     const participants = event.participations.map(({ user }) => user);
+    const substituteCount = await this.prisma.participation.count({
+      where: { eventId: event.id, status: ParticipationStatus.WAITLISTED },
+    });
     const listItem = mapPrismaEventToListItem({
       ...event,
       _count: { participations: participants.length },
@@ -1412,6 +1496,9 @@ export class EventRepository {
       contributionNote: event.contributionNote,
       status: event.status as EventDetail['status'],
       approvalMode: event.approvalMode,
+      allowsSubstitutes: event.allowsSubstitutes,
+      maxSubstitutes: event.maxSubstitutes,
+      substituteCount,
       organizerId: event.organizer.id,
       cancellationReason: event.cancellationReason?.name ?? null,
       cancellationNote: event.cancellationNote,
@@ -1479,8 +1566,9 @@ export class EventRepository {
     if (!event) return null;
     return {
       ...mapEventFacts(event),
-      hasSeat: event.participations.some(
-        (participation) => participation.userId === userId,
+      hasSeat: holdersOf(event, ParticipationStatus.APPROVED).includes(userId),
+      isSubstitute: holdersOf(event, ParticipationStatus.WAITLISTED).includes(
+        userId,
       ),
     };
   }

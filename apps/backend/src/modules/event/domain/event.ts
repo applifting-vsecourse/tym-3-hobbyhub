@@ -179,6 +179,10 @@ export type Event = Occupancy & {
   // ADR-0029: everyone who sees the event sees its exact address.
   isAddressPublic: boolean;
   approvalMode: ApprovalMode;
+  // ADR-0051: whether a full event takes substitutes, and how many at
+  // most (null: no limit).
+  allowsSubstitutes: boolean;
+  maxSubstitutes: number | null;
   startAt: Date;
   endAt: Date;
   publishedAt: Date | null;
@@ -223,6 +227,36 @@ export type EventFacts = {
   freeSpots: number;
   // A hidden event exists only for its organizers, who cannot run it.
   isHidden: boolean;
+} & SubstituteFacts;
+
+// ADR-0051: the substitutes of a full event. The same limits as the CHECK
+// `event_max_substitutes_range`.
+export const EVENT_MAX_SUBSTITUTES_MIN = 1;
+export const EVENT_MAX_SUBSTITUTES_MAX = 99;
+
+export type SubstituteFacts = {
+  allowsSubstitutes: boolean;
+  // Null: no limit.
+  maxSubstitutes: number | null;
+  // The people waiting as substitutes now.
+  substituteCount: number;
+};
+
+// Whether a new person may become a substitute: OFF when the organizer
+// switched them off, FULL when there are as many as the organizer allows.
+// Switching off or lowering the maximum sends nobody away; it only stops
+// new ones.
+export const substituteRoomOf = (
+  event: SubstituteFacts,
+): 'OPEN' | 'OFF' | 'FULL' => {
+  if (!event.allowsSubstitutes) return 'OFF';
+  if (
+    event.maxSubstitutes !== null &&
+    event.substituteCount >= event.maxSubstitutes
+  ) {
+    return 'FULL';
+  }
+  return 'OPEN';
 };
 
 // Who may see an event that is not a draft and not hidden by a
@@ -291,6 +325,8 @@ export const INVOLVED_PARTICIPATION_STATUSES = [
 // and one person: the event's facts, and whether they have a seat.
 export type EventSeatFacts = EventFacts & {
   hasSeat: boolean;
+  // ADR-0051: waiting as a substitute.
+  isSubstitute: boolean;
 };
 
 // The one rule for who may run an event: its organizer or a co-organizer.
@@ -311,6 +347,10 @@ export type CreateEventData = {
   // seat. A new event is always at a place (ADR-0006).
   isAddressPublic: boolean;
   approvalMode: ApprovalMode;
+  // ADR-0051: switching them off or lowering the maximum sends no
+  // substitute away.
+  allowsSubstitutes: boolean;
+  maxSubstitutes: number | null;
   startAt: Date;
   endAt: Date;
   location: {
@@ -542,16 +582,17 @@ export const externalSpotsViolations = (
 };
 
 // Who an edit or a cancellation concerns (ADR-0015): the approved
-// participants, and the people still waiting for a decision.
+// participants, the people still waiting for a decision, and the
+// substitutes (ADR-0051).
 export type EventAudience = {
   participantIds: string[];
   applicantIds: string[];
+  waitlistedIds: string[];
 };
 
 // ADR-0022: who hiding an event, or bringing it back, concerns: the
-// audience of a change plus the people on the waitlist, and the organizers.
+// audience of a change, and the organizers.
 export type HiddenEventAudience = EventAudience & {
-  waitlistedIds: string[];
   organizerIds: string[];
 };
 
@@ -584,6 +625,24 @@ export const moderationConcernsPeople = (
 // held when the write was made.
 export type EventChangeResult =
   { ok: true; event: Event } | { ok: false; violation: EventChangeViolation };
+
+// ADR-0051: what giving free seats to the substitutes did, under the
+// event's lock: who got one, and how many seats stayed free after.
+export type SubstitutePromotion = {
+  promotedIds: string[];
+  freeSpots: number;
+};
+
+// Whether the substitutes of the event may get a free seat now: only
+// while it is published, not hidden and has not started. After the start
+// they keep waiting, and nobody moves up any more.
+export const promotesSubstitutes = (
+  event: Pick<Event, 'status' | 'isHidden' | 'startAt'>,
+  now: Date,
+): boolean =>
+  event.status === 'PUBLISHED' &&
+  !event.isHidden &&
+  event.startAt.getTime() > now.getTime();
 
 // An edit that may change the seats also says how many were free just
 // before it, so the service can tell a full event that got a free seat.
@@ -919,6 +978,11 @@ export type EventDetail = EventListItem & {
   contributionNote: string | null;
   status: PublicEventStatus;
   approvalMode: ApprovalMode;
+  // ADR-0051: everyone who sees the event sees how many substitutes wait;
+  // their names only the organizers.
+  allowsSubstitutes: boolean;
+  maxSubstitutes: number | null;
+  substituteCount: number;
   organizerId: string;
   cancellationReason: string | null;
   cancellationNote: string | null;

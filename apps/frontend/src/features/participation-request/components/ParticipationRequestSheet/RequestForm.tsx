@@ -52,6 +52,8 @@ type RequestFormProps = {
   event: RequestedEvent
   applicant: ApplicantProfile
   approvalMode: ApprovalMode
+  /** ADR-0051: the event is full, so sending makes a substitute. */
+  willBeSubstitute?: boolean
   isPending: boolean
   errorMessage: string | null
   onSubmit: (message: string | undefined) => Promise<void>
@@ -62,6 +64,7 @@ export function RequestForm({
   event,
   applicant,
   approvalMode,
+  willBeSubstitute = false,
   isPending,
   errorMessage,
   onSubmit,
@@ -137,8 +140,8 @@ export function RequestForm({
         <p className="typo-small text-muted-foreground">
           {t(
             approvalMode === "AUTOMATIC"
-              ? "participationRequests.form.noteAutomatic"
-              : "participationRequests.form.note",
+              ? `participationRequests.form.noteAutomatic${willBeSubstitute ? "Substitute" : ""}`
+              : `participationRequests.form.note${willBeSubstitute ? "Substitute" : ""}`,
           )}
         </p>
         {/* The rule for cancelling, before the person commits. */}

@@ -44,13 +44,11 @@ import { eventClock, eventDate, eventPlaceAndLevel } from "@/features/event/lib/
 import { myRequestQueryOptions } from "@/features/participation-request/api/myRequestQueryOptions"
 import { participationRequestKeys } from "@/features/participation-request/api/participationRequestKeys"
 import { JoinRequestAction } from "@/features/participation-request/components/JoinRequestAction"
-import { OrganizerPanel } from "@/features/participation-request/components/OrganizerPanel"
-import { OwnRequestPanel } from "@/features/participation-request/components/OwnRequestPanel"
 import {
   ParticipationRequestSheet,
   type RequestSheetStep,
 } from "@/features/participation-request/components/ParticipationRequestSheet"
-import { decisionMessageOf, ownSeatView } from "@/features/participation-request/lib/joinPanel"
+import { ownSeatView } from "@/features/participation-request/lib/joinPanel"
 import { PromoteEventOffer } from "@/features/premium/components/PromoteEventOffer"
 import { PromotionTeaser } from "@/features/premium/components/PromotionTeaser"
 import { TopEventOffer } from "@/features/premium/components/TopEventOffer"
@@ -68,6 +66,8 @@ import {
   type ToggleOffer,
 } from "./-detail/eventDetailRights"
 import { eventDetailSearchSchema } from "./-detail/eventDetailSearch"
+import { joinLabelKey, joinsAsSubstitute } from "./-detail/joinLabel"
+import { OwnSeatPanel } from "./-detail/OwnSeatPanel"
 import { useEventDetailReturn } from "./-detail/useEventDetailReturn"
 
 export const Route = createFileRoute("/events/$eventId")({
@@ -229,13 +229,8 @@ function EventDetailPage() {
     from,
     (isWatching) => toggleWatch.mutate({ eventId, shouldWatch: isWatching }),
   )
-  // Asking is not taking: with manual approval the seat comes only once the
-  // organizer says yes; with automatic approval the server takes it at once.
-  const joinLabel = t(
-    eventQuery.data?.approvalMode === "AUTOMATIC"
-      ? "events.detail.join"
-      : "events.detail.requestToJoin",
-  )
+  const willBeSubstitute = joinsAsSubstitute(event, myRequestQuery.data, now)
+  const joinLabel = t(joinLabelKey(event, willBeSubstitute))
   const joinAction = user ? (
     <JoinRequestAction
       label={joinLabel}
@@ -468,25 +463,18 @@ function EventDetailPage() {
               ) : undefined
             }
             ownRequest={
-              isHidden ? undefined : ownView === "organizer" ? (
-                <OrganizerPanel eventId={eventId} />
-              ) : ownView ? (
-                <OwnRequestPanel
+              isHidden || !ownView ? undefined : (
+                <OwnSeatPanel
+                  eventId={eventId}
                   view={ownView}
                   approvalMode={eventQuery.data.approvalMode}
-                  onWithdraw={() => setSheetStep("withdraw")}
-                  // Any time before the start, as the server says.
-                  onCancel={
-                    myRequestQuery.data?.cancelViolations.length === 0
-                      ? () => setSheetStep("cancel")
-                      : undefined
-                  }
-                  rejoinAction={joinAction}
-                  decisionMessage={
-                    myRequestQuery.data ? decisionMessageOf(myRequestQuery.data, ownView) : null
-                  }
+                  myRequest={myRequestQuery.data}
+                  joinAction={joinAction}
+                  onSheetStep={setSheetStep}
+                  onChange={refreshAfterRequest}
+                  onLeft={isPrivate && invite === undefined ? () => void leaveForGood() : undefined}
                 />
-              ) : undefined
+              )
             }
           />
         )}
@@ -522,6 +510,7 @@ function EventDetailPage() {
               }
             }
             approvalMode={eventQuery.data.approvalMode}
+            willBeSubstitute={willBeSubstitute}
             step={sheetStep}
             onStepChange={setSheetStep}
             onChange={isLeavingForGood ? undefined : refreshAfterRequest}

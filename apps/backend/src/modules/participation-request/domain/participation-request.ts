@@ -2,6 +2,8 @@ import {
   EventFacts,
   EventSeatFacts,
   isOrganizerOf,
+  SubstituteFacts,
+  substituteRoomOf,
 } from '@/modules/event/domain/event';
 import { runByBlocked } from '@/modules/user-block/domain/user-block';
 
@@ -27,9 +29,10 @@ export const PENDING_REQUESTS_MAX_LIMIT = 50;
 export type RequestStatus =
   'PENDING' | 'APPROVED' | 'REJECTED' | 'WITHDRAWN' | 'CLOSED';
 
-// The person's own seat on an event (ADR-0003). Only the two states a seat
-// reached through a request can be in today; the rest come with their features.
-export type SeatStatus = 'APPROVED' | 'CANCELLED';
+// The person's own seat on an event (ADR-0003): the states a seat reached
+// through a request can be in. WAITLISTED waits as a substitute for a seat
+// on a full event (ADR-0051); the rest come with their features.
+export type SeatStatus = 'APPROVED' | 'WAITLISTED' | 'CANCELLED';
 
 export type ParticipationRequest = {
   id: string;
@@ -85,8 +88,13 @@ export type DecidedRequestPage = { items: DecidedRequest[]; total: number };
 
 // The organizer's participants tab, about seats only
 // (ADR-0003). APPROVED is everyone with a seat, through a request or added
-// without one; CANCELLED the people who gave theirs back.
-export const PARTICIPANT_STATUSES = ['APPROVED', 'CANCELLED'] as const;
+// without one; WAITLISTED the substitutes in their order (ADR-0051);
+// CANCELLED the people who gave theirs back.
+export const PARTICIPANT_STATUSES = [
+  'APPROVED',
+  'WAITLISTED',
+  'CANCELLED',
+] as const;
 
 export type Participant = {
   // The seat.
@@ -98,8 +106,10 @@ export type Participant = {
   // APPROVED: the message of the request that led to the seat, if any.
   // CANCELLED: the participant's words when cancelling (ADR-0017).
   message: string | null;
-  // When the person got the seat, or gave it back.
+  // When the person got the seat, became a substitute, or gave it back.
   changedAt: Date;
+  // WAITLISTED only: their place among the substitutes, from 1.
+  substitutePosition: number | null;
   // CANCELLED only: they have asked to join again since.
   asksAgain: boolean;
   person: ApplicantProfile;
@@ -125,9 +135,13 @@ export type JoinRuleViolation =
   | 'EVENT_NOT_HELD'
   | 'EVENT_FINISHED'
   | 'EVENT_STARTED'
+  // Full, and no substitutes: the organizer switched them off.
   | 'EVENT_FULL'
+  // ADR-0051: full, and as many substitutes as the organizer allows.
+  | 'SUBSTITUTES_FULL'
   | 'IS_ORGANIZER'
   | 'HAS_SEAT'
+  | 'IS_SUBSTITUTE'
   | 'ALREADY_REQUESTED'
   | 'REJECTED_BEFORE'
   // ADR-0031: the applicant blocked one of the organizers, who would
@@ -143,12 +157,20 @@ export type DecisionRuleViolation =
   | EventStateViolation
   | 'EVENT_HIDDEN'
   | 'EVENT_FULL'
+  | 'SUBSTITUTES_FULL'
   | 'NOT_PENDING'
   | 'APPLICANT_HAS_SEAT';
 
 export type Decision = 'APPROVE' | 'REJECT';
 
 export type CancelRuleViolation = EventStateViolation | 'NO_SEAT';
+
+// ADR-0051: why a substitute cannot leave the waitlist now.
+export type LeaveSubstitutesViolation = EventStateViolation | 'NOT_SUBSTITUTE';
+
+// Why the organizers cannot move a substitute now.
+export type ReorderSubstitutesViolation =
+  EventStateViolation | 'EVENT_HIDDEN' | 'NOT_SUBSTITUTE';
 
 // The states the event detail tells apart, decided the same way. Null while
 // the event is still ahead.
@@ -183,10 +205,32 @@ export const currentRequestOf = (
     .sort((a, b) => b.requestedAt.getTime() - a.requestedAt.getTime())[0] ??
   null;
 
+// ADR-0051: what a person who joins the event now gets: a seat, or a
+// place among the substitutes, or neither and why. A free seat goes to the
+// substitutes already waiting first, so nobody new takes it from them in the
+// moment before the first of them gets it.
+export type JoinOutcome =
+  'SEAT' | 'SUBSTITUTE' | 'EVENT_FULL' | 'SUBSTITUTES_FULL';
+
+export const joinOutcomeOf = (
+  event: Pick<EventFacts, 'freeSpots'> & SubstituteFacts,
+): JoinOutcome => {
+  if (event.freeSpots > 0 && event.substituteCount === 0) return 'SEAT';
+  switch (substituteRoomOf(event)) {
+    case 'OPEN':
+      return 'SUBSTITUTE';
+    case 'OFF':
+      return 'EVENT_FULL';
+    case 'FULL':
+      return 'SUBSTITUTES_FULL';
+  }
+};
+
 // Who may ask to join, given the event and the applicant's own
-// requests on it. A pending request takes no seat, so a full event refuses new
-// requests but keeps the ones already waiting. A rejection is final for the
-// event (ADR-0013).
+// requests on it. A pending request takes no seat, so a full event without
+// room for substitutes refuses new requests but keeps the ones already
+// waiting; with room, a request on a full event is one to become a
+// substitute (ADR-0051). A rejection is final for the event (ADR-0013).
 export const joinRuleViolations = (
   event: EventSeatFacts,
   applicantId: string,
@@ -206,14 +250,18 @@ export const joinRuleViolations = (
   if (event.hasSeat) {
     violations.push('HAS_SEAT');
   }
+  if (event.isSubstitute) {
+    violations.push('IS_SUBSTITUTE');
+  }
   if (requests.some((request) => request.status === 'PENDING')) {
     violations.push('ALREADY_REQUESTED');
   }
   if (requests.some((request) => request.status === 'REJECTED')) {
     violations.push('REJECTED_BEFORE');
   }
-  if (event.freeSpots <= 0) {
-    violations.push('EVENT_FULL');
+  const outcome = joinOutcomeOf(event);
+  if (outcome === 'EVENT_FULL' || outcome === 'SUBSTITUTES_FULL') {
+    violations.push(outcome);
   }
   if (runByBlocked(event.organizerIds, blockedIds)) {
     violations.push('BLOCKED_ORGANIZER');
@@ -245,12 +293,14 @@ export const emailsOrganizersOfNewRequest = (
 
 // Whether the organizer may decide the request now. Requests are
 // decided until the event starts, the boundary of asking too. Approval takes a
-// seat, so a full event can only reject.
+// seat, or on a full event a place among the substitutes (ADR-0051); with
+// no room for one either, a full event can only reject.
 export const decisionRuleViolations = (
   event: Pick<
     EventFacts,
     'status' | 'startAt' | 'endAt' | 'freeSpots' | 'isHidden'
-  >,
+  > &
+    SubstituteFacts,
   request: Pick<ParticipationRequest, 'status'>,
   decision: Decision,
   now: Date,
@@ -268,8 +318,11 @@ export const decisionRuleViolations = (
   if (request.status !== 'PENDING') {
     violations.push('NOT_PENDING');
   }
-  if (decision === 'APPROVE' && event.freeSpots <= 0) {
-    violations.push('EVENT_FULL');
+  if (decision === 'APPROVE') {
+    const outcome = joinOutcomeOf(event);
+    if (outcome === 'EVENT_FULL' || outcome === 'SUBSTITUTES_FULL') {
+      violations.push(outcome);
+    }
   }
   return violations;
 };
@@ -291,12 +344,47 @@ export const cancelRuleViolations = (
   return violations;
 };
 
+// ADR-0051: a substitute leaves any time before the start, without a
+// word to anyone: they never had a seat.
+export const leaveSubstitutesRuleViolations = (
+  event: Pick<EventSeatFacts, 'status' | 'startAt' | 'endAt' | 'isSubstitute'>,
+  now: Date,
+): LeaveSubstitutesViolation[] => {
+  const violations: LeaveSubstitutesViolation[] = [];
+  const state = eventStateViolation(event, now);
+  if (state) {
+    violations.push(state);
+  }
+  if (!event.isSubstitute) {
+    violations.push('NOT_SUBSTITUTE');
+  }
+  return violations;
+};
+
+// ADR-0051: every organizer may change the order of the substitutes
+// until the start; the person moved must still be one, which the repository
+// checks under the lock.
+export const reorderSubstitutesRuleViolations = (
+  event: Pick<EventFacts, 'status' | 'startAt' | 'endAt' | 'isHidden'>,
+  now: Date,
+): ReorderSubstitutesViolation[] => {
+  const violations: ReorderSubstitutesViolation[] = [];
+  if (event.isHidden) {
+    violations.push('EVENT_HIDDEN');
+  }
+  const state = eventStateViolation(event, now);
+  if (state) {
+    violations.push(state);
+  }
+  return violations;
+};
+
 // What the overview of a person's applications reads of one event and
 // the person's own rows on it. The seat is null without a roster row; only the
 // two seat states that tell a story matter here.
 export type ApplicationFacts = {
   eventStatus: 'PUBLISHED' | 'CANCELLED';
-  seat: 'APPROVED' | 'CANCELLED' | null;
+  seat: SeatStatus | null;
   requests: RequestStatus[];
 };
 

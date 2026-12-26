@@ -10,9 +10,11 @@ export const MY_EVENTS_MAX_LIMIT = 50;
 // tells it. WITHDRAWN covers both a request cancelled while waiting and a seat
 // given up later; the person sees both as "signed off". ADR-0003: PENDING and
 // REJECTED come from the request, APPROVED and WITHDRAWN from the seat.
+// SUBSTITUTE waits for a seat on a full event (ADR-0051).
 export const APPLICATION_STATUSES = [
   'PENDING',
   'APPROVED',
+  'SUBSTITUTE',
   'REJECTED',
   'WITHDRAWN',
   'EVENT_CANCELLED',
@@ -22,8 +24,8 @@ export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];
 // One status per event. A cancelled event outranks anything still alive (a
 // seat, a waiting request, a request closed by the cancellation); a person who
 // had already left or been turned down keeps their own outcome. Null only for a
-// person with nothing to show (e.g. a waitlist row alone). An approved request
-// without a seat row counts as the seat it created (ADR-0003).
+// person with nothing to show. An approved request without a seat row counts
+// as the seat it created (ADR-0003); with a waitlist row, it made a substitute.
 export const applicationStatusOf = (
   facts: ApplicationFacts,
 ): ApplicationStatus | null => {
@@ -32,13 +34,15 @@ export const applicationStatusOf = (
   const hasSeat =
     facts.seat === 'APPROVED' ||
     (facts.seat === null && facts.requests.includes('APPROVED'));
+  const isSubstitute = facts.seat === 'WAITLISTED';
   if (
     facts.eventStatus === 'CANCELLED' &&
-    (hasSeat || hasPending || hasClosed)
+    (hasSeat || isSubstitute || hasPending || hasClosed)
   ) {
     return 'EVENT_CANCELLED';
   }
   if (hasSeat) return 'APPROVED';
+  if (isSubstitute) return 'SUBSTITUTE';
   if (hasPending) return 'PENDING';
   // A rejection is final for the event (ADR-0013), so it outranks an earlier
   // seat the person gave up: leave, ask again, be turned down.

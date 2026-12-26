@@ -1,13 +1,19 @@
 import { PARTICIPANT_STATUSES } from "@/features/participation-request/api/participationRequestSchemas"
 import { ParticipantsSection } from "@/features/participation-request/components/Participants/ParticipantsSection"
-import type { ManagedEventOverview } from "@/features/participation-request/lib/requestDecision"
+import {
+  decisionLockOf,
+  type ManagedEventOverview,
+} from "@/features/participation-request/lib/requestDecision"
 
 /**
  * Účastníci: the seats only, never the requests (ADR-0003).
  * Who comes, with the seats outside the app, and who gave their seat back,
- * with their words to the organizers.
+ * with their words to the organizers. Between them the substitutes, in the order
+ * they get a freed seat (ADR-0051).
  */
 export function Participants({ event }: { event: ManagedEventOverview }) {
+  const canMoveSubstitutes = decisionLockOf(event, new Date()) === null
+
   return (
     <div className="flex flex-col gap-8">
       {PARTICIPANT_STATUSES.map((status) => (
@@ -16,6 +22,7 @@ export function Participants({ event }: { event: ManagedEventOverview }) {
           eventId={event.id}
           status={status}
           externalOccupied={status === "APPROVED" ? event.externalOccupied : 0}
+          canMoveSubstitutes={status === "WAITLISTED" && canMoveSubstitutes}
         />
       ))}
     </div>

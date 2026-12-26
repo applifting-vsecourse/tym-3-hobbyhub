@@ -710,6 +710,7 @@
       "IMAGE_TOO_LARGE": "Fotka je příliš velká.",
       "INTERNAL_SERVER_ERROR": "Na serveru se něco pokazilo. Zkus to prosím později.",
       "INVITATION_SENT_MEANWHILE": "Mezitím odešla jiná pozvánka. Zkus to znovu.",
+      "IS_SUBSTITUTE": "Na akci už jsi náhradník.",
       "LEVEL_NOT_AVAILABLE": "Tahle úroveň už není v nabídce. Vyber jinou.",
       "LOCATION_NOT_ALLOWED": "Online akce nemá místo konání.",
       "LOCATION_REQUIRED": "Vyplň místo konání.",
@@ -720,6 +721,7 @@
       "NOT_FOUND": "Tohle na HobbyHubu už není.",
       "NOT_MAIN_ORGANIZER": "Tohle může jen hlavní organizátor.",
       "NOT_PARTICIPANT": "Tohle vidí jen organizátoři a schválení účastníci.",
+      "NOT_SUBSTITUTE": "Tenhle člověk už mezi náhradníky není.",
       "NO_ACTIVITY": "Vyber aspoň jednu aktivitu.",
       "NO_PENDING_REQUEST": "Žádost už není aktuální.",
       "OCCUPIED_ABOVE_MAX": "Míst obsazených mimo aplikaci nesmí být víc než kapacita.",
@@ -739,6 +741,7 @@
       "SENDER_NOT_ACTIVE": "Tvůj účet je omezený, žádosti o přátelství teď posílat nemůžeš.",
       "START_NOT_IN_FUTURE": "Začátek akce musí být v budoucnosti.",
       "STEPS_NOT_DONE": "Nejdřív dokonči nebo přeskoč všechny kroky.",
+      "SUBSTITUTES_FULL": "Akce je plná a náhradníků už je, kolik organizátor dovolil.",
       "TOO_MANY_ATTEMPTS": "Příliš mnoho pokusů. Zkus to později.",
       "TOO_MANY_REQUESTS": "Příliš mnoho požadavků. Zkus to později.",
       "UNAUTHORIZED": "Přihlas se prosím znovu.",
@@ -1039,6 +1042,7 @@
       "hiddenContacts": "Kontakt na organizátora a odkaz na chat, pokud je vyplnil, uvidíš po potvrzení účasti.",
       "hiddenInfo": "Přesnou adresu a kontakt na organizátora uvidíš po potvrzení účasti.",
       "join": "Obsadit místo",
+      "joinAsSubstitute": "Přihlásit se jako náhradník",
       "linkLabel": "Odkaz",
       "loadError": "Akci se nepodařilo načíst",
       "loading": "Načítáme akci…",
@@ -1058,6 +1062,7 @@
         "show": "Zobrazit hodnocení",
         "title": "Hodnocení akce"
       },
+      "requestAsSubstitute": "Požádat o místo náhradníka",
       "requestToJoin": "Požádat o účast",
       "roster": "Soupiska",
       "seats": "{{taken}} z {{total}} míst",
@@ -1091,6 +1096,11 @@
         "title": "Složení účastníků",
         "unknown": "Neuvedeno"
       },
+      "substituteCount_few": "{{count}} náhradníci",
+      "substituteCount_one": "{{count}} náhradník",
+      "substituteCount_other": "{{count}} náhradníků",
+      "substituteOfferAutomatic": "Akce je plná. Přihlas se jako náhradník: uvolněné místo dostaneš, až na tebe přijde řada.",
+      "substituteOfferManual": "Akce je plná. Požádej o účast: když tě organizátor schválí, budeš náhradník a uvolněné místo dostaneš, až na tebe přijde řada.",
       "title": "Detail akce",
       "where": {
         "approximate": "Na mapě je jen přibližná oblast. Akce se koná někde uvnitř.",
@@ -1142,6 +1152,7 @@
       "activity": "Aktivita",
       "addressSearch": "Najít adresu",
       "addressVisibility": "Kdo uvidí přesnou adresu",
+      "allowsSubstitutes": "Přijímat náhradníky",
       "approvalMode": "Schvalování účasti",
       "city": "Město",
       "contact": "Kontakt na organizátora (nepovinné)",
@@ -1155,7 +1166,9 @@
       "equipment": "Vybavení (nepovinné)",
       "externalChatUrl": "Odkaz na skupinový chat (nepovinné)",
       "externalOccupiedSpots": "Už obsazeno mimo aplikaci",
+      "hasSubstituteLimit": "Omezit počet náhradníků",
       "maxParticipants": "Maximum",
+      "maxSubstitutes": "Nejvíc náhradníků",
       "minParticipants": "Minimum",
       "photo": "Fotka akce",
       "placeName": "Název místa (nepovinné)",
@@ -1210,6 +1223,9 @@
         "what": "Co a kdy",
         "who": "Kdo a kolik"
       },
+      "substituteLimitHint": "Snížení limitu nikoho neodhlásí.",
+      "substitutesHint": "Když je akce plná, mohou se lidé přihlásit jako náhradníci. Uvolněné místo dostane hned první v pořadí.",
+      "substitutesHintEdit": "Když náhradníky vypnete, nikdo nový se nepřihlásí. Ti, kdo už čekají, zůstanou.",
       "title": "Nová akce",
       "updateFailed": "Změny se nepodařilo uložit. Zkuste to prosím znovu.",
       "visibilityFixed": "Viditelnost se po vytvoření akce nemění."
@@ -2386,7 +2402,8 @@
       "deadline": "Uzávěrka",
       "neutral": "Plno",
       "pending": "Čeká na schválení",
-      "rejected": "Zamítnuto"
+      "rejected": "Zamítnuto",
+      "substitute": "Náhradník"
     },
     "viewToggle": {
       "label": "Zobrazení akcí",
@@ -2631,6 +2648,7 @@
       "EVENT_CANCELLED": "Akce zrušena",
       "PENDING": "Čeká na schválení",
       "REJECTED": "Zamítnuto",
+      "SUBSTITUTE": "Náhradník",
       "WITHDRAWN": "Odhlášeno"
     },
     "tabs": {
@@ -2775,9 +2793,12 @@
         "group": {
           "APPROVED": "Tvoje žádost o členství ve skupině {{title}} byla schválena",
           "REJECTED": "Tvoje žádost o členství ve skupině {{title}} byla zamítnuta"
-        }
+        },
+        "substitute": "Tvoje žádost o účast na akci {{title}} byla schválena. Akce je plná, jsi náhradník"
       },
       "SPOT_AVAILABLE": "Na akci {{title}} se uvolnilo místo",
+      "SUBSTITUTE_PROMOTED": "Uvolnilo se místo na akci {{title}} a je tvoje",
+      "SUBSTITUTE_TOOK_SEAT": "Náhradník {{name}} dostal uvolněné místo na akci {{title}}",
       "other": "Novinka k {{title}}"
     },
     "title": "Notifikace",
@@ -2896,18 +2917,26 @@
       "messageTooLong": "Zpráva může mít nejvýš {{count}} znaků.",
       "note": "Organizátor žádost schválí ručně. Zrušit ji můžeš, dokud ji nevyřídí.",
       "noteAutomatic": "Místo získáš hned, organizátor ho nemusí schvalovat.",
+      "noteAutomaticSubstitute": "Akce je plná. Budeš náhradník a uvolněné místo dostaneš, až na tebe přijde řada. Dáme ti vědět.",
+      "noteSubstitute": "Akce je plná. Když tě organizátor schválí, budeš náhradník a uvolněné místo dostaneš, až na tebe přijde řada.",
       "organizerSees": "Organizátor uvidí",
       "sendFailed": "Žádost se nepodařilo odeslat. Zkus to znovu.",
       "sendFailedAutomatic": "Místo se nepodařilo obsadit. Zkus to znovu.",
       "submit": "Odeslat žádost",
       "submitAutomatic": "Obsadit místo",
+      "submitAutomaticSubstitute": "Přihlásit se",
+      "submitSubstitute": "Odeslat žádost",
       "title": "Požádat o účast",
-      "titleAutomatic": "Obsadit místo"
+      "titleAutomatic": "Obsadit místo",
+      "titleAutomaticSubstitute": "Přihlásit se jako náhradník",
+      "titleSubstitute": "Požádat o místo náhradníka"
     },
     "joined": {
       "close": "Zavřít",
       "text": "Organizátor uvidí, že jdeš.",
-      "title": "Máš místo"
+      "textSubstitute": "Až se uvolní místo a budeš první na řadě, dostaneš ho a dáme ti vědět.",
+      "title": "Máš místo",
+      "titleSubstitute": "Jsi náhradník"
     },
     "manage": {
       "approveFailed": "Žádost se nepodařilo schválit. Zkus to znovu.",
@@ -2987,6 +3016,7 @@
         "full": "Akce je plná, žádost jde jen zamítnout.",
         "minimumReached": "Po schválení bude minimum splněno ({{taken}} z {{min}}).",
         "missing": "Po schválení: {{taken}} z min. {{min}}, do minima chybí {{count}}.",
+        "substitute": "Akce je plná: po schválení bude náhradník.",
         "taken": "Po schválení bude obsazeno {{taken}} z {{max}}."
       },
       "participants": {
@@ -3013,17 +3043,34 @@
           "since": "Účast zrušil(a) {{date}}",
           "title": "Odhlášení"
         },
+        "WAITLISTED": {
+          "empty": "Zatím nikdo nečeká. Až bude akce plná, objeví se tu náhradníci v pořadí, v jakém dostanou uvolněné místo.",
+          "loadError": "Náhradníky se nepodařilo načíst",
+          "loading": "Načítáme náhradníky…",
+          "more_few": "{{count}} další náhradníci",
+          "more_one": "{{count}} další náhradník",
+          "more_other": "{{count}} dalších náhradníků",
+          "since": "Náhradníkem od {{date}}",
+          "title": "Náhradníci"
+        },
         "asksAgain": "Znovu žádá o účast"
       },
       "refused": {
         "APPLICANT_HAS_SEAT": "Žadatel už na akci místo má.",
         "EVENT_FULL": "Akce se mezitím zaplnila, žádost už nejde schválit.",
-        "NOT_PENDING": "Žádost už není aktuální."
+        "NOT_PENDING": "Žádost už není aktuální.",
+        "SUBSTITUTES_FULL": "Akce je plná a náhradníků je už nejvíc, kolik jste dovolili."
       },
       "rejectFailed": "Žádost se nepodařilo zamítnout. Zkus to znovu.",
       "rejected": "Žádost zamítnuta",
       "requests": "Čekající",
       "retry": "Zkusit znovu",
+      "substitutes": {
+        "moveDown": "Posunout {{name}} níž",
+        "moveFailed": "Pořadí se nepodařilo změnit. Zkuste to znovu.",
+        "moveUp": "Posunout {{name}} výš",
+        "position": "{{position}}. v pořadí"
+      },
       "summary": "Souhrn akce",
       "tabs": {
         "participants": "Účastníci",
@@ -3054,7 +3101,9 @@
       "EVENT_STARTED": "Akce už začala, o účast se nedá žádat.",
       "HAS_SEAT": "Na akci už máš místo.",
       "IS_ORGANIZER": "Tuto akci pořádáš.",
-      "REJECTED_BEFORE": "Organizátor tvou žádost zamítl, novou poslat nemůžeš."
+      "IS_SUBSTITUTE": "Na akci už jsi náhradník.",
+      "REJECTED_BEFORE": "Organizátor tvou žádost zamítl, novou poslat nemůžeš.",
+      "SUBSTITUTES_FULL": "Akce je plná a náhradníků už je, kolik organizátor dovolil."
     },
     "reject": {
       "cancel": "Nechat čekat",
@@ -3069,8 +3118,22 @@
     "sent": {
       "findMore": "Najít další akce",
       "text": "Organizátor ji schválí, nebo zamítne.",
+      "textSubstitute": "Když ji organizátor schválí, budeš náhradník.",
       "title": "Žádost je odeslaná",
       "withdraw": "Zrušit žádost"
+    },
+    "substitute": {
+      "description": "Jsi náhradník. Až se uvolní místo a budeš první na řadě, dostaneš ho a dáme ti vědět.",
+      "leave": {
+        "action": "Přestat být náhradníkem",
+        "confirm": "Přestat být náhradníkem",
+        "done": "Už nejsi náhradník",
+        "failed": "Nepodařilo se to. Zkus to znovu.",
+        "keep": "Zůstat náhradníkem",
+        "text": "Přijdeš o své místo v pořadí. Když se přihlásíš znovu, zařadíš se na konec.",
+        "title": "Přestat být náhradníkem?"
+      },
+      "position": "Jsi {{position}}. v pořadí."
     },
     "withdraw": {
       "confirm": "Zrušit žádost",

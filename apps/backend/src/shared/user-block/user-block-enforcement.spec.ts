@@ -279,6 +279,10 @@ describe('a block by a user', () => {
       freeSpots: 3,
       isHidden: false,
       hasSeat: false,
+      isSubstitute: false,
+      allowsSubstitutes: true,
+      maxSubstitutes: null,
+      substituteCount: 0,
     } as EventSeatFacts);
     repository.getRequestsOf.mockResolvedValue([]);
     const notifications = mock<NotificationsService>();

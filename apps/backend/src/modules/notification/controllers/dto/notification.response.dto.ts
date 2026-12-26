@@ -154,6 +154,12 @@ export class NotificationResponseDto {
   decision!: Decision | null;
 
   @ApiProperty({
+    description:
+      'REQUEST_DECIDED: the approval made a substitute, the event being full (ADR-0051)',
+  })
+  asSubstitute!: boolean;
+
+  @ApiProperty({
     type: String,
     nullable: true,
     description:
@@ -214,6 +220,7 @@ export class NotificationResponseDto {
       group: notification.group,
       friendRequest: notification.friendRequest,
       decision: notification.payload.decision ?? null,
+      asSubstitute: notification.payload.asSubstitute ?? false,
       message: notification.payload.message ?? null,
       changes: notification.payload.changes ?? [],
       reason: notification.payload.reason ?? null,

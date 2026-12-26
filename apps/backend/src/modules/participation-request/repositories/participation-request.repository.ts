@@ -29,13 +29,27 @@ import {
   EventApplicationFacts,
   EventStateViolation,
   eventStateViolation,
+  JoinOutcome,
+  joinOutcomeOf,
   JoinRuleViolation,
+  LeaveSubstitutesViolation,
   ParticipantRecordPage,
   ParticipationRequest,
   PendingRequestPage,
+  ReorderSubstitutesViolation,
   SeatStatus,
 } from '@/modules/participation-request/domain/participation-request';
 import { Injectable } from '@nestjs/common';
+
+// The states of a roster row the person's own seat panel tells apart.
+const seatStatusOf = (
+  status: ParticipationStatus | undefined,
+): SeatStatus | null =>
+  status === ParticipationStatus.APPROVED ||
+  status === ParticipationStatus.WAITLISTED ||
+  status === ParticipationStatus.CANCELLED
+    ? status
+    : null;
 
 const mapToDomain = (
   request: PrismaParticipationRequest,
@@ -95,46 +109,77 @@ const eventClosed = async (
   return eventStateViolation(event, at);
 };
 
-// The free seats of the event as they are now in the transaction.
-const freeSpotsOf = async (
+// The seats of the event as they are now in the transaction: the free ones,
+// and the substitutes waiting for them (ADR-0051).
+const seatsOf = async (
   tx: Prisma.TransactionClient,
   eventId: string,
-): Promise<number> => {
+): Promise<{
+  freeSpots: number;
+  allowsSubstitutes: boolean;
+  maxSubstitutes: number | null;
+  substituteCount: number;
+}> => {
   const event = await tx.event.findUniqueOrThrow({
     where: { id: eventId },
     select: {
       minParticipants: true,
       maxParticipants: true,
       externalOccupiedSpots: true,
-      _count: {
-        select: {
-          participations: {
-            where: { status: ParticipationStatus.APPROVED },
-          },
-        },
-      },
+      allowsSubstitutes: true,
+      maxSubstitutes: true,
     },
   });
-  return occupancyOf({
-    minParticipants: event.minParticipants,
-    maxParticipants: event.maxParticipants,
-    externalOccupiedSpots: event.externalOccupiedSpots,
-    approvedCount: event._count.participations,
-  }).freeSpots;
+  const counts = await tx.participation.groupBy({
+    by: ['status'],
+    where: {
+      eventId,
+      status: {
+        in: [ParticipationStatus.APPROVED, ParticipationStatus.WAITLISTED],
+      },
+    },
+    _count: { _all: true },
+  });
+  const countOf = (status: ParticipationStatus): number =>
+    counts.find((row) => row.status === status)?._count._all ?? 0;
+  return {
+    freeSpots: occupancyOf({
+      minParticipants: event.minParticipants,
+      maxParticipants: event.maxParticipants,
+      externalOccupiedSpots: event.externalOccupiedSpots,
+      approvedCount: countOf(ParticipationStatus.APPROVED),
+    }).freeSpots,
+    allowsSubstitutes: event.allowsSubstitutes,
+    maxSubstitutes: event.maxSubstitutes,
+    substituteCount: countOf(ParticipationStatus.WAITLISTED),
+  };
 };
 
-// Why the person cannot take a seat on the locked event, or null when they can.
-const seatRefusal = async (
+const freeSpotsOf = async (
+  tx: Prisma.TransactionClient,
+  eventId: string,
+): Promise<number> => (await seatsOf(tx, eventId)).freeSpots;
+
+// What the person gets on the locked event: a seat, a place among the
+// substitutes, or why neither.
+const joinOutcomeIn = async (
   tx: Prisma.TransactionClient,
   eventId: string,
   userId: string,
-): Promise<Extract<JoinRuleViolation, 'EVENT_FULL' | 'HAS_SEAT'> | null> => {
+): Promise<JoinOutcome | 'HAS_SEAT' | 'IS_SUBSTITUTE'> => {
   const seat = await tx.participation.findUnique({
     where: { eventId_userId: { eventId, userId } },
     select: { status: true },
   });
   if (seat?.status === ParticipationStatus.APPROVED) return 'HAS_SEAT';
-  return (await freeSpotsOf(tx, eventId)) <= 0 ? 'EVENT_FULL' : null;
+  if (seat?.status === ParticipationStatus.WAITLISTED) return 'IS_SUBSTITUTE';
+  return joinOutcomeOf(await seatsOf(tx, eventId));
+};
+
+// What a join did: a seat, or a place among the substitutes.
+export type Joined = {
+  request: ParticipationRequest;
+  joined: Extract<JoinOutcome, 'SEAT' | 'SUBSTITUTE'>;
 };
 
 // Whoever asks to join or gets a seat stops watching the event for a
@@ -175,6 +220,58 @@ const takeSeat = async (
   });
   await stopWatching(tx, eventId, userId);
 };
+
+// ADR-0051: the person waits as the last of the substitutes. The roster
+// holds them once, so an earlier row of theirs (a cancelled seat) becomes the
+// place, without what the cancellation left, like a seat taken again.
+const joinSubstitutes = async (
+  tx: Prisma.TransactionClient,
+  eventId: string,
+  userId: string,
+): Promise<void> => {
+  const last = await tx.participation.aggregate({
+    where: { eventId, status: ParticipationStatus.WAITLISTED },
+    _max: { waitlistPosition: true },
+  });
+  const waitlistPosition = (last._max.waitlistPosition ?? 0) + 1;
+  await tx.participation.upsert({
+    where: { eventId_userId: { eventId, userId } },
+    create: {
+      eventId,
+      userId,
+      status: ParticipationStatus.WAITLISTED,
+      waitlistPosition,
+    },
+    update: {
+      status: ParticipationStatus.WAITLISTED,
+      waitlistPosition,
+      offerExpiresAt: null,
+      cancelledAt: null,
+      cancellationMessage: null,
+    },
+  });
+  // They get the next free seat without asking: nothing left to watch for.
+  await stopWatching(tx, eventId, userId);
+};
+
+// Takes the seat or the place the outcome says.
+const join = (
+  tx: Prisma.TransactionClient,
+  eventId: string,
+  userId: string,
+  outcome: Joined['joined'],
+): Promise<void> =>
+  outcome === 'SEAT'
+    ? takeSeat(tx, eventId, userId)
+    : joinSubstitutes(tx, eventId, userId);
+
+// The substitutes of the event in their order: by the place, then who came
+// first (positions written before a reorder may repeat after people left).
+const substituteOrder = [
+  { waitlistPosition: 'asc' },
+  { createdAt: 'asc' },
+  { id: 'asc' },
+] as const satisfies Prisma.ParticipationOrderByWithRelationInput[];
 
 // ADR-0022: the organizer who asks does not see people blocked from
 // them on the event's lists.
@@ -224,6 +321,7 @@ export class ParticipationRequestRepository {
         AND p."status"::text IN (${Prisma.join(statuses)}))`;
     const storySeats = [
       ParticipationStatus.APPROVED,
+      ParticipationStatus.WAITLISTED,
       ParticipationStatus.CANCELLED,
     ];
     const where = allOf([
@@ -235,7 +333,7 @@ export class ParticipationRequestRepository {
     ]);
     // An approved request without a seat row counts as the seat (ADR-0003).
     const isAhead = Prisma.sql`(e."status" = 'PUBLISHED' AND e."endAt" >= ${now} AND (
-      ${ownSeat([ParticipationStatus.APPROVED])}
+      ${ownSeat([ParticipationStatus.APPROVED, ParticipationStatus.WAITLISTED])}
       OR ${ownRequest(RequestStatus.PENDING)}
       OR (${ownRequest(RequestStatus.APPROVED)} AND NOT ${ownSeat(storySeats)})))`;
     const [pageRows, totalRows] = await Promise.all([
@@ -293,11 +391,7 @@ export class ParticipationRequestRepository {
           // over only decides its place in the list.
           eventStatus:
             event.status === EventStatus.CANCELLED ? 'CANCELLED' : 'PUBLISHED',
-          seat:
-            seat === ParticipationStatus.APPROVED ||
-            seat === ParticipationStatus.CANCELLED
-              ? seat
-              : null,
+          seat: seatStatusOf(seat),
           requests: event.participationRequests.map(
             (request) => request.status,
           ),
@@ -317,7 +411,7 @@ export class ParticipationRequestRepository {
   }
 
   // The person's seat on the event, or null when they never had one. Other
-  // states (waitlisted, invited) have no feature behind them yet.
+  // states (invited) have no feature behind them yet.
   async getSeatStatus(
     eventId: string,
     userId: string,
@@ -326,10 +420,32 @@ export class ParticipationRequestRepository {
       where: { eventId_userId: { eventId, userId } },
       select: { status: true },
     });
-    return seat?.status === ParticipationStatus.APPROVED ||
-      seat?.status === ParticipationStatus.CANCELLED
-      ? seat.status
-      : null;
+    return seatStatusOf(seat?.status);
+  }
+
+  // ADR-0051: the person's place among the substitutes of the event,
+  // from 1, or null when they are none. Counted, not read: the stored places
+  // may have gaps where people left or got a seat.
+  async getSubstitutePosition(
+    eventId: string,
+    userId: string,
+  ): Promise<number | null> {
+    const ids = await this.substituteIdsInOrder(this.prisma, eventId);
+    const index = ids.findIndex((row) => row.userId === userId);
+    return index === -1 ? null : index + 1;
+  }
+
+  private substituteIdsInOrder(
+    client: Prisma.TransactionClient,
+    eventId: string,
+  ): Promise<
+    { id: string; userId: string; waitlistPosition: number | null }[]
+  > {
+    return client.participation.findMany({
+      where: { eventId, status: ParticipationStatus.WAITLISTED },
+      orderBy: substituteOrder,
+      select: { id: true, userId: true, waitlistPosition: true },
+    });
   }
 
   async getApplicantProfile(userId: string): Promise<ApplicantProfile> {
@@ -394,6 +510,9 @@ export class ParticipationRequestRepository {
     if (status === 'APPROVED') {
       return this.getSeats(eventId, page, hiddenUserIds);
     }
+    if (status === 'WAITLISTED') {
+      return this.getSubstitutes(eventId, page, hiddenUserIds);
+    }
     return this.getCancelledSeats(eventId, page, hiddenUserIds);
   }
 
@@ -446,8 +565,69 @@ export class ParticipationRequestRepository {
         userId: seat.userId,
         message: messages.get(seat.userId) ?? null,
         changedAt: seat.updatedAt,
+        substitutePosition: null,
         asksAgain: false,
         person: mapApplicant(seat.user),
+      })),
+      total,
+    };
+  }
+
+  // ADR-0051: the substitutes in their order, each with their place
+  // among all of them (also the ones hidden from the organizer who asks), so
+  // the place is the one the substitute sees and a move names it.
+  private async getSubstitutes(
+    eventId: string,
+    page: Page,
+    hiddenUserIds: string[],
+  ): Promise<ParticipantRecordPage> {
+    const where = {
+      eventId,
+      status: ParticipationStatus.WAITLISTED,
+      ...notAmong(hiddenUserIds),
+    };
+    const [substitutes, total, order] = await Promise.all([
+      this.prisma.participation.findMany({
+        where,
+        orderBy: substituteOrder,
+        skip: page.offset,
+        take: page.limit,
+        select: {
+          id: true,
+          userId: true,
+          updatedAt: true,
+          user: { select: applicantSelect },
+        },
+      }),
+      this.prisma.participation.count({ where }),
+      this.substituteIdsInOrder(this.prisma, eventId),
+    ]);
+    const positions = new Map(order.map((row, index) => [row.id, index + 1]));
+    const requests = await this.prisma.participationRequest.findMany({
+      where: {
+        eventId,
+        status: RequestStatus.APPROVED,
+        userId: { in: substitutes.map((row) => row.userId) },
+      },
+      orderBy: { decidedAt: 'desc' },
+      select: { userId: true, message: true },
+    });
+    const messages = new Map<string, string | null>();
+    for (const request of requests) {
+      if (!messages.has(request.userId)) {
+        messages.set(request.userId, request.message);
+      }
+    }
+    return {
+      items: substitutes.map((row) => ({
+        id: row.id,
+        status: 'WAITLISTED',
+        userId: row.userId,
+        message: messages.get(row.userId) ?? null,
+        changedAt: row.updatedAt,
+        substitutePosition: positions.get(row.id) ?? null,
+        asksAgain: false,
+        person: mapApplicant(row.user),
       })),
       total,
     };
@@ -499,6 +679,7 @@ export class ParticipationRequestRepository {
         userId: seat.userId,
         message: seat.cancellationMessage,
         changedAt: seat.cancelledAt ?? seat.updatedAt,
+        substitutePosition: null,
         asksAgain: askingIds.has(seat.userId),
         person: mapApplicant(seat.user),
       })),
@@ -637,26 +818,30 @@ export class ParticipationRequestRepository {
     }
   }
 
-  // The approved request and the seat it takes, in one transaction.
-  // Returns the reason instead of a request when the seat went meanwhile, the
-  // person got one in another window, or the event closed (cancelled, started)
-  // since the service read it.
+  // The approved request and the seat it takes, or on a full event the
+  // place among the substitutes (ADR-0051), in one transaction. Returns the
+  // reason instead when there is room for neither any more, the person got
+  // a seat or a place in another window, or the event closed (cancelled,
+  // started) since the service read it.
   async createApproved(data: {
     eventId: string;
     userId: string;
     message?: string;
     at: Date;
   }): Promise<
-    | ParticipationRequest
-    | Extract<JoinRuleViolation, 'EVENT_FULL' | 'HAS_SEAT'>
+    | Joined
+    | Extract<
+        JoinRuleViolation,
+        'EVENT_FULL' | 'SUBSTITUTES_FULL' | 'HAS_SEAT' | 'IS_SUBSTITUTE'
+      >
     | EventStateViolation
   > {
     return this.prisma.$transaction(async (tx) => {
       await lockEvent(tx, data.eventId);
       const closed = await eventClosed(tx, data.eventId, data.at);
       if (closed) return closed;
-      const refusal = await seatRefusal(tx, data.eventId, data.userId);
-      if (refusal) return refusal;
+      const outcome = await joinOutcomeIn(tx, data.eventId, data.userId);
+      if (outcome !== 'SEAT' && outcome !== 'SUBSTITUTE') return outcome;
 
       const request = await tx.participationRequest.create({
         data: {
@@ -668,25 +853,27 @@ export class ParticipationRequestRepository {
           decidedAt: data.at,
         },
       });
-      await takeSeat(tx, data.eventId, data.userId);
-      return mapToDomain(request);
+      await join(tx, data.eventId, data.userId, outcome);
+      return { request: mapToDomain(request), joined: outcome };
     });
   }
 
-  // The organizer's approval and the seat it takes, in one transaction
-  // under the same lock as `createApproved`. Returns the reason instead of the
-  // request when it stopped waiting, the seat went meanwhile, or the applicant
-  // already has one.
+  // The organizer's approval and the seat it takes, or on a full event the
+  // place among the substitutes (ADR-0051), in one transaction under the
+  // same lock as `createApproved`. Returns the reason instead when the request
+  // stopped waiting, there is room for neither any more, or the applicant
+  // already has a seat or a place.
   async approvePending(data: {
     eventId: string;
     requestId: string;
     message?: string;
     at: Date;
   }): Promise<
-    | ParticipationRequest
+    | Joined
     | Extract<
         DecisionRuleViolation,
         | 'EVENT_FULL'
+        | 'SUBSTITUTES_FULL'
         | 'NOT_PENDING'
         | 'APPLICANT_HAS_SEAT'
         | EventStateViolation
@@ -700,9 +887,11 @@ export class ParticipationRequestRepository {
         where: { id: data.requestId, eventId: data.eventId },
       });
       if (request?.status !== RequestStatus.PENDING) return 'NOT_PENDING';
-      const refusal = await seatRefusal(tx, data.eventId, request.userId);
-      if (refusal === 'HAS_SEAT') return 'APPLICANT_HAS_SEAT';
-      if (refusal) return refusal;
+      const outcome = await joinOutcomeIn(tx, data.eventId, request.userId);
+      if (outcome === 'HAS_SEAT' || outcome === 'IS_SUBSTITUTE') {
+        return 'APPLICANT_HAS_SEAT';
+      }
+      if (outcome !== 'SEAT' && outcome !== 'SUBSTITUTE') return outcome;
 
       // Withdrawing takes no lock on the event, so the request may have
       // stopped waiting since the read above.
@@ -715,13 +904,16 @@ export class ParticipationRequestRepository {
         },
       });
       if (count === 0) return 'NOT_PENDING';
-      await takeSeat(tx, data.eventId, request.userId);
-      return mapToDomain({
-        ...request,
-        status: RequestStatus.APPROVED,
-        decidedAt: data.at,
-        decisionMessage: data.message ?? null,
-      });
+      await join(tx, data.eventId, request.userId, outcome);
+      return {
+        request: mapToDomain({
+          ...request,
+          status: RequestStatus.APPROVED,
+          decidedAt: data.at,
+          decisionMessage: data.message ?? null,
+        }),
+        joined: outcome,
+      };
     });
   }
 
@@ -798,6 +990,71 @@ export class ParticipationRequestRepository {
         freeSpotsBefore,
         freeSpotsAfter: await freeSpotsOf(tx, data.eventId),
       };
+    });
+  }
+
+  // ADR-0051: the substitute leaves the waitlist, under the event lock
+  // so it cannot cross their promotion to a seat. They never had a seat this
+  // time, so the row goes, and their approved requests become withdrawn: the
+  // person is free to ask again, and the organizers see them among the
+  // withdrawn. A seat they had given back before had left its row to this
+  // place already, as taking a seat again does.
+  async leaveSubstitutes(data: {
+    eventId: string;
+    userId: string;
+    at: Date;
+  }): Promise<LeaveSubstitutesViolation | null> {
+    return this.prisma.$transaction(async (tx) => {
+      await lockEvent(tx, data.eventId);
+      const closed = await eventClosed(tx, data.eventId, data.at);
+      if (closed) return closed;
+      const { count } = await tx.participation.deleteMany({
+        where: {
+          eventId: data.eventId,
+          userId: data.userId,
+          status: ParticipationStatus.WAITLISTED,
+        },
+      });
+      if (count === 0) return 'NOT_SUBSTITUTE';
+      await tx.participationRequest.updateMany({
+        where: {
+          eventId: data.eventId,
+          userId: data.userId,
+          status: RequestStatus.APPROVED,
+        },
+        data: { status: RequestStatus.WITHDRAWN, decidedAt: data.at },
+      });
+      return null;
+    });
+  }
+
+  // ADR-0051: an organizer moves a substitute to the given place (from 1;
+  // past the last it means the last). Under the event lock, so promotions
+  // and other moves queue up; the places are written again 1..n.
+  async moveSubstitute(data: {
+    eventId: string;
+    substituteId: string;
+    position: number;
+    at: Date;
+  }): Promise<ReorderSubstitutesViolation | null> {
+    return this.prisma.$transaction(async (tx) => {
+      await lockEvent(tx, data.eventId);
+      const closed = await eventClosed(tx, data.eventId, data.at);
+      if (closed) return closed;
+      const order = await this.substituteIdsInOrder(tx, data.eventId);
+      const moved = order.find((row) => row.id === data.substituteId);
+      if (!moved) return 'NOT_SUBSTITUTE';
+      const rest = order.filter((row) => row !== moved);
+      const index = Math.min(Math.max(data.position, 1), order.length) - 1;
+      const reordered = [...rest.slice(0, index), moved, ...rest.slice(index)];
+      for (const [position, row] of reordered.entries()) {
+        if (row.waitlistPosition === position + 1) continue;
+        await tx.participation.update({
+          where: { id: row.id },
+          data: { waitlistPosition: position + 1 },
+        });
+      }
+      return null;
     });
   }
 

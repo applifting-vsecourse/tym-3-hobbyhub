@@ -50,7 +50,7 @@ export function PendingRequests({ event, onChange, now = new Date() }: PendingRe
 
   const lock = decisionLockOf(event, now)
   const capacity = { taken: event.taken, min: event.min, max: event.max }
-  const outcome = approvalOutcome(t, capacity)
+  const outcome = approvalOutcome(t, capacity, event.allowsSubstitutes)
   const refusalMessage = (error: unknown, fallback: string) =>
     error instanceof DecisionRefusedError ? decisionRefusalMessage(t, error.violations) : fallback
 
@@ -134,7 +134,7 @@ export function PendingRequests({ event, onChange, now = new Date() }: PendingRe
                   ? {}
                   : {
                       outcome,
-                      isApproveDisabled: isFull(capacity),
+                      isApproveDisabled: isFull(capacity) && !event.allowsSubstitutes,
                       onApprove: () => openDecide(request, "approve"),
                       onReject: () => openDecide(request, "reject"),
                     })}

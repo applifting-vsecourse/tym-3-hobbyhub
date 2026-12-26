@@ -23,6 +23,8 @@ export const watchRuleViolationSchema = z.enum([
   "EVENT_STARTED",
   "IS_ORGANIZER",
   "HAS_SEAT",
+  // ADR-0051: a substitute gets the next free seat without asking.
+  "IS_SUBSTITUTE",
   "ALREADY_REQUESTED",
   "REJECTED_BEFORE",
   "BLOCKED_ORGANIZER",

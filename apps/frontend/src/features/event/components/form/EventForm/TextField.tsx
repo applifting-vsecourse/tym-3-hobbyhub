@@ -15,10 +15,17 @@ import type { EventFormValues } from "@/features/event/lib/eventFormSchema"
 
 type TextFieldProps = Omit<ComponentProps<typeof Input>, "name"> & {
   // The position is no text: it comes from the suggested address.
-  // Nor is the composition outside the app, fields of its own.
+  // Nor is the composition outside the app, fields of its own, nor the
+  // switches of the substitutes.
   readonly name: Exclude<
     keyof EventFormValues,
-    "latitude" | "longitude" | "imageUrl" | "pinTown" | "externalGroups"
+    | "latitude"
+    | "longitude"
+    | "imageUrl"
+    | "pinTown"
+    | "externalGroups"
+    | "allowsSubstitutes"
+    | "hasSubstituteLimit"
   >
   readonly label: string
   readonly description?: string

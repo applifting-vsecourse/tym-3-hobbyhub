@@ -10,6 +10,7 @@ import {
 import { accountExportFiles } from '@/modules/account/domain/account-export';
 import { PasswordAttempts } from '@/modules/account/domain/password-attempts';
 import { AccountRepository } from '@/modules/account/repositories/account.repository';
+import { EventsService } from '@/modules/event/services/events.service';
 import { Identity } from '@/shared/auth/domain/identity';
 import {
   BetterAuth,
@@ -41,6 +42,7 @@ export class AccountService {
   constructor(
     private readonly repository: AccountRepository,
     @InjectBetterAuth private readonly betterAuth: BetterAuth,
+    private readonly eventsService: EventsService,
   ) {}
 
   private readonly passwordAttempts = new PasswordAttempts();
@@ -98,6 +100,12 @@ export class AccountService {
       await this.verifyPassword(user.id, confirmation.password ?? '', headers);
     }
 
+    // ADR-0051: read before the seats go with the account. A seat taken
+    // meanwhile stays unpromoted until the next change of that event's seats.
+    const seatEventIds = await this.repository.upcomingSeatEventIds(
+      user.id,
+      now,
+    );
     // What blocks the deletion is read again inside its transaction, so it is
     // the state that is deleted that decides (a draft published meanwhile,
     // a co-organizer gone).
@@ -122,6 +130,9 @@ export class AccountService {
           'The only organizer of something still running, or a payment not settled',
         details: { blockers },
       });
+    }
+    for (const eventId of seatEventIds) {
+      await this.eventsService.fillFreedSpots(eventId, null, null, now);
     }
   }
 

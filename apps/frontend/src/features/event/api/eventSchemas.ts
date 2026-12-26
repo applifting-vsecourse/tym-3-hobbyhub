@@ -20,6 +20,9 @@ export const EVENT_LIMITS = {
   contactMax: 200,
   accessNoteMax: 500,
   participantsLimit: 500,
+  // ADR-0051: the range of `maxSubstitutes`, as the CHECK in the database.
+  substitutesMin: 1,
+  substitutesMax: 99,
 } as const
 
 // MANUAL: the organizer decides every request to join. AUTOMATIC: a request
@@ -59,6 +62,9 @@ export const eventSchema = z.object({
   /** Everyone who sees the event sees its exact address. */
   isAddressPublic: z.boolean(),
   approvalMode: z.enum(APPROVAL_MODES),
+  /** ADR-0051: a full event takes substitutes, at most `maxSubstitutes` (null: no limit). */
+  allowsSubstitutes: z.boolean(),
+  maxSubstitutes: z.number().nullable(),
   startAt: z.coerce.date(),
   endAt: z.coerce.date(),
   publishedAt: z.coerce.date().nullable(),
@@ -109,6 +115,10 @@ export type CreateEventInput = {
   /** Everyone sees the exact address, or only the people with a seat. */
   isAddressPublic: boolean
   approvalMode: ApprovalMode
+  /** ADR-0051: switching them off or lowering the maximum sends no substitute away. */
+  allowsSubstitutes: boolean
+  /** Null: no limit. */
+  maxSubstitutes: number | null
   /** ISO date-time strings. */
   startAt: string
   endAt: string
@@ -242,6 +252,10 @@ export const eventDetailSchema = eventListItemSchema.extend({
   contributionNote: z.string().nullable(),
   status: z.enum(["PUBLISHED", "CANCELLED", "FINISHED", "NOT_HELD"]),
   approvalMode: z.enum(APPROVAL_MODES),
+  /** ADR-0051: everyone sees how many substitutes wait; who they are only the organizers. */
+  allowsSubstitutes: z.boolean(),
+  maxSubstitutes: z.number().nullable(),
+  substituteCount: z.number(),
   /** Lets the page offer editing to the organizer. */
   organizerId: z.string(),
   /**

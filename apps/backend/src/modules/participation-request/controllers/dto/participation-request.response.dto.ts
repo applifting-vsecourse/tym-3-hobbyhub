@@ -7,6 +7,7 @@ import {
   DecidedStatus,
   DecisionRuleViolation,
   JoinRuleViolation,
+  LeaveSubstitutesViolation,
   Participant,
   PARTICIPANT_STATUSES,
   ParticipantPage,
@@ -33,13 +34,25 @@ const JOIN_RULE_VIOLATIONS: JoinRuleViolation[] = [
   'EVENT_FINISHED',
   'EVENT_STARTED',
   'EVENT_FULL',
+  'SUBSTITUTES_FULL',
   'IS_ORGANIZER',
   'HAS_SEAT',
+  'IS_SUBSTITUTE',
   'ALREADY_REQUESTED',
   'REJECTED_BEFORE',
+  'BLOCKED_ORGANIZER',
 ];
 
-const SEAT_STATUSES: SeatStatus[] = ['APPROVED', 'CANCELLED'];
+const SEAT_STATUSES: SeatStatus[] = ['APPROVED', 'WAITLISTED', 'CANCELLED'];
+
+// For the Swagger description of a refused leaving of the substitutes.
+export const LEAVE_SUBSTITUTES_VIOLATIONS: LeaveSubstitutesViolation[] = [
+  'EVENT_CANCELLED',
+  'EVENT_NOT_HELD',
+  'EVENT_FINISHED',
+  'EVENT_STARTED',
+  'NOT_SUBSTITUTE',
+];
 
 // For the Swagger description of a refused cancellation.
 export const CANCEL_RULE_VIOLATIONS: CancelRuleViolation[] = [
@@ -57,6 +70,7 @@ export const DECISION_RULE_VIOLATIONS: DecisionRuleViolation[] = [
   'EVENT_FINISHED',
   'EVENT_STARTED',
   'EVENT_FULL',
+  'SUBSTITUTES_FULL',
   'NOT_PENDING',
   'APPLICANT_HAS_SEAT',
 ];
@@ -219,16 +233,25 @@ export class ParticipantResponseDto {
     type: String,
     nullable: true,
     description:
-      "APPROVED: the message of the request that led to the seat. CANCELLED: the participant's words when cancelling",
+      "APPROVED, WAITLISTED: the message of the request that led to the seat or the place. CANCELLED: the participant's words when cancelling",
   })
   message!: string | null;
 
   @ApiProperty({
     type: String,
     format: 'date-time',
-    description: 'When the person got the seat, or gave it back',
+    description:
+      'When the person got the seat, became a substitute, or gave the seat back',
   })
   changedAt!: Date;
+
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    description:
+      'WAITLISTED only: the place among all the substitutes, from 1; who gets the next free seat',
+  })
+  substitutePosition!: number | null;
 
   @ApiProperty({
     description: 'CANCELLED only: they have asked to join again since',
@@ -250,6 +273,7 @@ export class ParticipantResponseDto {
       userId: participant.userId,
       message: participant.message,
       changedAt: participant.changedAt,
+      substitutePosition: participant.substitutePosition,
       asksAgain: participant.asksAgain,
       person: ApplicantProfileResponseDto.fromDomain(participant.person),
       isPremium: participant.isPremium,
@@ -287,7 +311,7 @@ export class MyRequestStateResponseDto {
     enum: SEAT_STATUSES,
     nullable: true,
     description:
-      'Their seat, if they ever had one; CANCELLED after they gave it back',
+      'Their seat, if they ever had one; WAITLISTED while they wait as a substitute; CANCELLED after they gave it back',
   })
   seat!: SeatStatus | null;
 
@@ -297,6 +321,28 @@ export class MyRequestStateResponseDto {
     description: 'Why cancelling the seat is refused now; empty when allowed',
   })
   cancelViolations!: CancelRuleViolation[];
+
+  @ApiProperty({
+    description:
+      'ADR-0051: asking now makes them a substitute, the event being full',
+  })
+  joinsAsSubstitute!: boolean;
+
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    description:
+      'Their place among the substitutes, from 1, while they are one',
+  })
+  substitutePosition!: number | null;
+
+  @ApiProperty({
+    enum: LEAVE_SUBSTITUTES_VIOLATIONS,
+    isArray: true,
+    description:
+      'Why leaving the substitutes is refused now; empty when allowed',
+  })
+  leaveViolations!: LeaveSubstitutesViolation[];
 
   @ApiProperty({
     type: ApplicantProfileResponseDto,
@@ -312,6 +358,9 @@ export class MyRequestStateResponseDto {
       violations: state.violations,
       seat: state.seat,
       cancelViolations: state.cancelViolations,
+      joinsAsSubstitute: state.joinsAsSubstitute,
+      substitutePosition: state.substitutePosition,
+      leaveViolations: state.leaveViolations,
       applicant: ApplicantProfileResponseDto.fromDomain(state.applicant),
     };
   }

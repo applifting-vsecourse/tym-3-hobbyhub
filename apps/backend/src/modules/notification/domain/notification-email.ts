@@ -48,6 +48,8 @@ export const CRITICAL_NOTIFICATION_TYPES: readonly NotificationType[] = [
   'EVENT_REMINDER',
   'HOSTED_EVENT_REMINDER',
   'SPOT_AVAILABLE',
+  // ADR-0051: the seat is theirs at once, maybe just before the start.
+  'SUBSTITUTE_PROMOTED',
 ];
 
 const changedHeading = (changes: EventChange[]): string => {
@@ -127,12 +129,37 @@ const eventDraft = (
             buttonLabel: 'Zobrazit akci',
             path: eventPath,
           }
-        : {
-            heading: 'Tvoje žádost o účast na akci byla schválena',
-            body: 'Máš místo. Podrobnosti najdeš v detailu akce.',
-            buttonLabel: 'Zobrazit akci',
-            path: eventPath,
-          };
+        : payload.asSubstitute
+          ? {
+              heading: 'Jsi náhradníkem na akci',
+              body: 'Akce je plná. Jakmile se uvolní místo, dostaneš ho a dáme ti vědět. Své pořadí najdeš v detailu akce.',
+              buttonLabel: 'Zobrazit akci',
+              path: eventPath,
+            }
+          : {
+              heading: 'Tvoje žádost o účast na akci byla schválena',
+              body: 'Máš místo. Podrobnosti najdeš v detailu akce.',
+              buttonLabel: 'Zobrazit akci',
+              path: eventPath,
+            };
+    // ADR-0051: the seat is already theirs; whoever cannot come any more
+    // gives it back like any participant.
+    case 'SUBSTITUTE_PROMOTED':
+      return {
+        heading: 'Uvolnilo se místo a je tvoje',
+        body: 'Na akci, kde čekáš jako náhradník, máš teď místo. Pokud už nemůžeš, odhlas se v detailu akce, ať ho dostane další.',
+        buttonLabel: 'Zobrazit akci',
+        path: eventPath,
+      };
+    // To every organizer; like a cancellation, who it was is behind the
+    // button.
+    case 'SUBSTITUTE_TOOK_SEAT':
+      return {
+        heading: 'Na uvolněné místo tvé akce postoupil náhradník',
+        body: 'Kdo to je, najdeš v přehledu účastníků akce.',
+        buttonLabel: 'Zobrazit akci',
+        path: eventPath,
+      };
     case 'EVENT_CHANGED': {
       const changes = payload.changes ?? [];
       return {
