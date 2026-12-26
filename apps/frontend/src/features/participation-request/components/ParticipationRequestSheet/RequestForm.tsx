@@ -7,6 +7,7 @@ import { z } from "zod"
 
 import { AppForm } from "@/components/form/AppForm"
 import { JoinRequestApplicant } from "@/components/hobbyhub/cards/JoinRequestApplicant"
+import { SafetyLink } from "@/components/hobbyhub/SafetyLink"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import {
   FormControl,
@@ -143,6 +144,7 @@ export function RequestForm({
         </p>
         {/* The rule for cancelling, before the person commits. */}
         <p className="typo-small text-muted-foreground">{t("participationRequests.cancelRule")}</p>
+        <SafetyLink isInNewTab />
       </AppForm>
     </div>
   )

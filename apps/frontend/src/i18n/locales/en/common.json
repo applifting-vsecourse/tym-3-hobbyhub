@@ -3512,6 +3512,32 @@
       "title": "Report user"
     }
   },
+  "safety": {
+    "after": {
+      "block": "You can block anyone who makes you uncomfortable on their profile.",
+      "emergency": "If you are in danger, call 112.",
+      "report": "Report inappropriate behaviour on the event page or on the person's profile.",
+      "title": "If something happens"
+    },
+    "before": {
+      "contact": "Arrange things in the app. Share your personal contact and home address only when you want to.",
+      "money": "Don't send money in advance to people you don't know. Never share passwords or card details.",
+      "profile": "Look at the organizer's profile and ratings and read the event description.",
+      "tell": "Tell someone close where you're going, with whom and when you expect to be back.",
+      "title": "Before you go"
+    },
+    "description": "Short advice on meeting people from HobbyHub safely.",
+    "during": {
+      "drink": "Keep an eye on your drink and your things.",
+      "leave": "If you don't feel comfortable, leave. You don't owe anyone an explanation.",
+      "public": "For a first meeting, prefer a public place with other people around.",
+      "title": "On the spot",
+      "transport": "Arrange your own way there and back, so you can leave at any time."
+    },
+    "intro": "At events you meet people you don't know yet. A few simple rules help keep it pleasant for everyone.",
+    "linkLabel": "How to meet safely",
+    "title": "Meeting safely"
+  },
   "settings": {
     "back": "Back to profile",
     "description": "How the app speaks to you and how it looks.",
