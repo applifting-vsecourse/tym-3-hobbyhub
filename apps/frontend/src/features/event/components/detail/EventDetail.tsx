@@ -206,7 +206,9 @@ export function EventDetail({
         />
 
         {/* Before meeting people one does not know, never for a hidden event. */}
-        {!isHidden && (state === "open" || state === "full") ? <SafetyLink /> : null}
+        {!isHidden && (state === "open" || state === "full" || state === "started") ? (
+          <SafetyLink />
+        ) : null}
 
         {reportAction ? <div className="border-t border-border pt-4">{reportAction}</div> : null}
       </div>
