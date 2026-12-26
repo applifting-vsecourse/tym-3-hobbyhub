@@ -45,11 +45,12 @@ export function ReactionBar({ eventId, messageId, reactions, isOpen }: ReactionB
             react.isPending
               ? undefined
               : react.mutate(
-              { emoji: reaction.emoji, isOn: !reaction.isMine },
-              {
-                onError: (error) => toast.error(errorText(t, error, "eventMessage.board.refused")),
-              },
-            )
+                  { emoji: reaction.emoji, isOn: !reaction.isMine },
+                  {
+                    onError: (error) =>
+                      toast.error(errorText(t, error, "eventMessage.board.refused")),
+                  },
+                )
           }
         >
           <span>{reaction.emoji}</span>

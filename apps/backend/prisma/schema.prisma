@@ -664,7 +664,7 @@ model EventMessage {
 
   event    Event   @relation(fields: [eventId], references: [id], onDelete: Cascade)
   eventId  String
-  // Null once the sender deleted their account; the limit of the event holds.
+  // Never null in practice: deleting an account deletes its messages (ADR-0052).
   sender   User?   @relation("EventMessageSender", fields: [senderId], references: [id], onDelete: SetNull)
   senderId String?
 

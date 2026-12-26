@@ -587,6 +587,57 @@ export class AccountRepository {
     );
   }
 
+  // What the person wrote or what carries their e-mail and no foreign key
+  // would take away with them. Runs before their notifications are deleted:
+  // those say which answers to requests were theirs.
+  private async deleteWrittenWords(
+    tx: Prisma.TransactionClient,
+    userId: string,
+  ): Promise<void> {
+    // With the recipients, reactions and polls of each.
+    await tx.eventMessage.deleteMany({ where: { senderId: userId } });
+
+    const decisions = await tx.notification.findMany({
+      where: { actorId: userId, type: 'REQUEST_DECIDED' },
+      select: {
+        recipientId: true,
+        eventId: true,
+        groupId: true,
+        payload: true,
+      },
+    });
+    for (const { recipientId, eventId, groupId, payload } of decisions) {
+      const { message } = payload as { message?: string };
+      if (!message) continue;
+      const where = { userId: recipientId, decisionMessage: message };
+      if (eventId) {
+        await tx.participationRequest.updateMany({
+          where: { ...where, eventId },
+          data: { decisionMessage: null },
+        });
+      }
+      if (groupId) {
+        await tx.membershipRequest.updateMany({
+          where: { ...where, groupId },
+          data: { decisionMessage: null },
+        });
+      }
+    }
+
+    const { email } = await tx.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { email: true },
+    });
+    const sameEmail = { equals: email, mode: 'insensitive' as const };
+    // Invitations keep their address lower-cased (a CHECK constraint).
+    await tx.groupInvitation.deleteMany({
+      where: { email: email.toLowerCase() },
+    });
+    await tx.emailDelivery.deleteMany({ where: { toAddress: sameEmail } });
+    // BetterAuth's password reset tokens point at the user by value.
+    await tx.verification.deleteMany({ where: { value: userId } });
+  }
+
   private async deleteWithPlan(
     tx: Prisma.TransactionClient,
     userId: string,
@@ -615,6 +666,7 @@ export class AccountRepository {
           ],
         },
       });
+      await this.deleteWrittenWords(tx, userId);
       // ON DELETE SET NULL would leave the others a notification about
       // nobody; it goes instead.
       await tx.notification.deleteMany({ where: { actorId: userId } });

@@ -48,7 +48,7 @@ Google, Mapbox a Stripe mohou údaje zpracovávat i mimo Evropskou unii. [Dopln�
 
 ## 6. Jak dlouho údaje uchováváme
 
-- Údaje účtu držíme, dokud účet máte. Smazáním účtu se smažou okamžitě, i s vašimi hodnoceními, reakcemi, hlasy a nahlášeními. Zprávy, které jste jako organizátor poslali účastníkům, se přestanou zobrazovat a upozornění s nimi se smažou; jejich text zůstává v databázi bez vazby na vás, dokud existuje akce.
+- Údaje účtu držíme, dokud účet máte. Smazáním účtu se smažou okamžitě, i s vašimi hodnoceními, reakcemi, hlasy a nahlášeními. Smažou se i zprávy, které jste jako organizátor poslali účastníkům, vaše odpovědi na žádosti, upozornění, která jste způsobili, a pozvánky do skupin na váš e-mail. Akce a skupiny, které jste vedli s někým dalším, přejdou na něj i s popisem; váš kontakt u akce se odstraní.
 - Zpráva smazaná z nástěnky se přestane zobrazovat, její text ale zůstává v databázi, dokud existuje akce. Upozornění, které už přišlo, se nemaže.
 - Záznamy o platbách zůstávají i po smazání účtu kvůli účetním předpisům, ale bez vazby na vaši osobu. Doba: [doplní provozovatel].
 - Záznamy o zásazích správců zůstávají jako doklad jejich práce. Doba: [doplní provozovatel].
@@ -127,7 +127,7 @@ Google, Mapbox and Stripe may process data outside the European Union too. [To b
 
 ## 6. How long we keep the data
 
-- We keep the account's data as long as you have the account. Deleting the account deletes it immediately, with your ratings, reactions, votes and reports. Messages you sent to participants as an organizer are no longer shown and the notifications carrying them are deleted; their text stays in the database, not linked to you, as long as the event exists.
+- We keep the account's data as long as you have the account. Deleting the account deletes it immediately, with your ratings, reactions, votes and reports. The messages you sent to participants as an organizer, your answers to requests, the notifications you caused and the group invitations sent to your e-mail are deleted too. Events and groups you ran with someone else pass to them with their descriptions; your contact on the event is removed.
 - A message deleted from the noticeboard is no longer shown, but its text stays in the database as long as the event exists. A notification that already arrived is not deleted.
 - Payment records stay after the account is deleted because of accounting rules, but without a link to you. Period: [to be added by the operator].
 - Records of administrators' actions stay as evidence of their work. Period: [to be added by the operator].
@@ -158,3 +158,7 @@ You can file a complaint with the Czech Office for Personal Data Protection, [ww
 ## 9. Changes to this policy
 
 Every version of the policy has a name and the date it is valid from. Older versions stay available on this page. The rules for using the app are in the [terms of use](/terms).$legal$);
+
+-- ADR-0052: deleting an account now deletes the person's messages; these are
+-- the texts left behind by accounts deleted before that.
+DELETE FROM "event_message" WHERE "senderId" IS NULL;
