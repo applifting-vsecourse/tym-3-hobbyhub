@@ -744,7 +744,10 @@
       "UNAUTHORIZED": "Přihlas se prosím znovu.",
       "USER_ID_OR_EMAIL": "Pozvi buď člověka z HobbyHubu, nebo e-mailovou adresu, ne obojí.",
       "VALIDATION_FAILED": "Některé údaje nejsou vyplněné správně.",
-      "VENUE_KIND_CHANGED": "Z online akce nejde udělat akci na místě, ani naopak."
+      "VENUE_KIND_CHANGED": "Z online akce nejde udělat akci na místě, ani naopak.",
+      "BOARD_CLOSED": "Akce už skončila nebo je zrušená, reagovat a hlasovat už nejde.",
+      "NOT_AUTHOR": "Zprávu může upravit jen ten, kdo ji napsal.",
+      "NOT_ORGANIZER": "Tohle může udělat jen organizátor."
     },
     "generic": {
       "description": "Došlo k neočekávané chybě.",
@@ -793,6 +796,48 @@
       "LIMIT_REACHED": "Za posledních 24 hodin odešlo k akci {{limit}} zpráv. Další můžete poslat {{date}}.",
       "NO_RECIPIENTS": "Akce zatím nemá žádné schválené účastníky, kterým byste mohli napsat.",
       "RECIPIENT_NOT_PARTICIPANT": "Někdo z vybraných už mezi účastníky není. Vyberte příjemce znovu."
+    },
+    "poll": {
+      "add": "Přidat anketu",
+      "addOption": "Přidat možnost",
+      "legend": "Možnosti ankety (otázkou je text zprávy)",
+      "option": "Možnost {{number}}",
+      "optionRepeated": "Tahle možnost už v anketě je.",
+      "optionRequired": "Vyplňte možnost.",
+      "optionTooLong": "Možnost může mít nejvýš {{count}} znaků.",
+      "remove": "Odebrat anketu",
+      "removeOption": "Odebrat možnost {{number}}"
+    },
+    "board": {
+      "cancel": "Zrušit",
+      "coOrganizer": "Spoluorganizátor",
+      "delete": "Smazat",
+      "deleteConfirm": "Smazat zprávu",
+      "deleteDescription": "Zpráva zmizí z nástěnky. Upozornění, které už účastníkům přišlo, zůstane.",
+      "deleteTitle": "Smazat zprávu?",
+      "deletedSender": "Smazaný účet",
+      "edit": "Upravit",
+      "editTitle": "Upravit zprávu",
+      "edited": "(upraveno)",
+      "empty": "Organizátor zatím nic nenapsal. Jeho zprávy se objeví tady.",
+      "emptyOrganizer": "Na nástěnce zatím nic není.",
+      "justNow": "právě teď",
+      "loadError": "Nástěnku se nepodařilo načíst.",
+      "loading": "Načítáme nástěnku",
+      "menu": "Akce se zprávou",
+      "older": "Starší zprávy",
+      "organizer": "Organizátor",
+      "pending": "Nástěnku uvidíš, jakmile tě organizátor schválí.",
+      "poll": "Anketa",
+      "reactions": "Reakce",
+      "save": "Uložit",
+      "shown_few": "Zobrazeno {{shown}} z {{count}} zpráv",
+      "shown_one": "Zobrazeno {{shown}} z {{count}} zprávy",
+      "shown_other": "Zobrazeno {{shown}} z {{count}} zpráv",
+      "title": "Nástěnka",
+      "votes_few": "{{count}} hlasy",
+      "votes_one": "{{count}} hlas",
+      "votes_other": "{{count}} hlasů"
     }
   },
   "eventPromotion": {

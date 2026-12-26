@@ -741,7 +741,10 @@
       "UNAUTHORIZED": "Please sign in again.",
       "USER_ID_OR_EMAIL": "Invite either a person on HobbyHub or an e-mail address, not both.",
       "VALIDATION_FAILED": "Some of the details are not filled in correctly.",
-      "VENUE_KIND_CHANGED": "An online event cannot become an event at a place, or the reverse."
+      "VENUE_KIND_CHANGED": "An online event cannot become an event at a place, or the reverse.",
+      "BOARD_CLOSED": "The event is over or cancelled, reacting and voting are closed.",
+      "NOT_AUTHOR": "Only the author can edit the message.",
+      "NOT_ORGANIZER": "Only an organizer can do this."
     },
     "generic": {
       "description": "An unexpected error occurred.",
@@ -790,6 +793,46 @@
       "LIMIT_REACHED": "{{limit}} messages about this event went out in the last 24 hours. You can send the next one on {{date}}.",
       "NO_RECIPIENTS": "The event has no approved participants to write to yet.",
       "RECIPIENT_NOT_PARTICIPANT": "Someone you picked is no longer a participant. Please pick the recipients again."
+    },
+    "poll": {
+      "add": "Add a poll",
+      "addOption": "Add an option",
+      "legend": "Poll options (the message is the question)",
+      "option": "Option {{number}}",
+      "optionRepeated": "This option is already in the poll.",
+      "optionRequired": "Fill in the option.",
+      "optionTooLong": "An option can have at most {{count}} characters.",
+      "remove": "Remove the poll",
+      "removeOption": "Remove option {{number}}"
+    },
+    "board": {
+      "cancel": "Cancel",
+      "coOrganizer": "Co-organizer",
+      "delete": "Delete",
+      "deleteConfirm": "Delete message",
+      "deleteDescription": "The message disappears from the noticeboard. The notification participants already got stays.",
+      "deleteTitle": "Delete the message?",
+      "deletedSender": "Deleted account",
+      "edit": "Edit",
+      "editTitle": "Edit message",
+      "edited": "(edited)",
+      "empty": "The organizer has not written anything yet. Their messages will appear here.",
+      "emptyOrganizer": "Nothing on the noticeboard yet.",
+      "justNow": "just now",
+      "loadError": "The noticeboard could not be loaded.",
+      "loading": "Loading the noticeboard",
+      "menu": "Message actions",
+      "older": "Older messages",
+      "organizer": "Organizer",
+      "pending": "You will see the noticeboard once the organizer approves you.",
+      "poll": "Poll",
+      "reactions": "Reactions",
+      "save": "Save",
+      "shown_one": "Showing {{shown}} of {{count}} message",
+      "shown_other": "Showing {{shown}} of {{count}} messages",
+      "title": "Noticeboard",
+      "votes_one": "{{count}} vote",
+      "votes_other": "{{count}} votes"
     }
   },
   "eventPromotion": {

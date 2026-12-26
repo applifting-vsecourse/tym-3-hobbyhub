@@ -668,9 +668,79 @@ model EventMessage {
   sender   User?   @relation("EventMessageSender", fields: [senderId], references: [id], onDelete: SetNull)
   senderId String?
 
+  // ADR-0052: the message stays on the event's noticeboard. True: every
+  // approved participant reads it, later ones too; false: the ones in
+  // `recipients`. Messages from before the noticeboard are false with nobody.
+  isForEveryone Boolean   @default(false)
+  editedAt      DateTime?
+  // Deleted from the board; the row stays and counts towards the limit.
+  deletedAt     DateTime?
+
+  recipients  EventMessageRecipient[]
+  reactions   EventMessageReaction[]
+  pollOptions EventPollOption[]
+  pollVotes   EventPollVote[]
+
   @@index([eventId, createdAt])
   @@index([senderId])
   @@map("event_message")
+}
+
+// ADR-0052: whom a message written only to some people was for.
+model EventMessageRecipient {
+  message   EventMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  messageId String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+
+  @@id([messageId, userId])
+  @@index([userId])
+  @@map("event_message_recipient")
+}
+
+// ADR-0052: one emoji of one person on a message. The allowed emoji are a
+// CHECK in the migration (event_message_reaction_emoji).
+model EventMessageReaction {
+  message   EventMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  messageId String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  emoji     String       @db.VarChar(8)
+
+  @@id([messageId, userId, emoji])
+  @@index([userId])
+  @@map("event_message_reaction")
+}
+
+// ADR-0052: an answer of the poll a message carries; its question is the
+// message. Not changed once sent.
+model EventPollOption {
+  id        String          @id @default(cuid())
+  message   EventMessage    @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  messageId String
+  position  Int
+  label     String          @db.VarChar(100)
+  votes     EventPollVote[]
+
+  @@unique([messageId, position])
+  @@unique([id, messageId])
+  @@map("event_poll_option")
+}
+
+// ADR-0052: one vote per person and poll (the primary key); the option has
+// to be of that message (the two-column foreign key).
+model EventPollVote {
+  message   EventMessage    @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  messageId String
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  option    EventPollOption @relation(fields: [optionId, messageId], references: [id, messageId], onDelete: Cascade)
+  optionId  String
+
+  @@id([messageId, userId])
+  @@index([userId])
+  @@index([optionId])
+  @@map("event_poll_vote")
 }
 
 // ADR-0021: a reminder that went out for an event. The poller inserts
@@ -1347,6 +1417,10 @@ model User {
   @@unique([email])
   @@unique([username])
   @@map("user")
+  // ADR-0052: the noticeboard.
+  eventMessagesFor      EventMessageRecipient[]
+  eventMessageReactions EventMessageReaction[]
+  eventPollVotes        EventPollVote[]
 }
 
 // ADR-0022: two users who must not see each other. A row an

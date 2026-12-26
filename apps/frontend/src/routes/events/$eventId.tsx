@@ -75,6 +75,7 @@ import {
   interestOffer,
   type ToggleOffer,
 } from "./-detail/eventDetailRights"
+import { EventNoticeboard } from "./-detail/EventNoticeboard"
 
 // The invite link of a private event; `top` offers topping right
 // after the event was created; `checkout` is the signed result the
@@ -526,6 +527,16 @@ function EventDetailPage() {
                   longitude={eventQuery.data.longitude}
                   radiusM={eventQuery.data.approximateRadiusM}
                   pin={pinOf(eventQuery.data)}
+                />
+              ) : undefined
+            }
+            noticeboard={
+              user ? (
+                <EventNoticeboard
+                  eventId={eventId}
+                  userId={user.id}
+                  ownView={ownView}
+                  isHidden={isHidden}
                 />
               ) : undefined
             }

@@ -225,6 +225,26 @@ export class AccountRepository {
           },
           orderBy: { createdAt: 'asc' },
         },
+        sentEventMessages: {
+          select: {
+            body: true,
+            createdAt: true,
+            event: { select: { title: true } },
+          },
+          orderBy: { createdAt: 'asc' },
+        },
+        eventMessageReactions: {
+          select: {
+            emoji: true,
+            message: { select: { event: { select: { title: true } } } },
+          },
+        },
+        eventPollVotes: {
+          select: {
+            option: { select: { label: true } },
+            message: { select: { event: { select: { title: true } } } },
+          },
+        },
         filedReports: {
           select: { text: true, createdAt: true },
           orderBy: { createdAt: 'asc' },
@@ -464,6 +484,25 @@ export class AccountRepository {
           rating.createdAt,
           rating.comment ? `${rating.stars}/5: ${rating.comment}` : null,
         ),
+      ),
+      ...user.sentEventMessages.flatMap((message) =>
+        text(
+          'EVENT_MESSAGE',
+          message.event.title,
+          message.createdAt,
+          message.body,
+        ),
+      ),
+      ...user.eventMessageReactions.flatMap((reaction) =>
+        text(
+          'BOARD_REACTION',
+          reaction.message.event.title,
+          null,
+          reaction.emoji,
+        ),
+      ),
+      ...user.eventPollVotes.flatMap((vote) =>
+        text('BOARD_VOTE', vote.message.event.title, null, vote.option.label),
       ),
       ...user.filedReports.flatMap((report) =>
         text('REPORT', null, report.createdAt, report.text),
