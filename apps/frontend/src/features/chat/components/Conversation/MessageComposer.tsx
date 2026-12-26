@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react"
+import { useMemo } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import type { TFunction } from "i18next"
 import { SendHorizontal } from "lucide-react"
@@ -43,7 +43,9 @@ type FormValues = z.infer<ReturnType<typeof createSchema>>
 /**
  * Where a message is written. The text is kept per friend until it is sent,
  * so it survives another page; a refused or failed message stays in the
- * field to be sent again. The message being answered shows above it.
+ * field to be sent again. The field empties as a message goes, so what is
+ * typed while it is on its way is the next one. The message being answered
+ * shows above it.
  * With a keyboard Enter sends and Ctrl+Enter (or
  * Shift+Enter) breaks the line, whatever the width of the window; a phone's
  * Enter breaks the line and the button sends.
@@ -64,17 +66,12 @@ export function MessageComposer({
     defaultValues: { body: chatDrafts.get(friendId) },
   })
 
-  // Choosing a message to answer moves the focus here. Not when the
-  // conversation opens with an answer begun before: that would bring up a
-  // phone's keyboard uninvited.
+  // Choosing a message to answer moves the focus here (`chatReplies.start`).
+  // Not when the conversation opens with an answer begun before: that would
+  // bring up a phone's keyboard uninvited.
   const replyTo = useReplyTarget(friendId)
   const replyToId = replyTo?.id
-  const lastReplyToIdRef = useRef(replyToId)
   const { setFocus } = form
-  useEffect(() => {
-    if (replyToId && replyToId !== lastReplyToIdRef.current) setFocus("body")
-    lastReplyToIdRef.current = replyToId
-  }, [replyToId, setFocus])
 
   return (
     <AppForm
@@ -82,10 +79,21 @@ export function MessageComposer({
       // The draft is kept anyway; leaving the page loses nothing.
       isGuarded={false}
       onSubmit={async (values) => {
-        await send.mutateAsync({ body: values.body, replyToId })
+        const sentText = form.getValues("body")
+        form.setValue("body", "")
         chatDrafts.set(friendId, "")
-        chatReplies.cancel(friendId)
-        form.reset({ body: "" })
+        try {
+          await send.mutateAsync({ body: values.body, replyToId })
+        } catch (error) {
+          // Back to be sent again, before whatever was typed since.
+          const typedSince = form.getValues("body")
+          const restored = typedSince === "" ? sentText : `${sentText}\n${typedSince}`
+          form.setValue("body", restored)
+          chatDrafts.set(friendId, restored)
+          throw error
+        }
+        // Another message chosen to answer meanwhile stays chosen.
+        if (replyToId) chatReplies.finish(friendId, replyToId)
         // The button is disabled again and would drop the focus.
         setFocus("body")
       }}
@@ -127,6 +135,10 @@ export function MessageComposer({
                   placeholder={t("chat.composer.placeholder")}
                   className="max-h-40 min-h-11 min-w-0 flex-1 resize-none py-2 wrap-anywhere"
                   {...field}
+                  ref={(element) => {
+                    field.ref(element)
+                    chatReplies.setField(friendId, element)
+                  }}
                   onChange={(event) => {
                     field.onChange(event)
                     chatDrafts.set(friendId, event.target.value)

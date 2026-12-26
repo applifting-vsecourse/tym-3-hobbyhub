@@ -1,5 +1,6 @@
 import { useRef, useState } from "react"
 import { Reply, SmilePlus } from "lucide-react"
+import { flushSync } from "react-dom"
 import { useTranslation } from "react-i18next"
 
 import { Button } from "@/components/ui/button"
@@ -101,8 +102,11 @@ export function MessageActions({
           disabled={hasMyReply}
           onClick={() => {
             isReplyingRef.current = true
+            // Closed first, in this very tap: while open, the popover keeps the
+            // focus inside, and the answer moves it to the field (for iOS's
+            // keyboard it must happen in the tap itself).
+            flushSync(() => setIsOpen(false))
             onReply()
-            setIsOpen(false)
           }}
         >
           <Reply aria-hidden />

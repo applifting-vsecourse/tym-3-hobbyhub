@@ -5,11 +5,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { chatKeys } from "@/features/chat/api/chatKeys"
 import type { DirectMessagePage } from "@/features/chat/api/chatSchemas"
-import { useChatEvents } from "@/features/chat/hooks/useChatEvents"
+import {
+  RECONNECT_FIRST_DELAY_MS,
+  RECONNECT_MAX_DELAY_MS,
+  useChatEvents,
+} from "@/features/chat/hooks/useChatEvents"
 
 // The browser's EventSource, by hand: jsdom has none.
 class FakeEventSource {
+  static readonly CONNECTING = 0
+  static readonly OPEN = 1
+  static readonly CLOSED = 2
   static last: FakeEventSource | null = null
+  static count = 0
+  readyState = FakeEventSource.CONNECTING
   readonly listeners = new Map<string, ((event: MessageEvent<string>) => void)[]>()
   isClosed = false
   constructor(
@@ -17,6 +26,7 @@ class FakeEventSource {
     readonly init?: EventSourceInit,
   ) {
     FakeEventSource.last = this
+    FakeEventSource.count += 1
   }
   addEventListener(type: string, listener: (event: MessageEvent<string>) => void) {
     this.listeners.set(type, [...(this.listeners.get(type) ?? []), listener])
@@ -56,6 +66,7 @@ const setup = (isEnabled = true) => {
 describe("useChatEvents", () => {
   beforeEach(() => {
     FakeEventSource.last = null
+    FakeEventSource.count = 0
     vi.stubGlobal("EventSource", FakeEventSource)
   })
   afterEach(() => vi.unstubAllGlobals())
@@ -118,5 +129,59 @@ describe("useChatEvents", () => {
     const { hook, source } = setup()
     hook.unmount()
     expect(source?.isClosed).toBe(true)
+  })
+
+  describe("when the server refuses to reconnect", () => {
+    beforeEach(() => vi.useFakeTimers())
+    afterEach(() => vi.useRealTimers())
+
+    const refuse = (source: FakeEventSource) =>
+      act(() => {
+        source.readyState = FakeEventSource.CLOSED
+        source.emit("error")
+      })
+
+    it("leaves a dropped stream to the browser, which is trying again", () => {
+      const { source } = setup()
+      act(() => source!.emit("error"))
+      act(() => {
+        vi.advanceTimersByTime(RECONNECT_MAX_DELAY_MS)
+      })
+      expect(FakeEventSource.count).toBe(1)
+    })
+
+    it("opens a new stream, waiting longer after each refusal, and loads everything once it is back", () => {
+      const { invalidate, source } = setup()
+      act(() => source!.emit("open"))
+      refuse(source!)
+      expect(source!.isClosed).toBe(true)
+
+      act(() => {
+        vi.advanceTimersByTime(RECONNECT_FIRST_DELAY_MS)
+      })
+      expect(FakeEventSource.count).toBe(2)
+      refuse(FakeEventSource.last!)
+      act(() => {
+        vi.advanceTimersByTime(RECONNECT_FIRST_DELAY_MS)
+      })
+      expect(FakeEventSource.count).toBe(2)
+      act(() => {
+        vi.advanceTimersByTime(RECONNECT_FIRST_DELAY_MS)
+      })
+      expect(FakeEventSource.count).toBe(3)
+
+      act(() => FakeEventSource.last!.emit("open"))
+      expect(invalidate).toHaveBeenCalledWith({ queryKey: chatKeys.all() })
+    })
+
+    it("tries no more after sign-out", () => {
+      const { hook, source } = setup()
+      refuse(source!)
+      hook.unmount()
+      act(() => {
+        vi.advanceTimersByTime(RECONNECT_MAX_DELAY_MS)
+      })
+      expect(FakeEventSource.count).toBe(1)
+    })
   })
 })

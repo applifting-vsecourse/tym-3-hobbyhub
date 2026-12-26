@@ -37,6 +37,27 @@ const aPage = (items: object[], nextBefore: string | null = null) => ({
   nextBefore,
 })
 
+let client: QueryClient
+
+// A message on its way, answered when the test says so.
+const deferredSend = () => {
+  let settle: { resolve: (body: unknown) => void; reject: (error: unknown) => void } | null = null
+  post.mockImplementation((url: string) =>
+    url.endsWith("/read")
+      ? Promise.resolve(new Response(null, { status: 204 }))
+      : {
+          json: () =>
+            new Promise((resolve, reject) => {
+              settle = { resolve, reject }
+            }),
+        },
+  )
+  return {
+    resolve: (body: unknown) => settle!.resolve(body),
+    reject: (error: unknown) => settle!.reject(error),
+  }
+}
+
 const renderConversation = async (page: object | Error = aPage([])) => {
   get.mockImplementation(() =>
     page instanceof Error ? { json: () => Promise.reject(page) } : answers(page),
@@ -47,10 +68,9 @@ const renderConversation = async (page: object | Error = aPage([])) => {
       : answers(aMessage("new", "me", options!.json.body)),
   )
   const user = userEvent.setup()
+  client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   await renderWithRouter(
-    <QueryClientProvider
-      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
-    >
+    <QueryClientProvider client={client}>
       <Conversation
         friendId="libor"
         back={null}
@@ -85,6 +105,21 @@ describe("Conversation", () => {
   it("marks the friend's messages read once they are on screen", async () => {
     await renderConversation(aPage([aMessage("m1", "libor", "Ahoj")]))
     await waitFor(() => expect(post).toHaveBeenCalledWith("conversations/libor/read"))
+  })
+
+  it("leaves the friend's messages unread while the window is not seen", async () => {
+    const visibility = vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden")
+    try {
+      await renderConversation(aPage([aMessage("m1", "libor", "Ahoj")]))
+      await screen.findByRole("log")
+      expect(post).not.toHaveBeenCalled()
+
+      visibility.mockReturnValue("visible")
+      document.dispatchEvent(new Event("visibilitychange"))
+      await waitFor(() => expect(post).toHaveBeenCalledWith("conversations/libor/read"))
+    } finally {
+      visibility.mockRestore()
+    }
   })
 
   it("does not mark anything read without a message from the friend", async () => {
@@ -218,6 +253,46 @@ describe("Conversation", () => {
     expect(screen.queryByRole("textbox")).toBeNull()
   })
 
+  it("hides a conversation already on screen once the friendship ends", async () => {
+    await renderConversation(aPage([aMessage("m1", "libor", "Ahoj")]))
+    expect(await screen.findByText("Ahoj")).toBeInTheDocument()
+
+    const gone = apiRefusal(["NOT_FOUND"], { status: 404 })
+    get.mockImplementation(() => ({ json: () => Promise.reject(gone) }))
+    await client.invalidateQueries()
+
+    expect(await screen.findByText("Tahle konverzace už není dostupná.")).toBeInTheDocument()
+    expect(screen.queryByText("Ahoj")).toBeNull()
+    expect(screen.queryByRole("textbox")).toBeNull()
+  })
+
+  it("keeps what is typed while the message before is on its way", async () => {
+    const user = await renderConversation()
+    const sending = deferredSend()
+    const field = await screen.findByRole("textbox", { name: "Zpráva" })
+
+    await user.type(field, "Prvni{Enter}")
+    expect(field).toHaveValue("")
+    await user.type(field, "druha")
+    sending.resolve(aMessage("m9", "me", "Prvni"))
+
+    expect(await screen.findByText("Prvni")).toBeInTheDocument()
+    expect(field).toHaveValue("druha")
+  })
+
+  it("puts a failed message back, before what was typed since", async () => {
+    const user = await renderConversation()
+    const sending = deferredSend()
+    const field = await screen.findByRole("textbox", { name: "Zpráva" })
+
+    await user.type(field, "Prvni{Enter}")
+    await user.type(field, "druha")
+    sending.reject(new TypeError("Failed to fetch"))
+
+    expect(await screen.findByRole("alert")).toBeInTheDocument()
+    expect(field).toHaveValue("Prvni\ndruha")
+  })
+
   it("loads older messages on request", async () => {
     const user = await renderConversation(aPage([aMessage("m2", "me", "Novější")], "m2"))
     get.mockImplementation(() => answers(aPage([aMessage("m1", "me", "Starší")])))
@@ -312,6 +387,31 @@ describe("Conversation", () => {
         }),
       )
       await waitFor(() => expect(screen.queryByText("Odpovídáš na zprávu: Libor")).toBeNull())
+    })
+
+    it("keeps an answer begun while the one before is on its way", async () => {
+      const user = await renderConversation(
+        aPage([aMessage("m2", "libor", "A v pátek?"), question]),
+      )
+      const sending = deferredSend()
+      // The oldest at the top: the question first.
+      const [older] = await screen.findAllByRole("button", { name: "Reagovat nebo odpovědět" })
+      await user.click(older!)
+      await user.click(screen.getByRole("button", { name: "Odpovědět" }))
+      await user.keyboard("Jdu{Enter}")
+
+      const [, newer] = screen.getAllByRole("button", { name: "Reagovat nebo odpovědět" })
+      await user.click(newer!)
+      await user.click(screen.getByRole("button", { name: "Odpovědět" }))
+      sending.resolve(
+        aMessage("m9", "me", "Jdu", {
+          replyTo: { id: "m1", senderId: "libor", body: question.body },
+        }),
+      )
+
+      await waitFor(() => expect(screen.getAllByText("Jdu").length).toBeGreaterThan(0))
+      const replyBar = screen.getByText("Odpovídáš na zprávu: Libor").parentElement!
+      expect(within(replyBar).getByText("A v pátek?")).toBeInTheDocument()
     })
 
     it("sends an ordinary message after the answer is cancelled", async () => {

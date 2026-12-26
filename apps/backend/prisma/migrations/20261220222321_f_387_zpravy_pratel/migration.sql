@@ -1,4 +1,4 @@
--- #387, ADR-0049: soukromé zprávy mezi přáteli. Jedna konverzace na dvojici,
+-- ADR-0049: soukromé zprávy mezi přáteli. Jedna konverzace na dvojici,
 -- seřazená jako přátelství; přežije konec přátelství a vidí ji jen přátelé
 -- (hlídá služba). Smazání uživatele smaže jeho konverzace i se zprávami druhé
 -- strany.

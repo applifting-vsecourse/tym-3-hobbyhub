@@ -33,9 +33,13 @@ type ConversationProps = {
 export function Conversation({ friendId, back, onLeave, renderLinkPreview }: ConversationProps) {
   const { t } = useTranslation()
   const query = useInfiniteQuery({ ...messagesQueryOptions(friendId), retry: false })
-  const friend = query.data?.pages[0]?.friend
+  // Not friends (any more) answers like a conversation that never was, and
+  // that outranks what was loaded before: a failed reload keeps the old data.
+  const isGone = isRefusedFor(query.error, "NOT_FOUND")
+  const data = isGone ? undefined : query.data
+  const friend = data?.pages[0]?.friend
   const newestFromFriend =
-    query.data?.pages.flatMap((page) => page.items).find((message) => message.senderId === friendId)
+    data?.pages.flatMap((page) => page.items).find((message) => message.senderId === friendId)
       ?.id ?? null
   useMarkConversationRead(friendId, newestFromFriend)
 
@@ -49,11 +53,12 @@ export function Conversation({ friendId, back, onLeave, renderLinkPreview }: Con
         />
       </div>
     )
-  } else if (query.isError && !query.data) {
-    // Not friends (any more) answers like a conversation that never was.
-    content = isRefusedFor(query.error, "NOT_FOUND") ? (
+  } else if (isGone) {
+    content = (
       <p className="p-4 typo-body text-muted-foreground">{t("chat.conversation.unavailable")}</p>
-    ) : (
+    )
+  } else if (query.isError && !query.data) {
+    content = (
       <div className="p-3">
         <Alert variant="destructive">
           <AlertDescription className="flex items-center justify-between gap-3">

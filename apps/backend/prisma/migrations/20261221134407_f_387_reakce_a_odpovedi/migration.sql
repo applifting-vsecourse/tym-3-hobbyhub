@@ -1,4 +1,4 @@
--- #387, ADR-0050: odpověď na zprávu a reakce. Klíč odpovědi vede i přes
+-- ADR-0050: odpověď na zprávu a reakce. Klíč odpovědi vede i přes
 -- konverzaci, takže odpověď nemíří do cizí. Nabídku reakcí hlídá aplikace, ne
 -- databáze, aby se dala změnit bez migrace.
 

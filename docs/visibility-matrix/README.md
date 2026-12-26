@@ -250,7 +250,7 @@ Konverzace dvou přátel ([#387][387], [ADR-0049](../adr/adr-0049.md)). Pro dvoj
 - **Na novou zprávu upozorní jen počet nepřečtených** u vstupu do zpráv. Zvoneček ani e-mail se nepošlou, takže zpráva nikdy neopustí aplikaci.
 - **Superadmin zprávy nevidí**, ani v administraci, ani v záznamu zásahů. Nevhodné chování se hlásí nahlášením uživatele; nahlášení konkrétní zprávy (pak „jen na report“) je navazující práce.
 - **Smazání účtu** smaže jeho konverzace celé, i zprávy druhé strany ([ADR-0036](../adr/adr-0036.md)). Export dat obsahuje jen zprávy, které jsem napsal, a moje reakce, bez jména adresáta.
-- Testy proti API ke každému ❌ jsou v `apps/backend/src/visibility-matrix/direct-messages.http.spec.ts`.
+- Testy proti API ke každému ❌ ve sloupcích uživatelů jsou v `apps/backend/src/visibility-matrix/direct-messages.http.spec.ts`. Sloupec Superadmin tam není: správce se přihlašuje zvlášť ([ADR-0010](../adr/adr-0010.md)), endpointy zpráv berou jen session uživatele a administrace žádný endpoint ke zprávám nemá.
 
 ## Najdi parťáka
 
