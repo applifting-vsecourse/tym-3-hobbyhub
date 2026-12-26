@@ -22,32 +22,28 @@ type BoardMessageItemProps = {
 export function BoardMessageItem({ eventId, message, isOpen }: BoardMessageItemProps) {
   const { t, i18n } = useTranslation()
   const [sheet, setSheet] = useState<"edit" | "delete" | null>(null)
-  const name = message.sender?.name ?? t("eventMessage.board.deletedSender")
+  const { name, image, isMainOrganizer } = message.sender
   const when = relativeTime(
     message.createdAt,
     new Date(),
     i18n.language,
     t("eventMessage.board.justNow"),
   )
-  const role = message.sender
-    ? t(
-        message.sender.isMainOrganizer
-          ? "eventMessage.board.organizer"
-          : "eventMessage.board.coOrganizer",
-      )
-    : null
+  const role = t(
+    isMainOrganizer ? "eventMessage.board.organizer" : "eventMessage.board.coOrganizer",
+  )
 
   return (
     <li className="flex flex-col gap-2 border-t border-border py-4">
       <div className="flex items-center gap-3">
         <PersonAvatar
           name={name}
-          photo={message.sender?.image ?? null}
+          photo={image}
         />
         <div className="flex min-w-0 flex-1 flex-col">
           <p className="typo-label-lg break-words text-foreground">{name}</p>
           <p className="typo-small text-muted-foreground">
-            {[role, when].filter(Boolean).join(" · ")}
+            {[role, when].join(" · ")}
             {message.editedAt ? ` ${t("eventMessage.board.edited")}` : null}
           </p>
         </div>

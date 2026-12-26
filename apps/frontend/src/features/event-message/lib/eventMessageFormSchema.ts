@@ -30,10 +30,9 @@ export const eventMessageFormSchema = (t: TFunction) =>
             .string()
             .trim()
             .min(1, t("eventMessage.poll.optionRequired"))
-            .max(
-              POLL_OPTION_MAX_LENGTH,
-              t("eventMessage.poll.optionTooLong", { count: POLL_OPTION_MAX_LENGTH }),
-            ),
+            .refine((label) => charCount(label) <= POLL_OPTION_MAX_LENGTH, {
+              message: t("eventMessage.poll.optionTooLong", { count: POLL_OPTION_MAX_LENGTH }),
+            }),
         }),
       ),
     })

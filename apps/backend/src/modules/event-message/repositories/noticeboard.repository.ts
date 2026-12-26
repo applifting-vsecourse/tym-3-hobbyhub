@@ -17,18 +17,14 @@ const readableBy = (
 ): Prisma.EventMessageWhereInput => ({
   eventId,
   deletedAt: null,
+  // Null: sent before the noticeboard, whom it was for was never saved.
+  isForEveryone: { not: null },
+  // The words of a deleted account are not shown.
+  senderId:
+    reader.mutedIds.length > 0
+      ? { not: null, notIn: [...reader.mutedIds] }
+      : { not: null },
   AND: [
-    // A message of a deleted account has no sender and stays.
-    ...(reader.mutedIds.length > 0
-      ? [
-          {
-            OR: [
-              { senderId: null },
-              { senderId: { notIn: [...reader.mutedIds] } },
-            ],
-          },
-        ]
-      : []),
     ...(reader.isOrganizer
       ? []
       : [
@@ -60,8 +56,16 @@ const messageSelect = {
 
 type Row = Prisma.EventMessageGetPayload<{ select: typeof messageSelect }>;
 
-const toRecord = ({ event, ...row }: Row): BoardMessageRecord => ({
+const toRecord = ({
+  event,
+  sender,
+  isForEveryone,
+  ...row
+}: Row): BoardMessageRecord => ({
   ...row,
+  isForEveryone: isForEveryone === true,
+  // `readableBy` takes only messages that have one.
+  sender: sender!,
   mainOrganizerId: event.organizerId,
 });
 

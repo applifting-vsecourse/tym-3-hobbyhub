@@ -38,9 +38,13 @@ export function ReactionBar({ eventId, messageId, reactions, isOpen }: ReactionB
           className="h-11 min-w-11 px-2 tabular-nums"
           aria-label={[reaction.emoji, reaction.count || ""].join(" ").trim()}
           aria-pressed={reaction.isMine}
-          disabled={!isOpen || react.isPending}
+          disabled={!isOpen}
+          // Not `disabled` while saving: that would drop the keyboard focus.
+          aria-disabled={react.isPending || undefined}
           onClick={() =>
-            react.mutate(
+            react.isPending
+              ? undefined
+              : react.mutate(
               { emoji: reaction.emoji, isOn: !reaction.isMine },
               {
                 onError: (error) => toast.error(errorText(t, error, "eventMessage.board.refused")),

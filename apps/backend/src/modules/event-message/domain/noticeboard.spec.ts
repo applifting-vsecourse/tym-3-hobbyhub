@@ -24,7 +24,6 @@ describe('boardMessageOf', () => {
     const message = boardMessageOf(record, {
       userId: 'p2',
       isOrganizer: false,
-      isHidden: false,
     });
 
     expect(message.reactions[0]).toEqual({
@@ -52,16 +51,24 @@ describe('boardMessageOf', () => {
     ['co', false],
   ])('lets %s edit: %s, and delete either way', (userId, canEdit) => {
     expect(
-      boardMessageOf(record, { userId, isOrganizer: true, isHidden: false }),
+      boardMessageOf(
+        { ...record, pollOptions: [] },
+        { userId, isOrganizer: true },
+      ),
     ).toMatchObject({ canEdit, canDelete: true, isForPicked: true });
   });
+});
+
+it('never offers to edit the question of a poll', () => {
+  expect(
+    boardMessageOf(record, { userId: 'org', isOrganizer: true }).canEdit,
+  ).toBe(false);
 });
 
 describe('isBoardOpen', () => {
   const now = new Date('2030-01-01T12:00:00Z');
   const event = {
     status: 'PUBLISHED' as const,
-    isHidden: false,
     endAt: new Date('2030-01-01T13:00:00Z'),
   };
 
@@ -69,6 +76,5 @@ describe('isBoardOpen', () => {
     expect(isBoardOpen(event, now)).toBe(true);
     expect(isBoardOpen(event, event.endAt)).toBe(false);
     expect(isBoardOpen({ ...event, status: 'CANCELLED' }, now)).toBe(false);
-    expect(isBoardOpen({ ...event, isHidden: true }, now)).toBe(false);
   });
 });

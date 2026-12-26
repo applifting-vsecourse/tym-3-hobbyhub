@@ -230,6 +230,10 @@ export class AccountRepository {
             body: true,
             createdAt: true,
             event: { select: { title: true } },
+            pollOptions: {
+              select: { label: true },
+              orderBy: { position: 'asc' },
+            },
           },
           orderBy: { createdAt: 'asc' },
         },
@@ -490,7 +494,10 @@ export class AccountRepository {
           'EVENT_MESSAGE',
           message.event.title,
           message.createdAt,
-          message.body,
+          [
+            message.body,
+            ...message.pollOptions.map((option) => `- ${option.label}`),
+          ].join('\n'),
         ),
       ),
       ...user.eventMessageReactions.flatMap((reaction) =>

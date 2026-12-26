@@ -1,5 +1,4 @@
 import {
-  BoardMessage,
   boardMessageOf,
   BoardMessageRecord,
   BoardPage,
@@ -42,7 +41,7 @@ export class NoticeboardService {
       page,
     );
     return {
-      items: items.map((item) => this.view(item, event, reader)),
+      items: items.map((item) => boardMessageOf(item, reader)),
       total,
       isOrganizer: reader.isOrganizer,
       isOpen: isBoardOpen(event, now),
@@ -56,13 +55,20 @@ export class NoticeboardService {
     body: string,
     now: Date = new Date(),
   ): Promise<void> {
-    const { event, reader } = await this.access(user, eventId, now);
+    const { reader } = await this.access(user, eventId, now);
     const message = await this.message(eventId, messageId, reader);
-    if (!this.view(message, event, reader).canEdit) {
+    if (message.pollOptions.length > 0) {
+      throw apiError(HttpStatus.BAD_REQUEST, ['POLL_NOT_EDITABLE'], {
+        message: 'A message with a poll cannot be changed',
+      });
+    }
+    if (!boardMessageOf(message, reader).canEdit) {
       throw apiError(HttpStatus.FORBIDDEN, ['NOT_AUTHOR'], {
         message: 'Only the organizer who wrote the message can change it',
       });
     }
+    // Saving the same words does not mark the message as edited.
+    if (body === message.body) return;
     await this.repository.edit(messageId, body, now);
   }
 
@@ -128,8 +134,9 @@ export class NoticeboardService {
       now,
     );
     const isOrganizer = event ? isOrganizerOf(event, user.id) : false;
-    // An event an administrator hid exists for its organizers only.
-    if (!event || (!isOrganizer && (!event.hasSeat || event.isHidden))) {
+    // An event an administrator hid is not among the visible ones: it has no
+    // board until it is back.
+    if (!event || (!isOrganizer && !event.hasSeat)) {
       throw new NotFoundException('Event not found');
     }
     const mutedIds = await this.blocks.mutedFor(user.id);
@@ -144,18 +151,6 @@ export class NoticeboardService {
     const message = await this.repository.findOne(eventId, messageId, reader);
     if (!message) throw new NotFoundException('Message not found');
     return message;
-  }
-
-  private view(
-    record: BoardMessageRecord,
-    event: EventSeatFacts,
-    reader: BoardReader,
-  ): BoardMessage {
-    return boardMessageOf(record, {
-      userId: reader.userId,
-      isOrganizer: reader.isOrganizer,
-      isHidden: event.isHidden,
-    });
   }
 
   private assertOpen(event: EventSeatFacts, now: Date): void {

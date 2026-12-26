@@ -1,7 +1,7 @@
 -- AlterTable
 ALTER TABLE "event_message" ADD COLUMN     "deletedAt" TIMESTAMP(3),
 ADD COLUMN     "editedAt" TIMESTAMP(3),
-ADD COLUMN     "isForEveryone" BOOLEAN NOT NULL DEFAULT false;
+ADD COLUMN     "isForEveryone" BOOLEAN;
 
 -- CreateTable
 CREATE TABLE "event_message_recipient" (

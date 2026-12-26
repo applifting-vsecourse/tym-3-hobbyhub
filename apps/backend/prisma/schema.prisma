@@ -671,7 +671,8 @@ model EventMessage {
   // ADR-0052: the message stays on the event's noticeboard. True: every
   // approved participant reads it, later ones too; false: the ones in
   // `recipients`. Messages from before the noticeboard are false with nobody.
-  isForEveryone Boolean   @default(false)
+  /// Null for a message from before the noticeboard: whom it was for is not known, so the board does not show it.
+  isForEveryone Boolean?
   editedAt      DateTime?
   // Deleted from the board; the row stays and counts towards the limit.
   deletedAt     DateTime?
@@ -1410,17 +1411,17 @@ model User {
   // nobody sees them in the deck), and whether searchers may see their gender
   // (and they may filter by it). Only the owner sees and changes both.
   partnerSearchEnabledAt DateTime?
-  partnerShowsGender     Boolean        @default(false)
-  partnerSwipesMade      PartnerSwipe[] @relation("PartnerSwipeSwiper")
-  partnerSwipesReceived  PartnerSwipe[] @relation("PartnerSwipeTarget")
+  partnerShowsGender     Boolean                 @default(false)
+  partnerSwipesMade      PartnerSwipe[]          @relation("PartnerSwipeSwiper")
+  partnerSwipesReceived  PartnerSwipe[]          @relation("PartnerSwipeTarget")
+  // ADR-0052: the noticeboard.
+  eventMessagesFor       EventMessageRecipient[]
+  eventMessageReactions  EventMessageReaction[]
+  eventPollVotes         EventPollVote[]
 
   @@unique([email])
   @@unique([username])
   @@map("user")
-  // ADR-0052: the noticeboard.
-  eventMessagesFor      EventMessageRecipient[]
-  eventMessageReactions EventMessageReaction[]
-  eventPollVotes        EventPollVote[]
 }
 
 // ADR-0022: two users who must not see each other. A row an

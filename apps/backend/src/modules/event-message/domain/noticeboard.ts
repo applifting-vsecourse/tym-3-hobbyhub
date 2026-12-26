@@ -13,12 +13,10 @@ export const BOARD_PAGE_MAX_SIZE = 50;
 
 /** Reactions and votes go while the event is on: until it ends. */
 export const isBoardOpen = (
-  event: { status: EventStatus; isHidden: boolean; endAt: Date },
+  event: { status: EventStatus; endAt: Date },
   now: Date,
 ): boolean =>
-  event.status === 'PUBLISHED' &&
-  !event.isHidden &&
-  event.endAt.getTime() > now.getTime();
+  event.status === 'PUBLISHED' && event.endAt.getTime() > now.getTime();
 
 /** A message as the database has it, with everybody's reactions and votes. */
 export type BoardMessageRecord = {
@@ -28,7 +26,7 @@ export type BoardMessageRecord = {
   body: string;
   isForEveryone: boolean;
   mainOrganizerId: string;
-  sender: { id: string; name: string; image: string | null } | null;
+  sender: { id: string; name: string; image: string | null };
   reactions: { userId: string; emoji: string }[];
   pollOptions: { id: string; label: string }[];
   pollVotes: { userId: string; optionId: string }[];
@@ -45,7 +43,7 @@ export type BoardMessage = {
     name: string;
     image: string | null;
     isMainOrganizer: boolean;
-  } | null;
+  };
   // Said to the organizers only.
   isForPicked: boolean;
   canEdit: boolean;
@@ -67,24 +65,23 @@ export type BoardPage = {
 
 export const boardMessageOf = (
   record: BoardMessageRecord,
-  reader: { userId: string; isOrganizer: boolean; isHidden: boolean },
+  reader: { userId: string; isOrganizer: boolean },
 ): BoardMessage => ({
   id: record.id,
   createdAt: record.createdAt,
   editedAt: record.editedAt,
   body: record.body,
-  sender: record.sender
-    ? {
-        ...record.sender,
-        isMainOrganizer: record.sender.id === record.mainOrganizerId,
-      }
-    : null,
+  sender: {
+    ...record.sender,
+    isMainOrganizer: record.sender.id === record.mainOrganizerId,
+  },
   isForPicked: reader.isOrganizer && !record.isForEveryone,
   // Words are changed only by who wrote them; any organizer takes them down.
+  // Not the question of a poll: the votes answer what was asked.
   canEdit:
     reader.isOrganizer &&
-    !reader.isHidden &&
-    record.sender?.id === reader.userId,
+    record.pollOptions.length === 0 &&
+    record.sender.id === reader.userId,
   canDelete: reader.isOrganizer,
   reactions: BOARD_REACTIONS.map((emoji) => {
     const given = record.reactions.filter((one) => one.emoji === emoji);

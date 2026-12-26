@@ -744,7 +744,8 @@
       "VENUE_KIND_CHANGED": "An online event cannot become an event at a place, or the reverse.",
       "BOARD_CLOSED": "The event is over or cancelled, reacting and voting are closed.",
       "NOT_AUTHOR": "Only the author can edit the message.",
-      "NOT_ORGANIZER": "Only an organizer can do this."
+      "NOT_ORGANIZER": "Only an organizer can do this.",
+      "POLL_NOT_EDITABLE": "A message with a poll cannot be edited."
     },
     "generic": {
       "description": "An unexpected error occurred.",
@@ -764,7 +765,7 @@
     },
     "audienceLabel": "To",
     "failed": "The message could not be sent. Please try again.",
-    "intro": "Tell the participants what they need to know. They will see the message in their notifications and get an e-mail saying you wrote to them.",
+    "intro": "Tell participants what they need to know. The message stays on the event noticeboard, shows in their notifications and they get an e-mail that you wrote.",
     "loadError": "Could not load whom you can write to.",
     "loading": "Loading the participants",
     "messageCount": "{{count}} / {{max}}",
@@ -812,7 +813,6 @@
       "deleteConfirm": "Delete message",
       "deleteDescription": "The message disappears from the noticeboard. The notification participants already got stays.",
       "deleteTitle": "Delete the message?",
-      "deletedSender": "Deleted account",
       "edit": "Edit",
       "editTitle": "Edit message",
       "edited": "(edited)",

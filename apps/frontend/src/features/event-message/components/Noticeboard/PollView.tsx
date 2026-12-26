@@ -37,9 +37,11 @@ export function PollView({ eventId, messageId, poll, isOpen }: PollViewProps) {
               variant={isMine ? "secondary" : "outline"}
               className="h-auto min-h-11 w-full justify-between gap-3 py-2 text-left whitespace-normal"
               aria-pressed={isMine}
-              disabled={!isOpen || vote.isPending}
+              disabled={!isOpen}
+              // Not `disabled` while saving: that would drop the keyboard focus.
+              aria-disabled={vote.isPending || undefined}
               onClick={() => {
-                if (isMine) return
+                if (isMine || vote.isPending) return
                 vote.mutate(option.id, {
                   onError: (error) =>
                     toast.error(errorText(t, error, "eventMessage.board.refused")),

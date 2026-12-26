@@ -72,7 +72,6 @@ describe('NoticeboardService', () => {
 
   it.each([
     ['someone without a seat', { hasSeat: false }],
-    ['a participant of a hidden event', { isHidden: true }],
     ['anyone on an event they may not see', null],
   ])('answers 404 to %s', async (_who, event) => {
     const { repository, service } = setup(event);
@@ -86,6 +85,7 @@ describe('NoticeboardService', () => {
 
   it('lets the author change the words and nobody else', async () => {
     const { repository, service } = setup();
+    repository.findOne.mockResolvedValue({ ...record, pollOptions: [] });
 
     await service.edit(organizer, 'e1', 'm1', 'Nové znění', now);
     await expect(
@@ -93,6 +93,15 @@ describe('NoticeboardService', () => {
     ).rejects.toBeInstanceOf(HttpException);
 
     expect(repository.edit).toHaveBeenCalledTimes(1);
+  });
+
+  it('refuses to change a message with a poll', async () => {
+    const { repository, service } = setup();
+
+    await expect(
+      service.edit(organizer, 'e1', 'm1', 'Jiná otázka', now),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect(repository.edit).not.toHaveBeenCalled();
   });
 
   it('keeps deleting to the organizers', async () => {

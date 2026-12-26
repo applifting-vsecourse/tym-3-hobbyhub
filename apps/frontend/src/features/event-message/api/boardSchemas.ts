@@ -21,15 +21,12 @@ export const boardMessageSchema = z.object({
   createdAt: z.coerce.date(),
   editedAt: z.coerce.date().nullable(),
   body: z.string(),
-  /** Null once the organizer deleted their account. */
-  sender: z
-    .object({
-      id: z.string(),
-      name: z.string(),
-      image: z.string().nullable(),
-      isMainOrganizer: z.boolean(),
-    })
-    .nullable(),
+  sender: z.object({
+    id: z.string(),
+    name: z.string(),
+    image: z.string().nullable(),
+    isMainOrganizer: z.boolean(),
+  }),
   /** Said to the organizers only. */
   isForPicked: z.boolean(),
   canEdit: z.boolean(),

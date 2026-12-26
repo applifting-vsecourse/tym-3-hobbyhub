@@ -63,12 +63,8 @@ export class BoardMessageDto {
   @ApiProperty()
   body!: string;
 
-  @ApiProperty({
-    type: BoardSenderDto,
-    nullable: true,
-    description: 'Null once the organizer deleted their account',
-  })
-  sender!: BoardSenderDto | null;
+  @ApiProperty({ type: BoardSenderDto })
+  sender!: BoardSenderDto;
 
   @ApiProperty({ description: 'Organizers only: it went to picked people' })
   isForPicked!: boolean;

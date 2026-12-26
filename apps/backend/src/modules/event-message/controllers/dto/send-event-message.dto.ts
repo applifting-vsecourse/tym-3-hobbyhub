@@ -16,7 +16,6 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
-  MaxLength,
 } from 'class-validator';
 
 const trim = ({ value }: { value: unknown }): unknown =>
@@ -73,6 +72,6 @@ export class SendEventMessageDto {
   @ArrayUnique()
   @IsString({ each: true })
   @IsNotEmpty({ each: true })
-  @MaxLength(POLL_OPTION_MAX_LENGTH, { each: true })
+  @CharLength(1, POLL_OPTION_MAX_LENGTH, { each: true })
   pollOptions?: string[];
 }

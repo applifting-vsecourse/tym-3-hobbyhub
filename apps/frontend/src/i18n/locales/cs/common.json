@@ -747,7 +747,8 @@
       "VENUE_KIND_CHANGED": "Z online akce nejde udělat akci na místě, ani naopak.",
       "BOARD_CLOSED": "Akce už skončila nebo je zrušená, reagovat a hlasovat už nejde.",
       "NOT_AUTHOR": "Zprávu může upravit jen ten, kdo ji napsal.",
-      "NOT_ORGANIZER": "Tohle může udělat jen organizátor."
+      "NOT_ORGANIZER": "Tohle může udělat jen organizátor.",
+      "POLL_NOT_EDITABLE": "Zprávu s anketou upravit nejde."
     },
     "generic": {
       "description": "Došlo k neočekávané chybě.",
@@ -767,7 +768,7 @@
     },
     "audienceLabel": "Komu",
     "failed": "Zprávu se nepodařilo odeslat. Zkuste to prosím znovu.",
-    "intro": "Napište účastníkům, co potřebují vědět. Zprávu uvidí v upozorněních a e-mailem jim přijde, že jim píšete.",
+    "intro": "Napište účastníkům, co potřebují vědět. Zpráva zůstane na nástěnce akce, přijde jim do upozornění a e-mailem se dozvědí, že jim píšete.",
     "loadError": "Nepodařilo se načíst, komu můžete napsat.",
     "loading": "Načítáme účastníky",
     "messageCount": "{{count}} / {{max}}",
@@ -815,7 +816,6 @@
       "deleteConfirm": "Smazat zprávu",
       "deleteDescription": "Zpráva zmizí z nástěnky. Upozornění, které už účastníkům přišlo, zůstane.",
       "deleteTitle": "Smazat zprávu?",
-      "deletedSender": "Smazaný účet",
       "edit": "Upravit",
       "editTitle": "Upravit zprávu",
       "edited": "(upraveno)",
