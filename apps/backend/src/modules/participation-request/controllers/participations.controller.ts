@@ -24,11 +24,11 @@ import {
 } from '@nestjs/swagger';
 import { CancelParticipationDto } from './dto/cancel-participation.dto';
 import { ListParticipantsQuery } from './dto/list-participants.query';
-import { SetAttendanceDto } from './dto/set-attendance.dto';
 import {
   CANCEL_RULE_VIOLATIONS,
   ParticipantPageResponseDto,
 } from './dto/participation-request.response.dto';
+import { SetAttendanceDto } from './dto/set-attendance.dto';
 import { participationRequestsValidationPipe } from './participation-requests-validation.pipe';
 
 // The seats a request leads to (ADR-0003): the holder gives theirs

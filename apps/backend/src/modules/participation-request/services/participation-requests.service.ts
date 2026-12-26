@@ -8,9 +8,9 @@ import { EventsService } from '@/modules/event/services/events.service';
 import { NotificationsService } from '@/modules/notification/services/notifications.service';
 import {
   ApplicantProfile,
+  ApplicationFactsPage,
   AttendanceRuleViolation,
   attendanceViolations,
-  ApplicationFactsPage,
   CancelRuleViolation,
   cancelRuleViolations,
   currentRequestOf,
@@ -129,13 +129,15 @@ export class ParticipationRequestsService {
     invite?: string,
   ): Promise<MyRequestState> {
     const event = await this.getEvent(eventId, user, invite);
-    const [requests, seat, attended, applicant, blockedIds] = await Promise.all([
-      this.repository.getRequestsOf(eventId, user.id),
-      this.repository.getSeatStatus(eventId, user.id),
-      this.repository.getAttendance(eventId, user.id),
-      this.repository.getApplicantProfile(user.id),
-      this.blocks.blockedBy(user.id),
-    ]);
+    const [requests, seat, attended, applicant, blockedIds] = await Promise.all(
+      [
+        this.repository.getRequestsOf(eventId, user.id),
+        this.repository.getSeatStatus(eventId, user.id),
+        this.repository.getAttendance(eventId, user.id),
+        this.repository.getApplicantProfile(user.id),
+        this.blocks.blockedBy(user.id),
+      ],
+    );
     return {
       request: currentRequestOf(requests),
       violations: joinRuleViolations(event, user.id, requests, now, blockedIds),

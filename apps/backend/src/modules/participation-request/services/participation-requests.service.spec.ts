@@ -753,9 +753,7 @@ describe('ParticipationRequestsService', () => {
         const { repository, service } = startsAt(at, status);
 
         await expect(
-          violationsOf(
-            service.setAttendance(organizer, 'e1', 'p1', true, now),
-          ),
+          violationsOf(service.setAttendance(organizer, 'e1', 'p1', true, now)),
         ).resolves.toEqual([code]);
         expect(repository.setAttendance).not.toHaveBeenCalled();
       });

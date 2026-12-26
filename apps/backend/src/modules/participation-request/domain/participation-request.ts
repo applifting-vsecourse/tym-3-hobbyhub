@@ -1,7 +1,7 @@
-import { EventStatus } from '@/modules/event/domain/event';
 import {
   EventFacts,
   EventSeatFacts,
+  EventStatus,
   isOrganizerOf,
 } from '@/modules/event/domain/event';
 import { runByBlocked } from '@/modules/user-block/domain/user-block';
