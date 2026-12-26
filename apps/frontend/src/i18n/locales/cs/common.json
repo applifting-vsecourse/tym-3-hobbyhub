@@ -744,7 +744,11 @@
       "UNAUTHORIZED": "Přihlas se prosím znovu.",
       "USER_ID_OR_EMAIL": "Pozvi buď člověka z HobbyHubu, nebo e-mailovou adresu, ne obojí.",
       "VALIDATION_FAILED": "Některé údaje nejsou vyplněné správně.",
-      "VENUE_KIND_CHANGED": "Z online akce nejde udělat akci na místě, ani naopak."
+      "VENUE_KIND_CHANGED": "Z online akce nejde udělat akci na místě, ani naopak.",
+      "EVENT_NOT_STARTED": "Akce ještě nezačala.",
+      "EVENT_NOT_PUBLISHED": "Akce není zveřejněná.",
+      "EVENT_NOT_HELD": "Akce se neuskutečnila.",
+      "EVENT_CANCELLED": "Akce je zrušená."
     },
     "generic": {
       "description": "Došlo k neočekávané chybě.",
@@ -2859,11 +2863,10 @@
     },
     "attendance": {
       "came": "Přišel",
-      "error": "Docházku se nepodařilo uložit. Zkuste to znovu.",
       "label": "Docházka: {{name}}",
       "missed": "Nepřišel",
-      "ownCame": "Organizátor potvrdil, že jste na akci byli.",
-      "ownMissed": "Organizátor označil, že jste na akci nepřišli."
+      "ownCame": "Organizátor potvrdil tvou účast na akci.",
+      "ownMissed": "Podle organizátora jsi na akci nepřišel(a)."
     },
     "cancel": {
       "confirm": "Zrušit účast",

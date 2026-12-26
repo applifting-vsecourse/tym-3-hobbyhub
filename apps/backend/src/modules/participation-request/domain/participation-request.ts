@@ -316,15 +316,18 @@ export const ATTENDANCE_RULE_VIOLATIONS = [
   'EVENT_CANCELLED',
   'EVENT_NOT_HELD',
   'EVENT_NOT_STARTED',
+  'EVENT_HIDDEN',
 ] as const;
 export type AttendanceRuleViolation =
   (typeof ATTENDANCE_RULE_VIOLATIONS)[number];
 
 /** Attendance is marked from the start on, with no end. */
 export const attendanceViolations = (
-  event: { status: EventStatus; startAt: Date },
+  event: { status: EventStatus; startAt: Date; isHidden: boolean },
   now: Date,
 ): AttendanceRuleViolation[] => {
+  // As with requests: nothing is run while an administrator hides the event.
+  if (event.isHidden) return ['EVENT_HIDDEN'];
   if (event.status === 'DRAFT') return ['EVENT_NOT_PUBLISHED'];
   if (event.status === 'CANCELLED') return ['EVENT_CANCELLED'];
   if (event.status === 'NOT_HELD') return ['EVENT_NOT_HELD'];

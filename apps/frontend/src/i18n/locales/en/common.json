@@ -741,7 +741,11 @@
       "UNAUTHORIZED": "Please sign in again.",
       "USER_ID_OR_EMAIL": "Invite either a person on HobbyHub or an e-mail address, not both.",
       "VALIDATION_FAILED": "Some of the details are not filled in correctly.",
-      "VENUE_KIND_CHANGED": "An online event cannot become an event at a place, or the reverse."
+      "VENUE_KIND_CHANGED": "An online event cannot become an event at a place, or the reverse.",
+      "EVENT_NOT_STARTED": "The event has not started yet.",
+      "EVENT_NOT_PUBLISHED": "The event is not published.",
+      "EVENT_NOT_HELD": "The event did not take place.",
+      "EVENT_CANCELLED": "The event was cancelled."
     },
     "generic": {
       "description": "An unexpected error occurred.",
@@ -2814,7 +2818,6 @@
     },
     "attendance": {
       "came": "Came",
-      "error": "Attendance could not be saved. Try again.",
       "label": "Attendance: {{name}}",
       "missed": "Didn't come",
       "ownCame": "The organizer confirmed you were there.",
