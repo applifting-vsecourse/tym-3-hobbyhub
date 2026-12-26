@@ -278,4 +278,36 @@ describeDb('visibility matrix over HTTP: private messages', () => {
     abort.abort();
     expect(await heardByStranger).not.toContain('Přes proud');
   });
+
+  it('a stop of the backend ends an open event stream', async () => {
+    // An application of its own: this one is stopped.
+    const own = await createHttpTestApp();
+    const listener = await own.aSignedInUser('stop');
+    const server = own.app.getHttpServer() as import('node:http').Server;
+    await new Promise<void>((r) => server.listen(0, r));
+    const { port } = server.address() as import('node:net').AddressInfo;
+    const response = await fetch(
+      `http://127.0.0.1:${port}/api/conversations/events`,
+      { headers: { cookie: listener.cookie } },
+    );
+    expect(response.status).toBe(200);
+    const reader = response.body!.getReader();
+    await t.prisma.user.delete({ where: { id: listener.id } });
+
+    const closing = own.app.close();
+    const readToEnd = async (): Promise<boolean> => {
+      for (;;) if ((await reader.read()).done) return true;
+    };
+    // The ping alone would keep the stream open, and the stop waiting, for as
+    // long as the browser listens.
+    const hasEnded = await Promise.race([
+      readToEnd(),
+      new Promise<boolean>((r) => setTimeout(() => r(false), 1000)),
+    ]);
+    // Let a failing test stop the application anyway.
+    if (!hasEnded) await reader.cancel();
+    await closing;
+
+    expect(hasEnded).toBe(true);
+  }, 20_000);
 });

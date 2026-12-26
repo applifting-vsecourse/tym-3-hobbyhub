@@ -1,6 +1,13 @@
 import { DirectMessageEvent } from '@/modules/direct-message/domain/direct-message';
 import { Injectable, OnModuleDestroy } from '@nestjs/common';
-import { filter, map, Observable, Subject } from 'rxjs';
+import {
+  filter,
+  map,
+  Observable,
+  ReplaySubject,
+  Subject,
+  takeUntil,
+} from 'rxjs';
 
 type Addressed = { userId: string; event: DirectMessageEvent };
 
@@ -10,6 +17,9 @@ type Addressed = { userId: string; event: DirectMessageEvent };
 @Injectable()
 export class DirectMessageEvents implements OnModuleDestroy {
   private readonly events = new Subject<Addressed>();
+  // Replayed, so a stream opened while the backend is already stopping ends
+  // at once too.
+  private readonly stopped = new ReplaySubject<void>(1);
 
   publish(userId: string, event: DirectMessageEvent): void {
     this.events.next({ userId, event });
@@ -23,8 +33,18 @@ export class DirectMessageEvents implements OnModuleDestroy {
     );
   }
 
-  // Ends every open stream, so shutting down does not wait for the browsers.
+  /**
+   * Ends `stream` when the backend stops. A stop waits for every open
+   * connection, and the ping keeps a stream open for as long as the browser
+   * listens: without this a deploy would wait until the container is killed.
+   */
+  untilStopped<T>(stream: Observable<T>): Observable<T> {
+    return stream.pipe(takeUntil(this.stopped));
+  }
+
   onModuleDestroy(): void {
+    this.stopped.next();
+    this.stopped.complete();
     this.events.complete();
   }
 }

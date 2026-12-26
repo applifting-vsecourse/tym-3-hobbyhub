@@ -114,10 +114,12 @@ export class DirectMessagesController {
   @ApiProduces('text/event-stream')
   @ApiResponse({ status: 200, description: 'The stream of events' })
   stream(@User() user: Identity): Observable<MessageEvent> {
-    return merge(
-      this.events.for(user.id).pipe(map(toMessageEvent)),
-      interval(PING_MS).pipe(
-        map((): MessageEvent => ({ type: 'ping', data: '' })),
+    return this.events.untilStopped(
+      merge(
+        this.events.for(user.id).pipe(map(toMessageEvent)),
+        interval(PING_MS).pipe(
+          map((): MessageEvent => ({ type: 'ping', data: '' })),
+        ),
       ),
     );
   }
