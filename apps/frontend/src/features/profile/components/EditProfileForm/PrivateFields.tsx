@@ -18,9 +18,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { GENDER_LABELS } from "@/lib/gender"
+import { GENDER_LABELS, GENDERS } from "@/lib/gender"
 
-import { GENDERS } from "@/features/profile/api/profileSchemas"
 import { ProfileSection } from "@/features/profile/components/ProfileSection"
 import type { EditProfileValues } from "@/features/profile/lib/editProfile"
 

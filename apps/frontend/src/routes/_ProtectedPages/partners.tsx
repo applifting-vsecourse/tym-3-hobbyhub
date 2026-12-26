@@ -6,9 +6,9 @@ import { toast } from "sonner"
 import { z } from "zod"
 
 import { Seo } from "@/components/Seo"
+import { genderSchema } from "@/lib/gender"
 
 import { activityName } from "@/features/activity/activityName"
-import { genderSchema } from "@/features/partner/api/partnerSchemas"
 import type { RenderSafety } from "@/features/partner/components/PartnerDeck"
 import { PartnerFinder } from "@/features/partner/components/PartnerFinder"
 import { PartnerOfferSheet } from "@/features/premium/components/PartnerOfferSheet"
