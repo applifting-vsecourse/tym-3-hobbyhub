@@ -39,6 +39,9 @@ export const durationValuesOf = (minutes: number) =>
 
 // Before an activity is picked; its defaults replace these. `startDate` is the
 // day the visitor chose on the way here, if any.
+// What the counter starts at once the organizer limits the substitutes.
+const DEFAULT_SUBSTITUTE_LIMIT = 3
+
 export const defaultValues = (t: TFunction, startDate = ""): EventFormValues => ({
   activityId: "",
   title: "",
@@ -73,6 +76,10 @@ export const defaultValues = (t: TFunction, startDate = ""): EventFormValues => 
   addressVisibility: "afterApproval",
   visibility: "PUBLIC",
   approvalMode: "MANUAL",
+  // ADR-0051: on for every new event, without a limit until one is set.
+  allowsSubstitutes: true,
+  hasSubstituteLimit: false,
+  maxSubstitutes: DEFAULT_SUBSTITUTE_LIMIT,
 })
 
 // The address a position was found for. Editing any part of it makes the position stale.
@@ -121,6 +128,9 @@ export const valuesOfEvent = (event: Event): EventFormValues => {
     // Never sent for an edit: the form only says what the event is.
     visibility: event.visibility === "PRIVATE" ? "PRIVATE" : "PUBLIC",
     approvalMode: event.approvalMode,
+    allowsSubstitutes: event.allowsSubstitutes,
+    hasSubstituteLimit: event.maxSubstitutes !== null,
+    maxSubstitutes: event.maxSubstitutes ?? DEFAULT_SUBSTITUTE_LIMIT,
   }
 }
 
@@ -165,6 +175,9 @@ export const toInput = (values: EventFormValues): EventFormInput => {
     venueType: values.venueType,
     isAddressPublic: values.venueType !== "ONLINE" && values.addressVisibility === "public",
     approvalMode: values.approvalMode,
+    allowsSubstitutes: values.allowsSubstitutes,
+    maxSubstitutes:
+      values.allowsSubstitutes && values.hasSubstituteLimit ? values.maxSubstitutes : null,
     startAt: start.toISOString(),
     endAt: end.toISOString(),
     location:

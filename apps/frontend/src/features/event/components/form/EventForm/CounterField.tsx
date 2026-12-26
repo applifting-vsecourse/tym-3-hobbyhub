@@ -7,7 +7,7 @@ import { EVENT_LIMITS } from "@/features/event/api/eventSchemas"
 import type { EventFormValues } from "@/features/event/lib/eventFormSchema"
 
 type CounterFieldProps = {
-  readonly name: "minParticipants" | "maxParticipants" | "externalOccupiedSpots"
+  readonly name: "minParticipants" | "maxParticipants" | "externalOccupiedSpots" | "maxSubstitutes"
   readonly label: string
   readonly min: number
   readonly max?: number

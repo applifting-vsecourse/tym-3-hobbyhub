@@ -55,9 +55,11 @@ const pending = {
 function Page({
   initialStep,
   approvalMode,
+  willBeSubstitute = false,
 }: {
   initialStep: RequestSheetStep | null
   approvalMode: ApprovalMode
+  willBeSubstitute?: boolean
 }) {
   const [step, setStep] = useState(initialStep)
   return (
@@ -81,6 +83,7 @@ function Page({
           hasVerifiedEmail: true,
         }}
         approvalMode={approvalMode}
+        willBeSubstitute={willBeSubstitute}
         step={step}
         onStepChange={setStep}
       />
@@ -88,7 +91,11 @@ function Page({
   )
 }
 
-const renderSheet = (initialStep: RequestSheetStep | null, approvalMode: ApprovalMode = "MANUAL") =>
+const renderSheet = (
+  initialStep: RequestSheetStep | null,
+  approvalMode: ApprovalMode = "MANUAL",
+  willBeSubstitute = false,
+) =>
   renderWithRouter(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { mutations: { retry: false } } })}
@@ -96,6 +103,7 @@ const renderSheet = (initialStep: RequestSheetStep | null, approvalMode: Approva
       <Page
         initialStep={initialStep}
         approvalMode={approvalMode}
+        willBeSubstitute={willBeSubstitute}
       />
     </QueryClientProvider>,
   )
@@ -281,6 +289,35 @@ describe("ParticipationRequestSheet", () => {
 
       expect(
         await screen.findByText("Místo se nepodařilo obsadit. Zkus to znovu."),
+      ).toBeInTheDocument()
+    })
+  })
+
+  // ADR-0051: the event is full, so sending makes a substitute.
+  describe("as a substitute", () => {
+    it("says a full event makes them a substitute", async () => {
+      await renderSheet("form", "AUTOMATIC", true)
+
+      const dialog = await screen.findByRole("dialog", { name: "Přihlásit se jako náhradník" })
+      expect(within(dialog).getByText(/^Akce je plná\. Budeš náhradník/)).toBeInTheDocument()
+      expect(within(dialog).getByRole("button", { name: "Přihlásit se" })).toBeInTheDocument()
+    })
+
+    it("shows the place in the line once the server took it", async () => {
+      requestToJoin.mockResolvedValue({ ...pending, status: "APPROVED" })
+      await renderSheet("form", "AUTOMATIC", true)
+
+      await userEvent.click(await screen.findByRole("button", { name: "Přihlásit se" }))
+
+      const joined = await screen.findByRole("dialog", { name: "Jsi náhradník" })
+      expect(within(joined).getByText("Náhradník")).toBeInTheDocument()
+    })
+
+    it("asks the organizer of a manual event", async () => {
+      await renderSheet("form", "MANUAL", true)
+
+      expect(
+        await screen.findByRole("dialog", { name: "Požádat o místo náhradníka" }),
       ).toBeInTheDocument()
     })
   })

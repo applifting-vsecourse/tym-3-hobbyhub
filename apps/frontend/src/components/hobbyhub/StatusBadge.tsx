@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge"
 const STATUSES = {
   pending: "pending",
   approved: "success",
+  substitute: "pending",
   rejected: "destructive",
   cancelled: "secondary",
   deadline: "signal",

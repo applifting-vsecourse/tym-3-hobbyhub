@@ -5,6 +5,20 @@ import { formatContribution } from "@/features/event/lib/eventDateTime"
 
 export type EventState = "open" | "full" | "started" | "cancelled" | "finished" | "notHeld"
 
+/**
+ * ADR-0051: whether a full event takes a new substitute now. The server
+ * says it for the signed-in (`joinsAsSubstitute`); this is the same rule from
+ * what the detail shows everyone.
+ */
+export function takesSubstitutes(
+  event: Pick<EventDetailData, "allowsSubstitutes" | "maxSubstitutes" | "substituteCount">,
+): boolean {
+  return (
+    event.allowsSubstitutes &&
+    (event.maxSubstitutes === null || event.substituteCount < event.maxSubstitutes)
+  )
+}
+
 /** A labelled fact of the event, as a row of a description list. */
 export type EventFact = { label: string; value: string | number }
 

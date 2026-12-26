@@ -5,6 +5,7 @@ import { StatusBadge } from "@/components/hobbyhub/StatusBadge"
 import { Button } from "@/components/ui/button"
 
 import type { ApprovalMode } from "@/features/participation-request/api/participationRequestSchemas"
+import { LeaveSubstitutes } from "@/features/participation-request/components/OwnRequestPanel/LeaveSubstitutes"
 import type { OwnSeatView } from "@/features/participation-request/lib/joinPanel"
 
 type OwnRequestPanelProps = {
@@ -23,11 +24,20 @@ type OwnRequestPanelProps = {
   rejoinAction?: ReactNode
   /** What the organizer wrote with the approval or the rejection. */
   decisionMessage?: string | null
+  /** ADR-0051: where the substitute stands in the line, 1 being next. */
+  substitutePosition?: number | null
+  /** Leaving the substitutes. Absent once the event started. */
+  leaveSubstitutes?: {
+    eventId: string
+    onChange?: () => Promise<unknown>
+    onLeft?: () => void
+  }
 }
 
 const BADGES = {
   pending: "pending",
   approved: "approved",
+  substitute: "substitute",
   cancelled: "cancelled",
   rejected: "rejected",
 } as const
@@ -40,6 +50,8 @@ export function OwnRequestPanel({
   onCancel,
   rejoinAction,
   decisionMessage,
+  substitutePosition,
+  leaveSubstitutes,
 }: OwnRequestPanelProps) {
   const { t } = useTranslation()
 
@@ -54,6 +66,11 @@ export function OwnRequestPanel({
           ? t("participationRequests.approved.descriptionAutomatic")
           : t(`participationRequests.${view}.description`)}
       </p>
+      {view === "substitute" && substitutePosition ? (
+        <p className="typo-body font-medium">
+          {t("participationRequests.substitute.position", { position: substitutePosition })}
+        </p>
+      ) : null}
       {decisionMessage ? (
         <dl className="flex flex-col gap-1">
           <dt className="typo-label">{t("participationRequests.decisionMessage")}</dt>
@@ -78,6 +95,9 @@ export function OwnRequestPanel({
             {t("participationRequests.approved.cancel")}
           </Button>
         </>
+      ) : null}
+      {view === "substitute" && leaveSubstitutes ? (
+        <LeaveSubstitutes {...leaveSubstitutes} />
       ) : null}
       {view === "cancelled" ? rejoinAction : null}
     </div>

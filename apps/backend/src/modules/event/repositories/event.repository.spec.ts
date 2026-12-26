@@ -270,6 +270,7 @@ describe('EventRepository.getShowableEventById', () => {
       .mockResolvedValue([{ count: 2, publicAverage: null }]);
     const prisma = {
       event: { findFirst },
+      participation: { count: jest.fn().mockResolvedValue(0) },
       $queryRaw,
     } as unknown as PrismaService;
 
@@ -308,6 +309,7 @@ describe('EventRepository.getShowableEventById', () => {
       .mockResolvedValue([{ count: 0, publicAverage: null }]);
     const prisma = {
       event: { findFirst },
+      participation: { count: jest.fn().mockResolvedValue(0) },
       $queryRaw,
     } as unknown as PrismaService;
 
@@ -351,6 +353,7 @@ describe('EventRepository.getShowableEventById', () => {
         .mockResolvedValue([{ count: 0, publicAverage: null }]);
       const prisma = {
         event: { findFirst },
+        participation: { count: jest.fn().mockResolvedValue(0) },
         $queryRaw,
       } as unknown as PrismaService;
       return new EventRepository(prisma).getShowableEventById('e1');
@@ -398,7 +401,12 @@ describe('EventRepository.getShowableEventSeatFacts', () => {
     externalOccupiedSpots: 2,
     organizerId: 'organizer',
     coOrganizers: [{ id: 'co-organizer' }],
-    participations: [{ userId: 'u1' }, { userId: 'u2' }],
+    allowsSubstitutes: true,
+    maxSubstitutes: null,
+    participations: [
+      { userId: 'u1', status: 'APPROVED' },
+      { userId: 'u2', status: 'APPROVED' },
+    ],
   };
 
   it('looks at the same events as the detail', async () => {
@@ -436,7 +444,11 @@ describe('EventRepository.getShowableEventSeatFacts', () => {
       approvalMode: 'AUTOMATIC',
       organizerIds: ['organizer', 'co-organizer'],
       freeSpots: 1,
+      allowsSubstitutes: true,
+      maxSubstitutes: null,
+      substituteCount: 0,
       hasSeat: true,
+      isSubstitute: false,
     });
     await expect(
       repository.getShowableEventSeatFacts('e1', 'u3'),
@@ -458,7 +470,9 @@ describe('EventRepository.getEventFacts', () => {
     externalOccupiedSpots: 2,
     organizerId: 'organizer',
     coOrganizers: [{ id: 'co-organizer' }],
-    participations: [{ userId: 'u1' }],
+    allowsSubstitutes: true,
+    maxSubstitutes: null,
+    participations: [{ userId: 'u1', status: 'APPROVED' }],
   };
 
   // The organizer runs a hidden or private event too.
@@ -478,6 +492,9 @@ describe('EventRepository.getEventFacts', () => {
       approvalMode: 'MANUAL',
       organizerIds: ['organizer', 'co-organizer'],
       freeSpots: 2,
+      allowsSubstitutes: true,
+      maxSubstitutes: null,
+      substituteCount: 0,
     });
     expect(findUnique).toHaveBeenCalledWith(
       expect.objectContaining({ where: { id: 'e1' } }),

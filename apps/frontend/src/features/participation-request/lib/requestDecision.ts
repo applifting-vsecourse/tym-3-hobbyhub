@@ -18,6 +18,8 @@ export type ManagedEvent = {
   startAt: Date
   endAt: Date
   approvalMode: ApprovalMode
+  /** ADR-0051: approving on a full event makes a substitute; the server knows whether one more fits. */
+  allowsSubstitutes: boolean
   taken: number
   min: number
   max: number
@@ -64,8 +66,18 @@ export function isFull({ taken, max = 0 }: Capacity) {
 }
 
 /** What approving one more person changes, said under the request's buttons. */
-export function approvalOutcome(t: TFunction, { taken, min, max = min }: Capacity) {
-  if (taken >= max) return t("participationRequests.manage.outcome.full")
+export function approvalOutcome(
+  t: TFunction,
+  { taken, min, max = min }: Capacity,
+  isTakingSubstitutes = false,
+) {
+  if (taken >= max) {
+    return t(
+      isTakingSubstitutes
+        ? "participationRequests.manage.outcome.substitute"
+        : "participationRequests.manage.outcome.full",
+    )
+  }
   const after = taken + 1
   if (after >= max) return t("participationRequests.manage.outcome.fills", { taken: after, max })
   if (after === min) {
@@ -89,6 +101,7 @@ const REFUSAL_ORDER: DecisionRuleViolation[] = [
   "EVENT_STARTED",
   "NOT_PENDING",
   "EVENT_FULL",
+  "SUBSTITUTES_FULL",
   "APPLICANT_HAS_SEAT",
 ]
 

@@ -14,7 +14,7 @@ export function SentView({
 }: {
   event: RequestedEvent
   text: string
-  status: "pending" | "approved"
+  status: "pending" | "approved" | "substitute"
 }) {
   return (
     <div className="flex flex-col items-center gap-4 pb-1 text-center">

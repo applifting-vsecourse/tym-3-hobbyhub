@@ -707,6 +707,7 @@
       "IMAGE_TOO_LARGE": "The photo is too large.",
       "INTERNAL_SERVER_ERROR": "Something went wrong on the server. Please try again later.",
       "INVITATION_SENT_MEANWHILE": "Another invitation was sent meanwhile. Please try again.",
+      "IS_SUBSTITUTE": "You are already a substitute for this event.",
       "LEVEL_NOT_AVAILABLE": "This level is no longer offered. Please choose another one.",
       "LOCATION_NOT_ALLOWED": "An online event has no venue.",
       "LOCATION_REQUIRED": "Fill in the venue.",
@@ -717,6 +718,7 @@
       "NOT_FOUND": "This is no longer on HobbyHub.",
       "NOT_MAIN_ORGANIZER": "Only the main organizer can do this.",
       "NOT_PARTICIPANT": "Only the organizers and approved participants can see this.",
+      "NOT_SUBSTITUTE": "This person is no longer a substitute.",
       "NO_ACTIVITY": "Choose at least one activity.",
       "NO_PENDING_REQUEST": "The request is no longer current.",
       "OCCUPIED_ABOVE_MAX": "Seats taken outside the app must not exceed the capacity.",
@@ -736,6 +738,7 @@
       "SENDER_NOT_ACTIVE": "Your account is restricted, you cannot send friend requests now.",
       "START_NOT_IN_FUTURE": "The event must start in the future.",
       "STEPS_NOT_DONE": "Finish or skip every step first.",
+      "SUBSTITUTES_FULL": "The event is full and has as many substitutes as the organizer allows.",
       "TOO_MANY_ATTEMPTS": "Too many attempts. Please try again later.",
       "TOO_MANY_REQUESTS": "Too many requests. Please try again later.",
       "UNAUTHORIZED": "Please sign in again.",
@@ -1034,6 +1037,7 @@
       "hiddenContacts": "You'll see the organizer's contact and chat link, if they gave any, once your seat is confirmed.",
       "hiddenInfo": "You'll see the exact address and the organizer's contact once your seat is confirmed.",
       "join": "Take a seat",
+      "joinAsSubstitute": "Sign up as a substitute",
       "linkLabel": "Link",
       "loadError": "Could not load the event",
       "loading": "Loading the event…",
@@ -1052,6 +1056,7 @@
         "show": "See the rating",
         "title": "Event rating"
       },
+      "requestAsSubstitute": "Ask to be a substitute",
       "requestToJoin": "Ask to join",
       "roster": "Roster",
       "seats": "{{taken}} of {{total}} seats",
@@ -1083,6 +1088,11 @@
         "title": "Who is coming",
         "unknown": "Not stated"
       },
+      "substituteCount_few": "{{count}} substitutes",
+      "substituteCount_one": "{{count}} substitute",
+      "substituteCount_other": "{{count}} substitutes",
+      "substituteOfferAutomatic": "The event is full. Sign up as a substitute: you get a freed seat when your turn comes.",
+      "substituteOfferManual": "The event is full. Ask to join: once the organizer approves you, you are a substitute and get a freed seat when your turn comes.",
       "title": "Event detail",
       "where": {
         "approximate": "The map shows only an approximate area. The event takes place somewhere inside it.",
@@ -1132,6 +1142,7 @@
       "activity": "Activity",
       "addressSearch": "Find the address",
       "addressVisibility": "Who sees the exact address",
+      "allowsSubstitutes": "Take substitutes",
       "approvalMode": "Approving participants",
       "city": "City",
       "contact": "Organizer contact (optional)",
@@ -1145,7 +1156,9 @@
       "equipment": "Equipment (optional)",
       "externalChatUrl": "Group chat link (optional)",
       "externalOccupiedSpots": "Already taken outside the app",
+      "hasSubstituteLimit": "Limit the number of substitutes",
       "maxParticipants": "Maximum",
+      "maxSubstitutes": "Most substitutes",
       "minParticipants": "Minimum",
       "photo": "Event photo",
       "placeName": "Place name (optional)",
@@ -1199,6 +1212,9 @@
         "what": "What and when",
         "who": "Who and how many"
       },
+      "substituteLimitHint": "Lowering the limit sends nobody away.",
+      "substitutesHint": "When the event is full, people can sign up as substitutes. A freed seat goes straight to the first in line.",
+      "substitutesHintEdit": "If you turn substitutes off, nobody new can sign up. Those already waiting stay.",
       "title": "New event",
       "updateFailed": "Could not save the changes. Please try again.",
       "visibilityFixed": "Who can see the event cannot be changed once it is created."
@@ -2350,7 +2366,8 @@
       "deadline": "Deadline",
       "neutral": "Full",
       "pending": "Awaiting approval",
-      "rejected": "Rejected"
+      "rejected": "Rejected",
+      "substitute": "Substitute"
     },
     "viewToggle": {
       "label": "Events view",
@@ -2590,6 +2607,7 @@
       "EVENT_CANCELLED": "Event cancelled",
       "PENDING": "Awaiting approval",
       "REJECTED": "Rejected",
+      "SUBSTITUTE": "Substitute",
       "WITHDRAWN": "Signed off"
     },
     "tabs": {
@@ -2730,9 +2748,12 @@
         "group": {
           "APPROVED": "Your request to join the group {{title}} was approved",
           "REJECTED": "Your request to join the group {{title}} was rejected"
-        }
+        },
+        "substitute": "Your request to join {{title}} was approved. The event is full, so you are a substitute"
       },
       "SPOT_AVAILABLE": "A spot freed up at {{title}}",
+      "SUBSTITUTE_PROMOTED": "A seat freed up at {{title}} and it is yours",
+      "SUBSTITUTE_TOOK_SEAT": "Substitute {{name}} took a freed seat at {{title}}",
       "other": "News about {{title}}"
     },
     "title": "Notifications",
@@ -2851,18 +2872,26 @@
       "messageTooLong": "The message can have at most {{count}} characters.",
       "note": "The organizer approves requests by hand. You can withdraw it until they decide.",
       "noteAutomatic": "You get the seat at once, the organizer does not need to approve it.",
+      "noteAutomaticSubstitute": "The event is full. You will be a substitute and get a freed seat when your turn comes. We will let you know.",
+      "noteSubstitute": "The event is full. Once the organizer approves you, you are a substitute and get a freed seat when your turn comes.",
       "organizerSees": "The organizer will see",
       "sendFailed": "Your request could not be sent. Please try again.",
       "sendFailedAutomatic": "The seat could not be taken. Please try again.",
       "submit": "Send request",
       "submitAutomatic": "Take a seat",
+      "submitAutomaticSubstitute": "Sign up",
+      "submitSubstitute": "Send request",
       "title": "Ask to join",
-      "titleAutomatic": "Take a seat"
+      "titleAutomatic": "Take a seat",
+      "titleAutomaticSubstitute": "Sign up as a substitute",
+      "titleSubstitute": "Ask to be a substitute"
     },
     "joined": {
       "close": "Close",
       "text": "The organizer will see that you are coming.",
-      "title": "You have a seat"
+      "textSubstitute": "When a seat frees up and you are first in line, it is yours and we will let you know.",
+      "title": "You have a seat",
+      "titleSubstitute": "You are a substitute"
     },
     "manage": {
       "approveFailed": "The request could not be approved. Please try again.",
@@ -2937,6 +2966,7 @@
         "full": "The event is full, the request can only be rejected.",
         "minimumReached": "Approving reaches the minimum ({{taken}} of {{min}}).",
         "missing": "After approving: {{taken}} of min. {{min}}, {{count}} still missing.",
+        "substitute": "The event is full: approving makes them a substitute.",
         "taken": "After approving, {{taken}} of {{max}} seats are taken."
       },
       "participants": {
@@ -2960,17 +2990,34 @@
           "since": "Cancelled {{date}}",
           "title": "Cancelled"
         },
+        "WAITLISTED": {
+          "empty": "Nobody is waiting yet. Once the event is full, substitutes appear here in the order they get a freed seat.",
+          "loadError": "The substitutes could not be loaded",
+          "loading": "Loading substitutes…",
+          "more_few": "{{count}} more substitutes",
+          "more_one": "{{count}} more substitute",
+          "more_other": "{{count}} more substitutes",
+          "since": "Substitute since {{date}}",
+          "title": "Substitutes"
+        },
         "asksAgain": "Asks to join again"
       },
       "refused": {
         "APPLICANT_HAS_SEAT": "The applicant already has a seat at this event.",
         "EVENT_FULL": "The event filled up meanwhile, the request can no longer be approved.",
-        "NOT_PENDING": "The request is no longer waiting."
+        "NOT_PENDING": "The request is no longer waiting.",
+        "SUBSTITUTES_FULL": "The event is full and already has as many substitutes as you allow."
       },
       "rejectFailed": "The request could not be rejected. Please try again.",
       "rejected": "Request rejected",
       "requests": "Waiting",
       "retry": "Try again",
+      "substitutes": {
+        "moveDown": "Move {{name}} down",
+        "moveFailed": "The order could not be changed. Please try again.",
+        "moveUp": "Move {{name}} up",
+        "position": "Number {{position}} in line"
+      },
       "summary": "Event summary",
       "tabs": {
         "participants": "Participants",
@@ -3000,7 +3047,9 @@
       "EVENT_STARTED": "This event has already started, you cannot ask to join.",
       "HAS_SEAT": "You already have a seat at this event.",
       "IS_ORGANIZER": "You are organizing this event.",
-      "REJECTED_BEFORE": "The organizer rejected your request, you cannot send a new one."
+      "IS_SUBSTITUTE": "You are already a substitute for this event.",
+      "REJECTED_BEFORE": "The organizer rejected your request, you cannot send a new one.",
+      "SUBSTITUTES_FULL": "The event is full and has as many substitutes as the organizer allows."
     },
     "reject": {
       "cancel": "Keep it waiting",
@@ -3015,8 +3064,22 @@
     "sent": {
       "findMore": "Find more events",
       "text": "The organizer will approve or reject it.",
+      "textSubstitute": "Once the organizer approves it, you are a substitute.",
       "title": "Your request is sent",
       "withdraw": "Withdraw request"
+    },
+    "substitute": {
+      "description": "You are a substitute. When a seat frees up and you are first in line, it is yours and we will let you know.",
+      "leave": {
+        "action": "Stop being a substitute",
+        "confirm": "Stop being a substitute",
+        "done": "You are no longer a substitute",
+        "failed": "That did not work. Please try again.",
+        "keep": "Stay a substitute",
+        "text": "You lose your place in line. If you sign up again, you go to the end.",
+        "title": "Stop being a substitute?"
+      },
+      "position": "You are number {{position}} in line."
     },
     "withdraw": {
       "confirm": "Withdraw request",

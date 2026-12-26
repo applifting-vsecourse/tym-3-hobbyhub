@@ -150,6 +150,16 @@ export class EventResponseDto {
   @ApiProperty({ enum: ['MANUAL', 'AUTOMATIC'] })
   approvalMode!: Event['approvalMode'];
 
+  @ApiProperty({ description: 'ADR-0051: a full event takes substitutes' })
+  allowsSubstitutes!: boolean;
+
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    description: 'The most substitutes at once; null: no limit',
+  })
+  maxSubstitutes!: number | null;
+
   @ApiProperty()
   organizerId!: string;
 
@@ -193,6 +203,8 @@ export class EventResponseDto {
         : null,
       activity: ActivityResponseDto.fromDomain(event.activity),
       approvalMode: event.approvalMode,
+      allowsSubstitutes: event.allowsSubstitutes,
+      maxSubstitutes: event.maxSubstitutes,
       organizerId: event.organizerId,
       cancellationReason: event.cancellationReason,
       cancellationNote: event.cancellationNote,

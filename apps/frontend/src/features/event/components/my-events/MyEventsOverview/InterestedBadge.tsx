@@ -11,7 +11,7 @@ import { BADGES } from "@/features/event/components/my-events/MyEventsOverview/b
  * row has to say they did. Someone who signed off may ask again, so they see
  * the seats.
  */
-const SHOWN_APPLICATIONS = ["APPROVED", "PENDING", "REJECTED"] as const
+const SHOWN_APPLICATIONS = ["APPROVED", "SUBSTITUTE", "PENDING", "REJECTED"] as const
 
 export function InterestedBadge({ event, now }: { event: InterestedEvent; now: Date }) {
   const { t } = useTranslation()

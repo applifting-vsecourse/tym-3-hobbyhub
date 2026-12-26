@@ -49,6 +49,8 @@ const anEvent = (overrides: Partial<Event> = {}): Event => ({
   venueType: 'PLACE',
   isAddressPublic: false,
   approvalMode: 'MANUAL',
+  allowsSubstitutes: true,
+  maxSubstitutes: null,
   startAt: inAnHour(),
   endAt: new Date(inAnHour().getTime() + 3600 * 1000),
   publishedAt: new Date(NOW),
@@ -100,6 +102,8 @@ const input = (): CreateEventData & UpdateEventData => ({
   venueType: 'PLACE',
   isAddressPublic: false,
   approvalMode: 'AUTOMATIC',
+  allowsSubstitutes: true,
+  maxSubstitutes: null,
   startAt: inAnHour(),
   endAt: new Date(inAnHour().getTime() + 3600 * 1000),
   location: {
@@ -125,9 +129,15 @@ describe('EventsService', () => {
     service: EventsService;
   } => {
     const repository = mock<EventRepository>();
+    // No substitutes waiting: a freed seat stays free.
+    repository.promoteSubstitutes.mockResolvedValue({
+      promotedIds: [],
+      freeSpots: 1,
+    });
     repository.getEventAudience.mockResolvedValue({
       participantIds: [],
       applicantIds: [],
+      waitlistedIds: [],
     });
     const activities = mock<ActivitiesService>();
     activities.isAvailable.mockResolvedValue(isActivityAvailable);
@@ -172,6 +182,9 @@ describe('EventsService', () => {
       organizerIds: ['u1', 'co'],
       freeSpots: 8,
       isHidden: false,
+      allowsSubstitutes: true,
+      maxSubstitutes: null,
+      substituteCount: 0,
     });
     return context;
   };
@@ -378,6 +391,9 @@ describe('EventsService', () => {
       organizerIds: ['organizer', 'co-organizer'],
       freeSpots: 3,
       isHidden: false,
+      allowsSubstitutes: true,
+      maxSubstitutes: null,
+      substituteCount: 0,
     };
     const organizer = { id: 'organizer', emailVerified: true } as Identity;
     const stranger = { id: 'stranger' } as Identity;
@@ -400,6 +416,7 @@ describe('EventsService', () => {
       context.repository.getShowableEventSeatFacts.mockResolvedValue({
         ...current,
         hasSeat: false,
+        isSubstitute: false,
       });
       context.repository.isInvolvedIn.mockResolvedValue(false);
       context.repository.setInviteToken.mockResolvedValue(true);
@@ -590,6 +607,9 @@ describe('EventsService', () => {
       organizerIds: ['organizer'],
       freeSpots: 3,
       isHidden: false,
+      allowsSubstitutes: true,
+      maxSubstitutes: null,
+      substituteCount: 0,
     };
     const viewer = { id: 'u2' } as Identity;
 
@@ -666,7 +686,7 @@ describe('EventsService', () => {
 
     it('gives its seat facts to a member only', async () => {
       const { repository, groups, service } = setup();
-      const seatFacts = { ...groupFacts, hasSeat: false };
+      const seatFacts = { ...groupFacts, hasSeat: false, isSubstitute: false };
       repository.getShowableEventSeatFacts.mockResolvedValue(seatFacts);
       repository.isInvolvedIn.mockResolvedValue(false);
 
@@ -787,8 +807,9 @@ describe('EventsService', () => {
     });
   });
 
-  // The people watching a full event hear when a seat frees up.
-  describe('notifyIfSpotFreed', () => {
+  // ADR-0051: a freed seat goes to the first substitutes; the people
+  // watching a full event hear when one is still free after that.
+  describe('fillFreedSpots', () => {
     const full: EventFacts = {
       id: 'e1',
       status: 'PUBLISHED',
@@ -801,6 +822,9 @@ describe('EventsService', () => {
       organizerIds: ['organizer', 'co-organizer'],
       freeSpots: 1,
       isHidden: false,
+      allowsSubstitutes: true,
+      maxSubstitutes: null,
+      substituteCount: 0,
     };
     const freed = { freeSpotsBefore: 0, freeSpotsAfter: 1 };
 
@@ -817,7 +841,7 @@ describe('EventsService', () => {
     it('tells everyone watching when the full event gets a free seat', async () => {
       const { notifications, service } = watching(['w1', 'w2']);
 
-      await service.notifyIfSpotFreed('e1', freed, { id: 'leaver' });
+      await service.fillFreedSpots('e1', freed, { id: 'leaver' });
 
       expect(notifications.notifySpotAvailable).toHaveBeenCalledTimes(1);
       expect(notifications.notifySpotAvailable).toHaveBeenCalledWith({
@@ -834,7 +858,7 @@ describe('EventsService', () => {
     ])('tells nobody when %s', async (_, freeSpotsBefore, freeSpotsAfter) => {
       const { repository, notifications, service } = watching(['w1']);
 
-      await service.notifyIfSpotFreed(
+      await service.fillFreedSpots(
         'e1',
         { freeSpotsBefore, freeSpotsAfter },
         null,
@@ -854,7 +878,7 @@ describe('EventsService', () => {
         ...change,
       });
 
-      await service.notifyIfSpotFreed('e1', freed, null, new Date(NOW));
+      await service.fillFreedSpots('e1', freed, null, new Date(NOW));
 
       expect(notifications.notifySpotAvailable).not.toHaveBeenCalled();
     });
@@ -864,7 +888,7 @@ describe('EventsService', () => {
     it('tells only the watchers the repository finds for the event', async () => {
       const { repository, notifications, service } = watching(['w1']);
 
-      await service.notifyIfSpotFreed('e1', freed, null);
+      await service.fillFreedSpots('e1', freed, null);
 
       expect(repository.getFreeSpotWatcherIds).toHaveBeenCalledWith('e1');
       expect(notifications.notifySpotAvailable).toHaveBeenCalledWith(
@@ -879,15 +903,99 @@ describe('EventsService', () => {
         'w1',
       ]);
 
-      await service.notifyIfSpotFreed('e1', freed, { id: 'leaver' });
+      await service.fillFreedSpots('e1', freed, { id: 'leaver' });
 
       expect(notifications.notifySpotAvailable).toHaveBeenCalledWith(
         expect.objectContaining({ watcherIds: ['w1'] }),
       );
     });
 
+    it('gives the freed seats to the substitutes and tells them and the organizers', async () => {
+      const { repository, notifications, service } = watching(['w1']);
+      repository.promoteSubstitutes.mockResolvedValue({
+        promotedIds: ['s1'],
+        freeSpots: 0,
+      });
+
+      await service.fillFreedSpots(
+        'e1',
+        freed,
+        { id: 'leaver' },
+        new Date(NOW),
+      );
+
+      expect(repository.promoteSubstitutes).toHaveBeenCalledWith(
+        'e1',
+        new Date(NOW),
+      );
+      expect(notifications.notifySubstitutesPromoted).toHaveBeenCalledWith({
+        event: full,
+        substituteIds: ['s1'],
+      });
+      // The seat went to the substitute: nothing is free to watch for.
+      expect(notifications.notifySpotAvailable).not.toHaveBeenCalled();
+    });
+
+    it('tells the watchers about a seat still free after the substitutes', async () => {
+      const { repository, notifications, service } = watching(['w1']);
+      repository.promoteSubstitutes.mockResolvedValue({
+        promotedIds: ['s1'],
+        freeSpots: 1,
+      });
+
+      await service.fillFreedSpots(
+        'e1',
+        { freeSpotsBefore: 0, freeSpotsAfter: 2 },
+        null,
+      );
+
+      expect(notifications.notifySubstitutesPromoted).toHaveBeenCalled();
+      expect(notifications.notifySpotAvailable).toHaveBeenCalledWith(
+        expect.objectContaining({ watcherIds: ['w1'] }),
+      );
+    });
+
+    it('tells nobody of no promotion when no substitute moved up', async () => {
+      const { notifications, service } = watching([]);
+
+      await service.fillFreedSpots('e1', freed, null);
+
+      expect(notifications.notifySubstitutesPromoted).not.toHaveBeenCalled();
+    });
+
+    it('does not look for substitutes when no seat is free', async () => {
+      const { repository, service } = watching(['w1']);
+
+      await service.fillFreedSpots(
+        'e1',
+        { freeSpotsBefore: 1, freeSpotsAfter: 0 },
+        null,
+      );
+
+      expect(repository.promoteSubstitutes).not.toHaveBeenCalled();
+    });
+
+    // An account deleted, an event back from hiding: the seats were not
+    // counted, so the watchers hear nothing.
+    it('gives uncounted seats to the substitutes without telling the watchers', async () => {
+      const { repository, notifications, service } = watching(['w1']);
+      repository.promoteSubstitutes.mockResolvedValue({
+        promotedIds: ['s1'],
+        freeSpots: 1,
+      });
+
+      await service.fillFreedSpots('e1', null, null);
+
+      expect(notifications.notifySubstitutesPromoted).toHaveBeenCalled();
+      expect(notifications.notifySpotAvailable).not.toHaveBeenCalled();
+    });
+
     it('leaves out a watcher blocked from an organizer', async () => {
       const repository = mock<EventRepository>();
+      repository.promoteSubstitutes.mockResolvedValue({
+        promotedIds: [],
+        freeSpots: 1,
+      });
       repository.getEventFacts.mockResolvedValue(full);
       repository.getFreeSpotWatcherIds.mockResolvedValue(['w1', 'blocked']);
       const notifications = mock<NotificationsService>();
@@ -905,7 +1013,7 @@ describe('EventsService', () => {
         mock<PremiumStatus>(),
       );
 
-      await service.notifyIfSpotFreed('e1', freed, null);
+      await service.fillFreedSpots('e1', freed, null);
 
       expect(notifications.notifySpotAvailable).toHaveBeenCalledWith(
         expect.objectContaining({ watcherIds: ['w1'] }),
@@ -922,7 +1030,7 @@ describe('EventsService', () => {
       );
       repository.isInvolvedIn.mockResolvedValue(false);
 
-      await service.notifyIfSpotFreed('e1', freed, null);
+      await service.fillFreedSpots('e1', freed, null);
 
       expect(notifications.notifySpotAvailable).toHaveBeenCalledWith(
         expect.objectContaining({ watcherIds: ['member'] }),
@@ -938,7 +1046,7 @@ describe('EventsService', () => {
         .mockImplementation(() => undefined);
 
       await expect(
-        service.notifyIfSpotFreed('e1', freed, null),
+        service.fillFreedSpots('e1', freed, null),
       ).resolves.toBeUndefined();
       expect(notifications.notifySpotAvailable).not.toHaveBeenCalled();
       expect(logged).toHaveBeenCalled();
@@ -1093,14 +1201,16 @@ describe('EventsService', () => {
       repository.getEventAudience.mockResolvedValue({
         participantIds: ['p1', 'p2'],
         applicantIds: ['a1'],
+        waitlistedIds: ['s1'],
       });
 
       await service.updateEvent(organizer, 'e1', input());
 
+      // ADR-0051: the substitutes too, the applicants not.
       expect(notifications.notifyEventChanged).toHaveBeenCalledWith({
         event: moved,
         changes: ['TIME'],
-        participantIds: ['p1', 'p2'],
+        participantIds: ['p1', 'p2', 's1'],
         changedBy: organizer,
       });
       // The waiting invitations name the old time.
@@ -1130,6 +1240,9 @@ describe('EventsService', () => {
         organizerIds: ['u1'],
         freeSpots: 2,
         isHidden: false,
+        allowsSubstitutes: true,
+        maxSubstitutes: null,
+        substituteCount: 0,
       });
       repository.getFreeSpotWatcherIds.mockResolvedValue(['w1']);
 
@@ -1339,8 +1452,9 @@ describe('EventsService', () => {
       );
     });
 
-    // ADR-0015: both the people with a seat and the ones still waiting.
-    it('tells the participants and the waiting applicants', async () => {
+    // ADR-0015: the people with a seat, the ones still waiting, and the
+    // substitutes (ADR-0051).
+    it('tells the participants, the waiting applicants and the substitutes', async () => {
       const { repository, notifications, service } = organized();
       const cancelled = anEvent({ status: 'CANCELLED' });
       repository.getEventById.mockResolvedValue(anEvent());
@@ -1348,6 +1462,7 @@ describe('EventsService', () => {
       repository.getEventAudience.mockResolvedValue({
         participantIds: ['p1'],
         applicantIds: ['a1'],
+        waitlistedIds: ['s1'],
       });
 
       await service.cancelEvent(organizer, 'e1', data);
@@ -1356,6 +1471,7 @@ describe('EventsService', () => {
         event: cancelled,
         participantIds: ['p1'],
         applicantIds: ['a1'],
+        waitlistedIds: ['s1'],
         cancelledBy: organizer,
       });
       // The invitations go, from the queue and from the bell.
@@ -1439,6 +1555,9 @@ describe('EventsService', () => {
       organizerIds: ['organizer', 'co-organizer'],
       freeSpots: 3,
       isHidden: false,
+      allowsSubstitutes: true,
+      maxSubstitutes: null,
+      substituteCount: 0,
     };
 
     it.each(['organizer', 'co-organizer'])(
@@ -1489,7 +1608,11 @@ describe('EventsService', () => {
       organizerIds: ['u1'],
       freeSpots: 3,
       isHidden: false,
+      allowsSubstitutes: true,
+      maxSubstitutes: null,
+      substituteCount: 0,
       hasSeat: false,
+      isSubstitute: false,
       ...overrides,
     });
     const info = {
@@ -1504,7 +1627,7 @@ describe('EventsService', () => {
     it('gives the contacts to a person holding a seat', async () => {
       const { repository, service } = setup();
       repository.getShowableEventSeatFacts.mockResolvedValue(
-        facts({ hasSeat: true }),
+        facts({ hasSeat: true, isSubstitute: false }),
       );
       repository.getParticipantInfo.mockResolvedValue(info);
 
@@ -1574,6 +1697,9 @@ describe('EventsService', () => {
       organizerIds,
       freeSpots: 8,
       isHidden: false,
+      allowsSubstitutes: true,
+      maxSubstitutes: null,
+      substituteCount: 0,
     });
 
     it('gives a co-organizer the whole event', async () => {
@@ -1639,6 +1765,9 @@ describe('EventsService', () => {
       organizerIds: ['u1'],
       freeSpots: 2,
       isHidden: false,
+      allowsSubstitutes: true,
+      maxSubstitutes: null,
+      substituteCount: 0,
     };
     const violationsOf = async (
       promise: Promise<unknown>,

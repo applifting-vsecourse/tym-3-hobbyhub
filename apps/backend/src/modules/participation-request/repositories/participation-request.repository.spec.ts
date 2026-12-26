@@ -60,10 +60,11 @@ describeDb('ParticipationRequestRepository', () => {
   const random = (): string => Math.random().toString(36).slice(2);
 
   // An event with `freeSpots` seats left out of four, and `applicants` people
-  // who do not organize it.
+  // who do not organize it. Substitutes are on, as for every new event.
   const eventWith = async (
     freeSpots: number,
     applicants: number,
+    substitutes: { allowsSubstitutes?: boolean; maxSubstitutes?: number } = {},
   ): Promise<{ eventId: string; userIds: string[] }> => {
     const [organizerId, ...userIds] = await Promise.all(
       Array.from({ length: applicants + 1 }, async () => {
@@ -111,6 +112,7 @@ describeDb('ParticipationRequestRepository', () => {
         minParticipants: 2,
         maxParticipants: 4,
         externalOccupiedSpots: 4 - freeSpots,
+        ...substitutes,
         locationStreet: 'Ulice 1',
         locationCity: 'Praha',
         locationPostalCode: '11000',
@@ -418,16 +420,10 @@ describeDb('ParticipationRequestRepository', () => {
       },
     );
 
-    it('leaves out an event where the person only waits on the waitlist', async () => {
-      const { eventId, userIds } = await eventWith(2, 1);
-      await prisma.participation.create({
-        data: {
-          eventId,
-          userId: userIds[0]!,
-          status: ParticipationStatus.WAITLISTED,
-          waitlistPosition: 1,
-        },
-      });
+    // ADR-0051: a substitute waits for a seat on the event.
+    it('lists an event where the person waits as a substitute, as one still on', async () => {
+      const { eventId, userIds } = await eventWith(0, 1);
+      await repository.createApproved({ eventId, userId: userIds[0]!, at });
 
       const result = await repository.getApplicationFacts(
         userIds[0]!,
@@ -435,7 +431,15 @@ describeDb('ParticipationRequestRepository', () => {
         page,
       );
 
-      expect(result.total).toBe(0);
+      expect(result.items).toEqual([
+        {
+          eventId,
+          eventStatus: 'PUBLISHED',
+          seat: 'WAITLISTED',
+          requests: ['APPROVED'],
+        },
+      ]);
+      expect(applicationStatusOf(result.items[0]!)).toBe('SUBSTITUTE');
     });
   });
 
@@ -540,10 +544,13 @@ describeDb('ParticipationRequestRepository', () => {
           at,
         }),
       ).resolves.toMatchObject({
-        status: 'APPROVED',
-        message: 'Ahoj',
-        requestedAt: at,
-        decidedAt: at,
+        request: {
+          status: 'APPROVED',
+          message: 'Ahoj',
+          requestedAt: at,
+          decidedAt: at,
+        },
+        joined: 'SEAT',
       });
       await expect(
         prisma.participation.findMany({
@@ -569,7 +576,9 @@ describeDb('ParticipationRequestRepository', () => {
     });
 
     it('gives the last seat to only one of two people taking it at once', async () => {
-      const { eventId, userIds } = await eventWith(1, 2);
+      const { eventId, userIds } = await eventWith(1, 2, {
+        allowsSubstitutes: false,
+      });
 
       const results = await Promise.all(
         userIds.map((userId) =>
@@ -608,7 +617,7 @@ describeDb('ParticipationRequestRepository', () => {
       ).resolves.toBe(1);
     });
 
-    it('turns an earlier waitlisted row into the seat', async () => {
+    it('turns an earlier cancelled seat into the seat, without its message', async () => {
       const {
         eventId,
         userIds: [userId],
@@ -617,22 +626,270 @@ describeDb('ParticipationRequestRepository', () => {
         data: {
           eventId,
           userId: userId!,
-          status: ParticipationStatus.WAITLISTED,
-          waitlistPosition: 1,
+          status: ParticipationStatus.CANCELLED,
+          cancelledAt: at,
+          cancellationMessage: 'Nemůžu, promiňte.',
         },
       });
 
       await expect(
         repository.createApproved({ eventId, userId: userId!, at }),
-      ).resolves.toMatchObject({ status: 'APPROVED' });
+      ).resolves.toMatchObject({ joined: 'SEAT' });
       await expect(
         prisma.participation.findUniqueOrThrow({
           where: { eventId_userId: { eventId, userId: userId! } },
         }),
       ).resolves.toMatchObject({
         status: ParticipationStatus.APPROVED,
-        waitlistPosition: null,
+        cancellationMessage: null,
       });
+    });
+
+    // ADR-0051.
+    describe('on a full event', () => {
+      it('makes the person the last substitute and stops their watching', async () => {
+        const {
+          eventId,
+          userIds: [first, second],
+        } = await eventWith(0, 2);
+        await prisma.eventInterest.create({
+          data: { userId: second!, eventId, watchesFreeSpot: true },
+        });
+
+        await expect(
+          repository.createApproved({ eventId, userId: first!, at }),
+        ).resolves.toMatchObject({ joined: 'SUBSTITUTE' });
+        await repository.createApproved({ eventId, userId: second!, at });
+
+        await expect(
+          prisma.participation.findMany({
+            where: { eventId },
+            orderBy: { waitlistPosition: 'asc' },
+            select: { userId: true, status: true, waitlistPosition: true },
+          }),
+        ).resolves.toEqual([
+          {
+            userId: first,
+            status: ParticipationStatus.WAITLISTED,
+            waitlistPosition: 1,
+          },
+          {
+            userId: second,
+            status: ParticipationStatus.WAITLISTED,
+            waitlistPosition: 2,
+          },
+        ]);
+        await expect(
+          prisma.eventInterest.findFirstOrThrow({
+            where: { eventId, userId: second! },
+          }),
+        ).resolves.toMatchObject({ watchesFreeSpot: false });
+        await expect(
+          repository.getSubstitutePosition(eventId, second!),
+        ).resolves.toBe(2);
+      });
+
+      it('refuses someone who already waits as a substitute', async () => {
+        const {
+          eventId,
+          userIds: [userId],
+        } = await eventWith(0, 1);
+        await repository.createApproved({ eventId, userId: userId!, at });
+
+        await expect(
+          repository.createApproved({ eventId, userId: userId!, at }),
+        ).resolves.toBe('IS_SUBSTITUTE');
+      });
+
+      it('refuses when the organizer switched substitutes off', async () => {
+        const {
+          eventId,
+          userIds: [userId],
+        } = await eventWith(0, 1, { allowsSubstitutes: false });
+
+        await expect(
+          repository.createApproved({ eventId, userId: userId!, at }),
+        ).resolves.toBe('EVENT_FULL');
+      });
+
+      it('takes no more substitutes than the maximum, also two at once', async () => {
+        const { eventId, userIds } = await eventWith(0, 3, {
+          maxSubstitutes: 2,
+        });
+
+        const results = await Promise.all(
+          userIds.map((userId) =>
+            repository.createApproved({ eventId, userId, at }),
+          ),
+        );
+
+        expect(
+          results.filter((result) => result === 'SUBSTITUTES_FULL'),
+        ).toHaveLength(1);
+        await expect(
+          prisma.participation.count({
+            where: { eventId, status: ParticipationStatus.WAITLISTED },
+          }),
+        ).resolves.toBe(2);
+      });
+
+      // A seat freed a moment ago is the first substitute's.
+      it('makes a substitute of someone new while others wait for a free seat', async () => {
+        const {
+          eventId,
+          userIds: [waiting, newcomer],
+        } = await eventWith(0, 2);
+        await repository.createApproved({ eventId, userId: waiting!, at });
+        await prisma.event.update({
+          where: { id: eventId },
+          data: { externalOccupiedSpots: 3 },
+        });
+
+        await expect(
+          repository.createApproved({ eventId, userId: newcomer!, at }),
+        ).resolves.toMatchObject({ joined: 'SUBSTITUTE' });
+      });
+    });
+  });
+
+  // ADR-0051.
+  describe('leaveSubstitutes', () => {
+    it('takes the person off the substitutes and lets them ask again', async () => {
+      const {
+        eventId,
+        userIds: [userId],
+      } = await eventWith(0, 1);
+      await repository.createApproved({ eventId, userId: userId!, at });
+
+      await expect(
+        repository.leaveSubstitutes({ eventId, userId: userId!, at }),
+      ).resolves.toBeNull();
+      await expect(
+        prisma.participation.count({ where: { eventId } }),
+      ).resolves.toBe(0);
+      await expect(
+        prisma.participationRequest.findMany({
+          where: { eventId },
+          select: { status: true, decidedAt: true },
+        }),
+      ).resolves.toEqual([{ status: 'WITHDRAWN', decidedAt: at }]);
+      const [facts] = await repository.getApplicationFactsOf(userId!, [
+        eventId,
+      ]);
+      expect(applicationStatusOf(facts!)).toBe('WITHDRAWN');
+    });
+
+    it('finds no place to leave for someone with a seat', async () => {
+      const {
+        eventId,
+        userIds: [userId],
+      } = await eventWith(1, 1);
+      await repository.createApproved({ eventId, userId: userId!, at });
+
+      await expect(
+        repository.leaveSubstitutes({ eventId, userId: userId!, at }),
+      ).resolves.toBe('NOT_SUBSTITUTE');
+      await expect(
+        prisma.participation.count({
+          where: { eventId, status: ParticipationStatus.APPROVED },
+        }),
+      ).resolves.toBe(1);
+    });
+
+    it('refuses on an event cancelled after the service read it', async () => {
+      const {
+        eventId,
+        userIds: [userId],
+      } = await eventWith(0, 1);
+      await repository.createApproved({ eventId, userId: userId!, at });
+      await prisma.event.update({
+        where: { id: eventId },
+        data: { status: 'CANCELLED' },
+      });
+
+      await expect(
+        repository.leaveSubstitutes({ eventId, userId: userId!, at }),
+      ).resolves.toBe('EVENT_CANCELLED');
+    });
+  });
+
+  // ADR-0051.
+  describe('moveSubstitute', () => {
+    const substitutesOf = async (eventId: string): Promise<string[]> =>
+      (
+        await repository.getParticipants(eventId, 'WAITLISTED', {
+          limit: 10,
+          offset: 0,
+        })
+      ).items.map((item) => `${item.substitutePosition}:${item.userId}`);
+
+    it('moves a substitute to another place and numbers them all again', async () => {
+      const { eventId, userIds } = await eventWith(0, 3);
+      const [a, b, c] = userIds as [string, string, string];
+      for (const userId of userIds) {
+        await repository.createApproved({ eventId, userId, at });
+      }
+      const { id } = await prisma.participation.findUniqueOrThrow({
+        where: { eventId_userId: { eventId, userId: c } },
+      });
+
+      await expect(
+        repository.moveSubstitute({
+          eventId,
+          substituteId: id,
+          position: 1,
+          at,
+        }),
+      ).resolves.toBeNull();
+
+      await expect(substitutesOf(eventId)).resolves.toEqual([
+        `1:${c}`,
+        `2:${a}`,
+        `3:${b}`,
+      ]);
+    });
+
+    it('puts a substitute moved past the end last', async () => {
+      const { eventId, userIds } = await eventWith(0, 2);
+      const [a, b] = userIds as [string, string];
+      for (const userId of userIds) {
+        await repository.createApproved({ eventId, userId, at });
+      }
+      const { id } = await prisma.participation.findUniqueOrThrow({
+        where: { eventId_userId: { eventId, userId: a } },
+      });
+
+      await repository.moveSubstitute({
+        eventId,
+        substituteId: id,
+        position: 50,
+        at,
+      });
+
+      await expect(substitutesOf(eventId)).resolves.toEqual([
+        `1:${b}`,
+        `2:${a}`,
+      ]);
+    });
+
+    it('finds no substitute in a seat of the event', async () => {
+      const {
+        eventId,
+        userIds: [userId],
+      } = await eventWith(1, 1);
+      await repository.createApproved({ eventId, userId: userId!, at });
+      const { id } = await prisma.participation.findUniqueOrThrow({
+        where: { eventId_userId: { eventId, userId: userId! } },
+      });
+
+      await expect(
+        repository.moveSubstitute({
+          eventId,
+          substituteId: id,
+          position: 1,
+          at,
+        }),
+      ).resolves.toBe('NOT_SUBSTITUTE');
     });
   });
 
@@ -657,10 +914,13 @@ describeDb('ParticipationRequestRepository', () => {
       await expect(
         repository.approvePending({ eventId, requestId, at }),
       ).resolves.toMatchObject({
-        id: requestId,
-        status: 'APPROVED',
-        message: 'Ahoj',
-        decidedAt: at,
+        request: {
+          id: requestId,
+          status: 'APPROVED',
+          message: 'Ahoj',
+          decidedAt: at,
+        },
+        joined: 'SEAT',
       });
       await expect(
         prisma.participation.findMany({
@@ -680,7 +940,7 @@ describeDb('ParticipationRequestRepository', () => {
 
       await expect(
         repository.approvePending({ eventId, requestId, message: 'Vítej', at }),
-      ).resolves.toMatchObject({ decisionMessage: 'Vítej' });
+      ).resolves.toMatchObject({ request: { decisionMessage: 'Vítej' } });
       await expect(
         prisma.participationRequest.findUniqueOrThrow({
           where: { id: requestId },
@@ -688,8 +948,56 @@ describeDb('ParticipationRequestRepository', () => {
       ).resolves.toMatchObject({ decisionMessage: 'Vítej' });
     });
 
-    it('gives the last seat to only one of two requests approved at once', async () => {
+    // ADR-0051: the approval on a full event makes a substitute.
+    it('makes the applicant a substitute on a full event', async () => {
+      const {
+        eventId,
+        userIds: [userId],
+      } = await eventWith(0, 1);
+      const requestId = await pendingOf(eventId, userId!);
+
+      await expect(
+        repository.approvePending({ eventId, requestId, at }),
+      ).resolves.toMatchObject({ joined: 'SUBSTITUTE' });
+      await expect(
+        prisma.participation.findMany({
+          where: { eventId },
+          select: { userId: true, status: true, waitlistPosition: true },
+        }),
+      ).resolves.toEqual([
+        {
+          userId,
+          status: ParticipationStatus.WAITLISTED,
+          waitlistPosition: 1,
+        },
+      ]);
+    });
+
+    it('gives the last seat to one of two requests approved at once, the other waits', async () => {
       const { eventId, userIds } = await eventWith(1, 2);
+      const requestIds = await Promise.all(
+        userIds.map((userId) => pendingOf(eventId, userId)),
+      );
+
+      const results = await Promise.all(
+        requestIds.map((requestId) =>
+          repository.approvePending({ eventId, requestId, at }),
+        ),
+      );
+
+      expect(
+        results
+          .map((result) =>
+            typeof result === 'string' ? result : result.joined,
+          )
+          .sort(),
+      ).toEqual(['SEAT', 'SUBSTITUTE']);
+    });
+
+    it('gives the last seat to only one of two requests approved at once', async () => {
+      const { eventId, userIds } = await eventWith(1, 2, {
+        allowsSubstitutes: false,
+      });
       const requestIds = await Promise.all(
         userIds.map((userId) => pendingOf(eventId, userId)),
       );
@@ -823,7 +1131,7 @@ describeDb('ParticipationRequestRepository', () => {
       // The seat is free again: someone else can take it.
       await expect(
         repository.createApproved({ eventId, userId: userId!, at }),
-      ).resolves.toMatchObject({ status: 'APPROVED' });
+      ).resolves.toMatchObject({ joined: 'SEAT' });
     });
 
     it('starts a seat taken again without the old message', async () => {

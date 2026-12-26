@@ -7,7 +7,8 @@ import { YourSeat } from "@/components/hobbyhub/seats/YourSeat"
 
 import type { EventDetail as EventDetailData } from "@/features/event/api/eventSchemas"
 import { RosterOrganizer } from "@/features/event/components/detail/EventDetail/RosterOrganizer"
-import type { EventState } from "@/features/event/lib/eventDetailFacts"
+import { SubstituteOffer } from "@/features/event/components/detail/EventDetail/SubstituteOffer"
+import { takesSubstitutes, type EventState } from "@/features/event/lib/eventDetailFacts"
 
 type EventRosterProps = {
   readonly event: EventDetailData
@@ -63,6 +64,10 @@ export function EventRoster({
       />
       <p className="typo-small text-signal-soft">
         {t("events.detail.seats", { taken: event.takenCount, total: event.maxParticipants })}
+        {/* ADR-0051: the number is for everyone, the names for the organizers. */}
+        {event.substituteCount > 0
+          ? ` · ${t("events.detail.substituteCount", { count: event.substituteCount })}`
+          : null}
       </p>
       {ownRequest ??
         (isHidden ? (
@@ -75,6 +80,11 @@ export function EventRoster({
                 ? "events.detail.approvalManual"
                 : "events.detail.approvalAutomatic",
             )}
+            action={joinAction}
+          />
+        ) : state === "full" && takesSubstitutes(event) ? (
+          <SubstituteOffer
+            approvalMode={event.approvalMode}
             action={joinAction}
           />
         ) : null)}

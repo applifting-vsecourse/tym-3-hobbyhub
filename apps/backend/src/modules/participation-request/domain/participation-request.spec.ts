@@ -5,8 +5,11 @@ import {
   decisionRuleViolations,
   emailsOrganizersOfNewRequest,
   eventStateViolation,
+  joinOutcomeOf,
   joinRuleViolations,
+  leaveSubstitutesRuleViolations,
   ParticipationRequest,
+  reorderSubstitutesRuleViolations,
   REQUEST_AGAIN_QUIET_HOURS,
   RequestStatus,
 } from './participation-request';
@@ -25,7 +28,11 @@ const anEvent = (overrides: Partial<EventSeatFacts> = {}): EventSeatFacts => ({
   organizerIds: ['organizer', 'co-organizer'],
   freeSpots: 3,
   isHidden: false,
+  allowsSubstitutes: true,
+  maxSubstitutes: null,
+  substituteCount: 0,
   hasSeat: false,
+  isSubstitute: false,
   ...overrides,
 });
 
@@ -61,8 +68,22 @@ describe('joinRuleViolations', () => {
       'EVENT_FINISHED',
     ],
     ['an event that did not happen', { status: 'NOT_HELD' }, 'EVENT_NOT_HELD'],
-    ['a full event', { freeSpots: 0 }, 'EVENT_FULL'],
+    [
+      'a full event without substitutes',
+      { freeSpots: 0, allowsSubstitutes: false },
+      'EVENT_FULL',
+    ],
+    [
+      'a full event with as many substitutes as allowed',
+      { freeSpots: 0, maxSubstitutes: 2, substituteCount: 2 },
+      'SUBSTITUTES_FULL',
+    ],
     ['someone with a seat', { hasSeat: true }, 'HAS_SEAT'],
+    [
+      'a substitute',
+      { freeSpots: 0, isSubstitute: true, substituteCount: 1 },
+      'IS_SUBSTITUTE',
+    ],
   ] as const)('refuses %s', (_, override, violation) => {
     expect(joinRuleViolations(anEvent(override), 'u1', [], now)).toEqual([
       violation,
@@ -247,9 +268,32 @@ describe('decisionRuleViolations', () => {
     }
   });
 
+  // ADR-0051: approval on a full event makes a substitute.
+  it('lets the organizer approve on a full event with room for substitutes', () => {
+    expect(
+      decisionRuleViolations(
+        anEvent({ freeSpots: 0 }),
+        aRequest('PENDING'),
+        'APPROVE',
+        now,
+      ),
+    ).toEqual([]);
+  });
+
+  it('refuses to approve when the substitutes are full too', () => {
+    expect(
+      decisionRuleViolations(
+        anEvent({ freeSpots: 0, maxSubstitutes: 1, substituteCount: 1 }),
+        aRequest('PENDING'),
+        'APPROVE',
+        now,
+      ),
+    ).toEqual(['SUBSTITUTES_FULL']);
+  });
+
   // Approval takes a seat, rejection does not.
-  it('refuses to approve on a full event, but lets it reject', () => {
-    const full = anEvent({ freeSpots: 0 });
+  it('refuses to approve on a full event without substitutes, but lets it reject', () => {
+    const full = anEvent({ freeSpots: 0, allowsSubstitutes: false });
     expect(
       decisionRuleViolations(full, aRequest('PENDING'), 'APPROVE', now),
     ).toEqual(['EVENT_FULL']);
@@ -266,6 +310,99 @@ describe('decisionRuleViolations', () => {
       ).toEqual(['NOT_PENDING']);
     },
   );
+});
+
+// ADR-0051.
+describe('joinOutcomeOf', () => {
+  it('gives a free seat to someone new when nobody waits for it', () => {
+    expect(joinOutcomeOf(anEvent({ freeSpots: 1 }))).toBe('SEAT');
+  });
+
+  it('makes a substitute on a full event', () => {
+    expect(joinOutcomeOf(anEvent({ freeSpots: 0 }))).toBe('SUBSTITUTE');
+  });
+
+  // The seat is theirs; someone new joins the end of the line.
+  it('makes a substitute while others wait for a seat freed a moment ago', () => {
+    expect(joinOutcomeOf(anEvent({ freeSpots: 1, substituteCount: 1 }))).toBe(
+      'SUBSTITUTE',
+    );
+  });
+
+  it('allows any number without a maximum', () => {
+    expect(joinOutcomeOf(anEvent({ freeSpots: 0, substituteCount: 500 }))).toBe(
+      'SUBSTITUTE',
+    );
+  });
+
+  it('takes no more than the maximum', () => {
+    expect(
+      joinOutcomeOf(
+        anEvent({ freeSpots: 0, maxSubstitutes: 3, substituteCount: 2 }),
+      ),
+    ).toBe('SUBSTITUTE');
+    expect(
+      joinOutcomeOf(
+        anEvent({ freeSpots: 0, maxSubstitutes: 3, substituteCount: 3 }),
+      ),
+    ).toBe('SUBSTITUTES_FULL');
+  });
+
+  // A maximum lowered below the count sends nobody away, it only stops new ones.
+  it('takes nobody new under a maximum lowered below the count', () => {
+    expect(
+      joinOutcomeOf(
+        anEvent({ freeSpots: 0, maxSubstitutes: 1, substituteCount: 4 }),
+      ),
+    ).toBe('SUBSTITUTES_FULL');
+  });
+
+  it('refuses a full event whose organizer switched substitutes off', () => {
+    expect(
+      joinOutcomeOf(
+        anEvent({ freeSpots: 0, allowsSubstitutes: false, substituteCount: 2 }),
+      ),
+    ).toBe('EVENT_FULL');
+  });
+});
+
+describe('leaveSubstitutesRuleViolations', () => {
+  it('lets a substitute leave before the start', () => {
+    expect(
+      leaveSubstitutesRuleViolations(anEvent({ isSubstitute: true }), now),
+    ).toEqual([]);
+  });
+
+  it('refuses someone who is no substitute', () => {
+    expect(leaveSubstitutesRuleViolations(anEvent(), now)).toEqual([
+      'NOT_SUBSTITUTE',
+    ]);
+  });
+
+  it('refuses once the event has started', () => {
+    expect(
+      leaveSubstitutesRuleViolations(
+        anEvent({ isSubstitute: true, startAt: now }),
+        now,
+      ),
+    ).toEqual(['EVENT_STARTED']);
+  });
+});
+
+describe('reorderSubstitutesRuleViolations', () => {
+  it('lets the organizers reorder before the start', () => {
+    expect(reorderSubstitutesRuleViolations(anEvent(), now)).toEqual([]);
+  });
+
+  it.each<[string, Partial<EventSeatFacts>, string]>([
+    ['hidden', { isHidden: true }, 'EVENT_HIDDEN'],
+    ['started', { startAt: now }, 'EVENT_STARTED'],
+    ['cancelled', { status: 'CANCELLED' }, 'EVENT_CANCELLED'],
+  ])('refuses on an event that is %s', (_, override, violation) => {
+    expect(reorderSubstitutesRuleViolations(anEvent(override), now)).toEqual([
+      violation,
+    ]);
+  });
 });
 
 describe('eventStateViolation', () => {

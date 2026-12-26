@@ -262,6 +262,22 @@ export class EventDetailResponseDto extends EventListItemResponseDto {
   @ApiProperty({ enum: ['MANUAL', 'AUTOMATIC'] })
   approvalMode!: EventDetail['approvalMode'];
 
+  @ApiProperty({ description: 'ADR-0051: a full event takes substitutes' })
+  allowsSubstitutes!: boolean;
+
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    description: 'The most substitutes at once; null: no limit',
+  })
+  maxSubstitutes!: number | null;
+
+  @ApiProperty({
+    description:
+      'How many substitutes wait for a seat; who they are only the organizers see',
+  })
+  substituteCount!: number;
+
   @ApiProperty({
     description: 'Lets the client offer editing to the organizer',
   })
@@ -360,6 +376,9 @@ export class EventDetailResponseDto extends EventListItemResponseDto {
       contributionNote: event.contributionNote,
       status: event.status,
       approvalMode: event.approvalMode,
+      allowsSubstitutes: event.allowsSubstitutes,
+      maxSubstitutes: event.maxSubstitutes,
+      substituteCount: event.substituteCount,
       organizerId: event.organizerId,
       cancellationReason: event.cancellationReason,
       cancellationNote: event.cancellationNote,

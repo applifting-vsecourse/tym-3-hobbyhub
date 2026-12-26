@@ -104,6 +104,7 @@ function ParticipantsPage() {
               startAt: eventQuery.data.startAt,
               endAt: eventQuery.data.endAt,
               approvalMode: eventQuery.data.approvalMode,
+              allowsSubstitutes: eventQuery.data.allowsSubstitutes,
               taken: eventQuery.data.occupiedSpots,
               min: eventQuery.data.minParticipants,
               max: eventQuery.data.maxParticipants,

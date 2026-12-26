@@ -21,17 +21,30 @@ export const joinRuleViolationSchema = z.enum([
   "EVENT_NOT_HELD",
   "EVENT_FINISHED",
   "EVENT_STARTED",
+  // Full, and the organizer takes no substitutes.
   "EVENT_FULL",
+  // ADR-0051: full, and as many substitutes as the organizer allows.
+  "SUBSTITUTES_FULL",
   "IS_ORGANIZER",
   "HAS_SEAT",
+  "IS_SUBSTITUTE",
   "ALREADY_REQUESTED",
   "REJECTED_BEFORE",
   // I blocked one of the organizers, who would never see my request.
   "BLOCKED_ORGANIZER",
 ])
 
-// The person's own seat: CANCELLED once they gave it back.
-export const seatStatusSchema = z.enum(["APPROVED", "CANCELLED"])
+// The person's own seat: WAITLISTED while they wait as a substitute
+// (ADR-0051), CANCELLED once they gave it back.
+export const seatStatusSchema = z.enum(["APPROVED", "WAITLISTED", "CANCELLED"])
+
+export const leaveSubstitutesViolationSchema = z.enum([
+  "EVENT_CANCELLED",
+  "EVENT_NOT_HELD",
+  "EVENT_FINISHED",
+  "EVENT_STARTED",
+  "NOT_SUBSTITUTE",
+])
 
 export const cancelRuleViolationSchema = z.enum([
   "EVENT_CANCELLED",
@@ -47,6 +60,7 @@ export const decisionRuleViolationSchema = z.enum([
   "EVENT_FINISHED",
   "EVENT_STARTED",
   "EVENT_FULL",
+  "SUBSTITUTES_FULL",
   "NOT_PENDING",
   "APPLICANT_HAS_SEAT",
 ])
@@ -75,6 +89,11 @@ export const myRequestStateSchema = z.object({
   violations: z.array(joinRuleViolationSchema),
   seat: seatStatusSchema.nullable(),
   cancelViolations: z.array(cancelRuleViolationSchema),
+  /** ADR-0051: asking now makes me a substitute, the event being full. */
+  joinsAsSubstitute: z.boolean(),
+  /** My place among the substitutes, from 1, while I am one. */
+  substitutePosition: z.number().nullable(),
+  leaveViolations: z.array(leaveSubstitutesViolationSchema),
   applicant: applicantProfileSchema,
 })
 
@@ -110,8 +129,9 @@ export const decidedRequestPageSchema = z.object({
   total: z.number(),
 })
 
-// The participants tab, about seats only (ADR-0003).
-export const PARTICIPANT_STATUSES = ["APPROVED", "CANCELLED"] as const
+// The participants tab, about seats only (ADR-0003); the substitutes wait
+// for one (ADR-0051).
+export const PARTICIPANT_STATUSES = ["APPROVED", "WAITLISTED", "CANCELLED"] as const
 
 export const participantSchema = z.object({
   /** The seat. */
@@ -121,8 +141,10 @@ export const participantSchema = z.object({
   userId: z.string(),
   /** APPROVED: the message of the request behind the seat. CANCELLED: the words when cancelling. */
   message: z.string().nullable(),
-  /** When the person got the seat, or gave it back. */
+  /** When the person got the seat, became a substitute, or gave the seat back. */
   changedAt: z.coerce.date(),
+  /** WAITLISTED only: the place among all the substitutes, from 1. */
+  substitutePosition: z.number().nullable(),
   /** CANCELLED only: they have asked to join again since. */
   asksAgain: z.boolean(),
   person: applicantProfileSchema,
@@ -139,6 +161,7 @@ export type RequestStatus = z.infer<typeof requestStatusSchema>
 export type JoinRuleViolation = z.infer<typeof joinRuleViolationSchema>
 export type DecisionRuleViolation = z.infer<typeof decisionRuleViolationSchema>
 export type CancelRuleViolation = z.infer<typeof cancelRuleViolationSchema>
+export type LeaveSubstitutesViolation = z.infer<typeof leaveSubstitutesViolationSchema>
 export type SeatStatus = z.infer<typeof seatStatusSchema>
 export type ApplicantProfile = z.infer<typeof applicantProfileSchema>
 export type PendingRequest = z.infer<typeof pendingRequestSchema>

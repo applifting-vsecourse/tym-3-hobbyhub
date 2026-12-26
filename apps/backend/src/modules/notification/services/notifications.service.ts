@@ -136,11 +136,14 @@ export class NotificationsService {
   }
 
   // The applicant, with the organizer's words when there are any.
+  // `asSubstitute`: the event was full, so the approval made them a
+  // substitute (ADR-0051).
   notifyParticipationRequestDecided(input: {
     event: AnEvent;
     request: ARequest;
     decision: Decision;
     decidedBy: Who;
+    asSubstitute?: boolean;
   }): Promise<void> {
     return this.record({
       type: 'REQUEST_DECIDED',
@@ -152,6 +155,7 @@ export class NotificationsService {
       eventId: input.event.id,
       payload: {
         decision: input.decision,
+        ...(input.asSubstitute ? { asSubstitute: true } : {}),
         ...(input.request.decisionMessage
           ? { message: input.request.decisionMessage }
           : {}),
@@ -177,18 +181,23 @@ export class NotificationsService {
     });
   }
 
-  // The approved participants and the people still waiting for a
-  // decision; both came for nothing otherwise.
+  // The approved participants, the people still waiting for a decision and
+  // the substitutes (ADR-0051); they all came for nothing otherwise.
   notifyEventCancelled(input: {
     event: AnEvent;
     participantIds: readonly string[];
     applicantIds: readonly string[];
+    waitlistedIds: readonly string[];
     cancelledBy: Who;
   }): Promise<void> {
     return this.record({
       type: 'EVENT_CANCELLED',
       recipientIds: recipientsExcept(
-        [...input.participantIds, ...input.applicantIds],
+        [
+          ...input.participantIds,
+          ...input.applicantIds,
+          ...input.waitlistedIds,
+        ],
         input.cancelledBy.id,
       ),
       actorId: input.cancelledBy.id,
@@ -275,6 +284,31 @@ export class NotificationsService {
       actorId: null,
       eventId: input.event.id,
     });
+  }
+
+  // ADR-0051: substitutes who moved up to free seats. Each hears that the
+  // seat is theirs; the organizers hear who took it, one notification per
+  // substitute. Nobody caused it, so the substitute is the actor only of
+  // the organizers' copy.
+  async notifySubstitutesPromoted(input: {
+    event: AnEvent & { organizerIds: readonly string[] };
+    substituteIds: readonly string[];
+  }): Promise<void> {
+    if (input.substituteIds.length === 0) return;
+    await this.record({
+      type: 'SUBSTITUTE_PROMOTED',
+      recipientIds: [...input.substituteIds],
+      actorId: null,
+      eventId: input.event.id,
+    });
+    for (const substituteId of input.substituteIds) {
+      await this.record({
+        type: 'SUBSTITUTE_TOOK_SEAT',
+        recipientIds: recipientsExcept(input.event.organizerIds, substituteId),
+        actorId: substituteId,
+        eventId: input.event.id,
+      });
+    }
   }
 
   // ADR-0034: an organizer with premium promotes a public event; the

@@ -9,10 +9,10 @@ import type { SeatStatus } from "@/features/participation-request/api/participat
 import { Participants } from "@/features/participation-request/components/Participants"
 import type { ManagedEventOverview } from "@/features/participation-request/lib/requestDecision"
 
-const { get } = vi.hoisted(() => ({ get: vi.fn() }))
+const { get, put } = vi.hoisted(() => ({ get: vi.fn(), put: vi.fn() }))
 vi.mock("@/lib/api-client", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  api: { get },
+  api: { get, put },
 }))
 
 const anEvent = (overrides: Partial<ManagedEventOverview> = {}): ManagedEventOverview => ({
@@ -23,6 +23,7 @@ const anEvent = (overrides: Partial<ManagedEventOverview> = {}): ManagedEventOve
   startAt: new Date(2030, 0, 1, 19, 0),
   endAt: new Date(2030, 0, 1, 20, 30),
   approvalMode: "MANUAL",
+  allowsSubstitutes: false,
   taken: 7,
   min: 8,
   max: 12,
@@ -37,7 +38,7 @@ const aSeat = (
   id: string,
   status: SeatStatus,
   name: string,
-  overrides: { message?: string | null; asksAgain?: boolean } = {},
+  overrides: { message?: string | null; asksAgain?: boolean; substitutePosition?: number } = {},
 ) => ({
   id,
   status,
@@ -45,6 +46,7 @@ const aSeat = (
   message: null,
   changedAt: "2029-12-30T10:00:00.000Z",
   asksAgain: false,
+  substitutePosition: null,
   person: { name, image: null, bio: null, hasVerifiedEmail: false },
   ...overrides,
 })
@@ -65,6 +67,7 @@ const answer = (pages: Partial<Record<SeatStatus, Page | Error>>) =>
 
 beforeEach(() => {
   get.mockReset()
+  put.mockReset()
 })
 
 const renderList = (event: ManagedEventOverview = anEvent()) =>
@@ -147,6 +150,43 @@ describe("Participants", () => {
     expect(get).toHaveBeenLastCalledWith("events/e1/participations", {
       searchParams: { status: "APPROVED", limit: "20", offset: "1" },
     })
+  })
+
+  // ADR-0051: the line of substitutes, in the order they get a freed seat.
+  it("lists the substitutes in order and moves one up", async () => {
+    answer({
+      WAITLISTED: {
+        items: [
+          aSeat("w1", "WAITLISTED", "Jana", { substitutePosition: 1 }),
+          aSeat("w2", "WAITLISTED", "Petr", { substitutePosition: 2 }),
+        ],
+      },
+    })
+    put.mockResolvedValue(undefined)
+    await renderList()
+
+    const substitutes = await section("Náhradníci")
+    expect(await within(substitutes).findByText(/^2\. v pořadí/)).toBeInTheDocument()
+    // The first cannot go higher, the last not lower.
+    expect(within(substitutes).getByRole("button", { name: "Posunout Jana výš" })).toBeDisabled()
+    expect(within(substitutes).getByRole("button", { name: "Posunout Petr níž" })).toBeDisabled()
+
+    await userEvent.click(within(substitutes).getByRole("button", { name: "Posunout Petr výš" }))
+
+    expect(put).toHaveBeenCalledWith("events/e1/participations/w2/position", {
+      json: { position: 1 },
+    })
+  })
+
+  it("does not move substitutes once the event started", async () => {
+    answer({
+      WAITLISTED: { items: [aSeat("w1", "WAITLISTED", "Jana", { substitutePosition: 1 })] },
+    })
+    await renderList(anEvent({ startAt: new Date(2000, 0, 1), endAt: new Date(2099, 0, 1) }))
+
+    const substitutes = await section("Náhradníci")
+    expect(await within(substitutes).findByText(/^1\. v pořadí/)).toBeInTheDocument()
+    expect(within(substitutes).queryByRole("button", { name: /^Posunout/ })).not.toBeInTheDocument()
   })
 
   it("offers a retry when a section fails to load", async () => {

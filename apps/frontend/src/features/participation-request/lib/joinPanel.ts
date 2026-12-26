@@ -4,12 +4,15 @@ import type {
 } from "@/features/participation-request/api/participationRequestSchemas"
 
 /** What the seat panel shows instead of the free seat: the person's own place in the event. */
-export type OwnSeatView = "organizer" | "pending" | "approved" | "cancelled" | "rejected"
+export type OwnSeatView =
+  "organizer" | "pending" | "approved" | "substitute" | "cancelled" | "rejected"
 
 export function ownSeatView({ request, violations, seat }: MyRequestState): OwnSeatView | null {
   if (violations.includes("IS_ORGANIZER")) return "organizer"
   if (request?.status === "PENDING") return "pending"
   if (violations.includes("HAS_SEAT")) return "approved"
+  // ADR-0051: the approval stands, the seat is not there yet.
+  if (seat === "WAITLISTED" || violations.includes("IS_SUBSTITUTE")) return "substitute"
   if (request?.status === "REJECTED") return "rejected"
   // The seat says it, not the request. The approval stays after the
   // seat was given back (ADR-0017), and a seat may have had no request at all.
@@ -26,7 +29,9 @@ export function decisionMessageOf(
   { request }: MyRequestState,
   view: OwnSeatView | null,
 ): string | null {
-  if (view === "approved" && request?.status === "APPROVED") return request.decisionMessage
+  if ((view === "approved" || view === "substitute") && request?.status === "APPROVED") {
+    return request.decisionMessage
+  }
   if (view === "rejected" && request?.status === "REJECTED") return request.decisionMessage
   return null
 }
@@ -38,8 +43,10 @@ const REFUSAL_ORDER: JoinRuleViolation[] = [
   "EVENT_FINISHED",
   "EVENT_STARTED",
   "EVENT_FULL",
+  "SUBSTITUTES_FULL",
   "IS_ORGANIZER",
   "HAS_SEAT",
+  "IS_SUBSTITUTE",
   "ALREADY_REQUESTED",
   "REJECTED_BEFORE",
   "BLOCKED_ORGANIZER",

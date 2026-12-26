@@ -39,7 +39,11 @@ const anEvent = (overrides: Partial<EventSeatFacts> = {}): EventSeatFacts => ({
   organizerIds: ['organizer'],
   freeSpots: 2,
   isHidden: false,
+  allowsSubstitutes: true,
+  maxSubstitutes: null,
+  substituteCount: 0,
   hasSeat: false,
+  isSubstitute: false,
   ...overrides,
 });
 
@@ -208,7 +212,7 @@ describe('ParticipationRequestsService', () => {
 
     it('tells nobody when the request was refused', async () => {
       const { repository, notifications, service } = setup(
-        anEvent({ freeSpots: 0 }),
+        anEvent({ freeSpots: 0, allowsSubstitutes: false }),
       );
 
       await violationsOf(service.requestToJoin(user, 'e1', undefined, now));
@@ -228,8 +232,10 @@ describe('ParticipationRequestsService', () => {
       ).rejects.toBeInstanceOf(BadRequestException);
     });
 
-    it('refuses a full event and says why', async () => {
-      const { repository, service } = setup(anEvent({ freeSpots: 0 }));
+    it('refuses a full event without substitutes and says why', async () => {
+      const { repository, service } = setup(
+        anEvent({ freeSpots: 0, allowsSubstitutes: false }),
+      );
 
       await expect(
         violationsOf(service.requestToJoin(user, 'e1', undefined, now)),
@@ -271,7 +277,10 @@ describe('ParticipationRequestsService', () => {
       it('approves the request at once and takes the seat', async () => {
         const { repository, notifications, service } = setup(automatic);
         const approved = aRequest({ status: 'APPROVED', decidedAt: now });
-        repository.createApproved.mockResolvedValue(approved);
+        repository.createApproved.mockResolvedValue({
+          request: approved,
+          joined: 'SEAT',
+        });
 
         await expect(
           service.requestToJoin(user, 'e1', 'Ahoj', now),
@@ -290,7 +299,11 @@ describe('ParticipationRequestsService', () => {
       });
 
       it('runs the same rules first', async () => {
-        const { repository, service } = setup({ ...automatic, freeSpots: 0 });
+        const { repository, service } = setup({
+          ...automatic,
+          freeSpots: 0,
+          allowsSubstitutes: false,
+        });
 
         await expect(
           violationsOf(service.requestToJoin(user, 'e1', undefined, now)),
@@ -298,9 +311,49 @@ describe('ParticipationRequestsService', () => {
         expect(repository.createApproved).not.toHaveBeenCalled();
       });
 
+      // ADR-0051: like a seat taken at once, nothing for the organizers
+      // to decide.
+      it('makes the applicant a substitute on a full event, telling nobody', async () => {
+        const { repository, notifications, service } = setup({
+          ...automatic,
+          freeSpots: 0,
+        });
+        const approved = aRequest({ status: 'APPROVED', decidedAt: now });
+        repository.createApproved.mockResolvedValue({
+          request: approved,
+          joined: 'SUBSTITUTE',
+        });
+
+        await expect(
+          service.requestToJoin(user, 'e1', undefined, now),
+        ).resolves.toEqual(approved);
+        expect(
+          notifications.notifyNewParticipationRequest,
+        ).not.toHaveBeenCalled();
+      });
+
+      it('refuses a full event with as many substitutes as allowed', async () => {
+        const { repository, service } = setup({
+          ...automatic,
+          freeSpots: 0,
+          maxSubstitutes: 2,
+          substituteCount: 2,
+        });
+
+        await expect(
+          violationsOf(service.requestToJoin(user, 'e1', undefined, now)),
+        ).resolves.toEqual(['SUBSTITUTES_FULL']);
+        expect(repository.createApproved).not.toHaveBeenCalled();
+      });
+
       // The last seat taken by someone else, or by the same person in another
       // window, between the read and the write.
-      it.each(['EVENT_FULL', 'HAS_SEAT'] as const)(
+      it.each([
+        'EVENT_FULL',
+        'SUBSTITUTES_FULL',
+        'HAS_SEAT',
+        'IS_SUBSTITUTE',
+      ] as const)(
         'refuses with %s when the seat went meanwhile',
         async (violation) => {
           const { repository, service } = setup(automatic);
@@ -328,6 +381,9 @@ describe('ParticipationRequestsService', () => {
           violations: ['ALREADY_REQUESTED'],
           seat: null,
           cancelViolations: ['NO_SEAT'],
+          joinsAsSubstitute: false,
+          substitutePosition: null,
+          leaveViolations: ['NOT_SUBSTITUTE'],
           applicant: profile,
         },
       );
@@ -342,6 +398,9 @@ describe('ParticipationRequestsService', () => {
           violations: [],
           seat: null,
           cancelViolations: ['NO_SEAT'],
+          joinsAsSubstitute: false,
+          substitutePosition: null,
+          leaveViolations: ['NOT_SUBSTITUTE'],
           applicant: profile,
         },
       );
@@ -363,6 +422,37 @@ describe('ParticipationRequestsService', () => {
         seat: 'APPROVED',
         cancelViolations: [],
       });
+    });
+
+    // ADR-0051.
+    it('says asking on a full event makes one a substitute', async () => {
+      const { service } = setup(anEvent({ freeSpots: 0 }));
+
+      await expect(
+        service.getMyRequestState(user, 'e1', now),
+      ).resolves.toMatchObject({ violations: [], joinsAsSubstitute: true });
+    });
+
+    it('shows a substitute their place and that they may leave', async () => {
+      const approved = aRequest({ status: 'APPROVED', decidedAt: now });
+      const { repository, service } = setup(
+        anEvent({ freeSpots: 0, isSubstitute: true, substituteCount: 3 }),
+        [approved],
+      );
+      repository.getSeatStatus.mockResolvedValue('WAITLISTED');
+      repository.getSubstitutePosition.mockResolvedValue(2);
+
+      await expect(
+        service.getMyRequestState(user, 'e1', now),
+      ).resolves.toMatchObject({
+        request: approved,
+        violations: ['IS_SUBSTITUTE'],
+        seat: 'WAITLISTED',
+        cancelViolations: ['NO_SEAT'],
+        substitutePosition: 2,
+        leaveViolations: [],
+      });
+      expect(repository.getSubstitutePosition).toHaveBeenCalledWith('e1', 'u1');
     });
 
     it('lets someone who cancelled their seat ask again', async () => {
@@ -418,7 +508,7 @@ describe('ParticipationRequestsService', () => {
 
       await service.cancelMySeat(user, 'e1', message, now);
 
-      expect(events.notifyIfSpotFreed).toHaveBeenCalledWith(
+      expect(events.fillFreedSpots).toHaveBeenCalledWith(
         'e1',
         change,
         user,
@@ -467,7 +557,7 @@ describe('ParticipationRequestsService', () => {
       await expect(
         service.cancelMySeat(user, 'e1', message, now),
       ).rejects.toBeInstanceOf(BadRequestException);
-      expect(events.notifyIfSpotFreed).not.toHaveBeenCalled();
+      expect(events.fillFreedSpots).not.toHaveBeenCalled();
     });
 
     it('answers 404 for an event that is not public', async () => {
@@ -491,13 +581,13 @@ describe('ParticipationRequestsService', () => {
       await service.detachBlockedPair('a', 'b', now);
 
       expect(repository.detachBlockedPair).toHaveBeenCalledWith('a', 'b', now);
-      expect(events.notifyIfSpotFreed).toHaveBeenCalledWith(
+      expect(events.fillFreedSpots).toHaveBeenCalledWith(
         'e1',
         { freeSpotsBefore: 0, freeSpotsAfter: 1 },
         null,
         now,
       );
-      expect(events.notifyIfSpotFreed).toHaveBeenCalledWith(
+      expect(events.fillFreedSpots).toHaveBeenCalledWith(
         'e2',
         { freeSpotsBefore: 3, freeSpotsAfter: 4 },
         null,
@@ -514,7 +604,24 @@ describe('ParticipationRequestsService', () => {
       ]);
 
       await expect(service.getJoinViolations(user, 'e1', now)).resolves.toEqual(
-        ['ALREADY_REQUESTED', 'EVENT_FULL'],
+        { violations: ['ALREADY_REQUESTED'], isFull: true },
+      );
+    });
+
+    it('says an event with a free seat is not full', async () => {
+      const { service } = setup(anEvent({ freeSpots: 1 }));
+
+      await expect(service.getJoinViolations(user, 'e1', now)).resolves.toEqual(
+        { violations: [], isFull: false },
+      );
+    });
+
+    // A free seat goes to the substitutes waiting first.
+    it('says an event is full while substitutes wait for a free seat', async () => {
+      const { service } = setup(anEvent({ freeSpots: 1, substituteCount: 1 }));
+
+      await expect(service.getJoinViolations(user, 'e1', now)).resolves.toEqual(
+        { violations: [], isFull: true },
       );
     });
 
@@ -525,6 +632,109 @@ describe('ParticipationRequestsService', () => {
         service.getJoinViolations(user, 'e1', now),
       ).resolves.toBeNull();
       expect(repository.getRequestsOf).not.toHaveBeenCalled();
+    });
+  });
+
+  // ADR-0051.
+  describe('leaveSubstitutes', () => {
+    it('lets a substitute leave, telling nobody', async () => {
+      const { repository, notifications, events, service } = setup(
+        anEvent({ freeSpots: 0, isSubstitute: true }),
+      );
+      repository.leaveSubstitutes.mockResolvedValue(null);
+
+      await service.leaveSubstitutes(user, 'e1', now);
+
+      expect(repository.leaveSubstitutes).toHaveBeenCalledWith({
+        eventId: 'e1',
+        userId: 'u1',
+        at: now,
+      });
+      expect(notifications.notifyParticipantCancelled).not.toHaveBeenCalled();
+      // No seat was freed.
+      expect(events.fillFreedSpots).not.toHaveBeenCalled();
+    });
+
+    it('refuses someone who is no substitute', async () => {
+      const { repository, service } = setup();
+
+      await expect(
+        violationsOf(service.leaveSubstitutes(user, 'e1', now)),
+      ).resolves.toEqual(['NOT_SUBSTITUTE']);
+      expect(repository.leaveSubstitutes).not.toHaveBeenCalled();
+    });
+
+    it('refuses once the event has started', async () => {
+      const { service } = setup(anEvent({ isSubstitute: true }));
+
+      await expect(
+        violationsOf(
+          service.leaveSubstitutes(
+            user,
+            'e1',
+            new Date('2030-01-01T19:00:00Z'),
+          ),
+        ),
+      ).resolves.toEqual(['EVENT_STARTED']);
+    });
+
+    // Promoted between the read and the write.
+    it('refuses when the place went meanwhile', async () => {
+      const { repository, service } = setup(anEvent({ isSubstitute: true }));
+      repository.leaveSubstitutes.mockResolvedValue('NOT_SUBSTITUTE');
+
+      await expect(
+        violationsOf(service.leaveSubstitutes(user, 'e1', now)),
+      ).resolves.toEqual(['NOT_SUBSTITUTE']);
+    });
+  });
+
+  // ADR-0051.
+  describe('moveSubstitute', () => {
+    const organizer = { id: 'organizer' } as Identity;
+
+    it('lets an organizer move a substitute', async () => {
+      const { repository, service } = setup();
+      repository.moveSubstitute.mockResolvedValue(null);
+
+      await service.moveSubstitute(organizer, 'e1', 'p1', 1, now);
+
+      expect(repository.moveSubstitute).toHaveBeenCalledWith({
+        eventId: 'e1',
+        substituteId: 'p1',
+        position: 1,
+        at: now,
+      });
+    });
+
+    it('answers 404 to someone who does not organize the event', async () => {
+      const { repository, service } = setup();
+
+      await expect(
+        service.moveSubstitute(user, 'e1', 'p1', 1, now),
+      ).rejects.toBeInstanceOf(NotFoundException);
+      expect(repository.moveSubstitute).not.toHaveBeenCalled();
+    });
+
+    it('answers 404 for no such substitute', async () => {
+      const { repository, service } = setup();
+      repository.moveSubstitute.mockResolvedValue('NOT_SUBSTITUTE');
+
+      await expect(
+        service.moveSubstitute(organizer, 'e1', 'p1', 1, now),
+      ).rejects.toBeInstanceOf(NotFoundException);
+    });
+
+    it.each<[string, Partial<EventSeatFacts>, string]>([
+      ['hidden', { isHidden: true }, 'EVENT_HIDDEN'],
+      ['cancelled', { status: 'CANCELLED' }, 'EVENT_CANCELLED'],
+    ])('refuses on an event that is %s', async (_, change, violation) => {
+      const { repository, service } = setup(anEvent(change));
+
+      await expect(
+        violationsOf(service.moveSubstitute(organizer, 'e1', 'p1', 1, now)),
+      ).resolves.toEqual([violation]);
+      expect(repository.moveSubstitute).not.toHaveBeenCalled();
     });
   });
 
@@ -672,6 +882,7 @@ describe('ParticipationRequestsService', () => {
             userId,
             message: null,
             changedAt: now,
+            substitutePosition: null,
             asksAgain: false,
             person: profile,
           });
@@ -725,7 +936,10 @@ describe('ParticipationRequestsService', () => {
           decidedAt: now,
           decisionMessage: 'Vítej',
         });
-        repository.approvePending.mockResolvedValue(approved);
+        repository.approvePending.mockResolvedValue({
+          request: approved,
+          joined: 'SEAT',
+        });
 
         await expect(
           service.approveRequest(organizer, 'e1', 'r1', 'Vítej', now),
@@ -743,7 +957,10 @@ describe('ParticipationRequestsService', () => {
         const { repository, notifications, service } = setup();
         repository.getRequest.mockResolvedValue(aRequest());
         const approved = aRequest({ status: 'APPROVED', decidedAt: now });
-        repository.approvePending.mockResolvedValue(approved);
+        repository.approvePending.mockResolvedValue({
+          request: approved,
+          joined: 'SEAT',
+        });
 
         await service.approveRequest(organizer, 'e1', 'r1', undefined, now);
 
@@ -754,7 +971,26 @@ describe('ParticipationRequestsService', () => {
           request: approved,
           decision: 'APPROVED',
           decidedBy: organizer,
+          asSubstitute: false,
         });
+      });
+
+      // ADR-0051: approved on a full event, the applicant waits for a seat.
+      it('tells the applicant an approval on a full event made them a substitute', async () => {
+        const full = anEvent({ freeSpots: 0 });
+        const { repository, notifications, service } = setup(full);
+        repository.getRequest.mockResolvedValue(aRequest());
+        const approved = aRequest({ status: 'APPROVED', decidedAt: now });
+        repository.approvePending.mockResolvedValue({
+          request: approved,
+          joined: 'SUBSTITUTE',
+        });
+
+        await service.approveRequest(organizer, 'e1', 'r1', undefined, now);
+
+        expect(
+          notifications.notifyParticipationRequestDecided,
+        ).toHaveBeenCalledWith(expect.objectContaining({ asSubstitute: true }));
       });
 
       it('tells nobody when the approval was refused', async () => {
@@ -771,8 +1007,10 @@ describe('ParticipationRequestsService', () => {
         ).not.toHaveBeenCalled();
       });
 
-      it('refuses a full event before taking the seat', async () => {
-        const { repository, service } = setup(anEvent({ freeSpots: 0 }));
+      it('refuses a full event without substitutes before taking the seat', async () => {
+        const { repository, service } = setup(
+          anEvent({ freeSpots: 0, allowsSubstitutes: false }),
+        );
         repository.getRequest.mockResolvedValue(aRequest());
 
         await expect(

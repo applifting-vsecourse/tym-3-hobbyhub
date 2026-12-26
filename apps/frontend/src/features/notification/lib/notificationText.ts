@@ -108,7 +108,14 @@ export function notificationText(
     case "NEW_REQUESTS":
       return t(`notifications.text.NEW_REQUESTS.${about}`, { name, title })
     case "REQUEST_DECIDED":
-      return t(`notifications.text.REQUEST_DECIDED.${about}.${decision ?? "APPROVED"}`, { title })
+      // ADR-0051: the event was full, so the approval made a substitute.
+      return notification.asSubstitute
+        ? t("notifications.text.REQUEST_DECIDED.substitute", { title })
+        : t(`notifications.text.REQUEST_DECIDED.${about}.${decision ?? "APPROVED"}`, { title })
+    case "SUBSTITUTE_PROMOTED":
+      return t("notifications.text.SUBSTITUTE_PROMOTED", { title })
+    case "SUBSTITUTE_TOOK_SEAT":
+      return t("notifications.text.SUBSTITUTE_TOOK_SEAT", { name, title })
     case "EVENT_CHANGED": {
       const what = changes.includes("TIME") && changes.includes("PLACE") ? "BOTH" : changes[0]
       return t(`notifications.text.EVENT_CHANGED.${what ?? "BOTH"}`, { title })
