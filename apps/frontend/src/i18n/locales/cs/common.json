@@ -3578,6 +3578,32 @@
       "title": "Nahlásit uživatele"
     }
   },
+  "safety": {
+    "after": {
+      "block": "Kdo vám je nepříjemný, toho můžete na jeho profilu zablokovat.",
+      "emergency": "V ohrožení volejte 112.",
+      "report": "Nevhodné chování nahlaste na detailu akce nebo na profilu člověka.",
+      "title": "Když se něco stane"
+    },
+    "before": {
+      "contact": "Domlouvejte se přes kontakt nebo chat uvedený u akce. Další osobní údaje a adresu domova sdílejte, jen když sami chcete.",
+      "money": "Neposílejte peníze předem lidem, které neznáte. Nikdy nikomu nesdělujte hesla ani údaje z karty.",
+      "profile": "Podívejte se na profil a hodnocení organizátora a přečtěte si popis akce.",
+      "tell": "Dejte někomu blízkému vědět, kam jdete, s kým a kdy se chcete vrátit.",
+      "title": "Než vyrazíte"
+    },
+    "description": "Stručná doporučení, jak se bezpečně setkat s lidmi z HobbyHubu.",
+    "during": {
+      "drink": "Mějte své pití a věci pod dohledem.",
+      "leave": "Když se necítíte dobře, odejděte. Nemusíte nic vysvětlovat.",
+      "public": "Poprvé se potkejte raději na veřejném místě, kde jsou i další lidé.",
+      "title": "Na místě",
+      "transport": "Zajistěte si vlastní dopravu tam i zpět, ať můžete kdykoli odejít."
+    },
+    "intro": "Na akcích se potkáváte s lidmi, které ještě neznáte. Pár jednoduchých pravidel vám pomůže, aby to bylo příjemné pro všechny.",
+    "linkLabel": "Zásady bezpečného setkání",
+    "title": "Bezpečné setkání"
+  },
   "settings": {
     "back": "Zpět na profil",
     "description": "Jak s vámi aplikace mluví a jak vypadá.",
