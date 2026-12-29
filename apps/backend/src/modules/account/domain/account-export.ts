@@ -58,8 +58,13 @@ export type AccountExport = {
       | 'PARTICIPATION_CANCELLATION_MESSAGE'
       | 'MEMBERSHIP_REQUEST_MESSAGE'
       | 'RATING_COMMENT'
-      | 'REPORT';
-    /** The event or group the text belongs to; empty for the bio. */
+      | 'REPORT'
+      | 'DIRECT_MESSAGE'
+      | 'DIRECT_MESSAGE_REACTION';
+    /**
+     * The event or group the text belongs to; empty for the bio, reports,
+     * direct messages and the reactions to them, which would name another person.
+     */
     about: string | null;
     date: Date | null;
     text: string;

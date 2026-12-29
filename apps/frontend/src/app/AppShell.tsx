@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils"
 
 import { HeaderMenu } from "@/features/auth/components/HeaderMenu"
 import { useSession } from "@/features/auth/hooks/useSession"
+import { ChatHeaderLink } from "@/features/chat/components/ChatHeaderLink"
 import { NotificationBell } from "@/features/notification/components/NotificationBell"
 
 type AppShellProps = {
@@ -32,10 +33,11 @@ type AppShellProps = {
 /**
  * The app chrome every page keeps: the header and the navigation — links and
  * "Přidat akci" in the header from `md`, the BottomNav below it. A signed-in user
- * also gets the notification bell and, in the navigation, Moje akce and
- * Profil; a visitor has Akce, Přidat akci and Skupiny with "Sign in" in the
- * header. It lives in `app/`, not in a feature: it composes the auth
- * menu and the notifications, and a feature may not import another one.
+ * also gets the messages (an icon on a phone), the notification bell and, in
+ * the navigation, Moje akce and Profil; a visitor has Akce, Přidat akci and
+ * Skupiny with "Sign in" in the header. It lives in `app/`, not in a feature:
+ * it composes the auth menu, the messages and the notifications, and a
+ * feature may not import another one.
  */
 export function AppShell({
   children,
@@ -50,7 +52,13 @@ export function AppShell({
   const pathname = useLocation({ select: (location) => location.pathname })
   const active = navSectionForPath(pathname)
   const isSignedIn = user !== null
-  const notifications = isSignedIn ? <NotificationBell /> : null
+  const notifications = isSignedIn ? (
+    <>
+      {/* Messages: the header's icon on a phone, the floating button from `md`. */}
+      <ChatHeaderLink />
+      <NotificationBell />
+    </>
+  ) : null
   const bottomNavRef = useRef<HTMLDivElement>(null)
 
   // Action bars fixed to the bottom of a phone screen (form submits) sit above
