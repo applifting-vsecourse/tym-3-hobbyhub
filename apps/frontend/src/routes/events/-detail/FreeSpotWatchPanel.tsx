@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useState } from "react"
 import { useNavigate } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 
@@ -19,8 +19,11 @@ type FreeSpotWatchPanelProps = {
   /** Where a visitor comes back to after signing in. */
   readonly signInFrom: string
   readonly watching: ReturnType<typeof useFreeSpotWatching>
-  /** Back from paying to watch this event beside another one: the watching goes on by itself. */
-  readonly isWatchingPaid: boolean
+  /**
+   * Set right after paying to watch this event beside another one: the watching
+   * then goes on by itself. Called when it does, so it happens once.
+   */
+  readonly onPaidWatchingTaken: (() => void) | undefined
 }
 
 /**
@@ -34,7 +37,7 @@ export function FreeSpotWatchPanel({
   offer,
   signInFrom,
   watching,
-  isWatchingPaid,
+  onPaidWatchingTaken,
 }: FreeSpotWatchPanelProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -42,14 +45,13 @@ export function FreeSpotWatchPanel({
   const subscription = useSubscription({ isEnabled: offer.kind === "toggle" })
 
   const { setWatching } = watching
-  const isPaidWatchDue = isWatchingPaid && offer.kind === "toggle" && !offer.isOn
-  const hasStartedPaidWatch = useRef(false)
+  const isOn = offer.kind === "toggle" ? offer.isOn : null
   useEffect(() => {
-    // Once: whoever turns the watching off afterwards means it.
-    if (!isPaidWatchDue || hasStartedPaidWatch.current) return
-    hasStartedPaidWatch.current = true
-    setWatching(true)
-  }, [isPaidWatchDue, setWatching])
+    if (!onPaidWatchingTaken || isOn === null) return
+    // Taken even when it is on already: whoever turns it off afterwards means it.
+    onPaidWatchingTaken()
+    if (!isOn) setWatching(true)
+  }, [onPaidWatchingTaken, isOn, setWatching])
 
   if (offer.kind === "signIn") return <FreeSpotWatch signInFrom={signInFrom} />
 

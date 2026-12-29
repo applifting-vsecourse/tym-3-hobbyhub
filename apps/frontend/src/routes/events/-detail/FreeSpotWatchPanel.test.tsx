@@ -11,7 +11,7 @@ const BASKETBALL = { id: "e2", title: "Páteční basketbal", startAt: new Date(
 
 const renderPanel = async ({
   isOn = false,
-  isWatchingPaid = false,
+  onPaidWatchingTaken = undefined as (() => void) | undefined,
   watchedElsewhere = null as (typeof BASKETBALL)[] | null,
 } = {}) => {
   const watching = {
@@ -29,7 +29,7 @@ const renderPanel = async ({
         offer={{ kind: "toggle", isOn }}
         signInFrom="/events/e1"
         watching={watching}
-        isWatchingPaid={isWatchingPaid}
+        onPaidWatchingTaken={onPaidWatchingTaken}
       />
     </QueryClientProvider>,
   )
@@ -46,17 +46,25 @@ describe("FreeSpotWatchPanel", () => {
   })
 
   it("starts watching by itself once it is paid for", async () => {
-    const { setWatching } = await renderPanel({ isWatchingPaid: true })
+    const onPaidWatchingTaken = vi.fn()
+    const { setWatching } = await renderPanel({ onPaidWatchingTaken })
 
     expect(setWatching).toHaveBeenCalledExactlyOnceWith(true)
+    expect(onPaidWatchingTaken).toHaveBeenCalledOnce()
   })
 
-  it.each([
-    ["nothing was paid", { isWatchingPaid: false }],
-    ["the event is watched already", { isWatchingPaid: true, isOn: true }],
-  ])("starts nothing when %s", async (_case, options) => {
-    const { setWatching } = await renderPanel(options)
+  it("starts nothing when nothing was paid", async () => {
+    const { setWatching } = await renderPanel()
 
+    expect(setWatching).not.toHaveBeenCalled()
+  })
+
+  // Or turning the watching off would turn it on again.
+  it("takes the payment up even when the event is watched already", async () => {
+    const onPaidWatchingTaken = vi.fn()
+    const { setWatching } = await renderPanel({ onPaidWatchingTaken, isOn: true })
+
+    expect(onPaidWatchingTaken).toHaveBeenCalledOnce()
     expect(setWatching).not.toHaveBeenCalled()
   })
 })

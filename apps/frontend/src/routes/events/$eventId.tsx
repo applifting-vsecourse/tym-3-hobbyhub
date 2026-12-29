@@ -302,7 +302,7 @@ function EventDetailPage() {
                   offer={watchOffer}
                   signInFrom={from}
                   watching={watching}
-                  isWatchingPaid={arrival.isWatchingPaid}
+                  onPaidWatchingTaken={arrival.onPaidWatchingTaken}
                 />
               ) : undefined
             }

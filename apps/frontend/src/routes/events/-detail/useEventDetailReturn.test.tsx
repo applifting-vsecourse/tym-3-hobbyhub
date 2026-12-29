@@ -5,7 +5,7 @@ import {
   createRouter,
   RouterProvider,
 } from "@tanstack/react-router"
-import { render, waitFor } from "@testing-library/react"
+import { act, render, waitFor } from "@testing-library/react"
 import { toast } from "sonner"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -59,6 +59,12 @@ async function openDetail(address: string, { canOfferTopping = false } = {}) {
     result,
     search: () => router.state.location.search,
     pathname: () => router.state.location.pathname,
+    // Through the history, so the app's route types do not apply.
+    goTo: (path: string) =>
+      act(async () => {
+        router.history.push(path)
+        await router.load()
+      }),
   }
 }
 
@@ -174,8 +180,39 @@ describe("useEventDetailReturn", () => {
 
       const { result } = await openDetail(PATH)
 
-      expect(result.current.isWatchingPaid).toBe(isWatchingPaid)
+      expect(result.current.onPaidWatchingTaken !== undefined).toBe(isWatchingPaid)
     })
+
+    it("has the event watched once", async () => {
+      payForPremium("watchMore", "SUCCEEDED")
+      const { result } = await openDetail(PATH)
+
+      act(() => result.current.onPaidWatchingTaken?.())
+
+      expect(result.current.onPaidWatchingTaken).toBeUndefined()
+    })
+
+    // The page stays mounted between two events.
+    it.each([
+      ["watchMore", "onPaidWatchingTaken"],
+      ["promote", "isPromotionOpen"],
+      ["top", "isToppingOpen"],
+    ] as const)(
+      "keeps %s to the event it was paid for, also after coming back",
+      async (feature, key) => {
+        payForPremium(feature, "SUCCEEDED")
+        const { result, pathname, goTo } = await openDetail(PATH)
+        expect(result.current[key]).toBeTruthy()
+
+        await goTo("/events/e2")
+        expect(pathname()).toBe("/events/e2")
+        expect(result.current[key]).toBeFalsy()
+
+        await goTo(PATH)
+        expect(pathname()).toBe(PATH)
+        expect(result.current[key]).toBeFalsy()
+      },
+    )
 
     it("goes on to the form of the repeated event", async () => {
       payForPremium("repeat", "SUCCEEDED")
