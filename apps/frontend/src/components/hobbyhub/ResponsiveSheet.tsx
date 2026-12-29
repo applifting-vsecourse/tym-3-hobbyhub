@@ -1,8 +1,10 @@
-import { useEffect, useRef, type ReactNode, type RefObject } from "react"
+import { useRef, type ReactNode, type RefObject } from "react"
 import { Crown, XIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import { PremiumFigure } from "@/components/hobbyhub/ResponsiveSheet/PremiumFigure"
+import { useReturnFocus } from "@/components/hobbyhub/ResponsiveSheet/useReturnFocus"
+import { useSheetKeyboard } from "@/components/hobbyhub/ResponsiveSheet/useSheetKeyboard"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -24,7 +26,6 @@ import {
   DrawerTrigger,
 } from "@/components/ui/drawer"
 import { DESKTOP_QUERY, useMediaQuery } from "@/hooks/useMediaQuery"
-import { useVisibleViewport } from "@/hooks/useVisibleViewport"
 import { cn } from "@/lib/utils"
 
 /** What stays visible of the page above a phone drawer, so it still reads as a sheet. */
@@ -90,28 +91,8 @@ export function ResponsiveSheet({
   const { t } = useTranslation()
   const isDesktop = useMediaQuery(DESKTOP_QUERY)
   const bodyRef = useRef<HTMLDivElement>(null)
-  // vaul's own keyboard handling (`repositionInputs`) adds the keyboard's
-  // height on top of the panning iOS Safari already does, which pushes the
-  // drawer off the screen and its buttons out of reach. The drawer sits on top
-  // of what is visible instead, and never grows taller than that.
-  const visible = useVisibleViewport(isOpen && !isDesktop)
-  const keyboard = visible?.isKeyboardOpen ? visible : null
-
-  // Once the keyboard has opened, keep the field being typed into in view.
-  const keyboardHeight = keyboard?.height
-  useEffect(() => {
-    if (keyboardHeight === undefined) return
-    const focused = document.activeElement
-    if (focused instanceof HTMLElement && bodyRef.current?.contains(focused)) {
-      focused.scrollIntoView({ block: "nearest" })
-    }
-  }, [keyboardHeight])
-
-  const returnFocus = (event: Event) => {
-    if (!returnFocusRef?.current) return
-    event.preventDefault()
-    returnFocusRef.current.focus()
-  }
+  const keyboard = useSheetKeyboard(isOpen && !isDesktop, bodyRef)
+  const returnFocus = useReturnFocus(returnFocusRef)
 
   const titleRow = (Title: typeof DialogTitle | typeof DrawerTitle, action = headerAction) => (
     <div className="flex items-center justify-between gap-3">
