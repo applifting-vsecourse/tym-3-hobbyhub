@@ -18,7 +18,7 @@ describe("premiumReturn", () => {
   it("brings the user back to the page and the draft they left", () => {
     rememberPremiumReturn({ path: "/events/new", feature: "private", draft: { title: "Volejbal" } })
 
-    expect(settlePremiumReturn("SUCCEEDED")).toBe("/events/new")
+    expect(settlePremiumReturn("SUCCEEDED")).toEqual({ path: "/events/new", feature: "private" })
     expect(peekPremiumReturn("/events/new", "private")).toEqual({
       path: "/events/new",
       feature: "private",

@@ -10,9 +10,11 @@ describe('EventInterestStateResponseDto', () => {
       violations: [],
       isWatching: true,
       watchViolations: [],
+      headStartUntil: null,
     });
 
     expect(Object.keys(response).sort()).toEqual([
+      'headStartUntil',
       'isSaved',
       'isWatching',
       'violations',

@@ -5,10 +5,14 @@ import { renderWithRouter } from "@/test/renderWithRouter"
 
 import type { SessionUser } from "@/features/auth/api/authSessionQueryOptions"
 import { useSession } from "@/features/auth/hooks/useSession"
+import { useIsPremium } from "@/features/premium/hooks/usePremium"
 
 vi.mock("@/features/auth/hooks/useSession", () => ({ useSession: vi.fn() }))
+vi.mock("@/features/premium/hooks/usePremium", () => ({ useIsPremium: vi.fn(() => false) }))
 // The real menu, bell and messages need the query client; the shell only places them.
-vi.mock("@/features/auth/components/HeaderMenu", () => ({ HeaderMenu: () => null }))
+vi.mock("@/features/auth/components/HeaderMenu", () => ({
+  HeaderMenu: ({ isPremium }: { isPremium?: boolean }) => (isPremium ? "menu s odznakem" : null),
+}))
 vi.mock("@/features/notification/components/NotificationBell", () => ({
   NotificationBell: () => <button type="button">zvoneček</button>,
 }))
@@ -55,6 +59,24 @@ describe("AppShell", () => {
     expect(screen.queryByRole("button", { name: "zvoneček" })).not.toBeInTheDocument()
     expect(screen.queryByRole("link", { name: "zprávy" })).not.toBeInTheDocument()
     expect(screen.getByRole("main")).toHaveTextContent("obsah")
+  })
+
+  it.each([false, true])(
+    "puts the premium badge in the header, on the photo too: %s",
+    async (isHeaderOnPhoto) => {
+      session({ id: "u1", name: "Jana Nováková", email: "jana@example.com", emailVerified: true })
+      vi.mocked(useIsPremium).mockReturnValueOnce(true)
+      await renderWithRouter(<AppShell isHeaderOnPhoto={isHeaderOnPhoto}>obsah</AppShell>)
+
+      expect(screen.getByRole("banner")).toHaveTextContent("menu s odznakem")
+    },
+  )
+
+  it("does not ask for the premium of a visitor", async () => {
+    session(null)
+    await renderWithRouter(<AppShell>obsah</AppShell>)
+
+    expect(useIsPremium).toHaveBeenLastCalledWith({ isEnabled: false })
   })
 
   it("lays the header on the photo with the same ways on", async () => {

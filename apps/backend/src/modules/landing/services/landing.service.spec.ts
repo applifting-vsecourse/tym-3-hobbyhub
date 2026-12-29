@@ -108,7 +108,7 @@ describe('LandingService', () => {
 
     const landing = await service.getLanding(undefined, {}, now);
 
-    expect(events.getListItemsByIds).toHaveBeenCalledWith(['e1']);
+    expect(events.getListItemsByIds).toHaveBeenCalledWith(['e1'], undefined);
     expect(landing.week.days[0].events).toHaveLength(1);
     expect(landing.top.events).toHaveLength(1);
     expect(landing.near?.events).toHaveLength(1);

@@ -22,6 +22,7 @@ import {
   defaultValues,
   toInput,
   valuesOfEvent,
+  valuesOfRepeated,
   withPosition,
   type ActivityOption,
 } from "@/features/event/lib/eventFormValues"
@@ -41,6 +42,8 @@ type EventFormProps = {
   readonly privateEventOffer?: PrivateEventOfferSlot
   /** The event being edited; without it the form creates a new one. */
   readonly event?: Event
+  /** The past event a new one is filled in after; everything but its day. */
+  readonly repeated?: Event
   /** Round back button of the first phone step (a link to the previous page). */
   readonly backLink?: ReactNode
   /** "Zrušit" of the desktop sidebar (a link to the previous page). */
@@ -69,6 +72,7 @@ export function EventForm({
   canBePrivate = false,
   privateEventOffer,
   event,
+  repeated,
   backLink,
   cancelAction,
   now = realNow,
@@ -86,7 +90,11 @@ export function EventForm({
   )
   const form = useForm<EventFormValues>({
     resolver: zodResolver(schema),
-    defaultValues: event ? valuesOfEvent(event) : defaultValues(t, startDate),
+    defaultValues: event
+      ? valuesOfEvent(event)
+      : repeated
+        ? valuesOfRepeated(repeated)
+        : defaultValues(t, startDate),
   })
   const title = t(isEditing ? "events.form.editTitle" : "events.form.title")
   const submitLabel = t(isEditing ? "events.form.save" : "events.form.publish")
@@ -102,6 +110,7 @@ export function EventForm({
     editedVisibility: event?.visibility,
     canBePrivate,
     privateEventOffer,
+    repeated,
   }
 
   const error = errorMessage ? (

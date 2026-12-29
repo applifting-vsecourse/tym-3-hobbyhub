@@ -33,6 +33,19 @@ export function useSubscription({ isEnabled = true }: { isEnabled?: boolean } = 
   return useQuery({ ...subscriptionQueryOptions(), enabled: isEnabled }).data
 }
 
+/**
+ * For a page that waits until it knows: says also when asking failed, so the
+ * page can offer another try instead of waiting for good.
+ */
+export function usePremiumState() {
+  const query = useQuery(subscriptionQueryOptions())
+  return {
+    isPremium: query.data?.isPremium,
+    isError: query.isError && query.data === undefined,
+    retry: () => void query.refetch(),
+  }
+}
+
 /** ADR-0041: closes the offer of premium for a week, on every device. */
 export function useDismissPremiumTeaser() {
   const queryClient = useQueryClient()

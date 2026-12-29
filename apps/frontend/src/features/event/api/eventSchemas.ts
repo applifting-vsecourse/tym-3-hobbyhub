@@ -181,6 +181,8 @@ export const eventListItemSchema = z.object({
   maxParticipants: z.number(),
   takenCount: z.number(),
   organizerName: z.string(),
+  /** ADR-0041: the organizer has premium, for the badge by their name; a visitor is not told. */
+  isOrganizerPremium: z.boolean().optional(),
   /** The public group that organizes the event, if any. */
   group: z.object({ id: z.string(), name: z.string() }).nullable(),
   /** Per seat in CZK, information only. */

@@ -32,6 +32,7 @@ const notSaved: EventInterestState = {
   violations: [],
   isWatching: false,
   watchViolations: [],
+  headStartUntil: null,
 }
 
 const setup = (state: EventInterestState = notSaved, onFailure = vi.fn()) => {

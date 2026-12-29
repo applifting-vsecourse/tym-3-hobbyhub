@@ -74,7 +74,7 @@ Who acts comes from the session (`@User()`), never from the request body: the or
 
 ### E2E tests
 
-`apps/e2e` covers whole flows, not details: a rule or a state of one component belongs to a unit test. It runs daily over `main` ([ADR-0053](docs/adr/adr-0053.md)). A change of the UI should touch one layer:
+`apps/e2e` covers whole flows, not details: a rule or a state of one component belongs to a unit test. It runs daily over `main` ([ADR-0054](docs/adr/adr-0054.md)). A change of the UI should touch one layer:
 
 - `tests/` — the story and its business result, one file per area. A toast is not a result: check what another person sees, or the page after it loads again. No locators, no API calls (ESLint refuses them).
 - `pages/` — the only place with locators: role, label or text, never CSS, `data-testid` or a wait for time. When the UI has no name to grab, give it one in the frontend.

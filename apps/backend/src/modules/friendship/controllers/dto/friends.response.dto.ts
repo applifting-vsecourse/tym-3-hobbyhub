@@ -104,6 +104,11 @@ export class FriendRequestSenderResponseDto {
     description: 'WebP data URL of the photo',
   })
   image!: string | null;
+
+  @ApiProperty({
+    description: 'Whether the person has premium, for the badge',
+  })
+  isPremium!: boolean;
 }
 
 export class ReceivedFriendRequestResponseDto {
@@ -126,6 +131,7 @@ export class ReceivedFriendRequestResponseDto {
         id: request.sender.id,
         name: request.sender.name,
         image: request.sender.image,
+        isPremium: request.sender.isPremium,
       },
     };
   }
@@ -182,12 +188,18 @@ export class FriendResponseDto {
   })
   friendsSince!: Date;
 
+  @ApiProperty({
+    description: 'Whether the person has premium, for the badge',
+  })
+  isPremium!: boolean;
+
   static fromDomain(friend: Friend): FriendResponseDto {
     return {
       id: friend.id,
       name: friend.name,
       image: friend.image,
       friendsSince: friend.friendsSince,
+      isPremium: friend.isPremium,
     };
   }
 }

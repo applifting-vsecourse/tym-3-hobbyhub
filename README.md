@@ -78,7 +78,7 @@ pnpm dev:down                      # stop the database container
 
 ### End-to-end tests
 
-`apps/e2e` clicks through the main flows in Chromium, Firefox and WebKit against the real frontend, backend and database ([ADR-0053](docs/adr/adr-0053.md)).
+`apps/e2e` clicks through the main flows in Chromium, Firefox and WebKit against the real frontend, backend and database ([ADR-0054](docs/adr/adr-0054.md)).
 
 ```shell
 pnpm e2e browsers:install          # once: the browsers Playwright drives

@@ -47,6 +47,7 @@ const aFriendRequest = (
   reason: null,
   ratingPrompt: null,
   premiumUntil: null,
+  othersToldAt: null,
   ...overrides,
 })
 

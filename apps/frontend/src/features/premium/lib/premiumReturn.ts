@@ -6,7 +6,16 @@ import { checkoutOutcomeSchema, type CheckoutOutcome } from "@/features/premium/
  * The premium features a user without premium is offered, and comes
  * back to after paying.
  */
-export const PREMIUM_OFFER_FEATURES = ["promote", "private", "top", "partner"] as const
+export const PREMIUM_OFFER_FEATURES = [
+  "promote",
+  "private",
+  "top",
+  "partner",
+  "cover",
+  "repeat",
+  "statistics",
+  "watch",
+] as const
 export type PremiumOfferFeature = (typeof PREMIUM_OFFER_FEATURES)[number]
 
 // The tab's own storage: it survives the trip to the gateway and back in the
@@ -59,17 +68,20 @@ export const rememberPremiumReturn = (value: Omit<PremiumReturn, "outcome">) => 
 
 /**
  * On the page of premium, once the gateway decided: keeps the outcome for the
- * page the user came from and says where that is. Null when the payment did
- * not start from an offer (the page of premium itself, a card change).
+ * page the user came from and says where that is and what they wanted there.
+ * Null when the payment did not start from an offer (the page of premium
+ * itself, a card change).
  */
-export const settlePremiumReturn = (outcome: CheckoutOutcome | null): string | null => {
+export const settlePremiumReturn = (
+  outcome: CheckoutOutcome | null,
+): Pick<PremiumReturn, "path" | "feature"> | null => {
   const value = read()
   if (!value || !outcome) {
     write(null)
     return null
   }
   write({ ...value, outcome })
-  return value.path
+  return { path: value.path, feature: value.feature }
 }
 
 /**

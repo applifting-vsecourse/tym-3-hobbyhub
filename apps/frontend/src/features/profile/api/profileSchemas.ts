@@ -41,6 +41,8 @@ export const profileSchema = z.object({
   image: z.string().nullable(),
   /** The chosen cover id; null = the default of the first sport. */
   cover: z.string().nullable(),
+  /** The gold cover that comes back once premium is renewed. */
+  waitingCover: z.string().nullable().optional(),
   gender: genderSchema.nullable(),
   /** Only the year, never the full date. */
   birthYear: z.number().int().nullable(),

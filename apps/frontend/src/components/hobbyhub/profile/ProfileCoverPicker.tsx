@@ -1,9 +1,11 @@
-import { useId, useRef, useState } from "react"
-import { Pencil, Upload } from "lucide-react"
+import { useId, useState } from "react"
+import { Pencil } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
-import { ProfileCover } from "@/components/hobbyhub/profile/ProfileCover"
+import { CoverPreview } from "@/components/hobbyhub/profile/ProfileCoverPicker/CoverPreview"
 import { CoverTile } from "@/components/hobbyhub/profile/ProfileCoverPicker/CoverTile"
+import { CoverUpload } from "@/components/hobbyhub/profile/ProfileCoverPicker/CoverUpload"
+import { GoldCovers } from "@/components/hobbyhub/profile/ProfileCoverPicker/GoldCovers"
 import {
   COVER_IDS,
   COVERS,
@@ -14,11 +16,6 @@ import {
 import { ResponsiveSheet } from "@/components/hobbyhub/ResponsiveSheet"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import { COVER_MAX_SIDE_PX, PhotoError, toWebpDataUrl, type PhotoProblem } from "@/lib/webpImage"
-
-/** What an uploaded cover may be: JPG, PNG or WebP of any size; it is shrunk to 2 MB. */
-const COVER_FILE_TYPES = ["image/jpeg", "image/png", "image/webp"] as const
-const COVER_FILE_MAX_BYTES = 20 * 1024 * 1024
 
 type ProfileCoverPickerProps = {
   /** The chosen cover: an id, the person's own picture as a data URL, or `null` for the default. */
@@ -45,6 +42,10 @@ type ProfileCoverPickerProps = {
    * the current choice; `undefined` draws the default as for any unknown value.
    */
   resolveSrc?: (value: string) => string | undefined
+  /** The gold covers of premium, for a profile only: to choose from, or to unlock. */
+  gold?: { isUnlocked: boolean; onUnlock: () => void }
+  /** Open from the start: back from unlocking the gold covers. */
+  isInitiallyOpen?: boolean
 }
 
 /**
@@ -61,6 +62,8 @@ export function ProfileCoverPicker({
   texts,
   isNoneBlank = false,
   resolveSrc,
+  gold,
+  isInitiallyOpen = false,
 }: ProfileCoverPickerProps) {
   const { t } = useTranslation()
   const label = {
@@ -70,62 +73,28 @@ export function ProfileCoverPicker({
     sheetDescription: texts?.sheetDescription ?? t("hobbyhub.profileCover.sheetDescription"),
     auto: texts?.auto ?? t("hobbyhub.profileCover.auto"),
   }
-  const isBlank = isNoneBlank && value === null
   // The current choice when it is a picture of its own: uploaded, or an older address.
   const ownSrc =
     value && !isCoverId(value)
       ? (resolveSrc?.(value) ?? (isOwnCover(value) ? value : undefined))
       : undefined
-  const preview = (previewClassName?: string) =>
-    ownSrc ? (
-      <img
-        src={ownSrc}
-        alt=""
-        className={cn("h-28 w-full rounded-xl bg-accent object-cover md:h-36", previewClassName)}
-      />
-    ) : isBlank ? (
-      <div
-        className={cn(
-          "flex h-28 w-full items-center justify-center rounded-xl bg-muted typo-small text-muted-foreground md:h-36",
-          previewClassName,
-        )}
-      >
-        {label.auto}
-      </div>
-    ) : (
-      <ProfileCover
-        cover={value}
-        firstActivityIcon={firstActivityIcon}
-        className={previewClassName}
-      />
-    )
+  const preview = (previewClassName?: string) => (
+    <CoverPreview
+      value={value}
+      firstActivityIcon={firstActivityIcon}
+      ownSrc={ownSrc}
+      blankLabel={isNoneBlank ? label.auto : undefined}
+      className={previewClassName}
+    />
+  )
   const labelId = useId()
-  const fileInputRef = useRef<HTMLInputElement>(null)
-  const [isOpen, setIsOpen] = useState(false)
-  const [isBusy, setIsBusy] = useState(false)
-  const [problem, setProblem] = useState<PhotoProblem | "type" | "size" | null>(null)
+  const [isOpen, setIsOpen] = useState(isInitiallyOpen)
   const defaultCover = defaultCoverId(firstActivityIcon)
   const chosenId = value && isCoverId(value) ? value : null
 
   const choose = (next: string | null) => {
     onChange(next)
-    setProblem(null)
     setIsOpen(false)
-  }
-
-  const chooseFile = async (file: File) => {
-    if (!(COVER_FILE_TYPES as readonly string[]).includes(file.type)) return setProblem("type")
-    if (file.size > COVER_FILE_MAX_BYTES) return setProblem("size")
-    const url = URL.createObjectURL(file)
-    setIsBusy(true)
-    try {
-      choose(await toWebpDataUrl(url, COVER_MAX_SIDE_PX))
-    } catch (error) {
-      setProblem(error instanceof PhotoError ? error.problem : "unreadable")
-    } finally {
-      setIsBusy(false)
-      URL.revokeObjectURL(url)
-    }
   }
 
   const sheet = (
@@ -161,28 +130,7 @@ export function ProfileCoverPicker({
       }
       title={label.sheetTitle}
       description={label.sheetDescription}
-      footer={
-        <div className="flex flex-col gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            className="max-md:h-11"
-            disabled={isBusy}
-            onClick={() => fileInputRef.current?.click()}
-          >
-            <Upload className="size-4" />
-            {t("hobbyhub.profileCover.upload")}
-          </Button>
-          {problem ? (
-            <p
-              role="alert"
-              className="typo-small text-destructive"
-            >
-              {t(`hobbyhub.profileCover.problem.${problem}`)}
-            </p>
-          ) : null}
-        </div>
-      }
+      footer={<CoverUpload onUpload={choose} />}
     >
       <ul className="grid grid-cols-2 gap-3 pb-2 md:grid-cols-3">
         {ownSrc && value ? (
@@ -214,20 +162,18 @@ export function ProfileCoverPicker({
           </li>
         ))}
       </ul>
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept={COVER_FILE_TYPES.join(",")}
-        className="sr-only"
-        tabIndex={-1}
-        aria-label={t("hobbyhub.profileCover.upload")}
-        onChange={(event) => {
-          const file = event.target.files?.[0]
-          if (file) void chooseFile(file)
-          // The same file can be chosen again after a refusal.
-          event.target.value = ""
-        }}
-      />
+      {gold ? (
+        <GoldCovers
+          value={value}
+          onSelect={choose}
+          isUnlocked={gold.isUnlocked}
+          onUnlock={() => {
+            // One sheet at a time: the offer opens in place of this one.
+            setIsOpen(false)
+            gold.onUnlock()
+          }}
+        />
+      ) : null}
     </ResponsiveSheet>
   )
 
