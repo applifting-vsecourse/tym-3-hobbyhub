@@ -1,8 +1,10 @@
-import { useEffect, useRef, type ReactNode } from "react"
+import { useRef, type ReactNode, type RefObject } from "react"
 import { Crown, XIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import { PremiumFigure } from "@/components/hobbyhub/ResponsiveSheet/PremiumFigure"
+import { useReturnFocus } from "@/components/hobbyhub/ResponsiveSheet/useReturnFocus"
+import { useSheetKeyboard } from "@/components/hobbyhub/ResponsiveSheet/useSheetKeyboard"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -24,7 +26,6 @@ import {
   DrawerTrigger,
 } from "@/components/ui/drawer"
 import { DESKTOP_QUERY, useMediaQuery } from "@/hooks/useMediaQuery"
-import { useVisibleViewport } from "@/hooks/useVisibleViewport"
 import { cn } from "@/lib/utils"
 
 /** What stays visible of the page above a phone drawer, so it still reads as a sheet. */
@@ -56,6 +57,11 @@ type ResponsiveSheetProps = {
    * of `description` and `headerAction`, and always has a close button.
    */
   premium?: { figure?: string; text?: string }
+  /**
+   * What gets the focus back when the sheet closes. Radix returns it only to
+   * `trigger`; a sheet opened from elsewhere drops it on the page.
+   */
+  returnFocusRef?: RefObject<HTMLElement | null>
   children?: ReactNode
 }
 
@@ -79,27 +85,14 @@ export function ResponsiveSheet({
   hasCloseButton = false,
   isFooterScrolling = false,
   premium,
+  returnFocusRef,
   children,
 }: ResponsiveSheetProps) {
   const { t } = useTranslation()
   const isDesktop = useMediaQuery(DESKTOP_QUERY)
   const bodyRef = useRef<HTMLDivElement>(null)
-  // vaul's own keyboard handling (`repositionInputs`) adds the keyboard's
-  // height on top of the panning iOS Safari already does, which pushes the
-  // drawer off the screen and its buttons out of reach. The drawer sits on top
-  // of what is visible instead, and never grows taller than that.
-  const visible = useVisibleViewport(isOpen && !isDesktop)
-  const keyboard = visible?.isKeyboardOpen ? visible : null
-
-  // Once the keyboard has opened, keep the field being typed into in view.
-  const keyboardHeight = keyboard?.height
-  useEffect(() => {
-    if (keyboardHeight === undefined) return
-    const focused = document.activeElement
-    if (focused instanceof HTMLElement && bodyRef.current?.contains(focused)) {
-      focused.scrollIntoView({ block: "nearest" })
-    }
-  }, [keyboardHeight])
+  const keyboard = useSheetKeyboard(isOpen && !isDesktop, bodyRef)
+  const returnFocus = useReturnFocus(returnFocusRef)
 
   const titleRow = (Title: typeof DialogTitle | typeof DrawerTitle, action = headerAction) => (
     <div className="flex items-center justify-between gap-3">
@@ -116,6 +109,7 @@ export function ResponsiveSheet({
       >
         {trigger ? <DialogTrigger asChild>{trigger}</DialogTrigger> : null}
         <DialogContent
+          onCloseAutoFocus={returnFocus}
           className={cn(
             "max-h-[85vh] sm:max-w-lg",
             premium &&
@@ -158,6 +152,7 @@ export function ResponsiveSheet({
     >
       {trigger ? <DrawerTrigger asChild>{trigger}</DrawerTrigger> : null}
       <DrawerContent
+        onCloseAutoFocus={returnFocus}
         // iOS draws its keyboard toolbars as see-through glass outside the
         // visible viewport: where the page reaches under them, the sheet's
         // colour carries on there instead of the page. A premium sheet's gold
