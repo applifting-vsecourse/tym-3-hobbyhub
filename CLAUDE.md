@@ -1,9 +1,10 @@
 # HobbyHub
 
-App for filling the missing players at sports and hobby events: pnpm monorepo with two apps.
+App for filling the missing players at sports and hobby events: pnpm monorepo with two apps and their E2E tests.
 
 - `apps/backend` — NestJS + Prisma + Postgres. Auth: BetterAuth (mounted at `/api/auth/*`, treat as a black box). API docs: Swagger at `/api/docs`.
 - `apps/frontend` — React + Vite + TanStack Router/Query, Tailwind + shadcn/ui, `ky` + `zod` API client. Feature folders under `src/features/`.
+- `apps/e2e` — Playwright tests of the main flows over both apps.
 
 The worked example is events: `Event` model → seed → repository → service → `GET`/`POST /api/events` (DTO-validated, organizer taken from the session) → zod schema → TanStack Query → list page + form (`src/features/event/`). Copy its pattern for new features.
 
@@ -14,6 +15,7 @@ The worked example is events: `Event` model → seed → repository → service 
 - `pnpm dev` — everything: env files, Postgres (Docker), migrate, seed, both dev servers
 - `pnpm check-all` — lint + type-check + tests + build (same as CI)
 - `pnpm backend test` / `pnpm frontend test:ci` — unit tests
+- `pnpm e2e test` — E2E tests on their own ports and temporary database; not part of `check-all` or PR CI
 - `pnpm backend prisma:migrations:run` — create/apply migrations after schema changes
 
 ## Migrations
@@ -69,6 +71,17 @@ A DTO is the HTTP contract of its own module. One that several modules use (`Act
 `src/shared/` is the one place besides `repositories/` that may touch Prisma, and only for a read several modules share that would otherwise make them depend on each other in a circle: `UserBlockVisibility` (who must not see whom) is the example. Anything else that queries goes in a repository.
 
 Who acts comes from the session (`@User()`), never from the request body: the organizer of an event, the user asking to join one.
+
+### E2E tests
+
+`apps/e2e` covers whole flows, not details: a rule or a state of one component belongs to a unit test. It runs daily over `main` ([ADR-0053](docs/adr/adr-0053.md)). A change of the UI should touch one layer:
+
+- `tests/` — the story and its business result, one file per area. A toast is not a result: check what another person sees, or the page after it loads again. No locators, no API calls (ESLint refuses them).
+- `pages/` — the only place with locators: role, label or text, never CSS, `data-testid` or a wait for time. When the UI has no name to grab, give it one in the frontend.
+- `data/` — `reference.ts` (what migrations put in), `accounts.ts` (people, one set per worker), `scenarios.ts` (events, groups, requests of one test, made through the API). `database.ts` only for what the API cannot do.
+- `fixtures/` — hands the above to a test and cleans up after it. `environment/` — servers, temporary database, simulated services.
+
+Names come from `unique()`, so tests can run in parallel. No retries: a flaky test is a bug to find.
 
 ### Folders follow topics
 

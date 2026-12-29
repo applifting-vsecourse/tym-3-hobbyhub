@@ -68,12 +68,29 @@ Every email — verification, password reset and each notification — is first 
 pnpm check-all                     # lint + type-check + tests + builds (what CI runs)
 pnpm backend test                  # backend unit tests (jest)
 pnpm frontend test:ci              # frontend component tests (vitest)
+pnpm e2e test                      # end-to-end tests (Playwright), see below
 pnpm backend prisma:migrations:run # create + apply a migration after schema changes
 scripts/rebase-migrations.sh       # move branch-only migrations after main's, then verify
 pnpm backend prisma:studio         # browse/edit the database
 pnpm backend seed                  # re-seed the database
 pnpm dev:down                      # stop the database container
 ```
+
+### End-to-end tests
+
+`apps/e2e` clicks through the main flows in Chromium, Firefox and WebKit against the real frontend, backend and database ([ADR-0053](docs/adr/adr-0053.md)).
+
+```shell
+pnpm e2e browsers:install          # once: the browsers Playwright drives
+pnpm e2e test                      # the whole suite
+pnpm e2e test tests/events.spec.ts --project=chromium
+pnpm e2e test:ui                   # step through the tests
+pnpm e2e report                    # HTML report of the last run, with traces of failures
+```
+
+It needs only the containers (`pnpm backend docker:up:wait`), not the dev servers: a run builds the app, serves it on ports 3150 and 4150 and makes its own temporary database, which it drops at the end. Your development database is never touched. Payments go through the mock gateway, e-mails to Mailpit, Mapbox is simulated.
+
+The suite does not run on pull requests. The [E2E workflow](.github/workflows/e2e.yml) runs it once a day over `main`, or by hand from the Actions tab; the report and the traces are artifacts of the run. When it fails, it opens an issue labelled "E2E selhání", and closes it once a run passes again.
 
 ## Merging to `main`
 
@@ -115,6 +132,7 @@ Two things worth knowing:
 ```
 apps/backend/   NestJS — src/modules (features), src/core, src/shared; prisma/ (schema, migrations)
 apps/frontend/  React — src/routes (pages), src/features (feature folders), src/components (UI kit)
+apps/e2e/       Playwright — tests, pages (page objects), fixtures, data, environment (servers, temporary database)
 ```
 
 Working conventions for AI-assisted development: [`CLAUDE.md`](CLAUDE.md). UI rules every screen must follow: [`DESIGN.md`](DESIGN.md).
