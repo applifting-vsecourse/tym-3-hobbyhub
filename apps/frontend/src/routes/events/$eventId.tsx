@@ -375,7 +375,7 @@ function EventDetailPage() {
               ) : undefined
             }
             premiumTeaser={premium.hasPromotionTeaser ? <PromotionTeaser /> : undefined}
-            gearAd={gearOffer ? <GearAd offer={gearOffer} /> : undefined}
+            gearAd={gearOffer ? <GearAd {...gearOffer} /> : undefined}
             organizerActions={
               organizerActions.isShown && user ? (
                 <OrganizerActions
@@ -531,7 +531,7 @@ function EventDetailPage() {
             onStepChange={setSheetStep}
             onChange={isLeavingForGood ? undefined : refreshAfterRequest}
             onLeft={isLeavingForGood ? () => void leaveForGood() : undefined}
-            gearPrompt={gearOffer ? <GearPrompt offer={gearOffer} /> : undefined}
+            gearPrompt={gearOffer ? <GearPrompt {...gearOffer} /> : undefined}
           />
         ) : null}
       </AppShell>

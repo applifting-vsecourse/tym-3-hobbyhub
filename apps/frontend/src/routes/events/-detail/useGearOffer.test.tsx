@@ -1,9 +1,10 @@
 import type { ReactNode } from "react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { renderHook, waitFor } from "@testing-library/react"
+import { act, renderHook, waitFor } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { useSession } from "@/features/auth/hooks/useSession"
+import { premiumKeys } from "@/features/premium/api/premiumKeys"
 
 import { useGearOffer } from "./useGearOffer"
 
@@ -46,8 +47,15 @@ const server = (status: number, body: unknown) => {
   return { fetchMock, answer: () => answer() }
 }
 
-const renderOffer = (icon: string | undefined) => {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+const newClient = () => new QueryClient({ defaultOptions: { queries: { retry: false } } })
+
+const setTab = (state: DocumentVisibilityState) =>
+  act(() => {
+    vi.spyOn(document, "visibilityState", "get").mockReturnValue(state)
+    document.dispatchEvent(new Event("visibilitychange", { bubbles: true }))
+  })
+
+const renderOffer = (icon: string | undefined, queryClient = newClient()) => {
   const seen: (string | null)[] = []
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
@@ -55,7 +63,7 @@ const renderOffer = (icon: string | undefined) => {
   const view = renderHook(
     () => {
       const offer = useGearOffer(icon)
-      seen.push(offer?.activity ?? null)
+      seen.push(offer && !offer.isConcealed ? offer.offer.activity : null)
       return offer
     },
     { wrapper },
@@ -65,6 +73,7 @@ const renderOffer = (icon: string | undefined) => {
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  vi.restoreAllMocks()
 })
 
 describe("useGearOffer", () => {
@@ -72,7 +81,7 @@ describe("useGearOffer", () => {
     const { fetchMock } = server(401, {})
     session({ isSignedIn: false })
 
-    expect(renderOffer("plavani").result.current?.activity).toBe("plavani")
+    expect(renderOffer("plavani").result.current?.offer.activity).toBe("plavani")
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
@@ -98,7 +107,7 @@ describe("useGearOffer", () => {
     await waitFor(() => expect(fetchMock).toHaveBeenCalled())
     expect(result.current).toBeNull()
     answer()
-    await waitFor(() => expect(result.current?.activity).toBe("plavani"))
+    await waitFor(() => expect(result.current?.offer.activity).toBe("plavani"))
   })
 
   it("never shows it to a member, not even while loading", async () => {
@@ -129,13 +138,73 @@ describe("useGearOffer", () => {
     const { result, queryClient } = renderOffer("plavani")
     await waitFor(() => expect(first.fetchMock).toHaveBeenCalled())
     first.answer()
-    await waitFor(() => expect(result.current?.activity).toBe("plavani"))
+    await waitFor(() => expect(result.current?.offer.activity).toBe("plavani"))
 
     const second = server(500, {})
     void queryClient.invalidateQueries()
     await waitFor(() => expect(second.fetchMock).toHaveBeenCalled())
     second.answer()
     await waitFor(() => expect(result.current).toBeNull())
+  })
+
+  it("does not trust an answer from before the page opened", async () => {
+    const { fetchMock, answer } = server(200, { ...SUBSCRIPTION, isPremium: true })
+    session({ isSignedIn: true })
+    const queryClient = newClient()
+    queryClient.setQueryData(premiumKeys.subscription(), SUBSCRIPTION)
+    const { seen } = renderOffer("plavani", queryClient)
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled())
+    answer()
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0))
+    expect(new Set(seen)).toEqual(new Set([null]))
+  })
+
+  const renderWithoutPremium = async () => {
+    const first = server(200, SUBSCRIPTION)
+    session({ isSignedIn: true })
+    const view = renderOffer("plavani")
+    await waitFor(() => expect(first.fetchMock).toHaveBeenCalled())
+    first.answer()
+    await waitFor(() => expect(view.result.current?.isConcealed).toBe(false))
+    view.seen.length = 0
+    return view
+  }
+
+  it("is not seen after coming back to the tab with premium bought elsewhere", async () => {
+    const { result, seen } = await renderWithoutPremium()
+
+    setTab("hidden")
+    const second = server(200, { ...SUBSCRIPTION, isPremium: true })
+    setTab("visible")
+    await waitFor(() => expect(second.fetchMock).toHaveBeenCalled())
+    expect(result.current?.isConcealed).toBe(true)
+    second.answer()
+    await waitFor(() => expect(result.current).toBeNull())
+    expect(new Set(seen)).toEqual(new Set([null]))
+  })
+
+  it("keeps its place until coming back is confirmed to change nothing", async () => {
+    const { result } = await renderWithoutPremium()
+
+    setTab("hidden")
+    const second = server(200, SUBSCRIPTION)
+    setTab("visible")
+    await waitFor(() => expect(second.fetchMock).toHaveBeenCalled())
+    expect(result.current).toMatchObject({ offer: { activity: "plavani" }, isConcealed: true })
+    second.answer()
+    await waitFor(() => expect(result.current?.isConcealed).toBe(false))
+  })
+
+  it("stays in sight during any other refetch", async () => {
+    const { seen, queryClient } = await renderWithoutPremium()
+
+    const second = server(200, SUBSCRIPTION)
+    void queryClient.invalidateQueries()
+    await waitFor(() => expect(second.fetchMock).toHaveBeenCalled())
+    second.answer()
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0))
+    expect(seen).not.toContain(null)
   })
 
   it("has none for an activity without an offer or a page still loading", () => {

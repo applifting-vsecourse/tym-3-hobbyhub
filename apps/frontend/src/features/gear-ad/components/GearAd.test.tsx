@@ -39,6 +39,17 @@ describe("GearAd", () => {
     ).toBeInTheDocument()
   })
 
+  it("keeps its place out of sight while concealed", () => {
+    render(
+      <GearAd
+        offer={offerOf("plavani")}
+        isConcealed
+      />,
+    )
+
+    expect(screen.getByRole("region", { name: "Výbava na plavání" })).toHaveClass("opacity-0")
+  })
+
   it("follows the activity", () => {
     render(<GearAd offer={offerOf("fotbal")} />)
 

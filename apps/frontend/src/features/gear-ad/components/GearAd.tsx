@@ -2,12 +2,21 @@ import { useId } from "react"
 import { ExternalLink } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
+import { cn } from "@/lib/utils"
+
 import { GearAdHeading } from "@/features/gear-ad/components/GearAdHeading"
 import { ShopLink } from "@/features/gear-ad/components/ShopLink"
+import { CONCEALED } from "@/features/gear-ad/lib/concealed"
 import type { GearOffer } from "@/features/gear-ad/lib/gearOffers"
 
 /** The ad on the event detail: three pieces of gear and the whole category. */
-export function GearAd({ offer }: { offer: GearOffer }) {
+export function GearAd({
+  offer,
+  isConcealed = false,
+}: {
+  offer: GearOffer
+  isConcealed?: boolean
+}) {
   const { t } = useTranslation()
   const headingId = useId()
   const activity = t(`gearAd.activity.${offer.activity}`)
@@ -15,7 +24,10 @@ export function GearAd({ offer }: { offer: GearOffer }) {
   return (
     <section
       aria-labelledby={headingId}
-      className="flex flex-col gap-3 border-t border-border pt-6 lg:border-t-0 lg:pt-4"
+      className={cn(
+        "flex flex-col gap-3 border-t border-border pt-6 lg:border-t-0 lg:pt-4",
+        isConcealed && CONCEALED,
+      )}
     >
       <GearAdHeading
         id={headingId}

@@ -1,19 +1,31 @@
 import { useId } from "react"
 import { useTranslation } from "react-i18next"
 
+import { cn } from "@/lib/utils"
+
 import { GearAdHeading } from "@/features/gear-ad/components/GearAdHeading"
 import { ShopLink } from "@/features/gear-ad/components/ShopLink"
+import { CONCEALED } from "@/features/gear-ad/lib/concealed"
 import type { GearOffer } from "@/features/gear-ad/lib/gearOffers"
 
 /** The short ad in the confirmation of a request or a seat: pictures and one link. */
-export function GearPrompt({ offer }: { offer: GearOffer }) {
+export function GearPrompt({
+  offer,
+  isConcealed = false,
+}: {
+  offer: GearOffer
+  isConcealed?: boolean
+}) {
   const { t } = useTranslation()
   const headingId = useId()
 
   return (
     <section
       aria-labelledby={headingId}
-      className="flex w-full flex-col gap-2 border-t border-border pt-4 text-left"
+      className={cn(
+        "flex w-full flex-col gap-2 border-t border-border pt-4 text-left",
+        isConcealed && CONCEALED,
+      )}
     >
       <GearAdHeading
         id={headingId}

@@ -116,7 +116,7 @@ The landing page has its own look, in `components/hobbyhub/landing/`. None of it
 
 - **The one ad is gear for the activity of an event** (`features/gear-ad/`): `GearAd` on the event detail, under the roster card in the right column and under the practical facts on a phone, and `GearPrompt` in the confirmation of a request or a seat. Nowhere else.
 - It always carries the "Ukázka reklamy" badge and the note that HobbyHub is not a partner of the shop. It has no card, border or shadow of its own and no filled button: its links are quiet, so it never competes with the screen's primary action.
-- Someone with HobbyHub Premium never sees it, not even for a moment while the page loads. An activity without an offer leaves no heading and no empty space.
+- Someone with HobbyHub Premium never sees it, not even for a moment while the page loads. When someone without it comes back to the tab, the ad keeps its place but is not seen until that is confirmed again, so nothing on the page moves. An activity without an offer leaves no heading and no empty space.
 
 ## Buttons and loaders
 
