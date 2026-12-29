@@ -35,9 +35,9 @@ export function WriteMessageButton({
     </>
   )
   const look = {
-    variant: isIcon ? ("ghost" as const) : ("default" as const),
+    variant: isIcon ? ("outline" as const) : ("default" as const),
     size: isIcon ? ("icon" as const) : ("default" as const),
-    className: isIcon ? "relative" : "w-full md:w-fit",
+    className: isIcon ? "relative md:size-9" : "w-full md:w-fit",
   }
 
   if (isDesktop) {
