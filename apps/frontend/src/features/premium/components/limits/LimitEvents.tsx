@@ -6,8 +6,11 @@ import { PremiumLimitRow } from "@/components/hobbyhub/premium/PremiumLimitRow"
 
 import { limitEventTime, type LimitEvent } from "@/features/premium/lib/limitEvent"
 
-/** Someone whose premium ended may have many; the window has to fit a phone. */
-const SHOWN_MAX = 3
+/**
+ * Lines of the list. Someone whose premium ended may have many events: the last
+ * line then says how many more, so the window fits a phone with the price in sight.
+ */
+const LINES_MAX = 3
 
 type LimitEventsProps = {
   icon: LucideIcon
@@ -20,11 +23,12 @@ type LimitEventsProps = {
 /** The person's own events in the window of a limit, so they see what fills it. */
 export function LimitEvents({ icon, events, children }: LimitEventsProps) {
   const { t, i18n } = useTranslation()
-  const moreCount = events.length - SHOWN_MAX
+  const shown = events.length > LINES_MAX ? events.slice(0, LINES_MAX - 1) : events
+  const moreCount = events.length - shown.length
 
   return (
     <ul className="flex flex-col gap-2">
-      {events.slice(0, SHOWN_MAX).map(({ id, title, startAt }) => (
+      {shown.map(({ id, title, startAt }) => (
         <PremiumLimitRow
           key={id}
           icon={icon}

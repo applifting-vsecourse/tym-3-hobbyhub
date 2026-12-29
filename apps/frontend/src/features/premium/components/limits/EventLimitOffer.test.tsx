@@ -58,7 +58,7 @@ describe("EventLimitOffer", () => {
 
     expect(screen.getByRole("dialog", { name: "Máte vypsaných 5 akcí" })).toBeInTheDocument()
     expect(screen.getByText(/najednou nejvýš 3\. Další vytvoříte/)).toBeInTheDocument()
-    expect(screen.getByText("a další 2 akce")).toBeInTheDocument()
-    expect(screen.queryByText("D")).not.toBeInTheDocument()
+    expect(screen.getByText("a další 3 akce")).toBeInTheDocument()
+    expect(screen.queryByText("C")).not.toBeInTheDocument()
   })
 })
