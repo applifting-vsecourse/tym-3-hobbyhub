@@ -83,6 +83,7 @@ function Page({
         approvalMode={approvalMode}
         step={step}
         onStepChange={setStep}
+        gearPrompt={<p>Reklama na výbavu</p>}
       />
     </>
   )
@@ -166,6 +167,19 @@ describe("ParticipationRequestSheet", () => {
       "href",
       "/events",
     )
+  })
+
+  it.each(["sent", "joined"] as const)("shows the ad for gear once it is %s", async (step) => {
+    await renderSheet(step)
+
+    expect(await screen.findByText("Reklama na výbavu")).toBeInTheDocument()
+  })
+
+  it("keeps the ad out of the form", async () => {
+    await renderSheet("form")
+
+    await messageField()
+    expect(screen.queryByText("Reklama na výbavu")).not.toBeInTheDocument()
   })
 
   it("sends a request without a message", async () => {

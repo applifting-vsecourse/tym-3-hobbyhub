@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
+import { useLastReturn } from "@/hooks/useLastReturn"
 import { goTo } from "@/lib/redirect"
 
 import { premiumKeys } from "@/features/premium/api/premiumKeys"
@@ -31,6 +32,22 @@ export function useIsPremium({ isEnabled = true }: { isEnabled?: boolean } = {})
  */
 export function useSubscription({ isEnabled = true }: { isEnabled?: boolean } = {}) {
   return useQuery({ ...subscriptionQueryOptions(), enabled: isEnabled }).data
+}
+
+/**
+ * Whether the signed-in user surely has no premium. Premium may be bought in
+ * another window or on another device, so an answer counts only when it was
+ * loaded since this page opened. "checking" is the time after the user came back
+ * to the tab, until the answer is confirmed: it was "sure" when they left. Any
+ * other refetch in the background changes nothing.
+ */
+export function useNoPremium({ isEnabled = true }: { isEnabled?: boolean } = {}):
+  "sure" | "checking" | "unknown" {
+  const query = useQuery({ ...subscriptionQueryOptions(), enabled: isEnabled })
+  const lastReturn = useLastReturn()
+
+  if (!query.isSuccess || !query.isFetchedAfterMount || query.data.isPremium) return "unknown"
+  return lastReturn !== null && query.dataUpdatedAt >= lastReturn ? "sure" : "checking"
 }
 
 /**
