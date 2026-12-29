@@ -1548,6 +1548,7 @@
       "requests": "Nothing here yet. Friend requests people send you will show up here."
     },
     "list": {
+      "actionsLabel": "Friend options: {{name}}",
       "count_one": "{{count}} friend",
       "count_other": "{{count}} friends",
       "error": "Friends couldn't be loaded.",

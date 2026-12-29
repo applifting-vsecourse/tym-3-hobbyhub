@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react"
+import { useEffect, useRef, type ReactNode, type RefObject } from "react"
 import { Crown, XIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
@@ -56,6 +56,11 @@ type ResponsiveSheetProps = {
    * of `description` and `headerAction`, and always has a close button.
    */
   premium?: { figure?: string; text?: string }
+  /**
+   * What gets the focus back when the sheet closes. Radix returns it only to
+   * `trigger`; a sheet opened from elsewhere drops it on the page.
+   */
+  returnFocusRef?: RefObject<HTMLElement | null>
   children?: ReactNode
 }
 
@@ -79,6 +84,7 @@ export function ResponsiveSheet({
   hasCloseButton = false,
   isFooterScrolling = false,
   premium,
+  returnFocusRef,
   children,
 }: ResponsiveSheetProps) {
   const { t } = useTranslation()
@@ -101,6 +107,12 @@ export function ResponsiveSheet({
     }
   }, [keyboardHeight])
 
+  const returnFocus = (event: Event) => {
+    if (!returnFocusRef?.current) return
+    event.preventDefault()
+    returnFocusRef.current.focus()
+  }
+
   const titleRow = (Title: typeof DialogTitle | typeof DrawerTitle, action = headerAction) => (
     <div className="flex items-center justify-between gap-3">
       <Title>{title}</Title>
@@ -116,6 +128,7 @@ export function ResponsiveSheet({
       >
         {trigger ? <DialogTrigger asChild>{trigger}</DialogTrigger> : null}
         <DialogContent
+          onCloseAutoFocus={returnFocus}
           className={cn(
             "max-h-[85vh] sm:max-w-lg",
             premium &&
@@ -158,6 +171,7 @@ export function ResponsiveSheet({
     >
       {trigger ? <DrawerTrigger asChild>{trigger}</DrawerTrigger> : null}
       <DrawerContent
+        onCloseAutoFocus={returnFocus}
         // iOS draws its keyboard toolbars as see-through glass outside the
         // visible viewport: where the page reaches under them, the sheet's
         // colour carries on there instead of the page. A premium sheet's gold
