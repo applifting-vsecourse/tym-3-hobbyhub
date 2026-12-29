@@ -69,7 +69,9 @@ export function PremiumOfferSheet({
     <ResponsiveSheet
       isOpen={isOpen}
       onOpenChange={(isNextOpen) => {
-        if (isNextOpen) checkout.reset()
+        // Also on closing: someone who stayed because of unsaved changes gets
+        // the button back.
+        checkout.reset()
         onOpenChange(isNextOpen)
       }}
       title={title}

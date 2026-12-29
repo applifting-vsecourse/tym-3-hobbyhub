@@ -15,6 +15,7 @@ import { HeaderMenu } from "@/features/auth/components/HeaderMenu"
 import { useSession } from "@/features/auth/hooks/useSession"
 import { ChatHeaderLink } from "@/features/chat/components/ChatHeaderLink"
 import { NotificationBell } from "@/features/notification/components/NotificationBell"
+import { useIsPremium } from "@/features/premium/hooks/usePremium"
 
 type AppShellProps = {
   children: ReactNode
@@ -52,6 +53,7 @@ export function AppShell({
   const pathname = useLocation({ select: (location) => location.pathname })
   const active = navSectionForPath(pathname)
   const isSignedIn = user !== null
+  const isPremium = useIsPremium({ isEnabled: isSignedIn })
   const notifications = isSignedIn ? (
     <>
       {/* Messages: the header's icon on a phone, the floating button from `md`. */}
@@ -101,7 +103,12 @@ export function AppShell({
             />
           }
           notifications={notifications}
-          userMenu={<HeaderMenu signInLook="link" />}
+          userMenu={
+            <HeaderMenu
+              signInLook="link"
+              isPremium={isPremium}
+            />
+          }
         />
       ) : (
         <Header
@@ -123,7 +130,7 @@ export function AppShell({
             </Button>
           }
           notifications={notifications}
-          userMenu={<HeaderMenu />}
+          userMenu={<HeaderMenu isPremium={isPremium} />}
         />
       )}
       <main

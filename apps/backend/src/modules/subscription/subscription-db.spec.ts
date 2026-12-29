@@ -415,6 +415,38 @@ describeDb('subscriptions in the database', () => {
       await expect(premium.isPremium(userId, due)).resolves.toBe(true);
     });
 
+    it('finds the due ones while other accounts are being deleted', async () => {
+      const userId = await aUser();
+      await pay(userId, await pendingPayment(userId));
+      let isOver = false;
+      const comeAndGo = async (): Promise<void> => {
+        while (!isOver) {
+          const id = await aUser();
+          await prisma.subscription.create({
+            data: {
+              userId: id,
+              status: 'ACTIVE',
+              currentPeriodStart: now,
+              currentPeriodEnd: addMonth(now),
+            },
+          });
+          await prisma.user.delete({ where: { id } });
+        }
+      };
+      const others = Promise.all([comeAndGo(), comeAndGo(), comeAndGo()]);
+
+      try {
+        for (let round = 0; round < 100; round++) {
+          await expect(
+            repository.findRenewalCandidates(addMonth(now)),
+          ).resolves.toContainEqual(expect.objectContaining({ userId }));
+        }
+      } finally {
+        isOver = true;
+        await others;
+      }
+    });
+
     it('extends a paid renewal from the end of the period', async () => {
       const userId = await aUser();
       await pay(userId, await pendingPayment(userId));

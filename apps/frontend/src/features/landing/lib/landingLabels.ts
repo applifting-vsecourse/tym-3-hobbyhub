@@ -2,6 +2,7 @@ import type { TFunction } from "i18next"
 
 import { eventPhotoOf } from "@/components/hobbyhub/cards/eventPhotoSource"
 import { freeCount, missingCount } from "@/components/hobbyhub/seats/capacity"
+import { capitalized } from "@/lib/text"
 
 import type { LandingEvent } from "@/features/landing/api/landingSchemas"
 
@@ -12,10 +13,6 @@ const isSameDay = (a: Date, b: Date) =>
   a.getFullYear() === b.getFullYear() &&
   a.getMonth() === b.getMonth() &&
   a.getDate() === b.getDate()
-
-/** "čtvrtek" → "Čtvrtek": Czech writes days in lower case, a heading starts with a capital. */
-export const capitalized = (text: string, locale: string) =>
-  text.charAt(0).toLocaleUpperCase(locale) + text.slice(1)
 
 /** The day alone, short: "Dnes", "Zítra", then "čt 29. 10.". */
 export function landingDay(t: TFunction, startAt: Date, now: Date, locale: string): string {

@@ -25,6 +25,7 @@ import {
 import { Identity } from '@/shared/auth/domain/identity';
 import { Gender } from '@/shared/auth/registration/registration';
 import { apiError } from '@/shared/http/api-error';
+import { shownCover } from '@/shared/premium/premium-cover';
 import { PremiumStatus } from '@/shared/premium/premium-status';
 import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
 import {
@@ -108,7 +109,19 @@ export class PartnerService {
       limit: PARTNER_DECK_PAGE_SIZE,
     });
     const cards = await this.repository.loadCards(user.id, candidates);
-    return { settings, allowance, cards };
+    const premium = await this.premium.premiumAmong(
+      cards.map((card) => card.id),
+      now,
+    );
+    return {
+      settings,
+      allowance,
+      cards: cards.map((card) => ({
+        ...card,
+        cover: shownCover(card.cover, premium.has(card.id)),
+        isPremium: premium.has(card.id),
+      })),
+    };
   }
 
   /**

@@ -73,6 +73,8 @@ export const groupMemberSchema = z.object({
  */
 export const groupMemberListItemSchema = groupMemberSchema.extend({
   relation: z.enum(["none", "request_sent", "request_received", "friends"]),
+  /** ADR-0041: whether the member has premium, for the badge. */
+  isPremium: z.boolean().optional(),
 })
 
 // The applicant's own view of a request. GROUP_CANCELLED is a waiting

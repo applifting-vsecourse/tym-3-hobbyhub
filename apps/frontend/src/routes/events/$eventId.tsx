@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { createFileRoute, Link, useLocation, useNavigate } from "@tanstack/react-router"
+import { createFileRoute, useLocation, useNavigate } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 
 import { AppShell } from "@/app/AppShell"
@@ -19,13 +19,14 @@ import { useSession } from "@/features/auth/hooks/useSession"
 import { encodeRedirectUri } from "@/features/auth/lib/redirect"
 import { eventInterestKeys } from "@/features/event-interest/api/eventInterestKeys"
 import { eventInterestQueryOptions } from "@/features/event-interest/api/eventInterestQueryOptions"
-import { FreeSpotWatch } from "@/features/event-interest/components/FreeSpotWatch"
+import { EventHeadStart } from "@/features/event-interest/components/EventHeadStart"
 import { InterestAction } from "@/features/event-interest/components/InterestAction"
 import { useToggleEventInterest } from "@/features/event-interest/hooks/useToggleEventInterest"
 import { useToggleFreeSpotWatch } from "@/features/event-interest/hooks/useToggleFreeSpotWatch"
 import { EventCareBand } from "@/features/event-promotion/components/EventCareBand"
 import { PromoteEventAction } from "@/features/event-promotion/components/PromoteEventAction"
 import { PromotionCheckoutOutcome } from "@/features/event-promotion/components/PromotionCheckoutOutcome"
+import { useCountEventView } from "@/features/event-statistics/hooks/useCountEventView"
 import { TopEventAction } from "@/features/event-topping/components/TopEventAction"
 import { ToppingCheckoutOutcome } from "@/features/event-topping/components/ToppingCheckoutOutcome"
 import { eventDetailQueryOptions } from "@/features/event/api/eventDetailQueryOptions"
@@ -38,12 +39,10 @@ import { ShareEventAction } from "@/features/event/components/actions/ShareEvent
 import { EventApproximatePlace } from "@/features/event/components/detail/EventApproximatePlace"
 import { EventDetail } from "@/features/event/components/detail/EventDetail"
 import { EventPlace } from "@/features/event/components/detail/EventPlace"
-import { ParticipantInfo } from "@/features/event/components/detail/ParticipantInfo"
 import { SimilarEvents } from "@/features/event/components/detail/SimilarEvents"
 import { eventClock, eventDate, eventPlaceAndLevel } from "@/features/event/lib/eventLabels"
 import { myRequestQueryOptions } from "@/features/participation-request/api/myRequestQueryOptions"
 import { participationRequestKeys } from "@/features/participation-request/api/participationRequestKeys"
-import { JoinRequestAction } from "@/features/participation-request/components/JoinRequestAction"
 import { OrganizerPanel } from "@/features/participation-request/components/OrganizerPanel"
 import { OwnRequestPanel } from "@/features/participation-request/components/OwnRequestPanel"
 import {
@@ -68,6 +67,11 @@ import {
   type ToggleOffer,
 } from "./-detail/eventDetailRights"
 import { eventDetailSearchSchema } from "./-detail/eventDetailSearch"
+import { EventJoinAction } from "./-detail/EventJoinAction"
+import { EventParticipantInfo } from "./-detail/EventParticipantInfo"
+import { EventStatisticsSection } from "./-detail/EventStatisticsSection"
+import { FreeSpotWatchPanel } from "./-detail/FreeSpotWatchPanel"
+import { RepeatEventSection } from "./-detail/RepeatEventSection"
 import { useEventDetailReturn } from "./-detail/useEventDetailReturn"
 
 export const Route = createFileRoute("/events/$eventId")({
@@ -97,22 +101,6 @@ function interestActionOf(offer: ToggleOffer, from: string, onToggle: (isSaved: 
   )
 }
 
-// "Hlídat volné místo" as the rules offer it; a visitor is sent to sign in.
-function freeSpotWatchOf(
-  offer: ToggleOffer,
-  from: string,
-  onToggle: (isWatching: boolean) => void,
-) {
-  if (offer === null) return undefined
-  if (offer.kind === "signIn") return <FreeSpotWatch signInFrom={from} />
-  return (
-    <FreeSpotWatch
-      isWatching={offer.isOn}
-      onToggle={() => onToggle(!offer.isOn)}
-    />
-  )
-}
-
 // Public detail. A visitor is sent to sign up and brought back here;
 // a signed-in user asks to join right on the page.
 function EventDetailPage() {
@@ -135,6 +123,7 @@ function EventDetailPage() {
 
   const ownView = myRequestQuery.data ? ownSeatView(myRequestQuery.data) : null
   const event = eventQuery.data
+  useCountEventView({ eventId, invite, isShown: event !== undefined })
   const now = new Date()
   // Who may see and do what: the rules of the visibility matrix.
   const rights = eventDetailRights(
@@ -224,48 +213,18 @@ function EventDetailPage() {
   const interestAction = interestActionOf(interestOffer(interestViewer, now), from, (isSaved) =>
     toggleInterest.mutate(isSaved),
   )
-  const freeSpotWatch = freeSpotWatchOf(
-    freeSpotWatchOffer(interestViewer, now),
-    from,
-    (isWatching) => toggleWatch.mutate({ eventId, shouldWatch: isWatching }),
-  )
-  // Asking is not taking: with manual approval the seat comes only once the
-  // organizer says yes; with automatic approval the server takes it at once.
-  const joinLabel = t(
-    eventQuery.data?.approvalMode === "AUTOMATIC"
-      ? "events.detail.join"
-      : "events.detail.requestToJoin",
-  )
-  const joinAction = user ? (
-    <JoinRequestAction
-      label={joinLabel}
-      state={myRequestQuery.data}
-      isLoading={myRequestQuery.isPending}
+  const watchOffer = freeSpotWatchOffer(interestViewer, now)
+  const headStartUntil = interestQuery.data?.headStartUntil
+  const joinAction = (
+    <EventJoinAction
+      approvalMode={event?.approvalMode}
+      isSignedIn={user !== null}
+      isSessionPending={isSessionPending}
+      request={myRequestQuery.data}
+      isRequestLoading={myRequestQuery.isPending}
+      from={from}
       onRequest={() => setSheetStep("form")}
     />
-  ) : isSessionPending ? (
-    <Button disabled>{joinLabel}</Button>
-  ) : (
-    <>
-      <Button asChild>
-        <Link
-          to={ROUTES.signup}
-          search={{ from }}
-        >
-          {joinLabel}
-        </Link>
-      </Button>
-      <p className="text-center typo-small text-accent-foreground">
-        {t("events.detail.hasAccount")}{" "}
-        <Link
-          to={ROUTES.login}
-          search={{ from }}
-          className="font-medium underline underline-offset-4"
-        >
-          {t("events.detail.signIn")}
-        </Link>
-      </p>
-    </>
   )
 
   if (
@@ -340,7 +299,42 @@ function EventDetailPage() {
             // on its own once the event started.
             inviteLink={organizerActions.isShown ? undefined : inviteAction}
             interestAction={interestAction}
-            freeSpotWatch={freeSpotWatch}
+            freeSpotWatch={
+              watchOffer ? (
+                <FreeSpotWatchPanel
+                  offer={watchOffer}
+                  signInFrom={from}
+                  onToggle={(isWatching) =>
+                    toggleWatch.mutate({ eventId, shouldWatch: isWatching })
+                  }
+                />
+              ) : undefined
+            }
+            headStart={
+              headStartUntil ? (
+                <EventHeadStart
+                  until={headStartUntil}
+                  joinAction={joinAction}
+                />
+              ) : undefined
+            }
+            repeatAction={
+              premium.hasRepeat ? (
+                <RepeatEventSection
+                  eventId={eventId}
+                  hasPremium={hasPremium}
+                />
+              ) : undefined
+            }
+            statistics={
+              premium.hasStatistics && user ? (
+                <EventStatisticsSection
+                  eventId={eventId}
+                  userId={user.id}
+                  hasPremium={hasPremium}
+                />
+              ) : undefined
+            }
             isPromotedBadgeShown={!premium.isCareBandShown}
             careBand={
               // The main organizer sees what premium did for the event.
@@ -420,32 +414,12 @@ function EventDetailPage() {
               ) : null
             }
             participantInfo={
-              !hasInfoRight ? undefined : infoQuery.isPending ? (
-                <div className="flex justify-center py-4">
-                  <Loader
-                    variant="seats"
-                    label={t("events.detail.where.loading")}
-                  />
-                </div>
-              ) : infoQuery.isError ? (
-                <Alert variant="destructive">
-                  <AlertTitle>{t("events.detail.where.loadError")}</AlertTitle>
-                  <AlertDescription className="flex items-center justify-end gap-3">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => void infoQuery.refetch()}
-                    >
-                      {t("events.list.reload")}
-                    </Button>
-                  </AlertDescription>
-                </Alert>
-              ) : (
-                <ParticipantInfo
-                  info={infoQuery.data}
+              hasInfoRight ? (
+                <EventParticipantInfo
+                  query={infoQuery}
                   pin={pinOf(eventQuery.data)}
                 />
-              )
+              ) : undefined
             }
             // An address the organizer made public is for everyone; the
             // contacts still wait for a seat. A hidden one shows only its area

@@ -40,6 +40,11 @@ export const eventInterestStateSchema = z.object({
   isWatching: z.boolean(),
   /** Empty when they may start watching now. */
   watchViolations: z.array(watchRuleViolationSchema),
+  /**
+   * A seat freed up and the person, with premium, knows before the others:
+   * when those hear. Null without a head start.
+   */
+  headStartUntil: z.coerce.date().nullable().default(null),
 })
 
 export type EventInterestState = z.infer<typeof eventInterestStateSchema>

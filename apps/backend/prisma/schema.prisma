@@ -518,6 +518,8 @@ model Event {
   // ADR-0023: reports about this event, seen by the administration only.
   reports               Report[]
   reminders             EventReminder[]
+  freeSpotNotice        FreeSpotNotice?
+  dailyViews            EventDailyViews[]
   // The calls to rate it that went out.
   ratingPrompts         RatingPrompt[]
   // ADR-0030: who saved it to their "Zajímá mě" list; private to each.
@@ -689,6 +691,38 @@ model EventReminder {
 
   @@unique([eventId, kind, eventStartAt])
   @@map("event_reminder")
+}
+
+// People with premium hear about a freed seat first; this is the notice for
+// everyone else watching the event, waiting for the end of the head start.
+// The poller deletes the row to claim it, so a row lives for minutes only.
+model FreeSpotNotice {
+  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  // One per event: a seat freed again meanwhile starts the wait over.
+  eventId String @id
+
+  dueAt          DateTime
+  // Those who heard already and whoever freed the seat; not told again.
+  skippedUserIds String[]
+
+  @@index([dueAt])
+  @@map("free_spot_notice")
+}
+
+// How many times the detail of an event was opened on a day, for the
+// statistics of its main organizer (premium). Only the number: who opened it is
+// written down nowhere, so it can be neither shown nor asked for.
+model EventDailyViews {
+  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  eventId String
+
+  // The calendar day in Europe/Prague.
+  day   DateTime @db.Date
+  // At least 1, a CHECK in the migration; a day without a view has no row.
+  views Int
+
+  @@id([eventId, day])
+  @@map("event_daily_views")
 }
 
 // ADR-0027: which call to rate an event after it ended. FIRST two hours

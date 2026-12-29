@@ -43,6 +43,8 @@ export const receivedFriendRequestSchema = z.object({
     id: z.string(),
     name: z.string(),
     image: z.string().nullable(),
+    /** ADR-0041: whether the person has premium, for the badge. */
+    isPremium: z.boolean().optional(),
   }),
 })
 
@@ -69,6 +71,8 @@ export const friendSchema = z.object({
   name: z.string(),
   image: z.string().nullable(),
   friendsSince: z.coerce.date(),
+  /** ADR-0041: whether the person has premium, for the badge. */
+  isPremium: z.boolean().optional(),
 })
 
 export type Friend = z.infer<typeof friendSchema>

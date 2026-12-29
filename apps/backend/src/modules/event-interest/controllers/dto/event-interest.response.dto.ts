@@ -36,12 +36,22 @@ export class EventInterestStateResponseDto {
   })
   watchViolations!: WatchRuleViolation[];
 
+  @ApiProperty({
+    type: String,
+    format: 'date-time',
+    nullable: true,
+    description:
+      'A seat freed up and the signed-in user, with premium, knows before the others: when those hear; null without a head start',
+  })
+  headStartUntil!: Date | null;
+
   static fromDomain(state: EventInterestState): EventInterestStateResponseDto {
     return {
       isSaved: state.isSaved,
       violations: state.violations,
       isWatching: state.isWatching,
       watchViolations: state.watchViolations,
+      headStartUntil: state.headStartUntil,
     };
   }
 }

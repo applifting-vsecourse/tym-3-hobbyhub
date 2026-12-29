@@ -239,8 +239,14 @@ export class FriendshipService {
         RECEIVED_FRIEND_REQUESTS_PAGE_SIZE,
         await this.blockedWith(recipient.id),
       );
+    const premium = await this.premium.premiumAmong(
+      items.map((item) => item.sender.id),
+    );
     return {
-      items,
+      items: items.map((item) => ({
+        ...item,
+        sender: { ...item.sender, isPremium: premium.has(item.sender.id) },
+      })),
       total,
       nextOffset:
         items.length > 0 && offset + items.length < total
@@ -370,8 +376,14 @@ export class FriendshipService {
       FRIENDS_PAGE_SIZE,
       await this.blockedWith(user.id),
     );
+    const premium = await this.premium.premiumAmong(
+      items.map((friend) => friend.id),
+    );
     return {
-      items,
+      items: items.map((friend) => ({
+        ...friend,
+        isPremium: premium.has(friend.id),
+      })),
       total,
       nextOffset:
         items.length > 0 && offset + items.length < total

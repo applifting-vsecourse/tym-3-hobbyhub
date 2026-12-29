@@ -18,6 +18,14 @@ export type FoundUserRow = {
   image: string | null;
 };
 
+/** A friend as stored, before the premium badge is added. */
+export type StoredFriend = Omit<Friend, 'isPremium'>;
+
+/** A waiting request as stored, before its sender's premium badge is added. */
+export type StoredFriendRequest = Omit<ReceivedFriendRequest, 'sender'> & {
+  sender: Omit<ReceivedFriendRequest['sender'], 'isPremium'>;
+};
+
 /** What is stored between the viewer and one other person. */
 export type StoredRelation = {
   isFriend: boolean;
@@ -315,7 +323,7 @@ export class FriendshipRepository {
     offset: number,
     limit: number,
     excludedIds: readonly string[] = [],
-  ): Promise<{ items: ReceivedFriendRequest[]; total: number }> {
+  ): Promise<{ items: StoredFriendRequest[]; total: number }> {
     const where = receivedWhere(recipientId, excludedIds);
     const [rows, total] = await Promise.all([
       this.prisma.friendRequest.findMany({
@@ -428,10 +436,10 @@ export class FriendshipRepository {
     offset: number,
     limit: number,
     excludedIds: readonly string[] = [],
-  ): Promise<{ items: Friend[]; total: number }> {
+  ): Promise<{ items: StoredFriend[]; total: number }> {
     const from = friendsOf(userId, excludedIds);
     const [items, totalRows] = await Promise.all([
-      this.prisma.$queryRaw<Friend[]>`
+      this.prisma.$queryRaw<StoredFriend[]>`
         SELECT u."id", u."name", u."image", f."createdAt" AS "friendsSince"
         ${from}
         ORDER BY ${FRIEND_LIST_ORDER[sort]}

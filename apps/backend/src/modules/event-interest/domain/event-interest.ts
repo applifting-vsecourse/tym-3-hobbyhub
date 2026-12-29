@@ -100,6 +100,9 @@ export type EventInterestState = {
   violations: InterestRuleViolation[];
   isWatching: boolean;
   watchViolations: WatchRuleViolation[];
+  // A seat freed up and the person, with premium, knows before the others:
+  // when those hear. Null without a head start.
+  headStartUntil: Date | null;
 };
 
 // The row as the person's own state: saved, and maybe watched.

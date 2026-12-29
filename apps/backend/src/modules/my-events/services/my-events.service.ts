@@ -54,7 +54,7 @@ export class MyEventsService {
     const eventIds = facts.map((entry) => entry.eventId);
     // The rating rules decide who may still rate, not this overview.
     const [events, toRate] = await Promise.all([
-      this.eventsService.getListItemsByIds(eventIds),
+      this.eventsService.getListItemsByIds(eventIds, user),
       this.ratingsService.getEventsToRateOrganizer(user, eventIds, now),
     ]);
     const byId = new Map(events.map((event) => [event.id, event]));
@@ -118,6 +118,7 @@ export class MyEventsService {
     );
     const events = await this.eventsService.getListItemsByIds(
       rows.map((row) => row.eventId),
+      user,
     );
     const byId = new Map(events.map((event) => [event.id, event]));
     // Only a full event still ahead can be watched, so only those are

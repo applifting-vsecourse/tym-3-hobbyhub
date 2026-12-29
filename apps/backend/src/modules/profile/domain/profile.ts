@@ -47,7 +47,10 @@ export type Profile = {
   joinedAt: Date;
   bio: string | null;
   image: string | null;
+  // As everyone sees it: null in place of a gold cover without premium.
   cover: string | null;
+  // The gold cover that comes back with premium; null when none waits.
+  waitingCover: string | null;
   // Private: used for statistics and age checks, never shown to others.
   // Only the year of birth exists, never the full date.
   gender: Gender | null;

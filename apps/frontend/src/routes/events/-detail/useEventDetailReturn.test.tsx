@@ -9,6 +9,7 @@ import { render, waitFor } from "@testing-library/react"
 import { toast } from "sonner"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
+import { newEventSearchSchema } from "@/features/event/lib/eventsSearch"
 import {
   peekPremiumReturn,
   rememberPremiumReturn,
@@ -43,13 +44,22 @@ async function openDetail(address: string, { canOfferTopping = false } = {}) {
     validateSearch: eventDetailSearchSchema,
     component: DetailPage,
   })
+  const newEventRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/events/new",
+    validateSearch: newEventSearchSchema,
+  })
   const router = createRouter({
-    routeTree: rootRoute.addChildren([detailRoute]),
+    routeTree: rootRoute.addChildren([detailRoute, newEventRoute]),
     history: createMemoryHistory({ initialEntries: [address] }),
   })
   await router.load()
   render(<RouterProvider router={router} />)
-  return { result, search: () => router.state.location.search }
+  return {
+    result,
+    search: () => router.state.location.search,
+    pathname: () => router.state.location.pathname,
+  }
 }
 
 const payForPremium = (
@@ -141,6 +151,37 @@ describe("useEventDetailReturn", () => {
       expect(result.current).toMatchObject(opened)
       expect(toast.success).toHaveBeenCalledExactlyOnceWith(message, { id: "premium-return" })
       expect(peekPremiumReturn(PATH, feature)).toBeNull()
+    })
+
+    it.each([
+      ["statistics", "premium.offers.statistics.returned"],
+      ["watch", "premium.offers.watch.returned"],
+    ] as const)("says that %s is there, with nothing to open", async (feature, message) => {
+      payForPremium(feature, "SUCCEEDED")
+
+      const { result, pathname } = await openDetail(PATH)
+
+      expect(result.current).toMatchObject({ isPromotionOpen: false, isToppingOpen: false })
+      expect(toast.success).toHaveBeenCalledExactlyOnceWith(message, { id: "premium-return" })
+      expect(pathname()).toBe(PATH)
+    })
+
+    it("goes on to the form of the repeated event", async () => {
+      payForPremium("repeat", "SUCCEEDED")
+
+      const { pathname, search } = await openDetail(PATH)
+
+      await waitFor(() => expect(pathname()).toBe("/events/new"))
+      expect(search()).toEqual({ repeat: "e1" })
+    })
+
+    it("stays on the event when the payment for repeating it failed", async () => {
+      payForPremium("repeat", "FAILED")
+
+      const { pathname } = await openDetail(PATH)
+
+      expect(toast.error).toHaveBeenCalledOnce()
+      expect(pathname()).toBe(PATH)
     })
 
     it("opens nothing after a cancelled payment", async () => {
