@@ -17,6 +17,7 @@ import type {
   InterestedEvent,
   MyApplication,
 } from "@/features/event/api/myEventsSchemas"
+import { EventHostLine } from "@/features/event/components/EventHostLine"
 import { EventsLoadError } from "@/features/event/components/EventsLoadError"
 import type { ApplicationAction } from "@/features/event/components/my-events/applicationAction"
 import { ApplicationActionMenu } from "@/features/event/components/my-events/MyEventsOverview/ApplicationActionMenu"
@@ -28,13 +29,7 @@ import type { MyEventsTab } from "@/features/event/components/my-events/MyEvents
 import { MyEventsTabs } from "@/features/event/components/my-events/MyEventsOverview/MyEventsTabs"
 import { RateParticipantsMenu } from "@/features/event/components/my-events/MyEventsOverview/RateParticipantsMenu"
 import { NoMatchingEvents } from "@/features/event/components/NoMatchingEvents"
-import {
-  eventClock,
-  eventDate,
-  eventHostAndPrice,
-  eventMeta,
-  eventPrice,
-} from "@/features/event/lib/eventLabels"
+import { eventClock, eventDate, eventMeta, eventPrice } from "@/features/event/lib/eventLabels"
 
 /** Only while the event has not started: after that the server would refuse both. */
 export function applicationActionOf(
@@ -217,9 +212,7 @@ export function MyEventsOverview({
             activity={event.activity.icon}
             // Who runs it says nothing new on the person's own events.
             details={
-              application
-                ? eventHostAndPrice(t, event, i18n.language)
-                : eventPrice(t, event, i18n.language)
+              application ? <EventHostLine event={event} /> : eventPrice(t, event, i18n.language)
             }
             className="border-t-0"
             hasCornerMenu={menu !== null}

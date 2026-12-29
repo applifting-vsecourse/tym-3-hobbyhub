@@ -207,6 +207,15 @@ export class NotificationResponseDto {
   })
   premiumUntil!: string | null;
 
+  @ApiProperty({
+    type: String,
+    format: 'date-time',
+    nullable: true,
+    description:
+      'SPOT_AVAILABLE: when the others hear about the seat; null for those who had no head start',
+  })
+  othersToldAt!: string | null;
+
   static fromDomain(notification: Notification): NotificationResponseDto {
     const { reminder, startsAt, occupancy, prompt, deadline } =
       notification.payload;
@@ -230,6 +239,7 @@ export class NotificationResponseDto {
           : null,
       ratingPrompt: prompt && deadline ? { kind: prompt, deadline } : null,
       premiumUntil: notification.payload.premiumUntil ?? null,
+      othersToldAt: notification.payload.othersToldAt ?? null,
     };
   }
 }

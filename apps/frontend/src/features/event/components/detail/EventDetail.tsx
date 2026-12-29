@@ -74,6 +74,15 @@ type EventDetailProps = {
    */
   careBand?: ReactNode
   /**
+   * A freed seat the person knows about before the others (premium); under the
+   * time and the place, where the main organizer has `careBand`.
+   */
+  headStart?: ReactNode
+  /** Host the event again once it is over, for its main organizer; under the rating. */
+  repeatAction?: ReactNode
+  /** How much interest the event drew, for its main organizer only. */
+  statistics?: ReactNode
+  /**
    * The "Propagovaná akce" badge, for everyone who sees a promoted or topped
    * event; false for the main organizer, whom `careBand` tells.
    */
@@ -103,6 +112,9 @@ export function EventDetail({
   reportAction,
   ratingPrompt,
   careBand,
+  headStart,
+  repeatAction,
+  statistics,
   isPromotedBadgeShown = true,
   premiumTeaser,
   now = new Date(),
@@ -143,12 +155,14 @@ export function EventDetail({
             isHidden={isHidden}
           />
           {ratingPrompt}
+          {repeatAction}
         </div>
         <EventWhenWhere
           event={event}
           now={now}
         />
         {careBand}
+        {headStart}
       </header>
 
       {/* One column from `lg`; on a phone its two parts take their own places. */}
@@ -203,6 +217,7 @@ export function EventDetail({
           stats={event.stats}
           minParticipants={event.statsMinParticipants}
         />
+        {statistics}
 
         {reportAction ? <div className="border-t border-border pt-4">{reportAction}</div> : null}
       </div>

@@ -987,6 +987,36 @@
     },
     "willReach": "lidí pozveme na vaši akci"
   },
+  "eventStatistics": {
+    "approved_few": "dostali místo",
+    "approved_one": "dostal místo",
+    "approved_other": "dostalo místo",
+    "byDay": "Zobrazení po dnech",
+    "cancelled_few": "se odhlásili",
+    "cancelled_one": "se odhlásil",
+    "cancelled_other": "se odhlásilo",
+    "dayViews_few": "{{date}}: {{count}} zobrazení",
+    "dayViews_one": "{{date}}: {{count}} zobrazení",
+    "dayViews_other": "{{date}}: {{count}} zobrazení",
+    "loadError": "Statistiky se nepodařilo načíst.",
+    "loading": "Načítáme statistiky",
+    "locked": {
+      "approved": "dostalo místo",
+      "requested": "požádalo",
+      "text": "Kolik lidí si akci otevřelo, kolik jich požádalo a kolik jich dostalo místo.",
+      "unlock": "Odemknout statistiky",
+      "views": "zobrazení"
+    },
+    "noViews": "Akci si zatím nikdo další neotevřel.",
+    "onlyYou": "Jen pro vás",
+    "requested_few": "požádali",
+    "requested_one": "požádal",
+    "requested_other": "požádalo",
+    "title": "Statistiky akce",
+    "viewsSince_few": "zobrazení od {{date}}",
+    "viewsSince_one": "zobrazení od {{date}}",
+    "viewsSince_other": "zobrazení od {{date}}"
+  },
   "eventTopping": {
     "done": "Akce je topovaná.",
     "facts": {
@@ -1514,6 +1544,15 @@
       "open": "Udělat akci soukromou",
       "text": "uvidí ji jen lidé se zvacím odkazem",
       "title": "Soukromá akce"
+    },
+    "repeat": {
+      "action": "Zopakovat akci",
+      "blank": "Začít s prázdným formulářem",
+      "loadError": "Minulou akci se nepodařilo načíst. Zkuste to prosím znovu.",
+      "note": "{{time}} jako minule. Ostatní jsme vyplnili podle akce {{title}}.",
+      "otherDay": "Jiný den",
+      "text": "Založíte novou akci se stejným místem, časem i kapacitou.",
+      "title": "Kdy to zopakujete?"
     },
     "share": {
       "button": "Sdílet do chatu",
@@ -2118,7 +2157,8 @@
       "system": "Podle systému",
       "toggle": "Přepnout motiv"
     },
-    "userMenu": "Uživatelské menu"
+    "userMenu": "Uživatelské menu",
+    "userMenuPremium": "Uživatelské menu, máte HobbyHub Premium"
   },
   "hobbyhub": {
     "activities": {
@@ -2415,6 +2455,19 @@
     "profileCover": {
       "auto": "Podle prvního sportu",
       "change": "Změnit grafiku",
+      "gold": {
+        "locked": "S Premium",
+        "names": {
+          "premium-hvezdy": "Hvězdy",
+          "premium-koruna": "Koruna",
+          "premium-medaile": "Medaile",
+          "premium-ohnostroj": "Ohňostroj",
+          "premium-pohar": "Pohár",
+          "premium-vavrin": "Vavřín"
+        },
+        "title": "Zlaté obálky",
+        "unlock": "Odemknout zlaté obálky"
+      },
       "label": "Úvodní grafika",
       "names": {
         "badminton": "Badminton",
@@ -2516,6 +2569,11 @@
     }
   },
   "interest": {
+    "headStart": {
+      "minutes": "{{count}} min",
+      "text": "než dáme vědět ostatním",
+      "title": "Uvolnilo se místo a máte náskok"
+    },
     "removeError": "Akci se nepodařilo odebrat ze seznamu. Zkuste to prosím znovu.",
     "removed": "Odebráno ze seznamu",
     "save": "Zajímá mě",
@@ -2527,6 +2585,8 @@
       "nowFree": "Na akci se mezitím uvolnilo místo. Můžete se rovnou přihlásit.",
       "offText": "Akce je plná. Zapněte hlídání a dáme vám vědět, jakmile se uvolní místo.",
       "onText": "Jakmile se uvolní místo, pošleme vám upozornění. Místo vám nedržíme: dostane ho, kdo se přihlásí první.",
+      "premiumMore": "Zjistit víc",
+      "premiumNote": "S Premium se o volném místě dozvíte o 15 minut dřív.",
       "start": "Hlídat volné místo",
       "startError": "Hlídání se nepodařilo zapnout. Zkuste to prosím znovu.",
       "stopError": "Hlídání se nepodařilo vypnout. Zkuste to prosím znovu."
@@ -2893,6 +2953,7 @@
         "substitute": "Tvoje žádost o účast na akci {{title}} byla schválena. Akce je plná, jsi náhradník"
       },
       "SPOT_AVAILABLE": "Na akci {{title}} se uvolnilo místo",
+      "SPOT_AVAILABLE_FIRST": "Na akci {{title}} se uvolnilo místo. Víte to jako první. Ostatním dáme vědět v {{time}}.",
       "SUBSTITUTE_PROMOTED": "Uvolnilo se místo na akci {{title}} a je tvoje",
       "SUBSTITUTE_TOOK_SEAT": "Náhradník {{name}} dostal uvolněné místo na akci {{title}}",
       "other": "Novinka k {{title}}"
@@ -3363,11 +3424,16 @@
     },
     "back": "Zpět do nastavení",
     "benefits": {
-      "channels": "Pozvánka přijde e-mailem i do zvonečku.",
-      "partners": "Neomezené swipování v Najdi parťáka.",
-      "people": "Oslovíte až 50 lidí z okolí, kteří mají stejnou aktivitu mezi oblíbenými.",
-      "promotions": "Každý měsíc můžete propagovat 3 své akce.",
-      "title": "Co premium odemyká"
+      "headStart": "O volném místě na plné akci víte o 15 minut dřív než ostatní.",
+      "look": "6 zlatých obálek profilu a zlatý odznak u jména.",
+      "organizer": "Když akce pořádáte",
+      "partners": "Najdi parťáka bez denního limitu.",
+      "player": "Když hledáte, kde si zahrát",
+      "private": "Soukromé akce jen pro lidi s vaším odkazem.",
+      "promotions": "3 propagace měsíčně: pozvánka přijde až 50 lidem z okolí, e-mailem i do zvonečku.",
+      "repeat": "Povedenou akci zopakujete jedním kliknutím.",
+      "statistics": "Statistiky každé vaší akce.",
+      "toppings": "3 topování měsíčně, aby byla akce v seznamech první."
     },
     "cancelSheet": {
       "confirm": "Zrušit předplatné",
@@ -3430,6 +3496,52 @@
       "startFailed": "Platbu se nepodařilo zahájit. Zkuste to prosím znovu.",
       "terms": "Platí se kartou na měsíc dopředu a předplatné se samo obnovuje. Zrušit ho můžete kdykoli: premium vám zůstane do konce zaplaceného měsíce, peníze se nevracejí."
     },
+    "offers": {
+      "cover": {
+        "facts": {
+          "badge": "U fotky budete mít zlatý odznak Premium.",
+          "choose": "Na profil si dáte korunu, medaili, pohár, ohňostroj, hvězdy nebo vavřín.",
+          "kept": "Když Premium skončí, obálka na vás počká."
+        },
+        "figure": "6 obálek",
+        "returned": "Premium je aktivní. Vyberte si zlatou obálku.",
+        "text": "jen pro členy Premium",
+        "title": "Zlaté obálky"
+      },
+      "repeat": {
+        "facts": {
+          "change": "Před zveřejněním můžete cokoli změnit.",
+          "date": "Vy jen vyberete nový termín.",
+          "filled": "Místo, čas, kapacitu i popis vyplníme podle téhle akce."
+        },
+        "figure": "1 kliknutí",
+        "returned": "Premium je aktivní. Vyberte termín nové akce.",
+        "text": "a nová akce je skoro hotová",
+        "title": "Zopakovat akci"
+      },
+      "statistics": {
+        "facts": {
+          "days": "Počet zobrazení za každý den.",
+          "private": "Jen počty, nikdy jména. Vidíte je pouze vy.",
+          "requests": "Kolik lidí požádalo, dostalo místo a odhlásilo se."
+        },
+        "figure": "Den po dni",
+        "returned": "Premium je aktivní. Statistiky najdete u popisu akce.",
+        "text": "kolik lidí si vaši akci otevřelo",
+        "title": "Statistiky akce"
+      },
+      "watch": {
+        "facts": {
+          "first": "Upozorníme vás hned, jak se místo uvolní. Ostatní až za 15 minut.",
+          "near": "U akce, která začíná do 2 hodin, dáme vědět všem najednou.",
+          "where": "Upozornění přijde do aplikace i na e-mail."
+        },
+        "figure": "O 15 minut dřív",
+        "returned": "Premium je aktivní. O volném místě se dozvíte o 15 minut dřív.",
+        "text": "víte o volném místě než ostatní",
+        "title": "Hlídání volného místa"
+      }
+    },
     "outcome": {
       "cancelled": "Platbu jste zrušili, nic se nestrhlo.",
       "cardCancelled": "Změnu karty jste zrušili. Platíte dál původní kartou.",
@@ -3475,7 +3587,28 @@
       "renewalFailed": "Neobnoví se"
     },
     "title": "HobbyHub Premium",
-    "validUntil": "Platí do {{date}}"
+    "validUntil": "Platí do {{date}}",
+    "welcome": {
+      "continue": {
+        "cover": "Vybrat zlatou obálku",
+        "partner": "Pokračovat v Najdi parťáka",
+        "private": "Pokračovat k soukromé akci",
+        "promote": "Pokračovat k propagaci akce",
+        "repeat": "Pokračovat k nové akci",
+        "statistics": "Pokračovat ke statistikám akce",
+        "top": "Pokračovat k topování akce",
+        "watch": "Pokračovat k akci"
+      },
+      "facts": {
+        "headStart": "O volném místě víte o 15 minut dřív",
+        "promotions": "Každý měsíc pozvete lidi z okolí na 3 své akce",
+        "statistics": "U svých akcí vidíte statistiky",
+        "toppings": "3 akce měsíčně posunete v seznamech na první místo"
+      },
+      "start": "Začít používat Premium",
+      "title": "Vítejte mezi členy Premium",
+      "until": "Členství platí do {{date}}"
+    }
   },
   "profile": {
     "cancel": "Zrušit",
@@ -3586,7 +3719,8 @@
       "noBio": "Zatím nic o sobě.",
       "noBirthYear": "Rok narození jste zatím nezadali",
       "privateHint": "Tohle ostatní neuvidí.",
-      "privateTitle": "Jen pro vás"
+      "privateTitle": "Jen pro vás",
+      "waitingCover": "Zlatá obálka {{cover}} na vás čeká. Vrátí se, jakmile <premium>obnovíte Premium</premium>."
     }
   },
   "rating": {

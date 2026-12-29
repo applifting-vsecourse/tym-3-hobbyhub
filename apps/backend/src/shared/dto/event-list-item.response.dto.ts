@@ -105,6 +105,12 @@ export class EventListItemResponseDto {
   @ApiProperty()
   organizerName!: string;
 
+  @ApiPropertyOptional({
+    description:
+      'Whether the main organizer has premium, for the badge by their name. Only for a signed-in viewer; absent for a visitor',
+  })
+  isOrganizerPremium?: boolean;
+
   @ApiProperty({
     type: EventGroupResponseDto,
     nullable: true,
@@ -153,6 +159,9 @@ export class EventListItemResponseDto {
       maxParticipants: event.maxParticipants,
       takenCount: event.takenCount,
       organizerName: event.organizerName,
+      ...(event.isOrganizerPremium !== undefined && {
+        isOrganizerPremium: event.isOrganizerPremium,
+      }),
       group: event.group,
       contributionAmount: event.contributionAmount,
       isPromoted: event.isPromoted,
@@ -346,12 +355,6 @@ export class EventDetailResponseDto extends EventListItemResponseDto {
     },
   })
   friends?: EventFriend[];
-
-  @ApiPropertyOptional({
-    description:
-      'Whether the main organizer has premium, for the badge by their name. Only for a signed-in viewer; absent for a visitor',
-  })
-  isOrganizerPremium?: boolean;
 
   // The detail with my friends on it; a visitor gets no `friends` at all.
   static fromDomainWithFriends({

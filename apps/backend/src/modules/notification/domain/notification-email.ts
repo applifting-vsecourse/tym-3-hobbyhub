@@ -261,6 +261,8 @@ const eventDraft = (
       };
     // To the people watching the full event. No title and no count of
     // seats; whether one is still free is behind the button.
+    // Nothing about the head start either: a forwarded e-mail would tell who
+    // has premium. The bell and the detail say it.
     case 'SPOT_AVAILABLE':
       return {
         heading: 'Na akci, kterou hlídáš, se uvolnilo místo',

@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useState } from "react"
+import { useCallback } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { createFileRoute, useLocation } from "@tanstack/react-router"
+import { createFileRoute } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
-import { toast } from "sonner"
 import { z } from "zod"
 
 import { Seo } from "@/components/Seo"
@@ -13,11 +12,7 @@ import type { RenderSafety } from "@/features/partner/components/PartnerDeck"
 import { PartnerFinder } from "@/features/partner/components/PartnerFinder"
 import { PartnerOfferSheet } from "@/features/premium/components/PartnerOfferSheet"
 import { PremiumBenefits } from "@/features/premium/components/PremiumBenefits"
-import {
-  clearPremiumReturn,
-  hasPaid,
-  peekPremiumReturn,
-} from "@/features/premium/lib/premiumReturn"
+import { usePremiumReturn } from "@/features/premium/hooks/usePremiumReturn"
 import { profileQueryOptions } from "@/features/profile/api/profileQueryOptions"
 import { ReportAction } from "@/features/report/components/ReportAction"
 import { BlockUserAction } from "@/features/user-block/components/BlockUserAction"
@@ -59,21 +54,7 @@ function PartnersPage() {
     [t],
   )
   // Back from paying for premium at the limit; the deck loads anew.
-  const location = useLocation()
-  const [premiumReturn] = useState(() => peekPremiumReturn(location.href, "partner"))
-  useEffect(() => {
-    if (!premiumReturn) return
-    clearPremiumReturn()
-    // One toast however often the effect runs (StrictMode).
-    const id = "premium-return"
-    if (hasPaid(premiumReturn.outcome)) {
-      toast.success(t("partners.offer.returned"), { id })
-    } else if (premiumReturn.outcome === "CANCELLED") {
-      toast(t("premium.featureOffer.returned.cancelled"), { id })
-    } else {
-      toast.error(t("premium.featureOffer.returned.failed"), { id })
-    }
-  }, [premiumReturn, t])
+  usePremiumReturn("partner", t("partners.offer.returned"))
 
   return (
     <>

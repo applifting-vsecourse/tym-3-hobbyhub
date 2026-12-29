@@ -5,12 +5,14 @@ import {
   Event,
   EventDetail,
   EventFacts,
+  EventListItem,
   EventSeatFacts,
   GROUP_EVENTS_PAGE_SIZE,
   LandingEventSelection,
   UpdateEventData,
 } from '@/modules/event/domain/event';
 import { EventRepository } from '@/modules/event/repositories/event.repository';
+import { FreeSpotNoticeRepository } from '@/modules/event/repositories/free-spot-notice.repository';
 import { GroupsService } from '@/modules/group/services/groups.service';
 import { NotificationsService } from '@/modules/notification/services/notifications.service';
 import { Identity } from '@/shared/auth/domain/identity';
@@ -126,6 +128,7 @@ describe('EventsService', () => {
     notifications: MockProxy<NotificationsService>;
     groups: MockProxy<GroupsService>;
     premium: MockProxy<PremiumStatus>;
+    freeSpotNotices: MockProxy<FreeSpotNoticeRepository>;
     service: EventsService;
   } => {
     const repository = mock<EventRepository>();
@@ -147,11 +150,14 @@ describe('EventsService', () => {
     const groups = mock<GroupsService>();
     groups.getMemberRole.mockResolvedValue(null);
     const premium = mock<PremiumStatus>();
+    premium.premiumAmong.mockResolvedValue(new Set());
+    const freeSpotNotices = mock<FreeSpotNoticeRepository>();
     return {
       repository,
       notifications,
       groups,
       premium,
+      freeSpotNotices,
       service: new EventsService(
         repository,
         activities,
@@ -160,6 +166,7 @@ describe('EventsService', () => {
         groups,
         noBlocks(),
         premium,
+        freeSpotNotices,
       ),
     };
   };
@@ -300,6 +307,76 @@ describe('EventsService', () => {
       now,
       { limit: 20, offset: 0 },
       { activityIds: ['a1'], hiddenOrganizerIds: [] },
+    );
+  });
+
+  // ADR-0041: who has premium is for the signed-in only (visibility matrix).
+  describe('the premium badge of the organizer on event cards', () => {
+    const cards = [
+      { id: 'e1', organizerId: 'gold' },
+      { id: 'e2', organizerId: 'plain' },
+      { id: 'e3', organizerId: 'gold' },
+    ] as EventListItem[];
+    const asked = {
+      list: (
+        service: EventsService,
+        viewer?: Identity,
+      ): Promise<EventListItem[]> =>
+        service
+          .getUpcomingPublicEvents(
+            { limit: 20, offset: 0 },
+            { activityIds: [] },
+            new Date(),
+            viewer,
+          )
+          .then((page) => page.items),
+      picked: (
+        service: EventsService,
+        viewer?: Identity,
+      ): Promise<EventListItem[]> =>
+        service.getListItemsByIds(['e1', 'e2', 'e3'], viewer),
+    };
+    const withCards = (): ReturnType<typeof setup> => {
+      const context = setup();
+      context.repository.getUpcomingPublicEvents.mockResolvedValue({
+        items: cards,
+        total: 3,
+      });
+      context.repository.getListItemsByIds.mockResolvedValue(cards);
+      context.premium.premiumAmong.mockResolvedValue(new Set(['gold']));
+      return context;
+    };
+
+    it.each(['list', 'picked'] as const)(
+      'is on the %s cards for a signed-in viewer, in one query',
+      async (kind) => {
+        const { premium, service } = withCards();
+        const items = await asked[kind](service, { id: 'me' } as Identity);
+
+        expect(items.map((item) => item.isOrganizerPremium)).toEqual([
+          true,
+          false,
+          true,
+        ]);
+        expect(premium.premiumAmong).toHaveBeenCalledTimes(1);
+        expect(premium.premiumAmong).toHaveBeenCalledWith(
+          ['gold', 'plain'],
+          expect.any(Date),
+        );
+      },
+    );
+
+    it.each(['list', 'picked'] as const)(
+      'is not on the %s cards for a visitor, not even as "no"',
+      async (kind) => {
+        const { premium, service } = withCards();
+        const items = await asked[kind](service);
+
+        for (const item of items) {
+          expect(item).not.toHaveProperty('isOrganizerPremium');
+        }
+        expect(premium.premiumAmong).not.toHaveBeenCalled();
+      },
     );
   });
 
@@ -527,6 +604,7 @@ describe('EventsService', () => {
         mock<GroupsService>(),
         blocks,
         mock<PremiumStatus>(),
+        mock<FreeSpotNoticeRepository>(),
       );
 
       await expect(
@@ -698,6 +776,61 @@ describe('EventsService', () => {
       await expect(service.getVisibleEventSeatFacts('e1', 'u2')).resolves.toBe(
         seatFacts,
       );
+    });
+  });
+
+  // The opens of the detail counted for the statistics.
+  describe('isViewCounted', () => {
+    const now = new Date('2030-01-20T12:00:00Z');
+    const detail = {
+      visibility: 'PUBLIC',
+      status: 'PUBLISHED',
+      endAt: new Date('2030-01-20T14:00:00Z'),
+    } as EventDetail;
+    const opened = (
+      event: EventDetail | null = detail,
+    ): ReturnType<typeof organized> => {
+      const context = organized();
+      context.repository.getShowableEventById.mockResolvedValue(event);
+      return context;
+    };
+
+    it('counts a visitor and someone who does not organize the event', async () => {
+      const { service } = opened();
+
+      await expect(
+        service.isViewCounted('e1', undefined, undefined, now),
+      ).resolves.toBe(true);
+      await expect(
+        service.isViewCounted('e1', { id: 'u9' } as Identity, undefined, now),
+      ).resolves.toBe(true);
+    });
+
+    it.each(['u1', 'co'])('does not count the organizer %s', async (id) => {
+      const { service } = opened();
+
+      await expect(
+        service.isViewCounted('e1', { id } as Identity, undefined, now),
+      ).resolves.toBe(false);
+    });
+
+    it.each<[string, Partial<EventDetail>]>([
+      ['is over', { endAt: now }],
+      ['was cancelled', { status: 'CANCELLED' }],
+    ])('does not count once the event %s', async (_, change) => {
+      const { service } = opened({ ...detail, ...change });
+
+      await expect(
+        service.isViewCounted('e1', undefined, undefined, now),
+      ).resolves.toBe(false);
+    });
+
+    it('does not find an event the viewer may not see', async () => {
+      const { service } = opened(null);
+
+      await expect(
+        service.isViewCounted('e1', undefined, undefined, now),
+      ).rejects.toBeInstanceOf(NotFoundException);
     });
   });
 
@@ -1003,6 +1136,8 @@ describe('EventsService', () => {
       blocks.hiddenFor.mockImplementation((userId) =>
         Promise.resolve(userId === 'blocked' ? ['co-organizer'] : []),
       );
+      const premium = mock<PremiumStatus>();
+      premium.premiumAmong.mockResolvedValue(new Set());
       const service = new EventsService(
         repository,
         mock<ActivitiesService>(),
@@ -1010,7 +1145,8 @@ describe('EventsService', () => {
         notifications,
         mock<GroupsService>(),
         blocks,
-        mock<PremiumStatus>(),
+        premium,
+        mock<FreeSpotNoticeRepository>(),
       );
 
       await service.fillFreedSpots('e1', freed, null);
@@ -1035,6 +1171,144 @@ describe('EventsService', () => {
       expect(notifications.notifySpotAvailable).toHaveBeenCalledWith(
         expect.objectContaining({ watcherIds: ['member'] }),
       );
+    });
+
+    describe('with a head start for premium', () => {
+      const now = new Date(NOW);
+      const tomorrow = { ...full, startAt: new Date(NOW + 24 * 3600 * 1000) };
+      const withPremium = (
+        facts: EventFacts = tomorrow,
+      ): ReturnType<typeof setup> => {
+        const context = watching(['w1', 'gold', 'leaver'], facts);
+        context.premium.premiumAmong.mockResolvedValue(new Set(['gold']));
+        return context;
+      };
+
+      it('tells premium now and saves the notice for the others', async () => {
+        const { notifications, freeSpotNotices, service } = withPremium();
+
+        await service.fillFreedSpots('e1', freed, { id: 'leaver' }, now);
+
+        expect(notifications.notifySpotAvailable).toHaveBeenCalledTimes(1);
+        expect(notifications.notifySpotAvailable).toHaveBeenCalledWith(
+          expect.objectContaining({ watcherIds: ['gold'] }),
+        );
+        expect(freeSpotNotices.schedule).toHaveBeenCalledWith(
+          { eventId: 'e1', skippedUserIds: ['gold', 'leaver'] },
+          new Date(NOW + 15 * 60 * 1000),
+        );
+      });
+
+      it('tells everyone at once when the event starts within 2 hours', async () => {
+        const { notifications, freeSpotNotices, service } = withPremium({
+          ...full,
+          startAt: new Date(NOW + 2 * 3600 * 1000),
+        });
+
+        await service.fillFreedSpots('e1', freed, { id: 'leaver' }, now);
+
+        expect(notifications.notifySpotAvailable).toHaveBeenCalledWith(
+          expect.objectContaining({ watcherIds: ['w1', 'gold'] }),
+        );
+        expect(freeSpotNotices.schedule).not.toHaveBeenCalled();
+        // An older notice still waiting would tell them a second time.
+        expect(freeSpotNotices.cancel).toHaveBeenCalledWith('e1');
+      });
+
+      it('tells those with premium when the others hear', async () => {
+        const { notifications, service } = withPremium();
+
+        await service.fillFreedSpots('e1', freed, { id: 'leaver' }, now);
+
+        expect(notifications.notifySpotAvailable).toHaveBeenCalledWith(
+          expect.objectContaining({
+            watcherIds: ['gold'],
+            othersToldAt: new Date(NOW + 15 * 60 * 1000),
+          }),
+        );
+      });
+
+      // Else the missing time would say that nobody without premium watches.
+      it('says so also when nobody else watches', async () => {
+        const { premium, notifications, freeSpotNotices, service } =
+          withPremium();
+        premium.premiumAmong.mockResolvedValue(new Set(['w1', 'gold']));
+
+        await service.fillFreedSpots('e1', freed, { id: 'leaver' }, now);
+
+        const endsAt = new Date(NOW + 15 * 60 * 1000);
+        expect(notifications.notifySpotAvailable).toHaveBeenCalledWith(
+          expect.objectContaining({
+            watcherIds: ['w1', 'gold'],
+            othersToldAt: endsAt,
+          }),
+        );
+        expect(freeSpotNotices.schedule).toHaveBeenCalledWith(
+          { eventId: 'e1', skippedUserIds: ['w1', 'gold', 'leaver'] },
+          endsAt,
+        );
+      });
+
+      describe('getHeadStartUntil', () => {
+        const dueAt = new Date(NOW + 60 * 1000);
+        const waiting = { eventId: 'e1', skippedUserIds: ['gold'], dueAt };
+
+        it('says when the others hear to someone who heard first', async () => {
+          const { freeSpotNotices, service } = withPremium();
+          freeSpotNotices.getWaiting.mockResolvedValue(waiting);
+
+          await expect(
+            service.getHeadStartUntil('e1', 'gold', now),
+          ).resolves.toEqual(dueAt);
+        });
+
+        it.each<[string, string, typeof waiting | null, Date]>([
+          ['to someone without it', 'w1', waiting, now],
+          ['once the others heard', 'gold', null, now],
+          ['once it is over', 'gold', waiting, dueAt],
+        ])('says nothing %s', async (_, userId, notice, at) => {
+          const { freeSpotNotices, service } = withPremium();
+          freeSpotNotices.getWaiting.mockResolvedValue(notice);
+
+          await expect(
+            service.getHeadStartUntil('e1', userId, at),
+          ).resolves.toBeNull();
+        });
+      });
+
+      it('then tells the others, without those who heard already', async () => {
+        const { notifications, service } = withPremium();
+
+        await service.notifyWaitingWatchers(
+          { eventId: 'e1', skippedUserIds: ['gold', 'leaver'] },
+          now,
+        );
+
+        expect(notifications.notifySpotAvailable).toHaveBeenCalledWith({
+          event: tomorrow,
+          watcherIds: ['w1'],
+          freedBy: null,
+        });
+      });
+
+      it.each<[string, Partial<EventFacts>]>([
+        ['was taken meanwhile', { freeSpots: 0 }],
+        ['belongs to a waiting substitute', { substituteCount: 1 }],
+        ['is on a cancelled event', { status: 'CANCELLED' }],
+        ['is on an event that has started', { startAt: new Date(NOW - 1) }],
+      ])('tells the others nothing when the seat %s', async (_, change) => {
+        const { notifications, service } = withPremium({
+          ...tomorrow,
+          ...change,
+        });
+
+        await service.notifyWaitingWatchers(
+          { eventId: 'e1', skippedUserIds: ['gold'] },
+          now,
+        );
+
+        expect(notifications.notifySpotAvailable).not.toHaveBeenCalled();
+      });
     });
 
     // ADR-0015: the change is saved; a missing notification is the worst case.

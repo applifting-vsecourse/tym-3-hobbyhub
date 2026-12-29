@@ -4,10 +4,11 @@ import { useTranslation } from "react-i18next"
 import { ROUTES } from "@/app/routes"
 import { HostInvitation } from "@/components/hobbyhub/landing/HostInvitation"
 import { Button } from "@/components/ui/button"
+import { capitalized } from "@/lib/text"
 import { cn } from "@/lib/utils"
 
 import type { LandingDay } from "@/features/landing/api/landingSchemas"
-import { capitalized, landingDate } from "@/features/landing/lib/landingLabels"
+import { landingDate } from "@/features/landing/lib/landingLabels"
 import { dateOfDay, type DayName } from "@/features/landing/lib/landingWeek"
 
 type HostDayProps = {

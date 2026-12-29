@@ -71,6 +71,7 @@ describe('EventInterestsService', () => {
         violations: [],
         isWatching: false,
         watchViolations: [],
+        headStartUntil: null,
       });
       expect(events.getVisibleEventSeatFacts).toHaveBeenCalledWith('e1', 'u1');
       expect(repository.save).toHaveBeenCalledWith('u1', 'e1');
@@ -146,9 +147,58 @@ describe('EventInterestsService', () => {
         violations: ['EVENT_FINISHED'],
         isWatching: true,
         watchViolations: ['EVENT_FINISHED'],
+        headStartUntil: null,
       });
       expect(repository.getRow).toHaveBeenCalledWith('u1', 'e1');
       expect(requests.getJoinViolations).toHaveBeenCalledWith(user, 'e1', now);
+    });
+
+    describe('the head start on a freed seat', () => {
+      const until = new Date('2030-01-01T12:12:00Z');
+
+      beforeEach(() => {
+        events.getVisibleEventSeatFacts.mockResolvedValue(
+          facts({ freeSpots: 1 }),
+        );
+        events.getHeadStartUntil.mockResolvedValue(until);
+        requests.getJoinViolations.mockResolvedValue(joining([]));
+      });
+
+      it('says when the others hear to someone who heard first', async () => {
+        repository.getRow.mockResolvedValue({
+          isSaved: true,
+          isWatching: true,
+        });
+
+        await expect(service.getState(user, 'e1', now)).resolves.toMatchObject({
+          headStartUntil: until,
+        });
+        expect(events.getHeadStartUntil).toHaveBeenCalledWith('e1', 'u1', now);
+      });
+
+      it('says nothing to someone who does not watch the event', async () => {
+        repository.getRow.mockResolvedValue({
+          isSaved: true,
+          isWatching: false,
+        });
+
+        await expect(service.getState(user, 'e1', now)).resolves.toMatchObject({
+          headStartUntil: null,
+        });
+        expect(events.getHeadStartUntil).not.toHaveBeenCalled();
+      });
+
+      it('says nothing once the seat is taken again', async () => {
+        repository.getRow.mockResolvedValue({
+          isSaved: true,
+          isWatching: true,
+        });
+        requests.getJoinViolations.mockResolvedValue(joining(['EVENT_FULL']));
+
+        await expect(service.getState(user, 'e1', now)).resolves.toMatchObject({
+          headStartUntil: null,
+        });
+      });
     });
 
     it('does not find an event the user may not see', async () => {
@@ -171,6 +221,7 @@ describe('EventInterestsService', () => {
         violations: [],
         isWatching: true,
         watchViolations: [],
+        headStartUntil: null,
       });
       expect(repository.watch).toHaveBeenCalledWith('u1', 'e1');
     });

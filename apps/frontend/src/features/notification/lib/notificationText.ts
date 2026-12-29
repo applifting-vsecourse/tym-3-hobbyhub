@@ -131,8 +131,16 @@ export function notificationText(
     case "PARTICIPANT_CANCELLED":
       return t("notifications.text.PARTICIPANT_CANCELLED", { name, title })
     // Nobody named; who left is none of the watcher's business.
-    case "SPOT_AVAILABLE":
-      return t("notifications.text.SPOT_AVAILABLE", { title })
+    case "SPOT_AVAILABLE": {
+      // The head start of premium, while it lasts; later the others know too.
+      const { othersToldAt } = notification
+      return othersToldAt && othersToldAt > now
+        ? t("notifications.text.SPOT_AVAILABLE_FIRST", {
+            title,
+            time: new Intl.DateTimeFormat(locale, { timeStyle: "short" }).format(othersToldAt),
+          })
+        : t("notifications.text.SPOT_AVAILABLE", { title })
+    }
     // Says it is paid for, as the visibility matrix asks.
     case "EVENT_PROMOTED":
       return t("notifications.text.EVENT_PROMOTED", { title })

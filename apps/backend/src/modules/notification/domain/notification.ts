@@ -173,6 +173,9 @@ export type NotificationPayload = {
   // end of the paid period, an ISO date, for the bell only (ADR-0042). Never
   // the amount nor the card.
   premiumUntil?: string;
+  // SPOT_AVAILABLE, to people with premium who heard first: when the others
+  // hear, an ISO date.
+  othersToldAt?: string;
 };
 
 // ADR-0042: what happened to the recipient's own premium.

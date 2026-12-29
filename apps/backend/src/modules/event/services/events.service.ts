@@ -46,7 +46,12 @@ import {
   UpdateEventData,
   ViewerEventState,
 } from '@/modules/event/domain/event';
+import {
+  freeSpotAudience,
+  WaitingFreeSpotNotice,
+} from '@/modules/event/domain/free-spot-notice';
 import { EventRepository } from '@/modules/event/repositories/event.repository';
+import { FreeSpotNoticeRepository } from '@/modules/event/repositories/free-spot-notice.repository';
 import { GroupsService } from '@/modules/group/services/groups.service';
 import { eventChangesOf } from '@/modules/notification/domain/notification';
 import { NotificationsService } from '@/modules/notification/services/notifications.service';
@@ -147,13 +152,38 @@ export class EventsService {
     private readonly groupsService: GroupsService,
     private readonly blocks: UserBlockVisibility,
     private readonly premium: PremiumStatus,
+    private readonly freeSpotNotices: FreeSpotNoticeRepository,
   ) {}
 
-  // The cards of events another module already picked.
-  getListItemsByIds(ids: string[]): Promise<EventListItem[]> {
-    return ids.length === 0
-      ? Promise.resolve([])
-      : this.eventRepository.getListItemsByIds(ids);
+  // The cards of events another module already picked, with the badge of
+  // their organizers when the viewer is signed in.
+  async getListItemsByIds(
+    ids: string[],
+    viewer?: Pick<Identity, 'id'>,
+  ): Promise<EventListItem[]> {
+    if (ids.length === 0) return [];
+    return this.withOrganizerBadge(
+      await this.eventRepository.getListItemsByIds(ids),
+      viewer,
+    );
+  }
+
+  // ADR-0041: who has premium is for the signed-in only, so a visitor's cards
+  // do not carry the field at all. One query for the whole page.
+  private async withOrganizerBadge(
+    items: EventListItem[],
+    viewer: Pick<Identity, 'id'> | undefined,
+    now: Date = new Date(),
+  ): Promise<EventListItem[]> {
+    if (!viewer || items.length === 0) return items;
+    const premium = await this.premium.premiumAmong(
+      [...new Set(items.map((item) => item.organizerId))],
+      now,
+    );
+    return items.map((item) => ({
+      ...item,
+      isOrganizerPremium: premium.has(item.organizerId),
+    }));
   }
 
   // A page of what the person organizes, what is still ahead
@@ -424,13 +454,12 @@ export class EventsService {
   // a seat cancelled by a block or a deleted account, an event back from
   // hiding). ADR-0051: the free seats go to the first substitutes, who
   // hear so, and the organizers with them. When a seat is still free after
-  // that and the event was full before the change, everyone watching it hears
-  // so, all at once: only while it is published, not hidden and has not
-  // started, and only those who may still see it and have no seat. Whoever
-  // freed the seat is not told, and nobody is named: the notification has no
-  // actor. Never throws: the change is saved, the worst case is a seat a
-  // substitute gets with the next change, or a missing notification
-  // (ADR-0015).
+  // that and the event was full before the change, the people watching it hear
+  // so: those with premium now, the others after the head start
+  // (`freeSpotAudience`). Whoever freed the seat is not told, and nobody is
+  // named: the notification has no actor. Never throws: the change is saved,
+  // the worst case is a seat a substitute gets with the next change, or a
+  // missing notification (ADR-0015).
   async fillFreedSpots(
     eventId: string,
     // Null: seats may have freed without being counted (an account deleted,
@@ -446,11 +475,11 @@ export class EventsService {
         eventId,
         now,
       );
-      const facts = await this.eventRepository.getEventFacts(eventId);
-      if (!facts) return;
       if (promotion.promotedIds.length > 0) {
+        const event = await this.eventRepository.getEventFacts(eventId);
+        if (!event) return;
         await this.notificationsService.notifySubstitutesPromoted({
-          event: facts,
+          event,
           substituteIds: promotion.promotedIds,
         });
       }
@@ -459,28 +488,41 @@ export class EventsService {
         !spotBecameFree({
           freeSpotsBefore: change.freeSpotsBefore,
           freeSpotsAfter: promotion.freeSpots,
-        }) ||
-        !promotesSubstitutes(facts, now)
+        })
       ) {
         return;
       }
-      const candidateIds = (
-        await this.eventRepository.getFreeSpotWatcherIds(eventId)
-      ).filter(
-        (watcherId) =>
-          watcherId !== freedBy?.id && !isOrganizerOf(facts, watcherId),
+      const watched = await this.freeSpotWatchers(
+        eventId,
+        freedBy ? [freedBy.id] : [],
+        now,
       );
-      const watcherIds = (
-        await Promise.all(
-          candidateIds.map(async (watcherId) =>
-            (await this.mayStillSee(facts, watcherId)) ? [watcherId] : [],
-          ),
-        )
-      ).flat();
+      if (!watched) return;
+      const { facts, watcherIds } = watched;
+      const { first, laterAt } = freeSpotAudience({
+        watcherIds,
+        premiumIds: await this.premium.premiumAmong(watcherIds, now),
+        startAt: facts.startAt,
+        now,
+      });
+      // Saved before anyone hears: a head start nobody follows up on would
+      // leave the others without the news.
+      if (laterAt) {
+        await this.freeSpotNotices.schedule(
+          {
+            eventId,
+            skippedUserIds: freedBy ? [...first, freedBy.id] : first,
+          },
+          laterAt,
+        );
+      } else {
+        await this.freeSpotNotices.cancel(eventId);
+      }
       await this.notificationsService.notifySpotAvailable({
         event: facts,
-        watcherIds,
+        watcherIds: first,
         freedBy,
+        ...(laterAt && { othersToldAt: laterAt }),
       });
     } catch (error) {
       this.logger.error(
@@ -488,6 +530,74 @@ export class EventsService {
         error instanceof Error ? error.stack : String(error),
       );
     }
+  }
+
+  // The head start is over: everyone else still watching hears about the
+  // seat, if it is still free and no substitute waits for it. Never throws, like `fillFreedSpots`.
+  async notifyWaitingWatchers(
+    { eventId, skippedUserIds }: WaitingFreeSpotNotice,
+    now: Date = new Date(),
+  ): Promise<void> {
+    try {
+      const watched = await this.freeSpotWatchers(eventId, skippedUserIds, now);
+      if (!watched) return;
+      if (watched.facts.freeSpots <= watched.facts.substituteCount) return;
+      await this.notificationsService.notifySpotAvailable({
+        event: watched.facts,
+        watcherIds: watched.watcherIds,
+        freedBy: null,
+      });
+    } catch (error) {
+      this.logSpotNoticeFailure(eventId, error);
+    }
+  }
+
+  // Until when the person knows about a free seat before the others do; null
+  // when they heard with everyone, or everyone has heard by now.
+  async getHeadStartUntil(
+    eventId: string,
+    userId: string,
+    now: Date = new Date(),
+  ): Promise<Date | null> {
+    const waiting = await this.freeSpotNotices.getWaiting(eventId);
+    return waiting !== null &&
+      waiting.dueAt.getTime() > now.getTime() &&
+      waiting.skippedUserIds.includes(userId)
+      ? waiting.dueAt
+      : null;
+  }
+
+  private logSpotNoticeFailure(eventId: string, error: unknown): void {
+    this.logger.error(
+      `Could not tell the watchers of event ${eventId} about a free seat`,
+      error instanceof Error ? error.stack : String(error),
+    );
+  }
+
+  // Who may hear about a free seat on the event right now, or null when it
+  // is not published, is hidden or has started: those who watch it, may still
+  // see it and have no seat, without the organizers and `skippedUserIds`.
+  private async freeSpotWatchers(
+    eventId: string,
+    skippedUserIds: readonly string[],
+    now: Date,
+  ): Promise<{ facts: EventFacts; watcherIds: string[] } | null> {
+    const facts = await this.eventRepository.getEventFacts(eventId);
+    if (!facts || !promotesSubstitutes(facts, now)) return null;
+    const candidateIds = (
+      await this.eventRepository.getFreeSpotWatcherIds(eventId)
+    ).filter(
+      (watcherId) =>
+        !skippedUserIds.includes(watcherId) && !isOrganizerOf(facts, watcherId),
+    );
+    const watcherIds = (
+      await Promise.all(
+        candidateIds.map(async (watcherId) =>
+          (await this.mayStillSee(facts, watcherId)) ? [watcherId] : [],
+        ),
+      )
+    ).flat();
+    return { facts, watcherIds };
   }
 
   // The checks of `getVisibleEventSeatFacts` for facts already loaded:
@@ -632,10 +742,18 @@ export class EventsService {
           'A range must not start after it ends (dateFrom/dateTo, priceFrom/priceTo, durationHoursFrom/durationHoursTo, capacityFrom/capacityTo)',
       });
     }
-    return this.eventRepository.getUpcomingPublicEvents(now, page, {
-      ...filter,
-      hiddenOrganizerIds: await this.blocks.hiddenFor(viewer?.id),
-    });
+    const events = await this.eventRepository.getUpcomingPublicEvents(
+      now,
+      page,
+      {
+        ...filter,
+        hiddenOrganizerIds: await this.blocks.hiddenFor(viewer?.id),
+      },
+    );
+    return {
+      ...events,
+      items: await this.withOrganizerBadge(events.items, viewer, now),
+    };
   }
 
   // Events like the one in the detail. Whoever may open the detail gets it
@@ -707,6 +825,27 @@ export class EventsService {
     const facts = await loadFacts();
     if (!facts) throw new NotFoundException('Event not found');
     return facts.organizerIds;
+  }
+
+  // Whether opening the detail counts in the statistics of the event: by
+  // someone who does not organize it, while it is ahead or on. What people look
+  // up after the end (ratings, who was there) says nothing about the interest.
+  async isViewCounted(
+    id: string,
+    viewer: Identity | undefined,
+    invite: string | undefined,
+    now: Date = new Date(),
+  ): Promise<boolean> {
+    const { event, loadFacts } = await this.loadVisibleEvent(
+      id,
+      viewer,
+      invite,
+      now,
+    );
+    if (event.status !== 'PUBLISHED' || event.endAt <= now) return false;
+    if (!viewer) return true;
+    const facts = await loadFacts();
+    return facts !== null && !isOrganizerOf(facts, viewer.id);
   }
 
   // The detail with the checks of `getEventDetail`. The facts are loaded at

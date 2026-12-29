@@ -1199,3 +1199,68 @@ describe("EventForm editing an event", () => {
     expect(screen.getByRole("radio", { name: label })).toBeChecked()
   })
 })
+
+describe("EventForm repeating an event", () => {
+  const PAST: Event = {
+    ...EXISTING,
+    status: "FINISHED",
+    startAt: new Date(2026, 9, 1, 19, 0),
+    endAt: new Date(2026, 9, 1, 21, 0),
+  }
+  const dayChoice = () => screen.getByRole("radiogroup", { name: "Kdy to zopakujete?" })
+
+  it("fills in everything but the day and publishes a new event", async () => {
+    const { onSubmit, user } = await renderForm({ repeated: PAST })
+
+    expect(screen.getByRole("heading", { level: 1, name: "Nová akce" })).toBeInTheDocument()
+    expect(screen.getByLabelText("Název")).toHaveValue("Čtvrteční florbal")
+    expect(screen.getByLabelText("Čas od")).toHaveValue("19:00")
+    expect(screen.queryByLabelText("Datum")).not.toBeInTheDocument()
+    expect(screen.getByText(/19:00–21:00 jako minule/)).toHaveTextContent("Čtvrteční florbal")
+
+    const days = within(dayChoice()).getAllByRole("radio")
+    expect(days).toHaveLength(4)
+    for (const day of days) expect(day).not.toBeChecked()
+    const [first] = days
+    if (!first) throw new Error("no day offered")
+    expect(first).toHaveTextContent(/^Čt/)
+    await user.click(first)
+    await continueToNextStep(user)
+    await continueToNextStep(user)
+    await user.click(screen.getByRole("button", { name: "Zveřejnit akci" }))
+
+    expect(onSubmit).toHaveBeenCalledOnce()
+    const input = onSubmit.mock.calls[0]?.[0] as { startAt: string; endAt: string }
+    expect(input).toMatchObject({ title: "Čtvrteční florbal", maxParticipants: 12 })
+    const start = new Date(input.startAt)
+    expect(start.getTime()).toBeGreaterThan(Date.now())
+    expect([start.getDay(), start.getHours()]).toEqual([4, 19])
+    expect(new Date(input.endAt).getTime() - start.getTime()).toBe(2 * 60 * 60 * 1000)
+  })
+
+  it("does not go on without a day", async () => {
+    const { user } = await renderForm({ repeated: PAST })
+    await continueToNextStep(user)
+
+    expect(within(dayChoice()).getAllByRole("radio")).toHaveLength(4)
+    expect(screen.getByLabelText("Název")).toBeInTheDocument()
+    expect(screen.queryByRole("textbox", { name: "Minimum" })).not.toBeInTheDocument()
+  })
+
+  it("takes any other day from the date field, still there a step later", async () => {
+    const { user } = await renderForm({ repeated: PAST })
+    await user.click(within(dayChoice()).getByRole("radio", { name: "Jiný den" }))
+    setValue("Datum", "2030-01-15")
+    await continueToNextStep(user)
+    await user.click(screen.getByRole("button", { name: "Zpět na předchozí krok" }))
+
+    expect(screen.getByLabelText("Datum")).toHaveValue("2030-01-15")
+    expect(within(dayChoice()).getByRole("radio", { name: "Jiný den" })).toBeChecked()
+  })
+
+  it("asks for an address after an online event: a new one is always at a place", async () => {
+    await renderForm({ repeated: { ...PAST, venueType: "ONLINE", location: null } })
+
+    expect(screen.getByLabelText("Ulice a číslo")).toHaveValue("")
+  })
+})

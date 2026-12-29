@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next"
 
 import { isActivityKey } from "@/components/hobbyhub/activity/ActivityIcon"
 import { ActivityToken } from "@/components/hobbyhub/activity/ActivityToken"
+import { PremiumAvatar } from "@/components/hobbyhub/premium/PremiumAvatar"
 import { OverCover } from "@/components/hobbyhub/profile/OverCover"
 import { PersonAvatar } from "@/components/hobbyhub/profile/PersonAvatar"
 import { ProfileCover } from "@/components/hobbyhub/profile/ProfileCover"
@@ -53,12 +54,17 @@ export function PartnerCardView({ card, activityLabel, menu }: PartnerCardViewPr
           avatarSize="xl"
           className="relative flex items-start gap-3"
         >
-          <PersonAvatar
-            name={card.name}
-            photo={card.image}
-            size="xl"
-            className="ring-4 ring-card"
-          />
+          <PremiumAvatar
+            isPremium={card.isPremium ?? false}
+            size="lg"
+          >
+            <PersonAvatar
+              name={card.name}
+              photo={card.image}
+              size="xl"
+              className="ring-4 ring-card"
+            />
+          </PremiumAvatar>
           <div className="flex min-w-0 flex-col pt-8">
             <h2 className="typo-h3 break-words text-foreground">{card.name}</h2>
             {card.gender ? (

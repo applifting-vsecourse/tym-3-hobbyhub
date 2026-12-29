@@ -5,12 +5,13 @@ import { ROUTES } from "@/app/routes"
 import { DayTile } from "@/components/hobbyhub/landing/DayTile"
 import { WeekLayout } from "@/components/hobbyhub/landing/WeekLayout"
 import { Button } from "@/components/ui/button"
+import { capitalized } from "@/lib/text"
 import { cn } from "@/lib/utils"
 
 import type { LandingDay } from "@/features/landing/api/landingSchemas"
 import { DayProgram } from "@/features/landing/components/LandingWeek/DayProgram"
 import { HostDay } from "@/features/landing/components/LandingWeek/HostDay"
-import { capitalized, landingDate } from "@/features/landing/lib/landingLabels"
+import { landingDate } from "@/features/landing/lib/landingLabels"
 import { dateOfDay, dayNameOf, hostDayOf } from "@/features/landing/lib/landingWeek"
 
 type LandingWeekProps = {

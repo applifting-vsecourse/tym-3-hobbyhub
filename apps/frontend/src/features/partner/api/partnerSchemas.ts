@@ -45,6 +45,8 @@ export const partnerCardSchema = z.object({
   sharedGroups: z.array(z.object({ id: z.string(), name: z.string() })),
   /** Only when the person shows it. */
   gender: genderSchema.nullable(),
+  /** ADR-0041: whether the person has premium, for the badge. */
+  isPremium: z.boolean().optional(),
 })
 export type PartnerCard = z.infer<typeof partnerCardSchema>
 

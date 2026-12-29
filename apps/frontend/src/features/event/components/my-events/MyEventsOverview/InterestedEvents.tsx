@@ -7,14 +7,10 @@ import { cn } from "@/lib/utils"
 
 import type { EventListItem } from "@/features/event/api/eventSchemas"
 import type { InterestedEvent } from "@/features/event/api/myEventsSchemas"
+import { EventHostLine } from "@/features/event/components/EventHostLine"
 import { InterestedBadges } from "@/features/event/components/my-events/MyEventsOverview/InterestedBadges"
 import { InterestedRowMenu } from "@/features/event/components/my-events/MyEventsOverview/InterestedRowMenu"
-import {
-  eventClock,
-  eventDate,
-  eventHostAndPrice,
-  eventMeta,
-} from "@/features/event/lib/eventLabels"
+import { eventClock, eventDate, eventMeta } from "@/features/event/lib/eventLabels"
 
 /**
  * The saved events, the ones still on first; what is over or was called
@@ -63,7 +59,7 @@ export function InterestedEvents({
           // The title next to it says what the photo shows.
           photo={eventPhotoOf(event.imageUrl)}
           activity={event.activity.icon}
-          details={eventHostAndPrice(t, event, i18n.language)}
+          details={<EventHostLine event={event} />}
           className="border-t-0"
           badge={
             <InterestedBadges

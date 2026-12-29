@@ -111,17 +111,10 @@ export function eventPrice(
   return price > 0 ? formatContribution(price, locale) : t("events.list.free")
 }
 
-/**
- * Who runs the event and what a seat costs, for a row on a large screen:
- * "Pořádá Florbal Kobylisy · 150 Kč". A public group speaks for its event.
- */
-export function eventHostAndPrice(
+/** Who runs the event: "Pořádá Florbal Kobylisy". A public group speaks for its event. */
+export function eventHost(
   t: TFunction,
-  event: Pick<EventListItem, "organizerName" | "group" | "contributionAmount">,
-  locale: string,
+  event: Pick<EventListItem, "organizerName" | "group">,
 ): string {
-  return [
-    t("events.list.organizedBy", { name: event.group?.name ?? event.organizerName }),
-    eventPrice(t, event, locale),
-  ].join(" · ")
+  return t("events.list.organizedBy", { name: event.group?.name ?? event.organizerName })
 }

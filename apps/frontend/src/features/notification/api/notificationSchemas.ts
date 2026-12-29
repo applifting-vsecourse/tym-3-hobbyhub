@@ -100,6 +100,11 @@ export const notificationSchema = z.object({
   ratingPrompt: ratingPromptSchema.nullable().default(null),
   /** Until when the recipient's premium runs; never the amount nor the card. */
   premiumUntil: z.coerce.date().nullable().default(null),
+  /**
+   * SPOT_AVAILABLE, to someone with premium who heard first: when the others
+   * hear about the seat.
+   */
+  othersToldAt: z.coerce.date().nullable().default(null),
 })
 
 export const notificationPageSchema = z.object({

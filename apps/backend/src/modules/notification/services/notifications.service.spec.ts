@@ -581,6 +581,24 @@ describe('NotificationsService', () => {
       expect(emails.queueFor).toHaveBeenCalledWith(['n1']);
     });
 
+    it('tells someone with a head start when the others hear', async () => {
+      const { repository, service } = setup();
+
+      await service.notifySpotAvailable({
+        event: { id: 'e1' },
+        watcherIds: ['w1'],
+        freedBy: null,
+        othersToldAt: new Date('2030-01-01T17:45:00Z'),
+      });
+
+      expect(repository.createForRecipients).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: 'SPOT_AVAILABLE',
+          payload: { othersToldAt: '2030-01-01T17:45:00.000Z' },
+        }),
+      );
+    });
+
     it('leaves out whoever freed the seat', async () => {
       const { repository, service } = setup();
 
