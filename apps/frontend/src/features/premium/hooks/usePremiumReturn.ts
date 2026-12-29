@@ -8,14 +8,18 @@ import {
   hasPaid,
   peekPremiumReturn,
   type PremiumOfferFeature,
+  type PremiumReturn,
 } from "@/features/premium/lib/premiumReturn"
 
 /**
  * Back on the page after paying for premium to get `feature`: says once, in a
- * toast, what came of it (`paidText` when it went through) and returns whether
- * the person now has what they came for, so the page can open it.
+ * toast, what came of it (`paidText` when it went through) and returns what they
+ * left with when they now have what they came for, so the page can open it, else null.
  */
-export function usePremiumReturn(feature: PremiumOfferFeature, paidText: string): boolean {
+export function usePremiumReturn(
+  feature: PremiumOfferFeature,
+  paidText: string,
+): PremiumReturn | null {
   const { t } = useTranslation()
   const href = useLocation({ select: (location) => location.href })
   const [premiumReturn] = useState(() => peekPremiumReturn(href, feature))
@@ -33,5 +37,5 @@ export function usePremiumReturn(feature: PremiumOfferFeature, paidText: string)
     }
   }, [premiumReturn, paidText, t])
 
-  return premiumReturn !== null && hasPaid(premiumReturn.outcome)
+  return premiumReturn !== null && hasPaid(premiumReturn.outcome) ? premiumReturn : null
 }

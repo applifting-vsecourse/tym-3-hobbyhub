@@ -1,37 +1,63 @@
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
+import { useNavigate } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 
+import { ROUTES } from "@/app/routes"
 import { Button } from "@/components/ui/button"
 
 import { FreeSpotWatch } from "@/features/event-interest/components/FreeSpotWatch"
+import { WatchLimitSheet } from "@/features/premium/components/limits/WatchLimitSheet"
 import { FreeSpotOfferSheet } from "@/features/premium/components/offers/FreeSpotOfferSheet"
 import { useSubscription } from "@/features/premium/hooks/usePremium"
 
 import type { ToggleOffer } from "./eventDetailRights"
+import type { useFreeSpotWatching } from "./useFreeSpotWatching"
 
 type FreeSpotWatchPanelProps = {
+  readonly eventId: string
   readonly offer: NonNullable<ToggleOffer>
   /** Where a visitor comes back to after signing in. */
   readonly signInFrom: string
-  readonly onToggle: (isWatching: boolean) => void
+  readonly watching: ReturnType<typeof useFreeSpotWatching>
+  /** Back from paying to watch this event beside another one: the watching goes on by itself. */
+  readonly isWatchingPaid: boolean
 }
 
 /**
  * "Hlídat volné místo" as the rules offer it; a visitor is sent to sign in.
  * Someone known to be without premium reads one quiet sentence about the head
- * start it gives.
+ * start it gives; who watches another event already gets a window with the
+ * ways on.
  */
-export function FreeSpotWatchPanel({ offer, signInFrom, onToggle }: FreeSpotWatchPanelProps) {
+export function FreeSpotWatchPanel({
+  eventId,
+  offer,
+  signInFrom,
+  watching,
+  isWatchingPaid,
+}: FreeSpotWatchPanelProps) {
   const { t } = useTranslation()
+  const navigate = useNavigate()
   const [isOfferOpen, setIsOfferOpen] = useState(false)
   const subscription = useSubscription({ isEnabled: offer.kind === "toggle" })
+
+  const { setWatching } = watching
+  const isPaidWatchDue = isWatchingPaid && offer.kind === "toggle" && !offer.isOn
+  const hasStartedPaidWatch = useRef(false)
+  useEffect(() => {
+    // Once: whoever turns the watching off afterwards means it.
+    if (!isPaidWatchDue || hasStartedPaidWatch.current) return
+    hasStartedPaidWatch.current = true
+    setWatching(true)
+  }, [isPaidWatchDue, setWatching])
+
   if (offer.kind === "signIn") return <FreeSpotWatch signInFrom={signInFrom} />
 
   return (
     <>
       <FreeSpotWatch
         isWatching={offer.isOn}
-        onToggle={() => onToggle(!offer.isOn)}
+        onToggle={() => setWatching(!offer.isOn)}
         premiumNote={
           subscription?.isPremium === false ? (
             <p className="typo-small">
@@ -50,6 +76,13 @@ export function FreeSpotWatchPanel({ offer, signInFrom, onToggle }: FreeSpotWatc
       <FreeSpotOfferSheet
         isOpen={isOfferOpen}
         onOpenChange={setIsOfferOpen}
+      />
+      <WatchLimitSheet
+        watched={watching.watchedElsewhere}
+        eventId={eventId}
+        onClose={watching.dismissLimit}
+        onSwap={watching.watchInsteadOf}
+        onShowWatched={() => void navigate({ to: ROUTES.myEvents, search: { tab: "interested" } })}
       />
     </>
   )

@@ -15,6 +15,7 @@ export const PREMIUM_OFFER_FEATURES = [
   "repeat",
   "statistics",
   "watch",
+  "watchMore",
   "events",
   "groups",
   "composition",

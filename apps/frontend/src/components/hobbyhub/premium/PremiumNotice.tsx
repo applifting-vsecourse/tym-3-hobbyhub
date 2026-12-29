@@ -15,28 +15,19 @@ type PremiumNoticeProps = {
    * ("Skrýt na týden"). Without it the notice stays while its reason does.
    */
   dismiss?: { label: string; onDismiss: () => void; isPending?: boolean }
-  /** It answers what the person just did, so a screen reader says it at once. */
-  isReply?: boolean
 }
 
 /**
  * Upozornění premium: the kit's alert with the gold crown, a quiet
- * offer of a premium feature right where it would help, or the reply to
- * something premium would allow. Not a popup and not a card: it waits on the
- * page until it is used or closed.
+ * offer of a premium feature right where it would help. Not a popup and not a
+ * card: it waits on the page until it is used or closed.
  */
-export function PremiumNotice({
-  title,
-  text,
-  action,
-  dismiss,
-  isReply = false,
-}: PremiumNoticeProps) {
+export function PremiumNotice({ title, text, action, dismiss }: PremiumNoticeProps) {
   return (
     // An offer is no alarm: screen readers find it, but it does not interrupt
     // them as it appears.
     <Alert
-      role={isReply ? "alert" : "note"}
+      role="note"
       className={cn("relative [&>svg]:text-premium", dismiss && "pr-12")}
     >
       <Crown aria-hidden />

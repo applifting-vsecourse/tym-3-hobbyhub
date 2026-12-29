@@ -73,6 +73,8 @@ function NewEventPage() {
   )
   const [isVerifySheetOpen, setIsVerifySheetOpen] = useState(false)
   const [isLimitOfferOpen, setIsLimitOfferOpen] = useState(false)
+  const limitError = createEvent.error instanceof EventLimitError ? createEvent.error : null
+  const refused = createEvent.variables
   const activityOptions = useMemo(
     () =>
       (activitiesQuery.data ?? []).map((activity) => ({
@@ -140,7 +142,9 @@ function NewEventPage() {
                   {...draft}
                   isOpen={isLimitOfferOpen}
                   onOpenChange={setIsLimitOfferOpen}
-                  limit={createEvent.error instanceof EventLimitError ? createEvent.error.limit : 0}
+                  limit={limitError?.limit ?? 0}
+                  events={limitError?.events ?? []}
+                  refused={refused && { title: refused.title, startAt: new Date(refused.startAt) }}
                 />
               )}
               restoredDraft={restoredDraft}

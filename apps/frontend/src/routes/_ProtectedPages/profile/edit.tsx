@@ -30,7 +30,7 @@ function EditProfilePage() {
   const levels = useQuery(levelsQueryOptions())
   const subscription = useSubscription()
   // Back from paying for the gold covers: straight to the choice of one.
-  const isCoverUnlocked = usePremiumReturn("cover", t("premium.offers.cover.returned"))
+  const isCoverUnlocked = usePremiumReturn("cover", t("premium.offers.cover.returned")) !== null
   // A stable function, so the picker's list of options is not rebuilt on every render.
   const activityLabel = useCallback(
     (activity: { name: string; icon: string }) => activityName(t, activity),

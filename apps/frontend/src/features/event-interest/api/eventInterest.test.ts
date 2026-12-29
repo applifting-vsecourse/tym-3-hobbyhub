@@ -32,13 +32,16 @@ describe("watchFreeSpot", () => {
   })
 
   it("names what the person watches at the limit", async () => {
-    const watched = [{ id: "e2", title: "Páteční basketbal" }]
+    const startAt = "2030-01-02T18:00:00.000Z"
+    const watched = [{ id: "e2", title: "Páteční basketbal", startAt }]
     refuseWith(apiRefusal(["WATCH_LIMIT_REACHED"], { details: { limit: 1, watched } }))
 
     const error = await watchFreeSpot("e1").catch((caught: unknown) => caught)
 
     expect(error).toBeInstanceOf(WatchLimitError)
-    expect((error as WatchLimitError).watched).toEqual(watched)
+    expect((error as WatchLimitError).watched).toEqual([
+      { id: "e2", title: "Páteční basketbal", startAt: new Date(startAt) },
+    ])
   })
 
   it("passes the rules of the event on", async () => {

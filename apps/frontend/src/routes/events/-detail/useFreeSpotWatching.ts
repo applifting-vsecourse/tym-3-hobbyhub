@@ -28,6 +28,8 @@ export function useFreeSpotWatching(eventId: string, userId: string) {
     setWatching: (shouldWatch: boolean) => toggle.mutate({ eventId, shouldWatch }),
     /** Watches this event in place of the given one. */
     watchInsteadOf: (insteadOf: string) => toggle.mutate({ eventId, shouldWatch: true, insteadOf }),
+    /** Leaves it as it was, after `watchedElsewhere`. */
+    dismissLimit: () => toggle.reset(),
     /** What the person watches already, when that kept them from watching this one too. */
     watchedElsewhere:
       isAboutThisEvent && toggle.error instanceof WatchLimitError ? toggle.error.watched : null,

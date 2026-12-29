@@ -20,6 +20,7 @@ const RETURN_TEXTS = {
   repeat: "premium.offers.repeat.returned",
   statistics: "premium.offers.statistics.returned",
   watch: "premium.offers.watch.returned",
+  watchMore: "premium.limits.watch.returned",
   composition: "premium.offers.composition.returned",
 } as const satisfies Partial<Record<PremiumOfferFeature, string>>
 
@@ -103,6 +104,8 @@ export function useEventDetailReturn({ canOfferTopping }: { canOfferTopping: boo
     dropCheckout,
     isPromotionOpen: paidFeature === "promote",
     isToppingOpen: isToppingOffered || paidFeature === "top",
+    /** They paid to watch this event beside another one. */
+    isWatchingPaid: paidFeature === "watchMore",
     dropToppingOffer,
   }
 }

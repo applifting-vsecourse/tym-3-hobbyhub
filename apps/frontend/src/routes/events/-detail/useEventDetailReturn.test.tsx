@@ -166,6 +166,17 @@ describe("useEventDetailReturn", () => {
       expect(pathname()).toBe(PATH)
     })
 
+    it.each([
+      ["watchMore", true],
+      ["watch", false],
+    ] as const)("after %s has the event watched: %s", async (feature, isWatchingPaid) => {
+      payForPremium(feature, "SUCCEEDED")
+
+      const { result } = await openDetail(PATH)
+
+      expect(result.current.isWatchingPaid).toBe(isWatchingPaid)
+    })
+
     it("goes on to the form of the repeated event", async () => {
       payForPremium("repeat", "SUCCEEDED")
 

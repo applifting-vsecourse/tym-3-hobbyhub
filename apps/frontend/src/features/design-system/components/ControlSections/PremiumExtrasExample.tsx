@@ -32,8 +32,8 @@ export function PremiumExtrasExample() {
       <Example label="Upozornění premium u limitu: vedle cesty k premiu vždy i cesta, která nic nestojí; zůstává, dokud limit platí">
         <div className="w-full max-w-md">
           <PremiumNotice
-            title="Hlídáte už Páteční basketbal"
-            text="Bez Premium jde hlídat jen jedna akce. Můžete ji vyměnit za tuhle."
+            title="Vlastníte skupinu Volejbal Letná"
+            text="Bez Premium můžete mít jednu. Do cizích skupin vstupujete dál bez omezení."
             action={
               <div className="flex flex-wrap items-center gap-2">
                 <PremiumButton size="sm">Bez omezení</PremiumButton>
@@ -41,7 +41,7 @@ export function PremiumExtrasExample() {
                   variant="ghost"
                   size="sm"
                 >
-                  Hlídat radši tuhle
+                  Najít skupinu
                 </Button>
               </div>
             }

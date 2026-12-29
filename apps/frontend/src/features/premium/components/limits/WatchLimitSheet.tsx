@@ -1,74 +1,73 @@
 import { useState } from "react"
+import { Bell, BellRing, Timer } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
-import { PremiumButton } from "@/components/hobbyhub/premium/PremiumButton"
-import { ResponsiveSheet } from "@/components/hobbyhub/ResponsiveSheet"
-import { Button } from "@/components/ui/button"
+import { LimitEvents } from "@/features/premium/components/limits/LimitEvents"
+import { PremiumOfferSheet } from "@/features/premium/components/offers/PremiumOfferSheet"
+import type { LimitEvent } from "@/features/premium/lib/limitEvent"
 
-import {
-  watchLimitTexts,
-  type WatchLimitProps,
-} from "@/features/premium/components/limits/watchLimit"
-import { FreeSpotOfferSheet } from "@/features/premium/components/offers/FreeSpotOfferSheet"
-
-type WatchLimitSheetProps = Pick<WatchLimitProps, "onSwap"> & {
-  /** Null while nothing was refused: the sheet is closed. */
-  watched: WatchLimitProps["watched"] | null
+type WatchLimitSheetProps = {
+  /** The events the person watches already; null while nothing was refused: the sheet is closed. */
+  watched: LimitEvent[] | null
+  /** The event they wanted to watch; watched once they come back with premium. */
+  eventId: string | undefined
   onClose: () => void
+  /** Watch the new event in place of this one. */
+  onSwap: (insteadOf: string) => void
+  /** To the watched events; not needed where the sheet lies over them. */
+  onShowWatched?: () => void
 }
 
 /**
- * The limit of watched events in a list, where the row the person tapped has
- * no room for `WatchLimitNotice`: the same words and the same two ways out.
+ * The reply to "Hlídat volné místo" when the person watches another event and
+ * has no premium: both with premium, or this one in place of the other for
+ * free. Someone who watches several, left over from premium, chooses in the
+ * list which to give up.
  */
-export function WatchLimitSheet({ watched, onSwap, onClose }: WatchLimitSheetProps) {
+export function WatchLimitSheet({
+  watched,
+  eventId,
+  onClose,
+  onSwap,
+  onShowWatched,
+}: WatchLimitSheetProps) {
   const { t } = useTranslation()
-  const [isOfferOpen, setIsOfferOpen] = useState(false)
   // The last refusal stays, so the sheet animates out with its content.
   const [shown, setShown] = useState(watched ?? [])
   if (watched && watched !== shown) setShown(watched)
-  const [only, ...others] = shown
-  const { title, text } = watchLimitTexts(t, shown)
+  const [first, ...others] = shown
+  const only = others.length === 0 ? first : undefined
 
   return (
-    <>
-      <ResponsiveSheet
-        isOpen={watched !== null}
-        onOpenChange={(isNextOpen) => {
-          if (!isNextOpen) onClose()
-        }}
-        title={title}
-        description={text}
-        footer={
-          <div className="flex w-full flex-col gap-2">
-            <PremiumButton
-              type="button"
-              className="w-full"
-              onClick={() => {
-                onClose()
-                setIsOfferOpen(true)
-              }}
-            >
-              {t("premium.limits.unlimited")}
-            </PremiumButton>
-            {only && others.length === 0 ? (
-              <Button
-                type="button"
-                variant="ghost"
-                className="w-full"
-                onClick={() => onSwap(only.id)}
-              >
-                {t("premium.limits.watch.swap")}
-              </Button>
-            ) : null}
-          </div>
-        }
-        hasCloseButton
-      />
-      <FreeSpotOfferSheet
-        isOpen={isOfferOpen}
-        onOpenChange={setIsOfferOpen}
-      />
-    </>
+    <PremiumOfferSheet
+      isOpen={watched !== null}
+      onOpenChange={(isNextOpen) => {
+        if (!isNextOpen) onClose()
+      }}
+      feature="watchMore"
+      getDraft={() => eventId}
+      title={t("premium.limits.watch.title")}
+      figure={t("premium.limits.watch.figure", { count: shown.length })}
+      isFigureInTitle
+      text={t(only ? "premium.limits.watch.text" : "premium.limits.watch.textMany")}
+      facts={[
+        { icon: Bell, text: t("premium.offers.watch.facts.unlimited") },
+        { icon: Timer, text: t("premium.limits.watch.facts.first") },
+      ]}
+      goldLabel={t(only ? "premium.limits.watch.watchBoth" : "premium.limits.watch.watchMore")}
+      dismiss={
+        only
+          ? { label: t("premium.limits.watch.swap"), onDismiss: () => onSwap(only.id) }
+          : { label: t("premium.limits.watch.showList"), onDismiss: onShowWatched }
+      }
+    >
+      <div className="flex flex-col gap-2">
+        <p className="typo-small text-muted-foreground">{t("premium.limits.watch.now")}</p>
+        <LimitEvents
+          icon={BellRing}
+          events={shown}
+        />
+      </div>
+    </PremiumOfferSheet>
   )
 }

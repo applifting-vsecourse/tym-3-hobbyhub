@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
@@ -44,7 +45,7 @@ const server = (checkout: () => Response) =>
     }),
   )
 
-const renderSheet = (props: { getDraft?: () => unknown; onLeave?: () => void } = {}) =>
+const renderSheet = (props: Partial<ComponentProps<typeof PremiumOfferSheet>> = {}) =>
   renderWithRouter(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
@@ -107,6 +108,24 @@ describe("PremiumOfferSheet", () => {
     expect(onLeave).toHaveBeenCalledTimes(1)
     expect(settlePremiumReturn("SUCCEEDED")?.path).toBe("/")
     expect(peekPremiumReturn("/", "private")).toMatchObject({ draft: { title: "Volejbal" } })
+  })
+
+  it("goes to the payment from a gold button too, with the price still said", async () => {
+    server(() => json(201, { redirectUrl: "http://gateway.test/pay" }))
+    await renderSheet({ goldLabel: "Hlídat obě s Premium" })
+
+    expect(await screen.findByText(/HobbyHub Premium za 99\sKč měsíčně/)).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: /Předplatit/ })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Hlídat obě s Premium" }))
+
+    await waitFor(() => expect(goTo).toHaveBeenCalledWith("http://gateway.test/pay"))
+  })
+
+  it("is called by the whole sentence when the title and the figure make one", async () => {
+    server(() => json(500, {}))
+    await renderSheet({ title: "Máte vypsané", figure: "3 akce ze 3", isFigureInTitle: true })
+
+    expect(screen.getByRole("dialog", { name: "Máte vypsané 3 akce ze 3" })).toBeInTheDocument()
   })
 
   it("says so when the payment cannot start", async () => {

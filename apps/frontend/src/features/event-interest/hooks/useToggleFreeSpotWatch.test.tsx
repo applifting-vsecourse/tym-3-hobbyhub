@@ -134,7 +134,9 @@ describe("useToggleFreeSpotWatch", () => {
 
   // ADR-0055: the page offers a way out, so nothing pops up over it.
   it("flips back quietly when the person watches another event without premium", async () => {
-    const watched = [{ id: "e2", title: "Páteční basketbal" }]
+    const watched = [
+      { id: "e2", title: "Páteční basketbal", startAt: new Date("2030-01-02T18:00:00Z") },
+    ]
     watchFreeSpot.mockRejectedValue(new WatchLimitError(watched))
     const { queryClient, result, onFailure } = setup()
 

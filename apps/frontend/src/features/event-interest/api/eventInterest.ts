@@ -35,7 +35,9 @@ export class WatchRefusedError extends Error {
 }
 
 const watchLimitSchema = z.object({
-  watched: z.array(z.object({ id: z.string(), title: z.string() })).min(1),
+  watched: z
+    .array(z.object({ id: z.string(), title: z.string(), startAt: z.coerce.date() }))
+    .min(1),
 })
 export type WatchedEvent = z.infer<typeof watchLimitSchema>["watched"][number]
 

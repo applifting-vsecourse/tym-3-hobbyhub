@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
@@ -5,96 +6,67 @@ import { describe, expect, it, vi } from "vitest"
 
 import { renderWithRouter } from "@/test/renderWithRouter"
 
-import { WatchLimitNotice } from "@/features/premium/components/limits/WatchLimitNotice"
 import { WatchLimitSheet } from "@/features/premium/components/limits/WatchLimitSheet"
 
-const BASKETBALL = { id: "e2", title: "Páteční basketbal" }
-const VOLLEYBALL = { id: "e3", title: "Volejbal" }
+const BASKETBALL = { id: "e2", title: "Páteční basketbal", startAt: new Date(2030, 0, 4, 18, 30) }
+const VOLLEYBALL = { id: "e3", title: "Volejbal", startAt: new Date(2030, 0, 5, 9, 0) }
 
-const renderUi = (ui: React.ReactNode) =>
-  renderWithRouter(
+const renderSheet = async (props: Partial<ComponentProps<typeof WatchLimitSheet>> = {}) => {
+  const handlers = { onSwap: vi.fn(), onClose: vi.fn(), onShowWatched: vi.fn() }
+  await renderWithRouter(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
     >
-      {ui}
+      <WatchLimitSheet
+        watched={[BASKETBALL]}
+        eventId="e1"
+        {...handlers}
+        {...props}
+      />
     </QueryClientProvider>,
   )
+  return handlers
+}
 
-describe("WatchLimitNotice", () => {
-  it("replies with what the person watches and lets them swap it", async () => {
-    const onSwap = vi.fn()
-    await renderUi(
-      <WatchLimitNotice
-        watched={[BASKETBALL]}
-        onSwap={onSwap}
-      />,
-    )
+describe("WatchLimitSheet", () => {
+  it("is closed while nothing was refused", async () => {
+    await renderSheet({ watched: null })
 
-    expect(screen.getByRole("alert")).toHaveTextContent("Hlídáte už Páteční basketbal")
-    await userEvent.click(screen.getByRole("button", { name: "Hlídat radši tuhle" }))
-    expect(onSwap).toHaveBeenCalledWith("e2")
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
   })
 
-  it("opens the offer of premium", async () => {
-    await renderUi(
-      <WatchLimitNotice
-        watched={[BASKETBALL]}
-        onSwap={vi.fn()}
-      />,
+  it("says what the person watches and offers both with premium", async () => {
+    await renderSheet()
+
+    expect(screen.getByRole("dialog", { name: "Hlídáte už 1 akci z 1" })).toBeInTheDocument()
+    expect(screen.getByText("Páteční basketbal")).toBeInTheDocument()
+    expect(screen.getByText("pá 4. 1. v 18:30")).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Hlídat obě s Premium" })).toBeInTheDocument()
+  })
+
+  it("swaps the watched event for free, and closes", async () => {
+    const { onSwap, onClose } = await renderSheet()
+
+    await userEvent.click(screen.getByRole("button", { name: "Hlídat radši tuhle" }))
+
+    expect(onClose).toHaveBeenCalledOnce()
+    expect(onSwap).toHaveBeenCalledExactlyOnceWith("e2")
+    // Closing drops the refusal; the swap has to come after it.
+    expect(onClose.mock.invocationCallOrder[0]).toBeLessThan(
+      onSwap.mock.invocationCallOrder[0] ?? 0,
     )
-
-    await userEvent.click(screen.getByRole("button", { name: "Bez omezení (funkce Premium)" }))
-
-    expect(await screen.findByText("Hlídáte tolik plných akcí, kolik chcete.")).toBeInTheDocument()
   })
 
   // Left over from premium: giving one up would not be enough.
   it("sends someone who watches several to their list", async () => {
-    await renderUi(
-      <WatchLimitNotice
-        watched={[BASKETBALL, VOLLEYBALL]}
-        onSwap={vi.fn()}
-      />,
-    )
+    const { onSwap, onShowWatched } = await renderSheet({ watched: [BASKETBALL, VOLLEYBALL] })
 
-    expect(screen.getByRole("alert")).toHaveTextContent("Hlídáte už 2 akce")
+    expect(screen.getByRole("dialog", { name: "Hlídáte už 2 akce" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Hlídat i tuhle s Premium" })).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Hlídat radši tuhle" })).not.toBeInTheDocument()
-    expect(screen.getByRole("link", { name: "Zobrazit hlídané akce" })).toHaveAttribute(
-      "href",
-      "/my-events?tab=interested",
-    )
-  })
-})
 
-describe("WatchLimitSheet", () => {
-  it("is closed while nothing was refused", async () => {
-    await renderUi(
-      <WatchLimitSheet
-        watched={null}
-        onSwap={vi.fn()}
-        onClose={vi.fn()}
-      />,
-    )
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
-  })
-
-  it("offers the same two ways as the notice", async () => {
-    const onSwap = vi.fn()
-    const onClose = vi.fn()
-    await renderUi(
-      <WatchLimitSheet
-        watched={[BASKETBALL]}
-        onSwap={onSwap}
-        onClose={onClose}
-      />,
-    )
-
-    expect(screen.getByRole("dialog", { name: "Hlídáte už Páteční basketbal" })).toBeInTheDocument()
-    await userEvent.click(screen.getByRole("button", { name: "Hlídat radši tuhle" }))
-    expect(onSwap).toHaveBeenCalledWith("e2")
-
-    await userEvent.click(screen.getByRole("button", { name: /Bez omezení/ }))
-    expect(onClose).toHaveBeenCalled()
-    expect(await screen.findByText("O 15 minut dřív")).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Zobrazit hlídané akce" }))
+    expect(onShowWatched).toHaveBeenCalledOnce()
+    expect(onSwap).not.toHaveBeenCalled()
   })
 })

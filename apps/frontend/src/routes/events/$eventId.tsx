@@ -298,9 +298,11 @@ function EventDetailPage() {
             freeSpotWatch={
               watchOffer ? (
                 <FreeSpotWatchPanel
+                  eventId={eventId}
                   offer={watchOffer}
                   signInFrom={from}
-                  onToggle={watching.setWatching}
+                  watching={watching}
+                  isWatchingPaid={arrival.isWatchingPaid}
                 />
               ) : undefined
             }
@@ -362,8 +364,6 @@ function EventDetailPage() {
               <EventPremiumTeaser
                 event={eventQuery.data}
                 hasPromotionTeaser={premium.hasPromotionTeaser}
-                watchedElsewhere={watching.watchedElsewhere}
-                onWatchInsteadOf={watching.watchInsteadOf}
                 now={now}
               />
             }

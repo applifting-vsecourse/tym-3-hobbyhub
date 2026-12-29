@@ -1,8 +1,10 @@
+import type { ReactNode } from "react"
 import { Link, useLocation } from "@tanstack/react-router"
 import { Ban, Loader2, type LucideIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import { ROUTES } from "@/app/routes"
+import { PremiumButton } from "@/components/hobbyhub/premium/PremiumButton"
 import { PremiumFacts } from "@/components/hobbyhub/premium/PremiumFacts"
 import { ResponsiveSheet } from "@/components/hobbyhub/ResponsiveSheet"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -25,17 +27,27 @@ type PremiumOfferSheetProps = {
   /** The one fact that matters most, big in the header, and the line under it. */
   figure: string
   text: string
-  /** What the feature does, point by point. */
-  facts: { icon: LucideIcon; text: string }[]
+  /** The title and the figure make one sentence ("Máte vypsané 3 akce ze 3"). */
+  isFigureInTitle?: boolean
+  /** What the feature does, point by point; left out where `children` say it all. */
+  facts?: { icon: LucideIcon; text: string }[]
+  /** Above the facts, e.g. what the person has already. */
+  children?: ReactNode
   /** What was typed on the page, given back when the user comes back. */
   getDraft?: () => unknown
   /** Right before leaving for the gateway, e.g. to stop a form asking about unsaved changes. */
   onLeave?: () => void
   /**
-   * The offer came on its own, in the middle of something: a way back to it
-   * ("Teď ne") in place of the link to the page of premium.
+   * The button to the payment says what it brings ("Hlídat obě s Premium") and
+   * looks like `PremiumButton`; the price stays right above it.
    */
-  dismissLabel?: string
+  goldLabel?: string
+  /**
+   * The offer came on its own, in the middle of something: a way back to it
+   * ("Teď ne"), or on for free, in place of the link to the page of premium.
+   * It always closes the sheet.
+   */
+  dismiss?: { label: string; onDismiss?: () => void }
 }
 
 /**
@@ -52,10 +64,13 @@ export function PremiumOfferSheet({
   title,
   figure,
   text,
+  isFigureInTitle,
   facts,
+  children,
   getDraft,
   onLeave,
-  dismissLabel,
+  goldLabel,
+  dismiss,
 }: PremiumOfferSheetProps) {
   const { t, i18n } = useTranslation()
   const returnPath = useLocation({ select: (location) => location.href })
@@ -78,36 +93,51 @@ export function PremiumOfferSheet({
     onOpenChange(isNextOpen)
   }
 
+  // Leaving for the gateway takes a moment after the answer comes.
+  const isLeaving = checkout.isPending || checkout.isSuccess
+  const buy = {
+    type: "button",
+    className: "w-full",
+    disabled: isLeaving,
+    onClick: subscribe,
+  } as const
+  const spinner = isLeaving ? <Loader2 className="size-4 animate-spin" /> : null
+
   return (
     <ResponsiveSheet
       isOpen={isOpen}
       onOpenChange={changeOpen}
       title={title}
-      premium={{ figure, text }}
+      premium={{ figure, text, isFigureInTitle }}
       footer={
         <div className="flex w-full flex-col gap-1">
-          <Button
-            type="button"
-            className="w-full"
-            // Leaving for the gateway takes a moment after the answer comes.
-            disabled={checkout.isPending || checkout.isSuccess}
-            onClick={subscribe}
-          >
-            {checkout.isPending || checkout.isSuccess ? (
-              <Loader2 className="size-4 animate-spin" />
-            ) : null}
-            {price
-              ? t("premium.offer.buy", { price })
-              : t("premium.featureOffer.subscribeWithoutPrice")}
-          </Button>
-          {dismissLabel ? (
+          {goldLabel ? (
+            <PremiumButton
+              {...buy}
+              hasHint={false}
+            >
+              {spinner}
+              {goldLabel}
+            </PremiumButton>
+          ) : (
+            <Button {...buy}>
+              {spinner}
+              {price
+                ? t("premium.offer.buy", { price })
+                : t("premium.featureOffer.subscribeWithoutPrice")}
+            </Button>
+          )}
+          {dismiss ? (
             <Button
               type="button"
               variant="ghost"
               className="w-full"
-              onClick={() => changeOpen(false)}
+              onClick={() => {
+                changeOpen(false)
+                dismiss.onDismiss?.()
+              }}
             >
-              {dismissLabel}
+              {dismiss.label}
             </Button>
           ) : (
             <Button
@@ -134,8 +164,11 @@ export function PremiumOfferSheet({
             <AlertDescription>{t("premium.offer.startFailed")}</AlertDescription>
           </Alert>
         ) : null}
-        {/* True of premium as a whole, so every offer ends with it. */}
-        <PremiumFacts facts={[...facts, { icon: Ban, text: t("premium.benefits.adFree") }]} />
+        {children}
+        {/* True of premium as a whole, so every list of facts ends with it. */}
+        {facts ? (
+          <PremiumFacts facts={[...facts, { icon: Ban, text: t("premium.benefits.adFree") }]} />
+        ) : null}
         <p className="border-t border-border pt-4 typo-small text-muted-foreground">
           {price
             ? t("premium.featureOffer.terms", { price })
