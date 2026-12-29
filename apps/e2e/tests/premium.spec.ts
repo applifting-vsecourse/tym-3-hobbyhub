@@ -21,6 +21,8 @@ test('uživatel bez premia si ho při propagaci koupí a akci propaguje', async 
     );
     await hostApp.promotion.subscribe();
     await hostApp.paymentGateway.payWithCard(CARD_THAT_PAYS);
+    await expect(hostApp.premium.welcome).toContainText(host.nickname);
+    await hostApp.premium.continueFromWelcome();
   });
 
   await test.step('vrátí se k akci a propaguje ji', async () => {
