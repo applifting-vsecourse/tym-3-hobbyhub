@@ -1,9 +1,7 @@
 import { useEffect, useId, useState, type ReactNode } from "react"
-import { Link } from "@tanstack/react-router"
 import { Loader2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
-import { ROUTES } from "@/app/routes"
 import { ResponsiveSheet } from "@/components/hobbyhub/ResponsiveSheet"
 import { Button } from "@/components/ui/button"
 
@@ -18,6 +16,7 @@ import {
   type SeatSheetStep,
 } from "@/features/participation-request/components/CancelParticipationSheet"
 import { RequestForm } from "@/features/participation-request/components/ParticipationRequestSheet/RequestForm"
+import { SentFooter } from "@/features/participation-request/components/ParticipationRequestSheet/SentFooter"
 import { SentView } from "@/features/participation-request/components/ParticipationRequestSheet/SentView"
 import type { RequestedEvent } from "@/features/participation-request/components/RequestedEventRow"
 import { useRequestToJoin } from "@/features/participation-request/hooks/useRequestToJoin"
@@ -50,6 +49,8 @@ type ParticipationRequestSheetProps = {
   onChange?: () => Promise<unknown>
   /** After the request was withdrawn or the seat given back. */
   onLeft?: () => void
+  /** The ad for gear, shown once the request is sent or the seat taken. */
+  gearPrompt?: ReactNode
 }
 
 /**
@@ -69,6 +70,7 @@ export function ParticipationRequestSheet({
   onStepChange,
   onChange,
   onLeft,
+  gearPrompt,
 }: ParticipationRequestSheetProps) {
   const { t } = useTranslation()
   const formId = useId()
@@ -155,20 +157,14 @@ export function ParticipationRequestSheet({
           event={event}
           text={t("participationRequests.sent.text")}
           status="pending"
+          gearPrompt={gearPrompt}
         />
       ),
       footer: (
-        <>
-          <Button asChild>
-            <Link to={ROUTES.events}>{t("participationRequests.sent.findMore")}</Link>
-          </Button>
-          <Button
-            variant="ghost"
-            onClick={() => onStepChange("withdraw")}
-          >
-            {t("participationRequests.sent.withdraw")}
-          </Button>
-        </>
+        <SentFooter
+          label={t("participationRequests.sent.withdraw")}
+          onClick={() => onStepChange("withdraw")}
+        />
       ),
     },
     joined: {
@@ -178,20 +174,14 @@ export function ParticipationRequestSheet({
           event={event}
           text={t("participationRequests.joined.text")}
           status="approved"
+          gearPrompt={gearPrompt}
         />
       ),
       footer: (
-        <>
-          <Button asChild>
-            <Link to={ROUTES.events}>{t("participationRequests.sent.findMore")}</Link>
-          </Button>
-          <Button
-            variant="ghost"
-            onClick={close}
-          >
-            {t("participationRequests.joined.close")}
-          </Button>
-        </>
+        <SentFooter
+          label={t("participationRequests.joined.close")}
+          onClick={close}
+        />
       ),
     },
   }

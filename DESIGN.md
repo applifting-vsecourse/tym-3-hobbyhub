@@ -13,7 +13,7 @@ These are rules, not suggestions. When a rule and a "nicer looking" idea disagre
 ## Colour
 
 - **Never hardcode a colour in a component.** No `#hex`, no `bg-blue-500`, no `rgb()`. Use the semantic classes only: `bg-background`, `text-foreground`, `text-muted-foreground`, `bg-card`, `bg-popover`, `bg-primary`, `bg-secondary`, `bg-muted`, `bg-accent`, `border-border`, `border-input`, `bg-overlay`, plus the state families below.
-- The only hex values outside `global.css` are the `theme-color` metas in `index.html` (they mirror `--background` in each theme) and illustrations that carry their own palette: avatars, profile covers, the app icon, event photos.
+- The only hex values outside `global.css` are the `theme-color` metas in `index.html` (they mirror `--background` in each theme) and illustrations that carry their own palette: avatars, profile covers, the gear in ads (`src/assets/gear/`), the app icon, event photos.
 - **UI SVGs are coloured by tokens**: `currentColor` for icons, `var(--primary)`, `var(--signal)`, `var(--success)`… for pins and loaders. Never bake a hex into an icon, or it breaks in dark mode.
 - **`primary` is for actions and for the user's place in the app**: buttons, filled (taken) seats, the active bottom-nav item and its badge dot. Not decoration. One primary button per view; everything else is `outline`, `ghost`, `secondary` or a plain link.
 - **`accent` is the quiet violet tint, not the brand colour.** It is the hover/active surface of menu items and ghost buttons, the text colour of ghost buttons (`text-accent-foreground`), and the surface that invites the visitor in: `YourSeat`, the time pill and roster band on `EventCard`, a selected `ActivityToken`. Text on it is `text-accent-foreground`.
@@ -83,6 +83,7 @@ The landing page has its own look, in `components/hobbyhub/landing/`. None of it
 - Activity icons come from `ActivityIcon` (24 px grid, 1.75 px stroke, `currentColor`); UI icons from `src/assets/ui-icons/` imported as components (`?react`). Size them with `size-*`.
 - Icons are decorative (`aria-hidden`) unless they stand alone — then they get a label.
 - Profile covers (`src/assets/covers/`, listed in `profileCovers.ts`) are drawn like the avatars — graphite 4 px outline, the avatar palette, round caps, no faces — one per sport plus mixed and brand ones. A new one follows that style. **The gold covers of premium** (`src/assets/covers/premium/`) are the one exception: gold drawings on graphite, offered for a profile only, in a group of their own under the others. Without premium they are shown but cannot be picked, with a `PremiumButton` to unlock them. Once premium ends the profile goes back to an ordinary cover, and only its owner reads that the gold one waits.
+- Gear in ads (`src/assets/gear/`) is drawn flat and in colour on its own light tile, the same in both themes. Always our own drawing: never a photo of a product, a shop's picture or its logo.
 - People are drawn as `ActivityAvatar` illustrations — never photos or initials, and the face is always blank. An empty place is the dashed free avatar with a plus.
 - The logo comes from `Logo`; the header shows the wordmark at every width, as in the Figma header. On the photo of the landing page it is white.
 
@@ -110,6 +111,12 @@ The landing page has its own look, in `components/hobbyhub/landing/`. None of it
 - Date and time fields are always the kit's `Input` (`type="date"`, `"time"`): it strips the iOS native appearance that otherwise makes them taller than other fields and wider than their column. Never style a native date or time input in a feature folder.
 - A field inside a `ResponsiveSheet` or dialog stays visible above the on-screen keyboard; the sheet's sticky primary action must not cover it. Check focus with the keyboard open on a phone.
 - Full-height layouts use `min-h-svh` (or `dvh`), never `100vh` or `h-screen`: on iOS `vh` includes the Safari toolbar and the bottom of the page ends up under it.
+
+## Ads
+
+- **The one ad is gear for the activity of an event** (`features/gear-ad/`): `GearAd` on the event detail, under the roster card in the right column and under the practical facts on a phone, and `GearPrompt` in the confirmation of a request or a seat. Nowhere else.
+- It always carries the "Ukázka reklamy" badge and the note that HobbyHub is not a partner of the shop. It has no card, border or shadow of its own and no filled button: its links are quiet, so it never competes with the screen's primary action.
+- Someone with HobbyHub Premium never sees it, not even for a moment while the page loads. When someone without it comes back to the tab, the ad keeps its place but is not seen until that is confirmed again, so nothing on the page moves. An activity without an offer leaves no heading and no empty space.
 
 ## Buttons and loaders
 

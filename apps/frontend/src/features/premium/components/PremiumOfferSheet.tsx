@@ -1,5 +1,5 @@
 import { Link, useLocation } from "@tanstack/react-router"
-import { Loader2, type LucideIcon } from "lucide-react"
+import { Ban, Loader2, type LucideIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import { ROUTES } from "@/app/routes"
@@ -115,7 +115,8 @@ export function PremiumOfferSheet({
             <AlertDescription>{t("premium.offer.startFailed")}</AlertDescription>
           </Alert>
         ) : null}
-        <PremiumFacts facts={facts} />
+        {/* True of premium as a whole, so every offer ends with it. */}
+        <PremiumFacts facts={[...facts, { icon: Ban, text: t("premium.benefits.adFree") }]} />
         <p className="border-t border-border pt-4 typo-small text-muted-foreground">
           {price
             ? t("premium.featureOffer.terms", { price })

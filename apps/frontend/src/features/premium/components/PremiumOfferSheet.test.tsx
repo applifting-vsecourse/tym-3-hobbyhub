@@ -78,6 +78,7 @@ describe("PremiumOfferSheet", () => {
 
     expect(screen.getByText("Jen pro zvané")).toBeInTheDocument()
     expect(screen.getByText("Akce nebude v seznamu.")).toBeInTheDocument()
+    expect(screen.getByText("Aplikace bude bez reklam.")).toBeInTheDocument()
     expect(
       await screen.findByRole("button", { name: /Předplatit za 99\sKč měsíčně/ }),
     ).toBeInTheDocument()

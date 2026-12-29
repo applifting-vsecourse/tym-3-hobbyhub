@@ -41,6 +41,8 @@ import { EventDetail } from "@/features/event/components/detail/EventDetail"
 import { EventPlace } from "@/features/event/components/detail/EventPlace"
 import { SimilarEvents } from "@/features/event/components/detail/SimilarEvents"
 import { eventClock, eventDate, eventPlaceAndLevel } from "@/features/event/lib/eventLabels"
+import { GearAd } from "@/features/gear-ad/components/GearAd"
+import { GearPrompt } from "@/features/gear-ad/components/GearPrompt"
 import { myRequestQueryOptions } from "@/features/participation-request/api/myRequestQueryOptions"
 import { participationRequestKeys } from "@/features/participation-request/api/participationRequestKeys"
 import { OrganizerPanel } from "@/features/participation-request/components/OrganizerPanel"
@@ -73,6 +75,7 @@ import { EventStatisticsSection } from "./-detail/EventStatisticsSection"
 import { FreeSpotWatchPanel } from "./-detail/FreeSpotWatchPanel"
 import { RepeatEventSection } from "./-detail/RepeatEventSection"
 import { useEventDetailReturn } from "./-detail/useEventDetailReturn"
+import { useGearOffer } from "./-detail/useGearOffer"
 
 export const Route = createFileRoute("/events/$eventId")({
   validateSearch: eventDetailSearchSchema,
@@ -141,6 +144,7 @@ function EventDetailPage() {
   const premium = eventPremiumRights(event, rights, subscription, now)
   const { hasPremium, canOfferTopping } = premium
   const arrival = useEventDetailReturn({ canOfferTopping })
+  const gearOffer = useGearOffer(event?.activity.icon)
   const inviteAction =
     rights.canShareInvite && user && event ? (
       <InviteLinkAction
@@ -365,6 +369,7 @@ function EventDetailPage() {
               ) : undefined
             }
             premiumTeaser={premium.hasPromotionTeaser ? <PromotionTeaser /> : undefined}
+            gearAd={gearOffer ? <GearAd {...gearOffer} /> : undefined}
             organizerActions={
               organizerActions.isShown && user ? (
                 <OrganizerActions
@@ -500,6 +505,7 @@ function EventDetailPage() {
             onStepChange={setSheetStep}
             onChange={isLeavingForGood ? undefined : refreshAfterRequest}
             onLeft={isLeavingForGood ? () => void leaveForGood() : undefined}
+            gearPrompt={gearOffer ? <GearPrompt {...gearOffer} /> : undefined}
           />
         ) : null}
       </AppShell>
