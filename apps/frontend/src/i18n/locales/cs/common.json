@@ -3776,7 +3776,7 @@
         "publish": "{{when}} · zveřejníte s Premium",
         "returned": "Premium je aktivní. Akci teď můžete zveřejnit.",
         "text": "Další vytvoříte s Premium.",
-        "textOver": "Bez Premium jich může být najednou nejvýš {{limit}}. Další vytvoříte s Premium.",
+        "textOver": "Vypsané akce vám zůstanou. Další vytvoříte s Premium.",
         "title_few": "Máte vypsané",
         "title_one": "Máte vypsanou",
         "title_other": "Máte vypsaných"

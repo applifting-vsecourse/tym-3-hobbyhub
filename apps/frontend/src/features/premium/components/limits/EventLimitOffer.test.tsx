@@ -57,7 +57,9 @@ describe("EventLimitOffer", () => {
     await renderOffer({ events: eventsOn("A", "B", "C", "D", "E") })
 
     expect(screen.getByRole("dialog", { name: "Máte vypsaných 5 akcí" })).toBeInTheDocument()
-    expect(screen.getByText(/najednou nejvýš 3\. Další vytvoříte/)).toBeInTheDocument()
+    expect(
+      screen.getByText("Vypsané akce vám zůstanou. Další vytvoříte s Premium."),
+    ).toBeInTheDocument()
     expect(screen.getByText("a další 3 akce")).toBeInTheDocument()
     expect(screen.queryByText("C")).not.toBeInTheDocument()
   })

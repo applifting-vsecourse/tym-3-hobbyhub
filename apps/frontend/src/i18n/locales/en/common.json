@@ -3717,7 +3717,7 @@
         "publish": "{{when}} · publish it with Premium",
         "returned": "Premium is active. You can publish the event now.",
         "text": "Create another one with Premium.",
-        "textOver": "Without Premium you can have {{limit}} at most. Create another one with Premium.",
+        "textOver": "The events you have will stay. Create another one with Premium.",
         "title_few": "You already have",
         "title_one": "You already have",
         "title_other": "You already have"

@@ -37,9 +37,7 @@ export function EventLimitOffer({ limit, events, refused, ...sheet }: EventLimit
         count,
       })}
       isFigureInTitle
-      text={
-        isOver ? t("premium.limits.events.textOver", { limit }) : t("premium.limits.events.text")
-      }
+      text={isOver ? t("premium.limits.events.textOver") : t("premium.limits.events.text")}
       dismiss={{ label: t("premium.limits.notNow") }}
     >
       <div className="flex flex-col gap-3">
