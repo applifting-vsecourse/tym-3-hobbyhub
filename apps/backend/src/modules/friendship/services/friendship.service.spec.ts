@@ -785,4 +785,46 @@ describe('FriendshipService', () => {
       expect(repository.removeBlockedPair).not.toHaveBeenCalled();
     });
   });
+
+  describe('friendIdsOf', () => {
+    it('leaves out friends blocked with the user either way', async () => {
+      const { repository, blocks, service } = setup();
+      repository.findFriendIds.mockResolvedValue(['u2', 'u3', 'u4']);
+      blocks.hiddenFor.mockResolvedValue(['u3']);
+      blocks.hiddenFrom.mockResolvedValue(['u4']);
+      await expect(service.friendIdsOf('u1')).resolves.toEqual(['u2']);
+    });
+  });
+
+  describe('isFriend', () => {
+    const visibility = {
+      friendsSeeEventHistory: true,
+      friendsSeeUpcomingEvents: false,
+    };
+
+    it('says yes for a friend', async () => {
+      const { repository, service } = setup();
+      repository.findFriendVisibility.mockResolvedValue(visibility);
+      await expect(service.isFriend('u1', 'u2')).resolves.toBe(true);
+    });
+
+    it('says no without a friendship, or when the account no longer counts', async () => {
+      const { repository, service } = setup();
+      repository.findFriendVisibility.mockResolvedValue(null);
+      await expect(service.isFriend('u1', 'u2')).resolves.toBe(false);
+    });
+
+    it('says no while a block stands between them', async () => {
+      const { repository, blocks, service } = setup();
+      repository.findFriendVisibility.mockResolvedValue(visibility);
+      blocks.hiddenFrom.mockResolvedValue(['u2']);
+      await expect(service.isFriend('u1', 'u2')).resolves.toBe(false);
+    });
+
+    it('is never friends with oneself, without asking', async () => {
+      const { repository, service } = setup();
+      await expect(service.isFriend('u1', 'u1')).resolves.toBe(false);
+      expect(repository.findFriendVisibility).not.toHaveBeenCalled();
+    });
+  });
 });

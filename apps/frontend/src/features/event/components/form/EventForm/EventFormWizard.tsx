@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 import { ChevronLeft } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
+import { FloatingActionBar } from "@/components/form/FloatingActionBar"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
@@ -85,7 +86,7 @@ export function EventFormWizard({
         {step === "details" ? <PreviewFromForm activities={fieldProps.activities} /> : null}
       </div>
       {/* Under the BottomNav (z-40), so its raised "Přidat akci" stays on top. */}
-      <div className="fixed inset-x-0 bottom-0 z-30 bg-background px-4 pt-3 pb-above-bottom-nav">
+      <FloatingActionBar className="fixed inset-x-0 bottom-0 z-30 bg-background px-4 pt-3 pb-above-bottom-nav">
         {/*
           Distinct keys, so the two buttons never share a DOM node. The step
           changes while the click on "Pokračovat" is still being handled;
@@ -110,7 +111,7 @@ export function EventFormWizard({
             {t("events.form.continue")}
           </Button>
         )}
-      </div>
+      </FloatingActionBar>
     </div>
   )
 }
