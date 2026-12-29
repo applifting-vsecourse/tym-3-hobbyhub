@@ -44,7 +44,9 @@ export function GearPrompt({
             />
           ))}
         </div>
-        <ShopLink href={offer.href}>{t("gearAd.choose")}</ShopLink>
+        <div className="shrink-0">
+          <ShopLink href={offer.href}>{t("gearAd.choose")}</ShopLink>
+        </div>
       </div>
       <p className="typo-small text-muted-foreground">{t("gearAd.disclaimer")}</p>
     </section>
