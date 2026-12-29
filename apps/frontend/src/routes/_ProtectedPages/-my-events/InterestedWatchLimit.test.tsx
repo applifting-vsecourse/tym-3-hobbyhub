@@ -1,3 +1,4 @@
+import { useState } from "react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
@@ -17,24 +18,29 @@ vi.mock("@/features/event-interest/api/eventInterest", async (importOriginal) =>
   watchFreeSpot,
 }))
 
-function List() {
+function List({ isLoading }: { isLoading: boolean }) {
+  const [isListSettled, setIsListSettled] = useState(!isLoading)
   const toggleWatch = useToggleFreeSpotWatch("u1")
   return (
     <>
       <button onClick={() => toggleWatch.mutate({ eventId: "e1", shouldWatch: true })}>
         Řádek
       </button>
-      <InterestedWatchLimit toggleWatch={toggleWatch} />
+      <button onClick={() => setIsListSettled(true)}>Načteno</button>
+      <InterestedWatchLimit
+        toggleWatch={toggleWatch}
+        isListSettled={isListSettled}
+      />
     </>
   )
 }
 
-const renderList = () =>
+const renderList = ({ isLoading = false } = {}) =>
   renderWithRouter(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
     >
-      <List />
+      <List isLoading={isLoading} />
     </QueryClientProvider>,
   )
 
@@ -60,6 +66,18 @@ describe("InterestedWatchLimit", () => {
     rememberPremiumReturn({ path: "/", feature: "watchMore", draft: "e1" })
     settlePremiumReturn("SUCCEEDED")
     await renderList()
+
+    await vi.waitFor(() => expect(watchFreeSpot).toHaveBeenCalledExactlyOnceWith("e1", undefined))
+  })
+
+  // Its first answer may be older than the change and would hide it.
+  it("waits for the list before it starts what was paid for", async () => {
+    rememberPremiumReturn({ path: "/", feature: "watchMore", draft: "e1" })
+    settlePremiumReturn("SUCCEEDED")
+    await renderList({ isLoading: true })
+    expect(watchFreeSpot).not.toHaveBeenCalled()
+
+    await userEvent.click(screen.getByRole("button", { name: "Načteno" }))
 
     await vi.waitFor(() => expect(watchFreeSpot).toHaveBeenCalledExactlyOnceWith("e1", undefined))
   })

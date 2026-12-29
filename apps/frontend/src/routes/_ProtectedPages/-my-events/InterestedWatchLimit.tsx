@@ -9,23 +9,27 @@ import { usePremiumReturn } from "@/features/premium/hooks/usePremiumReturn"
 type InterestedWatchLimitProps = {
   /** The switch of the rows; it holds the refusal and what it was for. */
   readonly toggleWatch: ReturnType<typeof useToggleFreeSpotWatch>
+  /** The list has its first answer, or gave up on it. */
+  readonly isListSettled: boolean
 }
 
 /**
  * What a row of "Zajímá mě" says when the person watches another event and has
  * no premium. Back from paying for it, the row they tapped is watched by itself.
  */
-export function InterestedWatchLimit({ toggleWatch }: InterestedWatchLimitProps) {
+export function InterestedWatchLimit({ toggleWatch, isListSettled }: InterestedWatchLimitProps) {
   const { t } = useTranslation()
   const paid = usePremiumReturn("watchMore", t("premium.limits.watch.returned"))
   const paidEventId = typeof paid?.draft === "string" ? paid.draft : null
   const { error, variables, mutate, reset } = toggleWatch
   const hasStartedPaidWatch = useRef(false)
   useEffect(() => {
-    if (!paidEventId || hasStartedPaidWatch.current) return
+    // Not beside the first load of the list: its answer, read before the change
+    // and come after it, would leave the row unwatched.
+    if (!paidEventId || !isListSettled || hasStartedPaidWatch.current) return
     hasStartedPaidWatch.current = true
     mutate({ eventId: paidEventId, shouldWatch: true })
-  }, [paidEventId, mutate])
+  }, [paidEventId, isListSettled, mutate])
 
   return (
     <WatchLimitSheet

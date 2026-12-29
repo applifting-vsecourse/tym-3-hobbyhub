@@ -210,7 +210,10 @@ function MyEventsPage() {
           />
         </div>
       </section>
-      <InterestedWatchLimit toggleWatch={toggleWatch} />
+      <InterestedWatchLimit
+        toggleWatch={toggleWatch}
+        isListSettled={!interested.isPending}
+      />
       <ApplicationSheet
         applications={applicationList.items}
         state={sheet}
