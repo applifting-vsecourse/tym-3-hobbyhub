@@ -9,5 +9,9 @@ export default {
     'prettier --write',
     'pnpm --filter backend exec eslint --fix',
   ],
+  'apps/e2e/**/*.{ts,mjs}': [
+    'prettier --write',
+    'pnpm --filter e2e exec eslint --fix',
+  ],
   '*.{json,md,yaml,yml}': ['prettier --write'],
 };
