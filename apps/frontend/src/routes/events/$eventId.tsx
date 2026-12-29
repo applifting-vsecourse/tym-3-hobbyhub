@@ -195,8 +195,8 @@ function EventDetailPage() {
 
   // Without the invite link, giving up the place on a private event also
   // means the page is gone; go to one's own events instead of "not found".
-  const isLeavingForGood =
-    isPrivate && invite === undefined && (sheetStep === "withdraw" || sheetStep === "cancel")
+  const isGoneOnceLeft = isPrivate && invite === undefined
+  const isLeavingForGood = isGoneOnceLeft && (sheetStep === "withdraw" || sheetStep === "cancel")
   const leaveForGood = async () => {
     await navigate({ to: ROUTES.myEvents })
     queryClient.removeQueries({ queryKey: eventKeys.detail(eventId) })
@@ -451,8 +451,8 @@ function EventDetailPage() {
                   myRequest={myRequestQuery.data}
                   joinAction={joinAction}
                   onSheetStep={setSheetStep}
-                  onChange={refreshAfterRequest}
-                  onLeft={isPrivate && invite === undefined ? () => void leaveForGood() : undefined}
+                  onChange={isGoneOnceLeft ? undefined : refreshAfterRequest}
+                  onLeft={isGoneOnceLeft ? () => void leaveForGood() : undefined}
                 />
               )
             }

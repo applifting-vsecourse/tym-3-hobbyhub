@@ -17,8 +17,8 @@ type OwnSeatPanelProps = {
   /** The button to ask again, for someone who cancelled their seat. */
   joinAction: ReactNode
   onSheetStep: (step: RequestSheetStep) => void
-  /** Refreshes the page once the place changed. */
-  onChange: () => Promise<unknown>
+  /** Refreshes the page once the place changed; absent when the page goes with it. */
+  onChange?: () => Promise<unknown>
   /** After the place was given up on a page the person may no longer see. */
   onLeft?: () => void
 }

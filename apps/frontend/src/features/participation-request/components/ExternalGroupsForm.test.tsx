@@ -28,6 +28,7 @@ const anEvent = (overrides: Partial<ManagedEventOverview> = {}): ManagedEventOve
   endAt: new Date(2030, 0, 1, 20, 30),
   approvalMode: "MANUAL",
   allowsSubstitutes: false,
+  maxSubstitutes: null,
   taken: 9,
   min: 8,
   max: 12,

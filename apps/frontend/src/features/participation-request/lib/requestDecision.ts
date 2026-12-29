@@ -18,8 +18,9 @@ export type ManagedEvent = {
   startAt: Date
   endAt: Date
   approvalMode: ApprovalMode
-  /** ADR-0051: approving on a full event makes a substitute; the server knows whether one more fits. */
+  /** ADR-0051: approving on a full event makes a substitute, at most `maxSubstitutes` (null: no limit). */
   allowsSubstitutes: boolean
+  maxSubstitutes: number | null
   taken: number
   min: number
   max: number

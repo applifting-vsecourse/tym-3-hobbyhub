@@ -1062,8 +1062,10 @@ export class ParticipationRequestRepository {
 
   // ADR-0022: an administrator blocked two people from each other.
   // Wherever one of them organizes an event still to come, the other's
-  // waiting request is closed and their seat (or place on the waitlist, or
-  // invitation) is cancelled, quietly: no message, nothing counted as late.
+  // waiting request is closed and their seat (or invitation) is cancelled,
+  // quietly: no message, nothing counted as late. A substitute never had a
+  // seat to give back, and an organizer who made the block still sees the
+  // person, so their row goes and the approved request is closed (ADR-0051).
   // Returns, for each event where a seat went, the free seats just
   // before and right after, counted under the locks of those events.
   async detachBlockedPair(
@@ -1084,7 +1086,14 @@ export class ParticipationRequestRepository {
         where: {
           OR: pairs.map(([organizerId, userId]) => ({
             userId,
-            status: ParticipationStatus.APPROVED,
+            // The substitutes too: a promotion running meanwhile must not
+            // give a seat to someone just blocked.
+            status: {
+              in: [
+                ParticipationStatus.APPROVED,
+                ParticipationStatus.WAITLISTED,
+              ],
+            },
             event: eventsOf(organizerId),
           })),
         },
@@ -1103,33 +1112,46 @@ export class ParticipationRequestRepository {
           where: { userId, status: RequestStatus.PENDING, event },
           data: { status: RequestStatus.CLOSED, decidedAt: at },
         });
+        const places = await tx.participation.findMany({
+          where: { userId, status: ParticipationStatus.WAITLISTED, event },
+          select: { id: true, eventId: true },
+        });
+        await tx.participationRequest.updateMany({
+          where: {
+            userId,
+            status: RequestStatus.APPROVED,
+            eventId: { in: places.map((place) => place.eventId) },
+          },
+          data: { status: RequestStatus.CLOSED, decidedAt: at },
+        });
+        await tx.participation.deleteMany({
+          where: { id: { in: places.map((place) => place.id) } },
+        });
         await tx.participation.updateMany({
           where: {
             userId,
             status: {
-              in: [
-                ParticipationStatus.APPROVED,
-                ParticipationStatus.WAITLISTED,
-                ParticipationStatus.INVITED,
-              ],
+              in: [ParticipationStatus.APPROVED, ParticipationStatus.INVITED],
             },
             event,
           },
           data: {
             status: ParticipationStatus.CANCELLED,
             cancelledAt: at,
-            waitlistPosition: null,
             offerExpiresAt: null,
           },
         });
       }
       const changes: (SpotChange & { eventId: string })[] = [];
       for (const eventId of eventIds) {
-        changes.push({
+        const change = {
           eventId,
           freeSpotsBefore: freeSpotsBefore.get(eventId) ?? 0,
           freeSpotsAfter: await freeSpotsOf(tx, eventId),
-        });
+        };
+        // A substitute leaving frees no seat.
+        if (change.freeSpotsAfter > change.freeSpotsBefore)
+          changes.push(change);
       }
       return changes;
     });

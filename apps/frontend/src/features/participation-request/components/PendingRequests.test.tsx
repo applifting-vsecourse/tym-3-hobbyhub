@@ -47,6 +47,7 @@ const anEvent = (overrides: Partial<ManagedEvent> = {}): ManagedEvent => ({
   endAt: new Date(2030, 0, 1, 20, 30),
   approvalMode: "MANUAL",
   allowsSubstitutes: false,
+  maxSubstitutes: null,
   taken: 7,
   min: 8,
   max: 12,
@@ -242,6 +243,32 @@ describe("PendingRequests", () => {
 
     expect(await screen.findByRole("button", { name: "Schválit" })).toBeEnabled()
     expect(screen.getByText("Akce je plná: po schválení bude náhradník.")).toBeInTheDocument()
+  })
+
+  it.each([
+    ["only rejects once there are as many substitutes as allowed", 2, false],
+    ["approves while one more substitute fits", 1, true],
+  ])("%s", async (_, waiting, canApprove) => {
+    get.mockImplementation((path: string) => ({
+      json: () =>
+        Promise.resolve(
+          path.endsWith("/participations")
+            ? { items: [], total: waiting }
+            : { items: [aRequest("r1")], total: 1 },
+        ),
+    }))
+    await renderList(anEvent({ taken: 12, allowsSubstitutes: true, maxSubstitutes: 2 }))
+
+    expect(
+      await screen.findByText(
+        canApprove
+          ? "Akce je plná: po schválení bude náhradník."
+          : "Akce je plná, žádost jde jen zamítnout.",
+      ),
+    ).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Schválit" }).hasAttribute("disabled")).toBe(
+      !canApprove,
+    )
   })
 
   it("shows the requests without buttons once the event has started", async () => {

@@ -1192,7 +1192,10 @@ export class EventRepository {
       });
       if (promoted.length === 0) return { promotedIds: [], freeSpots };
       await tx.participation.updateMany({
-        where: { id: { in: promoted.map((row) => row.id) } },
+        where: {
+          id: { in: promoted.map((row) => row.id) },
+          status: ParticipationStatus.WAITLISTED,
+        },
         data: {
           status: ParticipationStatus.APPROVED,
           waitlistPosition: null,

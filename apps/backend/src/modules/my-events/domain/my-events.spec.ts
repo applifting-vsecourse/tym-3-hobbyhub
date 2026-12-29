@@ -15,7 +15,8 @@ describe('applicationStatusOf', () => {
     [{ requests: ['REJECTED'] }, 'REJECTED'],
     [{ requests: ['WITHDRAWN'] }, 'WITHDRAWN'],
     [{ seat: 'CANCELLED', requests: ['APPROVED'] }, 'WITHDRAWN'],
-    [{ requests: ['CLOSED'] }, 'EVENT_CANCELLED'],
+    // Closed by a block; the event is still on.
+    [{ requests: ['CLOSED'] }, 'WITHDRAWN'],
     [{ requests: ['APPROVED'] }, 'APPROVED'],
     // ADR-0051: approved on a full event, waiting for a seat.
     [{ seat: 'WAITLISTED', requests: ['APPROVED'] }, 'SUBSTITUTE'],

@@ -22,7 +22,10 @@ type EventJoinActionProps = {
   readonly onRequest: () => void
 }
 
-/** The way to a seat: a request for someone signed in, the sign-up for a visitor. */
+/**
+ * The way to a seat: a request for someone signed in, the sign-up for a visitor.
+ * Its text takes the colour of the surface around it, which may be dark.
+ */
 export function EventJoinAction({
   label,
   isSignedIn,
@@ -55,7 +58,7 @@ export function EventJoinAction({
           {label}
         </Link>
       </Button>
-      <p className="text-center typo-small text-accent-foreground">
+      <p className="text-center typo-small">
         {t("events.detail.hasAccount")}{" "}
         <Link
           to={ROUTES.login}

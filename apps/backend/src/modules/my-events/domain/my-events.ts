@@ -49,7 +49,9 @@ export const applicationStatusOf = (
   if (facts.requests.includes('REJECTED')) return 'REJECTED';
   if (facts.seat === 'CANCELLED') return 'WITHDRAWN';
   if (facts.requests.includes('WITHDRAWN')) return 'WITHDRAWN';
-  if (hasClosed) return 'EVENT_CANCELLED';
+  // The event is still on: a block closed the request. Signed off is all the
+  // person learns, the same as when it cancelled their seat.
+  if (hasClosed) return 'WITHDRAWN';
   return null;
 };
 

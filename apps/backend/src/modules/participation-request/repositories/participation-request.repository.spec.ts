@@ -1102,6 +1102,45 @@ describeDb('ParticipationRequestRepository', () => {
       );
     });
 
+    // An organizer who blocked them still sees them, so a cancelled seat would
+    // claim something that never happened.
+    it('takes a substitute off the event as if they never had a seat', async () => {
+      const {
+        eventId,
+        userIds: [userId, other],
+      } = await eventWith(0, 2);
+      await repository.createApproved({ eventId, userId: userId!, at });
+      await repository.createApproved({ eventId, userId: other!, at });
+      const { organizerId } = await prisma.event.findUniqueOrThrow({
+        where: { id: eventId },
+        select: { organizerId: true },
+      });
+
+      await expect(
+        repository.detachBlockedPair(organizerId, userId!, at),
+      ).resolves.toEqual([]);
+
+      await expect(
+        repository.getSeatStatus(eventId, userId!),
+      ).resolves.toBeNull();
+      await expect(
+        repository.getParticipants(eventId, 'CANCELLED', {
+          limit: 10,
+          offset: 0,
+        }),
+      ).resolves.toEqual({ items: [], total: 0 });
+      await expect(
+        prisma.participationRequest.findMany({
+          where: { eventId, userId: userId! },
+          select: { status: true, decidedAt: true },
+        }),
+      ).resolves.toEqual([{ status: 'CLOSED', decidedAt: at }]);
+      // The other one moves to the front of the line.
+      await expect(
+        repository.getSubstitutePosition(eventId, other!),
+      ).resolves.toBe(1);
+    });
+
     it('frees nothing where neither had a seat', async () => {
       const {
         eventId,

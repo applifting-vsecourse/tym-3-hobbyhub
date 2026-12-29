@@ -355,6 +355,20 @@ describe('joinOutcomeOf', () => {
     ).toBe('SUBSTITUTES_FULL');
   });
 
+  // The one waiting gets the free seat, which makes room in the line.
+  it('has room in a full line whose first substitute is about to get a seat', () => {
+    expect(
+      joinOutcomeOf(
+        anEvent({ freeSpots: 1, maxSubstitutes: 1, substituteCount: 1 }),
+      ),
+    ).toBe('SUBSTITUTE');
+    expect(
+      joinOutcomeOf(
+        anEvent({ freeSpots: 1, maxSubstitutes: 1, substituteCount: 2 }),
+      ),
+    ).toBe('SUBSTITUTES_FULL');
+  });
+
   // A maximum lowered below the count sends nobody away, it only stops new ones.
   it('takes nobody new under a maximum lowered below the count', () => {
     expect(

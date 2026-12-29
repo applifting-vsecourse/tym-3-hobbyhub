@@ -209,6 +209,9 @@ export const currentRequestOf = (
 // place among the substitutes, or neither and why. The free seats go to the
 // substitutes already waiting first, so nobody new takes one from them in the
 // moment before they get it; a seat left after all of them is anyone's.
+// Those about to get a seat no longer fill the line: counting them against
+// the maximum would refuse everyone and leave the seat empty, if moving them
+// up failed once.
 export type JoinOutcome =
   'SEAT' | 'SUBSTITUTE' | 'EVENT_FULL' | 'SUBSTITUTES_FULL';
 
@@ -223,7 +226,8 @@ export const joinOutcomeOf = (
   event: Pick<EventFacts, 'freeSpots'> & SubstituteFacts,
 ): JoinOutcome => {
   if (event.freeSpots > event.substituteCount) return 'SEAT';
-  switch (substituteRoomOf(event)) {
+  const stillWaiting = event.substituteCount - Math.max(event.freeSpots, 0);
+  switch (substituteRoomOf({ ...event, substituteCount: stillWaiting })) {
     case 'OPEN':
       return 'SUBSTITUTE';
     case 'OFF':

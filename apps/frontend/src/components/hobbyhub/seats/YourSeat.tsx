@@ -39,7 +39,7 @@ export function YourSeat({
           <p className="typo-small">{description}</p>
         </div>
       </div>
-      <div className="*:w-full">{action}</div>
+      <div className="text-accent-foreground *:w-full">{action}</div>
     </div>
   )
 }

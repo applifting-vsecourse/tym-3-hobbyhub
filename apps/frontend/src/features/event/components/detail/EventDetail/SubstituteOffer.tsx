@@ -15,8 +15,8 @@ export function SubstituteOffer({ approvalMode, action }: SubstituteOfferProps) 
   const { t } = useTranslation()
 
   return (
-    <div className="flex flex-col gap-3">
-      <p className="typo-small text-signal-soft">
+    <div className="flex flex-col gap-3 text-signal-soft">
+      <p className="typo-small">
         {t(
           approvalMode === "MANUAL"
             ? "events.detail.substituteOfferManual"

@@ -38,6 +38,7 @@ export function SubstituteMoves({
       <Button
         variant="outline"
         size="icon-sm"
+        className="max-md:size-11"
         aria-label={t("participationRequests.manage.substitutes.moveUp", { name })}
         disabled={move.isPending || position <= 1}
         onClick={() => moveTo(position - 1)}
@@ -47,6 +48,7 @@ export function SubstituteMoves({
       <Button
         variant="outline"
         size="icon-sm"
+        className="max-md:size-11"
         aria-label={t("participationRequests.manage.substitutes.moveDown", { name })}
         disabled={move.isPending || position >= total}
         onClick={() => moveTo(position + 1)}
