@@ -463,6 +463,8 @@ describe("EventForm on a phone", () => {
       contributionAmount: 80,
       contributionNote: "na místě",
       imageUrl: null,
+      allowsSubstitutes: true,
+      maxSubstitutes: null,
     })
   })
 
@@ -978,6 +980,8 @@ const EXISTING: Event = {
   venueType: "PLACE",
   isAddressPublic: true,
   approvalMode: "MANUAL",
+  allowsSubstitutes: true,
+  maxSubstitutes: null,
   startAt: new Date(2030, 0, 15, 19, 0),
   endAt: new Date(2030, 0, 15, 20, 30),
   publishedAt: new Date(),

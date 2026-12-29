@@ -6,6 +6,7 @@ import { ExternalGroupsField } from "@/components/hobbyhub/fields/ExternalGroups
 import { APPROVAL_MODES } from "@/features/event/api/eventSchemas"
 import { ChipChoiceField } from "@/features/event/components/form/EventForm/ChipChoiceField"
 import { CounterField } from "@/features/event/components/form/EventForm/CounterField"
+import { SubstitutesField } from "@/features/event/components/form/EventForm/SubstitutesField"
 import { TextField } from "@/features/event/components/form/EventForm/TextField"
 import {
   VisibilityChoice,
@@ -59,6 +60,7 @@ export function WhoFields({ editedVisibility, canBePrivate, privateEventOffer }:
         optionLabel={(mode) => t(`events.approvalMode.${mode}`)}
         description={t(`events.approvalModeHint.${approvalMode}`)}
       />
+      <SubstitutesField isEdit={editedVisibility !== undefined} />
       <TextField
         name="contributionAmount"
         type="number"

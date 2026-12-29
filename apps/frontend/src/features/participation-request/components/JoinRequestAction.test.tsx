@@ -7,6 +7,8 @@ import { JoinRequestAction } from "@/features/participation-request/components/J
 
 const applicant = { name: "Honza", image: null, bio: null, hasVerifiedEmail: true }
 
+const noSubstitute = { joinsAsSubstitute: false, substitutePosition: null, leaveViolations: [] }
+
 const renderAction = (state: MyRequestState | undefined, onRequest = vi.fn()) =>
   render(
     <JoinRequestAction
@@ -21,7 +23,14 @@ describe("JoinRequestAction", () => {
   it("opens the request when asking is allowed", async () => {
     const onRequest = vi.fn()
     renderAction(
-      { request: null, violations: [], seat: null, cancelViolations: [], applicant },
+      {
+        ...noSubstitute,
+        request: null,
+        violations: [],
+        seat: null,
+        cancelViolations: [],
+        applicant,
+      },
       onRequest,
     )
 
@@ -36,6 +45,7 @@ describe("JoinRequestAction", () => {
       violations: ["EVENT_STARTED"],
       seat: null,
       cancelViolations: [],
+      ...noSubstitute,
       applicant,
     })
 

@@ -138,6 +138,8 @@ export class EventsController {
       equipment: body.equipment,
       isAddressPublic: body.isAddressPublic,
       approvalMode: body.approvalMode,
+      allowsSubstitutes: body.allowsSubstitutes ?? true,
+      maxSubstitutes: body.maxSubstitutes ?? null,
       startAt: body.startAt,
       endAt: body.endAt,
       location: {
@@ -309,6 +311,8 @@ export class EventsController {
       venueType: body.venueType,
       isAddressPublic: body.isAddressPublic,
       approvalMode: body.approvalMode,
+      allowsSubstitutes: body.allowsSubstitutes ?? true,
+      maxSubstitutes: body.maxSubstitutes ?? null,
       startAt: body.startAt,
       endAt: body.endAt,
       location: body.location

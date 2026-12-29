@@ -66,6 +66,8 @@ export const WATCH_RULE_VIOLATIONS = [
   'EVENT_STARTED',
   'IS_ORGANIZER',
   'HAS_SEAT',
+  // ADR-0051: a substitute gets the next free seat without asking.
+  'IS_SUBSTITUTE',
   'ALREADY_REQUESTED',
   'REJECTED_BEFORE',
   // The person blocked an organizer, who would never see the request.
@@ -73,22 +75,28 @@ export const WATCH_RULE_VIOLATIONS = [
   // A private event is never saved, so never watched either.
   'EVENT_PRIVATE',
 ] as const satisfies readonly (
-  Exclude<JoinRuleViolation, 'EVENT_FULL'> | 'EVENT_NOT_FULL' | 'EVENT_PRIVATE'
+  Exclude<JoinRuleViolation, FullViolation> | 'EVENT_NOT_FULL' | 'EVENT_PRIVATE'
 )[];
 export type WatchRuleViolation = (typeof WATCH_RULE_VIOLATIONS)[number];
 
+// The reasons of joining that only say the event is full.
+type FullViolation = 'EVENT_FULL' | 'SUBSTITUTES_FULL';
+
 // Watching is for an event that the person would join now if only it
-// were not full: allowed exactly when being full is the one reason the rules
-// of joining (`joinRuleViolations`) refuse them. Stopping is never refused.
+// were not full: allowed on a full event when nothing but being full stops
+// them in the rules of joining (`joinRuleViolations`). ADR-0051: also
+// when they could join as a substitute instead; becoming one is their
+// choice. Stopping is never refused.
 export const watchRuleViolations = (
   joinViolations: readonly JoinRuleViolation[],
+  isFull: boolean,
 ): WatchRuleViolation[] => {
   const others = joinViolations.filter(
-    (violation): violation is Exclude<JoinRuleViolation, 'EVENT_FULL'> =>
-      violation !== 'EVENT_FULL',
+    (violation): violation is Exclude<JoinRuleViolation, FullViolation> =>
+      violation !== 'EVENT_FULL' && violation !== 'SUBSTITUTES_FULL',
   );
   if (others.length > 0) return others;
-  return joinViolations.includes('EVENT_FULL') ? [] : ['EVENT_NOT_FULL'];
+  return isFull ? [] : ['EVENT_NOT_FULL'];
 };
 
 // What the detail asks about the signed-in person: whether the event is on

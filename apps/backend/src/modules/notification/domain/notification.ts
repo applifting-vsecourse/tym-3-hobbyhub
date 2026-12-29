@@ -39,6 +39,10 @@ export const NOTIFICATION_TYPES = [
   'PARTNER_MATCH',
   // ADR-0040: an organizer wrote to the approved participants.
   'EVENT_MESSAGE',
+  // ADR-0051: a substitute moved up to a free seat; to them, and to the
+  // organizers.
+  'SUBSTITUTE_PROMOTED',
+  'SUBSTITUTE_TOOK_SEAT',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
@@ -64,6 +68,9 @@ export const NOTIFICATION_TYPES_BY_KIND = {
     'FRIEND_REQUEST_ACCEPTED',
     // Both chose "Chci hrát spolu" and are friends now.
     'PARTNER_MATCH',
+    // A seat came to a substitute.
+    'SUBSTITUTE_PROMOTED',
+    'SUBSTITUTE_TOOK_SEAT',
   ],
   events: [
     'EVENT_CHANGED',
@@ -135,6 +142,9 @@ export type RatingPromptKind = (typeof RATING_PROMPTS)[number];
 export type NotificationPayload = {
   // REQUEST_DECIDED
   decision?: Decision;
+  // REQUEST_DECIDED, APPROVED: the event was full, so the approval made the
+  // applicant a substitute (ADR-0051).
+  asSubstitute?: boolean;
   // REQUEST_DECIDED: the organizer's or the admins' words, if any.
   // PARTICIPANT_CANCELLED: the participant's words, always there.
   // EVENT_MESSAGE: the organizer's message to the participants.

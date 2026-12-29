@@ -41,6 +41,7 @@ const aFriendRequest = (
   group: null,
   friendRequest: { id: "fr1", status },
   decision: null,
+  asSubstitute: false,
   message: null,
   changes: [],
   reminder: null,

@@ -90,6 +90,10 @@ enum NotificationType {
   PARTNER_MATCH
   // ADR-0040: an organizer wrote to the approved participants.
   EVENT_MESSAGE
+  // ADR-0051: a substitute moved up to a free seat; to them, and to the
+  // organizers.
+  SUBSTITUTE_PROMOTED
+  SUBSTITUTE_TOOK_SEAT
 
   @@map("notification_type")
 }
@@ -422,15 +426,20 @@ model Event {
   notes       String? @db.Text
   imageUrl    String? @db.Text
 
-  status          EventStatus     @default(DRAFT)
-  visibility      EventVisibility @default(PUBLIC)
-  approvalMode    ApprovalMode    @default(MANUAL)
-  venueType       VenueType
+  status            EventStatus     @default(DRAFT)
+  visibility        EventVisibility @default(PUBLIC)
+  approvalMode      ApprovalMode    @default(MANUAL)
+  // ADR-0051: whether people may sign up as substitutes once the event is
+  // full, and at most how many; null = no limit. 1–99, a CHECK in the
+  // migration (event_max_substitutes_range).
+  allowsSubstitutes Boolean         @default(true)
+  maxSubstitutes    Int?
+  venueType         VenueType
   // ADR-0029: true: everyone who sees the event sees its exact address,
   // the place name and the map pin. false: only the organizers and the people
   // with a seat see the address; the others get the district and the city.
   // Never true for an online event (CHECK event_online_address_not_public).
-  isAddressPublic Boolean         @default(false)
+  isAddressPublic   Boolean         @default(false)
 
   startAt     DateTime
   endAt       DateTime

@@ -42,6 +42,8 @@ type ParticipationRequestSheetProps = {
   applicant: ApplicantProfile
   /** AUTOMATIC takes the seat on sending; MANUAL waits for the organizer. */
   approvalMode: ApprovalMode
+  /** ADR-0051: the event is full, so sending makes a substitute. */
+  willBeSubstitute: boolean
   /** Which step is open; null when the sheet is closed. */
   step: RequestSheetStep | null
   onStepChange: (step: RequestSheetStep | null) => void
@@ -66,6 +68,7 @@ export function ParticipationRequestSheet({
   event,
   applicant,
   approvalMode,
+  willBeSubstitute,
   step,
   onStepChange,
   onChange,
@@ -90,6 +93,12 @@ export function ParticipationRequestSheet({
   const close = () => onStepChange(null)
 
   const isAutomatic = approvalMode === "AUTOMATIC"
+  // The keys of the texts that differ for a substitute (ADR-0051).
+  const as = willBeSubstitute ? "Substitute" : ""
+  // What the server did, not `willBeSubstitute`: the event is read again after
+  // joining, so that one already speaks of the next person.
+  const hasJoinedAsSubstitute = requestToJoin.data?.isSubstitute ?? false
+  const joinedAs = hasJoinedAsSubstitute ? "Substitute" : ""
 
   // The server says which it was: approved means the seat is taken.
   const send = async (message: string | undefined) => {
@@ -113,8 +122,8 @@ export function ParticipationRequestSheet({
     form: {
       title: t(
         isAutomatic
-          ? "participationRequests.form.titleAutomatic"
-          : "participationRequests.form.title",
+          ? `participationRequests.form.titleAutomatic${as}`
+          : `participationRequests.form.title${as}`,
       ),
       body: (
         <RequestForm
@@ -122,6 +131,7 @@ export function ParticipationRequestSheet({
           event={event}
           applicant={applicant}
           approvalMode={approvalMode}
+          willBeSubstitute={willBeSubstitute}
           isPending={requestToJoin.isPending}
           errorMessage={errorMessage}
           onSubmit={send}
@@ -137,8 +147,8 @@ export function ParticipationRequestSheet({
             {requestToJoin.isPending ? <Loader2 className="size-4 animate-spin" /> : null}
             {t(
               isAutomatic
-                ? "participationRequests.form.submitAutomatic"
-                : "participationRequests.form.submit",
+                ? `participationRequests.form.submitAutomatic${as}`
+                : `participationRequests.form.submit${as}`,
             )}
           </Button>
           <Button
@@ -155,7 +165,7 @@ export function ParticipationRequestSheet({
       body: (
         <SentView
           event={event}
-          text={t("participationRequests.sent.text")}
+          text={t(`participationRequests.sent.text${as}`)}
           status="pending"
           gearPrompt={gearPrompt}
         />
@@ -168,12 +178,12 @@ export function ParticipationRequestSheet({
       ),
     },
     joined: {
-      title: t("participationRequests.joined.title"),
+      title: t(`participationRequests.joined.title${joinedAs}`),
       body: (
         <SentView
           event={event}
-          text={t("participationRequests.joined.text")}
-          status="approved"
+          text={t(`participationRequests.joined.text${joinedAs}`)}
+          status={hasJoinedAsSubstitute ? "substitute" : "approved"}
           gearPrompt={gearPrompt}
         />
       ),

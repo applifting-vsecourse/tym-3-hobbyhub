@@ -2,6 +2,7 @@ import { FREE_WATCHED_EVENTS_LIMIT } from '@/modules/event-interest/domain/watch
 import { EventInterestRepository } from '@/modules/event-interest/repositories/event-interest.repository';
 import { EventFilter, EventSeatFacts } from '@/modules/event/domain/event';
 import { EventsService } from '@/modules/event/services/events.service';
+import { JoinRuleViolation } from '@/modules/participation-request/domain/participation-request';
 import { ParticipationRequestsService } from '@/modules/participation-request/services/participation-requests.service';
 import { Identity } from '@/shared/auth/domain/identity';
 import { PremiumStatus } from '@/shared/premium/premium-status';
@@ -15,6 +16,14 @@ const now = new Date('2030-01-01T12:00:00Z');
 const page = { limit: 20, offset: 0 };
 const filter: EventFilter = { activityIds: [] };
 
+// What the rules of joining say, full when they say so.
+const joining = (
+  violations: JoinRuleViolation[],
+): { violations: JoinRuleViolation[]; isFull: boolean } => ({
+  violations,
+  isFull: violations.includes('EVENT_FULL'),
+});
+
 const facts = (override: Partial<EventSeatFacts> = {}): EventSeatFacts => ({
   id: 'e1',
   status: 'PUBLISHED',
@@ -27,7 +36,11 @@ const facts = (override: Partial<EventSeatFacts> = {}): EventSeatFacts => ({
   organizerIds: ['organizer'],
   freeSpots: 0,
   isHidden: false,
+  allowsSubstitutes: true,
+  maxSubstitutes: null,
+  substituteCount: 0,
   hasSeat: false,
+  isSubstitute: false,
   ...override,
 });
 
@@ -45,7 +58,7 @@ describe('EventInterestsService', () => {
     events = mock<EventsService>();
     requests = mock<ParticipationRequestsService>();
     // A full event the person could join otherwise: watching is allowed.
-    requests.getJoinViolations.mockResolvedValue(['EVENT_FULL']);
+    requests.getJoinViolations.mockResolvedValue(joining(['EVENT_FULL']));
     blocks = mock<UserBlockVisibility>();
     blocks.hiddenFor.mockResolvedValue([]);
     premium = mock<PremiumStatus>();
@@ -139,7 +152,7 @@ describe('EventInterestsService', () => {
         }),
       );
       repository.getRow.mockResolvedValue({ isSaved: true, isWatching: true });
-      requests.getJoinViolations.mockResolvedValue(['EVENT_FINISHED']);
+      requests.getJoinViolations.mockResolvedValue(joining(['EVENT_FINISHED']));
 
       await expect(service.getState(user, 'e1', now)).resolves.toEqual({
         isSaved: true,
@@ -160,7 +173,7 @@ describe('EventInterestsService', () => {
           facts({ freeSpots: 1 }),
         );
         events.getHeadStartUntil.mockResolvedValue(until);
-        requests.getJoinViolations.mockResolvedValue([]);
+        requests.getJoinViolations.mockResolvedValue(joining([]));
       });
 
       it('says when the others hear to someone who heard first', async () => {
@@ -192,7 +205,7 @@ describe('EventInterestsService', () => {
           isSaved: true,
           isWatching: true,
         });
-        requests.getJoinViolations.mockResolvedValue(['EVENT_FULL']);
+        requests.getJoinViolations.mockResolvedValue(joining(['EVENT_FULL']));
 
         await expect(service.getState(user, 'e1', now)).resolves.toMatchObject({
           headStartUntil: null,
@@ -288,7 +301,9 @@ describe('EventInterestsService', () => {
       'refuses when joining is refused for %j, with %j',
       async (joinViolations, violations) => {
         events.getVisibleEventSeatFacts.mockResolvedValue(facts());
-        requests.getJoinViolations.mockResolvedValue(joinViolations as never[]);
+        requests.getJoinViolations.mockResolvedValue(
+          joining(joinViolations as JoinRuleViolation[]),
+        );
 
         const error = await service
           .watch(user, 'e1', {}, now)
@@ -328,7 +343,11 @@ describe('EventInterestsService', () => {
     it('keeps the events the user may start watching now', async () => {
       requests.getJoinViolations.mockImplementation((_user, eventId) =>
         Promise.resolve(
-          eventId === 'full' ? ['EVENT_FULL'] : eventId === 'open' ? [] : null,
+          eventId === 'full'
+            ? joining(['EVENT_FULL'])
+            : eventId === 'open'
+              ? joining([])
+              : null,
         ),
       );
 

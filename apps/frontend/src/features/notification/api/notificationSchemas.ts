@@ -37,6 +37,10 @@ export const notificationTypeSchema = z.enum([
   "PARTNER_MATCH",
   // An organizer wrote to the participants; the words are in `message`.
   "EVENT_MESSAGE",
+  // ADR-0051: a freed seat went to the first substitute; the substitute
+  // hears it is theirs, the organizers who took it.
+  "SUBSTITUTE_PROMOTED",
+  "SUBSTITUTE_TOOK_SEAT",
 ])
 
 // The kinds the notification page filters by, as the server names them
@@ -82,6 +86,8 @@ export const notificationSchema = z.object({
   group: z.object({ id: z.string(), name: z.string() }).nullable(),
   friendRequest: z.object({ id: z.string(), status: friendRequestStatusSchema }).nullable(),
   decision: decisionSchema.nullable(),
+  /** REQUEST_DECIDED: the event was full, so the approval made a substitute. */
+  asSubstitute: z.boolean().default(false),
   /**
    * The words of the organizer (REQUEST_DECIDED, EVENT_MESSAGE) or of the
    * participant who cancelled. Plain text: never rendered as HTML.

@@ -35,6 +35,8 @@ const PAST = {
   venueType: "ONLINE",
   isAddressPublic: false,
   approvalMode: "MANUAL",
+  allowsSubstitutes: true,
+  maxSubstitutes: null,
   startAt: "2026-10-01T17:00:00.000Z",
   endAt: "2026-10-01T19:00:00.000Z",
   publishedAt: "2026-09-20T12:00:00.000Z",

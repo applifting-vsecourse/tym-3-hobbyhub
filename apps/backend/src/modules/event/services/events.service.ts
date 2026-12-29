@@ -40,6 +40,7 @@ import {
   OrganizedEventFilter,
   Page,
   ParticipantEventInfo,
+  promotesSubstitutes,
   spotBecameFree,
   SpotChange,
   UpdateEventData,
@@ -359,17 +360,19 @@ export class EventsService {
     if (changes.length > 0) {
       // The invitations still waiting name the old time and city.
       await this.notificationsService.withdrawEventPromotion(result.event);
-      const { participantIds } =
+      const { participantIds, waitlistedIds } =
         await this.eventRepository.getEventAudience(id);
+      // ADR-0051: the substitutes may get a seat any time, so they
+      // hear it too.
       await this.notificationsService.notifyEventChanged({
         event: result.event,
         changes,
-        participantIds,
+        participantIds: [...participantIds, ...waitlistedIds],
         changedBy: user,
       });
     }
     // A larger maximum, or fewer seats taken outside the app.
-    await this.notifyIfSpotFreed(
+    await this.fillFreedSpots(
       id,
       {
         freeSpotsBefore: result.freeSpotsBefore,
@@ -448,7 +451,7 @@ export class EventsService {
       now,
     );
     if (!result.ok) throw changeViolationsError([result.violation]);
-    await this.notifyIfSpotFreed(
+    await this.fillFreedSpots(
       id,
       {
         freeSpotsBefore: result.freeSpotsBefore,
@@ -462,20 +465,47 @@ export class EventsService {
 
   // Called after a change of the seats is saved, wherever it happened
   // (a seat given back, a larger maximum, fewer seats taken outside the app,
-  // a seat cancelled by a block). When the event went from full to having a
-  // free seat, the people watching it hear so: those with premium now, the
-  // others after the head start (`freeSpotAudience`). Whoever freed the seat
-  // is not told, and nobody is named: the notification has no actor. Never
-  // throws: the change is saved, the worst case is a missing notification
-  // (ADR-0015).
-  async notifyIfSpotFreed(
+  // a seat cancelled by a block or a deleted account, an event back from
+  // hiding). ADR-0051: the free seats go to the first substitutes, who
+  // hear so, and the organizers with them. When a seat is still free after
+  // that and the event was full before the change, the people watching it hear
+  // so: those with premium now, the others after the head start
+  // (`freeSpotAudience`). Whoever freed the seat is not told, and nobody is
+  // named: the notification has no actor. Never throws: the change is saved,
+  // the worst case is a seat a substitute gets with the next change, or a
+  // missing notification (ADR-0015).
+  async fillFreedSpots(
     eventId: string,
-    change: SpotChange,
+    // Null: seats may have freed without being counted (an account deleted,
+    // an event back from hiding); they go to the substitutes, and the
+    // watchers are not told.
+    change: SpotChange | null,
     freedBy: { id: string } | null,
     now: Date = new Date(),
   ): Promise<void> {
-    if (!spotBecameFree(change)) return;
+    if (change && change.freeSpotsAfter <= 0) return;
     try {
+      const promotion = await this.eventRepository.promoteSubstitutes(
+        eventId,
+        now,
+      );
+      if (promotion.promotedIds.length > 0) {
+        const event = await this.eventRepository.getEventFacts(eventId);
+        if (!event) return;
+        await this.notificationsService.notifySubstitutesPromoted({
+          event,
+          substituteIds: promotion.promotedIds,
+        });
+      }
+      if (
+        !change ||
+        !spotBecameFree({
+          freeSpotsBefore: change.freeSpotsBefore,
+          freeSpotsAfter: promotion.freeSpots,
+        })
+      ) {
+        return;
+      }
       const watched = await this.freeSpotWatchers(
         eventId,
         freedBy ? [freedBy.id] : [],
@@ -509,19 +539,23 @@ export class EventsService {
         ...(laterAt && { othersToldAt: laterAt }),
       });
     } catch (error) {
-      this.logSpotNoticeFailure(eventId, error);
+      this.logger.error(
+        `Could not fill the free seats of event ${eventId}`,
+        error instanceof Error ? error.stack : String(error),
+      );
     }
   }
 
   // The head start is over: everyone else still watching hears about the
-  // seat, if it is still free. Never throws, like `notifyIfSpotFreed`.
+  // seat, if it is still free and no substitute waits for it. Never throws, like `fillFreedSpots`.
   async notifyWaitingWatchers(
     { eventId, skippedUserIds }: WaitingFreeSpotNotice,
     now: Date = new Date(),
   ): Promise<void> {
     try {
       const watched = await this.freeSpotWatchers(eventId, skippedUserIds, now);
-      if (!watched || watched.facts.freeSpots <= 0) return;
+      if (!watched) return;
+      if (watched.facts.freeSpots <= watched.facts.substituteCount) return;
       await this.notificationsService.notifySpotAvailable({
         event: watched.facts,
         watcherIds: watched.watcherIds,
@@ -563,14 +597,7 @@ export class EventsService {
     now: Date,
   ): Promise<{ facts: EventFacts; watcherIds: string[] } | null> {
     const facts = await this.eventRepository.getEventFacts(eventId);
-    if (
-      !facts ||
-      facts.status !== 'PUBLISHED' ||
-      facts.isHidden ||
-      facts.startAt.getTime() <= now.getTime()
-    ) {
-      return null;
-    }
+    if (!facts || !promotesSubstitutes(facts, now)) return null;
     const candidateIds = (
       await this.eventRepository.getFreeSpotWatcherIds(eventId)
     ).filter(
@@ -1099,6 +1126,12 @@ export class EventsService {
       await this.notificationsService.withdrawEventPromotion(changed, {
         isEventGone: true,
       });
+    }
+    // ADR-0051: the substitutes did not move up while the event was
+    // hidden; the seats freed meanwhile are theirs now. The watchers were not
+    // told while it was hidden, and are not now: nothing changed in the seats.
+    if (moderation.kind === 'RESTORE') {
+      await this.fillFreedSpots(id, null, null, now);
     }
     if (moderationConcernsPeople(changed, now)) {
       const audience = await this.eventRepository.getHiddenEventAudience(id);

@@ -43,13 +43,11 @@ import { eventClock, eventDate, eventPlaceAndLevel } from "@/features/event/lib/
 import { GearAd } from "@/features/gear-ad/components/GearAd"
 import { GearPrompt } from "@/features/gear-ad/components/GearPrompt"
 import { myRequestQueryOptions } from "@/features/participation-request/api/myRequestQueryOptions"
-import { OrganizerPanel } from "@/features/participation-request/components/OrganizerPanel"
-import { OwnRequestPanel } from "@/features/participation-request/components/OwnRequestPanel"
 import {
   ParticipationRequestSheet,
   type RequestSheetStep,
 } from "@/features/participation-request/components/ParticipationRequestSheet"
-import { decisionMessageOf, ownSeatView } from "@/features/participation-request/lib/joinPanel"
+import { ownSeatView } from "@/features/participation-request/lib/joinPanel"
 import { PromoteEventOffer } from "@/features/premium/components/offers/PromoteEventOffer"
 import { TopEventOffer } from "@/features/premium/components/offers/TopEventOffer"
 import { useSubscription } from "@/features/premium/hooks/usePremium"
@@ -71,6 +69,8 @@ import { EventParticipantInfo } from "./-detail/EventParticipantInfo"
 import { EventPremiumTeaser } from "./-detail/EventPremiumTeaser"
 import { EventStatisticsSection } from "./-detail/EventStatisticsSection"
 import { FreeSpotWatchPanel } from "./-detail/FreeSpotWatchPanel"
+import { joinLabelKey, joinsAsSubstitute } from "./-detail/joinLabel"
+import { OwnSeatPanel } from "./-detail/OwnSeatPanel"
 import { RepeatEventSection } from "./-detail/RepeatEventSection"
 import { UnlockComposition } from "./-detail/UnlockComposition"
 import { useEventDetailReturn } from "./-detail/useEventDetailReturn"
@@ -190,8 +190,8 @@ function EventDetailPage() {
 
   // Without the invite link, giving up the place on a private event also
   // means the page is gone; go to one's own events instead of "not found".
-  const isLeavingForGood =
-    isPrivate && invite === undefined && (sheetStep === "withdraw" || sheetStep === "cancel")
+  const isGoneOnceLeft = isPrivate && invite === undefined
+  const isLeavingForGood = isGoneOnceLeft && (sheetStep === "withdraw" || sheetStep === "cancel")
   const leaveForGood = async () => {
     await navigate({ to: ROUTES.myEvents })
     queryClient.removeQueries({ queryKey: eventKeys.detail(eventId) })
@@ -210,9 +210,10 @@ function EventDetailPage() {
   )
   const watchOffer = freeSpotWatchOffer(interestViewer, now)
   const headStartUntil = interestQuery.data?.headStartUntil
+  const willBeSubstitute = joinsAsSubstitute(event, myRequestQuery.data, now)
   const joinAction = (
     <EventJoinAction
-      approvalMode={event?.approvalMode}
+      label={t(joinLabelKey(event, willBeSubstitute))}
       isSignedIn={user !== null}
       isSessionPending={isSessionPending}
       request={myRequestQuery.data}
@@ -450,25 +451,18 @@ function EventDetailPage() {
               ) : undefined
             }
             ownRequest={
-              isHidden ? undefined : ownView === "organizer" ? (
-                <OrganizerPanel eventId={eventId} />
-              ) : ownView ? (
-                <OwnRequestPanel
+              isHidden || !ownView ? undefined : (
+                <OwnSeatPanel
+                  eventId={eventId}
                   view={ownView}
                   approvalMode={eventQuery.data.approvalMode}
-                  onWithdraw={() => setSheetStep("withdraw")}
-                  // Any time before the start, as the server says.
-                  onCancel={
-                    myRequestQuery.data?.cancelViolations.length === 0
-                      ? () => setSheetStep("cancel")
-                      : undefined
-                  }
-                  rejoinAction={joinAction}
-                  decisionMessage={
-                    myRequestQuery.data ? decisionMessageOf(myRequestQuery.data, ownView) : null
-                  }
+                  myRequest={myRequestQuery.data}
+                  joinAction={joinAction}
+                  onSheetStep={setSheetStep}
+                  onChange={isGoneOnceLeft ? undefined : refreshAfterRequest}
+                  onLeft={isGoneOnceLeft ? () => void leaveForGood() : undefined}
                 />
-              ) : undefined
+              )
             }
           />
         )}
@@ -504,6 +498,7 @@ function EventDetailPage() {
               }
             }
             approvalMode={eventQuery.data.approvalMode}
+            willBeSubstitute={willBeSubstitute}
             step={sheetStep}
             onStepChange={setSheetStep}
             onChange={isLeavingForGood ? undefined : refreshAfterRequest}

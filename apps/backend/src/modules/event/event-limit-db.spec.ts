@@ -96,6 +96,8 @@ describeDb('the limit of events without premium', () => {
         maxParticipants: 4,
         externalOccupiedSpots: 0,
         approvalMode: 'MANUAL',
+        allowsSubstitutes: true,
+        maxSubstitutes: 3,
         organizerId,
         publishedAt: now,
       },
@@ -128,6 +130,17 @@ describeDb('the limit of events without premium', () => {
 
   const countMine = (): Promise<number> =>
     prisma.event.count({ where: { organizerId } });
+
+  // The two ways an event is written, with the lock and without it.
+  it.each([null, 3])(
+    'keeps what the organizer set for substitutes, with the limit %s',
+    async (limit) => {
+      await expect(publish(limit)).resolves.toMatchObject({
+        allowsSubstitutes: true,
+        maxSubstitutes: 3,
+      });
+    },
+  );
 
   it('lets one through of three published at once for the last place', async () => {
     for (let i = 1; i < FREE_EVENTS_LIMIT; i++) await anEvent();
