@@ -55,7 +55,9 @@ export function LockedComposition({ takenCount, unlockAction }: LockedCompositio
             <span className="sr-only">{t("events.detail.stats.locked.hint")}</span>
             <span
               aria-hidden
-              // Shows that a number is there, not which one: it is made up.
+              // Shows that a number is there, not which one: it is made up. Less
+              // blur than the big figures of the statistics have: these are small
+              // and `blur-sm` leaves only a smudge.
               className="ml-auto typo-label-lg blur-[5px] select-none"
             >
               {figure}
