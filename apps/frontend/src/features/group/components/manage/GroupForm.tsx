@@ -230,6 +230,7 @@ export function GroupForm({
             <FormLabel>{t("groups.fields.approvalMode")}</FormLabel>
             <FormControl>
               <RadioGroup
+                aria-label={t("groups.fields.approvalMode")}
                 value={field.value}
                 onValueChange={field.onChange}
                 className="gap-3"

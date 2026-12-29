@@ -1636,6 +1636,7 @@
   "geo": {
     "address": {
       "error": "Couldn't load addresses. Please try again.",
+      "list": "Addresses found",
       "loading": "Looking for addresses…",
       "minLength_one": "Type at least {{count}} character of the address",
       "minLength_other": "Type at least {{count}} characters of the address",
@@ -2195,6 +2196,7 @@
       "chosenCount_other": "{{count}} chosen",
       "description": "Pick a category and an activity in it, or search for the activity.",
       "done": "Done",
+      "list": "Activities",
       "noMatch": "No activity matches",
       "search": "Search activities…",
       "selectAll": "Select all ({{total}})",
