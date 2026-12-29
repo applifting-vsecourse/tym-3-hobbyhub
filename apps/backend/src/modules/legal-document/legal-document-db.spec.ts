@@ -32,6 +32,20 @@ describeDb('legal documents in the database', () => {
     },
   );
 
+  // ADR-0054: the rest of the policy stays word for word.
+  it('says in the privacy policy that a half-written form waits for the payment', async () => {
+    const [latest] = await repository.getVersions('PRIVACY', '2026-12-30');
+    expect(latest?.version).toBe('2026-12-30');
+    const document = await repository.findByVersion('PRIVACY', '2026-12-30');
+    expect(document?.contentCs).toContain(
+      'akce nebo skupina, kterou jste na ní měli rozepsanou',
+    );
+    expect(document?.contentEn).toContain(
+      'the event or group you were writing there',
+    );
+    expect(document?.contentCs).toContain('## 8. Vaše práva');
+  });
+
   // Every case is refused, so nothing stays in the database.
   it.each<[string, Partial<Prisma.LegalDocumentCreateInput>]>([
     ['a version that exists', { version: '2026-12' }],

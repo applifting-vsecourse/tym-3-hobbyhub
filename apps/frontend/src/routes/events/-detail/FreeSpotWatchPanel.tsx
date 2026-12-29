@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 
 import { FreeSpotWatch } from "@/features/event-interest/components/FreeSpotWatch"
-import { FreeSpotOfferSheet } from "@/features/premium/components/FreeSpotOfferSheet"
+import { FreeSpotOfferSheet } from "@/features/premium/components/offers/FreeSpotOfferSheet"
 import { useSubscription } from "@/features/premium/hooks/usePremium"
 
 import type { ToggleOffer } from "./eventDetailRights"

@@ -3,6 +3,7 @@ import {
   Gender,
   MIN_STATS_PARTICIPANTS,
   ParticipantStats,
+  StatsAccess,
 } from '@/modules/event/domain/event';
 import { ageInYear, yearIn } from '@/shared/auth/registration/registration';
 
@@ -86,4 +87,20 @@ export const computeParticipantStats = (
       unknown: Math.max(total - complete.length, 0),
     },
   };
+};
+
+/**
+ * ADR-0054: the composition is for members of premium. The organizers and the
+ * people with a seat see the participants by name, so neither the composition
+ * nor an offer of it is for them. `LOCKED` says there is a composition that
+ * premium would show; its figures are never sent, so there is nothing for the
+ * page to uncover.
+ */
+export const statsViewOf = (
+  stats: ParticipantStats | null,
+  viewer: { seesNames: boolean; isPremium: boolean },
+): { stats: ParticipantStats | null; statsAccess: StatsAccess } => {
+  if (viewer.seesNames) return { stats: null, statsAccess: 'NOT_OFFERED' };
+  if (viewer.isPremium) return { stats, statsAccess: 'VISIBLE' };
+  return { stats: null, statsAccess: stats ? 'LOCKED' : 'NOT_OFFERED' };
 };

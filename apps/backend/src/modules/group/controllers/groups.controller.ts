@@ -55,7 +55,11 @@ export class GroupsController {
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Create a group owned by the signed-in user' })
   @ApiResponse({ status: 201, type: GroupResponseDto })
-  @ApiResponse({ status: 400, description: 'Invalid input or activity' })
+  @ApiResponse({
+    status: 400,
+    description:
+      'Invalid input or activity; `violations` says GROUP_LIMIT_REACHED without premium when the user owns too many groups, with them in `details.groups`',
+  })
   @ApiResponse({ status: 401, description: 'Not signed in' })
   async create(
     @User() user: Identity,

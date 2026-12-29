@@ -10,7 +10,9 @@ import {
   HttpStatus,
   Param,
   Put,
+  Query,
   UseGuards,
+  UsePipes,
 } from '@nestjs/common';
 import {
   ApiCookieAuth,
@@ -19,6 +21,8 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { EventInterestStateResponseDto } from './dto/event-interest.response.dto';
+import { WatchEventQueryDto } from './dto/watch-event.query.dto';
+import { eventInterestsValidationPipe } from './event-interests-validation.pipe';
 
 // ADR-0030: the signed-in user saves an event to their "Zajímá mě" list
 // and removes it again, and watches a full one for a free seat. Who saves or
@@ -27,6 +31,7 @@ import { EventInterestStateResponseDto } from './dto/event-interest.response.dto
 @ApiTags('event-interest')
 @Controller('events/:eventId/interest')
 @UseGuards(AuthenticatedUserGuard)
+@UsePipes(eventInterestsValidationPipe)
 @ApiCookieAuth()
 @ApiResponse({ status: 401, description: 'Not signed in' })
 export class EventInterestsController {
@@ -92,15 +97,16 @@ export class EventInterestsController {
   @ApiResponse({
     status: 400,
     description:
-      'The event has a free seat, or the user could not ask to join it anyway (started, cancelled, organizer, seat, request); `violations` says why',
+      'The event has a free seat, or the user could not ask to join it anyway (started, cancelled, organizer, seat, request); `violations` says why. WATCH_LIMIT_REACHED without premium when they watch too many already, with them in `details.watched`',
   })
   @ApiResponse({ status: 404, description: 'Event not found' })
   async watch(
     @User() user: Identity,
     @Param('eventId') eventId: string,
+    @Query() { insteadOf }: WatchEventQueryDto,
   ): Promise<EventInterestStateResponseDto> {
     return EventInterestStateResponseDto.fromDomain(
-      await this.service.watch(user, eventId),
+      await this.service.watch(user, eventId, { insteadOf }),
     );
   }
 

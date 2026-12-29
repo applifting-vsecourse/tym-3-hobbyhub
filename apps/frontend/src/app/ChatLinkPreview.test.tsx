@@ -55,6 +55,7 @@ const anEvent = (more: object = {}) => ({
   cancellationNote: null,
   stats: null,
   statsMinParticipants: 3,
+  statsAccess: "NOT_OFFERED",
   hiddenReason: null,
   rating: { average: null, count: null },
   location: null,

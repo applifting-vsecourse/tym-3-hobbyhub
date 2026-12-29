@@ -45,6 +45,7 @@ import {
 } from "@/features/event/lib/eventsSearch"
 
 import { ApplicationSheet, type ApplicationSheetState } from "./-my-events/ApplicationSheet"
+import { InterestedWatchLimit } from "./-my-events/InterestedWatchLimit"
 
 // The filters of the event list, and the tab: "Přihlášky" is the default and
 // has no param; anything unknown falls back to it. "Pořádám" can also be
@@ -209,6 +210,7 @@ function MyEventsPage() {
           />
         </div>
       </section>
+      <InterestedWatchLimit toggleWatch={toggleWatch} />
       <ApplicationSheet
         applications={applicationList.items}
         state={sheet}

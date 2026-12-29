@@ -1,5 +1,7 @@
 import type { TFunction } from "i18next"
 
+import { calendarDaysUntil } from "@/lib/calendarDays"
+
 import type { Notification } from "@/features/notification/api/notificationSchemas"
 
 /**
@@ -58,18 +60,13 @@ export function notificationTarget(notification: Notification): NotificationTarg
   return null
 }
 
-const DAY_MS = 24 * 60 * 60 * 1000
-
-const calendarDay = (date: Date) =>
-  Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / DAY_MS
-
 /**
  * When the event starts, as the reader sees it now: "dnes v 18:00",
  * "zítra v 18:00", "včera v 18:00", else "čt 15. 1. v 18:00". Through `Intl`,
  * so the words follow the locale.
  */
 function startsWhen(t: TFunction, startsAt: Date, now: Date, locale: string): string {
-  const days = calendarDay(startsAt) - calendarDay(now)
+  const days = calendarDaysUntil(startsAt, now)
   const day =
     Math.abs(days) <= 1
       ? new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(days, "day")

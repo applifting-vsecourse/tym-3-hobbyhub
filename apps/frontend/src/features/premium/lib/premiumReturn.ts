@@ -15,6 +15,9 @@ export const PREMIUM_OFFER_FEATURES = [
   "repeat",
   "statistics",
   "watch",
+  "events",
+  "groups",
+  "composition",
 ] as const
 export type PremiumOfferFeature = (typeof PREMIUM_OFFER_FEATURES)[number]
 

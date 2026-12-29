@@ -2,7 +2,7 @@ import { useState } from "react"
 
 import { EventStatistics } from "@/features/event-statistics/components/EventStatistics"
 import { LockedStatistics } from "@/features/event-statistics/components/LockedStatistics"
-import { StatisticsOfferSheet } from "@/features/premium/components/StatisticsOfferSheet"
+import { StatisticsOfferSheet } from "@/features/premium/components/offers/StatisticsOfferSheet"
 
 type EventStatisticsSectionProps = {
   readonly eventId: string

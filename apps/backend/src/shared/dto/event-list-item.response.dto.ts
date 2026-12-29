@@ -5,6 +5,8 @@ import {
   EventListItem,
   EventListPage,
   ParticipantStats,
+  STATS_ACCESS,
+  StatsAccess,
   VENUE_TYPES,
 } from '@/modules/event/domain/event';
 import { ActivityResponseDto } from '@/shared/dto/activity.response.dto';
@@ -292,9 +294,17 @@ export class EventDetailResponseDto extends EventListItemResponseDto {
   @ApiProperty({
     type: ParticipantStatsResponseDto,
     nullable: true,
-    description: 'Hidden until enough participants are included',
+    description:
+      'For a signed-in user with premium who neither organizes the event nor has a seat; null for anyone else and until enough participants are included',
   })
   stats!: ParticipantStatsResponseDto | null;
+
+  @ApiProperty({
+    enum: STATS_ACCESS,
+    description:
+      'LOCKED: there is a composition, which premium would show; its figures are not sent. NOT_OFFERED: nothing to show this user, with premium or without',
+  })
+  statsAccess!: StatsAccess;
 
   @ApiProperty({
     description: 'Included participants needed before stats are shown',
@@ -370,6 +380,7 @@ export class EventDetailResponseDto extends EventListItemResponseDto {
       stats: event.stats
         ? ParticipantStatsResponseDto.fromDomain(event.stats)
         : null,
+      statsAccess: event.statsAccess,
       statsMinParticipants: event.statsMinParticipants,
       hiddenReason: event.hiddenReason,
       rating: RatingScoreResponseDto.fromDomain(event.rating),

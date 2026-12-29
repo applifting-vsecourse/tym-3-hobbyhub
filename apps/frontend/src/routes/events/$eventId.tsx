@@ -22,7 +22,6 @@ import { eventInterestQueryOptions } from "@/features/event-interest/api/eventIn
 import { EventHeadStart } from "@/features/event-interest/components/EventHeadStart"
 import { InterestAction } from "@/features/event-interest/components/InterestAction"
 import { useToggleEventInterest } from "@/features/event-interest/hooks/useToggleEventInterest"
-import { useToggleFreeSpotWatch } from "@/features/event-interest/hooks/useToggleFreeSpotWatch"
 import { EventCareBand } from "@/features/event-promotion/components/EventCareBand"
 import { PromoteEventAction } from "@/features/event-promotion/components/PromoteEventAction"
 import { PromotionCheckoutOutcome } from "@/features/event-promotion/components/PromotionCheckoutOutcome"
@@ -42,7 +41,6 @@ import { EventPlace } from "@/features/event/components/detail/EventPlace"
 import { SimilarEvents } from "@/features/event/components/detail/SimilarEvents"
 import { eventClock, eventDate, eventPlaceAndLevel } from "@/features/event/lib/eventLabels"
 import { myRequestQueryOptions } from "@/features/participation-request/api/myRequestQueryOptions"
-import { participationRequestKeys } from "@/features/participation-request/api/participationRequestKeys"
 import { OrganizerPanel } from "@/features/participation-request/components/OrganizerPanel"
 import { OwnRequestPanel } from "@/features/participation-request/components/OwnRequestPanel"
 import {
@@ -50,9 +48,8 @@ import {
   type RequestSheetStep,
 } from "@/features/participation-request/components/ParticipationRequestSheet"
 import { decisionMessageOf, ownSeatView } from "@/features/participation-request/lib/joinPanel"
-import { PromoteEventOffer } from "@/features/premium/components/PromoteEventOffer"
-import { PromotionTeaser } from "@/features/premium/components/PromotionTeaser"
-import { TopEventOffer } from "@/features/premium/components/TopEventOffer"
+import { PromoteEventOffer } from "@/features/premium/components/offers/PromoteEventOffer"
+import { TopEventOffer } from "@/features/premium/components/offers/TopEventOffer"
 import { useSubscription } from "@/features/premium/hooks/usePremium"
 import { eventRatingStateQueryOptions } from "@/features/rating/api/ratingQueryOptions"
 import { RateOrganizerPrompt } from "@/features/rating/components/RateOrganizerPrompt"
@@ -69,10 +66,13 @@ import {
 import { eventDetailSearchSchema } from "./-detail/eventDetailSearch"
 import { EventJoinAction } from "./-detail/EventJoinAction"
 import { EventParticipantInfo } from "./-detail/EventParticipantInfo"
+import { EventPremiumTeaser } from "./-detail/EventPremiumTeaser"
 import { EventStatisticsSection } from "./-detail/EventStatisticsSection"
 import { FreeSpotWatchPanel } from "./-detail/FreeSpotWatchPanel"
 import { RepeatEventSection } from "./-detail/RepeatEventSection"
+import { UnlockComposition } from "./-detail/UnlockComposition"
 import { useEventDetailReturn } from "./-detail/useEventDetailReturn"
+import { useFreeSpotWatching } from "./-detail/useFreeSpotWatching"
 
 export const Route = createFileRoute("/events/$eventId")({
   validateSearch: eventDetailSearchSchema,
@@ -179,16 +179,7 @@ function EventDetailPage() {
         queryKey: eventInterestKeys.state(eventId, user?.id ?? ""),
       }),
     ])
-  // A refused watch may mean a seat freed up meanwhile; the page then
-  // shows the seats as they are, and the way to join.
-  const toggleWatch = useToggleFreeSpotWatch(user?.id ?? "", {
-    onFailure: () => {
-      void refreshEvent()
-      void queryClient.invalidateQueries({
-        queryKey: participationRequestKeys.mine(eventId, user?.id ?? ""),
-      })
-    },
-  })
+  const watching = useFreeSpotWatching(eventId, user?.id ?? "")
   // The sheet lives here, not in the seat panel: sending a request swaps the
   // free seat for the pending request, and the sheet has to survive that.
   const [sheetStep, setSheetStep] = useState<RequestSheetStep | null>(null)
@@ -304,9 +295,7 @@ function EventDetailPage() {
                 <FreeSpotWatchPanel
                   offer={watchOffer}
                   signInFrom={from}
-                  onToggle={(isWatching) =>
-                    toggleWatch.mutate({ eventId, shouldWatch: isWatching })
-                  }
+                  onToggle={watching.setWatching}
                 />
               ) : undefined
             }
@@ -364,7 +353,21 @@ function EventDetailPage() {
                 />
               ) : undefined
             }
-            premiumTeaser={premium.hasPromotionTeaser ? <PromotionTeaser /> : undefined}
+            premiumTeaser={
+              <EventPremiumTeaser
+                event={eventQuery.data}
+                hasPromotionTeaser={premium.hasPromotionTeaser}
+                watchedElsewhere={watching.watchedElsewhere}
+                onWatchInsteadOf={watching.watchInsteadOf}
+                now={now}
+              />
+            }
+            unlockCompositionAction={
+              <UnlockComposition
+                isSignedIn={user !== null}
+                signInFrom={from}
+              />
+            }
             organizerActions={
               organizerActions.isShown && user ? (
                 <OrganizerActions

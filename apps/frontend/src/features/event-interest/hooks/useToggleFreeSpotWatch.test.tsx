@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { myEventsKeys } from "@/lib/my-events-keys"
 
-import { WatchRefusedError } from "@/features/event-interest/api/eventInterest"
+import { WatchLimitError, WatchRefusedError } from "@/features/event-interest/api/eventInterest"
 import { eventInterestKeys } from "@/features/event-interest/api/eventInterestKeys"
 import type { EventInterestState } from "@/features/event-interest/api/eventInterestSchemas"
 import { useToggleFreeSpotWatch } from "@/features/event-interest/hooks/useToggleFreeSpotWatch"
@@ -86,7 +86,7 @@ describe("useToggleFreeSpotWatch", () => {
     )
     expect(watchedInList("e1")).toBe(true)
     expect(watchedInList("e2")).toBe(false)
-    expect(watchFreeSpot).toHaveBeenCalledWith("e1")
+    expect(watchFreeSpot).toHaveBeenCalledWith("e1", undefined)
     answer()
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
   })
@@ -130,5 +130,56 @@ describe("useToggleFreeSpotWatch", () => {
     expect(toast.error).toHaveBeenCalledWith(
       "Na akci se mezitím uvolnilo místo. Můžete se rovnou přihlásit.",
     )
+  })
+
+  // ADR-0054: the page offers a way out, so nothing pops up over it.
+  it("flips back quietly when the person watches another event without premium", async () => {
+    const watched = [{ id: "e2", title: "Páteční basketbal" }]
+    watchFreeSpot.mockRejectedValue(new WatchLimitError(watched))
+    const { queryClient, result, onFailure } = setup()
+
+    act(() => result.current.mutate({ eventId: "e1", shouldWatch: true }))
+
+    await waitFor(() => expect(result.current.isError).toBe(true))
+    expect(queryClient.getQueryData<EventInterestState>(stateKey)).toEqual(notSaved)
+    expect(result.current.error).toMatchObject({ watched })
+    expect(toast.error).not.toHaveBeenCalled()
+    expect(onFailure).not.toHaveBeenCalled()
+  })
+
+  it("moves the watching from one event to the other at once", async () => {
+    let answer: () => void = () => undefined
+    watchFreeSpot.mockReturnValue(
+      new Promise<void>((resolve) => {
+        answer = resolve
+      }),
+    )
+    const { queryClient, result, watchedInList } = setup()
+    const otherKey = eventInterestKeys.state("e2", "u1")
+    queryClient.setQueryData(otherKey, { ...notSaved, isSaved: true, isWatching: true })
+    queryClient.setQueryData<InfiniteData<Page>>(listKey, {
+      pages: [
+        {
+          items: [
+            { id: "e1", watchesFreeSpot: false },
+            { id: "e2", watchesFreeSpot: true },
+          ],
+          total: 2,
+        },
+      ],
+      pageParams: [0],
+    })
+
+    act(() => result.current.mutate({ eventId: "e1", shouldWatch: true, insteadOf: "e2" }))
+
+    await waitFor(() => expect(watchedInList("e1")).toBe(true))
+    expect(watchedInList("e2")).toBe(false)
+    expect(queryClient.getQueryData<EventInterestState>(otherKey)).toMatchObject({
+      isWatching: false,
+      isSaved: true,
+    })
+    expect(watchFreeSpot).toHaveBeenCalledWith("e1", "e2")
+    answer()
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
   })
 })

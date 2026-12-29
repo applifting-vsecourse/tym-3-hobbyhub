@@ -2,6 +2,7 @@ import { PrismaModule } from '@/core/prisma/prisma.module';
 import { EventModule } from '@/modules/event/event.module';
 import { ParticipationRequestModule } from '@/modules/participation-request/participation-request.module';
 import { AuthModule } from '@/shared/auth/auth.module';
+import { PremiumModule } from '@/shared/premium/premium.module';
 import { UserBlockVisibilityModule } from '@/shared/user-block/user-block.module';
 import { Module } from '@nestjs/common';
 import { EventInterestsController } from './controllers/event-interests.controller';
@@ -19,6 +20,7 @@ import { EventInterestsService } from './services/event-interests.service';
     PrismaModule,
     EventModule,
     ParticipationRequestModule,
+    PremiumModule,
   ],
   controllers: [EventInterestsController],
   providers: [EventInterestsService, EventInterestRepository],

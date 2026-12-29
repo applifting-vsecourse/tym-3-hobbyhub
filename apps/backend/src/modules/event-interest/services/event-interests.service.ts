@@ -6,6 +6,7 @@ import {
   WatchRuleViolation,
   watchRuleViolations,
 } from '@/modules/event-interest/domain/event-interest';
+import { watchLimitOf } from '@/modules/event-interest/domain/watch-limit';
 import { EventInterestRepository } from '@/modules/event-interest/repositories/event-interest.repository';
 import {
   EventFilter,
@@ -16,6 +17,7 @@ import { EventsService } from '@/modules/event/services/events.service';
 import { ParticipationRequestsService } from '@/modules/participation-request/services/participation-requests.service';
 import { Identity } from '@/shared/auth/domain/identity';
 import { apiError } from '@/shared/http/api-error';
+import { PremiumStatus } from '@/shared/premium/premium-status';
 import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
 import {
   HttpException,
@@ -64,6 +66,7 @@ export class EventInterestsService {
     private readonly eventsService: EventsService,
     private readonly requestsService: ParticipationRequestsService,
     private readonly blocks: UserBlockVisibility,
+    private readonly premium: PremiumStatus,
   ) {}
 
   // For the detail: whether the event is on the list and whether it may be
@@ -118,10 +121,12 @@ export class EventInterestsService {
 
   // Watch a full event for a free seat; saves it to the list too. Only
   // while being full is the one thing keeping the person from asking to join.
-  // Watching twice changes nothing.
+  // Watching twice changes nothing. Without premium only so many at once
+  // (ADR-0054); `insteadOf` swaps one the person watches for this one.
   async watch(
     user: Identity,
     eventId: string,
+    { insteadOf }: { insteadOf?: string } = {},
     now: Date = new Date(),
   ): Promise<EventInterestState> {
     const event = await this.getVisibleEvent(user, eventId);
@@ -129,7 +134,23 @@ export class EventInterestsService {
     if (watchViolations.length > 0) {
       throw violationsError(watchViolations, WATCH_VIOLATION_MESSAGES);
     }
-    await this.repository.watch(user.id, eventId);
+    const [isPremium, hiddenOrganizerIds] = await Promise.all([
+      this.premium.isPremium(user.id, now),
+      this.blocks.hiddenFor(user.id),
+    ]);
+    const limit = watchLimitOf(isPremium);
+    const watched = await this.repository.watch(user.id, eventId, {
+      limit,
+      insteadOf,
+      hiddenOrganizerIds,
+      now,
+    });
+    if (watched) {
+      throw apiError(HttpStatus.BAD_REQUEST, ['WATCH_LIMIT_REACHED'], {
+        message: 'No more events may be watched at once without premium',
+        details: { limit, watched },
+      });
+    }
     return {
       isSaved: true,
       isWatching: true,

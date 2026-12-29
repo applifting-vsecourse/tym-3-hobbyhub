@@ -11,6 +11,7 @@ import {
   LandingEventSelection,
   UpdateEventData,
 } from '@/modules/event/domain/event';
+import { FREE_EVENTS_LIMIT } from '@/modules/event/domain/event-limit';
 import { EventRepository } from '@/modules/event/repositories/event.repository';
 import { FreeSpotNoticeRepository } from '@/modules/event/repositories/free-spot-notice.repository';
 import { GroupsService } from '@/modules/group/services/groups.service';
@@ -222,11 +223,48 @@ describe('EventsService', () => {
     await expect(
       service.createEvent({ id: 'u1', emailVerified: true } as Identity, data),
     ).resolves.toEqual(created);
-    expect(repository.createPublishedEvent).toHaveBeenCalledWith({
-      ...data,
-      organizerId: 'u1',
-      inviteToken: null,
-      publishedAt: expect.any(Date),
+    expect(repository.createPublishedEvent).toHaveBeenCalledWith(
+      {
+        ...data,
+        organizerId: 'u1',
+        inviteToken: null,
+        publishedAt: expect.any(Date),
+      },
+      FREE_EVENTS_LIMIT,
+    );
+  });
+
+  // ADR-0054
+  describe('the limit of events without premium', () => {
+    const user = { id: 'u1', emailVerified: true } as Identity;
+
+    it('refuses one more, saying how many there may be', async () => {
+      const { repository, service } = setup();
+      repository.createPublishedEvent.mockResolvedValue(null);
+
+      const error = await service
+        .createEvent(user, input())
+        .catch((caught: unknown) => caught);
+
+      expect(error).toBeInstanceOf(BadRequestException);
+      expect((error as BadRequestException).getResponse()).toMatchObject({
+        code: 'EVENT_LIMIT_REACHED',
+        violations: ['EVENT_LIMIT_REACHED'],
+        details: { limit: FREE_EVENTS_LIMIT },
+      });
+    });
+
+    it('is not there with premium', async () => {
+      const { repository, premium, service } = setup();
+      premium.isPremium.mockResolvedValue(true);
+      repository.createPublishedEvent.mockResolvedValue(anEvent());
+
+      await service.createEvent(user, input());
+
+      expect(repository.createPublishedEvent).toHaveBeenCalledWith(
+        expect.anything(),
+        null,
+      );
     });
   });
 
@@ -486,6 +524,7 @@ describe('EventsService', () => {
     it('is created with premium, with an unguessable invite link', async () => {
       const { repository, premium, service } = setup();
       premium.isPremium.mockResolvedValue(true);
+      repository.createPublishedEvent.mockResolvedValue(anEvent());
 
       await service.createEvent(organizer, {
         ...input(),
@@ -509,14 +548,16 @@ describe('EventsService', () => {
       expect(repository.createPublishedEvent).not.toHaveBeenCalled();
     });
 
-    it('never asks for premium, nor makes a link, for a public event', async () => {
+    it('never needs premium, nor makes a link, for a public event', async () => {
       const { repository, premium, service } = setup();
+      premium.isPremium.mockResolvedValue(false);
+      repository.createPublishedEvent.mockResolvedValue(anEvent());
 
       await service.createEvent(organizer, input());
 
-      expect(premium.isPremium).not.toHaveBeenCalled();
       expect(repository.createPublishedEvent).toHaveBeenCalledWith(
         expect.objectContaining({ visibility: 'PUBLIC', inviteToken: null }),
+        FREE_EVENTS_LIMIT,
       );
     });
 
@@ -528,7 +569,7 @@ describe('EventsService', () => {
 
       await expect(
         service.getEventDetail('e1', viewer, 'secret'),
-      ).resolves.toBe(detail);
+      ).resolves.toMatchObject(detail);
       for (const invite of [undefined, 'old']) {
         await expect(
           service.getEventDetail('e1', viewer, invite),
@@ -538,13 +579,13 @@ describe('EventsService', () => {
 
     it('opens to its organizers and the people on it without the link', async () => {
       const { repository, service } = withEvent({ inviteToken: null });
-      await expect(service.getEventDetail('e1', organizer)).resolves.toBe(
-        detail,
-      );
+      await expect(
+        service.getEventDetail('e1', organizer),
+      ).resolves.toMatchObject(detail);
       repository.isInvolvedIn.mockResolvedValue(true);
-      await expect(service.getEventDetail('e1', stranger)).resolves.toBe(
-        detail,
-      );
+      await expect(
+        service.getEventDetail('e1', stranger),
+      ).resolves.toMatchObject(detail);
     });
 
     it('stops opening with the link once it is over', async () => {
@@ -654,6 +695,72 @@ describe('EventsService', () => {
     });
   });
 
+  // ADR-0054
+  describe('the composition of the participants on the detail', () => {
+    const stats = {
+      menCount: 4,
+      womenCount: 3,
+      medianAge: 33,
+    } as unknown as EventDetail['stats'];
+    const viewer = { id: 'viewer' } as Identity;
+    const opened = (
+      isPremium: boolean,
+      detailStats: EventDetail['stats'] = stats,
+    ): ReturnType<typeof organized> => {
+      const context = organized();
+      context.repository.getShowableEventById.mockResolvedValue({
+        id: 'e1',
+        visibility: 'PUBLIC',
+        stats: detailStats,
+      } as EventDetail);
+      context.repository.isParticipantOf.mockResolvedValue(false);
+      context.premium.isPremium.mockResolvedValue(isPremium);
+      return context;
+    };
+
+    it('goes whole to someone with premium who has no seat', async () => {
+      await expect(
+        opened(true).service.getEventDetail('e1', viewer),
+      ).resolves.toMatchObject({ stats, statsAccess: 'VISIBLE' });
+    });
+
+    it.each([
+      ['someone without premium', viewer],
+      ['a visitor', undefined],
+    ])('says to %s only that there is one', async (_name, who) => {
+      await expect(
+        opened(false).service.getEventDetail('e1', who),
+      ).resolves.toMatchObject({ stats: null, statsAccess: 'LOCKED' });
+    });
+
+    it('offers nothing while too few people are known', async () => {
+      await expect(
+        opened(false, null).service.getEventDetail('e1', viewer),
+      ).resolves.toMatchObject({ stats: null, statsAccess: 'NOT_OFFERED' });
+    });
+
+    it.each([false, true])(
+      'is not for a participant, who sees the names (premium %s)',
+      async (isPremium) => {
+        const { repository, service } = opened(isPremium);
+        repository.isParticipantOf.mockResolvedValue(true);
+
+        await expect(
+          service.getEventDetail('e1', viewer),
+        ).resolves.toMatchObject({ stats: null, statsAccess: 'NOT_OFFERED' });
+      },
+    );
+
+    it.each(['u1', 'co'])(
+      'is not for the organizer %s, who sees the names',
+      async (id) => {
+        await expect(
+          opened(true).service.getEventDetail('e1', { id } as Identity),
+        ).resolves.toMatchObject({ stats: null, statsAccess: 'NOT_OFFERED' });
+      },
+    );
+  });
+
   describe('a group-only event', () => {
     const groupOnly = { visibility: 'GROUP_ONLY' } as EventDetail;
     const groupFacts: EventFacts = {
@@ -676,7 +783,7 @@ describe('EventsService', () => {
       const event = { visibility: 'PUBLIC' } as EventDetail;
       repository.getShowableEventById.mockResolvedValue(event);
 
-      await expect(service.getEventDetail('e1')).resolves.toBe(event);
+      await expect(service.getEventDetail('e1')).resolves.toMatchObject(event);
       expect(groups.getMemberRole).not.toHaveBeenCalled();
     });
 
@@ -687,7 +794,7 @@ describe('EventsService', () => {
       repository.isInvolvedIn.mockResolvedValue(false);
       groups.getMemberRole.mockResolvedValue('MEMBER');
 
-      await expect(service.getEventDetail('e1', viewer)).resolves.toBe(
+      await expect(service.getEventDetail('e1', viewer)).resolves.toMatchObject(
         groupOnly,
       );
       expect(groups.getMemberRole).toHaveBeenCalledWith('g1', 'u2');
@@ -699,7 +806,7 @@ describe('EventsService', () => {
       repository.getEventFacts.mockResolvedValue(groupFacts);
       repository.isInvolvedIn.mockResolvedValue(true);
 
-      await expect(service.getEventDetail('e1', viewer)).resolves.toBe(
+      await expect(service.getEventDetail('e1', viewer)).resolves.toMatchObject(
         groupOnly,
       );
       expect(repository.isInvolvedIn).toHaveBeenCalledWith('e1', 'u2');
@@ -712,7 +819,7 @@ describe('EventsService', () => {
 
       await expect(
         service.getEventDetail('e1', { id: 'organizer' } as Identity),
-      ).resolves.toBe(groupOnly);
+      ).resolves.toMatchObject(groupOnly);
     });
 
     it.each([

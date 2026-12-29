@@ -116,6 +116,27 @@ describeDb('EventInterestRepository', () => {
     return event.id;
   };
 
+  // Without a limit unless a test says otherwise.
+  const watch = (
+    userId: string,
+    eventId: string,
+    options: Partial<Parameters<EventInterestRepository['watch']>[2]> = {},
+  ): ReturnType<EventInterestRepository['watch']> =>
+    repository.watch(userId, eventId, {
+      limit: null,
+      hiddenOrganizerIds: [],
+      now,
+      ...options,
+    });
+
+  const watchedBy = async (userId: string): Promise<string[]> => {
+    const rows = await prisma.eventInterest.findMany({
+      where: { userId, watchesFreeSpot: true },
+      select: { eventId: true },
+    });
+    return rows.map(({ eventId }) => eventId).sort();
+  };
+
   it('keeps one row when the same event is saved twice at once', async () => {
     const [organizer, me, activity] = await Promise.all([
       aUser(),
@@ -153,10 +174,7 @@ describeDb('EventInterestRepository', () => {
     ]);
     const eventId = await anEvent(organizer, activity, { day: 20 });
 
-    await Promise.all([
-      repository.watch(me, eventId),
-      repository.watch(me, eventId),
-    ]);
+    await Promise.all([watch(me, eventId), watch(me, eventId)]);
     expect(await prisma.eventInterest.count({ where: { eventId } })).toBe(1);
     expect(await repository.getRow(me, eventId)).toEqual({
       isSaved: true,
@@ -174,7 +192,7 @@ describeDb('EventInterestRepository', () => {
     });
 
     // Saving again leaves the watching as it is; removing takes it along.
-    await repository.watch(me, eventId);
+    await watch(me, eventId);
     await repository.save(me, eventId);
     expect(await repository.getRow(me, eventId)).toEqual({
       isSaved: true,
@@ -184,6 +202,112 @@ describeDb('EventInterestRepository', () => {
     expect(await repository.getRow(me, eventId)).toEqual({
       isSaved: false,
       isWatching: false,
+    });
+  });
+
+  describe('the limit of watched events', () => {
+    const people = (): Promise<[string, string, string]> =>
+      Promise.all([aUser(), aUser(), anActivity()]);
+
+    it('lets one through of two started at once', async () => {
+      const [organizer, me, activity] = await people();
+      const first = await anEvent(organizer, activity, { day: 20 });
+      const second = await anEvent(organizer, activity, { day: 21 });
+
+      const results = await Promise.all([
+        watch(me, first, { limit: 1 }),
+        watch(me, second, { limit: 1 }),
+      ]);
+
+      expect(results.filter((result) => result === null)).toHaveLength(1);
+      expect(await watchedBy(me)).toHaveLength(1);
+    });
+
+    it('names the watched event and leaves everything as it was', async () => {
+      const [organizer, me, activity] = await people();
+      const first = await anEvent(organizer, activity, {
+        day: 20,
+        title: 'Páteční basketbal',
+      });
+      const second = await anEvent(organizer, activity, { day: 21 });
+      await watch(me, first, { limit: 1 });
+
+      await expect(watch(me, second, { limit: 1 })).resolves.toEqual([
+        { id: first, title: 'Páteční basketbal' },
+      ]);
+      expect(await watchedBy(me)).toEqual([first]);
+      expect(await repository.getRow(me, second)).toEqual({
+        isSaved: false,
+        isWatching: false,
+      });
+      // Watching the same one again is not another one.
+      await expect(watch(me, first, { limit: 1 })).resolves.toBeNull();
+    });
+
+    it('swaps the watched event, which stays saved', async () => {
+      const [organizer, me, activity] = await people();
+      const first = await anEvent(organizer, activity, { day: 20 });
+      const second = await anEvent(organizer, activity, { day: 21 });
+      await watch(me, first, { limit: 1 });
+
+      await expect(
+        watch(me, second, { limit: 1, insteadOf: first }),
+      ).resolves.toBeNull();
+      expect(await watchedBy(me)).toEqual([second]);
+      expect(await repository.getRow(me, first)).toEqual({
+        isSaved: true,
+        isWatching: false,
+      });
+    });
+
+    // Three left over from premium: giving one up is not enough for a new one.
+    it('takes nothing away from someone over the limit, nor lets them add', async () => {
+      const [organizer, me, activity] = await people();
+      const events = [
+        await anEvent(organizer, activity, { day: 20 }),
+        await anEvent(organizer, activity, { day: 21 }),
+        await anEvent(organizer, activity, { day: 22 }),
+      ];
+      const another = await anEvent(organizer, activity, { day: 23 });
+      for (const eventId of events) await watch(me, eventId);
+
+      const refused = await watch(me, another, {
+        limit: 1,
+        insteadOf: events[0],
+      });
+
+      expect(refused?.map(({ id }) => id)).toEqual(events);
+      expect(await watchedBy(me)).toEqual([...events].sort());
+    });
+
+    it('does not count what can no longer get the person a seat', async () => {
+      const [organizer, me, activity] = await people();
+      const blocked = await aUser();
+      const gone = [
+        await anEvent(organizer, activity, { day: 5 }),
+        await anEvent(organizer, activity, {
+          day: 20,
+          status: EventStatus.CANCELLED,
+          cancelledAt: now,
+        }),
+        await anEvent(organizer, activity, {
+          day: 20,
+          isHidden: true,
+          hiddenAt: now,
+          hiddenReason: 'Skrytá akce v testu',
+        }),
+        await anEvent(organizer, activity, {
+          day: 20,
+          visibility: EventVisibility.PRIVATE,
+        }),
+        await anEvent(blocked, activity, { day: 20 }),
+      ];
+      for (const eventId of gone) await watch(me, eventId);
+      const next = await anEvent(organizer, activity, { day: 21 });
+
+      await expect(
+        watch(me, next, { limit: 1, hiddenOrganizerIds: [blocked] }),
+      ).resolves.toBeNull();
     });
   });
 
@@ -203,7 +327,7 @@ describeDb('EventInterestRepository', () => {
       ]);
     const eventId = await anEvent(organizer, activity, { day: 20 });
     for (const userId of [watcher, seated, waiting, rejected]) {
-      await repository.watch(userId, eventId);
+      await watch(userId, eventId);
     }
     await repository.save(saver, eventId);
     await prisma.participation.create({

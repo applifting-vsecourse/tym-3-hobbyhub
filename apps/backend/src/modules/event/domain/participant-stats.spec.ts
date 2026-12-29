@@ -3,6 +3,7 @@ import {
   ageAt,
   computeParticipantStats,
   StatsParticipant,
+  statsViewOf,
 } from './participant-stats';
 
 const person = (
@@ -260,6 +261,33 @@ describe('computeParticipantStats', () => {
       );
 
       expect(stats?.gender?.unknown).toBe(0);
+    });
+  });
+});
+
+// ADR-0054
+describe('statsViewOf', () => {
+  const stats = { medianAge: 33 } as unknown as Parameters<
+    typeof statsViewOf
+  >[0];
+
+  it.each([
+    ['premium', { seesNames: false, isPremium: true }, stats, 'VISIBLE'],
+    ['no premium', { seesNames: false, isPremium: false }, null, 'LOCKED'],
+    ['names', { seesNames: true, isPremium: false }, null, 'NOT_OFFERED'],
+    ['both', { seesNames: true, isPremium: true }, null, 'NOT_OFFERED'],
+  ])('for a viewer with %s', (_name, viewer, shown, statsAccess) => {
+    expect(statsViewOf(stats, viewer)).toEqual({ stats: shown, statsAccess });
+  });
+
+  it('has nothing to offer while too few people are known', () => {
+    expect(statsViewOf(null, { seesNames: false, isPremium: false })).toEqual({
+      stats: null,
+      statsAccess: 'NOT_OFFERED',
+    });
+    expect(statsViewOf(null, { seesNames: false, isPremium: true })).toEqual({
+      stats: null,
+      statsAccess: 'VISIBLE',
     });
   });
 });

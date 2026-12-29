@@ -889,6 +889,12 @@ export type PublicEventStatus =
   'PUBLISHED' | 'CANCELLED' | 'FINISHED' | 'NOT_HELD';
 export type Gender = 'MALE' | 'FEMALE';
 
+// ADR-0054: what the viewer gets of the composition. `VISIBLE` also while
+// there are too few people for it, `LOCKED` when premium would show one, and
+// `NOT_OFFERED` when there is nothing to show them, with premium or without.
+export const STATS_ACCESS = ['VISIBLE', 'LOCKED', 'NOT_OFFERED'] as const;
+export type StatsAccess = (typeof STATS_ACCESS)[number];
+
 // Anonymized composition of the people on an event (ADR-0039): `included` is
 // how many the figures rest on, the people outside the app the organizer
 // described and, from three of them on, the registered participants with a
@@ -928,6 +934,7 @@ export type EventDetail = EventListItem & {
   // A group-only and a private event say so.
   visibility: EventVisibility;
   stats: ParticipantStats | null;
+  statsAccess: StatsAccess;
   // How many included people the stats need, so the UI can say when they appear.
   statsMinParticipants: number;
   // Set only when an organizer opens their event an administrator hid;

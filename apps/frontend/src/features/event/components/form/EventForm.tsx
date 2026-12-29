@@ -55,6 +55,11 @@ type EventFormProps = {
    * and whether it is to be private now that premium is paid.
    */
   readonly restoredDraft?: RestoredDraft
+  /**
+   * The offer of premium for when the server refuses one more event, brought by
+   * the page; the typed event goes along to the payment and back.
+   */
+  readonly limitOffer?: (draft: { getDraft: () => unknown; onLeave: () => void }) => ReactNode
   /** The day a new event starts with (YYYY-MM-DD), chosen before the form opened. */
   readonly startDate?: string
 }
@@ -77,6 +82,7 @@ export function EventForm({
   cancelAction,
   now = realNow,
   restoredDraft,
+  limitOffer,
   startDate,
 }: EventFormProps) {
   const { t, i18n } = useTranslation()
@@ -99,7 +105,7 @@ export function EventForm({
   const title = t(isEditing ? "events.form.editTitle" : "events.form.title")
   const submitLabel = t(isEditing ? "events.form.save" : "events.form.publish")
   useRevalidateOnLanguageChange(form)
-  const steps = useEventFormSteps({ form, isDesktop, isWhoFirst: restoredDraft !== undefined })
+  const steps = useEventFormSteps({ form, isDesktop, initialStep: restoredDraft?.step })
   useRestoredDraft(form, restoredDraft)
 
   const fieldProps = {
@@ -151,6 +157,11 @@ export function EventForm({
           backLink={backLink}
         />
       )}
+      {limitOffer?.({
+        getDraft: () => form.getValues(),
+        // Leaving for the gateway loses nothing, so the form does not ask.
+        onLeave: () => form.reset(form.getValues()),
+      })}
     </AppForm>
   )
 }

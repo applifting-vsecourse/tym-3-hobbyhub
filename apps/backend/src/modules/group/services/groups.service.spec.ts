@@ -9,6 +9,7 @@ import {
   NEARBY_GROUPS_LIMIT,
   SIMILAR_GROUPS_LIMIT,
 } from '@/modules/group/domain/group';
+import { FREE_OWNED_GROUPS_LIMIT } from '@/modules/group/domain/group-limit';
 import { GroupRepository } from '@/modules/group/repositories/group.repository';
 import { Identity } from '@/shared/auth/domain/identity';
 import { PremiumStatus } from '@/shared/premium/premium-status';
@@ -124,10 +125,45 @@ describe('GroupsService', () => {
     await expect(
       service.createGroup({ id: 'u1', emailVerified: true } as Identity, input),
     ).resolves.toEqual(created);
-    expect(repository.createGroupWithOwner).toHaveBeenCalledWith({
-      ...input,
-      ownerId: 'u1',
+    expect(repository.createGroupWithOwner).toHaveBeenCalledWith(
+      { ...input, ownerId: 'u1' },
+      FREE_OWNED_GROUPS_LIMIT,
+    );
+  });
+
+  // ADR-0054
+  it('refuses another group without premium and names the one there is', async () => {
+    const { repository, service } = setup();
+    const groups = [{ id: 'g1', name: 'Letenští florbalisté' }];
+    repository.createGroupWithOwner.mockResolvedValue(null);
+    repository.listOwnedGroups.mockResolvedValue(groups);
+
+    const error = await service
+      .createGroup({ id: 'u1', emailVerified: true } as Identity, input)
+      .catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(BadRequestException);
+    expect((error as BadRequestException).getResponse()).toMatchObject({
+      violations: ['GROUP_LIMIT_REACHED'],
+      details: { limit: FREE_OWNED_GROUPS_LIMIT, groups },
     });
+    expect(repository.listOwnedGroups).toHaveBeenCalledWith('u1');
+  });
+
+  it('founds any number of groups with premium', async () => {
+    const { repository, premium, service } = setup();
+    premium.isPremium.mockResolvedValue(true);
+    repository.createGroupWithOwner.mockResolvedValue(aGroup());
+
+    await service.createGroup(
+      { id: 'u1', emailVerified: true } as Identity,
+      input,
+    );
+
+    expect(repository.createGroupWithOwner).toHaveBeenCalledWith(
+      expect.anything(),
+      null,
+    );
   });
 
   it('refuses an unverified e-mail and founds nothing', async () => {

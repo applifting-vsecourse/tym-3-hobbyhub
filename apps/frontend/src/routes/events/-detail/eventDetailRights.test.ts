@@ -25,6 +25,7 @@ const upcoming: EventForRights = {
   startAt: new Date(NOW.getTime() + 24 * HOUR),
   endAt: new Date(NOW.getTime() + 26 * HOUR),
   takenCount: 3,
+  minParticipants: 6,
   maxParticipants: 10,
   isTopped: false,
   isPromoted: false,
@@ -251,6 +252,19 @@ describe("eventPremiumRights", () => {
       canOfferTopping: false,
       hasPromotionTeaser: false,
     })
+  })
+
+  it.each([
+    ["starts in three days", { startAt: new Date(NOW.getTime() + 72 * HOUR) }, true],
+    ["starts later", { startAt: new Date(NOW.getTime() + 73 * HOUR) }, false],
+    ["has as many people as it needs", { takenCount: 6 }, false],
+    ["is missing one", { takenCount: 5 }, true],
+    ["is cancelled", { status: "CANCELLED" as const }, false],
+    ["has started", { startAt: new Date(NOW.getTime() - HOUR) }, false],
+  ])("says that an event missing players %s: %j -> %s", (_name, override, isShown) => {
+    const event = { ...upcoming, ...override, endAt: new Date(NOW.getTime() + 80 * HOUR) }
+    expect(premiumOf(ROLES.mainOrganizer, event, free).hasPromotionTeaser).toBe(isShown)
+    expect(premiumOf(ROLES.coOrganizer, event, free).hasPromotionTeaser).toBe(false)
   })
 
   it("keeps the teaser closed for the week it was closed", () => {

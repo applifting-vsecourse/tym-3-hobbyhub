@@ -45,10 +45,12 @@ import {
   UpdateEventData,
   ViewerEventState,
 } from '@/modules/event/domain/event';
+import { eventLimitOf } from '@/modules/event/domain/event-limit';
 import {
   freeSpotAudience,
   WaitingFreeSpotNotice,
 } from '@/modules/event/domain/free-spot-notice';
+import { statsViewOf } from '@/modules/event/domain/participant-stats';
 import { EventRepository } from '@/modules/event/repositories/event.repository';
 import { FreeSpotNoticeRepository } from '@/modules/event/repositories/free-spot-notice.repository';
 import { GroupsService } from '@/modules/group/services/groups.service';
@@ -204,7 +206,8 @@ export class EventsService {
     const now = new Date();
     // A private event is a premium feature; only creating one is.
     const isPrivate = data.visibility === 'PRIVATE';
-    if (isPrivate && !(await this.premium.isPremium(user.id, now))) {
+    const isPremium = await this.premium.isPremium(user.id, now);
+    if (isPrivate && !isPremium) {
       throw premiumRequiredException('creating a private event');
     }
     const violations = eventRuleViolations(data, now);
@@ -219,13 +222,24 @@ export class EventsService {
         message: 'Activity does not exist or is no longer offered',
       });
     }
-    return this.eventRepository.createPublishedEvent({
-      ...(await this.withNormalizedImage(data)),
-      // The organizer is whoever is signed in, never the request body.
-      organizerId: user.id,
-      publishedAt: now,
-      inviteToken: isPrivate ? newInviteToken() : null,
-    });
+    const limit = eventLimitOf(isPremium);
+    const event = await this.eventRepository.createPublishedEvent(
+      {
+        ...(await this.withNormalizedImage(data)),
+        // The organizer is whoever is signed in, never the request body.
+        organizerId: user.id,
+        publishedAt: now,
+        inviteToken: isPrivate ? newInviteToken() : null,
+      },
+      limit,
+    );
+    if (!event) {
+      throw apiError(HttpStatus.BAD_REQUEST, ['EVENT_LIMIT_REACHED'], {
+        message: 'No more events may be on at once without premium',
+        details: { limit },
+      });
+    }
+    return event;
   }
 
   // ADR-0035: the invite link of a private event, for its organizers;
@@ -776,14 +790,42 @@ export class EventsService {
   // data. A group-only or a private event (also with its
   // `invite`) only for those `canSeeEvent` lets in; to anyone else it does not
   // exist. One an administrator hid exists only for its organizers, who also
-  // see why (ADR-0022).
+  // see why (ADR-0022). The composition of the participants depends on who asks
+  // (`statsViewOf`).
   async getEventDetail(
     id: string,
     viewer?: Identity,
     invite?: string,
     now: Date = new Date(),
   ): Promise<EventDetail> {
-    return (await this.loadVisibleEvent(id, viewer, invite, now)).event;
+    const { event, loadFacts } = await this.loadVisibleEvent(
+      id,
+      viewer,
+      invite,
+      now,
+    );
+    return {
+      ...event,
+      ...statsViewOf(event.stats, {
+        seesNames: await this.seesNames(id, viewer, loadFacts),
+        isPremium:
+          viewer !== undefined &&
+          (await this.premium.isPremium(viewer.id, now)),
+      }),
+    };
+  }
+
+  private async seesNames(
+    eventId: string,
+    viewer: Identity | undefined,
+    loadFacts: () => Promise<EventFacts | null>,
+  ): Promise<boolean> {
+    if (!viewer) return false;
+    const facts = await loadFacts();
+    return (
+      (facts !== null && isOrganizerOf(facts, viewer.id)) ||
+      this.eventRepository.isParticipantOf(eventId, viewer.id)
+    );
   }
 
   // ADR-0023: who organizes an event the viewer may report, which is

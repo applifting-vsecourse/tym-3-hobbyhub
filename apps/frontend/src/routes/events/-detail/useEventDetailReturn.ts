@@ -20,6 +20,7 @@ const RETURN_TEXTS = {
   repeat: "premium.offers.repeat.returned",
   statistics: "premium.offers.statistics.returned",
   watch: "premium.offers.watch.returned",
+  composition: "premium.offers.composition.returned",
 } as const satisfies Partial<Record<PremiumOfferFeature, string>>
 
 type DetailFeature = keyof typeof RETURN_TEXTS

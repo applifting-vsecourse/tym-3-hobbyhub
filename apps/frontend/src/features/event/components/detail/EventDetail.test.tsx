@@ -50,6 +50,7 @@ const event = (overrides: Partial<EventDetailData> = {}): EventDetailData => ({
     gender: { male: 3, female: 1, unknown: 1 },
   },
   statsMinParticipants: 3,
+  statsAccess: "VISIBLE",
   hiddenReason: null,
   rating: { count: null, average: null },
   location: null,
@@ -391,6 +392,45 @@ describe("EventDetail", () => {
     expect(figure("Ženy")).toBe("0")
     expect(figure("Neuvedeno")).toBe("2")
     expect(screen.getByText("Věk a pohlaví známe u 5 z 7 lidí na akci.")).toBeInTheDocument()
+  })
+
+  // ADR-0054: the numbers are not sent without premium, so none may show up,
+  // not even the made-up ones for a screen reader.
+  it("shows how many people go and the locked rows without premium", async () => {
+    await renderWithRouter(
+      <EventDetail
+        event={event({ takenCount: 7, stats: null, statsAccess: "LOCKED" })}
+        activityLabel="Florbal"
+        joinAction={null}
+        unlockCompositionAction={<button type="button">Zobrazit s Premium</button>}
+        now={NOW}
+      />,
+    )
+
+    const section = screen.getByRole("region", { name: "Kdo jde" })
+    expect(within(section).getByText("7 lidí už má místo")).toBeInTheDocument()
+    expect(within(section).getAllByText("(ukáže Premium)")).toHaveLength(2)
+    expect(within(section).getByText("5 : 4")).toHaveAttribute("aria-hidden", "true")
+    expect(within(section).getByRole("button", { name: "Zobrazit s Premium" })).toBeInTheDocument()
+    expect(screen.queryByText("Složení účastníků")).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ["to someone who sees the names", { statsAccess: "NOT_OFFERED" as const }],
+    [
+      "once the event is over",
+      {
+        statsAccess: "LOCKED" as const,
+        status: "FINISHED" as const,
+        startAt: new Date(NOW.getTime() - 4 * 3_600_000),
+        endAt: new Date(NOW.getTime() - 2 * 3_600_000),
+      },
+    ],
+  ])("shows neither the mix nor its offer %s", async (_name, overrides) => {
+    await renderDetail({ stats: null, ...overrides })
+
+    expect(screen.queryByText("Složení účastníků")).not.toBeInTheDocument()
+    expect(screen.queryByText("Kdo jde")).not.toBeInTheDocument()
   })
 
   // ADR-0039: with three app participants the median is theirs alone.

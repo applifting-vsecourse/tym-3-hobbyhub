@@ -253,6 +253,7 @@ describe("EventForm on a phone", () => {
       restoredDraft: {
         values: { title: "Čtvrteční florbal", minParticipants: 6 },
         isPrivate: true,
+        step: "who",
       },
     })
 
@@ -261,6 +262,42 @@ describe("EventForm on a phone", () => {
     expect(counterValue("Minimum")).toHaveValue("6")
     expect(screen.getByText("Soukromá")).toBeVisible()
     expect(screen.getByRole("radio", { name: "Automaticky" })).toBeChecked()
+  })
+
+  // ADR-0054: refused at publishing, on the last step; that is where the
+  // organizer comes back to, with the event still public.
+  it("comes back to publishing after paying for one event more", async () => {
+    await renderForm({
+      canBePrivate: true,
+      restoredDraft: {
+        values: { title: "Čtvrteční florbal", description: "Rekreační hra." },
+        isPrivate: false,
+        step: "details",
+      },
+    })
+
+    expect(await screen.findByText(/Krok 3 ze 3/)).toBeInTheDocument()
+    expect(screen.getByDisplayValue("Rekreační hra.")).toBeInTheDocument()
+  })
+
+  it("hands the typed event to the offer at the limit", async () => {
+    const { user } = await renderForm({
+      limitOffer: ({ getDraft }) => (
+        <button
+          type="button"
+          onClick={(event) => {
+            event.currentTarget.textContent = (getDraft() as { title: string }).title
+          }}
+        >
+          Nabídka
+        </button>
+      ),
+    })
+    await fillFirstStep(user)
+
+    await user.click(screen.getByRole("button", { name: "Nabídka" }))
+
+    expect(screen.getByRole("button", { name: "Čtvrteční florbal" })).toBeInTheDocument()
   })
 
   it("publishes a private event, with automatic approval preselected", async () => {
