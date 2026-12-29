@@ -1,4 +1,3 @@
-import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
 import { todayRange } from "@/components/hobbyhub/filters/filterDateRanges"
@@ -22,8 +21,6 @@ type LandingContentProps = {
   error: Error | null
   onRetry: () => void
   onCityChange: (city: string) => void
-  /** The invitation to premium under the events; the page decides who sees it. */
-  premiumInvitation?: ReactNode
   /** Injectable so "today" is stable in tests. */
   now?: Date
 }
@@ -34,7 +31,6 @@ export function LandingContent({
   error,
   onRetry,
   onCityChange,
-  premiumInvitation,
   now = new Date(),
 }: LandingContentProps) {
   const { t } = useTranslation()
@@ -94,8 +90,6 @@ export function LandingContent({
           now={now}
         />
       ) : null}
-      {/* Only under the events, or it would jump down as they load. */}
-      {landing ? premiumInvitation : null}
       <GroupsInvitation />
     </LandingLayout>
   )

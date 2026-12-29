@@ -18,8 +18,8 @@ type MissingPlayersTeaserProps = {
 /**
  * Under the roster of one's own event that starts soon and is still missing
  * people, for a main organizer without premium: the one moment inviting people
- * around is worth offering. Closed, it stays away for a week together with the
- * other offers of premium; the button among the tools stays.
+ * around is worth offering. Closed, it stays away for a week; the button among
+ * the tools stays.
  */
 export function MissingPlayersTeaser({ missing, startAt, now }: MissingPlayersTeaserProps) {
   const { t } = useTranslation()

@@ -3450,16 +3450,6 @@
       "verification": "Ověřovací platba: částka se vám hned vrátí."
     },
     "hideOffers": "Skrýt na týden",
-    "invitation": {
-      "facts": {
-        "composition": "Předem vidíte složení účastníků.",
-        "headStart": "O volném místě víte o 15 minut dřív.",
-        "promotion": "Na svou akci pozvete lidi z okolí."
-      },
-      "name": "Tady může být vaše jméno",
-      "open": "Prohlédnout Premium",
-      "title": "Hrajte častěji, shánějte míň"
-    },
     "limits": {
       "events": {
         "facts": {

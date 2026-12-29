@@ -3391,16 +3391,6 @@
       "verification": "Verification payment: the amount is refunded at once."
     },
     "hideOffers": "Hide for a week",
-    "invitation": {
-      "facts": {
-        "composition": "You see the mix of participants in advance.",
-        "headStart": "You hear about a free spot 15 minutes earlier.",
-        "promotion": "You invite people nearby to your event."
-      },
-      "name": "Your name could be here",
-      "open": "See Premium",
-      "title": "Play more, chase people less"
-    },
     "limits": {
       "events": {
         "facts": {

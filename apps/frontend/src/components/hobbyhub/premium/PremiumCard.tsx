@@ -1,9 +1,8 @@
 import { Crown } from "lucide-react"
 
 type PremiumCardProps = {
+  /** The page's h1. */
   title: string
-  /** The title is the page's h1; `p` where the card only shows what one looks like. */
-  titleAs?: "h1" | "p"
   /** How the membership stands: "Aktivní", "Zrušeno". Absent while it loads. */
   state?: string
   /** Whose membership it is, big like on a card. */
@@ -15,17 +14,9 @@ type PremiumCardProps = {
 
 /**
  * Členská karta — the gold header of the page of HobbyHub Premium, the same
- * for a member and for someone who may become one, and the picture of the
- * membership in its invitation on the home page.
+ * for a member and for someone who may become one.
  */
-export function PremiumCard({
-  title,
-  titleAs: Title = "h1",
-  state,
-  name,
-  detail,
-  price,
-}: PremiumCardProps) {
+export function PremiumCard({ title, state, name, detail, price }: PremiumCardProps) {
   return (
     <header className="flex min-h-48 flex-col justify-between gap-6 rounded-xl bg-premium-surface p-5 text-premium-surface-foreground">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
@@ -34,7 +25,7 @@ export function PremiumCard({
             aria-hidden
             className="size-8 shrink-0"
           />
-          <Title className="typo-h3">{title}</Title>
+          <h1 className="typo-h3">{title}</h1>
         </div>
         {state ? (
           <p className="rounded-full border border-current px-2.5 py-0.75 typo-small">{state}</p>

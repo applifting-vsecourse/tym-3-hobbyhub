@@ -4,7 +4,6 @@ import { DayBars } from "@/components/hobbyhub/charts/DayBars"
 import { HeadStartBand } from "@/components/hobbyhub/premium/HeadStartBand"
 import { NameMedal } from "@/components/hobbyhub/premium/NameMedal"
 import { PremiumButton } from "@/components/hobbyhub/premium/PremiumButton"
-import { PremiumCard } from "@/components/hobbyhub/premium/PremiumCard"
 import { PremiumConfetti } from "@/components/hobbyhub/premium/PremiumConfetti"
 import { PremiumNotice } from "@/components/hobbyhub/premium/PremiumNotice"
 import { Button } from "@/components/ui/button"
@@ -46,16 +45,6 @@ export function PremiumExtrasExample() {
                 </Button>
               </div>
             }
-          />
-        </div>
-      </Example>
-      <Example label="Členská karta v pozvánce na úvodní stránce (PremiumCard s titleAs): místo jména čeká na nového člena">
-        <div className="w-full max-w-md">
-          <PremiumCard
-            title="HobbyHub Premium"
-            titleAs="p"
-            name="Tady může být vaše jméno"
-            detail="99 Kč měsíčně"
           />
         </div>
       </Example>

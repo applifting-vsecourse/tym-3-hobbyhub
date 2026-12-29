@@ -13,7 +13,6 @@ import { useSession } from "@/features/auth/hooks/useSession"
 import { landingQueryOptions } from "@/features/landing/api/landingQueryOptions"
 import { LandingContent } from "@/features/landing/components/LandingContent"
 import { readLandingCity, saveLandingCity } from "@/features/landing/lib/landingCity"
-import { PremiumInvitation } from "@/features/premium/components/teasers/PremiumInvitation"
 
 export const Route = createFileRoute("/")({
   component: LandingPage,
@@ -56,7 +55,6 @@ function LandingPage() {
           error={landingQuery.error}
           onRetry={() => void landingQuery.refetch()}
           onCityChange={changeCity}
-          premiumInvitation={<PremiumInvitation isSignedIn={user !== null} />}
         />
       </AppShell>
     </>
