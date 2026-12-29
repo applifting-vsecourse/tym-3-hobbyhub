@@ -9,11 +9,11 @@ import { useGearOffer } from "./useGearOffer"
 
 vi.mock("@/features/auth/hooks/useSession", () => ({ useSession: vi.fn() }))
 
-const session = (state: { isSignedIn: boolean; isPending?: boolean }) =>
+const session = (state: { isSignedIn: boolean; isPending?: boolean; error?: Error }) =>
   vi.mocked(useSession).mockReturnValue({
     user: state.isSignedIn ? { id: "u1" } : null,
     isPending: state.isPending ?? false,
-    error: null,
+    error: state.error ?? null,
   } as ReturnType<typeof useSession>)
 
 const SUBSCRIPTION = {
@@ -83,6 +83,13 @@ describe("useGearOffer", () => {
     expect(renderOffer("plavani").result.current).toBeNull()
   })
 
+  it("does not take a session that failed to load for a visitor", () => {
+    server(500, {})
+    session({ isSignedIn: false, error: new Error("Failed to load session") })
+
+    expect(renderOffer("plavani").result.current).toBeNull()
+  })
+
   it("shows the ad to someone signed in only once they surely have no premium", async () => {
     const { fetchMock, answer } = server(200, SUBSCRIPTION)
     session({ isSignedIn: true })
@@ -114,6 +121,21 @@ describe("useGearOffer", () => {
     answer()
     await waitFor(() => expect(queryClient.isFetching()).toBe(0))
     expect(result.current).toBeNull()
+  })
+
+  it("takes the ad away when the subscription fails to load again", async () => {
+    const first = server(200, SUBSCRIPTION)
+    session({ isSignedIn: true })
+    const { result, queryClient } = renderOffer("plavani")
+    await waitFor(() => expect(first.fetchMock).toHaveBeenCalled())
+    first.answer()
+    await waitFor(() => expect(result.current?.activity).toBe("plavani"))
+
+    const second = server(500, {})
+    void queryClient.invalidateQueries()
+    await waitFor(() => expect(second.fetchMock).toHaveBeenCalled())
+    second.answer()
+    await waitFor(() => expect(result.current).toBeNull())
   })
 
   it("has none for an activity without an offer or a page still loading", () => {

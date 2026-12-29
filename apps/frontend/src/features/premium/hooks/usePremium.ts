@@ -33,6 +33,15 @@ export function useSubscription({ isEnabled = true }: { isEnabled?: boolean } = 
   return useQuery({ ...subscriptionQueryOptions(), enabled: isEnabled }).data
 }
 
+/**
+ * True only when the signed-in user surely has no premium. An older answer does
+ * not count once a newer request failed: premium may have been bought since.
+ */
+export function useSurelyHasNoPremium({ isEnabled = true }: { isEnabled?: boolean } = {}) {
+  const query = useQuery({ ...subscriptionQueryOptions(), enabled: isEnabled })
+  return query.isSuccess && !query.data.isPremium
+}
+
 /** ADR-0041: closes the offer of premium for a week, on every device. */
 export function useDismissPremiumTeaser() {
   const queryClient = useQueryClient()
