@@ -443,7 +443,7 @@ describe('notificationEmailOf', () => {
     expect(JSON.stringify(content)).not.toContain(EVENT_TITLE);
   });
 
-  it('tells someone with a head start when the others hear, in Prague time', () => {
+  it('does not tell that the recipient has a head start', () => {
     const content = notificationEmailOf(
       aNotification({
         type: 'SPOT_AVAILABLE',
@@ -453,7 +453,7 @@ describe('notificationEmailOf', () => {
     );
 
     expect(content?.body).toBe(
-      'Víš to jako první, ostatním dáme vědět v 18:45. Místo ti nedržíme: dostane ho, kdo se přihlásí první. Přihlásit se můžeš v detailu akce.',
+      'Místo ti nedržíme: dostane ho, kdo se přihlásí první. Přihlásit se můžeš v detailu akce.',
     );
   });
 

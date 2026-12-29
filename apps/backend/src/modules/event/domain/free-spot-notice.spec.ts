@@ -19,22 +19,29 @@ describe('freeSpotAudience', () => {
   it('tells people with premium first and the others 15 minutes later', () => {
     expect(audience(['gold'])).toEqual({
       first: ['gold'],
-      later: ['w1', 'w2'],
       laterAt: inMinutes(15),
     });
   });
 
   it('makes nobody wait when no one watching has premium', () => {
-    expect(audience([])).toMatchObject({
+    expect(audience([])).toEqual({
       first: ['w1', 'gold', 'w2'],
-      later: [],
+      laterAt: null,
     });
   });
 
   it.each([
-    ['starts in exactly 2 hours', 120, 0],
-    ['starts in a little over 2 hours', 121, 2],
-  ])('when the event %s', (_, minutes, waiting) => {
-    expect(audience(['gold'], inMinutes(minutes)).later).toHaveLength(waiting);
+    ['starts in exactly 2 hours', 120, null],
+    ['starts in a little over 2 hours', 121, inMinutes(15)],
+  ])('when the event %s', (_, minutes, laterAt) => {
+    expect(audience(['gold'], inMinutes(minutes)).laterAt).toEqual(laterAt);
+  });
+
+  // Without an end of the head start they would know nobody else watches.
+  it('says when the head start ends even if everyone watching has it', () => {
+    expect(audience(['w1', 'gold', 'w2'])).toEqual({
+      first: ['w1', 'gold', 'w2'],
+      laterAt: inMinutes(15),
+    });
   });
 });

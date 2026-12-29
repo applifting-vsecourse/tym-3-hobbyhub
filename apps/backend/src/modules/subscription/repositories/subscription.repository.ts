@@ -337,9 +337,6 @@ export class SubscriptionRepository {
 
   /** Active subscriptions whose period ends by `until`, for the renewal job. */
   async findRenewalCandidates(until: Date): Promise<RenewalCandidate[]> {
-    // Prisma reads the subscriptions and their users in two queries. In one
-    // snapshot, or an account deleted in between leaves a row without its user
-    // and the whole round of renewals fails.
     // Prisma reads the subscriptions and their users in two queries. Both need
     // one snapshot: an account deleted in between would leave a row without its
     // user and fail the whole round. A callback, because an array with a single

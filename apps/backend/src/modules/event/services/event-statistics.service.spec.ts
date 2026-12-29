@@ -3,6 +3,7 @@ import { EventStatisticsRepository } from '@/modules/event/repositories/event-st
 import { EventsService } from '@/modules/event/services/events.service';
 import { Identity } from '@/shared/auth/domain/identity';
 import { PremiumStatus } from '@/shared/premium/premium-status';
+import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
 import {
   BadRequestException,
   HttpException,
@@ -18,6 +19,7 @@ describe('EventStatisticsService', () => {
   let repository: MockProxy<EventStatisticsRepository>;
   let events: MockProxy<EventsService>;
   let premium: MockProxy<PremiumStatus>;
+  let blocks: MockProxy<UserBlockVisibility>;
   let service: EventStatisticsService;
 
   beforeEach(() => {
@@ -35,7 +37,9 @@ describe('EventStatisticsService', () => {
     } as Event);
     premium = mock<PremiumStatus>();
     premium.isPremium.mockResolvedValue(true);
-    service = new EventStatisticsService(repository, events, premium);
+    blocks = mock<UserBlockVisibility>();
+    blocks.hiddenFor.mockResolvedValue([]);
+    service = new EventStatisticsService(repository, events, premium, blocks);
   });
 
   describe('countView', () => {
@@ -84,6 +88,15 @@ describe('EventStatisticsService', () => {
         cancelled: 0,
       });
       expect(premium.isPremium).toHaveBeenCalledWith('u1', now);
+    });
+
+    it('leaves out the people blocked from the organizer', async () => {
+      blocks.hiddenFor.mockResolvedValue(['blocker']);
+
+      await service.getStatistics(organizer, 'e1', now);
+
+      expect(blocks.hiddenFor).toHaveBeenCalledWith('u1');
+      expect(repository.getSeatCounts).toHaveBeenCalledWith('e1', ['blocker']);
     });
 
     it('refuses the main organizer without premium before reading anything', async () => {

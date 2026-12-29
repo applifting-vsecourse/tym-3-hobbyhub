@@ -2,7 +2,7 @@ import { EVENT_LIST_TIME_ZONE } from '@/modules/event/domain/event';
 
 // The statistics of an event for its main organizer with premium: how much
 // interest it drew. Numbers only; who opened the event, asked or cancelled is
-// not among them.
+// not among them. People blocked from the organizer are not counted at all.
 
 /** How many days the chart shows at most. */
 export const STATISTICS_MAX_DAYS = 14;

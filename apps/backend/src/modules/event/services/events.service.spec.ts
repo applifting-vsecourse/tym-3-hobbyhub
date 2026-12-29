@@ -1120,6 +1120,27 @@ describe('EventsService', () => {
         );
       });
 
+      // Else the missing time would say that nobody without premium watches.
+      it('says so also when nobody else watches', async () => {
+        const { premium, notifications, freeSpotNotices, service } =
+          withPremium();
+        premium.premiumAmong.mockResolvedValue(new Set(['w1', 'gold']));
+
+        await service.notifyIfSpotFreed('e1', freed, { id: 'leaver' }, now);
+
+        const endsAt = new Date(NOW + 15 * 60 * 1000);
+        expect(notifications.notifySpotAvailable).toHaveBeenCalledWith(
+          expect.objectContaining({
+            watcherIds: ['w1', 'gold'],
+            othersToldAt: endsAt,
+          }),
+        );
+        expect(freeSpotNotices.schedule).toHaveBeenCalledWith(
+          { eventId: 'e1', skippedUserIds: ['w1', 'gold', 'leaver'] },
+          endsAt,
+        );
+      });
+
       describe('getHeadStartUntil', () => {
         const dueAt = new Date(NOW + 60 * 1000);
         const waiting = { eventId: 'e1', skippedUserIds: ['gold'], dueAt };

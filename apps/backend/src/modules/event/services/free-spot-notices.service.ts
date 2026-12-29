@@ -30,14 +30,16 @@ export class FreeSpotNoticesService implements OnApplicationBootstrap {
     await this.tick();
   }
 
-  // One pass. Public so the tests drive it; never throws, the next pass
-  // simply tries again.
+  // One pass. Public so the tests drive it; never throws, the next pass goes on
+  // with what is left.
   async tick(now: Date = new Date()): Promise<void> {
     if (this.running) return;
     this.running = true;
     try {
-      for (const notice of await this.repository.takeDue(now)) {
+      let notice = await this.repository.takeNextDue(now);
+      while (notice) {
         await this.events.notifyWaitingWatchers(notice, now);
+        notice = await this.repository.takeNextDue(now);
       }
     } catch (error) {
       this.logger.error(

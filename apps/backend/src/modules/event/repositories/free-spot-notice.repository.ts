@@ -29,21 +29,20 @@ export class FreeSpotNoticeRepository {
     return this.prisma.freeSpotNotice.findUnique({ where: { eventId } });
   }
 
-  // Takes the notices that are due. Deleting the row is the claim: a second
-  // pass or a second instance deletes nothing and gets nothing, and one that
-  // was put off meanwhile (another `dueAt`) stays.
-  async takeDue(now: Date): Promise<WaitingFreeSpotNotice[]> {
-    const rows = await this.prisma.freeSpotNotice.findMany({
-      where: { dueAt: { lte: now } },
-      orderBy: { dueAt: 'asc' },
-    });
-    const taken: WaitingFreeSpotNotice[] = [];
-    for (const { eventId, dueAt, skippedUserIds } of rows) {
-      const { count } = await this.prisma.freeSpotNotice.deleteMany({
-        where: { eventId, dueAt },
-      });
-      if (count === 1) taken.push({ eventId, skippedUserIds });
-    }
-    return taken;
+  // Takes the oldest notice that is due, or null. Deleting the row is the claim:
+  // a second pass or a second instance skips it. One at a time, so a restart in
+  // the middle leaves the others for the next pass.
+  async takeNextDue(now: Date): Promise<WaitingFreeSpotNotice | null> {
+    const [notice] = await this.prisma.$queryRaw<WaitingFreeSpotNotice[]>`
+      DELETE FROM "free_spot_notice"
+      WHERE "eventId" = (
+        SELECT "eventId" FROM "free_spot_notice"
+        WHERE "dueAt" <= ${now}
+        ORDER BY "dueAt", "eventId"
+        LIMIT 1
+        FOR UPDATE SKIP LOCKED
+      )
+      RETURNING "eventId", "skippedUserIds"`;
+    return notice ?? null;
   }
 }

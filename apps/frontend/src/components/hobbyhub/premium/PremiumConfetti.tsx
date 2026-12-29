@@ -33,12 +33,16 @@ const goldsOf = (element: Element): ConfettiColors => {
   const styles = getComputedStyle(element)
   const bright = styles.getPropertyValue("--premium-surface")
   const deep = styles.getPropertyValue("--gold-deep")
+  const light = styles.getPropertyValue("--gold-deep-ink")
   const mix = (other: string, share: number) => `color-mix(in srgb, ${bright}, ${other} ${share}%)`
-  return [
-    [bright, mix(deep, 55)],
-    [mix("white", 35), mix(deep, 25)],
-    [mix(deep, 30), deep],
-  ]
+  return {
+    papers: [
+      [bright, mix(deep, 55)],
+      [mix(light, 35), mix(deep, 25)],
+      [mix(deep, 30), deep],
+    ],
+    glint: light,
+  }
 }
 
 function fire(canvas: HTMLCanvasElement, from: DOMRect, hasCorners: boolean) {

@@ -469,7 +469,7 @@ export class EventsService {
       );
       if (!watched) return;
       const { facts, watcherIds } = watched;
-      const { first, later, laterAt } = freeSpotAudience({
+      const { first, laterAt } = freeSpotAudience({
         watcherIds,
         premiumIds: await this.premium.premiumAmong(watcherIds, now),
         startAt: facts.startAt,
@@ -477,7 +477,7 @@ export class EventsService {
       });
       // Saved before anyone hears: a head start nobody follows up on would
       // leave the others without the news.
-      if (later.length > 0) {
+      if (laterAt) {
         await this.freeSpotNotices.schedule(
           {
             eventId,
@@ -492,7 +492,7 @@ export class EventsService {
         event: facts,
         watcherIds: first,
         freedBy,
-        ...(later.length > 0 && { othersToldAt: laterAt }),
+        ...(laterAt && { othersToldAt: laterAt }),
       });
     } catch (error) {
       this.logSpotNoticeFailure(eventId, error);
