@@ -4,6 +4,7 @@
   "scripts": {
     "backend": "pnpm --filter backend",
     "frontend": "pnpm --filter frontend",
+    "e2e": "pnpm --filter e2e",
     "env:check": "node scripts/check-env.js",
     "migrations:check-order": "scripts/check-migrations-order.sh",
     "migrations:check-frozen": "scripts/check-migrations-frozen.sh",
