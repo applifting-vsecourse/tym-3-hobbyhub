@@ -30,7 +30,7 @@ export const fitness = {
       {
         name: "gymGloves",
         image: gymGloves,
-        href: `${SHOP}/fitness/rukavice-bandaze-a-opasky-na-posilovani`,
+        href: `${SHOP}/fitness/rukavice-a-gripy`,
       },
     ],
   },
@@ -70,7 +70,7 @@ export const fitness = {
       {
         name: "gymGloves",
         image: gymGloves,
-        href: `${SHOP}/fitness/rukavice-bandaze-a-opasky-na-posilovani`,
+        href: `${SHOP}/fitness/rukavice-a-gripy`,
       },
     ],
   },

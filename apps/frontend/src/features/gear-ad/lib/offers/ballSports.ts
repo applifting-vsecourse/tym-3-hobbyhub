@@ -123,7 +123,7 @@ export const ballSports = {
     products: [
       { name: "rugbyBall", image: rugbyBall, href: `${SHOP}/ragby/mice-na-ragby` },
       { name: "footballBoots", image: footballBoots, href: `${SHOP}/fotbal/kopacky` },
-      { name: "scrumCap", image: scrumCap, href: `${SHOP}/ragby/chranice-na-ragby` },
+      { name: "scrumCap", image: scrumCap, href: `${SHOP}/ragby/helmy-na-ragby` },
     ],
   },
   baseball: {
