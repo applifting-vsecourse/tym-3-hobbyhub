@@ -230,7 +230,7 @@ describe('EventInterestsService', () => {
       });
     });
 
-    // ADR-0054
+    // ADR-0055
     it('refuses another one without premium and names the watched one', async () => {
       const watched = [{ id: 'e2', title: 'Páteční basketbal' }];
       events.getVisibleEventSeatFacts.mockResolvedValue(facts());

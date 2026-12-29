@@ -32,7 +32,7 @@ describeDb('legal documents in the database', () => {
     },
   );
 
-  // ADR-0054: the rest of the policy stays word for word.
+  // ADR-0055: the rest of the policy stays word for word.
   it('says in the privacy policy that a half-written form waits for the payment', async () => {
     const [latest] = await repository.getVersions('PRIVACY', '2026-12-30');
     expect(latest?.version).toBe('2026-12-30');

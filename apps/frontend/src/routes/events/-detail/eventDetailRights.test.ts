@@ -293,7 +293,7 @@ describe("eventPremiumRights", () => {
       expect(rights.canOfferPromotion || rights.canOfferTopping || rights.isCareBandShown).toBe(
         false,
       )
-      expect(premiumOf(role, upcoming, premium).canPromote).toBe(false)
+      expect(premiumOf(role, upcoming, premium)).toMatchObject({ canPromote: false, canTop: false })
     }
   })
 

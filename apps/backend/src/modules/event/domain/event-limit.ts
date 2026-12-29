@@ -1,4 +1,4 @@
-// ADR-0054: how many events someone without premium may have on at once: the
+// ADR-0055: how many events someone without premium may have on at once: the
 // published ones they are the main organizer of that are not over yet, private
 // and group-only ones too. Only adding is limited. Whoever is over it, e.g.
 // after their premium ended, keeps and manages everything they have.

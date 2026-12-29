@@ -1,4 +1,4 @@
-// The limit of events without premium against a real PostgreSQL (ADR-0054),
+// The limit of events without premium against a real PostgreSQL (ADR-0055),
 // because it hangs on the lock that keeps two events published at once from
 // both slipping under it. Like the schema specs it only runs on request:
 //   DB_TESTS=1 pnpm backend test event-limit-db

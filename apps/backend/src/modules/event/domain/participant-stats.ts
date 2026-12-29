@@ -90,7 +90,7 @@ export const computeParticipantStats = (
 };
 
 /**
- * ADR-0054: the composition is for members of premium. The organizers and the
+ * ADR-0055: the composition is for members of premium. The organizers and the
  * people with a seat see the participants by name, so neither the composition
  * nor an offer of it is for them. `LOCKED` says there is a composition that
  * premium would show; its figures are never sent, so there is nothing for the

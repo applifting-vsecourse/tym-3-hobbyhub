@@ -132,7 +132,7 @@ describe("useToggleFreeSpotWatch", () => {
     )
   })
 
-  // ADR-0054: the page offers a way out, so nothing pops up over it.
+  // ADR-0055: the page offers a way out, so nothing pops up over it.
   it("flips back quietly when the person watches another event without premium", async () => {
     const watched = [{ id: "e2", title: "Páteční basketbal" }]
     watchFreeSpot.mockRejectedValue(new WatchLimitError(watched))

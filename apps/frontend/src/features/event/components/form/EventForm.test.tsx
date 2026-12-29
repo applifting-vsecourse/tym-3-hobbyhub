@@ -264,7 +264,7 @@ describe("EventForm on a phone", () => {
     expect(screen.getByRole("radio", { name: "Automaticky" })).toBeChecked()
   })
 
-  // ADR-0054: refused at publishing, on the last step; that is where the
+  // ADR-0055: refused at publishing, on the last step; that is where the
   // organizer comes back to, with the event still public.
   it("comes back to publishing after paying for one event more", async () => {
     await renderForm({

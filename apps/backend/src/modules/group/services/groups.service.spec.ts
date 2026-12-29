@@ -131,7 +131,7 @@ describe('GroupsService', () => {
     );
   });
 
-  // ADR-0054
+  // ADR-0055
   it('refuses another group without premium and names the one there is', async () => {
     const { repository, service } = setup();
     const groups = [{ id: 'g1', name: 'Letenští florbalisté' }];

@@ -889,7 +889,7 @@ export type PublicEventStatus =
   'PUBLISHED' | 'CANCELLED' | 'FINISHED' | 'NOT_HELD';
 export type Gender = 'MALE' | 'FEMALE';
 
-// ADR-0054: what the viewer gets of the composition. `VISIBLE` also while
+// ADR-0055: what the viewer gets of the composition. `VISIBLE` also while
 // there are too few people for it, `LOCKED` when premium would show one, and
 // `NOT_OFFERED` when there is nothing to show them, with premium or without.
 export const STATS_ACCESS = ['VISIBLE', 'LOCKED', 'NOT_OFFERED'] as const;

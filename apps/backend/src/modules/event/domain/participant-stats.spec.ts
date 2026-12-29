@@ -265,7 +265,7 @@ describe('computeParticipantStats', () => {
   });
 });
 
-// ADR-0054
+// ADR-0055
 describe('statsViewOf', () => {
   const stats = { medianAge: 33 } as unknown as Parameters<
     typeof statsViewOf

@@ -1,5 +1,6 @@
 import { useId } from "react"
 import {
+  Ban,
   Bell,
   CalendarDays,
   ChartColumn,
@@ -35,6 +36,7 @@ export function PremiumBenefits() {
         { icon: Bell, text: t("premium.benefits.watching") },
         { icon: HeartHandshake, text: t("premium.benefits.partners") },
         { icon: Image, text: t("premium.benefits.look") },
+        { icon: Ban, text: t("premium.benefits.adFree") },
       ],
     },
     {

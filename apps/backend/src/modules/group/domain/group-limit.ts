@@ -1,4 +1,4 @@
-// ADR-0054: how many groups someone without premium may own. Only founding one
+// ADR-0055: how many groups someone without premium may own. Only founding one
 // is limited: taking over a group from its owner is not, or a group could be
 // left without anyone to run it, and whoever owns more keeps them all.
 export const FREE_OWNED_GROUPS_LIMIT = 1;

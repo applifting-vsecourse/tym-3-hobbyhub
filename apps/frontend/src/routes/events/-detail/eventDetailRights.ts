@@ -136,7 +136,7 @@ export type EventPremiumRights = {
   /** The promote button offers premium instead; only once it is known to be missing. */
   canOfferPromotion: boolean
   /**
-   * ADR-0054: the notice under the roster that the event starts soon and is
+   * ADR-0055: the notice under the roster that the event starts soon and is
    * missing players, unless the offers of premium were closed this week.
    */
   hasPromotionTeaser: boolean
@@ -153,8 +153,9 @@ export type EventPremiumRights = {
 
 /**
  * The premium tools, from the rights and the main organizer's subscription,
- * which is asked for only for them. Undefined while it is not known: nothing
- * is offered, so a member never sees the offer flash by.
+ * which may be loaded for anyone signed in (the ads ask for it too). Undefined
+ * while it is not known: nothing is offered, so a member never sees the offer
+ * flash by.
  */
 export function eventPremiumRights(
   event: EventForRights | undefined,
@@ -176,7 +177,7 @@ export function eventPremiumRights(
       event !== undefined &&
       isSoonMissingPlayers(event, now) &&
       !arePremiumOffersHidden(subscription, now),
-    canTop: isToppable && hasPremium,
+    canTop: isMainOrganizer && isToppable && hasPremium,
     canOfferTopping: isMainOrganizer && isToppable && isPremiumMissing,
     isCareBandShown:
       isMainOrganizer &&

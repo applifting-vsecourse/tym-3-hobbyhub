@@ -234,7 +234,7 @@ describe('EventsService', () => {
     );
   });
 
-  // ADR-0054
+  // ADR-0055
   describe('the limit of events without premium', () => {
     const user = { id: 'u1', emailVerified: true } as Identity;
 
@@ -695,7 +695,7 @@ describe('EventsService', () => {
     });
   });
 
-  // ADR-0054
+  // ADR-0055
   describe('the composition of the participants on the detail', () => {
     const stats = {
       menCount: 4,

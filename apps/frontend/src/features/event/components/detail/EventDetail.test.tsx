@@ -1,5 +1,5 @@
 import { screen, within } from "@testing-library/react"
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { renderWithRouter } from "@/test/renderWithRouter"
 
@@ -394,7 +394,7 @@ describe("EventDetail", () => {
     expect(screen.getByText("Věk a pohlaví známe u 5 z 7 lidí na akci.")).toBeInTheDocument()
   })
 
-  // ADR-0054: the numbers are not sent without premium, so none may show up,
+  // ADR-0055: the numbers are not sent without premium, so none may show up,
   // not even the made-up ones for a screen reader.
   it("shows how many people go and the locked rows without premium", async () => {
     await renderWithRouter(
@@ -606,5 +606,42 @@ describe("EventDetail", () => {
   it("shows no rating section below three ratings", async () => {
     await renderDetail()
     expect(screen.queryByRole("heading", { name: "Hodnocení akce" })).not.toBeInTheDocument()
+  })
+
+  describe("the ad for gear", () => {
+    afterEach(() => {
+      vi.restoreAllMocks()
+    })
+
+    const renderWithAd = () =>
+      renderWithRouter(
+        <EventDetail
+          event={event()}
+          activityLabel="Florbal"
+          joinAction={null}
+          gearAd={<p>Reklama</p>}
+          now={NOW}
+        />,
+      )
+    // Is the ad before the description, i.e. in the column with the roster?
+    const isBeforeDescription = () =>
+      Boolean(
+        screen
+          .getByText("Reklama")
+          .compareDocumentPosition(screen.getByText("Přátelský zápas v tělocvičně.")) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      )
+
+    it("sits once in the roster's column on a wide screen", async () => {
+      await renderWithAd()
+      expect(isBeforeDescription()).toBe(true)
+    })
+
+    it("sits once under the practical facts on a phone", async () => {
+      const wide = window.matchMedia("(min-width: 64rem)")
+      vi.spyOn(window, "matchMedia").mockReturnValue({ ...wide, matches: false })
+      await renderWithAd()
+      expect(isBeforeDescription()).toBe(false)
+    })
   })
 })

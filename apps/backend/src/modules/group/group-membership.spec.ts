@@ -75,7 +75,7 @@ describeDb('group membership', () => {
     await prisma.$disconnect();
   });
 
-  // ADR-0054
+  // ADR-0055
   describe('the limit of owned groups', () => {
     const found = async (
       ownerId: string,

@@ -1,6 +1,6 @@
 -- ADR-0047: a new version of the privacy policy. It says that a half-written
 -- event or group waits in the browser while its author pays for premium
--- (ADR-0054). The rest is taken from the version before it, whichever that is,
+-- (ADR-0055). The rest is taken from the version before it, whichever that is,
 -- so a version added in the meantime loses nothing.
 DO $migration$
 BEGIN

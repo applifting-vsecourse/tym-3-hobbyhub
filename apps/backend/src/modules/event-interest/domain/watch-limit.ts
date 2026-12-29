@@ -1,4 +1,4 @@
-// ADR-0054: how many full events someone without premium may watch for a free
+// ADR-0055: how many full events someone without premium may watch for a free
 // seat. Only events that may still get them one count: ahead, not cancelled,
 // and ones they can see. Whoever watches more keeps watching them all.
 export const FREE_WATCHED_EVENTS_LIMIT = 1;

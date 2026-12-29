@@ -122,7 +122,7 @@ export class EventInterestsService {
   // Watch a full event for a free seat; saves it to the list too. Only
   // while being full is the one thing keeping the person from asking to join.
   // Watching twice changes nothing. Without premium only so many at once
-  // (ADR-0054); `insteadOf` swaps one the person watches for this one.
+  // (ADR-0055); `insteadOf` swaps one the person watches for this one.
   async watch(
     user: Identity,
     eventId: string,
