@@ -653,6 +653,26 @@
 }
 
 /*
+ * The floating messages button and its panel on a computer (ADR-0049). The
+ * button stays above an action bar fixed to the bottom of a form
+ * (`useActionBarHeight` measures it into --action-bar-height) and at least
+ * 4rem up, clear of the map's attribution in the corner; the panel opens
+ * above the button and never reaches the header.
+ */
+:root {
+  --chat-launcher-bottom: max(4rem, calc(var(--action-bar-height, 0px) + 1rem));
+}
+@utility bottom-chat-launcher {
+  bottom: var(--chat-launcher-bottom);
+}
+@utility bottom-chat-panel {
+  bottom: calc(var(--chat-launcher-bottom) + 4.25rem);
+}
+@utility max-h-chat-panel {
+  max-height: calc(100svh - var(--chat-launcher-bottom) - 9.5rem);
+}
+
+/*
  * Staged entrance for a view's first load: opacity, 4px blur and 12px rise
  * over 300ms, chunks staggered 100ms via --enter-index. Reduced motion keeps
  * a plain cross-fade.

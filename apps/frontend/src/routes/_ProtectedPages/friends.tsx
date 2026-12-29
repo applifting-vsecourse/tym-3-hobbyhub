@@ -7,6 +7,7 @@ import { useSearchText } from "@/hooks/useSearchText"
 
 import { activityName } from "@/features/activity/activityName"
 import { useSession } from "@/features/auth/hooks/useSession"
+import { WriteMessageButton } from "@/features/chat/components/WriteMessageButton"
 import { FriendsEvents } from "@/features/event/components/friends/FriendsEvents"
 import { FriendsEventsPreview } from "@/features/event/components/friends/FriendsEventsPreview"
 import { FriendsSection } from "@/features/friendship/components/friends/FriendsSection"
@@ -49,6 +50,14 @@ function FriendsPage() {
           sort={sort}
           search={{ text: q, typed, onTypedChange: setTyped }}
           partnerEntry={<PartnerEntry />}
+          // Writing to a friend; the chat feature owns it.
+          messageAction={(friend) => (
+            <WriteMessageButton
+              friendId={friend.id}
+              friendName={friend.name}
+              variant="icon"
+            />
+          )}
           // The events of my friends; the event feature owns them.
           friendsEvents={
             user

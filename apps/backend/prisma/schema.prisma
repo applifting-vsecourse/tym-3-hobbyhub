@@ -881,6 +881,76 @@ model Friendship {
   @@map("friendship")
 }
 
+// ADR-0049: the private conversation of two people, one per pair, ordered
+// like a friendship (userA has the smaller id, see `friendPairOf`). It
+// outlives the friendship: only friends see it, and it comes back when they
+// are friends again. The ordered pair is a CHECK in the migration.
+model Conversation {
+  id              String    @id @default(cuid())
+  createdAt       DateTime  @default(now())
+  lastMessageAt   DateTime
+  // Up to when each side read the other's messages; null = nothing yet.
+  userALastReadAt DateTime?
+  userBLastReadAt DateTime?
+
+  userA   User   @relation("ConversationUserA", fields: [userAId], references: [id], onDelete: Cascade)
+  userAId String
+  userB   User   @relation("ConversationUserB", fields: [userBId], references: [id], onDelete: Cascade)
+  userBId String
+
+  messages DirectMessage[]
+
+  @@unique([userAId, userBId])
+  @@index([userBId])
+  @@map("conversation")
+}
+
+// ADR-0049: one message of a conversation, plain text. Never edited or
+// deleted on its own; it goes with the conversation. Not blank is a CHECK.
+model DirectMessage {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  body      String   @db.VarChar(1000)
+
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  conversationId String
+  sender         User         @relation("DirectMessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+  senderId       String
+
+  // ADR-0050: the message this one answers. The key goes over the
+  // conversation too, so an answer never points into another one.
+  replyTo   DirectMessage?  @relation("DirectMessageReply", fields: [conversationId, replyToId], references: [conversationId, id], onDelete: Cascade)
+  replyToId String?
+  replies   DirectMessage[] @relation("DirectMessageReply")
+
+  reactions DirectMessageReaction[]
+
+  // What the key of `replyTo` refers to.
+  @@unique([conversationId, id])
+  // One person answers one message once.
+  @@unique([senderId, replyToId])
+  @@index([conversationId, createdAt(sort: Desc), id(sort: Desc)])
+  @@index([conversationId, replyToId])
+  @@index([senderId, createdAt])
+  @@map("direct_message")
+}
+
+// ADR-0050: one person's reaction to a message, at most one; another choice
+// overwrites it. `reaction` is a key of `MESSAGE_REACTIONS` in the app, on
+// purpose no enum and no CHECK: the choice changes without a migration.
+model DirectMessageReaction {
+  message   DirectMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  messageId String
+  user      User          @relation("DirectMessageReactionUser", fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  reaction  String        @db.VarChar(32)
+  createdAt DateTime      @default(now())
+
+  @@id([messageId, userId])
+  @@index([userId])
+  @@map("direct_message_reaction")
+}
+
 // ADR-0044: which way one person swiped another in "Najdi parťáka".
 enum PartnerSwipeDirection {
   // "Chci hrát spolu": silent until the other one likes back.
@@ -1319,6 +1389,10 @@ model User {
   receivedFriendRequests  FriendRequest[]           @relation("FriendRequestRecipient")
   friendshipsAsA          Friendship[]              @relation("FriendshipUserA")
   friendshipsAsB          Friendship[]              @relation("FriendshipUserB")
+  conversationsAsA        Conversation[]            @relation("ConversationUserA")
+  conversationsAsB        Conversation[]            @relation("ConversationUserB")
+  sentDirectMessages      DirectMessage[]           @relation("DirectMessageSender")
+  directMessageReactions  DirectMessageReaction[]   @relation("DirectMessageReactionUser")
   // ADR-0027: ratings this user gave, and ratings about them.
   givenRatings            Rating[]                  @relation("RatingAuthor")
   receivedRatings         Rating[]                  @relation("RatingRatedUser")

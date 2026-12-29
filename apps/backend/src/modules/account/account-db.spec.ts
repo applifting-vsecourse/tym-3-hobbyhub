@@ -386,4 +386,69 @@ describeDb('deleting an account in the database', () => {
     ]);
     expect(JSON.stringify(data)).not.toContain(petrName);
   });
+
+  it("exports the direct messages the person wrote, not the friend's, and deletes the conversation for both", async () => {
+    const [jana, petr] = [await aUser(), await aUser()];
+    const [userAId, userBId] = [jana, petr].sort();
+    const conversation = await prisma.conversation.create({
+      data: { userAId: userAId!, userBId: userBId!, lastMessageAt: now },
+    });
+    await prisma.directMessage.createMany({
+      data: [
+        {
+          conversationId: conversation.id,
+          senderId: jana,
+          body: 'Jdeš ve čtvrtek?',
+          createdAt: now,
+        },
+        {
+          conversationId: conversation.id,
+          senderId: petr,
+          body: 'Jasně, beru míček.',
+          createdAt: now,
+        },
+      ],
+    });
+
+    const [own] = await prisma.directMessage.findMany({
+      where: { senderId: jana },
+    });
+    await prisma.directMessageReaction.createMany({
+      data: [
+        { messageId: own!.id, userId: jana, reaction: 'LAUGH', createdAt: now },
+        { messageId: own!.id, userId: petr, reaction: 'SAD', createdAt: now },
+      ],
+    });
+
+    const data = await repository.exportOf(jana);
+
+    expect(
+      data?.texts.filter((text) => text.kind === 'DIRECT_MESSAGE_REACTION'),
+    ).toEqual([
+      {
+        kind: 'DIRECT_MESSAGE_REACTION',
+        about: null,
+        date: now,
+        text: 'LAUGH',
+      },
+    ]);
+    expect(data?.texts).toEqual(
+      expect.arrayContaining([
+        {
+          kind: 'DIRECT_MESSAGE',
+          about: null,
+          date: now,
+          text: 'Jdeš ve čtvrtek?',
+        },
+      ]),
+    );
+    expect(JSON.stringify(data)).not.toContain('Jasně, beru míček.');
+
+    await deleteAccount(jana);
+    await expect(
+      prisma.directMessage.count({
+        where: { conversationId: conversation.id },
+      }),
+    ).resolves.toBe(0);
+  });
 });
