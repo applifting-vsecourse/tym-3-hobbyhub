@@ -1,4 +1,4 @@
-// The attendance row of docs/visibility-matrix/README.md over HTTP (ADR-0051):
+// The attendance row of docs/visibility-matrix/README.md over HTTP (ADR-0056):
 // only organizers mark and list it, a participant learns only their own. On
 // request: DB_TESTS=1 pnpm backend test attendance.http
 import 'dotenv/config';

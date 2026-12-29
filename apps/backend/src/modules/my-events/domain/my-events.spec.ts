@@ -15,8 +15,11 @@ describe('applicationStatusOf', () => {
     [{ requests: ['REJECTED'] }, 'REJECTED'],
     [{ requests: ['WITHDRAWN'] }, 'WITHDRAWN'],
     [{ seat: 'CANCELLED', requests: ['APPROVED'] }, 'WITHDRAWN'],
-    [{ requests: ['CLOSED'] }, 'EVENT_CANCELLED'],
+    // Closed by a block; the event is still on.
+    [{ requests: ['CLOSED'] }, 'WITHDRAWN'],
     [{ requests: ['APPROVED'] }, 'APPROVED'],
+    // ADR-0051: approved on a full event, waiting for a seat.
+    [{ seat: 'WAITLISTED', requests: ['APPROVED'] }, 'SUBSTITUTE'],
   ])('maps %j to %s', (override, expected) => {
     expect(applicationStatusOf(facts(override))).toBe(expected);
   });
@@ -24,6 +27,7 @@ describe('applicationStatusOf', () => {
   it('tells a cancelled event over a seat, a waiting request or a closed one', () => {
     const overrides: Partial<ApplicationFacts>[] = [
       { seat: 'APPROVED' },
+      { seat: 'WAITLISTED', requests: ['APPROVED'] },
       { requests: ['PENDING'] },
       { requests: ['CLOSED'] },
     ];

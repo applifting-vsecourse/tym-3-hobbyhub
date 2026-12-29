@@ -1,9 +1,7 @@
 import { useEffect, useId, useState, type ReactNode } from "react"
-import { Link } from "@tanstack/react-router"
 import { Loader2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
-import { ROUTES } from "@/app/routes"
 import { ResponsiveSheet } from "@/components/hobbyhub/ResponsiveSheet"
 import { Button } from "@/components/ui/button"
 
@@ -18,6 +16,7 @@ import {
   type SeatSheetStep,
 } from "@/features/participation-request/components/CancelParticipationSheet"
 import { RequestForm } from "@/features/participation-request/components/ParticipationRequestSheet/RequestForm"
+import { SentFooter } from "@/features/participation-request/components/ParticipationRequestSheet/SentFooter"
 import { SentView } from "@/features/participation-request/components/ParticipationRequestSheet/SentView"
 import type { RequestedEvent } from "@/features/participation-request/components/RequestedEventRow"
 import { useRequestToJoin } from "@/features/participation-request/hooks/useRequestToJoin"
@@ -43,6 +42,8 @@ type ParticipationRequestSheetProps = {
   applicant: ApplicantProfile
   /** AUTOMATIC takes the seat on sending; MANUAL waits for the organizer. */
   approvalMode: ApprovalMode
+  /** ADR-0051: the event is full, so sending makes a substitute. */
+  willBeSubstitute: boolean
   /** Which step is open; null when the sheet is closed. */
   step: RequestSheetStep | null
   onStepChange: (step: RequestSheetStep | null) => void
@@ -50,6 +51,8 @@ type ParticipationRequestSheetProps = {
   onChange?: () => Promise<unknown>
   /** After the request was withdrawn or the seat given back. */
   onLeft?: () => void
+  /** The ad for gear, shown once the request is sent or the seat taken. */
+  gearPrompt?: ReactNode
 }
 
 /**
@@ -65,10 +68,12 @@ export function ParticipationRequestSheet({
   event,
   applicant,
   approvalMode,
+  willBeSubstitute,
   step,
   onStepChange,
   onChange,
   onLeft,
+  gearPrompt,
 }: ParticipationRequestSheetProps) {
   const { t } = useTranslation()
   const formId = useId()
@@ -88,6 +93,12 @@ export function ParticipationRequestSheet({
   const close = () => onStepChange(null)
 
   const isAutomatic = approvalMode === "AUTOMATIC"
+  // The keys of the texts that differ for a substitute (ADR-0051).
+  const as = willBeSubstitute ? "Substitute" : ""
+  // What the server did, not `willBeSubstitute`: the event is read again after
+  // joining, so that one already speaks of the next person.
+  const hasJoinedAsSubstitute = requestToJoin.data?.isSubstitute ?? false
+  const joinedAs = hasJoinedAsSubstitute ? "Substitute" : ""
 
   // The server says which it was: approved means the seat is taken.
   const send = async (message: string | undefined) => {
@@ -111,8 +122,8 @@ export function ParticipationRequestSheet({
     form: {
       title: t(
         isAutomatic
-          ? "participationRequests.form.titleAutomatic"
-          : "participationRequests.form.title",
+          ? `participationRequests.form.titleAutomatic${as}`
+          : `participationRequests.form.title${as}`,
       ),
       body: (
         <RequestForm
@@ -120,6 +131,7 @@ export function ParticipationRequestSheet({
           event={event}
           applicant={applicant}
           approvalMode={approvalMode}
+          willBeSubstitute={willBeSubstitute}
           isPending={requestToJoin.isPending}
           errorMessage={errorMessage}
           onSubmit={send}
@@ -135,8 +147,8 @@ export function ParticipationRequestSheet({
             {requestToJoin.isPending ? <Loader2 className="size-4 animate-spin" /> : null}
             {t(
               isAutomatic
-                ? "participationRequests.form.submitAutomatic"
-                : "participationRequests.form.submit",
+                ? `participationRequests.form.submitAutomatic${as}`
+                : `participationRequests.form.submit${as}`,
             )}
           </Button>
           <Button
@@ -153,45 +165,33 @@ export function ParticipationRequestSheet({
       body: (
         <SentView
           event={event}
-          text={t("participationRequests.sent.text")}
+          text={t(`participationRequests.sent.text${as}`)}
           status="pending"
+          gearPrompt={gearPrompt}
         />
       ),
       footer: (
-        <>
-          <Button asChild>
-            <Link to={ROUTES.events}>{t("participationRequests.sent.findMore")}</Link>
-          </Button>
-          <Button
-            variant="ghost"
-            onClick={() => onStepChange("withdraw")}
-          >
-            {t("participationRequests.sent.withdraw")}
-          </Button>
-        </>
+        <SentFooter
+          label={t("participationRequests.sent.withdraw")}
+          onClick={() => onStepChange("withdraw")}
+        />
       ),
     },
     joined: {
-      title: t("participationRequests.joined.title"),
+      title: t(`participationRequests.joined.title${joinedAs}`),
       body: (
         <SentView
           event={event}
-          text={t("participationRequests.joined.text")}
-          status="approved"
+          text={t(`participationRequests.joined.text${joinedAs}`)}
+          status={hasJoinedAsSubstitute ? "substitute" : "approved"}
+          gearPrompt={gearPrompt}
         />
       ),
       footer: (
-        <>
-          <Button asChild>
-            <Link to={ROUTES.events}>{t("participationRequests.sent.findMore")}</Link>
-          </Button>
-          <Button
-            variant="ghost"
-            onClick={close}
-          >
-            {t("participationRequests.joined.close")}
-          </Button>
-        </>
+        <SentFooter
+          label={t("participationRequests.joined.close")}
+          onClick={close}
+        />
       ),
     },
   }

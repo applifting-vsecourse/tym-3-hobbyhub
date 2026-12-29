@@ -7,8 +7,9 @@ import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Switch } from "@/components/ui/switch"
+import { GENDERS, type Gender } from "@/lib/gender"
 
-import { GENDERS, type Gender, type PartnerSettings } from "@/features/partner/api/partnerSchemas"
+import type { PartnerSettings } from "@/features/partner/api/partnerSchemas"
 import { useUpdatePartnerSettings } from "@/features/partner/hooks/usePartnerMutations"
 
 type PartnerFilterSheetProps = {

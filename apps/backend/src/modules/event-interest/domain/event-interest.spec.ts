@@ -132,11 +132,16 @@ describe('interestedEventStateOf', () => {
 // Watching is for an event one would join now if it were not full.
 describe('watchRuleViolations', () => {
   it('allows watching when being full is the one reason joining is refused', () => {
-    expect(watchRuleViolations(['EVENT_FULL'])).toEqual([]);
+    expect(watchRuleViolations(['EVENT_FULL'], true)).toEqual([]);
+    expect(watchRuleViolations(['SUBSTITUTES_FULL'], true)).toEqual([]);
+  });
+
+  it('allows watching a full event one could join as a substitute instead', () => {
+    expect(watchRuleViolations([], true)).toEqual([]);
   });
 
   it('refuses an event with a free seat: there is nothing to watch for', () => {
-    expect(watchRuleViolations([])).toEqual(['EVENT_NOT_FULL']);
+    expect(watchRuleViolations([], false)).toEqual(['EVENT_NOT_FULL']);
   });
 
   it.each([
@@ -144,6 +149,8 @@ describe('watchRuleViolations', () => {
     ['ALREADY_REQUESTED'],
     ['REJECTED_BEFORE'],
     ['IS_ORGANIZER'],
+    // A substitute gets the next free seat without asking.
+    ['IS_SUBSTITUTE'],
     ['EVENT_STARTED'],
     ['EVENT_CANCELLED'],
     ['EVENT_NOT_HELD'],
@@ -153,10 +160,10 @@ describe('watchRuleViolations', () => {
   ] as const)(
     'refuses a full event the person could not join anyway: %s',
     (violation) => {
-      expect(watchRuleViolations([violation, 'EVENT_FULL'])).toEqual([
+      expect(watchRuleViolations([violation, 'EVENT_FULL'], true)).toEqual([
         violation,
       ]);
-      expect(watchRuleViolations([violation])).toEqual([violation]);
+      expect(watchRuleViolations([violation], true)).toEqual([violation]);
     },
   );
 });

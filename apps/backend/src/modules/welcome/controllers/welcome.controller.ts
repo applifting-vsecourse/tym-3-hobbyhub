@@ -1,13 +1,21 @@
+import { HealthService } from '@/modules/welcome/services/health.service';
 import { Config } from '@/shared/config/config.service';
 import { apiValidationPipe } from '@/shared/http/api-validation-pipe';
 import { Controller, Get, UsePipes } from '@nestjs/common';
-import { ApiOperation } from '@nestjs/swagger';
+import {
+  ApiOkResponse,
+  ApiOperation,
+  ApiServiceUnavailableResponse,
+} from '@nestjs/swagger';
 import { WelcomeDto } from './dto/welcome.dto';
 
 @Controller()
 @UsePipes(apiValidationPipe())
 export class WelcomeController {
-  constructor(private readonly config: Config) {}
+  constructor(
+    private readonly config: Config,
+    private readonly health: HealthService,
+  ) {}
 
   @Get('/')
   @ApiOperation({
@@ -29,8 +37,16 @@ export class WelcomeController {
   }
 
   @Get('/health')
-  @ApiOperation({ summary: 'Health check' })
+  @ApiOperation({
+    summary: 'Health check',
+    description: 'Whether the backend can serve requests: it asks the database',
+  })
+  @ApiOkResponse({ description: 'Ready to serve' })
+  @ApiServiceUnavailableResponse({
+    description: 'The database does not answer (`DATABASE_UNAVAILABLE`)',
+  })
   async getHealth(): Promise<{ status: string }> {
+    await this.health.check();
     return { status: 'ok' };
   }
 }

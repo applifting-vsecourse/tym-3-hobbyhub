@@ -27,11 +27,12 @@ describe("the colours of premium", () => {
     }
   })
 
+  // Six tokens in each theme and the two that turn bright on a photo.
   it("have every premium token of both themes pointing to them", () => {
     const values = [...globalCss.matchAll(/^ {2}--premium[a-z-]*: (.+);$/gm)].map(
       ([, value]) => value,
     )
-    expect(values).toHaveLength(12)
+    expect(values).toHaveLength(14)
     for (const value of values) expect(value).toMatch(/^var\(--gold-/)
   })
 

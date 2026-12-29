@@ -22,6 +22,8 @@ type JoinRequestCardProps = JoinRequestApplicantProps & {
   /** Without both handlers the card only shows the request (an event that has started). */
   onApprove?: () => void
   onReject?: () => void
+  /** Other buttons for a card that is not decided, e.g. moving a substitute. */
+  actions?: ReactNode
   isPending?: boolean
   className?: string
   /** What else the organizer does with the person, e.g. their attendance. */
@@ -36,6 +38,7 @@ export function JoinRequestCard({
   isApproveDisabled = false,
   onApprove,
   onReject,
+  actions,
   isPending = false,
   className,
   children,
@@ -79,7 +82,9 @@ export function JoinRequestCard({
             {t("hobbyhub.joinRequest.reject")}
           </Button>
         </div>
-      ) : null}
+      ) : (
+        actions
+      )}
 
       {children}
 

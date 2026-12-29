@@ -43,6 +43,7 @@ export function ActivityList({
 
   return (
     <Command
+      label={t("hobbyhub.activityCombobox.search")}
       filter={matchesSearch}
       value={browser.highlighted}
       onValueChange={browser.highlight}
@@ -54,6 +55,7 @@ export function ActivityList({
       />
       <CommandList
         id={listId}
+        label={t("hobbyhub.activityCombobox.list")}
         className={cn(
           browser.isBrowsing && isDesktop && "max-h-none overflow-hidden",
           !isDesktop && "max-h-none",

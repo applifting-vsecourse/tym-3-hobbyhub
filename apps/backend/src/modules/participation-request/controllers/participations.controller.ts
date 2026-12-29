@@ -24,8 +24,10 @@ import {
 } from '@nestjs/swagger';
 import { CancelParticipationDto } from './dto/cancel-participation.dto';
 import { ListParticipantsQuery } from './dto/list-participants.query';
+import { MoveSubstituteDto } from './dto/move-substitute.dto';
 import {
   CANCEL_RULE_VIOLATIONS,
+  LEAVE_SUBSTITUTES_VIOLATIONS,
   ParticipantPageResponseDto,
 } from './dto/participation-request.response.dto';
 import { SetAttendanceDto } from './dto/set-attendance.dto';
@@ -47,7 +49,7 @@ export class ParticipationsController {
   @Get()
   @ApiOperation({
     summary:
-      'People with a seat, or who gave it back, latest change first (organizers only)',
+      'People with a seat or who gave it back, latest change first, or the substitutes in their order (organizers only)',
   })
   @ApiResponse({ status: 200, type: ParticipantPageResponseDto })
   @ApiResponse({ status: 400, description: 'Invalid state, limit or offset' })
@@ -111,5 +113,54 @@ export class ParticipationsController {
     @Body() body: CancelParticipationDto,
   ): Promise<void> {
     await this.service.cancelMySeat(user, eventId, body.message);
+  }
+
+  @Post('mine/leave-substitutes')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary:
+      'The signed-in user stops waiting as a substitute, before the event starts; nobody is told',
+  })
+  @ApiResponse({ status: 204, description: 'No longer a substitute' })
+  @ApiResponse({
+    status: 400,
+    description: `Leaving is refused now; \`violations\` says why: ${LEAVE_SUBSTITUTES_VIOLATIONS.join(', ')}`,
+  })
+  async leaveSubstitutes(
+    @User() user: Identity,
+    @Param('eventId') eventId: string,
+  ): Promise<void> {
+    await this.service.leaveSubstitutes(user, eventId);
+  }
+
+  @Put(':participationId/position')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary:
+      'Move a substitute to another place (any organizer, before the event starts); nobody is told',
+  })
+  @ApiResponse({ status: 204, description: 'Moved' })
+  @ApiResponse({
+    status: 400,
+    description:
+      'Invalid place, or the event is hidden, cancelled, over or has started',
+  })
+  @ApiResponse({
+    status: 404,
+    description:
+      'Event not found or not organized by the user, or NOT_SUBSTITUTE: no such substitute',
+  })
+  async moveSubstitute(
+    @User() user: Identity,
+    @Param('eventId') eventId: string,
+    @Param('participationId') participationId: string,
+    @Body() body: MoveSubstituteDto,
+  ): Promise<void> {
+    await this.service.moveSubstitute(
+      user,
+      eventId,
+      participationId,
+      body.position,
+    );
   }
 }

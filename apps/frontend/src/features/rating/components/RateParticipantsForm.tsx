@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next"
 import { z } from "zod"
 
 import { AppForm } from "@/components/form/AppForm"
+import { FloatingActionBar } from "@/components/form/FloatingActionBar"
 import { ResponsiveSheet } from "@/components/hobbyhub/ResponsiveSheet"
 import { Button } from "@/components/ui/button"
 import { RATING_STARS_MAX } from "@/lib/ratingScore"
@@ -222,7 +223,7 @@ export function RateParticipantsForm({
         akci"), on larger screens stuck to the bottom of the window while the
         list is longer than it. It stays while a comment is typed: the
         comment scrolls above it instead (`keepAboveBottomBar`). */}
-      <div className="fixed inset-x-0 bottom-0 z-30 flex flex-col gap-2 border-t border-border bg-background px-page pt-3 pb-above-bottom-nav md:sticky md:inset-x-auto md:px-0 md:py-4">
+      <FloatingActionBar className="fixed inset-x-0 bottom-0 z-30 flex flex-col gap-2 border-t border-border bg-background px-page pt-3 pb-above-bottom-nav md:sticky md:inset-x-auto md:px-0 md:py-4">
         {isNothingChosen ? (
           <p
             role="alert"
@@ -239,7 +240,7 @@ export function RateParticipantsForm({
         >
           {t("rating.participants.review", { count: ready.length })}
         </Button>
-      </div>
+      </FloatingActionBar>
 
       <ResponsiveSheet
         isOpen={isReviewOpen}

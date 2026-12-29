@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next"
 
 import { ROUTES } from "@/app/routes"
 import { AgendaRow } from "@/components/hobbyhub/landing/AgendaRow"
+import { NameMedal } from "@/components/hobbyhub/premium/NameMedal"
 
 import type { LandingDay } from "@/features/landing/api/landingSchemas"
 import {
@@ -39,7 +40,13 @@ export function DayProgram({ day }: { day: LandingDay }) {
                 <AgendaRow
                   {...landingCardOf(event)}
                   time={landingTime(event.startAt, locale)}
-                  details={landingDetails(t, event, locale)}
+                  details={
+                    // The organizer comes last in the line, so the medal is by their name.
+                    <>
+                      {landingDetails(t, event, locale)}
+                      <NameMedal isPremium={event.isOrganizerPremium} />
+                    </>
+                  }
                   seats={landingSeats(t, event)}
                 />
               </Link>

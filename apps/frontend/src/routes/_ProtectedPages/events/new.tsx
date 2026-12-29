@@ -26,6 +26,8 @@ import {
   peekPremiumReturn,
 } from "@/features/premium/lib/premiumReturn"
 
+import { RepeatedEventGate } from "./-new/RepeatedEventGate"
+
 export const Route = createFileRoute("/_ProtectedPages/events/new")({
   validateSearch: newEventSearchSchema,
   component: NewEventPage,
@@ -34,7 +36,7 @@ export const Route = createFileRoute("/_ProtectedPages/events/new")({
 function NewEventPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { date } = Route.useSearch()
+  const { date, repeat } = Route.useSearch()
   const activitiesQuery = useQuery(activitiesQueryOptions())
   const createEvent = useCreateEvent()
   // A private event is a premium feature. Without premium the form
@@ -105,43 +107,50 @@ function NewEventPage() {
           isOpen={isVerifySheetOpen}
           onOpenChange={setIsVerifySheetOpen}
         />
-        <EventForm
-          activities={activityOptions}
-          isActivitiesLoading={activitiesQuery.isPending}
-          isActivitiesError={activitiesQuery.isError}
-          onRetryActivities={() => void activitiesQuery.refetch()}
-          isSubmitting={createEvent.isPending}
-          errorMessage={
-            createEvent.isError && !(createEvent.error instanceof EmailNotVerifiedError)
-              ? t(
-                  createEvent.error instanceof PremiumRequiredError
-                    ? "events.form.premiumRequired"
-                    : "events.form.createFailed",
-                )
-              : null
-          }
-          onSubmit={handleSubmit}
-          canBePrivate={isPremium}
-          privateEventOffer={(props) => <PrivateEventOffer {...props} />}
-          restoredDraft={restoredDraft}
-          startDate={date}
-          backLink={
-            <BackLink
-              to={ROUTES.home}
-              label={t("events.back")}
+        <RepeatedEventGate eventId={repeat}>
+          {(repeated) => (
+            <EventForm
+              // The values are taken over once, when the form opens.
+              key={repeated?.id}
+              repeated={repeated}
+              activities={activityOptions}
+              isActivitiesLoading={activitiesQuery.isPending}
+              isActivitiesError={activitiesQuery.isError}
+              onRetryActivities={() => void activitiesQuery.refetch()}
+              isSubmitting={createEvent.isPending}
+              errorMessage={
+                createEvent.isError && !(createEvent.error instanceof EmailNotVerifiedError)
+                  ? t(
+                      createEvent.error instanceof PremiumRequiredError
+                        ? "events.form.premiumRequired"
+                        : "events.form.createFailed",
+                    )
+                  : null
+              }
+              onSubmit={handleSubmit}
+              canBePrivate={isPremium}
+              privateEventOffer={(props) => <PrivateEventOffer {...props} />}
+              restoredDraft={restoredDraft}
+              startDate={date}
+              backLink={
+                <BackLink
+                  to={ROUTES.home}
+                  label={t("events.back")}
+                />
+              }
+              cancelAction={
+                <Button
+                  asChild
+                  variant="outline"
+                  size="lg"
+                  className="w-full"
+                >
+                  <Link to={ROUTES.home}>{t("events.form.cancel")}</Link>
+                </Button>
+              }
             />
-          }
-          cancelAction={
-            <Button
-              asChild
-              variant="outline"
-              size="lg"
-              className="w-full"
-            >
-              <Link to={ROUTES.home}>{t("events.form.cancel")}</Link>
-            </Button>
-          }
-        />
+          )}
+        </RepeatedEventGate>
       </section>
     </>
   )

@@ -1,5 +1,5 @@
 -- ADR-0047: a new version of the privacy policy, a working draft like the
--- one before it. It adds attendance (ADR-0051).
+-- one before it. It adds attendance (ADR-0056).
 INSERT INTO "legal_document" ("id", "type", "version", "effectiveFrom", "contentCs", "contentEn") VALUES
 ('legal_privacy_2026_12_26', 'PRIVACY', '2026-12-26', DATE '2026-12-26', $legal$> Pracovní návrh. Toto znění ještě neprošlo právní kontrolou a údaje v hranatých závorkách doplní provozovatel. Před ostrým spuštěním ho nahradí nová verze.
 

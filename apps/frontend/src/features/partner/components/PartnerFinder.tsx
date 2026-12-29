@@ -6,13 +6,14 @@ import { useTranslation } from "react-i18next"
 import { ROUTES } from "@/app/routes"
 import { Loader } from "@/components/hobbyhub/Loader"
 import { Button } from "@/components/ui/button"
+import type { Gender } from "@/lib/gender"
 
 import {
   partnerDeckQueryOptions,
   partnerKeys,
   partnerSettingsQueryOptions,
 } from "@/features/partner/api/partnerApi"
-import type { Gender, PartnerCard } from "@/features/partner/api/partnerSchemas"
+import type { PartnerCard } from "@/features/partner/api/partnerSchemas"
 import type { ActivityLabel } from "@/features/partner/components/PartnerCardView"
 import { PartnerDeck, type RenderSafety } from "@/features/partner/components/PartnerDeck"
 import { PartnerFilterSheet } from "@/features/partner/components/PartnerFilterSheet"

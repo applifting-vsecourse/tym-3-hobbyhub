@@ -61,7 +61,7 @@ export function errorText(t: TFunction, error: unknown, scope?: string): string 
     ...(code ? [`errors.codes.${code}`] : []),
     "errors.generic.description",
   ]
-  // i18next tries the keys in order. They are built from the server's codes,
-  // so the typed keys cannot check them; a missing one falls through.
-  return (t as unknown as (keys: string[]) => string)(keys)
+  // i18next tries the keys in order; a code it has no sentence for falls
+  // through to the next one.
+  return t(keys)
 }

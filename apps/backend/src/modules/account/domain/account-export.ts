@@ -24,7 +24,7 @@ export type AccountExport = {
       | 'INTEREST';
     /** The participation's or request's status; empty where there is none. */
     state: string | null;
-    /** ADR-0051: of a participation, whether an organizer marked them as there. */
+    /** ADR-0056: of a participation, whether an organizer marked them as there. */
     attended?: boolean | null;
     date: Date;
   }[];
@@ -60,8 +60,13 @@ export type AccountExport = {
       | 'PARTICIPATION_CANCELLATION_MESSAGE'
       | 'MEMBERSHIP_REQUEST_MESSAGE'
       | 'RATING_COMMENT'
-      | 'REPORT';
-    /** The event or group the text belongs to; empty for the bio. */
+      | 'REPORT'
+      | 'DIRECT_MESSAGE'
+      | 'DIRECT_MESSAGE_REACTION';
+    /**
+     * The event or group the text belongs to; empty for the bio, reports,
+     * direct messages and the reactions to them, which would name another person.
+     */
     about: string | null;
     date: Date | null;
     text: string;

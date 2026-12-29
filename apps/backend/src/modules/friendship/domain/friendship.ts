@@ -199,6 +199,8 @@ export type ReceivedFriendRequest = {
     /** The nickname, the one name a person has (ADR-0025). */
     name: string;
     image: string | null;
+    /** ADR-0041: the premium badge on the avatar. */
+    isPremium: boolean;
   };
 };
 
@@ -235,6 +237,8 @@ export type Friend = {
   name: string;
   image: string | null;
   friendsSince: Date;
+  /** ADR-0041: the premium badge on the avatar. */
+  isPremium: boolean;
 };
 
 export type FriendPage = {

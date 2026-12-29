@@ -20,11 +20,17 @@ import {
   decisionRuleViolations,
   emailsOrganizersOfNewRequest,
   EventApplicationFacts,
+  joinOutcomeOf,
+  JoinResult,
   JoinRuleViolation,
   joinRuleViolations,
+  leaveSubstitutesRuleViolations,
+  LeaveSubstitutesViolation,
   ParticipantPage,
   ParticipationRequest,
   PendingRequestPage,
+  reorderSubstitutesRuleViolations,
+  ReorderSubstitutesViolation,
   SeatStatus,
 } from '@/modules/participation-request/domain/participation-request';
 import { ParticipationRequestRepository } from '@/modules/participation-request/repositories/participation-request.repository';
@@ -43,7 +49,9 @@ type Violation =
   | JoinRuleViolation
   | DecisionRuleViolation
   | CancelRuleViolation
-  | AttendanceRuleViolation;
+  | AttendanceRuleViolation
+  | LeaveSubstitutesViolation
+  | ReorderSubstitutesViolation;
 
 const VIOLATION_MESSAGES: Record<Violation, string> = {
   EVENT_CANCELLED: 'The event was cancelled',
@@ -51,9 +59,12 @@ const VIOLATION_MESSAGES: Record<Violation, string> = {
   EVENT_FINISHED: 'The event is over',
   EVENT_STARTED: 'The event has already started',
   EVENT_FULL: 'The event is full',
+  SUBSTITUTES_FULL: 'The event is full and so is its list of substitutes',
   EVENT_HIDDEN: 'The event was hidden by an administrator',
   IS_ORGANIZER: 'The organizer cannot ask to join their own event',
   HAS_SEAT: 'You already have a seat at this event',
+  IS_SUBSTITUTE: 'You already wait as a substitute at this event',
+  NOT_SUBSTITUTE: 'No such substitute at this event',
   ALREADY_REQUESTED: 'You have already asked to join this event',
   REJECTED_BEFORE: 'Your request to join this event was rejected',
   BLOCKED_ORGANIZER: 'You blocked an organizer of this event',
@@ -80,8 +91,14 @@ export type MyRequestState = {
   seat: SeatStatus | null;
   // Empty when they may cancel their seat now.
   cancelViolations: CancelRuleViolation[];
-  // ADR-0051: what the organizers marked on their own seat.
+  // ADR-0056: what the organizers marked on their own seat.
   attended: boolean | null;
+  // ADR-0051: asking now makes them a substitute, the event being full.
+  joinsAsSubstitute: boolean;
+  // Their place among the substitutes, from 1, while they are one.
+  substitutePosition: number | null;
+  // Empty when they may leave the substitutes now.
+  leaveViolations: LeaveSubstitutesViolation[];
   // What the organizer sees of them, so the request form can show it.
   applicant: ApplicantProfile;
 };
@@ -129,36 +146,47 @@ export class ParticipationRequestsService {
     invite?: string,
   ): Promise<MyRequestState> {
     const event = await this.getEvent(eventId, user, invite);
-    const [requests, seat, attended, applicant, blockedIds] = await Promise.all(
-      [
-        this.repository.getRequestsOf(eventId, user.id),
-        this.repository.getSeatStatus(eventId, user.id),
-        this.repository.getAttendance(eventId, user.id),
-        this.repository.getApplicantProfile(user.id),
-        this.blocks.blockedBy(user.id),
-      ],
-    );
+    const [
+      requests,
+      seat,
+      applicant,
+      blockedIds,
+      substitutePosition,
+      attended,
+    ] = await Promise.all([
+      this.repository.getRequestsOf(eventId, user.id),
+      this.repository.getSeatStatus(eventId, user.id),
+      this.repository.getApplicantProfile(user.id),
+      this.blocks.blockedBy(user.id),
+      event.isSubstitute
+        ? this.repository.getSubstitutePosition(eventId, user.id)
+        : Promise.resolve(null),
+      this.repository.getAttendance(eventId, user.id),
+    ]);
     return {
       request: currentRequestOf(requests),
       violations: joinRuleViolations(event, user.id, requests, now, blockedIds),
       seat,
       attended,
       cancelViolations: cancelRuleViolations(event, now),
+      joinsAsSubstitute: joinOutcomeOf(event) === 'SUBSTITUTE',
+      substitutePosition,
+      leaveViolations: leaveSubstitutesRuleViolations(event, now),
       applicant,
     };
   }
 
   // With manual approval a new request waits for the organizer;
-  // with automatic approval it is approved at once and takes
-  // the seat. The waitlist comes later. To a private event only
-  // with its invite link.
+  // with automatic approval it is approved at once and takes the seat, or
+  // on a full event a place among the substitutes (ADR-0051). To a private
+  // event only with its invite link.
   async requestToJoin(
     user: Identity,
     eventId: string,
     message?: string,
     now: Date = new Date(),
     invite?: string,
-  ): Promise<ParticipationRequest> {
+  ): Promise<JoinResult> {
     const event = await this.getEvent(eventId, user, invite);
     // Asking to join deliberately needs no verified e-mail, to
     // keep the friction for participants low; the organizer sees the status.
@@ -184,7 +212,13 @@ export class ParticipationRequestsService {
         at: now,
       });
       if (typeof approved === 'string') throw violationsError([approved]);
-      return approved;
+      // ADR-0051: like a seat taken at once, a new substitute is no
+      // decision for the organizers, so they are not told.
+      await this.fillLeftoverSpots(event, now);
+      return {
+        request: approved.request,
+        isSubstitute: approved.joined === 'SUBSTITUTE',
+      };
     }
     const request = await this.repository.createPending({
       eventId,
@@ -202,7 +236,7 @@ export class ParticipationRequestsService {
       applicant: user,
       withEmail: emailsOrganizersOfNewRequest(requests, now),
     });
-    return request;
+    return { request, isSubstitute: false };
   }
 
   // Needs no look at the event: a pending request can be taken back even once
@@ -222,8 +256,8 @@ export class ParticipationRequestsService {
   }
 
   // The participant gives their seat back any time before the start,
-  // and tells the organizers why. The seat frees up for anyone who asks next;
-  // offering it to the waitlist comes later.
+  // and tells the organizers why. The seat goes to the first substitute
+  // (ADR-0051), or to anyone who asks next.
   async cancelMySeat(
     user: Identity,
     eventId: string,
@@ -247,8 +281,52 @@ export class ParticipationRequestsService {
       participant: user,
       message,
     });
-    // The people watching a full event hear about the seat.
-    await this.eventsService.notifyIfSpotFreed(eventId, result, user, now);
+    await this.eventsService.fillFreedSpots(eventId, result, user, now);
+  }
+
+  // ADR-0051: a substitute leaves any time before the start, telling
+  // nobody: no seat was freed.
+  async leaveSubstitutes(
+    user: Identity,
+    eventId: string,
+    now: Date = new Date(),
+  ): Promise<void> {
+    const event = await this.getEvent(eventId, user);
+    const violations = leaveSubstitutesRuleViolations(event, now);
+    if (violations.length > 0) throw violationsError(violations);
+    // Who leaves comes from the session, never from the request body.
+    const refusal = await this.repository.leaveSubstitutes({
+      eventId,
+      userId: user.id,
+      at: now,
+    });
+    if (refusal) throw violationsError([refusal]);
+  }
+
+  // ADR-0051: any organizer moves a substitute to another place. Nobody
+  // is told.
+  async moveSubstitute(
+    user: Identity,
+    eventId: string,
+    substituteId: string,
+    position: number,
+    now: Date = new Date(),
+  ): Promise<void> {
+    const event = await this.eventsService.getOrganizedEvent(eventId, user);
+    const violations = reorderSubstitutesRuleViolations(event, now);
+    if (violations.length > 0) throw violationsError(violations);
+    const refusal = await this.repository.moveSubstitute({
+      eventId,
+      substituteId,
+      position,
+      at: now,
+    });
+    if (refusal === 'NOT_SUBSTITUTE') {
+      throw apiError(HttpStatus.NOT_FOUND, [refusal], {
+        messages: VIOLATION_MESSAGES,
+      });
+    }
+    if (refusal) throw violationsError([refusal]);
   }
 
   // The requests waiting on the event, for its organizers.
@@ -265,8 +343,8 @@ export class ParticipationRequestsService {
     );
   }
 
-  // Who has a seat and who gave it back, for the event's
-  // organizers.
+  // Who has a seat, who waits as a substitute and who gave theirs back, for
+  // the event's organizers.
   async getParticipants(
     user: Identity,
     eventId: string,
@@ -293,7 +371,7 @@ export class ParticipationRequestsService {
     };
   }
 
-  // ADR-0051: an organizer, co-organizers included, says who came.
+  // ADR-0056: an organizer, co-organizers included, says who came.
   async setAttendance(
     user: Identity,
     eventId: string,
@@ -329,9 +407,10 @@ export class ParticipationRequestsService {
     );
   }
 
-  // Approval takes a seat, so the repository checks the seats again
-  // under a lock: the read here cannot see another organizer approving at the
-  // same moment. The message goes to the applicant.
+  // Approval takes a seat, or on a full event a place among the
+  // substitutes (ADR-0051), so the repository checks the seats again under a
+  // lock: the read here cannot see another organizer approving at the same
+  // moment. The message goes to the applicant.
   async approveRequest(
     user: Identity,
     eventId: string,
@@ -356,11 +435,13 @@ export class ParticipationRequestsService {
     if (typeof approved === 'string') throw violationsError([approved]);
     await this.notificationsService.notifyParticipationRequestDecided({
       event,
-      request: approved,
+      request: approved.request,
       decision: 'APPROVED',
       decidedBy: user,
+      asSubstitute: approved.joined === 'SUBSTITUTE',
     });
-    return approved;
+    await this.fillLeftoverSpots(event, now);
+    return approved.request;
   }
 
   // Final for the event (ADR-0013); the message goes to the applicant.
@@ -393,6 +474,17 @@ export class ParticipationRequestsService {
       decidedBy: user,
     });
     return rejected;
+  }
+
+  // ADR-0051: substitutes waiting next to free seats missed their turn (moving
+  // them up never throws, so it can fail unseen). Whoever joins next sets it
+  // right, or the seats would stay empty until another one frees up.
+  private async fillLeftoverSpots(
+    event: Pick<EventFacts, 'id' | 'freeSpots' | 'substituteCount'>,
+    now: Date,
+  ): Promise<void> {
+    if (event.freeSpots <= 0 || event.substituteCount === 0) return;
+    await this.eventsService.fillFreedSpots(event.id, null, null, now);
   }
 
   private async getDecidable(
@@ -432,24 +524,28 @@ export class ParticipationRequestsService {
   ): Promise<void> {
     const changes = await this.repository.detachBlockedPair(a, b, now);
     for (const { eventId, ...change } of changes) {
-      await this.eventsService.notifyIfSpotFreed(eventId, change, null, now);
+      await this.eventsService.fillFreedSpots(eventId, change, null, now);
     }
   }
 
-  // Why the person may not ask to join the event now, as on the detail;
-  // the "Zajímá mě" list lets them watch a full event only when that is the
-  // one reason. Null for an event they may not see.
+  // Why the person may not ask to join the event now, as on the detail, and
+  // whether it is full (a seat would go to a substitute first, ADR-0051);
+  // the "Zajímá mě" list lets them watch a full event when nothing else
+  // stops them. Null for an event they may not see.
   async getJoinViolations(
     user: Identity,
     eventId: string,
     now: Date = new Date(),
-  ): Promise<JoinRuleViolation[] | null> {
+  ): Promise<{ violations: JoinRuleViolation[]; isFull: boolean } | null> {
     const event = await this.eventsService.getVisibleEventSeatFacts(
       eventId,
       user.id,
     );
     if (!event) return null;
     const requests = await this.repository.getRequestsOf(eventId, user.id);
-    return joinRuleViolations(event, user.id, requests, now);
+    return {
+      violations: joinRuleViolations(event, user.id, requests, now),
+      isFull: joinOutcomeOf(event) !== 'SEAT',
+    };
   }
 }

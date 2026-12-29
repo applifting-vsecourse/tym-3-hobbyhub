@@ -7,6 +7,7 @@ import { participantsQueryOptions } from "@/features/participation-request/api/p
 import type { SeatStatus } from "@/features/participation-request/api/participationRequestSchemas"
 import { PagedSection } from "@/features/participation-request/components/PagedSection"
 import { AttendanceToggle } from "@/features/participation-request/components/Participants/AttendanceToggle"
+import { SubstituteMoves } from "@/features/participation-request/components/Participants/SubstituteMoves"
 
 type ParticipantsSectionProps = {
   eventId: string
@@ -15,6 +16,8 @@ type ParticipantsSectionProps = {
   externalOccupied: number
   /** The event started and took place, so the organizer marks who came. */
   isAttendanceOpen?: boolean
+  /** ADR-0051: the organizers order the substitutes until the event starts. */
+  canMoveSubstitutes?: boolean
 }
 
 export function ParticipantsSection({
@@ -22,10 +25,12 @@ export function ParticipantsSection({
   status,
   externalOccupied,
   isAttendanceOpen = false,
+  canMoveSubstitutes = false,
 }: ParticipantsSectionProps) {
   const { t, i18n } = useTranslation()
   const query = useInfiniteQuery(participantsQueryOptions(eventId, status))
   const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium" })
+  const total = query.data?.pages[0]?.total ?? 0
 
   return (
     <PagedSection
@@ -57,7 +62,23 @@ export function ParticipantsSection({
           hasVerifiedEmail={participant.person.hasVerifiedEmail}
           bio={participant.person.bio}
           message={participant.message}
+          actions={
+            canMoveSubstitutes && participant.substitutePosition !== null ? (
+              <SubstituteMoves
+                eventId={eventId}
+                participationId={participant.id}
+                name={participant.person.name}
+                position={participant.substitutePosition}
+                total={total}
+              />
+            ) : undefined
+          }
           note={[
+            participant.substitutePosition === null
+              ? null
+              : t("participationRequests.manage.substitutes.position", {
+                  position: participant.substitutePosition,
+                }),
             t(`participationRequests.manage.participants.${status}.since`, {
               date: date.format(participant.changedAt),
             }),

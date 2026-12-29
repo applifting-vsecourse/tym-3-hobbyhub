@@ -161,6 +161,8 @@ export type PartnerCard = {
   sharedGroups: { id: string; name: string }[];
   // Only when they show it (ADR-0044).
   gender: Gender | null;
+  // ADR-0041: the premium badge on the avatar.
+  isPremium: boolean;
 };
 
 export type PartnerSwipeResult = 'PASSED' | 'LIKED' | 'MATCHED';

@@ -90,6 +90,10 @@ enum NotificationType {
   PARTNER_MATCH
   // ADR-0040: an organizer wrote to the approved participants.
   EVENT_MESSAGE
+  // ADR-0051: a substitute moved up to a free seat; to them, and to the
+  // organizers.
+  SUBSTITUTE_PROMOTED
+  SUBSTITUTE_TOOK_SEAT
 
   @@map("notification_type")
 }
@@ -422,15 +426,20 @@ model Event {
   notes       String? @db.Text
   imageUrl    String? @db.Text
 
-  status          EventStatus     @default(DRAFT)
-  visibility      EventVisibility @default(PUBLIC)
-  approvalMode    ApprovalMode    @default(MANUAL)
-  venueType       VenueType
+  status            EventStatus     @default(DRAFT)
+  visibility        EventVisibility @default(PUBLIC)
+  approvalMode      ApprovalMode    @default(MANUAL)
+  // ADR-0051: whether people may sign up as substitutes once the event is
+  // full, and at most how many; null = no limit. 1–99, a CHECK in the
+  // migration (event_max_substitutes_range).
+  allowsSubstitutes Boolean         @default(true)
+  maxSubstitutes    Int?
+  venueType         VenueType
   // ADR-0029: true: everyone who sees the event sees its exact address,
   // the place name and the map pin. false: only the organizers and the people
   // with a seat see the address; the others get the district and the city.
   // Never true for an online event (CHECK event_online_address_not_public).
-  isAddressPublic Boolean         @default(false)
+  isAddressPublic   Boolean         @default(false)
 
   startAt     DateTime
   endAt       DateTime
@@ -518,6 +527,8 @@ model Event {
   // ADR-0023: reports about this event, seen by the administration only.
   reports               Report[]
   reminders             EventReminder[]
+  freeSpotNotice        FreeSpotNotice?
+  dailyViews            EventDailyViews[]
   // The calls to rate it that went out.
   ratingPrompts         RatingPrompt[]
   // ADR-0030: who saved it to their "Zajímá mě" list; private to each.
@@ -569,7 +580,7 @@ model Participation {
   cancellationMessage String?             @db.VarChar(500)
   isLateCancellation  Boolean             @default(false)
   checkInCode         String?             @db.VarChar(20)
-  // ADR-0051: whether the person came, as an organizer marked it from the
+  // ADR-0056: whether the person came, as an organizer marked it from the
   // start on; null while nobody said. The status stays APPROVED.
   attended            Boolean?
   createdAt           DateTime            @default(now())
@@ -692,6 +703,38 @@ model EventReminder {
 
   @@unique([eventId, kind, eventStartAt])
   @@map("event_reminder")
+}
+
+// People with premium hear about a freed seat first; this is the notice for
+// everyone else watching the event, waiting for the end of the head start.
+// The poller deletes the row to claim it, so a row lives for minutes only.
+model FreeSpotNotice {
+  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  // One per event: a seat freed again meanwhile starts the wait over.
+  eventId String @id
+
+  dueAt          DateTime
+  // Those who heard already and whoever freed the seat; not told again.
+  skippedUserIds String[]
+
+  @@index([dueAt])
+  @@map("free_spot_notice")
+}
+
+// How many times the detail of an event was opened on a day, for the
+// statistics of its main organizer (premium). Only the number: who opened it is
+// written down nowhere, so it can be neither shown nor asked for.
+model EventDailyViews {
+  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  eventId String
+
+  // The calendar day in Europe/Prague.
+  day   DateTime @db.Date
+  // At least 1, a CHECK in the migration; a day without a view has no row.
+  views Int
+
+  @@id([eventId, day])
+  @@map("event_daily_views")
 }
 
 // ADR-0027: which call to rate an event after it ended. FIRST two hours
@@ -882,6 +925,76 @@ model Friendship {
   @@unique([userAId, userBId])
   @@index([userBId])
   @@map("friendship")
+}
+
+// ADR-0049: the private conversation of two people, one per pair, ordered
+// like a friendship (userA has the smaller id, see `friendPairOf`). It
+// outlives the friendship: only friends see it, and it comes back when they
+// are friends again. The ordered pair is a CHECK in the migration.
+model Conversation {
+  id              String    @id @default(cuid())
+  createdAt       DateTime  @default(now())
+  lastMessageAt   DateTime
+  // Up to when each side read the other's messages; null = nothing yet.
+  userALastReadAt DateTime?
+  userBLastReadAt DateTime?
+
+  userA   User   @relation("ConversationUserA", fields: [userAId], references: [id], onDelete: Cascade)
+  userAId String
+  userB   User   @relation("ConversationUserB", fields: [userBId], references: [id], onDelete: Cascade)
+  userBId String
+
+  messages DirectMessage[]
+
+  @@unique([userAId, userBId])
+  @@index([userBId])
+  @@map("conversation")
+}
+
+// ADR-0049: one message of a conversation, plain text. Never edited or
+// deleted on its own; it goes with the conversation. Not blank is a CHECK.
+model DirectMessage {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  body      String   @db.VarChar(1000)
+
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  conversationId String
+  sender         User         @relation("DirectMessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+  senderId       String
+
+  // ADR-0050: the message this one answers. The key goes over the
+  // conversation too, so an answer never points into another one.
+  replyTo   DirectMessage?  @relation("DirectMessageReply", fields: [conversationId, replyToId], references: [conversationId, id], onDelete: Cascade)
+  replyToId String?
+  replies   DirectMessage[] @relation("DirectMessageReply")
+
+  reactions DirectMessageReaction[]
+
+  // What the key of `replyTo` refers to.
+  @@unique([conversationId, id])
+  // One person answers one message once.
+  @@unique([senderId, replyToId])
+  @@index([conversationId, createdAt(sort: Desc), id(sort: Desc)])
+  @@index([conversationId, replyToId])
+  @@index([senderId, createdAt])
+  @@map("direct_message")
+}
+
+// ADR-0050: one person's reaction to a message, at most one; another choice
+// overwrites it. `reaction` is a key of `MESSAGE_REACTIONS` in the app, on
+// purpose no enum and no CHECK: the choice changes without a migration.
+model DirectMessageReaction {
+  message   DirectMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  messageId String
+  user      User          @relation("DirectMessageReactionUser", fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  reaction  String        @db.VarChar(32)
+  createdAt DateTime      @default(now())
+
+  @@id([messageId, userId])
+  @@index([userId])
+  @@map("direct_message_reaction")
 }
 
 // ADR-0044: which way one person swiped another in "Najdi parťáka".
@@ -1322,6 +1435,10 @@ model User {
   receivedFriendRequests  FriendRequest[]           @relation("FriendRequestRecipient")
   friendshipsAsA          Friendship[]              @relation("FriendshipUserA")
   friendshipsAsB          Friendship[]              @relation("FriendshipUserB")
+  conversationsAsA        Conversation[]            @relation("ConversationUserA")
+  conversationsAsB        Conversation[]            @relation("ConversationUserB")
+  sentDirectMessages      DirectMessage[]           @relation("DirectMessageSender")
+  directMessageReactions  DirectMessageReaction[]   @relation("DirectMessageReactionUser")
   // ADR-0027: ratings this user gave, and ratings about them.
   givenRatings            Rating[]                  @relation("RatingAuthor")
   receivedRatings         Rating[]                  @relation("RatingRatedUser")

@@ -51,7 +51,7 @@
     "@nestjs/swagger": "^11.4.7",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
-    "better-auth": "^1.7.14",
+    "better-auth": "^1.7.31",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
     "cookie-parser": "^1.4.7",
@@ -148,7 +148,7 @@
       "^@/(.*)$": "<rootDir>/src/$1"
     },
     "transformIgnorePatterns": [
-      "/node_modules/\\.pnpm/(?!(better-auth|@better-auth|better-call|@better-fetch|jose|nanostores|rou3|defu|uncrypto|@noble|zod|kysely)[@+])"
+      "/node_modules/\\.pnpm/(?!(better-auth|@better-auth|better-call|@better-fetch|jose|nanostores|rou3|defu|uncrypto|@noble|zod|kysely|domutils|dom-serializer|domhandler|domelementtype|entities)[@+])"
     ]
   }
 }

@@ -1,24 +1,26 @@
-import type { ActivityFieldProps } from "@/features/event/components/form/EventForm/ActivityField"
 import { DetailsFields } from "@/features/event/components/form/EventForm/DetailsFields"
-import { WhatFields } from "@/features/event/components/form/EventForm/WhatFields"
+import {
+  WhatFields,
+  type WhatFieldsProps,
+} from "@/features/event/components/form/EventForm/WhatFields"
 import {
   WhoFields,
   type WhoFieldsProps,
 } from "@/features/event/components/form/EventForm/WhoFields"
 import type { Step } from "@/features/event/lib/eventFormSteps"
 
-export type StepFieldsProps = ActivityFieldProps & WhoFieldsProps
+export type StepFieldsProps = WhatFieldsProps & WhoFieldsProps
 
 export function StepFields({
   step,
   editedVisibility,
   canBePrivate,
   privateEventOffer,
-  ...activityProps
+  ...whatProps
 }: StepFieldsProps & { readonly step: Step }) {
   switch (step) {
     case "what":
-      return <WhatFields {...activityProps} />
+      return <WhatFields {...whatProps} />
     case "who":
       return (
         <WhoFields
@@ -28,6 +30,6 @@ export function StepFields({
         />
       )
     case "details":
-      return <DetailsFields activities={activityProps.activities} />
+      return <DetailsFields activities={whatProps.activities} />
   }
 }

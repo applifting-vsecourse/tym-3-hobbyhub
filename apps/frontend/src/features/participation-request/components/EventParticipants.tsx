@@ -47,7 +47,7 @@ type EventParticipantsProps = {
  * outside the app. They follow ADR-0003: the requests tab is about requests
  * (waiting, rejected and withdrawn), the participants tab
  * about seats (taken, given back). Attendance is marked
- * among the participants from the start on (ADR-0051). A component of
+ * among the participants from the start on (ADR-0056). A component of
  * its own, so the organizer's overview (wireframe 37) can show it next to the
  * event list.
  */

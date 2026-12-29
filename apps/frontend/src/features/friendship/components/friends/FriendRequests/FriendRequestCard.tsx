@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 
+import { PremiumAvatar } from "@/components/hobbyhub/premium/PremiumAvatar"
 import { PersonAvatar } from "@/components/hobbyhub/profile/PersonAvatar"
 import { relativeTime } from "@/lib/relativeTime"
 
@@ -20,10 +21,15 @@ export function FriendRequestCard({ request, now }: { request: ReceivedFriendReq
   return (
     <article className="flex flex-col gap-3 rounded-lg border border-border bg-card px-4 py-3 md:flex-row md:items-center">
       <div className="flex min-w-0 flex-1 items-center gap-3">
-        <PersonAvatar
-          name={sender.name}
-          photo={sender.image}
-        />
+        <PremiumAvatar
+          isPremium={sender.isPremium ?? false}
+          size="sm"
+        >
+          <PersonAvatar
+            name={sender.name}
+            photo={sender.image}
+          />
+        </PremiumAvatar>
         <div className="flex min-w-0 flex-col">
           <Link
             to="/profile/$userId"

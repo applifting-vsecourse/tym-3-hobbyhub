@@ -12,7 +12,7 @@ type AttendanceToggleProps = {
   hasAttended: boolean | null
 }
 
-/** ADR-0051: came or did not; pressing the chosen one again takes the mark back. */
+/** ADR-0056: came or did not; pressing the chosen one again takes the mark back. */
 export function AttendanceToggle({
   eventId,
   participationId,

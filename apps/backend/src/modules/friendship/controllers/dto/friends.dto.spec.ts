@@ -139,6 +139,7 @@ describe('ReceivedFriendRequestPageResponseDto', () => {
         id: 'u2',
         name: 'Libor',
         image: null,
+        isPremium: true,
         email: 'libor@example.com',
       },
       recipientId: 'u1',
@@ -156,6 +157,7 @@ describe('ReceivedFriendRequestPageResponseDto', () => {
     expect(Object.keys(response.items[0].sender).sort()).toEqual([
       'id',
       'image',
+      'isPremium',
       'name',
     ]);
   });
@@ -196,6 +198,7 @@ describe('FriendPageResponseDto', () => {
       name: 'Libor',
       image: null,
       friendsSince: new Date('2026-11-15T10:00:00Z'),
+      isPremium: false,
       email: 'libor@example.com',
       friendsSeeUpcomingEvents: true,
     } as unknown as FriendResponseDto;
@@ -208,6 +211,7 @@ describe('FriendPageResponseDto', () => {
       'friendsSince',
       'id',
       'image',
+      'isPremium',
       'name',
     ]);
   });
