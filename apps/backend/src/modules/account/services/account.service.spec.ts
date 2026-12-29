@@ -7,6 +7,7 @@ import {
 } from '@/modules/account/domain/account';
 import { AccountExport } from '@/modules/account/domain/account-export';
 import { AccountRepository } from '@/modules/account/repositories/account.repository';
+import { EventsService } from '@/modules/event/services/events.service';
 import { Identity } from '@/shared/auth/domain/identity';
 import { BetterAuth } from '@/shared/auth/providers/better-auth.provider';
 import {
@@ -59,12 +60,14 @@ describe('AccountService', () => {
     passwordError = undefined as Error | undefined,
   } = {}): {
     repository: MockProxy<AccountRepository>;
+    events: MockProxy<EventsService>;
     decided: { plan?: DeletionPlan; blockers?: DeletionBlocker[] };
     verifyPassword: jest.Mock;
     service: AccountService;
   } => {
     const repository = mock<AccountRepository>();
     repository.hasPassword.mockResolvedValue(hasPassword);
+    repository.upcomingSeatEventIds.mockResolvedValue([]);
     repository.organizedEvents.mockResolvedValue(events);
     repository.ownedGroups.mockResolvedValue(groups);
     repository.openPayments.mockResolvedValue(openPayments);
@@ -92,11 +95,13 @@ describe('AccountService', () => {
           ),
     );
     const betterAuth = { api: { verifyPassword } } as unknown as BetterAuth;
+    const eventsService = mock<EventsService>();
     return {
       repository,
+      events: eventsService,
       decided,
       verifyPassword,
-      service: new AccountService(repository, betterAuth),
+      service: new AccountService(repository, betterAuth, eventsService),
     };
   };
 
@@ -248,6 +253,38 @@ describe('AccountService', () => {
       expect(error).toBeInstanceOf(HttpException);
       expect((error as HttpException).getStatus()).toBe(429);
       expect(verifyPassword).toHaveBeenCalledTimes(5);
+    });
+
+    // ADR-0051.
+    it('gives the seats of the deleted person to the substitutes', async () => {
+      const { repository, events, service } = setup();
+      repository.upcomingSeatEventIds.mockResolvedValue(['e1', 'e2']);
+
+      await service.deleteAccount(
+        user,
+        { password: 'tajne-heslo' },
+        headers,
+        NOW,
+      );
+
+      expect(repository.upcomingSeatEventIds).toHaveBeenCalledWith(
+        user.id,
+        NOW,
+      );
+      expect(events.fillFreedSpots).toHaveBeenCalledWith('e1', null, null, NOW);
+      expect(events.fillFreedSpots).toHaveBeenCalledWith('e2', null, null, NOW);
+    });
+
+    it('gives no seat away when the deletion is blocked', async () => {
+      const { repository, events, service } = setup({
+        events: [upcoming],
+      });
+      repository.upcomingSeatEventIds.mockResolvedValue(['e1']);
+
+      await expect(
+        service.deleteAccount(user, { password: 'tajne-heslo' }, headers, NOW),
+      ).rejects.toBeDefined();
+      expect(events.fillFreedSpots).not.toHaveBeenCalled();
     });
 
     it('deletes a Google-only account after the word, with no password', async () => {

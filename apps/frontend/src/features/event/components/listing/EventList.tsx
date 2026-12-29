@@ -8,14 +8,10 @@ import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
 import type { EventListItem } from "@/features/event/api/eventSchemas"
+import { EventHostLine } from "@/features/event/components/EventHostLine"
 import { EventsLoadError } from "@/features/event/components/EventsLoadError"
 import { NoMatchingEvents } from "@/features/event/components/NoMatchingEvents"
-import {
-  eventClock,
-  eventDate,
-  eventHostAndPrice,
-  eventMeta,
-} from "@/features/event/lib/eventLabels"
+import { eventClock, eventDate, eventMeta } from "@/features/event/lib/eventLabels"
 
 /** Id of a row, so the page can scroll to the event that was opened on the map. */
 export const eventRowId = (eventId: string) => `event-row-${eventId}`
@@ -124,7 +120,7 @@ export function EventList({
                 // The title next to it says what the photo shows.
                 photo={eventPhotoOf(event.imageUrl)}
                 activity={event.activity.icon}
-                details={eventHostAndPrice(t, event, i18n.language)}
+                details={<EventHostLine event={event} />}
               />
             </Link>
           </li>

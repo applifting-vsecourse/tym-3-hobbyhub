@@ -4,6 +4,7 @@ import {
   combineDateTime,
   formatContribution,
   formatEventRange,
+  nextSameWeekdays,
 } from "@/features/event/lib/eventDateTime"
 
 describe("combineDateTime", () => {
@@ -23,6 +24,30 @@ describe("combineDateTime", () => {
     ["2026-13-45", "19:00"],
   ])("is null for %j %j", (date, time) => {
     expect(combineDateTime(date, time)).toBeNull()
+  })
+})
+
+describe("nextSameWeekdays", () => {
+  const thursday = new Date(2026, 11, 24, 18, 0)
+
+  it("goes on by weeks from the event", () => {
+    expect(nextSameWeekdays(thursday, new Date(2026, 11, 29), 3)).toEqual([
+      "2026-12-31",
+      "2027-01-07",
+      "2027-01-14",
+    ])
+  })
+
+  it("skips the weeks that are gone, and today once the time has passed", () => {
+    expect(nextSameWeekdays(thursday, new Date(2027, 0, 14, 17, 59), 1)).toEqual(["2027-01-14"])
+    expect(nextSameWeekdays(thursday, new Date(2027, 0, 14, 18, 0), 1)).toEqual(["2027-01-21"])
+  })
+
+  it("keeps the weekday over the change of the clocks", () => {
+    expect(nextSameWeekdays(new Date(2027, 2, 25, 0, 30), new Date(2027, 2, 26), 2)).toEqual([
+      "2027-04-01",
+      "2027-04-08",
+    ])
   })
 })
 

@@ -36,7 +36,10 @@ export class EmailDeliveryWorker
 {
   private readonly logger = new Logger(EmailDeliveryWorker.name);
   private timer: NodeJS.Timeout | null = null;
-  private running = false;
+  // The pass that is on, for the next one not to overlap it and for a stop to
+  // wait for it.
+  private pass: Promise<void> | null = null;
+  private stopping = false;
 
   constructor(
     private readonly repository: EmailDeliveryRepository,
@@ -56,16 +59,26 @@ export class EmailDeliveryWorker
     }, this.config.emailPollIntervalMs);
   }
 
-  onModuleDestroy(): void {
+  // A stop (every deploy) waits for the e-mail being sent and for the record of
+  // how it ended; cut in between, it would go a second time after the start.
+  // The rest of the batch stays in the outbox for the next backend.
+  async onModuleDestroy(): Promise<void> {
+    this.stopping = true;
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
+    await this.pass;
   }
 
   // One pass. Public so the tests drive it; never throws, the next pass
   // simply tries again.
   async tick(now: Date = new Date()): Promise<void> {
-    if (this.running) return;
-    this.running = true;
+    if (this.pass || this.stopping) return;
+    this.pass = this.runPass(now);
+    await this.pass;
+    this.pass = null;
+  }
+
+  private async runPass(now: Date): Promise<void> {
     try {
       await this.sendDue(now);
     } catch (error) {
@@ -73,8 +86,6 @@ export class EmailDeliveryWorker
         `E-mail outbox pass failed: ${errorMessageOf(error)}`,
         error instanceof Error ? error.stack : undefined,
       );
-    } finally {
-      this.running = false;
     }
   }
 
@@ -97,6 +108,7 @@ export class EmailDeliveryWorker
       limit: BATCH_SIZE,
     });
     for (const email of due) {
+      if (this.stopping) return;
       // Each send uses the budget up a little: the next one may not fit.
       const stillAllowed = sendableNow(sent, this.budget);
       if (stillAllowed === 'NONE') return;

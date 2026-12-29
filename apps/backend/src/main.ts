@@ -1,3 +1,4 @@
+import { ShutdownSignal } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
@@ -17,6 +18,14 @@ async function main(): Promise<void> {
 
   // CORS, cookies, both BetterAuth instances, body limits, `/api`.
   configureApp(app);
+
+  // A deploy stops the backend with SIGTERM: without this Nest calls no
+  // shutdown hook, and requests in flight and the e-mail being sent are cut off.
+  // `useProcessExit`: ended by the signal instead, an orderly stop would report
+  // exit code 1, the same as a crash.
+  app.enableShutdownHooks([ShutdownSignal.SIGTERM, ShutdownSignal.SIGINT], {
+    useProcessExit: true,
+  });
 
   // Setup Swagger API documentation at /api/docs
   const swaggerConfig = new DocumentBuilder()

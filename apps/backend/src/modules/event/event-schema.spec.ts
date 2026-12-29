@@ -18,6 +18,8 @@ import {
 } from '@/generated/prisma/client';
 import {
   EVENT_IMAGE_MAX_LENGTH,
+  EVENT_MAX_SUBSTITUTES_MAX,
+  EVENT_MAX_SUBSTITUTES_MIN,
   EXTERNAL_GROUP_AGE_MAX,
   EXTERNAL_GROUP_AGE_MIN,
   EXTERNAL_GROUP_COUNT_MAX,
@@ -308,6 +310,39 @@ describeDb('event schema constraints', () => {
     });
   });
 
+  // ADR-0051
+  it('takes substitutes on a new event, with no limit or one within the range', async () => {
+    await inRolledBackTransaction(async (tx) => {
+      const { data } = await baseEvent(tx);
+      const event = await tx.event.create({ data });
+      expect(event).toMatchObject({
+        allowsSubstitutes: true,
+        maxSubstitutes: null,
+      });
+      for (const maxSubstitutes of [
+        EVENT_MAX_SUBSTITUTES_MIN,
+        EVENT_MAX_SUBSTITUTES_MAX,
+      ]) {
+        await tx.event.update({
+          where: { id: event.id },
+          data: { maxSubstitutes },
+        });
+      }
+    });
+  });
+
+  it.each([EVENT_MAX_SUBSTITUTES_MIN - 1, EVENT_MAX_SUBSTITUTES_MAX + 1])(
+    'refuses a maximum of %i substitutes',
+    async (maxSubstitutes) => {
+      await expect(
+        inRolledBackTransaction(async (tx) => {
+          const { data } = await baseEvent(tx);
+          await tx.event.create({ data: { ...data, maxSubstitutes } });
+        }),
+      ).rejects.toThrow('event_max_substitutes_range');
+    },
+  );
+
   it('keeps the waitlist position in step with the status', async () => {
     await expect(
       inRolledBackTransaction(async (tx) => {
@@ -387,6 +422,30 @@ describeDb('event schema constraints', () => {
         });
       }),
     ).rejects.toThrow('participation_invited_has_offer');
+  });
+
+  it('keeps the opens of a day in one row and never at zero', async () => {
+    const day = new Date('2030-01-20T00:00:00Z');
+    await inRolledBackTransaction(async (tx) => {
+      const { data } = await baseEvent(tx);
+      const event = await tx.event.create({ data });
+      await tx.eventDailyViews.create({
+        data: { eventId: event.id, day, views: 1 },
+      });
+      await tx.event.delete({ where: { id: event.id } });
+      expect(
+        await tx.eventDailyViews.count({ where: { eventId: event.id } }),
+      ).toBe(0);
+    });
+    await expect(
+      inRolledBackTransaction(async (tx) => {
+        const { data } = await baseEvent(tx);
+        const event = await tx.event.create({ data });
+        await tx.eventDailyViews.create({
+          data: { eventId: event.id, day, views: 0 },
+        });
+      }),
+    ).rejects.toThrow('event_daily_views_positive');
   });
 
   it('lets a person join an event only once', async () => {

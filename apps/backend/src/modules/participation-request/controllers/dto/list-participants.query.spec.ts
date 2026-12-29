@@ -13,7 +13,7 @@ const validate = (
   }) as Promise<ListParticipantsQuery>;
 
 describe('ListParticipantsQuery', () => {
-  it.each(['APPROVED', 'CANCELLED'])(
+  it.each(['APPROVED', 'WAITLISTED', 'CANCELLED'])(
     'takes the state %s with the first page by default',
     async (status) => {
       await expect(validate({ status })).resolves.toEqual({
@@ -27,7 +27,7 @@ describe('ListParticipantsQuery', () => {
   it.each([
     ['no state', {}],
     ['a state of a request', { status: 'REJECTED' }],
-    ['a state without a feature yet', { status: 'WAITLISTED' }],
+    ['a state without a feature yet', { status: 'INVITED' }],
     ['a limit of 0', { status: 'APPROVED', limit: '0' }],
   ])('refuses %s', async (_, query) => {
     await expect(validate(query)).rejects.toBeInstanceOf(BadRequestException);

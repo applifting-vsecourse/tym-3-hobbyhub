@@ -3,9 +3,10 @@ import { z } from "zod"
 
 import { BIO_MAX_LENGTH } from "@/lib/bio"
 import { BIRTH_YEAR_MESSAGES, birthYearProblem } from "@/lib/birthYear"
+import { genderSchema } from "@/lib/gender"
 import { NICKNAME_LIMITS, NICKNAME_MESSAGES, nicknameProblem } from "@/lib/nickname"
 
-import { GENDERS, type Profile } from "@/features/profile/api/profileSchemas"
+import type { Profile } from "@/features/profile/api/profileSchemas"
 
 // Built per render so validation messages follow the current language.
 // `savedNickname` is the nickname the profile has now: kept as it is, it is
@@ -51,7 +52,7 @@ export const createEditProfileSchema = (t: TFunction, savedNickname: string) =>
         })
         .nullable(),
       // An account made another way may have neither; both or none are saved.
-      gender: z.enum(GENDERS).optional(),
+      gender: genderSchema.optional(),
       // The typed year; only the year is kept, never the full date.
       birthYear: z.string().superRefine((value, context) => {
         const problem = birthYearProblem(value, new Date())

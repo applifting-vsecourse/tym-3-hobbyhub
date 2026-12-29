@@ -102,6 +102,9 @@ export class PartnerCardResponseDto {
   })
   gender!: Gender | null;
 
+  @ApiProperty({ description: 'Whether they have premium, for the badge' })
+  isPremium!: boolean;
+
   static fromDomain(card: PartnerCard): PartnerCardResponseDto {
     return {
       id: card.id,
@@ -122,6 +125,7 @@ export class PartnerCardResponseDto {
       distance: card.distance,
       sharedGroups: card.sharedGroups.map(({ id, name }) => ({ id, name })),
       gender: card.gender,
+      isPremium: card.isPremium,
     };
   }
 }

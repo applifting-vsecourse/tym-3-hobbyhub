@@ -1,0 +1,107 @@
+import { useCallback, useEffect, useState } from "react"
+import { getRouteApi, useLocation } from "@tanstack/react-router"
+import { useTranslation } from "react-i18next"
+import { toast } from "sonner"
+
+import {
+  clearPremiumReturn,
+  hasPaid,
+  peekPremiumReturn,
+  type PremiumOfferFeature,
+} from "@/features/premium/lib/premiumReturn"
+
+// Not the route itself: the route imports this hook.
+const route = getRouteApi("/events/$eventId")
+
+/** The tools of the detail that offer premium, and what to say once it is paid. */
+const RETURN_TEXTS = {
+  promote: "eventPromotion.offer.returned",
+  top: "eventTopping.offer.returned",
+  repeat: "premium.offers.repeat.returned",
+  statistics: "premium.offers.statistics.returned",
+  watch: "premium.offers.watch.returned",
+} as const satisfies Partial<Record<PremiumOfferFeature, string>>
+
+type DetailFeature = keyof typeof RETURN_TEXTS
+const DETAIL_FEATURES = Object.keys(RETURN_TEXTS) as DetailFeature[]
+
+/** The payment for premium that started on this page, if any. */
+const premiumReturnTo = (href: string) => {
+  for (const feature of DETAIL_FEATURES) {
+    const found = peekPremiumReturn(href, feature)
+    if (found) return { feature, outcome: found.outcome }
+  }
+  return null
+}
+
+/**
+ * What the person came to the event detail with: the topping offer right after
+ * creating the event, the result of a payment for the event, or a payment for
+ * premium that started from one of its tools (said in a toast).
+ *
+ * `canOfferTopping`: the organizer has no premium, so topping is only offered.
+ */
+export function useEventDetailReturn({ canOfferTopping }: { canOfferTopping: boolean }) {
+  const { eventId } = route.useParams()
+  const { top: isToppingOffered = false, checkout, pay } = route.useSearch()
+  const navigateHere = route.useNavigate()
+  const { href } = useLocation()
+  const { t } = useTranslation()
+
+  // The offer is shown once; the invite link, if any, stays in the address.
+  const dropToppingOffer = useCallback(
+    () => void navigateHere({ search: (prev) => ({ ...prev, top: undefined }), replace: true }),
+    [navigateHere],
+  )
+  const dropCheckout = useCallback(
+    () =>
+      void navigateHere({
+        search: (prev) => ({ ...prev, checkout: undefined, pay: undefined }),
+        replace: true,
+      }),
+    [navigateHere],
+  )
+
+  // Right after creating the event, someone without premium is not pushed
+  // the offer: the button among the tools stays. Only the flag goes.
+  useEffect(() => {
+    if (isToppingOffered && canOfferTopping) dropToppingOffer()
+  }, [isToppingOffered, canOfferTopping, dropToppingOffer])
+
+  // Back from paying for premium to use one of the tools here: it opens at
+  // once; a payment that did not go through is said so.
+  const [premiumReturn] = useState(() => premiumReturnTo(href))
+  useEffect(() => {
+    if (!premiumReturn) return
+    clearPremiumReturn()
+    // One toast however often the effect runs (StrictMode).
+    const id = "premium-return"
+    if (hasPaid(premiumReturn.outcome)) {
+      toast.success(t(RETURN_TEXTS[premiumReturn.feature]), { id })
+    } else if (premiumReturn.outcome === "CANCELLED") {
+      toast(t("premium.featureOffer.returned.cancelled"), { id })
+    } else {
+      toast.error(t("premium.featureOffer.returned.failed"), { id })
+    }
+  }, [premiumReturn, t])
+  const paidFeature =
+    premiumReturn !== null && hasPaid(premiumReturn.outcome) ? premiumReturn.feature : null
+
+  // What they paid for is on another page: the form of the new event.
+  const isRepeatPaid = paidFeature === "repeat"
+  useEffect(() => {
+    if (!isRepeatPaid) return
+    void navigateHere({ to: "/events/new", search: { repeat: eventId }, replace: true })
+  }, [isRepeatPaid, navigateHere, eventId])
+
+  const isPromotionPaid = pay === "promotion"
+  return {
+    /** The gateway's signed result, for whichever of the two was paid. */
+    toppingCheckout: isPromotionPaid ? undefined : checkout,
+    promotionCheckout: isPromotionPaid ? checkout : undefined,
+    dropCheckout,
+    isPromotionOpen: paidFeature === "promote",
+    isToppingOpen: isToppingOffered || paidFeature === "top",
+    dropToppingOffer,
+  }
+}

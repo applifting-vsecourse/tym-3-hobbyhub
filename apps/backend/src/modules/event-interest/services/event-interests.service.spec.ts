@@ -1,6 +1,7 @@
 import { EventInterestRepository } from '@/modules/event-interest/repositories/event-interest.repository';
 import { EventFilter, EventSeatFacts } from '@/modules/event/domain/event';
 import { EventsService } from '@/modules/event/services/events.service';
+import { JoinRuleViolation } from '@/modules/participation-request/domain/participation-request';
 import { ParticipationRequestsService } from '@/modules/participation-request/services/participation-requests.service';
 import { Identity } from '@/shared/auth/domain/identity';
 import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
@@ -12,6 +13,14 @@ const user = { id: 'u1' } as Identity;
 const now = new Date('2030-01-01T12:00:00Z');
 const page = { limit: 20, offset: 0 };
 const filter: EventFilter = { activityIds: [] };
+
+// What the rules of joining say, full when they say so.
+const joining = (
+  violations: JoinRuleViolation[],
+): { violations: JoinRuleViolation[]; isFull: boolean } => ({
+  violations,
+  isFull: violations.includes('EVENT_FULL'),
+});
 
 const facts = (override: Partial<EventSeatFacts> = {}): EventSeatFacts => ({
   id: 'e1',
@@ -25,7 +34,11 @@ const facts = (override: Partial<EventSeatFacts> = {}): EventSeatFacts => ({
   organizerIds: ['organizer'],
   freeSpots: 0,
   isHidden: false,
+  allowsSubstitutes: true,
+  maxSubstitutes: null,
+  substituteCount: 0,
   hasSeat: false,
+  isSubstitute: false,
   ...override,
 });
 
@@ -42,7 +55,7 @@ describe('EventInterestsService', () => {
     events = mock<EventsService>();
     requests = mock<ParticipationRequestsService>();
     // A full event the person could join otherwise: watching is allowed.
-    requests.getJoinViolations.mockResolvedValue(['EVENT_FULL']);
+    requests.getJoinViolations.mockResolvedValue(joining(['EVENT_FULL']));
     blocks = mock<UserBlockVisibility>();
     blocks.hiddenFor.mockResolvedValue([]);
     service = new EventInterestsService(repository, events, requests, blocks);
@@ -58,6 +71,7 @@ describe('EventInterestsService', () => {
         violations: [],
         isWatching: false,
         watchViolations: [],
+        headStartUntil: null,
       });
       expect(events.getVisibleEventSeatFacts).toHaveBeenCalledWith('e1', 'u1');
       expect(repository.save).toHaveBeenCalledWith('u1', 'e1');
@@ -126,16 +140,65 @@ describe('EventInterestsService', () => {
         }),
       );
       repository.getRow.mockResolvedValue({ isSaved: true, isWatching: true });
-      requests.getJoinViolations.mockResolvedValue(['EVENT_FINISHED']);
+      requests.getJoinViolations.mockResolvedValue(joining(['EVENT_FINISHED']));
 
       await expect(service.getState(user, 'e1', now)).resolves.toEqual({
         isSaved: true,
         violations: ['EVENT_FINISHED'],
         isWatching: true,
         watchViolations: ['EVENT_FINISHED'],
+        headStartUntil: null,
       });
       expect(repository.getRow).toHaveBeenCalledWith('u1', 'e1');
       expect(requests.getJoinViolations).toHaveBeenCalledWith(user, 'e1', now);
+    });
+
+    describe('the head start on a freed seat', () => {
+      const until = new Date('2030-01-01T12:12:00Z');
+
+      beforeEach(() => {
+        events.getVisibleEventSeatFacts.mockResolvedValue(
+          facts({ freeSpots: 1 }),
+        );
+        events.getHeadStartUntil.mockResolvedValue(until);
+        requests.getJoinViolations.mockResolvedValue(joining([]));
+      });
+
+      it('says when the others hear to someone who heard first', async () => {
+        repository.getRow.mockResolvedValue({
+          isSaved: true,
+          isWatching: true,
+        });
+
+        await expect(service.getState(user, 'e1', now)).resolves.toMatchObject({
+          headStartUntil: until,
+        });
+        expect(events.getHeadStartUntil).toHaveBeenCalledWith('e1', 'u1', now);
+      });
+
+      it('says nothing to someone who does not watch the event', async () => {
+        repository.getRow.mockResolvedValue({
+          isSaved: true,
+          isWatching: false,
+        });
+
+        await expect(service.getState(user, 'e1', now)).resolves.toMatchObject({
+          headStartUntil: null,
+        });
+        expect(events.getHeadStartUntil).not.toHaveBeenCalled();
+      });
+
+      it('says nothing once the seat is taken again', async () => {
+        repository.getRow.mockResolvedValue({
+          isSaved: true,
+          isWatching: true,
+        });
+        requests.getJoinViolations.mockResolvedValue(joining(['EVENT_FULL']));
+
+        await expect(service.getState(user, 'e1', now)).resolves.toMatchObject({
+          headStartUntil: null,
+        });
+      });
     });
 
     it('does not find an event the user may not see', async () => {
@@ -158,6 +221,7 @@ describe('EventInterestsService', () => {
         violations: [],
         isWatching: true,
         watchViolations: [],
+        headStartUntil: null,
       });
       expect(repository.watch).toHaveBeenCalledWith('u1', 'e1');
     });
@@ -173,7 +237,9 @@ describe('EventInterestsService', () => {
       'refuses when joining is refused for %j, with %j',
       async (joinViolations, violations) => {
         events.getVisibleEventSeatFacts.mockResolvedValue(facts());
-        requests.getJoinViolations.mockResolvedValue(joinViolations as never[]);
+        requests.getJoinViolations.mockResolvedValue(
+          joining(joinViolations as JoinRuleViolation[]),
+        );
 
         const error = await service
           .watch(user, 'e1', now)
@@ -213,7 +279,11 @@ describe('EventInterestsService', () => {
     it('keeps the events the user may start watching now', async () => {
       requests.getJoinViolations.mockImplementation((_user, eventId) =>
         Promise.resolve(
-          eventId === 'full' ? ['EVENT_FULL'] : eventId === 'open' ? [] : null,
+          eventId === 'full'
+            ? joining(['EVENT_FULL'])
+            : eventId === 'open'
+              ? joining([])
+              : null,
         ),
       );
 

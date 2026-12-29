@@ -80,4 +80,48 @@ describe("ProfileCoverPicker", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("JPG, PNG nebo WebP")
     expect(onChange).not.toHaveBeenCalled()
   })
+
+  describe("the gold covers of premium", () => {
+    const renderWithGold = (isUnlocked: boolean) => {
+      const onChange = vi.fn()
+      const onUnlock = vi.fn()
+      render(
+        <ProfileCoverPicker
+          value={null}
+          firstActivityIcon="florbal"
+          onChange={onChange}
+          gold={{ isUnlocked, onUnlock }}
+          isInitiallyOpen
+        />,
+      )
+      return { onChange, onUnlock }
+    }
+
+    it("can be chosen with premium", async () => {
+      const { onChange } = renderWithGold(true)
+
+      await userEvent.click(await screen.findByRole("button", { name: "Koruna" }))
+
+      expect(onChange).toHaveBeenCalledWith("premium-koruna")
+    })
+
+    it("are only shown without premium, with the way to unlock them", async () => {
+      const { onChange, onUnlock } = renderWithGold(false)
+
+      expect(await screen.findByText("Koruna")).toBeInTheDocument()
+      expect(screen.queryByRole("button", { name: "Koruna" })).not.toBeInTheDocument()
+      await userEvent.click(screen.getByRole("button", { name: /funkce Premium/ }))
+
+      expect(onUnlock).toHaveBeenCalledOnce()
+      expect(onChange).not.toHaveBeenCalled()
+    })
+
+    it("are not there for other pictures", async () => {
+      renderPicker()
+      await userEvent.click(screen.getByRole("button", { name: "Změnit grafiku" }))
+
+      await screen.findByRole("button", { name: /Šachy/ })
+      expect(screen.queryByText("Koruna")).not.toBeInTheDocument()
+    })
+  })
 })

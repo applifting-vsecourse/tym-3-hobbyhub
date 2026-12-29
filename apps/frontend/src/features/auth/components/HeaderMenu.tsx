@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next"
 
 import { ROUTES } from "@/app/routes"
 import ProfileIcon from "@/assets/ui-icons/nav-profile.svg?react"
+import { PremiumAvatar } from "@/components/hobbyhub/premium/PremiumAvatar"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import {
@@ -21,9 +22,11 @@ import { useSignOut } from "@/features/auth/hooks/useSignOut"
 type HeaderMenuProps = {
   /** How a visitor's "Přihlásit se" looks: a plain link on the photo of the landing page. */
   signInLook?: "button" | "link"
+  /** The signed-in person has premium: the gold badge on their avatar. */
+  isPremium?: boolean
 }
 
-export function HeaderMenu({ signInLook = "button" }: HeaderMenuProps) {
+export function HeaderMenu({ signInLook = "button", isPremium = false }: HeaderMenuProps) {
   const { user } = useSession()
   const signOut = useSignOut()
   const { t } = useTranslation()
@@ -64,12 +67,17 @@ export function HeaderMenu({ signInLook = "button" }: HeaderMenuProps) {
         <Button
           variant="ghost"
           size="icon"
-          aria-label={t("header.userMenu")}
+          aria-label={t(isPremium ? "header.userMenuPremium" : "header.userMenu")}
           className="rounded-full"
         >
-          <Avatar className="size-8">
-            <AvatarFallback>{initials}</AvatarFallback>
-          </Avatar>
+          <PremiumAvatar
+            isPremium={isPremium}
+            size="sm"
+          >
+            <Avatar className="size-8">
+              <AvatarFallback>{initials}</AvatarFallback>
+            </Avatar>
+          </PremiumAvatar>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent

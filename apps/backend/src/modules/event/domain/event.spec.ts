@@ -12,8 +12,64 @@ import {
   isOrganizerOf,
   moderationConcernsPeople,
   occupancyOf,
+  promotesSubstitutes,
   spotBecameFree,
+  substituteRoomOf,
 } from '@/modules/event/domain/event';
+
+// ADR-0051.
+describe('substituteRoomOf', () => {
+  it.each<[string, Parameters<typeof substituteRoomOf>[0], string]>([
+    [
+      'open without a maximum',
+      { allowsSubstitutes: true, maxSubstitutes: null, substituteCount: 40 },
+      'OPEN',
+    ],
+    [
+      'open below the maximum',
+      { allowsSubstitutes: true, maxSubstitutes: 3, substituteCount: 2 },
+      'OPEN',
+    ],
+    [
+      'full at the maximum',
+      { allowsSubstitutes: true, maxSubstitutes: 3, substituteCount: 3 },
+      'FULL',
+    ],
+    [
+      'full above a lowered maximum',
+      { allowsSubstitutes: true, maxSubstitutes: 1, substituteCount: 3 },
+      'FULL',
+    ],
+    [
+      'off when switched off',
+      { allowsSubstitutes: false, maxSubstitutes: null, substituteCount: 0 },
+      'OFF',
+    ],
+  ])('is %s', (_, event, expected) => {
+    expect(substituteRoomOf(event)).toBe(expected);
+  });
+});
+
+describe('promotesSubstitutes', () => {
+  const now = new Date('2030-01-01T12:00:00Z');
+  const event = {
+    status: 'PUBLISHED' as const,
+    isHidden: false,
+    startAt: new Date('2030-01-01T18:00:00Z'),
+  };
+
+  it('moves substitutes up on a published event before its start', () => {
+    expect(promotesSubstitutes(event, now)).toBe(true);
+  });
+
+  it.each([
+    ['hidden', { isHidden: true }],
+    ['started', { startAt: now }],
+    ['cancelled', { status: 'CANCELLED' as const }],
+  ])('moves nobody up on an event that is %s', (_, change) => {
+    expect(promotesSubstitutes({ ...event, ...change }, now)).toBe(false);
+  });
+});
 
 // The one moment the people watching a full event hear about.
 describe('spotBecameFree', () => {

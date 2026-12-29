@@ -154,6 +154,12 @@ export class NotificationResponseDto {
   decision!: Decision | null;
 
   @ApiProperty({
+    description:
+      'REQUEST_DECIDED: the approval made a substitute, the event being full (ADR-0051)',
+  })
+  asSubstitute!: boolean;
+
+  @ApiProperty({
     type: String,
     nullable: true,
     description:
@@ -201,6 +207,15 @@ export class NotificationResponseDto {
   })
   premiumUntil!: string | null;
 
+  @ApiProperty({
+    type: String,
+    format: 'date-time',
+    nullable: true,
+    description:
+      'SPOT_AVAILABLE: when the others hear about the seat; null for those who had no head start',
+  })
+  othersToldAt!: string | null;
+
   static fromDomain(notification: Notification): NotificationResponseDto {
     const { reminder, startsAt, occupancy, prompt, deadline } =
       notification.payload;
@@ -214,6 +229,7 @@ export class NotificationResponseDto {
       group: notification.group,
       friendRequest: notification.friendRequest,
       decision: notification.payload.decision ?? null,
+      asSubstitute: notification.payload.asSubstitute ?? false,
       message: notification.payload.message ?? null,
       changes: notification.payload.changes ?? [],
       reason: notification.payload.reason ?? null,
@@ -223,6 +239,7 @@ export class NotificationResponseDto {
           : null,
       ratingPrompt: prompt && deadline ? { kind: prompt, deadline } : null,
       premiumUntil: notification.payload.premiumUntil ?? null,
+      othersToldAt: notification.payload.othersToldAt ?? null,
     };
   }
 }

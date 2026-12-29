@@ -11,6 +11,7 @@ import {
 } from '@/modules/group/domain/group';
 import { GroupRepository } from '@/modules/group/repositories/group.repository';
 import { Identity } from '@/shared/auth/domain/identity';
+import { PremiumStatus } from '@/shared/premium/premium-status';
 import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
 import {
   BadRequestException,
@@ -68,7 +69,11 @@ const input = {
 describe('GroupsService', () => {
   const setup = (
     isActivityAvailable = true,
-  ): { repository: MockProxy<GroupRepository>; service: GroupsService } => {
+  ): {
+    repository: MockProxy<GroupRepository>;
+    premium: MockProxy<PremiumStatus>;
+    service: GroupsService;
+  } => {
     const repository = mock<GroupRepository>();
     repository.removeMember.mockResolvedValue(true);
     const activities = mock<ActivitiesService>();
@@ -84,13 +89,17 @@ describe('GroupsService', () => {
         ),
       ),
     );
+    const premium = mock<PremiumStatus>();
+    premium.premiumAmong.mockResolvedValue(new Set());
     return {
       repository,
+      premium,
       service: new GroupsService(
         repository,
         activities,
         friendship,
         noBlocks(),
+        premium,
       ),
     };
   };
@@ -178,6 +187,7 @@ describe('GroupsService', () => {
       mock<ActivitiesService>(),
       mock<FriendshipService>(),
       blocks,
+      mock<PremiumStatus>(),
     );
 
     await service.getPublicGroup('g1', { id: 'u1' } as Identity);
@@ -335,8 +345,9 @@ describe('GroupsService', () => {
     });
 
     // The list says where the viewer stands with each member.
-    it("gives each member the viewer's friendship to them", async () => {
-      const { repository, service } = setup();
+    it("gives each member the viewer's friendship to them and the premium badge", async () => {
+      const { repository, premium, service } = setup();
+      premium.premiumAmong.mockResolvedValue(new Set(['stranger']));
       repository.getMemberRole.mockResolvedValue('MEMBER');
       const member = (userId: string): GroupMember => ({
         userId,
@@ -350,9 +361,18 @@ describe('GroupsService', () => {
         member('stranger'),
       ]);
       await expect(service.listMembers('g1', user)).resolves.toEqual([
-        expect.objectContaining({ userId: 'friend', relation: 'friends' }),
-        expect.objectContaining({ userId: 'stranger', relation: 'none' }),
+        expect.objectContaining({
+          userId: 'friend',
+          relation: 'friends',
+          isPremium: false,
+        }),
+        expect.objectContaining({
+          userId: 'stranger',
+          relation: 'none',
+          isPremium: true,
+        }),
       ]);
+      expect(premium.premiumAmong).toHaveBeenCalledWith(['friend', 'stranger']);
     });
   });
 

@@ -107,13 +107,19 @@ export function AddressSearch({
         className="w-(--radix-popover-trigger-width) p-0"
       >
         {/* The geocoder ranks the suggestions, so cmdk must not filter or re-sort them. */}
-        <Command shouldFilter={false}>
+        <Command
+          label={t("geo.address.search")}
+          shouldFilter={false}
+        >
           <CommandInput
             value={text}
             onValueChange={setText}
             placeholder={t("geo.address.search")}
           />
-          <CommandList id={listId}>
+          <CommandList
+            id={listId}
+            label={t("geo.address.list")}
+          >
             {isTooShort ? (
               <p className="py-6 text-center typo-small text-muted-foreground">
                 {t("geo.address.minLength", { count: MIN_ADDRESS_QUERY_LENGTH })}

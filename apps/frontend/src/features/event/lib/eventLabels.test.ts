@@ -7,9 +7,10 @@ import {
   eventClock,
   eventDate,
   eventDay,
-  eventHostAndPrice,
+  eventHost,
   eventMeta,
   eventPlaceAndLevel,
+  eventPrice,
   eventTime,
   eventWhen,
 } from "@/features/event/lib/eventLabels"
@@ -125,18 +126,18 @@ describe("eventMeta", () => {
   })
 })
 
-describe("eventHostAndPrice", () => {
-  it("names the organizer and calls an event without a contribution free", () => {
-    expect(eventHostAndPrice(t, event(), "cs")).toBe("Pořádá Jana Nováková · Zdarma")
+describe("eventHost", () => {
+  it("names the organizer, or the public group that speaks for its event", () => {
+    expect(eventHost(t, event())).toBe("Pořádá Jana Nováková")
+    expect(eventHost(t, event({ group: { id: "g1", name: "Florbal Kobylisy" } }))).toBe(
+      "Pořádá Florbal Kobylisy",
+    )
   })
+})
 
-  it("lets a public group speak for its event and shows the price per seat", () => {
-    expect(
-      eventHostAndPrice(
-        t,
-        event({ group: { id: "g1", name: "Florbal Kobylisy" }, contributionAmount: 150 }),
-        "cs",
-      ),
-    ).toBe("Pořádá Florbal Kobylisy · 150\u00a0Kč")
+describe("eventPrice", () => {
+  it("shows the price per seat and calls an event without a contribution free", () => {
+    expect(eventPrice(t, event({ contributionAmount: 150 }), "cs")).toBe("150\u00a0Kč")
+    expect(eventPrice(t, event(), "cs")).toBe("Zdarma")
   })
 })

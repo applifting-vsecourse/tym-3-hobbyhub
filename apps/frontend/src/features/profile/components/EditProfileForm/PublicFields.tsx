@@ -27,6 +27,7 @@ import { PhotoError, toWebpDataUrl, type PhotoProblem } from "@/lib/webpImage"
 
 import type { EditProfileValues } from "@/features/profile/lib/editProfile"
 import { firstSportIcon } from "@/features/profile/lib/firstSport"
+import type { GoldCoversSlot } from "@/features/profile/lib/goldCovers"
 import { imageOfAvatar, pictureOf } from "@/features/profile/lib/profilePicture"
 
 /**
@@ -37,11 +38,13 @@ export function PublicFields({
   activities,
   nicknameChangeableFrom,
   nicknameAvailability,
+  goldCovers,
 }: {
   activities: ActivityOption[]
   /** Set while the last change of the nickname is under 30 days old. */
   nicknameChangeableFrom: Date | null
   nicknameAvailability: NicknameAvailability
+  goldCovers?: GoldCoversSlot
 }) {
   const { t, i18n } = useTranslation()
   const form = useFormContext<EditProfileValues>()
@@ -50,6 +53,7 @@ export function PublicFields({
   const firstIcon = firstSportIcon(
     activities.filter((activity) => selection.some((item) => item.activityId === activity.id)),
   )
+  const [isOfferOpen, setIsOfferOpen] = useState(false)
   const [photoProblem, setPhotoProblem] = useState<PhotoProblem | null>(null)
 
   const choosePicture = async (picture: ProfilePicture | null) => {
@@ -80,9 +84,20 @@ export function PublicFields({
               value={field.value}
               firstActivityIcon={firstIcon}
               onChange={(cover) => form.setValue("cover", cover, { shouldDirty: true })}
+              gold={
+                goldCovers && {
+                  isUnlocked: goldCovers.isUnlocked,
+                  onUnlock: () => setIsOfferOpen(true),
+                }
+              }
+              isInitiallyOpen={goldCovers?.isPickerOpen}
             />
           )}
         />
+        {goldCovers?.renderOffer({
+          isOpen: isOfferOpen,
+          onOpenChange: setIsOfferOpen,
+        })}
         <OverCover
           avatarSize="2xl"
           className="flex flex-col gap-2 px-4 md:px-6"

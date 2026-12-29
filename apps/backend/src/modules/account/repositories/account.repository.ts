@@ -36,6 +36,22 @@ const DELETE_TIMEOUT_MS = 15_000;
 export class AccountRepository {
   constructor(private readonly prisma: PrismaService) {}
 
+  /**
+   * ADR-0051: the events still to come where the person holds a seat, so
+   * the seats go to the substitutes once the account is gone.
+   */
+  async upcomingSeatEventIds(userId: string, now: Date): Promise<string[]> {
+    const seats = await this.prisma.participation.findMany({
+      where: {
+        userId,
+        status: 'APPROVED',
+        event: { status: 'PUBLISHED', startAt: { gt: now } },
+      },
+      select: { eventId: true },
+    });
+    return seats.map((seat) => seat.eventId);
+  }
+
   /** Whether the account can sign in with a password (not only with Google). */
   async hasPassword(userId: string): Promise<boolean> {
     const account = await this.prisma.account.findFirst({
@@ -227,6 +243,15 @@ export class AccountRepository {
         },
         filedReports: {
           select: { text: true, createdAt: true },
+          orderBy: { createdAt: 'asc' },
+        },
+        // ADR-0049: only what the person wrote, never the friend's words.
+        sentDirectMessages: {
+          select: { body: true, createdAt: true },
+          orderBy: { createdAt: 'asc' },
+        },
+        directMessageReactions: {
+          select: { reaction: true, createdAt: true },
           orderBy: { createdAt: 'asc' },
         },
       },
@@ -467,6 +492,17 @@ export class AccountRepository {
       ),
       ...user.filedReports.flatMap((report) =>
         text('REPORT', null, report.createdAt, report.text),
+      ),
+      ...user.sentDirectMessages.flatMap((message) =>
+        text('DIRECT_MESSAGE', null, message.createdAt, message.body),
+      ),
+      ...user.directMessageReactions.flatMap((reaction) =>
+        text(
+          'DIRECT_MESSAGE_REACTION',
+          null,
+          reaction.createdAt,
+          reaction.reaction,
+        ),
       ),
     ];
 

@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { goTo } from "@/lib/redirect"
 import { renderWithRouter } from "@/test/renderWithRouter"
 
-import { PremiumPage } from "@/features/premium/components/PremiumPage"
+import { PremiumPage } from "./PremiumPage"
 
 vi.mock("@/lib/redirect", () => ({ goTo: vi.fn() }))
 
@@ -115,7 +115,8 @@ describe("PremiumPage", () => {
     expect(await screen.findByText("Zatím bez premia")).toBeInTheDocument()
     expect(screen.getByRole("heading", { level: 1, name: "HobbyHub Premium" })).toBeInTheDocument()
     expect(screen.getByText("CaffeinatedDuck")).toBeInTheDocument()
-    expect(screen.getByRole("heading", { name: "Co premium odemyká" })).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: "Když hledáte, kde si zahrát" })).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: "Když akce pořádáte" })).toBeInTheDocument()
     expect(screen.queryByText("Využití v měsíci")).not.toBeInTheDocument()
     await user.click(screen.getByRole("button", { name: /Předplatit za 99\sKč měsíčně/ }))
 

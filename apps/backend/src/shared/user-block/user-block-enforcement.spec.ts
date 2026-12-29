@@ -6,6 +6,7 @@ import {
   EventSeatFacts,
 } from '@/modules/event/domain/event';
 import { EventRepository } from '@/modules/event/repositories/event.repository';
+import { FreeSpotNoticeRepository } from '@/modules/event/repositories/free-spot-notice.repository';
 import { EventsService } from '@/modules/event/services/events.service';
 import { FriendEventsService } from '@/modules/event/services/friend-events.service';
 import { FriendshipService } from '@/modules/friendship/services/friendship.service';
@@ -71,6 +72,7 @@ describe('blocks between two people', () => {
           mock<GroupsService>(),
           blockedFromViewer(),
           mock<PremiumStatus>(),
+          mock<FreeSpotNoticeRepository>(),
         ),
       };
     };
@@ -118,6 +120,10 @@ describe('blocks between two people', () => {
 
     it('leaves the events of the blocked person out of the list', async () => {
       const { repository, service } = setup();
+      repository.getUpcomingPublicEvents.mockResolvedValue({
+        items: [],
+        total: 0,
+      });
 
       await service.getUpcomingPublicEvents(
         { limit: 20, offset: 0 },
@@ -174,6 +180,7 @@ describe('blocks between two people', () => {
           mock<ActivitiesService>(),
           mock<FriendshipService>(),
           blockedFromViewer(),
+          mock<PremiumStatus>(),
         ),
       };
     };
@@ -279,6 +286,10 @@ describe('a block by a user', () => {
       freeSpots: 3,
       isHidden: false,
       hasSeat: false,
+      isSubstitute: false,
+      allowsSubstitutes: true,
+      maxSubstitutes: null,
+      substituteCount: 0,
     } as EventSeatFacts);
     repository.getRequestsOf.mockResolvedValue([]);
     const notifications = mock<NotificationsService>();

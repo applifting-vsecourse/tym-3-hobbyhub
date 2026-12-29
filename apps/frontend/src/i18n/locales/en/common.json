@@ -662,6 +662,82 @@
       }
     }
   },
+  "chat": {
+    "actions": {
+      "open": "React or reply",
+      "react": "Reactions",
+      "replied": "You already replied to this message",
+      "reply": "Reply"
+    },
+    "backToOverview": "Back to messages",
+    "badgeOverflow": "{{max}}+",
+    "close": "Close messages",
+    "composer": {
+      "cancelReply": "Cancel the reply",
+      "label": "Message",
+      "placeholder": "Write a message…",
+      "replyTo": "Replying to: {{name}}",
+      "send": "Send message",
+      "tooLong": "The message can have at most {{count}} characters."
+    },
+    "conversation": {
+      "empty": "You haven't written to each other yet. Say hi to {{name}} first.",
+      "error": "The conversation could not be loaded.",
+      "label": "Conversation with {{name}}",
+      "loading": "Loading the conversation…",
+      "older": "Load older messages",
+      "olderError": "Older messages could not be loaded.",
+      "unavailable": "This conversation is no longer available."
+    },
+    "entry": "Messages",
+    "entryUnread_one": "Messages, {{count}} unread",
+    "entryUnread_other": "Messages, {{count}} unread",
+    "loadingMore": "Loading…",
+    "message": {
+      "link": {
+        "event": "Link to an event",
+        "group": "Link to a group"
+      },
+      "mine": "You:",
+      "reaction": "{{reaction}}: {{who}}",
+      "reactions": "Reactions",
+      "replyTo": "Reply to: {{name}}",
+      "theirs": "Friend:",
+      "you": "You"
+    },
+    "overview": {
+      "empty": "You aren't writing to anyone yet. You can write to your friends from their profile or from the list of friends.",
+      "error": "Messages could not be loaded.",
+      "label": "Conversations",
+      "loadMore": "Load more conversations",
+      "loading": "Loading messages…",
+      "mine": "You: {{text}}",
+      "toFriends": "Go to the list of friends",
+      "unread_one": "{{count}} unread",
+      "unread_other": "{{count}} unread"
+    },
+    "reactionRefused": {
+      "NOT_FOUND": "You can't react to this message now."
+    },
+    "reactions": {
+      "HEART": "Heart",
+      "LAUGH": "Laughing",
+      "SAD": "Sad",
+      "SURPRISED": "Surprised",
+      "THUMBS_DOWN": "Thumbs down",
+      "THUMBS_UP": "Thumbs up"
+    },
+    "refused": {
+      "ALREADY_REPLIED": "You already replied to this message. Cancel the reply and send the text as an ordinary message.",
+      "MESSAGE_LIMIT_REACHED": "You are sending messages too fast. Wait a moment and send it again.",
+      "NOT_FOUND": "You can't write to this person now.",
+      "REPLY_TARGET_NOT_FOUND": "The message you are replying to is no longer available."
+    },
+    "retry": "Try again",
+    "title": "Messages",
+    "write": "Write a message",
+    "writeTo": "Write a message: {{name}}"
+  },
   "common": {
     "close": "Close",
     "newWindow": "(opens in a new window)",
@@ -679,6 +755,7 @@
       "ACTING_ON_SELF": "Use leaving the group for your own membership.",
       "ACTIVITY_NOT_AVAILABLE": "This activity is no longer offered. Please choose another one.",
       "ALREADY_FRIENDS": "You are friends already.",
+      "ALREADY_REPLIED": "You already replied to this message.",
       "BAD_REQUEST": "The request could not be processed.",
       "CANCELLATION_REASON_NOT_AVAILABLE": "This cancellation reason is no longer offered. Please choose another one.",
       "CAPACITY_FROM_AFTER_CAPACITY_TO": "The smallest capacity must not be larger than the largest.",
@@ -707,16 +784,19 @@
       "IMAGE_TOO_LARGE": "The photo is too large.",
       "INTERNAL_SERVER_ERROR": "Something went wrong on the server. Please try again later.",
       "INVITATION_SENT_MEANWHILE": "Another invitation was sent meanwhile. Please try again.",
+      "IS_SUBSTITUTE": "You are already a substitute for this event.",
       "LEVEL_NOT_AVAILABLE": "This level is no longer offered. Please choose another one.",
       "LOCATION_NOT_ALLOWED": "An online event has no venue.",
       "LOCATION_REQUIRED": "Fill in the venue.",
       "MAX_BELOW_OCCUPIED": "The capacity must not be below the occupied seats.",
+      "MESSAGE_LIMIT_REACHED": "You are sending messages too fast. Wait a moment.",
       "MIN_ABOVE_MAX": "The minimum number of participants must not exceed the capacity.",
       "NOTE_WITHOUT_AMOUNT": "A contribution note needs an amount.",
       "NOT_ALLOWED": "Your role in the group does not allow this.",
       "NOT_FOUND": "This is no longer on HobbyHub.",
       "NOT_MAIN_ORGANIZER": "Only the main organizer can do this.",
       "NOT_PARTICIPANT": "Only the organizers and approved participants can see this.",
+      "NOT_SUBSTITUTE": "This person is no longer a substitute.",
       "NO_ACTIVITY": "Choose at least one activity.",
       "NO_PENDING_REQUEST": "The request is no longer current.",
       "OCCUPIED_ABOVE_MAX": "Seats taken outside the app must not exceed the capacity.",
@@ -728,6 +808,7 @@
       "POSITION_INCOMPLETE": "The position of the place is incomplete. Please choose the place again.",
       "PREMIUM_REQUIRED": "You need HobbyHub Premium for this.",
       "PRICE_FROM_AFTER_PRICE_TO": "The “from” price must not be higher than the “to” price.",
+      "REPLY_TARGET_NOT_FOUND": "The message you are replying to is no longer available.",
       "REQUEST_PENDING": "A friend request is already waiting.",
       "REQUIRED_FIELD_REMOVED": "A required field cannot be removed.",
       "ROLES_CHANGED": "The roles in the group changed meanwhile. Please try again.",
@@ -736,6 +817,7 @@
       "SENDER_NOT_ACTIVE": "Your account is restricted, you cannot send friend requests now.",
       "START_NOT_IN_FUTURE": "The event must start in the future.",
       "STEPS_NOT_DONE": "Finish or skip every step first.",
+      "SUBSTITUTES_FULL": "The event is full and has as many substitutes as the organizer allows.",
       "TOO_MANY_ATTEMPTS": "Too many attempts. Please try again later.",
       "TOO_MANY_REQUESTS": "Too many requests. Please try again later.",
       "UNAUTHORIZED": "Please sign in again.",
@@ -900,6 +982,36 @@
     },
     "willReach": "people will be invited to your event"
   },
+  "eventStatistics": {
+    "approved_few": "got a spot",
+    "approved_one": "got a spot",
+    "approved_other": "got a spot",
+    "byDay": "Views by day",
+    "cancelled_few": "cancelled",
+    "cancelled_one": "cancelled",
+    "cancelled_other": "cancelled",
+    "dayViews_few": "{{date}}: {{count}} views",
+    "dayViews_one": "{{date}}: {{count}} view",
+    "dayViews_other": "{{date}}: {{count}} views",
+    "loadError": "The statistics could not be loaded.",
+    "loading": "Loading the statistics",
+    "locked": {
+      "approved": "got a spot",
+      "requested": "asked to join",
+      "text": "How many people opened the event, how many asked to join and how many got a spot.",
+      "unlock": "Unlock the statistics",
+      "views": "views"
+    },
+    "noViews": "Nobody else has opened the event yet.",
+    "onlyYou": "Only for you",
+    "requested_few": "asked to join",
+    "requested_one": "asked to join",
+    "requested_other": "asked to join",
+    "title": "Event statistics",
+    "viewsSince_few": "views since {{date}}",
+    "viewsSince_one": "view since {{date}}",
+    "viewsSince_other": "views since {{date}}"
+  },
   "eventTopping": {
     "done": "The event is topped.",
     "facts": {
@@ -1034,6 +1146,7 @@
       "hiddenContacts": "You'll see the organizer's contact and chat link, if they gave any, once your seat is confirmed.",
       "hiddenInfo": "You'll see the exact address and the organizer's contact once your seat is confirmed.",
       "join": "Take a seat",
+      "joinAsSubstitute": "Sign up as a substitute",
       "linkLabel": "Link",
       "loadError": "Could not load the event",
       "loading": "Loading the event…",
@@ -1052,6 +1165,7 @@
         "show": "See the rating",
         "title": "Event rating"
       },
+      "requestAsSubstitute": "Ask to be a substitute",
       "requestToJoin": "Ask to join",
       "roster": "Roster",
       "seats": "{{taken}} of {{total}} seats",
@@ -1083,6 +1197,11 @@
         "title": "Who is coming",
         "unknown": "Not stated"
       },
+      "substituteCount_few": "{{count}} substitutes",
+      "substituteCount_one": "{{count}} substitute",
+      "substituteCount_other": "{{count}} substitutes",
+      "substituteOfferAutomatic": "The event is full. Sign up as a substitute: you get a freed seat when your turn comes.",
+      "substituteOfferManual": "The event is full. Ask to join: once the organizer approves you, you are a substitute and get a freed seat when your turn comes.",
       "title": "Event detail",
       "where": {
         "approximate": "The map shows only an approximate area. The event takes place somewhere inside it.",
@@ -1132,6 +1251,7 @@
       "activity": "Activity",
       "addressSearch": "Find the address",
       "addressVisibility": "Who sees the exact address",
+      "allowsSubstitutes": "Take substitutes",
       "approvalMode": "Approving participants",
       "city": "City",
       "contact": "Organizer contact (optional)",
@@ -1145,7 +1265,9 @@
       "equipment": "Equipment (optional)",
       "externalChatUrl": "Group chat link (optional)",
       "externalOccupiedSpots": "Already taken outside the app",
+      "hasSubstituteLimit": "Limit the number of substitutes",
       "maxParticipants": "Maximum",
+      "maxSubstitutes": "Most substitutes",
       "minParticipants": "Minimum",
       "photo": "Event photo",
       "placeName": "Place name (optional)",
@@ -1199,6 +1321,9 @@
         "what": "What and when",
         "who": "Who and how many"
       },
+      "substituteLimitHint": "Lowering the limit sends nobody away.",
+      "substitutesHint": "When the event is full, people can sign up as substitutes. A freed seat goes straight to the first in line.",
+      "substitutesHintEdit": "If you turn substitutes off, nobody new can sign up. Those already waiting stay.",
       "title": "New event",
       "updateFailed": "Could not save the changes. Please try again.",
       "visibilityFixed": "Who can see the event cannot be changed once it is created."
@@ -1259,6 +1384,15 @@
       "share": "Send to a chat",
       "shareNote": "The link opens the private event to anyone who has it, even without an account. Joining the event needs one.",
       "title": "Invite link"
+    },
+    "linkPreview": {
+      "kind": "Event",
+      "status": {
+        "CANCELLED": "Cancelled",
+        "FINISHED": "Finished",
+        "NOT_HELD": "Did not take place"
+      },
+      "unavailable": "No preview of the event is available."
     },
     "list": {
       "count_one": "{{count}} event",
@@ -1392,6 +1526,15 @@
       "text": "only people with the invite link see it",
       "title": "Private event"
     },
+    "repeat": {
+      "action": "Repeat the event",
+      "blank": "Start with an empty form",
+      "loadError": "The past event could not be loaded. Please try again.",
+      "note": "{{time}} like last time. We filled in the rest after {{title}}.",
+      "otherDay": "Another day",
+      "text": "You start a new event with the same place, time and capacity.",
+      "title": "When will you repeat it?"
+    },
     "share": {
       "button": "Share to chat",
       "descriptionMissing": "{{count}} still needed to reach the minimum. Send a message to a group you're already in and the link does the rest.",
@@ -1460,6 +1603,7 @@
       "requests": "Nothing here yet. Friend requests people send you will show up here."
     },
     "list": {
+      "actionsLabel": "Friend options: {{name}}",
       "count_one": "{{count}} friend",
       "count_other": "{{count}} friends",
       "error": "Friends couldn't be loaded.",
@@ -1545,9 +1689,71 @@
       "title": "Cancel the friend request?"
     }
   },
+  "gearAd": {
+    "activity": {
+      "badminton": "badminton",
+      "basketbal": "basketball",
+      "beh": "running",
+      "cviceni": "exercise",
+      "cyklistika": "cycling",
+      "florbal": "floorball",
+      "fotbal": "football",
+      "plavani": "swimming",
+      "stolni-tenis": "table tennis",
+      "tenis": "tennis",
+      "turistika": "hiking",
+      "volejbal": "volleyball"
+    },
+    "all": "Everything for {{activity}} at Decathlon",
+    "choose": "Choose at Decathlon",
+    "disclaimer": "Pictures are illustrative. HobbyHub is not a partner of Decathlon.",
+    "label": "Sample ad",
+    "products": {
+      "backpack": "Hiking backpack",
+      "badmintonRacket": "Badminton racket",
+      "badmintonShoes": "Badminton shoes",
+      "basketball": "Basketball",
+      "basketballJersey": "Basketball jersey",
+      "basketballShoes": "Basketball shoes",
+      "bikeBottle": "Bike bottle",
+      "bikeHelmet": "Bike helmet",
+      "bikeLights": "Bike lights",
+      "courtShoes": "Floorball shoes",
+      "dumbbells": "Dumbbells",
+      "exerciseMat": "Exercise mat",
+      "floorballBalls": "Floorball balls",
+      "floorballStick": "Floorball stick",
+      "football": "Football",
+      "footballBoots": "Football boots",
+      "headlamp": "Running headlamp",
+      "hikingBoots": "Hiking boots",
+      "kneePads": "Knee pads",
+      "poolSlides": "Pool slides",
+      "resistanceBands": "Resistance bands",
+      "runningShirt": "Running T-shirt",
+      "runningShoes": "Running shoes",
+      "shinGuards": "Shin guards",
+      "shuttlecocks": "Shuttlecocks",
+      "swimCap": "Swimming cap",
+      "swimGoggles": "Swimming goggles",
+      "tableTennisBalls": "Table tennis balls",
+      "tableTennisBat": "Table tennis bat",
+      "tableTennisTable": "Table tennis table",
+      "tennisBalls": "Tennis balls",
+      "tennisRacket": "Tennis racket",
+      "tennisShoes": "Tennis shoes",
+      "trekkingPoles": "Trekking poles",
+      "volleyball": "Volleyball",
+      "volleyballShoes": "Volleyball shoes"
+    },
+    "prompt": "Got your gear for {{activity}}?",
+    "shop": "Decathlon",
+    "title": "Gear for {{activity}}"
+  },
   "geo": {
     "address": {
       "error": "Couldn't load addresses. Please try again.",
+      "list": "Addresses found",
       "loading": "Looking for addresses…",
       "minLength_one": "Type at least {{count}} character of the address",
       "minLength_other": "Type at least {{count}} characters of the address",
@@ -1730,6 +1936,11 @@
         "signUp": "Sign up",
         "text": "You have an invitation to this group. Sign up or sign in with the e-mail it was sent to, then you can accept it."
       }
+    },
+    "linkPreview": {
+      "cancelled": "Cancelled",
+      "kind": "Group",
+      "unavailable": "No preview of the group is available."
     },
     "list": {
       "create": "New group",
@@ -1975,7 +2186,8 @@
       "system": "System",
       "toggle": "Toggle theme"
     },
-    "userMenu": "User menu"
+    "userMenu": "User menu",
+    "userMenuPremium": "User menu, you have HobbyHub Premium"
   },
   "hobbyhub": {
     "activities": {
@@ -2102,6 +2314,7 @@
       "chosenCount_other": "{{count}} chosen",
       "description": "Pick a category and an activity in it, or search for the activity.",
       "done": "Done",
+      "list": "Activities",
       "noMatch": "No activity matches",
       "search": "Search activities…",
       "selectAll": "Select all ({{total}})",
@@ -2267,6 +2480,19 @@
     "profileCover": {
       "auto": "Based on my first sport",
       "change": "Change cover",
+      "gold": {
+        "locked": "With Premium",
+        "names": {
+          "premium-hvezdy": "Stars",
+          "premium-koruna": "Crown",
+          "premium-medaile": "Medal",
+          "premium-ohnostroj": "Fireworks",
+          "premium-pohar": "Trophy",
+          "premium-vavrin": "Laurel"
+        },
+        "title": "Gold covers",
+        "unlock": "Unlock the gold covers"
+      },
       "label": "Cover picture",
       "names": {
         "badminton": "Badminton",
@@ -2350,7 +2576,8 @@
       "deadline": "Deadline",
       "neutral": "Full",
       "pending": "Awaiting approval",
-      "rejected": "Rejected"
+      "rejected": "Rejected",
+      "substitute": "Substitute"
     },
     "viewToggle": {
       "label": "Events view",
@@ -2367,6 +2594,11 @@
     }
   },
   "interest": {
+    "headStart": {
+      "minutes": "{{count}} min",
+      "text": "before we tell the others",
+      "title": "A spot has opened up and you have a head start"
+    },
     "removeError": "The event could not be removed from the list. Please try again.",
     "removed": "Removed from the list",
     "save": "Interested",
@@ -2378,6 +2610,8 @@
       "nowFree": "A spot has freed up in the meantime. You can join right away.",
       "offText": "The event is full. Turn on watching and we will let you know as soon as a spot frees up.",
       "onText": "As soon as a spot frees up, we will let you know. The spot is not held for you: whoever joins first gets it.",
+      "premiumMore": "Learn more",
+      "premiumNote": "With Premium you hear about a free spot 15 minutes earlier.",
       "start": "Watch for a free spot",
       "startError": "Watching could not be turned on. Please try again.",
       "stopError": "Watching could not be turned off. Please try again."
@@ -2590,6 +2824,7 @@
       "EVENT_CANCELLED": "Event cancelled",
       "PENDING": "Awaiting approval",
       "REJECTED": "Rejected",
+      "SUBSTITUTE": "Substitute",
       "WITHDRAWN": "Signed off"
     },
     "tabs": {
@@ -2730,9 +2965,13 @@
         "group": {
           "APPROVED": "Your request to join the group {{title}} was approved",
           "REJECTED": "Your request to join the group {{title}} was rejected"
-        }
+        },
+        "substitute": "Your request to join {{title}} was approved. The event is full, so you are a substitute"
       },
       "SPOT_AVAILABLE": "A spot freed up at {{title}}",
+      "SPOT_AVAILABLE_FIRST": "A spot has opened up at {{title}}. You are the first to know. We will tell the others at {{time}}.",
+      "SUBSTITUTE_PROMOTED": "A seat freed up at {{title}} and it is yours",
+      "SUBSTITUTE_TOOK_SEAT": "Substitute {{name}} took a freed seat at {{title}}",
       "other": "News about {{title}}"
     },
     "title": "Notifications",
@@ -2851,18 +3090,26 @@
       "messageTooLong": "The message can have at most {{count}} characters.",
       "note": "The organizer approves requests by hand. You can withdraw it until they decide.",
       "noteAutomatic": "You get the seat at once, the organizer does not need to approve it.",
+      "noteAutomaticSubstitute": "The event is full. You will be a substitute and get a freed seat when your turn comes. We will let you know.",
+      "noteSubstitute": "The event is full. Once the organizer approves you, you are a substitute and get a freed seat when your turn comes.",
       "organizerSees": "The organizer will see",
       "sendFailed": "Your request could not be sent. Please try again.",
       "sendFailedAutomatic": "The seat could not be taken. Please try again.",
       "submit": "Send request",
       "submitAutomatic": "Take a seat",
+      "submitAutomaticSubstitute": "Sign up",
+      "submitSubstitute": "Send request",
       "title": "Ask to join",
-      "titleAutomatic": "Take a seat"
+      "titleAutomatic": "Take a seat",
+      "titleAutomaticSubstitute": "Sign up as a substitute",
+      "titleSubstitute": "Ask to be a substitute"
     },
     "joined": {
       "close": "Close",
       "text": "The organizer will see that you are coming.",
-      "title": "You have a seat"
+      "textSubstitute": "When a seat frees up and you are first in line, it is yours and we will let you know.",
+      "title": "You have a seat",
+      "titleSubstitute": "You are a substitute"
     },
     "manage": {
       "approveFailed": "The request could not be approved. Please try again.",
@@ -2937,6 +3184,7 @@
         "full": "The event is full, the request can only be rejected.",
         "minimumReached": "Approving reaches the minimum ({{taken}} of {{min}}).",
         "missing": "After approving: {{taken}} of min. {{min}}, {{count}} still missing.",
+        "substitute": "The event is full: approving makes them a substitute.",
         "taken": "After approving, {{taken}} of {{max}} seats are taken."
       },
       "participants": {
@@ -2960,17 +3208,34 @@
           "since": "Cancelled {{date}}",
           "title": "Cancelled"
         },
+        "WAITLISTED": {
+          "empty": "Nobody is waiting yet. Once the event is full, substitutes appear here in the order they get a freed seat.",
+          "loadError": "The substitutes could not be loaded",
+          "loading": "Loading substitutes…",
+          "more_few": "{{count}} more substitutes",
+          "more_one": "{{count}} more substitute",
+          "more_other": "{{count}} more substitutes",
+          "since": "Substitute since {{date}}",
+          "title": "Substitutes"
+        },
         "asksAgain": "Asks to join again"
       },
       "refused": {
         "APPLICANT_HAS_SEAT": "The applicant already has a seat at this event.",
         "EVENT_FULL": "The event filled up meanwhile, the request can no longer be approved.",
-        "NOT_PENDING": "The request is no longer waiting."
+        "NOT_PENDING": "The request is no longer waiting.",
+        "SUBSTITUTES_FULL": "The event is full and already has as many substitutes as you allow."
       },
       "rejectFailed": "The request could not be rejected. Please try again.",
       "rejected": "Request rejected",
       "requests": "Waiting",
       "retry": "Try again",
+      "substitutes": {
+        "moveDown": "Move {{name}} down",
+        "moveFailed": "The order could not be changed. Please try again.",
+        "moveUp": "Move {{name}} up",
+        "position": "Number {{position}} in line"
+      },
       "summary": "Event summary",
       "tabs": {
         "participants": "Participants",
@@ -3000,7 +3265,9 @@
       "EVENT_STARTED": "This event has already started, you cannot ask to join.",
       "HAS_SEAT": "You already have a seat at this event.",
       "IS_ORGANIZER": "You are organizing this event.",
-      "REJECTED_BEFORE": "The organizer rejected your request, you cannot send a new one."
+      "IS_SUBSTITUTE": "You are already a substitute for this event.",
+      "REJECTED_BEFORE": "The organizer rejected your request, you cannot send a new one.",
+      "SUBSTITUTES_FULL": "The event is full and has as many substitutes as the organizer allows."
     },
     "reject": {
       "cancel": "Keep it waiting",
@@ -3015,8 +3282,22 @@
     "sent": {
       "findMore": "Find more events",
       "text": "The organizer will approve or reject it.",
+      "textSubstitute": "Once the organizer approves it, you are a substitute.",
       "title": "Your request is sent",
       "withdraw": "Withdraw request"
+    },
+    "substitute": {
+      "description": "You are a substitute. When a seat frees up and you are first in line, it is yours and we will let you know.",
+      "leave": {
+        "action": "Stop being a substitute",
+        "confirm": "Stop being a substitute",
+        "done": "You are no longer a substitute",
+        "failed": "That did not work. Please try again.",
+        "keep": "Stay a substitute",
+        "text": "You lose your place in line. If you sign up again, you go to the end.",
+        "title": "Stop being a substitute?"
+      },
+      "position": "You are number {{position}} in line."
     },
     "withdraw": {
       "confirm": "Withdraw request",
@@ -3147,11 +3428,17 @@
     },
     "back": "Back to settings",
     "benefits": {
-      "channels": "The invitation comes by e-mail and to the bell.",
-      "partners": "Unlimited swiping in Find a partner.",
-      "people": "You reach up to 50 people nearby who have the same activity among their favourites.",
-      "promotions": "You can promote 3 of your events every month.",
-      "title": "What premium unlocks"
+      "adFree": "The app will be ad-free.",
+      "headStart": "You know about a free seat at a full event 15 minutes before the others.",
+      "look": "6 gold profile covers and a gold badge by your name.",
+      "organizer": "When you run events",
+      "partners": "Find a partner without the daily limit.",
+      "player": "When you are looking for a game",
+      "private": "Private events only for people with your link.",
+      "promotions": "3 promotions a month: the invitation reaches up to 50 people nearby, by e-mail and in the bell.",
+      "repeat": "You repeat a good event with one click.",
+      "statistics": "Statistics of each of your events.",
+      "toppings": "3 toppings a month, so the event comes first in the lists."
     },
     "cancelSheet": {
       "confirm": "Cancel subscription",
@@ -3214,6 +3501,52 @@
       "startFailed": "The payment could not be started. Please try again.",
       "terms": "Paid by card a month in advance; the subscription renews itself. Cancel any time: premium stays until the end of the paid month, and there are no refunds."
     },
+    "offers": {
+      "cover": {
+        "facts": {
+          "badge": "Your photo gets the gold Premium badge.",
+          "choose": "Put a crown, medal, trophy, fireworks, stars or laurel on your profile.",
+          "kept": "If Premium ends, the cover waits for you."
+        },
+        "figure": "6 covers",
+        "returned": "Premium is on. Choose your gold cover.",
+        "text": "for Premium members only",
+        "title": "Gold covers"
+      },
+      "repeat": {
+        "facts": {
+          "change": "You can change anything before you publish.",
+          "date": "You only pick a new date.",
+          "filled": "We fill in the place, time, capacity and description from this event."
+        },
+        "figure": "1 click",
+        "returned": "Premium is on. Pick the date of the new event.",
+        "text": "and the new event is almost ready",
+        "title": "Repeat the event"
+      },
+      "statistics": {
+        "facts": {
+          "days": "The number of views each day.",
+          "private": "Only numbers, never names. Only you see them.",
+          "requests": "How many people asked, got a spot and cancelled."
+        },
+        "figure": "Day by day",
+        "returned": "Premium is on. You will find the statistics by the event description.",
+        "text": "how many people opened your event",
+        "title": "Event statistics"
+      },
+      "watch": {
+        "facts": {
+          "first": "We let you know as soon as a spot frees up. Others hear 15 minutes later.",
+          "near": "If the event starts within 2 hours, everyone hears at once.",
+          "where": "The notification comes to the app and by e-mail."
+        },
+        "figure": "15 minutes sooner",
+        "returned": "Premium is on. You will know about a free spot 15 minutes sooner.",
+        "text": "you know about a free spot than others",
+        "title": "Watching for a free spot"
+      }
+    },
     "outcome": {
       "cancelled": "You cancelled the payment; nothing was charged.",
       "cardCancelled": "You cancelled the card change. You keep paying with the original card.",
@@ -3259,7 +3592,28 @@
       "renewalFailed": "Will not renew"
     },
     "title": "HobbyHub Premium",
-    "validUntil": "Valid until {{date}}"
+    "validUntil": "Valid until {{date}}",
+    "welcome": {
+      "continue": {
+        "cover": "Choose a gold cover",
+        "partner": "Continue in Find a partner",
+        "private": "Continue to the private event",
+        "promote": "Continue to promoting the event",
+        "repeat": "Continue to the new event",
+        "statistics": "Continue to the event statistics",
+        "top": "Continue to topping the event",
+        "watch": "Continue to the event"
+      },
+      "facts": {
+        "headStart": "You know about a free seat 15 minutes sooner",
+        "promotions": "Every month you invite people nearby to 3 of your events",
+        "statistics": "You see the statistics of your events",
+        "toppings": "You move 3 events a month to the top of the lists"
+      },
+      "start": "Start using Premium",
+      "title": "Welcome to HobbyHub Premium",
+      "until": "Membership valid until {{date}}"
+    }
   },
   "profile": {
     "cancel": "Cancel",
@@ -3369,7 +3723,8 @@
       "noBio": "Nothing about you yet.",
       "noBirthYear": "You have not added your year of birth yet",
       "privateHint": "Others do not see this.",
-      "privateTitle": "Only you"
+      "privateTitle": "Only you",
+      "waitingCover": "Your gold cover {{cover}} is waiting for you. It comes back once you <premium>renew Premium</premium>."
     }
   },
   "rating": {

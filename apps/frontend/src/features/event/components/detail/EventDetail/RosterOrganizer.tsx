@@ -2,7 +2,7 @@ import type { ReactNode } from "react"
 import { Link } from "@tanstack/react-router"
 import { Trans, useTranslation } from "react-i18next"
 
-import { PremiumMedal } from "@/components/hobbyhub/premium/PremiumBadge"
+import { NameMedal } from "@/components/hobbyhub/premium/NameMedal"
 
 import type { EventDetail as EventDetailData } from "@/features/event/api/eventSchemas"
 
@@ -47,16 +47,10 @@ export function RosterOrganizer({
           }}
         />
         {/* ADR-0041: no avatar here, so the medal of the badge alone. */}
-        {event.isOrganizerPremium ? (
-          <>
-            {" "}
-            <PremiumMedal
-              size="sm"
-              surface="dark"
-              className="align-middle"
-            />
-          </>
-        ) : null}
+        <NameMedal
+          isPremium={event.isOrganizerPremium}
+          surface="dark"
+        />
       </p>
       {event.group ? (
         <p className="typo-small text-signal-soft">

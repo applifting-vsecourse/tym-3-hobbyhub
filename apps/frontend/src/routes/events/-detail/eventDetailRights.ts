@@ -130,12 +130,17 @@ export type EventPremiumRights = {
   canOfferTopping: boolean
   /** What premium did for the event, instead of the badge everyone else sees. */
   isCareBandShown: boolean
+  /** The statistics, or their offer; only once it is known which of the two. */
+  hasStatistics: boolean
+  /** Host an event that is over again, or the offer of it. */
+  hasRepeat: boolean
 }
 
 /**
  * The premium tools, from the rights and the main organizer's subscription,
- * which is asked for only for them. Undefined while it is not known: nothing
- * is offered, so a member never sees the offer flash by.
+ * which may be loaded for anyone signed in (the ads ask for it too). Undefined
+ * while it is not known: nothing is offered, so a member never sees the offer
+ * flash by.
  */
 export function eventPremiumRights(
   event: EventForRights | undefined,
@@ -156,13 +161,25 @@ export function eventPremiumRights(
       canOfferPromotion &&
       organizerActions.isShown &&
       (teaserHiddenUntil == null || teaserHiddenUntil <= now),
-    canTop: isToppable && hasPremium,
+    canTop: isMainOrganizer && isToppable && hasPremium,
     canOfferTopping: isMainOrganizer && isToppable && isPremiumMissing,
     isCareBandShown:
       isMainOrganizer &&
       event !== undefined &&
       !isHidden &&
       (event.isTopped || (event.isPromoted && hasPremium)),
+    hasStatistics: isMainOrganizer && subscription !== undefined,
+    // One that took place: a cancelled or hidden event is not a model for the
+    // next one. Nor a group-only one: a new event cannot be that, so its place
+    // would come out in public.
+    hasRepeat:
+      isMainOrganizer &&
+      subscription !== undefined &&
+      event !== undefined &&
+      !isHidden &&
+      event.visibility !== "GROUP_ONLY" &&
+      (event.status === "PUBLISHED" || event.status === "FINISHED") &&
+      event.endAt <= now,
   }
 }
 

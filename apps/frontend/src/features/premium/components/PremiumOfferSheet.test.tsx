@@ -78,6 +78,7 @@ describe("PremiumOfferSheet", () => {
 
     expect(screen.getByText("Jen pro zvané")).toBeInTheDocument()
     expect(screen.getByText("Akce nebude v seznamu.")).toBeInTheDocument()
+    expect(screen.getByText("Aplikace bude bez reklam.")).toBeInTheDocument()
     expect(
       await screen.findByRole("button", { name: /Předplatit za 99\sKč měsíčně/ }),
     ).toBeInTheDocument()
@@ -104,7 +105,7 @@ describe("PremiumOfferSheet", () => {
 
     await waitFor(() => expect(goTo).toHaveBeenCalledWith("http://gateway.test/pay"))
     expect(onLeave).toHaveBeenCalledTimes(1)
-    expect(settlePremiumReturn("SUCCEEDED")).toBe("/")
+    expect(settlePremiumReturn("SUCCEEDED")?.path).toBe("/")
     expect(peekPremiumReturn("/", "private")).toMatchObject({ draft: { title: "Volejbal" } })
   })
 

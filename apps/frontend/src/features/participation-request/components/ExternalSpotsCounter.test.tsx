@@ -3,6 +3,7 @@ import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
+import { participationRequestKeys } from "@/features/participation-request/api/participationRequestKeys"
 import { ExternalSpotsRefusedError } from "@/features/participation-request/api/updateExternalSpots"
 import { ExternalSpotsCounter } from "@/features/participation-request/components/ExternalSpotsCounter"
 import type { ManagedEventOverview } from "@/features/participation-request/lib/requestDecision"
@@ -25,6 +26,8 @@ const anEvent = (overrides: Partial<ManagedEventOverview> = {}): ManagedEventOve
   startAt: new Date(2030, 0, 1, 19, 0),
   endAt: new Date(2030, 0, 1, 20, 30),
   approvalMode: "MANUAL",
+  allowsSubstitutes: false,
+  maxSubstitutes: null,
   taken: 7,
   min: 8,
   max: 10,
@@ -45,11 +48,12 @@ const renderCounter = (
     event?: ManagedEventOverview
     isLocked?: boolean
     onChange?: () => Promise<unknown>
+    client?: QueryClient
   } = {},
 ) =>
   render(
     <QueryClientProvider
-      client={new QueryClient({ defaultOptions: { mutations: { retry: false } } })}
+      client={props.client ?? new QueryClient({ defaultOptions: { mutations: { retry: false } } })}
     >
       <ExternalSpotsCounter
         event={props.event ?? anEvent()}
@@ -76,6 +80,23 @@ describe("ExternalSpotsCounter", () => {
     )
     expect(updateExternalSpots).toHaveBeenCalledTimes(1)
     await waitFor(() => expect(onChange).toHaveBeenCalled())
+  })
+
+  // Fewer seats outside the app move the substitutes up on the server.
+  it("reads the lists of people again after a save", async () => {
+    updateExternalSpots.mockResolvedValue(undefined)
+    const client = new QueryClient()
+    const keys = (["APPROVED", "WAITLISTED"] as const).map((status) =>
+      participationRequestKeys.participants("e1", status),
+    )
+    for (const key of keys) client.setQueryData(key, { pages: [], pageParams: [] })
+    renderCounter({ client })
+
+    await userEvent.click(screen.getByRole("button", { name: "Místa mimo aplikaci: méně" }))
+
+    await waitFor(() =>
+      expect(keys.map((key) => client.getQueryState(key)?.isInvalidated)).toEqual([true, true]),
+    )
   })
 
   it("never offers more than the approved participants leave free", () => {

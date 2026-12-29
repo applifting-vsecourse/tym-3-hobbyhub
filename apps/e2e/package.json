@@ -1,0 +1,35 @@
+{
+  "name": "e2e",
+  "version": "0.1.0",
+  "description": "HobbyHub end-to-end tests (Playwright)",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "playwright test",
+    "test:ui": "playwright test --ui",
+    "report": "playwright show-report",
+    "browsers:install": "playwright install chromium firefox webkit",
+    "type-check": "tsc --noEmit",
+    "lint:check": "eslint .",
+    "format:check": "prettier \"**/*.{ts,mjs,json}\" --check",
+    "format:write": "prettier \"**/*.{ts,mjs,json}\" --write"
+  },
+  "devDependencies": {
+    "@eslint/js": "catalog:lint",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.13.3",
+    "@types/pg": "^8.23.1",
+    "eslint": "catalog:lint",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-playwright": "^2.12.3",
+    "pg": "^8.23.1",
+    "prettier": "catalog:",
+    "typescript": "catalog:",
+    "typescript-eslint": "catalog:lint",
+    "zod": "catalog:"
+  }
+}
