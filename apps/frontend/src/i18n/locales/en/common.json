@@ -979,6 +979,36 @@
     },
     "willReach": "people will be invited to your event"
   },
+  "eventStatistics": {
+    "approved_few": "got a spot",
+    "approved_one": "got a spot",
+    "approved_other": "got a spot",
+    "byDay": "Views by day",
+    "cancelled_few": "cancelled",
+    "cancelled_one": "cancelled",
+    "cancelled_other": "cancelled",
+    "dayViews_few": "{{date}}: {{count}} views",
+    "dayViews_one": "{{date}}: {{count}} view",
+    "dayViews_other": "{{date}}: {{count}} views",
+    "loadError": "The statistics could not be loaded.",
+    "loading": "Loading the statistics",
+    "locked": {
+      "approved": "got a spot",
+      "requested": "asked to join",
+      "text": "How many people opened the event, how many asked to join and how many got a spot.",
+      "unlock": "Unlock the statistics",
+      "views": "views"
+    },
+    "noViews": "Nobody else has opened the event yet.",
+    "onlyYou": "Only for you",
+    "requested_few": "asked to join",
+    "requested_one": "asked to join",
+    "requested_other": "asked to join",
+    "title": "Event statistics",
+    "viewsSince_few": "views since {{date}}",
+    "viewsSince_one": "view since {{date}}",
+    "viewsSince_other": "views since {{date}}"
+  },
   "eventTopping": {
     "done": "The event is topped.",
     "facts": {
@@ -1479,6 +1509,15 @@
       "open": "Make the event private",
       "text": "only people with the invite link see it",
       "title": "Private event"
+    },
+    "repeat": {
+      "action": "Repeat the event",
+      "blank": "Start with an empty form",
+      "loadError": "The past event could not be loaded. Please try again.",
+      "note": "{{time}} like last time. We filled in the rest after {{title}}.",
+      "otherDay": "Another day",
+      "text": "You start a new event with the same place, time and capacity.",
+      "title": "When will you repeat it?"
     },
     "share": {
       "button": "Share to chat",
@@ -2068,7 +2107,8 @@
       "system": "System",
       "toggle": "Toggle theme"
     },
-    "userMenu": "User menu"
+    "userMenu": "User menu",
+    "userMenuPremium": "User menu, you have HobbyHub Premium"
   },
   "hobbyhub": {
     "activities": {
@@ -2360,6 +2400,19 @@
     "profileCover": {
       "auto": "Based on my first sport",
       "change": "Change cover",
+      "gold": {
+        "locked": "With Premium",
+        "names": {
+          "premium-hvezdy": "Stars",
+          "premium-koruna": "Crown",
+          "premium-medaile": "Medal",
+          "premium-ohnostroj": "Fireworks",
+          "premium-pohar": "Trophy",
+          "premium-vavrin": "Laurel"
+        },
+        "title": "Gold covers",
+        "unlock": "Unlock the gold covers"
+      },
       "label": "Cover picture",
       "names": {
         "badminton": "Badminton",
@@ -2460,6 +2513,11 @@
     }
   },
   "interest": {
+    "headStart": {
+      "minutes": "{{count}} min",
+      "text": "before we tell the others",
+      "title": "A spot has opened up and you have a head start"
+    },
     "removeError": "The event could not be removed from the list. Please try again.",
     "removed": "Removed from the list",
     "save": "Interested",
@@ -2471,6 +2529,8 @@
       "nowFree": "A spot has freed up in the meantime. You can join right away.",
       "offText": "The event is full. Turn on watching and we will let you know as soon as a spot frees up.",
       "onText": "As soon as a spot frees up, we will let you know. The spot is not held for you: whoever joins first gets it.",
+      "premiumMore": "Learn more",
+      "premiumNote": "With Premium you hear about a free spot 15 minutes earlier.",
       "start": "Watch for a free spot",
       "startError": "Watching could not be turned on. Please try again.",
       "stopError": "Watching could not be turned off. Please try again."
@@ -2826,6 +2886,7 @@
         }
       },
       "SPOT_AVAILABLE": "A spot freed up at {{title}}",
+      "SPOT_AVAILABLE_FIRST": "A spot has opened up at {{title}}. You are the first to know. We will tell the others at {{time}}.",
       "other": "News about {{title}}"
     },
     "title": "Notifications",
@@ -3240,11 +3301,16 @@
     },
     "back": "Back to settings",
     "benefits": {
-      "channels": "The invitation comes by e-mail and to the bell.",
-      "partners": "Unlimited swiping in Find a partner.",
-      "people": "You reach up to 50 people nearby who have the same activity among their favourites.",
-      "promotions": "You can promote 3 of your events every month.",
-      "title": "What premium unlocks"
+      "headStart": "You know about a free seat at a full event 15 minutes before the others.",
+      "look": "6 gold profile covers and a gold badge by your name.",
+      "organizer": "When you run events",
+      "partners": "Find a partner without the daily limit.",
+      "player": "When you are looking for a game",
+      "private": "Private events only for people with your link.",
+      "promotions": "3 promotions a month: the invitation reaches up to 50 people nearby, by e-mail and in the bell.",
+      "repeat": "You repeat a good event with one click.",
+      "statistics": "Statistics of each of your events.",
+      "toppings": "3 toppings a month, so the event comes first in the lists."
     },
     "cancelSheet": {
       "confirm": "Cancel subscription",
@@ -3307,6 +3373,52 @@
       "startFailed": "The payment could not be started. Please try again.",
       "terms": "Paid by card a month in advance; the subscription renews itself. Cancel any time: premium stays until the end of the paid month, and there are no refunds."
     },
+    "offers": {
+      "cover": {
+        "facts": {
+          "badge": "Your photo gets the gold Premium badge.",
+          "choose": "Put a crown, medal, trophy, fireworks, stars or laurel on your profile.",
+          "kept": "If Premium ends, the cover waits for you."
+        },
+        "figure": "6 covers",
+        "returned": "Premium is on. Choose your gold cover.",
+        "text": "for Premium members only",
+        "title": "Gold covers"
+      },
+      "repeat": {
+        "facts": {
+          "change": "You can change anything before you publish.",
+          "date": "You only pick a new date.",
+          "filled": "We fill in the place, time, capacity and description from this event."
+        },
+        "figure": "1 click",
+        "returned": "Premium is on. Pick the date of the new event.",
+        "text": "and the new event is almost ready",
+        "title": "Repeat the event"
+      },
+      "statistics": {
+        "facts": {
+          "days": "The number of views each day.",
+          "private": "Only numbers, never names. Only you see them.",
+          "requests": "How many people asked, got a spot and cancelled."
+        },
+        "figure": "Day by day",
+        "returned": "Premium is on. You will find the statistics by the event description.",
+        "text": "how many people opened your event",
+        "title": "Event statistics"
+      },
+      "watch": {
+        "facts": {
+          "first": "We let you know as soon as a spot frees up. Others hear 15 minutes later.",
+          "near": "If the event starts within 2 hours, everyone hears at once.",
+          "where": "The notification comes to the app and by e-mail."
+        },
+        "figure": "15 minutes sooner",
+        "returned": "Premium is on. You will know about a free spot 15 minutes sooner.",
+        "text": "you know about a free spot than others",
+        "title": "Watching for a free spot"
+      }
+    },
     "outcome": {
       "cancelled": "You cancelled the payment; nothing was charged.",
       "cardCancelled": "You cancelled the card change. You keep paying with the original card.",
@@ -3352,7 +3464,28 @@
       "renewalFailed": "Will not renew"
     },
     "title": "HobbyHub Premium",
-    "validUntil": "Valid until {{date}}"
+    "validUntil": "Valid until {{date}}",
+    "welcome": {
+      "continue": {
+        "cover": "Choose a gold cover",
+        "partner": "Continue in Find a partner",
+        "private": "Continue to the private event",
+        "promote": "Continue to promoting the event",
+        "repeat": "Continue to the new event",
+        "statistics": "Continue to the event statistics",
+        "top": "Continue to topping the event",
+        "watch": "Continue to the event"
+      },
+      "facts": {
+        "headStart": "You know about a free seat 15 minutes sooner",
+        "promotions": "Every month you invite people nearby to 3 of your events",
+        "statistics": "You see the statistics of your events",
+        "toppings": "You move 3 events a month to the top of the lists"
+      },
+      "start": "Start using Premium",
+      "title": "Welcome to HobbyHub Premium",
+      "until": "Membership valid until {{date}}"
+    }
   },
   "profile": {
     "cancel": "Cancel",
@@ -3462,7 +3595,8 @@
       "noBio": "Nothing about you yet.",
       "noBirthYear": "You have not added your year of birth yet",
       "privateHint": "Others do not see this.",
-      "privateTitle": "Only you"
+      "privateTitle": "Only you",
+      "waitingCover": "Your gold cover {{cover}} is waiting for you. It comes back once you <premium>renew Premium</premium>."
     }
   },
   "rating": {

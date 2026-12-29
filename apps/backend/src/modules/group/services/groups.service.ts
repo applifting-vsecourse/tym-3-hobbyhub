@@ -33,6 +33,7 @@ import {
 import { Identity } from '@/shared/auth/domain/identity';
 import { emailNotVerifiedException } from '@/shared/auth/errors/email-not-verified.exception';
 import { apiError } from '@/shared/http/api-error';
+import { PremiumStatus } from '@/shared/premium/premium-status';
 import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
 import {
   HttpException,
@@ -61,6 +62,7 @@ export class GroupsService {
     private readonly activitiesService: ActivitiesService,
     private readonly friendshipService: FriendshipService,
     private readonly blocks: UserBlockVisibility,
+    private readonly premium: PremiumStatus,
   ) {}
 
   async createGroup(user: Identity, data: CreateGroupData): Promise<Group> {
@@ -229,14 +231,16 @@ export class GroupsService {
       groupId,
       await this.blocks.hiddenFor(user.id),
     );
-    // Each with the asker's relation to them.
-    const relations = await this.friendshipService.relationsWith(
-      user.id,
-      members.map((member) => member.userId),
-    );
+    // Each with the asker's relation to them, and the premium badge (ADR-0041).
+    const memberIds = members.map((member) => member.userId);
+    const [relations, premium] = await Promise.all([
+      this.friendshipService.relationsWith(user.id, memberIds),
+      this.premium.premiumAmong(memberIds),
+    ]);
     return members.map((member) => ({
       ...member,
       relation: relations.get(member.userId) ?? 'none',
+      isPremium: premium.has(member.userId),
     }));
   }
 

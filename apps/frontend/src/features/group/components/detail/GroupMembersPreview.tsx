@@ -1,9 +1,10 @@
 import { Link } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 
+import { PremiumAvatar } from "@/components/hobbyhub/premium/PremiumAvatar"
 import { ActivityAvatar } from "@/components/hobbyhub/profile/ActivityAvatar"
 
-import type { GroupMember } from "@/features/group/api/membershipRequestSchemas"
+import type { GroupMemberListItem } from "@/features/group/api/membershipRequestSchemas"
 import { memberAvatar } from "@/features/group/lib/memberAvatar"
 
 // The wireframe shows seven faces, then "+7".
@@ -11,7 +12,7 @@ const SHOWN_MEMBERS = 7
 
 type GroupMembersPreviewProps = {
   groupId: string
-  members: GroupMember[]
+  members: GroupMemberListItem[]
 }
 
 /**
@@ -43,11 +44,16 @@ export function GroupMembersPreview({ groupId, members }: GroupMembersPreviewPro
         </h2>
         <span className="flex flex-wrap items-center gap-2">
           {shown.map((member) => (
-            <ActivityAvatar
+            <PremiumAvatar
               key={member.userId}
-              avatar={memberAvatar(member.userId)}
-              size="md"
-            />
+              isPremium={member.isPremium ?? false}
+              size="sm"
+            >
+              <ActivityAvatar
+                avatar={memberAvatar(member.userId)}
+                size="md"
+              />
+            </PremiumAvatar>
           ))}
           {rest > 0 ? (
             <span className="typo-label text-muted-foreground">

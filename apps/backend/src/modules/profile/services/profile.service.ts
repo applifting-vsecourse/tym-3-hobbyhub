@@ -44,6 +44,8 @@ import {
   normalizedOrThrow,
   PHOTO_MAX_SIDE_PX,
 } from '@/shared/image/normalize-image';
+import { isPremiumCover, shownCover } from '@/shared/premium/premium-cover';
+import { premiumRequiredException } from '@/shared/premium/premium-required.exception';
 import { PremiumStatus } from '@/shared/premium/premium-status';
 import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
 import { HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
@@ -78,10 +80,12 @@ export class ProfileService {
     userId: string,
     now: Date,
   ): Promise<Profile> {
-    const [onboarding, ratings] = await Promise.all([
+    const [onboarding, ratings, isPremium] = await Promise.all([
       this.onboardingService.getOnboardingOf(userId),
       this.ratingsService.getUserScores(userId),
+      this.premium.isPremium(userId, now),
     ]);
+    const cover = shownCover(row.profileCover, isPremium);
     return {
       name: row.name,
       nicknameChangeableFrom: nicknameChangeableFrom(
@@ -91,7 +95,8 @@ export class ProfileService {
       joinedAt: row.createdAt,
       bio: row.bio,
       image: row.image,
-      cover: row.profileCover,
+      cover,
+      waitingCover: cover === row.profileCover ? null : row.profileCover,
       gender: row.gender,
       birthYear: row.birthYear,
       interests: onboarding.interests,
@@ -142,7 +147,7 @@ export class ProfileService {
       name: row.name,
       bio: row.bio,
       image: row.image,
-      cover: row.profileCover,
+      cover: shownCover(row.profileCover, isPremium),
       interests,
       relation,
       // Someone opening their own public profile sees it as others do.
@@ -200,6 +205,11 @@ export class ProfileService {
       const violations = coverViolations(data.cover);
       if (violations.length > 0)
         throw apiError(HttpStatus.BAD_REQUEST, violations);
+      if (
+        isPremiumCover(data.cover) &&
+        !(await this.premium.isPremium(user.id, now))
+      )
+        throw premiumRequiredException('choosing a premium cover');
     }
     // What is stored is what the server decoded and wrote itself.
     const image = data.image

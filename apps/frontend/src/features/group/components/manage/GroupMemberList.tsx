@@ -4,6 +4,7 @@ import { Ellipsis } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 
+import { PremiumAvatar } from "@/components/hobbyhub/premium/PremiumAvatar"
 import { ActivityAvatar } from "@/components/hobbyhub/profile/ActivityAvatar"
 import { Button } from "@/components/ui/button"
 import {
@@ -90,10 +91,15 @@ export function GroupMemberList({
                 params={{ userId: member.userId }}
                 className="group/member flex min-w-0 flex-1 items-center gap-3 rounded-md focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none"
               >
-                <ActivityAvatar
-                  avatar={memberAvatar(member.userId)}
-                  size="md"
-                />
+                <PremiumAvatar
+                  isPremium={member.isPremium ?? false}
+                  size="sm"
+                >
+                  <ActivityAvatar
+                    avatar={memberAvatar(member.userId)}
+                    size="md"
+                  />
+                </PremiumAvatar>
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate typo-title text-foreground underline-offset-4 group-hover/member:underline">
                     {member.name}

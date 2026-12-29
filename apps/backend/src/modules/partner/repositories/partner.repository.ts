@@ -16,6 +16,9 @@ import { Injectable } from '@nestjs/common';
 
 type Tx = Prisma.TransactionClient;
 
+/** A card as stored, before the premium badge is added. */
+export type StoredPartnerCard = Omit<PartnerCard, 'isPremium'>;
+
 /** The searcher's own row, as far as the feature needs it. */
 export type PartnerUserRow = {
   partnerSearchEnabledAt: Date | null;
@@ -181,7 +184,7 @@ export class PartnerRepository {
   async loadCards(
     viewerId: string,
     candidates: CandidateRow[],
-  ): Promise<PartnerCard[]> {
+  ): Promise<StoredPartnerCard[]> {
     if (candidates.length === 0) return [];
     const ids = candidates.map((candidate) => candidate.id);
     const [users, mine, theirs, myGroups] = await Promise.all([

@@ -124,6 +124,18 @@ export const valuesOfEvent = (event: Event): EventFormValues => {
   }
 }
 
+/**
+ * A new event after one that is over: everything but the day, which the
+ * organizer picks. Always at a place, the only kind a new event can have.
+ */
+export const valuesOfRepeated = (event: Event): EventFormValues => ({
+  ...valuesOfEvent(event),
+  startDate: "",
+  venueType: "PLACE",
+  // The server takes no other photo; the preview must not promise one.
+  imageUrl: event.imageUrl !== null && isSendableEventPhoto(event.imageUrl) ? event.imageUrl : null,
+})
+
 // An address that was typed, or finished by hand after a street was picked, has no
 // position yet: it is looked up when the event is sent, so it gets onto the map too.
 /** Whether the position in the form belongs to the address in it. */

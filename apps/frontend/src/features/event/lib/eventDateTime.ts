@@ -44,6 +44,21 @@ export function formatEventDate(date: Date, locale: string) {
   }).format(date)
 }
 
+/**
+ * The next `count` days an event could take place again on the same weekday
+ * and at the same time as `startAt`, as the native date input holds them. By
+ * calendar days, so the time stays put when the clocks change.
+ */
+export function nextSameWeekdays(startAt: Date, now: Date, count: number): string[] {
+  const next = new Date(startAt)
+  const days: string[] = []
+  while (days.length < count) {
+    next.setDate(next.getDate() + 7)
+    if (next > now) days.push(splitDateTime(next).date)
+  }
+  return days
+}
+
 const isSameDay = (a: Date, b: Date) =>
   a.getFullYear() === b.getFullYear() &&
   a.getMonth() === b.getMonth() &&

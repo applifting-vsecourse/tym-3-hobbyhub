@@ -6,6 +6,9 @@ import {
   COVERS,
   coverSrc,
   defaultCoverId,
+  isPremiumCoverId,
+  PREMIUM_COVER_IDS,
+  PREMIUM_COVERS,
 } from "@/components/hobbyhub/profile/profileCovers"
 
 describe("profile covers", () => {
@@ -24,6 +27,16 @@ describe("profile covers", () => {
     expect(coverSrc("sachy", "florbal")).toBe(COVERS.sachy)
     expect(coverSrc(null, "florbal")).toBe(COVERS.florbal)
     expect(coverSrc("gone", "florbal")).toBe(COVERS.florbal)
+  })
+
+  it("shows a gold cover, but never offers it among the others", () => {
+    expect(PREMIUM_COVER_IDS).toHaveLength(6)
+    for (const id of PREMIUM_COVER_IDS) {
+      expect(coverSrc(id, "florbal")).toBe(PREMIUM_COVERS[id])
+      expect(COVER_IDS).not.toContain(id)
+      expect(isPremiumCoverId(id)).toBe(true)
+    }
+    expect(isPremiumCoverId("sachy")).toBe(false)
   })
 
   it("shows the person's own picture as it is", () => {

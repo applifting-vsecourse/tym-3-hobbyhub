@@ -460,6 +460,7 @@ export const mapPrismaEventToListItem = (
   minParticipants: event.minParticipants,
   maxParticipants: event.maxParticipants,
   takenCount: event._count.participations + event.externalOccupiedSpots,
+  organizerId: event.organizerId,
   organizerName: event.organizer.name,
   // A private or cancelled group has no public page to link to.
   group:

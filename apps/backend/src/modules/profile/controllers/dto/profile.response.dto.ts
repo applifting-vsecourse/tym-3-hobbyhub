@@ -47,6 +47,14 @@ export class ProfileResponseDto {
   })
   cover!: string | null;
 
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description:
+      'Private: id of the premium cover hidden until premium is renewed, null = none',
+  })
+  waitingCover!: string | null;
+
   @ApiProperty({ enum: GENDERS, nullable: true, description: 'Private' })
   gender!: (typeof GENDERS)[number] | null;
 
@@ -91,6 +99,7 @@ export class ProfileResponseDto {
       bio: profile.bio,
       image: profile.image,
       cover: profile.cover,
+      waitingCover: profile.waitingCover,
       gender: profile.gender,
       birthYear: profile.birthYear,
       interests: profile.interests.map((interest) => ({

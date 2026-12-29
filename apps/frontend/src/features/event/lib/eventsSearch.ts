@@ -70,8 +70,14 @@ export const eventsSearchSchema = z.object({
   to: day,
 })
 
-/** The address of the new event form: the day chosen on the way to it. */
-export const newEventSearchSchema = z.object({ date: day })
+/**
+ * The address of the new event form: the day chosen on the way to it, or the
+ * past event it is to be filled in after.
+ */
+export const newEventSearchSchema = z.object({
+  date: day,
+  repeat: z.string().min(1).optional().catch(undefined),
+})
 
 /**
  * The address of the public list: the filters "Moje akce" shares, and the

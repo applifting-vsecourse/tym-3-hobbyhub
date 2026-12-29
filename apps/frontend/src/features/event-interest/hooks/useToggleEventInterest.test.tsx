@@ -44,6 +44,7 @@ describe("useToggleEventInterest", () => {
       violations: [],
       isWatching: false,
       watchViolations: [],
+      headStartUntil: null,
     })
 
     act(() => result.current.mutate(true))
@@ -52,7 +53,13 @@ describe("useToggleEventInterest", () => {
       expect(queryClient.getQueryData<EventInterestState>(key)?.isSaved).toBe(true),
     )
     expect(saveEventInterest).toHaveBeenCalledWith("e1")
-    answer({ isSaved: true, violations: [], isWatching: false, watchViolations: [] })
+    answer({
+      isSaved: true,
+      violations: [],
+      isWatching: false,
+      watchViolations: [],
+      headStartUntil: null,
+    })
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
   })
 
@@ -63,6 +70,7 @@ describe("useToggleEventInterest", () => {
       violations: [],
       isWatching: false,
       watchViolations: [],
+      headStartUntil: null,
     })
 
     act(() => result.current.mutate(true))
@@ -79,6 +87,7 @@ describe("useToggleEventInterest", () => {
       violations: [],
       isWatching: false,
       watchViolations: [],
+      headStartUntil: null,
     })
 
     act(() => result.current.mutate(false))
@@ -101,6 +110,7 @@ describe("useToggleEventInterest", () => {
       violations: [],
       isWatching: true,
       watchViolations: [],
+      headStartUntil: null,
     })
 
     act(() => result.current.mutate(false))

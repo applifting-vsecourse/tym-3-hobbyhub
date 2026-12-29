@@ -443,6 +443,20 @@ describe('notificationEmailOf', () => {
     expect(JSON.stringify(content)).not.toContain(EVENT_TITLE);
   });
 
+  it('tells someone with a head start when the others hear, in Prague time', () => {
+    const content = notificationEmailOf(
+      aNotification({
+        type: 'SPOT_AVAILABLE',
+        actor: null,
+        payload: { othersToldAt: '2030-01-01T17:45:00.000Z' },
+      }),
+    );
+
+    expect(content?.body).toBe(
+      'Víš to jako první, ostatním dáme vědět v 18:45. Místo ti nedržíme: dostane ho, kdo se přihlásí první. Přihlásit se můžeš v detailu akce.',
+    );
+  });
+
   it('has no e-mail for a type nothing creates yet', () => {
     expect(
       notificationEmailOf(aNotification({ type: 'CONFIRMATION_PROMPT' })),

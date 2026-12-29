@@ -104,6 +104,7 @@ describe('ProfileResponseDto', () => {
       bio: null,
       image: null,
       cover: null,
+      waitingCover: null,
       gender: 'FEMALE',
       birthYear: 1990,
       interests: [],

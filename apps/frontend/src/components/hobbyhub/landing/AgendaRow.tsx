@@ -9,8 +9,8 @@ import { PromotedMark } from "@/components/hobbyhub/premium/PromotedMark"
 type AgendaRowProps = {
   time: string
   title: string
-  /** Place, level and organizer; only where there is room for it. */
-  details: string
+  /** Place, level and organizer with their premium medal; only where there is room for it. */
+  details: ReactNode
   /** Who is still missing, e.g. "Chybí 3 do počtu". */
   seats: ReactNode
   activity?: string
