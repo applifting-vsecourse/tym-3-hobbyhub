@@ -954,6 +954,16 @@ describe("EventForm on a desktop", () => {
     expect(screen.getByText("Napište pár vět o akci")).toBeInTheDocument()
     expect(onSubmit).not.toHaveBeenCalled()
   })
+
+  it("says why publishing failed at the button, not above the long form", async () => {
+    const message = "Akci se nepodařilo zveřejnit. Zkuste to prosím znovu."
+    await renderForm({ errorMessage: message })
+
+    const beside = within(screen.getByRole("complementary"))
+    expect(beside.getByRole("alert")).toHaveTextContent(message)
+    expect(beside.getByRole("button", { name: "Zveřejnit akci" })).toBeEnabled()
+    expect(screen.getAllByRole("alert")).toHaveLength(1)
+  })
 })
 
 const EXISTING: Event = {

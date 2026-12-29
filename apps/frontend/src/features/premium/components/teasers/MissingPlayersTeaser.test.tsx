@@ -33,11 +33,7 @@ const server = () => {
       const path = new URL(request.url).pathname
       requests.push(`${request.method} ${path.replace(/^.*\/subscription/, "/subscription")}`)
       return Promise.resolve(
-        json(
-          path.endsWith("/teaser/dismiss")
-            ? { ...FREE, teaserHiddenUntil: IN_A_WEEK }
-            : FREE,
-        ),
+        json(path.endsWith("/teaser/dismiss") ? { ...FREE, teaserHiddenUntil: IN_A_WEEK } : FREE),
       )
     }),
   )
