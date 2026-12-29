@@ -1,12 +1,14 @@
-import type { ComponentProps } from "react"
+import { useState, type ComponentProps } from "react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { Heart } from "lucide-react"
+import { useForm } from "react-hook-form"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
+import { AppForm } from "@/components/form/AppForm"
 import { goTo } from "@/lib/redirect"
-import { renderWithRouter } from "@/test/renderWithRouter"
+import { AWAY_PATH, renderWithRouter } from "@/test/renderWithRouter"
 
 import { PremiumOfferSheet } from "@/features/premium/components/offers/PremiumOfferSheet"
 import { peekPremiumReturn, settlePremiumReturn } from "@/features/premium/lib/premiumReturn"
@@ -62,6 +64,55 @@ const renderSheet = (props: Partial<ComponentProps<typeof PremiumOfferSheet>> = 
       />
     </QueryClientProvider>,
   )
+
+/** A form with the offer beside it, as on the page of a new event. */
+function FormWithOffer() {
+  const form = useForm({ defaultValues: { title: "" } })
+  const [isOfferOpen, setIsOfferOpen] = useState(false)
+  return (
+    <AppForm
+      form={form}
+      onSubmit={() => undefined}
+    >
+      <input
+        aria-label="Název"
+        {...form.register("title")}
+      />
+      <button
+        type="button"
+        onClick={() => setIsOfferOpen(true)}
+      >
+        Nabídka
+      </button>
+      <PremiumOfferSheet
+        isOpen={isOfferOpen}
+        onOpenChange={setIsOfferOpen}
+        feature="events"
+        title="Máte vypsané"
+        figure="3 akce ze 3"
+        text="Další vytvoříte s Premium."
+        getDraft={() => form.getValues()}
+        onLeave={() => form.reset(form.getValues())}
+      />
+    </AppForm>
+  )
+}
+
+const renderFormWithOffer = async () => {
+  const page = await renderWithRouter(
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+    >
+      <FormWithOffer />
+    </QueryClientProvider>,
+  )
+  await userEvent.type(screen.getByLabelText("Název"), "Volejbal")
+  await userEvent.click(screen.getByRole("button", { name: "Nabídka" }))
+  return page
+}
+
+const subscribe = async () =>
+  userEvent.click(await screen.findByRole("button", { name: /Předplatit za 99\sKč/ }))
 
 beforeEach(() => {
   vi.mocked(goTo).mockReset()
@@ -131,11 +182,36 @@ describe("PremiumOfferSheet", () => {
   it("says so when the payment cannot start", async () => {
     const user = userEvent.setup()
     server(() => json(500, {}))
-    await renderSheet()
+    const onLeave = vi.fn()
+    await renderSheet({ onLeave })
 
     await user.click(await screen.findByRole("button", { name: /Předplatit za 99\sKč/ }))
 
     expect(await screen.findByText(/Platbu se nepodařilo zahájit/)).toBeInTheDocument()
     expect(goTo).not.toHaveBeenCalled()
+    expect(onLeave).not.toHaveBeenCalled()
+  })
+
+  it("keeps the form asking about unsaved changes when the payment cannot start", async () => {
+    server(() => json(500, {}))
+    const { navigateAway, router } = await renderFormWithOffer()
+    await subscribe()
+    await screen.findByText(/Platbu se nepodařilo zahájit/)
+
+    navigateAway()
+
+    expect(await screen.findByRole("dialog", { name: "Opustit stránku?" })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe("/")
+  })
+
+  it("lets the form go without asking by the time it leaves for the payment", async () => {
+    server(() => json(201, { redirectUrl: "http://gateway.test/pay" }))
+    const { navigateAway, router } = await renderFormWithOffer()
+    vi.mocked(goTo).mockImplementation(navigateAway)
+
+    await subscribe()
+
+    await waitFor(() => expect(router.state.location.pathname).toBe(AWAY_PATH))
+    expect(screen.queryByRole("dialog", { name: "Opustit stránku?" })).not.toBeInTheDocument()
   })
 })

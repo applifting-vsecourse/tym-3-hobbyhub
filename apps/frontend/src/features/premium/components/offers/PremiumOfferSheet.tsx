@@ -35,7 +35,10 @@ type PremiumOfferSheetProps = {
   children?: ReactNode
   /** What was typed on the page, given back when the user comes back. */
   getDraft?: () => unknown
-  /** Right before leaving for the gateway, e.g. to stop a form asking about unsaved changes. */
+  /**
+   * Right before leaving for the gateway, once the payment is ready, e.g. to stop
+   * a form asking about unsaved changes.
+   */
   onLeave?: () => void
   /**
    * The button to the payment says what it brings ("Hlídat obě s Premium") and
@@ -75,16 +78,17 @@ export function PremiumOfferSheet({
   const { t, i18n } = useTranslation()
   const returnPath = useLocation({ select: (location) => location.href })
   const subscription = useSubscription({ isEnabled: isOpen })
-  const checkout = useStartCheckout()
+  // Only once the payment is ready: when it cannot start the person stays, and
+  // a form on the page must go on asking before what they typed is lost.
+  const checkout = useStartCheckout({
+    onLeave: () => {
+      rememberPremiumReturn({ path: returnPath, feature, draft: getDraft?.() })
+      onLeave?.()
+    },
+  })
   const price = subscription
     ? formatMoney(subscription.price.amount, subscription.price.currency, i18n.resolvedLanguage)
     : null
-
-  const subscribe = () => {
-    rememberPremiumReturn({ path: returnPath, feature, draft: getDraft?.() })
-    onLeave?.()
-    checkout.mutate()
-  }
 
   const changeOpen = (isNextOpen: boolean) => {
     // Also on closing: someone who stayed because of unsaved changes gets
@@ -99,7 +103,7 @@ export function PremiumOfferSheet({
     type: "button",
     className: "w-full",
     disabled: isLeaving,
-    onClick: subscribe,
+    onClick: () => checkout.mutate(),
   } as const
   const spinner = isLeaving ? <Loader2 className="size-4 animate-spin" /> : null
 
