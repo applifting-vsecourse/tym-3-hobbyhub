@@ -1777,6 +1777,7 @@
   "geo": {
     "address": {
       "error": "Adresy se nepodařilo načíst. Zkuste to prosím znovu.",
+      "list": "Nalezené adresy",
       "loading": "Hledáme adresy…",
       "minLength_few": "Napište aspoň {{count}} znaky adresy",
       "minLength_one": "Napište aspoň {{count}} znak adresy",
@@ -2347,6 +2348,7 @@
       "chosenCount_other": "{{count}} vybraných",
       "description": "Vyberte kategorii a v ní aktivitu, nebo aktivitu vyhledejte.",
       "done": "Hotovo",
+      "list": "Aktivity",
       "noMatch": "Žádná aktivita neodpovídá",
       "search": "Hledat aktivitu…",
       "selectAll": "Vybrat všechny ({{total}})",

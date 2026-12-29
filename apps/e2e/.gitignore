@@ -1,0 +1,4 @@
+# The app built for the run, the HTML report, traces and screenshots
+/.app
+/playwright-report
+/test-results
