@@ -18,7 +18,10 @@ export type JoinRequestActionProps = {
   onRequest: () => void
 }
 
-/** The free seat's button for a signed-in person: ask to join, or why not. */
+/**
+ * The free seat's button for a signed-in person: ask to join, or why not. The
+ * reason takes its colour from the surface around it, which may be dark.
+ */
 export function JoinRequestAction({ label, state, isLoading, onRequest }: JoinRequestActionProps) {
   const { t } = useTranslation()
   const reasonId = useId()
@@ -39,7 +42,7 @@ export function JoinRequestAction({ label, state, isLoading, onRequest }: JoinRe
         </Button>
         <p
           id={reasonId}
-          className="text-center typo-small text-accent-foreground"
+          className="text-center typo-small"
         >
           {t(`participationRequests.refused.${refusal}`)}
           {/* The block is the person's own, and so is the way back. */}

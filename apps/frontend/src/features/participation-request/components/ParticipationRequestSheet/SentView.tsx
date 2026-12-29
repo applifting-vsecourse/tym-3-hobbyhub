@@ -17,7 +17,7 @@ export function SentView({
 }: {
   event: RequestedEvent
   text: string
-  status: "pending" | "approved"
+  status: "pending" | "approved" | "substitute"
   /** The ad for gear under the event, when the person sees ads. */
   gearPrompt?: ReactNode
 }) {

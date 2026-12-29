@@ -5,17 +5,18 @@ import { toast } from "sonner"
 
 import { JoinRequestCard } from "@/components/hobbyhub/cards/JoinRequestCard"
 import { Loader } from "@/components/hobbyhub/Loader"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 
 import { DecisionRefusedError } from "@/features/participation-request/api/decideRequest"
 import type { PendingRequest } from "@/features/participation-request/api/participationRequestSchemas"
 import { pendingRequestsQueryOptions } from "@/features/participation-request/api/pendingRequestsQueryOptions"
 import { DecideRequestSheet } from "@/features/participation-request/components/DecideRequestSheet"
+import { LoadError } from "@/features/participation-request/components/PendingRequests/LoadError"
 import {
   useApproveRequest,
   useRejectRequest,
 } from "@/features/participation-request/hooks/useDecideRequest"
+import { useTakesSubstitute } from "@/features/participation-request/hooks/useTakesSubstitute"
 import {
   approvalOutcome,
   decisionLockOf,
@@ -50,7 +51,8 @@ export function PendingRequests({ event, onChange, now = new Date() }: PendingRe
 
   const lock = decisionLockOf(event, now)
   const capacity = { taken: event.taken, min: event.min, max: event.max }
-  const outcome = approvalOutcome(t, capacity)
+  const isTakingSubstitutes = useTakesSubstitute(event)
+  const outcome = approvalOutcome(t, capacity, isTakingSubstitutes)
   const refusalMessage = (error: unknown, fallback: string) =>
     error instanceof DecisionRefusedError ? decisionRefusalMessage(t, error.violations) : fallback
 
@@ -88,20 +90,7 @@ export function PendingRequests({ event, onChange, now = new Date() }: PendingRe
       </div>
     )
   } else if (requestsQuery.isError && items.length === 0) {
-    content = (
-      <Alert variant="destructive">
-        <AlertTitle>{t("participationRequests.manage.loadError")}</AlertTitle>
-        <AlertDescription className="flex justify-end">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => void requestsQuery.refetch()}
-          >
-            {t("participationRequests.manage.retry")}
-          </Button>
-        </AlertDescription>
-      </Alert>
-    )
+    content = <LoadError onRetry={() => void requestsQuery.refetch()} />
   } else if (items.length === 0) {
     content = (
       <p className="typo-body text-muted-foreground">
@@ -134,7 +123,7 @@ export function PendingRequests({ event, onChange, now = new Date() }: PendingRe
                   ? {}
                   : {
                       outcome,
-                      isApproveDisabled: isFull(capacity),
+                      isApproveDisabled: isFull(capacity) && !isTakingSubstitutes,
                       onApprove: () => openDecide(request, "approve"),
                       onReject: () => openDecide(request, "reject"),
                     })}
@@ -144,18 +133,7 @@ export function PendingRequests({ event, onChange, now = new Date() }: PendingRe
         </ul>
         {requestsQuery.isFetchNextPageError ? (
           // A later page failed: keep what is loaded and retry just that page.
-          <Alert variant="destructive">
-            <AlertTitle>{t("participationRequests.manage.loadError")}</AlertTitle>
-            <AlertDescription className="flex justify-end">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => void requestsQuery.fetchNextPage()}
-              >
-                {t("participationRequests.manage.retry")}
-              </Button>
-            </AlertDescription>
-          </Alert>
+          <LoadError onRetry={() => void requestsQuery.fetchNextPage()} />
         ) : requestsQuery.hasNextPage ? (
           <Button
             variant="outline"

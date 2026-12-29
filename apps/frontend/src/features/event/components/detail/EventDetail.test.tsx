@@ -36,6 +36,9 @@ const event = (overrides: Partial<EventDetailData> = {}): EventDetailData => ({
   contributionNote: null,
   status: "PUBLISHED",
   approvalMode: "MANUAL",
+  allowsSubstitutes: false,
+  maxSubstitutes: null,
+  substituteCount: 0,
   organizerId: "u1",
   organizerName: "Jana Nováková",
   cancellationReason: null,
@@ -483,6 +486,33 @@ describe("EventDetail", () => {
 
     expect(screen.getByText(badge)).toBeInTheDocument()
     expect(screen.getByText(text)).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Obsadit místo" })).not.toBeInTheDocument()
+  })
+
+  // ADR-0051: a full event that takes substitutes offers the line instead.
+  it("offers to become a substitute on a full event", async () => {
+    await renderDetail({
+      takenCount: 10,
+      approvalMode: "AUTOMATIC",
+      allowsSubstitutes: true,
+      maxSubstitutes: 3,
+      substituteCount: 2,
+    })
+
+    expect(screen.getByText("10 z 10 míst · 2 náhradníci")).toBeInTheDocument()
+    expect(screen.getByText(/^Akce je plná\. Přihlas se jako náhradník/)).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Obsadit místo" })).toBeInTheDocument()
+  })
+
+  it("offers no line of substitutes once it is as long as allowed", async () => {
+    await renderDetail({
+      takenCount: 10,
+      allowsSubstitutes: true,
+      maxSubstitutes: 2,
+      substituteCount: 2,
+    })
+
+    expect(screen.queryByText(/náhradník\. Uvolněné|Požádej o účast: když/)).not.toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Obsadit místo" })).not.toBeInTheDocument()
   })
 

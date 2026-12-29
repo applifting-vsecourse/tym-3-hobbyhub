@@ -4,15 +4,14 @@ import { useTranslation } from "react-i18next"
 import { ROUTES } from "@/app/routes"
 import { Button } from "@/components/ui/button"
 
-import type { EventDetail } from "@/features/event/api/eventSchemas"
 import {
   JoinRequestAction,
   type JoinRequestActionProps,
 } from "@/features/participation-request/components/JoinRequestAction"
 
 type EventJoinActionProps = {
-  /** Undefined while the event loads. */
-  readonly approvalMode: EventDetail["approvalMode"] | undefined
+  /** What asking does on this event (`joinLabelKey`). */
+  readonly label: string
   readonly isSignedIn: boolean
   /** A visitor is not told to sign up before the session is known. */
   readonly isSessionPending: boolean
@@ -23,9 +22,12 @@ type EventJoinActionProps = {
   readonly onRequest: () => void
 }
 
-/** The way to a seat: a request for someone signed in, the sign-up for a visitor. */
+/**
+ * The way to a seat: a request for someone signed in, the sign-up for a visitor.
+ * Its text takes the colour of the surface around it, which may be dark.
+ */
 export function EventJoinAction({
-  approvalMode,
+  label,
   isSignedIn,
   isSessionPending,
   request,
@@ -34,11 +36,6 @@ export function EventJoinAction({
   onRequest,
 }: EventJoinActionProps) {
   const { t } = useTranslation()
-  // Asking is not taking: with manual approval the seat comes only once the
-  // organizer says yes; with automatic approval the server takes it at once.
-  const label = t(
-    approvalMode === "AUTOMATIC" ? "events.detail.join" : "events.detail.requestToJoin",
-  )
 
   if (isSignedIn) {
     return (
@@ -61,7 +58,7 @@ export function EventJoinAction({
           {label}
         </Link>
       </Button>
-      <p className="text-center typo-small text-accent-foreground">
+      <p className="text-center typo-small">
         {t("events.detail.hasAccount")}{" "}
         <Link
           to={ROUTES.login}
