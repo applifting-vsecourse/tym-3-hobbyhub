@@ -4,14 +4,14 @@ import { useTranslation } from "react-i18next"
 import { ROUTES } from "@/app/routes"
 import { Button } from "@/components/ui/button"
 
-type DoneFooterProps = {
-  /** The quiet second way: withdraw the request, or close. */
+type SentFooterProps = {
+  /** The quiet second button: withdraw the request, or just close. */
   label: string
   onClick: () => void
 }
 
-/** Under a sent request or a taken place: more events, or the quiet way. */
-export function DoneFooter({ label, onClick }: DoneFooterProps) {
+/** The way on after sending: look for more events, or the quiet second button. */
+export function SentFooter({ label, onClick }: SentFooterProps) {
   const { t } = useTranslation()
 
   return (

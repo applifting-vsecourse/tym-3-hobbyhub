@@ -9,8 +9,14 @@ describe("PremiumBenefits", () => {
 
     const [players, organizers] = screen.getAllByRole("region")
     if (!players || !organizers) throw new Error("two groups expected")
-    expect(within(players).getAllByRole("listitem")).toHaveLength(3)
+    expect(within(players).getAllByRole("listitem")).toHaveLength(4)
     expect(within(organizers).getAllByRole("listitem")).toHaveLength(5)
     expect(within(players).getByText(/15 minut/)).toBeInTheDocument()
+  })
+
+  it("says the app has no ads with premium", () => {
+    render(<PremiumBenefits />)
+
+    expect(screen.getByText("Aplikace bude bez reklam.")).toBeInTheDocument()
   })
 })

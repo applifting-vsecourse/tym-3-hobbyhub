@@ -15,8 +15,8 @@ import {
   isSeatSheetStep,
   type SeatSheetStep,
 } from "@/features/participation-request/components/CancelParticipationSheet"
-import { DoneFooter } from "@/features/participation-request/components/ParticipationRequestSheet/DoneFooter"
 import { RequestForm } from "@/features/participation-request/components/ParticipationRequestSheet/RequestForm"
+import { SentFooter } from "@/features/participation-request/components/ParticipationRequestSheet/SentFooter"
 import { SentView } from "@/features/participation-request/components/ParticipationRequestSheet/SentView"
 import type { RequestedEvent } from "@/features/participation-request/components/RequestedEventRow"
 import { useRequestToJoin } from "@/features/participation-request/hooks/useRequestToJoin"
@@ -51,6 +51,8 @@ type ParticipationRequestSheetProps = {
   onChange?: () => Promise<unknown>
   /** After the request was withdrawn or the seat given back. */
   onLeft?: () => void
+  /** The ad for gear, shown once the request is sent or the seat taken. */
+  gearPrompt?: ReactNode
 }
 
 /**
@@ -71,6 +73,7 @@ export function ParticipationRequestSheet({
   onStepChange,
   onChange,
   onLeft,
+  gearPrompt,
 }: ParticipationRequestSheetProps) {
   const { t } = useTranslation()
   const formId = useId()
@@ -164,10 +167,11 @@ export function ParticipationRequestSheet({
           event={event}
           text={t(`participationRequests.sent.text${as}`)}
           status="pending"
+          gearPrompt={gearPrompt}
         />
       ),
       footer: (
-        <DoneFooter
+        <SentFooter
           label={t("participationRequests.sent.withdraw")}
           onClick={() => onStepChange("withdraw")}
         />
@@ -180,10 +184,11 @@ export function ParticipationRequestSheet({
           event={event}
           text={t(`participationRequests.joined.text${joinedAs}`)}
           status={hasJoinedAsSubstitute ? "substitute" : "approved"}
+          gearPrompt={gearPrompt}
         />
       ),
       footer: (
-        <DoneFooter
+        <SentFooter
           label={t("participationRequests.joined.close")}
           onClick={close}
         />

@@ -1,5 +1,6 @@
 import { useId } from "react"
 import {
+  Ban,
   ChartColumn,
   CopyPlus,
   HeartHandshake,
@@ -30,6 +31,7 @@ export function PremiumBenefits() {
         { icon: Timer, text: t("premium.benefits.headStart") },
         { icon: HeartHandshake, text: t("premium.benefits.partners") },
         { icon: Image, text: t("premium.benefits.look") },
+        { icon: Ban, text: t("premium.benefits.adFree") },
       ],
     },
     {
