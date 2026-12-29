@@ -134,8 +134,9 @@ export type EventPremiumRights = {
 
 /**
  * The premium tools, from the rights and the main organizer's subscription,
- * which is asked for only for them. Undefined while it is not known: nothing
- * is offered, so a member never sees the offer flash by.
+ * which may be loaded for anyone signed in (the ads ask for it too). Undefined
+ * while it is not known: nothing is offered, so a member never sees the offer
+ * flash by.
  */
 export function eventPremiumRights(
   event: EventForRights | undefined,
@@ -156,7 +157,7 @@ export function eventPremiumRights(
       canOfferPromotion &&
       organizerActions.isShown &&
       (teaserHiddenUntil == null || teaserHiddenUntil <= now),
-    canTop: isToppable && hasPremium,
+    canTop: isMainOrganizer && isToppable && hasPremium,
     canOfferTopping: isMainOrganizer && isToppable && isPremiumMissing,
     isCareBandShown:
       isMainOrganizer &&
