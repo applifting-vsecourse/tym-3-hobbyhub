@@ -24,14 +24,14 @@ describe('FreeSpotNoticesService', () => {
 
   it('passes on every notice that is due', async () => {
     const { repository, events, service } = setup();
-    repository.takeDue.mockResolvedValue([
-      notice,
-      { eventId: 'e2', skippedUserIds: [] },
-    ]);
+    repository.takeNextDue
+      .mockResolvedValueOnce(notice)
+      .mockResolvedValueOnce({ eventId: 'e2', skippedUserIds: [] })
+      .mockResolvedValue(null);
 
     await service.tick(now);
 
-    expect(repository.takeDue).toHaveBeenCalledWith(now);
+    expect(repository.takeNextDue).toHaveBeenCalledWith(now);
     expect(events.notifyWaitingWatchers.mock.calls).toEqual([
       [notice, now],
       [{ eventId: 'e2', skippedUserIds: [] }, now],
@@ -43,9 +43,10 @@ describe('FreeSpotNoticesService', () => {
     const logged = jest
       .spyOn(Logger.prototype, 'error')
       .mockImplementation(() => undefined);
-    repository.takeDue
+    repository.takeNextDue
       .mockRejectedValueOnce(new Error('down'))
-      .mockResolvedValueOnce([notice]);
+      .mockResolvedValueOnce(notice)
+      .mockResolvedValue(null);
 
     await service.tick(now);
     await service.tick(now);

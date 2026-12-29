@@ -1630,6 +1630,7 @@
       "requests": "Zatím tu nic není. Žádosti o přátelství, které vám lidé pošlou, uvidíte tady."
     },
     "list": {
+      "actionsLabel": "Možnosti přítele: {{name}}",
       "count_few": "{{count}} přátelé",
       "count_one": "{{count}} přítel",
       "count_other": "{{count}} přátel",

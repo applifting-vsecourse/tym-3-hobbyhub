@@ -23,6 +23,10 @@ export type WaitingFreeSpotNotice = {
  * Splits the watchers into those who hear now and those who wait. Everyone
  * hears now when the start is near, and when nobody watching has premium:
  * a head start of nobody would only hold the news back.
+ *
+ * `laterAt` is the end of the head start, null when there is none. It does not
+ * depend on whether anyone waits: a head start without an end would tell its
+ * holder that nobody without premium watches the event.
  */
 export const freeSpotAudience = ({
   watcherIds,
@@ -34,16 +38,14 @@ export const freeSpotAudience = ({
   premiumIds: ReadonlySet<string>;
   startAt: Date;
   now: Date;
-}): { first: string[]; later: string[]; laterAt: Date } => {
-  const laterAt = new Date(now.getTime() + FREE_SPOT_HEAD_START_MS);
+}): { first: string[]; laterAt: Date | null } => {
   const first = watcherIds.filter((id) => premiumIds.has(id));
   const isNear = startAt.getTime() - now.getTime() <= FREE_SPOT_ALL_AT_ONCE_MS;
   if (isNear || first.length === 0) {
-    return { first: [...watcherIds], later: [], laterAt };
+    return { first: [...watcherIds], laterAt: null };
   }
   return {
     first,
-    later: watcherIds.filter((id) => !premiumIds.has(id)),
-    laterAt,
+    laterAt: new Date(now.getTime() + FREE_SPOT_HEAD_START_MS),
   };
 };

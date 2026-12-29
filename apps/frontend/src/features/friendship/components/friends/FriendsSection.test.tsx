@@ -160,8 +160,9 @@ describe("FriendsSection", () => {
     expect(within(list).getByRole("link", { name: "Libor" })).toHaveAttribute("href", "/profile/f1")
     expect(within(list).getByText(/Přátelé od 14\. 11\. 2026/)).toBeInTheDocument()
     expect(
-      within(list).getByRole("button", { name: "Odebrat z přátel: Libor" }),
+      within(list).getByRole("button", { name: "Možnosti přítele: Libor" }),
     ).toBeInTheDocument()
+    expect(within(list).queryByRole("button", { name: /Odebrat z přátel/ })).toBeNull()
     expect(get).toHaveBeenCalledWith("friends", { searchParams: { sort: "name_asc" } })
     const chips = within(screen.getByRole("navigation", { name: "Řazení přátel" })).getAllByRole(
       "link",

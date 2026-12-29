@@ -337,11 +337,19 @@ export class SubscriptionRepository {
 
   /** Active subscriptions whose period ends by `until`, for the renewal job. */
   async findRenewalCandidates(until: Date): Promise<RenewalCandidate[]> {
-    const rows = await this.prisma.subscription.findMany({
-      where: { status: 'ACTIVE', currentPeriodEnd: { lte: until } },
-      select: { ...subscriptionSelect, user: { select: { status: true } } },
-      orderBy: { currentPeriodEnd: 'asc' },
-    });
+    // Prisma reads the subscriptions and their users in two queries. Both need
+    // one snapshot: an account deleted in between would leave a row without its
+    // user and fail the whole round. A callback, because an array with a single
+    // query runs without the isolation level.
+    const rows = await this.prisma.$transaction(
+      (tx) =>
+        tx.subscription.findMany({
+          where: { status: 'ACTIVE', currentPeriodEnd: { lte: until } },
+          select: { ...subscriptionSelect, user: { select: { status: true } } },
+          orderBy: { currentPeriodEnd: 'asc' },
+        }),
+      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
+    );
     return rows.map(({ user, ...subscription }) => ({
       ...subscription,
       userStatus: user.status,

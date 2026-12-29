@@ -1,12 +1,16 @@
 import type { ConfettiPiece } from "@/lib/confetti"
 
-/** `colors` are pairs: the front of the paper and its back in the shade. */
-export type ConfettiColors = readonly (readonly [front: string, back: string])[]
+export type ConfettiColors = {
+  /** Pairs: the front of the paper and its back in the shade. */
+  papers: readonly (readonly [front: string, back: string])[]
+  /** What a paper flashes with as it faces the light. */
+  glint: string
+}
 
 const FALLBACK = ["currentcolor", "currentcolor"] as const
 
-const colorsOf = (piece: ConfettiPiece, colors: ConfettiColors) =>
-  colors[piece.color % colors.length] ?? FALLBACK
+const colorsOf = (piece: ConfettiPiece, { papers }: ConfettiColors) =>
+  papers[piece.color % papers.length] ?? FALLBACK
 
 function drawPaper(
   context: CanvasRenderingContext2D,
@@ -34,7 +38,7 @@ function drawPaper(
   // The moment it faces the light it glints.
   if (side > 0.86) {
     context.globalAlpha = (side - 0.86) * 4.5
-    context.fillStyle = "#fff"
+    context.fillStyle = colors.glint
     context.fill()
   }
   context.restore()

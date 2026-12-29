@@ -46,18 +46,24 @@ export class EventStatisticsRepository {
     }));
   }
 
-  async getSeatCounts(eventId: string): Promise<EventSeatCounts> {
+  // Without `hiddenUserIds`: a block cancels a seat too, and a number the
+  // participants page does not account for would tell the organizer about it.
+  async getSeatCounts(
+    eventId: string,
+    hiddenUserIds: string[],
+  ): Promise<EventSeatCounts> {
+    const where = { eventId, userId: { notIn: hiddenUserIds } };
     const [requesters, approved, cancelled] = await Promise.all([
       // Someone who asked twice is one person.
       this.prisma.participationRequest.groupBy({
         by: ['userId'],
-        where: { eventId },
+        where,
       }),
       this.prisma.participation.count({
-        where: { eventId, status: { in: GOT_SEAT_STATUSES } },
+        where: { ...where, status: { in: GOT_SEAT_STATUSES } },
       }),
       this.prisma.participation.count({
-        where: { eventId, status: ParticipationStatus.CANCELLED },
+        where: { ...where, status: ParticipationStatus.CANCELLED },
       }),
     ]);
     return { requested: requesters.length, approved, cancelled };

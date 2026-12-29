@@ -71,11 +71,6 @@ const changedBody = (changes: EventChange[]): string => {
 type Draft = Omit<NotificationEmailContent, 'subject' | 'critical'>;
 
 // The e-mails are in Czech and the events are read in Prague time.
-const timeFormat = new Intl.DateTimeFormat('cs-CZ', {
-  hour: 'numeric',
-  minute: '2-digit',
-  timeZone: 'Europe/Prague',
-});
 const startFormat = new Intl.DateTimeFormat('cs-CZ', {
   weekday: 'long',
   day: 'numeric',
@@ -239,19 +234,12 @@ const eventDraft = (
       };
     // To the people watching the full event. No title and no count of
     // seats; whether one is still free is behind the button.
+    // Nothing about the head start either: a forwarded e-mail would tell who
+    // has premium. The bell and the detail say it.
     case 'SPOT_AVAILABLE':
       return {
         heading: 'Na akci, kterou hlídáš, se uvolnilo místo',
-        body: [
-          // The head start of premium; an e-mail that comes late still says
-          // when it ends.
-          payload.othersToldAt
-            ? `Víš to jako první, ostatním dáme vědět v ${timeFormat.format(new Date(payload.othersToldAt))}.`
-            : null,
-          'Místo ti nedržíme: dostane ho, kdo se přihlásí první. Přihlásit se můžeš v detailu akce.',
-        ]
-          .filter((sentence) => sentence !== null)
-          .join(' '),
+        body: 'Místo ti nedržíme: dostane ho, kdo se přihlásí první. Přihlásit se můžeš v detailu akce.',
         buttonLabel: 'Zobrazit akci',
         path: eventPath,
       };
