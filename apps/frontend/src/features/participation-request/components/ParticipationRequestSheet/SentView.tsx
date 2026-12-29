@@ -1,3 +1,5 @@
+import type { ReactNode } from "react"
+
 import { RosterSeats } from "@/components/hobbyhub/seats/RosterSeats"
 import { StatusBadge } from "@/components/hobbyhub/StatusBadge"
 
@@ -11,10 +13,13 @@ export function SentView({
   event,
   text,
   status,
+  gearPrompt,
 }: {
   event: RequestedEvent
   text: string
   status: "pending" | "approved"
+  /** The ad for gear under the event, when the person sees ads. */
+  gearPrompt?: ReactNode
 }) {
   return (
     <div className="flex flex-col items-center gap-4 pb-1 text-center">
@@ -33,6 +38,7 @@ export function SentView({
         </div>
         <RequestedEventRow event={event} />
       </div>
+      {gearPrompt}
     </div>
   )
 }
