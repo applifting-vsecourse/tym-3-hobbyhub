@@ -1,8 +1,14 @@
 #!/usr/bin/env bash
 # Tells the team how the E2E run over `main` went (.github/workflows/e2e.yml).
 # The first failure opens an issue, the next ones comment on it, and the first
-# green run closes it.
+# green run closes it. A run somebody cancelled says nothing about `main`, so it
+# changes nothing.
 set -euo pipefail
+
+if [[ "$RESULT" != "success" && "$RESULT" != "failure" ]]; then
+  echo "Result '$RESULT': nothing to tell."
+  exit 0
+fi
 
 LABEL="E2E selhání"
 
@@ -21,11 +27,17 @@ else
   report="HTML report nevznikl, běh spadl dřív"
 fi
 
-body="E2E testy nad \`main\` neprošly (výsledek: \`$RESULT\`).
+if [[ -n "${TRACES_URL:-}" ]]; then
+  traces="[Playwright Trace a snímky]($TRACES_URL) ke stažení, trace otevře \`pnpm e2e exec playwright show-trace <trace.zip>\`"
+else
+  traces="Playwright Trace nevznikl"
+fi
+
+body="E2E testy nad \`main\` neprošly.
 
 - [Běh a jeho log]($RUN_URL)
 - $report
-- Playwright Trace: artefakt \`e2e-traces\` u běhu, otevře se přes \`pnpm e2e exec playwright show-trace <trace.zip>\`
+- $traces
 - Commit: $COMMIT"
 
 if [[ -n "$open_issue" ]]; then

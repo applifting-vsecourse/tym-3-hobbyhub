@@ -9,6 +9,8 @@ export default defineConfig({
   forbidOnly: isCI,
   // A test that passes only sometimes is a failure to look into, not to repeat.
   retries: 0,
+  // Below the limit of the step in e2e.yml, so a stuck run still leaves a report.
+  globalTimeout: isCI ? 15 * 60_000 : 0,
   // The mock gateway alone lets its "bank" think for 2.5 s.
   expect: { timeout: 10_000 },
   reporter: [['list'], ['html', { open: isCI ? 'never' : 'on-failure' }]],
