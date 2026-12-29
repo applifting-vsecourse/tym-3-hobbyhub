@@ -90,8 +90,8 @@ type EventDetailProps = {
    */
   isPromotedBadgeShown?: boolean
   /**
-   * What premium has to say about the event (it is missing players, the person
-   * watches another one), under the roster card, never inside it: no card in a card.
+   * What premium has to say about the event (it is missing players), under the
+   * roster card, never inside it: no card in a card.
    */
   premiumTeaser?: ReactNode
   /** The way to the composition of the participants, for whoever has it locked. */
@@ -140,7 +140,9 @@ export function EventDetail({
     // On a large screen the photo and the roster share the right
     // column, one under the other and equally wide; the description keeps its
     // line length on the left. On a phone the photo still opens the page.
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-x-8 lg:gap-y-8 xl:grid-cols-[minmax(0,1fr)_26rem] xl:gap-x-12">
+    // The second row takes what is left, or a tall right column would push the
+    // description away from the time and the place.
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_1fr] lg:gap-x-8 lg:gap-y-8 xl:grid-cols-[minmax(0,1fr)_26rem] xl:gap-x-12">
       <header className="flex flex-col gap-4 lg:col-start-1 lg:row-start-1">
         <div className="flex flex-col gap-2">
           <EventHeading

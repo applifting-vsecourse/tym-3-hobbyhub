@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next"
 
 import type { EventDetail as EventDetailData } from "@/features/event/api/eventSchemas"
-import type { EventState } from "@/features/event/lib/eventDetailFacts"
+import { takesSubstitutes, type EventState } from "@/features/event/lib/eventDetailFacts"
 
 type EventStateNotesProps = {
   readonly event: EventDetailData
@@ -12,6 +12,8 @@ type EventStateNotesProps = {
 /** Why the event is hidden, what its state means and why it was cancelled. */
 export function EventStateNotes({ event, state, isHidden }: EventStateNotesProps) {
   const { t } = useTranslation()
+  // For everyone who sees the event, so it says neither "ty" nor "vy".
+  const stateKey = state === "full" && takesSubstitutes(event) ? "fullSubstitutes" : state
 
   return (
     <>
@@ -21,8 +23,8 @@ export function EventStateNotes({ event, state, isHidden }: EventStateNotesProps
           {t("events.detail.hidden.text", { reason: event.hiddenReason })}
         </p>
       ) : null}
-      {state !== "open" ? (
-        <p className="typo-body text-foreground">{t(`events.detail.state.${state}Text`)}</p>
+      {stateKey !== "open" ? (
+        <p className="typo-body text-foreground">{t(`events.detail.state.${stateKey}Text`)}</p>
       ) : null}
       {state === "cancelled" && event.cancellationReason ? (
         <p className="typo-body text-muted-foreground">

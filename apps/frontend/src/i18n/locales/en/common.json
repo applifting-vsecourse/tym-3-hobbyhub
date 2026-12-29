@@ -1188,6 +1188,7 @@
         "finished": "Finished",
         "finishedText": "This event is over, you cannot ask to join.",
         "full": "Full",
+        "fullSubstitutesText": "This event is full, you can only join as a substitute now.",
         "fullText": "This event is full, you cannot ask to join.",
         "notHeld": "Not held",
         "notHeldText": "This event did not take place, you cannot ask to join.",
@@ -3706,14 +3707,20 @@
     "hideOffers": "Hide for a week",
     "limits": {
       "events": {
-        "facts": {
-          "kept": "The event you're writing won't get lost, you'll come back to it after paying.",
-          "unlimited": "Any number of events."
-        },
-        "figure": "{{limit}} of {{limit}}",
+        "figureOver_few": "{{count}} events",
+        "figureOver_one": "{{count}} event",
+        "figureOver_other": "{{count}} events",
+        "figure_few": "{{count}} events of {{count}}",
+        "figure_one": "{{count}} event of {{count}}",
+        "figure_other": "{{count}} events of {{count}}",
+        "kept": "The event you're writing won't get lost, you'll come back to it after paying.",
+        "publish": "{{when}} · publish it with Premium",
         "returned": "Premium is active. You can publish the event now.",
-        "text": "That's how many upcoming events you can have without Premium.",
-        "title": "More events with Premium"
+        "text": "Create another one with Premium.",
+        "textOver": "Without Premium you can have {{limit}} at most. Create another one with Premium.",
+        "title_few": "You already have",
+        "title_one": "You already have",
+        "title_other": "You already have"
       },
       "groups": {
         "facts": {
@@ -3730,17 +3737,29 @@
         "title_one": "You own the group {{name}}",
         "title_other": "You own {{count}} groups"
       },
+      "more_few": "and {{count}} more events",
+      "more_one": "and {{count}} more event",
+      "more_other": "and {{count}} more events",
       "notNow": "Not now",
       "unlimited": "No limits",
       "watch": {
+        "facts": {
+          "first": "You know about a free seat 15 minutes before the others."
+        },
+        "figure_few": "{{count}} events",
+        "figure_one": "{{count}} event of {{count}}",
+        "figure_other": "{{count}} events",
+        "now": "Watching now",
+        "returned": "Premium is active. You can now watch as many events as you like.",
         "showList": "Show watched events",
         "swap": "Watch this one instead",
-        "text": "Without Premium you can only watch one event. You can swap it for this one.",
-        "textMany": "Without Premium you can only watch one event. Stop watching the others first.",
-        "title_few": "You already watch {{count}} events",
-        "title_one": "You already watch {{title}}",
-        "title_other": "You already watch {{count}} events"
-      }
+        "text": "You can watch more with Premium.",
+        "textMany": "Without Premium you can only watch one. You can watch more with Premium.",
+        "title": "You already watch",
+        "watchBoth": "Watch both with Premium",
+        "watchMore": "Watch this one too with Premium"
+      },
+      "when": "{{day}} at {{time}}"
     },
     "loadError": "Your subscription could not be loaded.",
     "loading": "Loading your subscription",
@@ -3868,7 +3887,8 @@
         "repeat": "Continue to the new event",
         "statistics": "Continue to the event statistics",
         "top": "Continue to topping the event",
-        "watch": "Continue to the event"
+        "watch": "Continue to the event",
+        "watchMore": "Continue to watching events"
       },
       "facts": {
         "headStart": "You know about a free seat 15 minutes sooner",

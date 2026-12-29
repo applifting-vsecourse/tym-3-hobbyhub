@@ -544,6 +544,20 @@ describe("EventDetail", () => {
     expect(screen.getByRole("button", { name: "Obsadit místo" })).toBeInTheDocument()
   })
 
+  // The sentence stands right by the button of the substitutes.
+  it("does not say that joining a full event is over while it takes substitutes", async () => {
+    const full = { takenCount: 10, allowsSubstitutes: true, maxSubstitutes: 2 }
+    const text = "Akce je plná, přihlásit se dá už jen jako náhradník."
+    const { unmount } = await renderDetail({ ...full, substituteCount: 1 })
+    expect(screen.getByText(text)).toBeInTheDocument()
+    expect(screen.queryByText(/o účast se nedá žádat/)).not.toBeInTheDocument()
+    unmount()
+
+    await renderDetail({ ...full, substituteCount: 2 })
+    expect(screen.queryByText(text)).not.toBeInTheDocument()
+    expect(screen.getByText("Akce je plná, o účast se nedá žádat.")).toBeInTheDocument()
+  })
+
   it("offers no line of substitutes once it is as long as allowed", async () => {
     await renderDetail({
       takenCount: 10,

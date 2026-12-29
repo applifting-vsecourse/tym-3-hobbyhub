@@ -1196,6 +1196,7 @@
         "finished": "Proběhlo",
         "finishedText": "Akce už proběhla, o účast se nedá žádat.",
         "full": "Naplněno",
+        "fullSubstitutesText": "Akce je plná, přihlásit se dá už jen jako náhradník.",
         "fullText": "Akce je plná, o účast se nedá žádat.",
         "notHeld": "Neuskutečnilo se",
         "notHeldText": "Akce se neuskutečnila, o účast se nedá žádat.",
@@ -3765,14 +3766,20 @@
     "hideOffers": "Skrýt na týden",
     "limits": {
       "events": {
-        "facts": {
-          "kept": "Rozepsaná akce se neztratí, po zaplacení se k ní vrátíte.",
-          "unlimited": "Akce bez omezení počtu."
-        },
-        "figure": "{{limit}} ze {{limit}}",
+        "figureOver_few": "{{count}} akce",
+        "figureOver_one": "{{count}} akci",
+        "figureOver_other": "{{count}} akcí",
+        "figure_few": "{{count}} akce ze {{count}}",
+        "figure_one": "{{count}} akci z {{count}}",
+        "figure_other": "{{count}} akcí z {{count}}",
+        "kept": "Rozepsaná akce se neztratí, po zaplacení se k ní vrátíte.",
+        "publish": "{{when}} · zveřejníte s Premium",
         "returned": "Premium je aktivní. Akci teď můžete zveřejnit.",
-        "text": "Tolik nadcházejících akcí můžete mít bez Premium.",
-        "title": "Další akce s Premium"
+        "text": "Další vytvoříte s Premium.",
+        "textOver": "Bez Premium jich může být najednou nejvýš {{limit}}. Další vytvoříte s Premium.",
+        "title_few": "Máte vypsané",
+        "title_one": "Máte vypsanou",
+        "title_other": "Máte vypsaných"
       },
       "groups": {
         "facts": {
@@ -3789,17 +3796,29 @@
         "title_one": "Vlastníte skupinu {{name}}",
         "title_other": "Vlastníte {{count}} skupin"
       },
+      "more_few": "a další {{count}} akce",
+      "more_one": "a ještě {{count}} akce",
+      "more_other": "a dalších {{count}} akcí",
       "notNow": "Teď ne",
       "unlimited": "Bez omezení",
       "watch": {
+        "facts": {
+          "first": "O volném místě víte o 15 minut dřív než ostatní."
+        },
+        "figure_few": "{{count}} akce",
+        "figure_one": "{{count}} akci z {{count}}",
+        "figure_other": "{{count}} akcí",
+        "now": "Teď hlídáte",
+        "returned": "Premium je aktivní. Můžete hlídat, kolik akcí chcete.",
         "showList": "Zobrazit hlídané akce",
         "swap": "Hlídat radši tuhle",
-        "text": "Bez Premium jde hlídat jen jedna akce. Můžete ji vyměnit za tuhle.",
-        "textMany": "Bez Premium jde hlídat jen jedna akce. Nejdřív přestaňte hlídat ty ostatní.",
-        "title_few": "Hlídáte už {{count}} akce",
-        "title_one": "Hlídáte už {{title}}",
-        "title_other": "Hlídáte už {{count}} akcí"
-      }
+        "text": "Další můžete hlídat s Premium.",
+        "textMany": "Bez Premium jde hlídat jen jedna. Další můžete hlídat s Premium.",
+        "title": "Hlídáte už",
+        "watchBoth": "Hlídat obě s Premium",
+        "watchMore": "Hlídat i tuhle s Premium"
+      },
+      "when": "{{day}} v {{time}}"
     },
     "loadError": "Předplatné se nepodařilo načíst.",
     "loading": "Načítáme předplatné",
@@ -3927,7 +3946,8 @@
         "repeat": "Pokračovat k nové akci",
         "statistics": "Pokračovat ke statistikám akce",
         "top": "Pokračovat k topování akce",
-        "watch": "Pokračovat k akci"
+        "watch": "Pokračovat k akci",
+        "watchMore": "Pokračovat k hlídání akcí"
       },
       "facts": {
         "headStart": "O volném místě víte o 15 minut dřív",
