@@ -36,6 +36,8 @@ const EVENT: Event = {
   venueType: "PLACE",
   isAddressPublic: true,
   approvalMode: "MANUAL",
+  allowsSubstitutes: true,
+  maxSubstitutes: null,
   startAt: new Date(2030, 0, 15, 19, 0),
   endAt: new Date(2030, 0, 15, 20, 30),
   publishedAt: new Date(2030, 0, 1),

@@ -177,6 +177,35 @@ describe('CreateEventDto', () => {
       },
     );
 
+    // ADR-0051
+    it('leaves the substitutes to the defaults when they are left out', async () => {
+      const dto = await validate(validBody);
+      expect(dto.allowsSubstitutes).toBeUndefined();
+      expect(dto.maxSubstitutes).toBeUndefined();
+    });
+
+    it.each([
+      [{ allowsSubstitutes: false }],
+      [{ allowsSubstitutes: true, maxSubstitutes: 1 }],
+      [{ maxSubstitutes: 99 }],
+      [{ maxSubstitutes: null }],
+    ])('takes the substitutes %j', async (substitutes) => {
+      await expect(
+        validate({ ...validBody, ...substitutes }),
+      ).resolves.toMatchObject(substitutes);
+    });
+
+    it.each([
+      [{ allowsSubstitutes: 'ano' }],
+      [{ maxSubstitutes: 0 }],
+      [{ maxSubstitutes: 100 }],
+      [{ maxSubstitutes: 2.5 }],
+    ])('refuses the substitutes %j', async (substitutes) => {
+      await expect(
+        validate({ ...validBody, ...substitutes }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+    });
+
     it('refuses a date that is not a date', async () => {
       await expect(
         validate({ ...validBody, startAt: 'čtvrtek večer' }),

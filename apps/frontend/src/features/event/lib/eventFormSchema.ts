@@ -129,6 +129,14 @@ export const createSchema = (
         addressVisibility: z.enum(ADDRESS_VISIBILITIES),
         visibility: z.enum(NEW_EVENT_VISIBILITIES),
         approvalMode: z.enum(APPROVAL_MODES),
+        // ADR-0051: with a limit only when the organizer sets one.
+        allowsSubstitutes: z.boolean(),
+        hasSubstituteLimit: z.boolean(),
+        maxSubstitutes: z
+          .number()
+          .int()
+          .min(EVENT_LIMITS.substitutesMin)
+          .max(EVENT_LIMITS.substitutesMax),
       })
       // Rules between fields. Each lands on the field the organizer has to change.
       .superRefine((values, ctx) => {

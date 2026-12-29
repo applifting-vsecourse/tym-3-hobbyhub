@@ -451,10 +451,10 @@ describeDb('blocks between two people in the database', () => {
         cancelledAt: now,
         cancellationMessage: null,
       });
-      await expect(seat(coOrganized, participant)).resolves.toMatchObject({
-        status: ParticipationStatus.CANCELLED,
-        waitlistPosition: null,
-      });
+      // A substitute never had a seat to cancel.
+      await expect(
+        prisma.participation.count({ where: { eventId: coOrganized } }),
+      ).resolves.toBe(0);
       // Someone else on the same event, and an event that is over, stay.
       await expect(seat(seated, other)).resolves.toMatchObject({
         status: ParticipationStatus.APPROVED,

@@ -6,22 +6,27 @@ import { JoinRequestCard } from "@/components/hobbyhub/cards/JoinRequestCard"
 import { participantsQueryOptions } from "@/features/participation-request/api/participantsQueryOptions"
 import type { SeatStatus } from "@/features/participation-request/api/participationRequestSchemas"
 import { PagedSection } from "@/features/participation-request/components/PagedSection"
+import { SubstituteMoves } from "@/features/participation-request/components/Participants/SubstituteMoves"
 
 type ParticipantsSectionProps = {
   eventId: string
   status: SeatStatus
   /** Seats outside the app, said under the people who come. */
   externalOccupied: number
+  /** ADR-0051: the organizers order the substitutes until the event starts. */
+  canMoveSubstitutes?: boolean
 }
 
 export function ParticipantsSection({
   eventId,
   status,
   externalOccupied,
+  canMoveSubstitutes = false,
 }: ParticipantsSectionProps) {
   const { t, i18n } = useTranslation()
   const query = useInfiniteQuery(participantsQueryOptions(eventId, status))
   const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium" })
+  const total = query.data?.pages[0]?.total ?? 0
 
   return (
     <PagedSection
@@ -53,7 +58,23 @@ export function ParticipantsSection({
           hasVerifiedEmail={participant.person.hasVerifiedEmail}
           bio={participant.person.bio}
           message={participant.message}
+          actions={
+            canMoveSubstitutes && participant.substitutePosition !== null ? (
+              <SubstituteMoves
+                eventId={eventId}
+                participationId={participant.id}
+                name={participant.person.name}
+                position={participant.substitutePosition}
+                total={total}
+              />
+            ) : undefined
+          }
           note={[
+            participant.substitutePosition === null
+              ? null
+              : t("participationRequests.manage.substitutes.position", {
+                  position: participant.substitutePosition,
+                }),
             t(`participationRequests.manage.participants.${status}.since`, {
               date: date.format(participant.changedAt),
             }),

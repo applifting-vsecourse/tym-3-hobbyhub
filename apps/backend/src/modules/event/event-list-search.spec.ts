@@ -482,6 +482,8 @@ describeDb('public event list search', () => {
         maxParticipants: 4,
         externalOccupiedSpots: 0,
         approvalMode: 'MANUAL',
+        allowsSubstitutes: true,
+        maxSubstitutes: null,
         organizerId: seed.organizerId,
         publishedAt: NOW,
       });

@@ -32,6 +32,7 @@ import { ListPendingRequestsQuery } from './dto/list-pending-requests.query';
 import {
   DecidedRequestPageResponseDto,
   DECISION_RULE_VIOLATIONS,
+  JoinResultResponseDto,
   MyRequestStateResponseDto,
   ParticipationRequestResponseDto,
   PendingRequestPageResponseDto,
@@ -57,9 +58,9 @@ export class ParticipationRequestsController {
   @ApiOperation({ summary: 'Ask to join the event as the signed-in user' })
   @ApiResponse({
     status: 201,
-    type: ParticipationRequestResponseDto,
+    type: JoinResultResponseDto,
     description:
-      'PENDING for the organizer to decide, or APPROVED with the seat taken when the event approves automatically',
+      'PENDING for the organizer to decide, or APPROVED when the event approves automatically, with the seat taken or, on a full event, a place among the substitutes',
   })
   @ApiResponse({
     status: 400,
@@ -72,15 +73,15 @@ export class ParticipationRequestsController {
     @Param('eventId') eventId: string,
     @Body() body: CreateParticipationRequestDto,
     @EventInvite() invite: string | undefined,
-  ): Promise<ParticipationRequestResponseDto> {
-    const request = await this.service.requestToJoin(
+  ): Promise<JoinResultResponseDto> {
+    const result = await this.service.requestToJoin(
       user,
       eventId,
       body.message,
       undefined,
       invite,
     );
-    return ParticipationRequestResponseDto.fromDomain(request);
+    return JoinResultResponseDto.fromJoin(result);
   }
 
   @Get()

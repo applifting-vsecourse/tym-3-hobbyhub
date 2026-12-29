@@ -3,10 +3,10 @@ import { refusalOf } from "@/lib/apiError"
 import { withInvite } from "@/lib/eventInvite"
 
 import {
+  joinResultSchema,
   joinRuleViolationSchema,
-  participationRequestSchema,
+  type JoinResult,
   type JoinRuleViolation,
-  type ParticipationRequest,
   type RequestToJoinInput,
 } from "@/features/participation-request/api/participationRequestSchemas"
 
@@ -22,12 +22,12 @@ export async function requestToJoin({
   eventId,
   message,
   invite,
-}: RequestToJoinInput): Promise<ParticipationRequest> {
+}: RequestToJoinInput): Promise<JoinResult> {
   try {
     const json = await api
       .post(`events/${eventId}/requests`, { json: { message }, ...withInvite(invite) })
       .json()
-    return participationRequestSchema.parse(json)
+    return joinResultSchema.parse(json)
   } catch (error) {
     const violations = refusalOf(error, joinRuleViolationSchema)
     if (violations) throw new JoinRefusedError(violations)
