@@ -6,6 +6,8 @@ on:
   schedule:
     - cron: '17 3 * * *'
   workflow_dispatch:
+  push:
+    branches: [feat/413-e2e-testy]
 
 concurrency:
   group: e2e-${{ github.ref }}
