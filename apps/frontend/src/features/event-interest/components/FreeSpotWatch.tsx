@@ -1,4 +1,4 @@
-import { useId } from "react"
+import { useId, type ReactNode } from "react"
 import { Link } from "@tanstack/react-router"
 import { Bell, BellRing } from "lucide-react"
 import { useTranslation } from "react-i18next"
@@ -11,6 +11,8 @@ type FreeSpotWatchProps =
       /** The signed-in person watches the event for a free seat. */
       isWatching: boolean
       onToggle: () => void
+      /** Under the button: what premium would add, for someone without it. */
+      premiumNote?: ReactNode
     }
   | {
       /** A visitor: the button leads to the sign-in and back to this page. */
@@ -62,6 +64,7 @@ export function FreeSpotWatch(props: FreeSpotWatchProps) {
           {t(isWatching ? "interest.watch.active" : "interest.watch.start")}
         </Button>
       )}
+      {"premiumNote" in props ? props.premiumNote : null}
     </div>
   )
 }

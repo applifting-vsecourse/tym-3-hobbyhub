@@ -389,6 +389,30 @@ describeDb('event schema constraints', () => {
     ).rejects.toThrow('participation_invited_has_offer');
   });
 
+  it('keeps the opens of a day in one row and never at zero', async () => {
+    const day = new Date('2030-01-20T00:00:00Z');
+    await inRolledBackTransaction(async (tx) => {
+      const { data } = await baseEvent(tx);
+      const event = await tx.event.create({ data });
+      await tx.eventDailyViews.create({
+        data: { eventId: event.id, day, views: 1 },
+      });
+      await tx.event.delete({ where: { id: event.id } });
+      expect(
+        await tx.eventDailyViews.count({ where: { eventId: event.id } }),
+      ).toBe(0);
+    });
+    await expect(
+      inRolledBackTransaction(async (tx) => {
+        const { data } = await baseEvent(tx);
+        const event = await tx.event.create({ data });
+        await tx.eventDailyViews.create({
+          data: { eventId: event.id, day, views: 0 },
+        });
+      }),
+    ).rejects.toThrow('event_daily_views_positive');
+  });
+
   it('lets a person join an event only once', async () => {
     await expect(
       inRolledBackTransaction(async (tx) => {

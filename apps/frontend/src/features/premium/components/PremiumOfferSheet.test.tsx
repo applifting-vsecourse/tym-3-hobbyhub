@@ -105,7 +105,7 @@ describe("PremiumOfferSheet", () => {
 
     await waitFor(() => expect(goTo).toHaveBeenCalledWith("http://gateway.test/pay"))
     expect(onLeave).toHaveBeenCalledTimes(1)
-    expect(settlePremiumReturn("SUCCEEDED")).toBe("/")
+    expect(settlePremiumReturn("SUCCEEDED")?.path).toBe("/")
     expect(peekPremiumReturn("/", "private")).toMatchObject({ draft: { title: "Volejbal" } })
   })
 

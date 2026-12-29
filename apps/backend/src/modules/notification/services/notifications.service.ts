@@ -257,7 +257,8 @@ export class NotificationsService {
     });
   }
 
-  // A seat freed up on a full event; everyone watching it, all at once.
+  // A seat freed up on a full event; the people watching it who hear now. With
+  // a head start over the others, `othersToldAt` says when those hear.
   // The caller knows who watches, who may still see the event and who has no
   // seat; whoever freed the seat is left out here too. Nobody is the actor:
   // the watchers must not learn who left, nor the others who watches.
@@ -265,6 +266,7 @@ export class NotificationsService {
     event: AnEvent;
     watcherIds: readonly string[];
     freedBy: Who | null;
+    othersToldAt?: Date;
   }): Promise<void> {
     return this.record({
       type: 'SPOT_AVAILABLE',
@@ -274,6 +276,9 @@ export class NotificationsService {
       ),
       actorId: null,
       eventId: input.event.id,
+      ...(input.othersToldAt && {
+        payload: { othersToldAt: input.othersToldAt.toISOString() },
+      }),
     });
   }
 

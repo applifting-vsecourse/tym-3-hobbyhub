@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import type { MyRequestState } from "@/features/participation-request/api/participationRequestSchemas"
 import { refusalOf } from "@/features/participation-request/lib/joinPanel"
 
-type JoinRequestActionProps = {
+export type JoinRequestActionProps = {
   /** "Požádat o účast" when the organizer approves, "Obsadit místo" when the seat is taken at once. */
   label: string
   /** Undefined while loading, or when it failed: then the server decides on send. */

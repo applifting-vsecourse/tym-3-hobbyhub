@@ -27,10 +27,11 @@ type ScheduleRowProps = Capacity & {
   /** Icon key of the activity (`ACTIVITIES`); unknown keys leave the square empty. */
   activity?: string
   /**
-   * Who runs it and what it costs, e.g. "Pořádá Jana Nováková · 150 Kč". Only
-   * on a large screen, where the row has room; a phone keeps it short.
+   * Who runs it and what it costs, e.g. "Pořádá Jana Nováková · 150 Kč", with
+   * the organizer's premium medal. Only on a large screen, where the row has
+   * room; a phone keeps it short.
    */
-  details?: string
+  details?: ReactNode
   /** A state of the person on this event (`StatusBadge`). Narrow: at the end of the seats line; wide: under who runs it. */
   badge?: ReactNode
   /**

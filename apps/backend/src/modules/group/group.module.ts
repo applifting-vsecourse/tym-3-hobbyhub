@@ -3,6 +3,7 @@ import { ActivityModule } from '@/modules/activity/activity.module';
 import { FriendshipModule } from '@/modules/friendship/friendship.module';
 import { AdminAuthModule } from '@/shared/admin-auth/admin-auth.module';
 import { AuthModule } from '@/shared/auth/auth.module';
+import { PremiumModule } from '@/shared/premium/premium.module';
 import { UserBlockVisibilityModule } from '@/shared/user-block/user-block.module';
 import { Module } from '@nestjs/common';
 import { AdminGroupsController } from './controllers/admin-groups.controller';
@@ -18,6 +19,7 @@ import { GroupsService } from './services/groups.service';
     PrismaModule,
     ActivityModule,
     FriendshipModule,
+    PremiumModule,
   ],
   controllers: [GroupsController, AdminGroupsController],
   providers: [GroupsService, GroupRepository],

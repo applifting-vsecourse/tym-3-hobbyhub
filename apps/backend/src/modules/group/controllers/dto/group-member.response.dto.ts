@@ -47,12 +47,18 @@ export class GroupMemberListItemResponseDto extends GroupMemberResponseDto {
   })
   relation!: FriendRelation;
 
+  @ApiProperty({
+    description: 'Whether the member has premium, for the badge',
+  })
+  isPremium!: boolean;
+
   static fromListItem(
     member: GroupMemberListItem,
   ): GroupMemberListItemResponseDto {
     return {
       ...GroupMemberResponseDto.fromDomain(member),
       relation: member.relation,
+      isPremium: member.isPremium,
     };
   }
 }

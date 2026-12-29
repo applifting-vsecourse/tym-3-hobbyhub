@@ -747,7 +747,11 @@ export type EventListItem = {
   // Who runs it and the group behind it, public like on the detail (visibility
   // matrix), so a row on a large screen can say so. Only a public,
   // active group is named.
+  organizerId: string;
   organizerName: string;
+  // ADR-0041: the premium badge by the organizer's name. Only for a signed-in
+  // viewer; undefined for a visitor and where the card does not show it.
+  isOrganizerPremium?: boolean;
   group: { id: string; name: string } | null;
   // Per seat in CZK; information only, nothing is paid in the app.
   contributionAmount: number | null;
@@ -919,7 +923,6 @@ export type EventDetail = EventListItem & {
   contributionNote: string | null;
   status: PublicEventStatus;
   approvalMode: ApprovalMode;
-  organizerId: string;
   cancellationReason: string | null;
   cancellationNote: string | null;
   // A group-only and a private event say so.

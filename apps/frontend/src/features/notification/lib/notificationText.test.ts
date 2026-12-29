@@ -21,6 +21,7 @@ const aNotification = (overrides: Partial<Notification> = {}): Notification => (
   reminder: null,
   ratingPrompt: null,
   premiumUntil: null,
+  othersToldAt: null,
   ...overrides,
 })
 
@@ -112,6 +113,21 @@ describe("notificationText", () => {
     ],
   ])("says %s in Czech", (_, notification, expected) => {
     expect(notificationText(i18n.t, notification)).toBe(expected)
+  })
+
+  it("says when the others hear about a free seat, while the head start lasts", () => {
+    const notification = aNotification({
+      type: "SPOT_AVAILABLE",
+      actor: null,
+      othersToldAt: new Date(2030, 0, 15, 18, 45),
+    })
+
+    expect(notificationText(i18n.t, notification, { now: new Date(2030, 0, 15, 18, 30) })).toBe(
+      "Na akci Čtvrteční florbal se uvolnilo místo. Víte to jako první. Ostatním dáme vědět v 18:45.",
+    )
+    expect(notificationText(i18n.t, notification, { now: new Date(2030, 0, 15, 18, 45) })).toBe(
+      "Na akci Čtvrteční florbal se uvolnilo místo",
+    )
   })
 
   it("stands in for a deleted author", () => {

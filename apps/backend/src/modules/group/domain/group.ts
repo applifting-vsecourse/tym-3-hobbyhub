@@ -176,6 +176,8 @@ export type GroupMember = {
 export type GroupMemberListItem = GroupMember & {
   /** The viewer's relation to the member; `none` for the viewer themselves. */
   relation: FriendRelation;
+  /** ADR-0041: the premium badge on the avatar. */
+  isPremium: boolean;
 };
 
 // How a hand-over ended when the roles changed between the check and the

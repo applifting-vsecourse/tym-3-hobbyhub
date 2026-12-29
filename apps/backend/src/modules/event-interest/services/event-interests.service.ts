@@ -79,10 +79,18 @@ export class EventInterestsService {
       this.repository.getRow(user.id, eventId),
       this.getWatchViolationsOf(user, event, now),
     ]);
+    // Only while the seat is there for them to take.
+    const mayTakeSeat =
+      row.isWatching &&
+      watchViolations.length === 1 &&
+      watchViolations[0] === 'EVENT_NOT_FULL';
     return {
       ...row,
       violations: interestRuleViolations(event, user.id, now),
       watchViolations,
+      headStartUntil: mayTakeSeat
+        ? await this.eventsService.getHeadStartUntil(eventId, user.id, now)
+        : null,
     };
   }
 
@@ -127,6 +135,7 @@ export class EventInterestsService {
       isWatching: true,
       violations: interestRuleViolations(event, user.id, now),
       watchViolations,
+      headStartUntil: null,
     };
   }
 

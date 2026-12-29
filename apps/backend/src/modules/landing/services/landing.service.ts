@@ -133,7 +133,7 @@ export class LandingService {
     const ids = [...new Set(pickedIds)];
     const [items, states] = await Promise.all([
       this.events
-        .getListItemsByIds(ids)
+        .getListItemsByIds(ids, viewer)
         .catch((error: unknown) => this.degrade('event cards', error, null)),
       viewer
         ? this.events

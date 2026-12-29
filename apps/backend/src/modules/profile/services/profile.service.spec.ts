@@ -106,6 +106,39 @@ describe('ProfileService', () => {
     };
   };
 
+  describe('the gold cover', () => {
+    const withGold = aRow({ profileCover: 'premium-koruna' });
+
+    it('is on the profile while its owner has premium', async () => {
+      const { premium, service } = setup(withGold);
+      premium.isPremium.mockResolvedValue(true);
+      await expect(service.getProfile(user)).resolves.toMatchObject({
+        cover: 'premium-koruna',
+        waitingCover: null,
+      });
+    });
+
+    it('waits for the renewal once premium ends, and only its owner knows', async () => {
+      const { repository, service } = setup(withGold);
+      repository.getPublicRow.mockResolvedValue({ ...withGold, id: 'u2' });
+      await expect(service.getProfile(user)).resolves.toMatchObject({
+        cover: null,
+        waitingCover: 'premium-koruna',
+      });
+      const shown = await service.getPublicProfile('u2', user);
+      expect(shown.cover).toBeNull();
+      expect(shown).not.toHaveProperty('waitingCover');
+    });
+
+    it('keeps an ordinary cover without premium', async () => {
+      const { service } = setup(aRow({ profileCover: 'florbal' }));
+      await expect(service.getProfile(user)).resolves.toMatchObject({
+        cover: 'florbal',
+        waitingCover: null,
+      });
+    });
+  });
+
   // ADR-0027: the scores, as an organizer and as a participant.
   describe('ratings', () => {
     const twoAndThree: UserRatingScores = {
@@ -167,6 +200,15 @@ describe('ProfileService', () => {
   });
 
   describe('updatePublic', () => {
+    const refusal = async (promise: Promise<unknown>): Promise<unknown> => {
+      const error = await promise.then(
+        () => null,
+        (thrown: unknown) => thrown,
+      );
+      expect(error).toBeInstanceOf(BadRequestException);
+      return (error as BadRequestException).getResponse();
+    };
+
     // A real picture, because the server decodes it and writes it again.
     const aWebp = async (side: number): Promise<string> =>
       PROFILE_IMAGE_PREFIX +
@@ -231,6 +273,35 @@ describe('ProfileService', () => {
       expect(repository.updatePublic).not.toHaveBeenCalled();
     });
 
+    it('saves a gold cover for someone with premium', async () => {
+      const { repository, premium, service } = setup();
+      premium.isPremium.mockResolvedValue(true);
+      await service.updatePublic(user, { cover: 'premium-koruna' });
+      expect(repository.updatePublic).toHaveBeenCalledWith('u1', {
+        profileCover: 'premium-koruna',
+      });
+    });
+
+    it('refuses a gold cover without premium and saves nothing', async () => {
+      const { repository, service } = setup();
+      await expect(
+        refusal(
+          service.updatePublic(user, { bio: 'Ahoj', cover: 'premium-koruna' }),
+        ),
+      ).resolves.toMatchObject({ violations: ['PREMIUM_REQUIRED'] });
+      expect(repository.updatePublic).not.toHaveBeenCalled();
+    });
+
+    it('leaves the waiting gold cover alone when the rest of the profile is saved', async () => {
+      const { repository, service } = setup(
+        aRow({ profileCover: 'premium-koruna' }),
+      );
+      await service.updatePublic(user, { bio: 'Ahoj' });
+      expect(repository.updatePublic).toHaveBeenCalledWith('u1', {
+        bio: 'Ahoj',
+      });
+    });
+
     it('resets the cover to the default with null', async () => {
       const { service, repository } = setup();
       await service.updatePublic(user, { cover: null });
@@ -252,15 +323,6 @@ describe('ProfileService', () => {
       const now = new Date('2026-11-15T12:00:00Z');
       const daysAgo = (days: number): Date =>
         new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
-
-      const refusal = async (promise: Promise<unknown>): Promise<unknown> => {
-        const error = await promise.then(
-          () => null,
-          (thrown: unknown) => thrown,
-        );
-        expect(error).toBeInstanceOf(BadRequestException);
-        return (error as BadRequestException).getResponse();
-      };
 
       it('saves a free nickname with the moment of the change', async () => {
         const { service, repository } = setup();
