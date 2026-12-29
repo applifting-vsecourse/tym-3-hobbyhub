@@ -849,6 +849,30 @@ describeDb('ParticipationRequestRepository', () => {
       ]);
     });
 
+    it('keeps since when each of them has been a substitute', async () => {
+      const { eventId, userIds } = await eventWith(0, 2);
+      for (const userId of userIds) {
+        await repository.createApproved({ eventId, userId, at });
+      }
+      const { id } = await prisma.participation.findUniqueOrThrow({
+        where: { eventId_userId: { eventId, userId: userIds[1]! } },
+      });
+
+      await repository.moveSubstitute({
+        eventId,
+        substituteId: id,
+        position: 1,
+        at,
+      });
+
+      const { items } = await repository.getParticipants(
+        eventId,
+        'WAITLISTED',
+        { limit: 10, offset: 0 },
+      );
+      expect(items.map((item) => item.changedAt)).toEqual([at, at]);
+    });
+
     it('puts a substitute moved past the end last', async () => {
       const { eventId, userIds } = await eventWith(0, 2);
       const [a, b] = userIds as [string, string];

@@ -19,6 +19,7 @@ import {
   emailsOrganizersOfNewRequest,
   EventApplicationFacts,
   joinOutcomeOf,
+  JoinResult,
   JoinRuleViolation,
   joinRuleViolations,
   leaveSubstitutesRuleViolations,
@@ -170,7 +171,7 @@ export class ParticipationRequestsService {
     message?: string,
     now: Date = new Date(),
     invite?: string,
-  ): Promise<ParticipationRequest> {
+  ): Promise<JoinResult> {
     const event = await this.getEvent(eventId, user, invite);
     // Asking to join deliberately needs no verified e-mail, to
     // keep the friction for participants low; the organizer sees the status.
@@ -198,7 +199,11 @@ export class ParticipationRequestsService {
       if (typeof approved === 'string') throw violationsError([approved]);
       // ADR-0051: like a seat taken at once, a new substitute is no
       // decision for the organizers, so they are not told.
-      return approved.request;
+      await this.fillLeftoverSpots(event, now);
+      return {
+        request: approved.request,
+        isSubstitute: approved.joined === 'SUBSTITUTE',
+      };
     }
     const request = await this.repository.createPending({
       eventId,
@@ -216,7 +221,7 @@ export class ParticipationRequestsService {
       applicant: user,
       withEmail: emailsOrganizersOfNewRequest(requests, now),
     });
-    return request;
+    return { request, isSubstitute: false };
   }
 
   // Needs no look at the event: a pending request can be taken back even once
@@ -400,6 +405,7 @@ export class ParticipationRequestsService {
       decidedBy: user,
       asSubstitute: approved.joined === 'SUBSTITUTE',
     });
+    await this.fillLeftoverSpots(event, now);
     return approved.request;
   }
 
@@ -433,6 +439,17 @@ export class ParticipationRequestsService {
       decidedBy: user,
     });
     return rejected;
+  }
+
+  // ADR-0051: substitutes waiting next to free seats missed their turn (moving
+  // them up never throws, so it can fail unseen). Whoever joins next sets it
+  // right, or the seats would stay empty until another one frees up.
+  private async fillLeftoverSpots(
+    event: Pick<EventFacts, 'id' | 'freeSpots' | 'substituteCount'>,
+    now: Date,
+  ): Promise<void> {
+    if (event.freeSpots <= 0 || event.substituteCount === 0) return;
+    await this.eventsService.fillFreedSpots(event.id, null, null, now);
   }
 
   private async getDecidable(

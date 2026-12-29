@@ -6,6 +6,7 @@ import {
   DecidedRequestPage,
   DecidedStatus,
   DecisionRuleViolation,
+  JoinResult,
   JoinRuleViolation,
   LeaveSubstitutesViolation,
   Participant,
@@ -109,6 +110,24 @@ export class ParticipationRequestResponseDto {
       message: request.message,
       requestedAt: request.requestedAt,
       decisionMessage: request.decisionMessage,
+    };
+  }
+}
+
+export class JoinResultResponseDto extends ParticipationRequestResponseDto {
+  @ApiProperty({
+    description:
+      'ADR-0051: approved at once, but as a substitute, the event being full',
+  })
+  isSubstitute!: boolean;
+
+  static fromJoin({
+    request,
+    isSubstitute,
+  }: JoinResult): JoinResultResponseDto {
+    return {
+      ...ParticipationRequestResponseDto.fromDomain(request),
+      isSubstitute,
     };
   }
 }

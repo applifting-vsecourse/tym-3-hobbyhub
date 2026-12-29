@@ -595,7 +595,7 @@ export class ParticipationRequestRepository {
         select: {
           id: true,
           userId: true,
-          updatedAt: true,
+          createdAt: true,
           user: { select: applicantSelect },
         },
       }),
@@ -610,12 +610,12 @@ export class ParticipationRequestRepository {
         userId: { in: substitutes.map((row) => row.userId) },
       },
       orderBy: { decidedAt: 'desc' },
-      select: { userId: true, message: true },
+      select: { userId: true, message: true, decidedAt: true },
     });
-    const messages = new Map<string, string | null>();
+    const approvals = new Map<string, (typeof requests)[number]>();
     for (const request of requests) {
-      if (!messages.has(request.userId)) {
-        messages.set(request.userId, request.message);
+      if (!approvals.has(request.userId)) {
+        approvals.set(request.userId, request);
       }
     }
     return {
@@ -623,8 +623,10 @@ export class ParticipationRequestRepository {
         id: row.id,
         status: 'WAITLISTED',
         userId: row.userId,
-        message: messages.get(row.userId) ?? null,
-        changedAt: row.updatedAt,
+        message: approvals.get(row.userId)?.message ?? null,
+        // Since the approval that made them a substitute: reordering rewrites
+        // `updatedAt`. The demo data has substitutes without a request.
+        changedAt: approvals.get(row.userId)?.decidedAt ?? row.createdAt,
         substitutePosition: positions.get(row.id) ?? null,
         asksAgain: false,
         person: mapApplicant(row.user),

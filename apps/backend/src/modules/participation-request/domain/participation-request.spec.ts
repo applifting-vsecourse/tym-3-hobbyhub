@@ -329,6 +329,13 @@ describe('joinOutcomeOf', () => {
     );
   });
 
+  // All of them get a seat and one is left over, so nobody new has to wait.
+  it('gives a seat when more are free than people wait', () => {
+    expect(joinOutcomeOf(anEvent({ freeSpots: 2, substituteCount: 1 }))).toBe(
+      'SEAT',
+    );
+  });
+
   it('allows any number without a maximum', () => {
     expect(joinOutcomeOf(anEvent({ freeSpots: 0, substituteCount: 500 }))).toBe(
       'SUBSTITUTE',

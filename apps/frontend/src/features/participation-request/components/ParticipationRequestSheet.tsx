@@ -92,6 +92,10 @@ export function ParticipationRequestSheet({
   const isAutomatic = approvalMode === "AUTOMATIC"
   // The keys of the texts that differ for a substitute (ADR-0051).
   const as = willBeSubstitute ? "Substitute" : ""
+  // What the server did, not `willBeSubstitute`: the event is read again after
+  // joining, so that one already speaks of the next person.
+  const hasJoinedAsSubstitute = requestToJoin.data?.isSubstitute ?? false
+  const joinedAs = hasJoinedAsSubstitute ? "Substitute" : ""
 
   // The server says which it was: approved means the seat is taken.
   const send = async (message: string | undefined) => {
@@ -170,12 +174,12 @@ export function ParticipationRequestSheet({
       ),
     },
     joined: {
-      title: t(`participationRequests.joined.title${as}`),
+      title: t(`participationRequests.joined.title${joinedAs}`),
       body: (
         <SentView
           event={event}
-          text={t(`participationRequests.joined.text${as}`)}
-          status={willBeSubstitute ? "substitute" : "approved"}
+          text={t(`participationRequests.joined.text${joinedAs}`)}
+          status={hasJoinedAsSubstitute ? "substitute" : "approved"}
         />
       ),
       footer: (

@@ -509,6 +509,9 @@ export async function seedEvents(
       startAt: at(2, 10),
       min: 6,
       max: 12,
+      // With the organizer and three users the event is full: a substitute
+      // waits only for a seat on a full one.
+      external: 8,
       place: {
         city: 'Praha',
         district: 'Praha 7',

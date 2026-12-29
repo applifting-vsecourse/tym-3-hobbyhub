@@ -84,6 +84,12 @@ export const participationRequestSchema = z.object({
   decisionMessage: z.string().nullable(),
 })
 
+/** What sending a request did. */
+export const joinResultSchema = participationRequestSchema.extend({
+  /** ADR-0051: approved at once, but as a substitute, the event being full. */
+  isSubstitute: z.boolean(),
+})
+
 export const myRequestStateSchema = z.object({
   request: participationRequestSchema.nullable(),
   violations: z.array(joinRuleViolationSchema),
@@ -169,6 +175,7 @@ export type DecidedStatus = z.infer<typeof decidedStatusSchema>
 export type DecidedRequest = z.infer<typeof decidedRequestSchema>
 export type Participant = z.infer<typeof participantSchema>
 export type ParticipationRequest = z.infer<typeof participationRequestSchema>
+export type JoinResult = z.infer<typeof joinResultSchema>
 export type MyRequestState = z.infer<typeof myRequestStateSchema>
 export type RequestToJoinInput = {
   eventId: string

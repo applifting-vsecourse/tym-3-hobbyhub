@@ -41,6 +41,7 @@ describe("requestToJoin", () => {
       message: "Ahoj",
       requestedAt: "2030-01-01T10:00:00.000Z",
       decisionMessage: null,
+      isSubstitute: false,
     })
 
     await expect(requestToJoin({ eventId: "e1", message: "Ahoj" })).resolves.toMatchObject({
@@ -58,6 +59,7 @@ describe("requestToJoin", () => {
       message: null,
       requestedAt: "2030-01-01T10:00:00.000Z",
       decisionMessage: null,
+      isSubstitute: false,
     })
 
     await requestToJoin({ eventId: "e1", invite: "secret" })

@@ -206,16 +206,23 @@ export const currentRequestOf = (
   null;
 
 // ADR-0051: what a person who joins the event now gets: a seat, or a
-// place among the substitutes, or neither and why. A free seat goes to the
-// substitutes already waiting first, so nobody new takes it from them in the
-// moment before the first of them gets it.
+// place among the substitutes, or neither and why. The free seats go to the
+// substitutes already waiting first, so nobody new takes one from them in the
+// moment before they get it; a seat left after all of them is anyone's.
 export type JoinOutcome =
   'SEAT' | 'SUBSTITUTE' | 'EVENT_FULL' | 'SUBSTITUTES_FULL';
+
+// What asking to join did for the applicant.
+export type JoinResult = {
+  request: ParticipationRequest;
+  // Approved at once, but only as a substitute: the event was full.
+  isSubstitute: boolean;
+};
 
 export const joinOutcomeOf = (
   event: Pick<EventFacts, 'freeSpots'> & SubstituteFacts,
 ): JoinOutcome => {
-  if (event.freeSpots > 0 && event.substituteCount === 0) return 'SEAT';
+  if (event.freeSpots > event.substituteCount) return 'SEAT';
   switch (substituteRoomOf(event)) {
     case 'OPEN':
       return 'SUBSTITUTE';

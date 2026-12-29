@@ -145,7 +145,7 @@ describe('ParticipationRequestsService', () => {
 
       await expect(
         service.requestToJoin(user, 'e1', 'Ahoj', now),
-      ).resolves.toEqual(created);
+      ).resolves.toEqual({ request: created, isSubstitute: false });
       expect(repository.createPending).toHaveBeenCalledWith({
         eventId: 'e1',
         userId: 'u1',
@@ -181,7 +181,7 @@ describe('ParticipationRequestsService', () => {
 
         await expect(
           service.requestToJoin(user, 'e1', undefined, now),
-        ).resolves.toEqual(aRequest());
+        ).resolves.toEqual({ request: aRequest(), isSubstitute: false });
 
         expect(
           notifications.notifyNewParticipationRequest,
@@ -284,7 +284,7 @@ describe('ParticipationRequestsService', () => {
 
         await expect(
           service.requestToJoin(user, 'e1', 'Ahoj', now),
-        ).resolves.toEqual(approved);
+        ).resolves.toEqual({ request: approved, isSubstitute: false });
         expect(repository.createApproved).toHaveBeenCalledWith({
           eventId: 'e1',
           userId: 'u1',
@@ -326,10 +326,49 @@ describe('ParticipationRequestsService', () => {
 
         await expect(
           service.requestToJoin(user, 'e1', undefined, now),
-        ).resolves.toEqual(approved);
+        ).resolves.toEqual({ request: approved, isSubstitute: true });
         expect(
           notifications.notifyNewParticipationRequest,
         ).not.toHaveBeenCalled();
+      });
+
+      it('moves up the substitutes left waiting next to free seats', async () => {
+        const { repository, events, service } = setup({
+          ...automatic,
+          freeSpots: 8,
+          substituteCount: 1,
+        });
+        repository.createApproved.mockResolvedValue({
+          request: aRequest({ status: 'APPROVED', decidedAt: now }),
+          joined: 'SEAT',
+        });
+
+        await service.requestToJoin(user, 'e1', undefined, now);
+
+        expect(events.fillFreedSpots).toHaveBeenCalledWith(
+          'e1',
+          null,
+          null,
+          now,
+        );
+      });
+
+      it.each([
+        ['nobody waits', { freeSpots: 2, substituteCount: 0 }],
+        ['the event is full', { freeSpots: 0, substituteCount: 1 }],
+      ])('moves nobody up when %s', async (_, seats) => {
+        const { repository, events, service } = setup({
+          ...automatic,
+          ...seats,
+        });
+        repository.createApproved.mockResolvedValue({
+          request: aRequest({ status: 'APPROVED', decidedAt: now }),
+          joined: 'SEAT',
+        });
+
+        await service.requestToJoin(user, 'e1', undefined, now);
+
+        expect(events.fillFreedSpots).not.toHaveBeenCalled();
       });
 
       it('refuses a full event with as many substitutes as allowed', async () => {
@@ -991,6 +1030,26 @@ describe('ParticipationRequestsService', () => {
         expect(
           notifications.notifyParticipationRequestDecided,
         ).toHaveBeenCalledWith(expect.objectContaining({ asSubstitute: true }));
+      });
+
+      it('moves up the substitutes left waiting next to free seats', async () => {
+        const { repository, events, service } = setup(
+          anEvent({ freeSpots: 8, substituteCount: 1 }),
+        );
+        repository.getRequest.mockResolvedValue(aRequest());
+        repository.approvePending.mockResolvedValue({
+          request: aRequest({ status: 'APPROVED', decidedAt: now }),
+          joined: 'SEAT',
+        });
+
+        await service.approveRequest(organizer, 'e1', 'r1', undefined, now);
+
+        expect(events.fillFreedSpots).toHaveBeenCalledWith(
+          'e1',
+          null,
+          null,
+          now,
+        );
       });
 
       it('tells nobody when the approval was refused', async () => {
