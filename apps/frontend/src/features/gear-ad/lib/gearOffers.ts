@@ -104,7 +104,7 @@ const OFFERS = {
   beh: {
     href: `${SHOP}/beh`,
     products: [
-      { name: "runningShoes", image: runningShoes, href: `${SHOP}/boty/bezecke-boty` },
+      { name: "runningShoes", image: runningShoes, href: `${SHOP}/beh/bezecke-boty-a-doplnky-k-botam` },
       { name: "runningShirt", image: runningShirt, href: `${SHOP}/beh/bezecka-tricka` },
       { name: "headlamp", image: headlamp, href: `${SHOP}/beh/bezecke-celovky-a-svitilny` },
     ],
