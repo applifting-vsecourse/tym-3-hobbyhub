@@ -62,7 +62,10 @@ import {
   UpdateEventData,
   ViewerEventState,
 } from '@/modules/event/domain/event';
-import { eventLimitViolations } from '@/modules/event/domain/event-limit';
+import {
+  eventLimitViolations,
+  EventOn,
+} from '@/modules/event/domain/event-limit';
 import {
   isPaidToppingApplicable,
   isToppedAt,
@@ -686,6 +689,16 @@ const createEventRow = async (
   return mapPrismaEventToDomain(event);
 };
 
+// ADR-0055: what counts to the limit of events without premium.
+const eventsOnOf = (
+  organizerId: string,
+  now: Date,
+): Prisma.EventWhereInput => ({
+  organizerId,
+  status: EventStatus.PUBLISHED,
+  endAt: { gt: now },
+});
+
 @Injectable()
 export class EventRepository {
   constructor(private readonly prisma: PrismaService) {}
@@ -702,15 +715,20 @@ export class EventRepository {
     return this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT 1 FROM "user" WHERE "id" = ${data.organizerId} FOR UPDATE`;
       const count = await tx.event.count({
-        where: {
-          organizerId: data.organizerId,
-          status: EventStatus.PUBLISHED,
-          endAt: { gt: data.publishedAt },
-        },
+        where: eventsOnOf(data.organizerId, data.publishedAt),
       });
       return eventLimitViolations(count, limit).length > 0
         ? null
         : createEventRow(tx, data);
+    });
+  }
+
+  // The events that make up the limit of `createPublishedEvent`, soonest first.
+  async listEventsOn(organizerId: string, now: Date): Promise<EventOn[]> {
+    return this.prisma.event.findMany({
+      where: eventsOnOf(organizerId, now),
+      select: { id: true, title: true, startAt: true },
+      orderBy: [{ startAt: 'asc' }, { id: 'asc' }],
     });
   }
 

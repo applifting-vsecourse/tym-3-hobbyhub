@@ -233,7 +233,11 @@ describeDb('EventInterestRepository', () => {
       await watch(me, first, { limit: 1 });
 
       await expect(watch(me, second, { limit: 1 })).resolves.toEqual([
-        { id: first, title: 'Páteční basketbal' },
+        {
+          id: first,
+          title: 'Páteční basketbal',
+          startAt: expect.any(Date) as Date,
+        },
       ]);
       expect(await watchedBy(me)).toEqual([first]);
       expect(await repository.getRow(me, second)).toEqual({

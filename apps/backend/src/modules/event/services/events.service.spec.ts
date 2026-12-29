@@ -251,9 +251,11 @@ describe('EventsService', () => {
   describe('the limit of events without premium', () => {
     const user = { id: 'u1', emailVerified: true } as Identity;
 
-    it('refuses one more, saying how many there may be', async () => {
+    it('refuses one more, saying how many there may be and which they are', async () => {
       const { repository, service } = setup();
+      const events = [{ id: 'e2', title: 'Tenis', startAt: new Date() }];
       repository.createPublishedEvent.mockResolvedValue(null);
+      repository.listEventsOn.mockResolvedValue(events);
 
       const error = await service
         .createEvent(user, input())
@@ -263,7 +265,7 @@ describe('EventsService', () => {
       expect((error as BadRequestException).getResponse()).toMatchObject({
         code: 'EVENT_LIMIT_REACHED',
         violations: ['EVENT_LIMIT_REACHED'],
-        details: { limit: FREE_EVENTS_LIMIT },
+        details: { limit: FREE_EVENTS_LIMIT, events },
       });
     });
 

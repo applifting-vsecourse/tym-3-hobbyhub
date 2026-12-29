@@ -16,4 +16,4 @@ export const watchLimitViolations = (
   limit !== null && watchedCount >= limit ? ['WATCH_LIMIT_REACHED'] : [];
 
 /** An event the person already watches, named beside the refusal. */
-export type WatchedEvent = { id: string; title: string };
+export type WatchedEvent = { id: string; title: string; startAt: Date };

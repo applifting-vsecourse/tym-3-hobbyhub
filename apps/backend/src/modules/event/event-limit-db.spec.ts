@@ -164,6 +164,25 @@ describeDb('the limit of events without premium', () => {
     expect(await countMine()).toBe(FREE_EVENTS_LIMIT + 2);
   });
 
+  it('names the events that count, soonest first', async () => {
+    const later = new Date('2030-01-25T18:00:00Z');
+    const sooner = new Date('2030-01-15T18:00:00Z');
+    await anEvent({
+      title: 'Later',
+      startAt: later,
+      endAt: new Date('2030-01-25T20:00:00Z'),
+      visibility: 'PRIVATE',
+    });
+    await anEvent({ title: 'Sooner', startAt: sooner });
+    await anEvent({ status: EventStatus.CANCELLED, cancelledAt: now });
+    await anEvent({ organizerId: otherId });
+
+    await expect(repository.listEventsOn(organizerId, now)).resolves.toEqual([
+      { id: expect.any(String) as string, title: 'Sooner', startAt: sooner },
+      { id: expect.any(String) as string, title: 'Later', startAt: later },
+    ]);
+  });
+
   it('does not count what is over, called off, or someone else’s', async () => {
     const over = {
       startAt: new Date('2030-01-09T18:00:00Z'),

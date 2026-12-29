@@ -15,3 +15,6 @@ export const eventLimitViolations = (
   limit: number | null,
 ): EventLimitViolation[] =>
   limit !== null && currentCount >= limit ? ['EVENT_LIMIT_REACHED'] : [];
+
+/** An event the person already has on, named beside the refusal. */
+export type EventOn = { id: string; title: string; startAt: Date };

@@ -237,7 +237,10 @@ export class EventsService {
     if (!event) {
       throw apiError(HttpStatus.BAD_REQUEST, ['EVENT_LIMIT_REACHED'], {
         message: 'No more events may be on at once without premium',
-        details: { limit },
+        details: {
+          limit,
+          events: await this.eventRepository.listEventsOn(user.id, now),
+        },
       });
     }
     return event;

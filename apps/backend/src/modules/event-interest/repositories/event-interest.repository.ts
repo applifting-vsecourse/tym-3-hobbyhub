@@ -113,7 +113,7 @@ export class EventInterestRepository {
     }: { exceptIds: string[]; hiddenOrganizerIds: string[]; now: Date },
   ): Promise<WatchedEvent[]> {
     return tx.$queryRaw<WatchedEvent[]>`
-      SELECT e."id", e."title" FROM "event" e
+      SELECT e."id", e."title", e."startAt" FROM "event" e
       JOIN "event_interest" i ON i."eventId" = e."id"
       WHERE ${allOf([
         Prisma.sql`i."userId" = ${userId} AND i."watchesFreeSpot"`,

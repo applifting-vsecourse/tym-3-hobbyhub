@@ -245,7 +245,9 @@ describe('EventInterestsService', () => {
 
     // ADR-0055
     it('refuses another one without premium and names the watched one', async () => {
-      const watched = [{ id: 'e2', title: 'Páteční basketbal' }];
+      const watched = [
+        { id: 'e2', title: 'Páteční basketbal', startAt: new Date() },
+      ];
       events.getVisibleEventSeatFacts.mockResolvedValue(facts());
       repository.watch.mockResolvedValue(watched);
 
