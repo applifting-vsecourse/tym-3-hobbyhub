@@ -21,9 +21,11 @@ export const hostedEventsPageSchema = z.object({
 
 // WITHDRAWN: the person cancelled the request or gave up the seat.
 // EVENT_CANCELLED: the organizer called the event off.
+// SUBSTITUTE: waits for a freed seat (ADR-0051).
 export const applicationStatusSchema = z.enum([
   "PENDING",
   "APPROVED",
+  "SUBSTITUTE",
   "REJECTED",
   "WITHDRAWN",
   "EVENT_CANCELLED",

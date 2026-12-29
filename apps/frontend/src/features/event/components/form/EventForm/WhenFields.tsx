@@ -12,8 +12,13 @@ import {
   type EventFormValues,
 } from "@/features/event/lib/eventFormSchema"
 
+type WhenFieldsProps = {
+  /** False where the day is asked for elsewhere (a repeated event). */
+  readonly hasDay?: boolean
+}
+
 /** The start and how long the event takes: a chip, or hours and minutes typed by hand. */
-export function WhenFields() {
+export function WhenFields({ hasDay = true }: WhenFieldsProps) {
   const { t } = useTranslation()
   const form = useFormContext<EventFormValues>()
   const durationChoice = useWatch({ control: form.control, name: "durationChoice" })
@@ -21,22 +26,24 @@ export function WhenFields() {
   return (
     <>
       <div className="grid grid-cols-2 gap-3">
-        <FormField
-          control={form.control}
-          name="startDate"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t("events.fields.startDate")}</FormLabel>
-              <FormControl>
-                <Input
-                  type="date"
-                  {...field}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        {hasDay ? (
+          <FormField
+            control={form.control}
+            name="startDate"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t("events.fields.startDate")}</FormLabel>
+                <FormControl>
+                  <Input
+                    type="date"
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        ) : null}
         <TextField
           name="startTime"
           type="time"

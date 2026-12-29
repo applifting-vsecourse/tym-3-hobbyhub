@@ -41,6 +41,7 @@ const WATCH_VIOLATION_MESSAGES: Record<WatchRuleViolation, string> = {
   EVENT_STARTED: 'The event has already started',
   IS_ORGANIZER: 'The organizer cannot watch their own event',
   HAS_SEAT: 'You already have a seat at this event',
+  IS_SUBSTITUTE: 'You get the next free seat as a substitute already',
   ALREADY_REQUESTED: 'You have already asked to join this event',
   REJECTED_BEFORE: 'Your request to join this event was rejected',
   BLOCKED_ORGANIZER: 'You blocked an organizer of this event',
@@ -79,10 +80,18 @@ export class EventInterestsService {
       this.repository.getRow(user.id, eventId),
       this.getWatchViolationsOf(user, event, now),
     ]);
+    // Only while the seat is there for them to take.
+    const mayTakeSeat =
+      row.isWatching &&
+      watchViolations.length === 1 &&
+      watchViolations[0] === 'EVENT_NOT_FULL';
     return {
       ...row,
       violations: interestRuleViolations(event, user.id, now),
       watchViolations,
+      headStartUntil: mayTakeSeat
+        ? await this.eventsService.getHeadStartUntil(eventId, user.id, now)
+        : null,
     };
   }
 
@@ -127,6 +136,7 @@ export class EventInterestsService {
       isWatching: true,
       violations: interestRuleViolations(event, user.id, now),
       watchViolations,
+      headStartUntil: null,
     };
   }
 
@@ -186,13 +196,13 @@ export class EventInterestsService {
     eventId: string,
     now: Date,
   ): Promise<WatchRuleViolation[]> {
-    const joinViolations = await this.requestsService.getJoinViolations(
+    const join = await this.requestsService.getJoinViolations(
       user,
       eventId,
       now,
     );
-    if (!joinViolations) throw new NotFoundException('Event not found');
-    return watchRuleViolations(joinViolations);
+    if (!join) throw new NotFoundException('Event not found');
+    return watchRuleViolations(join.violations, join.isFull);
   }
 
   private async getVisibleEvent(

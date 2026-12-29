@@ -206,6 +206,72 @@ describeDb('visibility matrix over HTTP: the event detail (#367)', () => {
     );
   });
 
+  // ADR-0051: everyone sees how many substitutes wait; who they are only
+  // the organizers, and a substitute their own place.
+  describe('the substitutes of an event', () => {
+    const substitutes = (viewer: TestUser): Test =>
+      t
+        .http()
+        .get(`/api/events/${hiddenEventId}/participations?status=WAITLISTED`)
+        .set('cookie', viewer.cookie);
+
+    it.each([
+      ['a visitor', undefined],
+      ['a signed-in stranger', (): TestUser => stranger],
+      ['a participant', (): TestUser => participant],
+    ])('%s sees how many wait, and no name', async (_role, viewer) => {
+      const response = await detail(hiddenEventId, viewer?.());
+
+      expect(response.status).toBe(200);
+      expect(response.body).toMatchObject({
+        substituteCount: 1,
+        allowsSubstitutes: true,
+      });
+      expect(JSON.stringify(response.body)).not.toContain('Nahradnik');
+    });
+
+    it('an organizer gets the substitutes with their names and places', async () => {
+      const response = await substitutes(organizer);
+
+      expect(response.status).toBe(200);
+      expect(response.body.items).toEqual([
+        expect.objectContaining({
+          userId: substitute.id,
+          status: 'WAITLISTED',
+          substitutePosition: 1,
+          person: expect.objectContaining({
+            name: expect.stringContaining('Nahradnik'),
+          }),
+        }),
+      ]);
+    });
+
+    it.each([
+      ['a signed-in stranger', (): TestUser => stranger],
+      ['a participant', (): TestUser => participant],
+      ['a substitute', (): TestUser => substitute],
+    ])('%s is refused the list of substitutes', async (_role, viewer) => {
+      const response = await substitutes(viewer());
+
+      expect(response.status).toBe(404);
+      expect(JSON.stringify(response.body)).not.toContain('Nahradnik');
+    });
+
+    it('a substitute sees their own place', async () => {
+      const response = await t
+        .http()
+        .get(`/api/events/${hiddenEventId}/requests/mine`)
+        .set('cookie', substitute.cookie);
+
+      expect(response.status).toBe(200);
+      expect(response.body).toMatchObject({
+        seat: 'WAITLISTED',
+        substitutePosition: 1,
+        leaveViolations: [],
+      });
+    });
+  });
+
   describe('an event whose organizer made the address public', () => {
     it.each([
       ['a visitor', undefined],

@@ -665,6 +665,84 @@
       }
     }
   },
+  "chat": {
+    "actions": {
+      "open": "Reagovat nebo odpovědět",
+      "react": "Reakce",
+      "replied": "Na tuhle zprávu už máš odpověď",
+      "reply": "Odpovědět"
+    },
+    "backToOverview": "Zpět na přehled zpráv",
+    "badgeOverflow": "{{max}}+",
+    "close": "Zavřít zprávy",
+    "composer": {
+      "cancelReply": "Zrušit odpověď",
+      "label": "Zpráva",
+      "placeholder": "Napiš zprávu…",
+      "replyTo": "Odpovídáš na zprávu: {{name}}",
+      "send": "Odeslat zprávu",
+      "tooLong": "Zpráva může mít nejvýš {{count}} znaků."
+    },
+    "conversation": {
+      "empty": "Zatím jste si nenapsali. Pozdrav {{name}} jako první.",
+      "error": "Konverzaci se nepodařilo načíst.",
+      "label": "Konverzace s {{name}}",
+      "loading": "Načítám konverzaci…",
+      "older": "Načíst starší zprávy",
+      "olderError": "Starší zprávy se nepodařilo načíst.",
+      "unavailable": "Tahle konverzace už není dostupná."
+    },
+    "entry": "Zprávy",
+    "entryUnread_few": "Zprávy, {{count}} nepřečtené",
+    "entryUnread_one": "Zprávy, {{count}} nepřečtená",
+    "entryUnread_other": "Zprávy, {{count}} nepřečtených",
+    "loadingMore": "Načítám…",
+    "message": {
+      "link": {
+        "event": "Odkaz na akci",
+        "group": "Odkaz na skupinu"
+      },
+      "mine": "Ty:",
+      "reaction": "{{reaction}}: {{who}}",
+      "reactions": "Reakce",
+      "replyTo": "Odpověď na zprávu: {{name}}",
+      "theirs": "Přítel:",
+      "you": "Ty"
+    },
+    "overview": {
+      "empty": "Zatím si s nikým nepíšeš. Zprávu můžeš napsat svým přátelům z jejich profilu nebo ze seznamu přátel.",
+      "error": "Zprávy se nepodařilo načíst.",
+      "label": "Konverzace",
+      "loadMore": "Načíst další konverzace",
+      "loading": "Načítám zprávy…",
+      "mine": "Ty: {{text}}",
+      "toFriends": "Přejít na seznam přátel",
+      "unread_few": "{{count}} nepřečtené",
+      "unread_one": "{{count}} nepřečtená",
+      "unread_other": "{{count}} nepřečtených"
+    },
+    "reactionRefused": {
+      "NOT_FOUND": "Na tuhle zprávu teď reagovat nejde."
+    },
+    "reactions": {
+      "HEART": "Srdíčko",
+      "LAUGH": "Smích",
+      "SAD": "Smutek",
+      "SURPRISED": "Překvapení",
+      "THUMBS_DOWN": "Palec dolů",
+      "THUMBS_UP": "Palec nahoru"
+    },
+    "refused": {
+      "ALREADY_REPLIED": "Na tuhle zprávu už máš odpověď. Zruš odpověď a pošli text jako běžnou zprávu.",
+      "MESSAGE_LIMIT_REACHED": "Posíláš zprávy moc rychle. Počkej chvilku a odešli ji znovu.",
+      "NOT_FOUND": "Tomuhle člověku teď napsat nejde.",
+      "REPLY_TARGET_NOT_FOUND": "Zpráva, na kterou odpovídáš, už není dostupná."
+    },
+    "retry": "Zkusit znovu",
+    "title": "Zprávy",
+    "write": "Napsat zprávu",
+    "writeTo": "Napsat zprávu: {{name}}"
+  },
   "common": {
     "close": "Zavřít",
     "newWindow": "(otevře se v novém okně)",
@@ -682,6 +760,7 @@
       "ACTING_ON_SELF": "Na vlastní členství použij odchod ze skupiny.",
       "ACTIVITY_NOT_AVAILABLE": "Tato aktivita už není v nabídce. Vyber jinou.",
       "ALREADY_FRIENDS": "Už jste přátelé.",
+      "ALREADY_REPLIED": "Na tuhle zprávu už máš odpověď.",
       "BAD_REQUEST": "Požadavek se nepodařilo zpracovat.",
       "BOARD_CLOSED": "Akce už skončila nebo je zrušená, reagovat a hlasovat už nejde.",
       "CANCELLATION_REASON_NOT_AVAILABLE": "Tento důvod zrušení už není v nabídce. Vyber jiný.",
@@ -711,10 +790,12 @@
       "IMAGE_TOO_LARGE": "Fotka je příliš velká.",
       "INTERNAL_SERVER_ERROR": "Na serveru se něco pokazilo. Zkus to prosím později.",
       "INVITATION_SENT_MEANWHILE": "Mezitím odešla jiná pozvánka. Zkus to znovu.",
+      "IS_SUBSTITUTE": "Na akci už jsi náhradník.",
       "LEVEL_NOT_AVAILABLE": "Tahle úroveň už není v nabídce. Vyber jinou.",
       "LOCATION_NOT_ALLOWED": "Online akce nemá místo konání.",
       "LOCATION_REQUIRED": "Vyplň místo konání.",
       "MAX_BELOW_OCCUPIED": "Kapacita nesmí být menší než počet obsazených míst.",
+      "MESSAGE_LIMIT_REACHED": "Posíláš zprávy moc rychle. Počkej chvilku.",
       "MIN_ABOVE_MAX": "Nejmenší počet účastníků nesmí být větší než kapacita.",
       "NOTE_WITHOUT_AMOUNT": "Poznámka k příspěvku patří jen k vyplněné částce.",
       "NOT_ALLOWED": "Tvoje role ve skupině tohle nedovoluje.",
@@ -723,6 +804,7 @@
       "NOT_MAIN_ORGANIZER": "Tohle může jen hlavní organizátor.",
       "NOT_ORGANIZER": "Tohle může udělat jen organizátor.",
       "NOT_PARTICIPANT": "Tohle vidí jen organizátoři a schválení účastníci.",
+      "NOT_SUBSTITUTE": "Tenhle člověk už mezi náhradníky není.",
       "NO_ACTIVITY": "Vyber aspoň jednu aktivitu.",
       "NO_PENDING_REQUEST": "Žádost už není aktuální.",
       "OCCUPIED_ABOVE_MAX": "Míst obsazených mimo aplikaci nesmí být víc než kapacita.",
@@ -735,6 +817,7 @@
       "POSITION_INCOMPLETE": "Poloha místa není úplná. Vyber místo znovu.",
       "PREMIUM_REQUIRED": "Na tohle potřebuješ HobbyHub Premium.",
       "PRICE_FROM_AFTER_PRICE_TO": "Cena „od“ nesmí být vyšší než cena „do“.",
+      "REPLY_TARGET_NOT_FOUND": "Zpráva, na kterou odpovídáš, už není dostupná.",
       "REQUEST_PENDING": "Žádost o přátelství už čeká na vyřízení.",
       "REQUIRED_FIELD_REMOVED": "Povinný údaj nejde odebrat.",
       "ROLES_CHANGED": "Role ve skupině se mezitím změnily. Zkus to znovu.",
@@ -743,6 +826,7 @@
       "SENDER_NOT_ACTIVE": "Tvůj účet je omezený, žádosti o přátelství teď posílat nemůžeš.",
       "START_NOT_IN_FUTURE": "Začátek akce musí být v budoucnosti.",
       "STEPS_NOT_DONE": "Nejdřív dokonči nebo přeskoč všechny kroky.",
+      "SUBSTITUTES_FULL": "Akce je plná a náhradníků už je, kolik organizátor dovolil.",
       "TOO_MANY_ATTEMPTS": "Příliš mnoho pokusů. Zkus to později.",
       "TOO_MANY_REQUESTS": "Příliš mnoho požadavků. Zkus to později.",
       "UNAUTHORIZED": "Přihlas se prosím znovu.",
@@ -948,6 +1032,36 @@
     },
     "willReach": "lidí pozveme na vaši akci"
   },
+  "eventStatistics": {
+    "approved_few": "dostali místo",
+    "approved_one": "dostal místo",
+    "approved_other": "dostalo místo",
+    "byDay": "Zobrazení po dnech",
+    "cancelled_few": "se odhlásili",
+    "cancelled_one": "se odhlásil",
+    "cancelled_other": "se odhlásilo",
+    "dayViews_few": "{{date}}: {{count}} zobrazení",
+    "dayViews_one": "{{date}}: {{count}} zobrazení",
+    "dayViews_other": "{{date}}: {{count}} zobrazení",
+    "loadError": "Statistiky se nepodařilo načíst.",
+    "loading": "Načítáme statistiky",
+    "locked": {
+      "approved": "dostalo místo",
+      "requested": "požádalo",
+      "text": "Kolik lidí si akci otevřelo, kolik jich požádalo a kolik jich dostalo místo.",
+      "unlock": "Odemknout statistiky",
+      "views": "zobrazení"
+    },
+    "noViews": "Akci si zatím nikdo další neotevřel.",
+    "onlyYou": "Jen pro vás",
+    "requested_few": "požádali",
+    "requested_one": "požádal",
+    "requested_other": "požádalo",
+    "title": "Statistiky akce",
+    "viewsSince_few": "zobrazení od {{date}}",
+    "viewsSince_one": "zobrazení od {{date}}",
+    "viewsSince_other": "zobrazení od {{date}}"
+  },
   "eventTopping": {
     "done": "Akce je topovaná.",
     "facts": {
@@ -1084,6 +1198,7 @@
       "hiddenContacts": "Kontakt na organizátora a odkaz na chat, pokud je vyplnil, uvidíš po potvrzení účasti.",
       "hiddenInfo": "Přesnou adresu a kontakt na organizátora uvidíš po potvrzení účasti.",
       "join": "Obsadit místo",
+      "joinAsSubstitute": "Přihlásit se jako náhradník",
       "linkLabel": "Odkaz",
       "loadError": "Akci se nepodařilo načíst",
       "loading": "Načítáme akci…",
@@ -1103,6 +1218,7 @@
         "show": "Zobrazit hodnocení",
         "title": "Hodnocení akce"
       },
+      "requestAsSubstitute": "Požádat o místo náhradníka",
       "requestToJoin": "Požádat o účast",
       "roster": "Soupiska",
       "seats": "{{taken}} z {{total}} míst",
@@ -1136,6 +1252,11 @@
         "title": "Složení účastníků",
         "unknown": "Neuvedeno"
       },
+      "substituteCount_few": "{{count}} náhradníci",
+      "substituteCount_one": "{{count}} náhradník",
+      "substituteCount_other": "{{count}} náhradníků",
+      "substituteOfferAutomatic": "Akce je plná. Přihlas se jako náhradník: uvolněné místo dostaneš, až na tebe přijde řada.",
+      "substituteOfferManual": "Akce je plná. Požádej o účast: když tě organizátor schválí, budeš náhradník a uvolněné místo dostaneš, až na tebe přijde řada.",
       "title": "Detail akce",
       "where": {
         "approximate": "Na mapě je jen přibližná oblast. Akce se koná někde uvnitř.",
@@ -1187,6 +1308,7 @@
       "activity": "Aktivita",
       "addressSearch": "Najít adresu",
       "addressVisibility": "Kdo uvidí přesnou adresu",
+      "allowsSubstitutes": "Přijímat náhradníky",
       "approvalMode": "Schvalování účasti",
       "city": "Město",
       "contact": "Kontakt na organizátora (nepovinné)",
@@ -1200,7 +1322,9 @@
       "equipment": "Vybavení (nepovinné)",
       "externalChatUrl": "Odkaz na skupinový chat (nepovinné)",
       "externalOccupiedSpots": "Už obsazeno mimo aplikaci",
+      "hasSubstituteLimit": "Omezit počet náhradníků",
       "maxParticipants": "Maximum",
+      "maxSubstitutes": "Nejvíc náhradníků",
       "minParticipants": "Minimum",
       "photo": "Fotka akce",
       "placeName": "Název místa (nepovinné)",
@@ -1255,6 +1379,9 @@
         "what": "Co a kdy",
         "who": "Kdo a kolik"
       },
+      "substituteLimitHint": "Snížení limitu nikoho neodhlásí.",
+      "substitutesHint": "Když je akce plná, mohou se lidé přihlásit jako náhradníci. Uvolněné místo dostane hned první v pořadí.",
+      "substitutesHintEdit": "Když náhradníky vypnete, nikdo nový se nepřihlásí. Ti, kdo už čekají, zůstanou.",
       "title": "Nová akce",
       "updateFailed": "Změny se nepodařilo uložit. Zkuste to prosím znovu.",
       "visibilityFixed": "Viditelnost se po vytvoření akce nemění."
@@ -1318,6 +1445,15 @@
       "share": "Poslat do chatu",
       "shareNote": "Odkaz otevře soukromou akci každému, kdo ho má, i bez účtu. Přihlášení na akci už účet vyžaduje.",
       "title": "Zvací odkaz"
+    },
+    "linkPreview": {
+      "kind": "Akce",
+      "status": {
+        "CANCELLED": "Zrušená",
+        "FINISHED": "Proběhlá",
+        "NOT_HELD": "Nekonala se"
+      },
+      "unavailable": "Náhled akce není k dispozici."
     },
     "list": {
       "count_few": "{{count}} akce",
@@ -1454,6 +1590,15 @@
       "text": "uvidí ji jen lidé se zvacím odkazem",
       "title": "Soukromá akce"
     },
+    "repeat": {
+      "action": "Zopakovat akci",
+      "blank": "Začít s prázdným formulářem",
+      "loadError": "Minulou akci se nepodařilo načíst. Zkuste to prosím znovu.",
+      "note": "{{time}} jako minule. Ostatní jsme vyplnili podle akce {{title}}.",
+      "otherDay": "Jiný den",
+      "text": "Založíte novou akci se stejným místem, časem i kapacitou.",
+      "title": "Kdy to zopakujete?"
+    },
     "share": {
       "button": "Sdílet do chatu",
       "descriptionMissing": "Chybí {{count}} do minima. Pošli zprávu do skupiny, kde už jste, a zbytek vyřeší odkaz.",
@@ -1524,6 +1669,7 @@
       "requests": "Zatím tu nic není. Žádosti o přátelství, které vám lidé pošlou, uvidíte tady."
     },
     "list": {
+      "actionsLabel": "Možnosti přítele: {{name}}",
       "count_few": "{{count}} přátelé",
       "count_one": "{{count}} přítel",
       "count_other": "{{count}} přátel",
@@ -1612,9 +1758,257 @@
       "title": "Zrušit žádost o přátelství?"
     }
   },
+  "gearAd": {
+    "activity": {
+      "bachata": "na bachatu",
+      "badminton": "na badminton",
+      "baseball": "na baseball a softbal",
+      "basketbal": "na basketbal",
+      "beach-volejbal": "na beach volejbal",
+      "beh": "na běh",
+      "bezky": "na běžky",
+      "box": "na box",
+      "brusleni": "na bruslení",
+      "crossfit": "na CrossFit",
+      "cviceni": "na cvičení",
+      "cyklistika": "na cyklistiku",
+      "discgolf": "na discgolf",
+      "florbal": "na florbal",
+      "fotbal": "na fotbal",
+      "futsal": "na futsal",
+      "golf": "na golf",
+      "hazena": "na házenou",
+      "horolezectvi": "na horolezectví",
+      "horska-kola": "na horská kola",
+      "inline-brusleni": "na inline bruslení",
+      "jiu-jitsu": "na brazilské jiu-jitsu",
+      "joga": "na jógu",
+      "judo": "na judo",
+      "kalistenika": "na kalisteniku",
+      "karate": "na karate",
+      "kempovani": "na kempování",
+      "krasobrusleni": "na krasobruslení",
+      "kruhovy-trenink": "na kruhový trénink",
+      "kulecnik": "na kulečník",
+      "ledni-hokej": "na lední hokej",
+      "lezeni": "na lezení",
+      "lidove-tance": "na lidové tance",
+      "lukostrelba": "na lukostřelbu",
+      "lyzovani": "na lyžování",
+      "nohejbal": "na nohejbal",
+      "nordic-walking": "na nordic walking",
+      "orientacni-beh": "na orientační běh",
+      "paddleboard": "na paddleboard",
+      "padel": "na padel",
+      "petanque": "na pétanque",
+      "pickleball": "na pickleball",
+      "pilates": "na pilates",
+      "plavani": "na plavání",
+      "posilovna": "do posilovny",
+      "potapeni": "na potápění",
+      "ragby": "na ragby",
+      "salsa": "na salsu",
+      "sipky": "na šipky",
+      "skialpinismus": "na skialpinismus",
+      "snowboarding": "na snowboarding",
+      "speedminton": "na speedminton",
+      "sportovni-strelba": "na sportovní střelbu",
+      "squash": "na squash",
+      "standardni-tance": "na standardní a latinské tance",
+      "stolni-tenis": "na stolní tenis",
+      "street-dance": "na street dance a hip hop",
+      "swing": "na swing",
+      "tenis": "na tenis",
+      "thajsky-box": "na thajský box",
+      "triatlon": "na triatlon",
+      "turistika": "na turistiku",
+      "ultimate-frisbee": "na ultimate frisbee",
+      "vodactvi": "na vodáctví",
+      "vodni-polo": "na vodní pólo",
+      "volejbal": "na volejbal",
+      "wakeboard": "na wakeboard",
+      "zumba": "na zumbu"
+    },
+    "all": "Vše {{activity}} v Decathlonu",
+    "choose": "Vybrat v Decathlonu",
+    "disclaimer": "Obrázky jsou ilustrační. HobbyHub není partnerem Decathlonu.",
+    "label": "Ukázka reklamy",
+    "products": {
+      "archeryTarget": "Terč na lukostřelbu",
+      "arrows": "Šípy",
+      "backpack": "Turistický batoh",
+      "badmintonRacket": "Badmintonová raketa",
+      "badmintonShoes": "Boty na badminton",
+      "barbell": "Osa s kotouči",
+      "baseball": "Baseballový míček",
+      "baseballBat": "Baseballová pálka",
+      "baseballGlove": "Baseballová rukavice",
+      "basketball": "Basketbalový míč",
+      "basketballJersey": "Basketbalový dres",
+      "basketballShoes": "Basketbalové boty",
+      "beachCap": "Kšiltovka na beach volejbal",
+      "beachVolleyball": "Míč na beach volejbal",
+      "beachVolleyballNet": "Síť na beach volejbal",
+      "bikeBottle": "Lahev na kolo",
+      "bikeGloves": "Rukavice na kolo",
+      "bikeHelmet": "Helma na kolo",
+      "bikeLights": "Světla na kolo",
+      "billiardBalls": "Kulečníkové koule",
+      "billiardCue": "Kulečníkové tágo",
+      "billiardTable": "Kulečníkový stůl",
+      "bladeGuards": "Chrániče nožů bruslí",
+      "bow": "Luk",
+      "boxingGloves": "Boxerské rukavice",
+      "campingStove": "Kempingový vařič",
+      "climbingHarness": "Lezecký úvazek",
+      "climbingHelmet": "Lezecká přilba",
+      "climbingShoes": "Lezečky",
+      "compass": "Buzola",
+      "controlFlag": "Lampion na kontrolu",
+      "courtShoes": "Boty na florbal",
+      "crampons": "Mačky",
+      "crossCountryBoots": "Boty na běžky",
+      "crossCountryPoles": "Hůlky na běžky",
+      "crossCountrySkis": "Běžky",
+      "danceBag": "Taška na tanec",
+      "danceLeggings": "Taneční legíny",
+      "dancePumps": "Cvičky na tanec",
+      "danceShoes": "Taneční boty",
+      "danceTop": "Taneční tílko",
+      "danceTrousers": "Taneční kalhoty",
+      "dartFlights": "Letky k šipkám",
+      "dartboard": "Terč na šipky",
+      "darts": "Šipky",
+      "discgolfBasket": "Koš na discgolf",
+      "discgolfDisc": "Disk na discgolf",
+      "discgolfPutter": "Discgolfový putter",
+      "divingMask": "Potápěčská maska",
+      "dumbbells": "Činky",
+      "earProtection": "Střelecká sluchátka",
+      "exerciseBall": "Gymnastický míč",
+      "exerciseMat": "Podložka na cvičení",
+      "figureSkates": "Krasobruslařské brusle",
+      "fins": "Ploutve",
+      "floorballBalls": "Florbalové míčky",
+      "floorballStick": "Florbalová hůl",
+      "football": "Fotbalový míč",
+      "footballBoots": "Kopačky",
+      "footvolleyBall": "Nohejbalový míč",
+      "frisbee": "Talíř na ultimate frisbee",
+      "futsalBall": "Futsalový míč",
+      "futsalShoes": "Sálovky",
+      "golfBag": "Golfový bag",
+      "golfBalls": "Golfové míčky",
+      "golfClubs": "Golfové hole",
+      "gymGloves": "Rukavice na posilování",
+      "handWraps": "Bandáže na box",
+      "handball": "Házenkářský míč",
+      "handballShoes": "Házenkářské boty",
+      "headlamp": "Čelovka na běh",
+      "hikingBoots": "Turistické boty",
+      "hockeyHelmet": "Hokejová helma",
+      "hockeySkates": "Hokejové brusle",
+      "hockeyStick": "Hokejka",
+      "iceAxe": "Cepín",
+      "iceSkates": "Lední brusle",
+      "inlineSkates": "Inline brusle",
+      "jiuJitsuGi": "Kimono na jiu-jitsu",
+      "judoGi": "Kimono na judo",
+      "karateGi": "Kimono na karate",
+      "kayakPaddle": "Pádlo na kajak",
+      "kettlebell": "Kettlebell",
+      "kneePads": "Chrániče kolen",
+      "lifeJacket": "Plovací vesta",
+      "martialArtsBelt": "Pásek ke kimonu",
+      "measuringTape": "Metr na pétanque",
+      "mountainBike": "Horské kolo",
+      "mountaineeringBoots": "Horolezecké boty",
+      "mouthguard": "Chránič zubů",
+      "muayThaiGloves": "Rukavice na thajský box",
+      "muayThaiShinGuards": "Chrániče holení a nártů",
+      "muayThaiShorts": "Kraťasy na thajský box",
+      "nordicPoles": "Hole na nordic walking",
+      "nordicShoes": "Boty na nordic walking",
+      "paddleboard": "Paddleboard",
+      "padelBalls": "Míčky na padel",
+      "padelRacket": "Raketa na padel",
+      "padelShoes": "Boty na padel",
+      "petanqueBalls": "Koule na pétanque",
+      "petanqueJack": "Košonky na pétanque",
+      "pickleballNet": "Síť na pickleball",
+      "pickleballPaddle": "Raketa na pickleball",
+      "pickleballs": "Míčky na pickleball",
+      "pilatesMat": "Podložka na pilates",
+      "pilatesRing": "Kruh na pilates",
+      "poleTips": "Patky na hole",
+      "poolSlides": "Pantofle k bazénu",
+      "protectivePads": "Sada chráničů",
+      "pullUpBar": "Hrazda na posilování",
+      "punchingBag": "Boxovací pytel",
+      "racketBag": "Taška na rakety",
+      "rashguard": "Rashguard",
+      "resistanceBands": "Posilovací gumy",
+      "rugbyBall": "Míč na ragby",
+      "runningShirt": "Běžecké tričko",
+      "runningShoes": "Běžecké boty",
+      "runningSocks": "Běžecké ponožky",
+      "scrumCap": "Přilba na ragby",
+      "shinGuards": "Chrániče holení",
+      "shootingGlasses": "Střelecké brýle",
+      "shootingTargets": "Papírové terče",
+      "shuttlecocks": "Badmintonové míčky",
+      "skateHelmet": "Helma na brusle",
+      "skatingLeggings": "Legíny na krasobruslení",
+      "skiBoots": "Lyžařské boty",
+      "skiHelmet": "Lyžařská helma",
+      "skippingRope": "Švihadlo",
+      "skis": "Lyže",
+      "sleepingBag": "Spací pytel",
+      "snorkel": "Šnorchl",
+      "snowboard": "Snowboard",
+      "snowboardBindings": "Vázání na snowboard",
+      "snowboardBoots": "Boty na snowboard",
+      "speedmintonSet": "Sada na speedminton",
+      "sportsShorts": "Sportovní kraťasy",
+      "sportsWatch": "Sportovní hodinky",
+      "squashBalls": "Míčky na squash",
+      "squashRacket": "Squashová raketa",
+      "squashShoes": "Boty na squash",
+      "supPaddle": "Pádlo na paddleboard",
+      "swimCap": "Plavecká čepice",
+      "swimGoggles": "Plavecké brýle",
+      "tableTennisBalls": "Míčky na stolní tenis",
+      "tableTennisBat": "Pálka na stolní tenis",
+      "tableTennisTable": "Stůl na stolní tenis",
+      "tennisBalls": "Tenisové míče",
+      "tennisRacket": "Tenisová raketa",
+      "tennisShoes": "Tenisové boty",
+      "tent": "Stan",
+      "touringBoots": "Skialpové boty",
+      "touringPoles": "Skialpové hůlky",
+      "touringSkis": "Skialpové lyže",
+      "trekkingPoles": "Trekové hole",
+      "trisuit": "Triatlonová kombinéza",
+      "volleyball": "Volejbalový míč",
+      "volleyballShoes": "Volejbalové boty",
+      "wakeboard": "Wakeboard",
+      "wakeboardBindings": "Vázání na wakeboard",
+      "waterPoloBall": "Míč na vodní pólo",
+      "waterPoloCap": "Čepice na vodní pólo",
+      "waterPoloSwimsuit": "Plavky na vodní pólo",
+      "waterproofBarrel": "Vodotěsný barel",
+      "yogaBlock": "Blok na jógu",
+      "yogaBolster": "Bolster na jógu",
+      "yogaMat": "Podložka na jógu"
+    },
+    "prompt": "Máš výbavu {{activity}}?",
+    "shop": "Decathlon",
+    "title": "Výbava {{activity}}"
+  },
   "geo": {
     "address": {
       "error": "Adresy se nepodařilo načíst. Zkuste to prosím znovu.",
+      "list": "Nalezené adresy",
       "loading": "Hledáme adresy…",
       "minLength_few": "Napište aspoň {{count}} znaky adresy",
       "minLength_one": "Napište aspoň {{count}} znak adresy",
@@ -1803,6 +2197,11 @@
         "signUp": "Zaregistrovat se",
         "text": "Máte pozvánku do této skupiny. Zaregistrujte se nebo se přihlaste s e-mailem, na který pozvánka přišla, a pak ji můžete přijmout."
       }
+    },
+    "linkPreview": {
+      "cancelled": "Zrušená",
+      "kind": "Skupina",
+      "unavailable": "Náhled skupiny není k dispozici."
     },
     "list": {
       "create": "Nová skupina",
@@ -2051,7 +2450,8 @@
       "system": "Podle systému",
       "toggle": "Přepnout motiv"
     },
-    "userMenu": "Uživatelské menu"
+    "userMenu": "Uživatelské menu",
+    "userMenuPremium": "Uživatelské menu, máte HobbyHub Premium"
   },
   "hobbyhub": {
     "activities": {
@@ -2179,6 +2579,7 @@
       "chosenCount_other": "{{count}} vybraných",
       "description": "Vyberte kategorii a v ní aktivitu, nebo aktivitu vyhledejte.",
       "done": "Hotovo",
+      "list": "Aktivity",
       "noMatch": "Žádná aktivita neodpovídá",
       "search": "Hledat aktivitu…",
       "selectAll": "Vybrat všechny ({{total}})",
@@ -2348,6 +2749,19 @@
     "profileCover": {
       "auto": "Podle prvního sportu",
       "change": "Změnit grafiku",
+      "gold": {
+        "locked": "S Premium",
+        "names": {
+          "premium-hvezdy": "Hvězdy",
+          "premium-koruna": "Koruna",
+          "premium-medaile": "Medaile",
+          "premium-ohnostroj": "Ohňostroj",
+          "premium-pohar": "Pohár",
+          "premium-vavrin": "Vavřín"
+        },
+        "title": "Zlaté obálky",
+        "unlock": "Odemknout zlaté obálky"
+      },
       "label": "Úvodní grafika",
       "names": {
         "badminton": "Badminton",
@@ -2431,7 +2845,8 @@
       "deadline": "Uzávěrka",
       "neutral": "Plno",
       "pending": "Čeká na schválení",
-      "rejected": "Zamítnuto"
+      "rejected": "Zamítnuto",
+      "substitute": "Náhradník"
     },
     "viewToggle": {
       "label": "Zobrazení akcí",
@@ -2448,6 +2863,11 @@
     }
   },
   "interest": {
+    "headStart": {
+      "minutes": "{{count}} min",
+      "text": "než dáme vědět ostatním",
+      "title": "Uvolnilo se místo a máte náskok"
+    },
     "removeError": "Akci se nepodařilo odebrat ze seznamu. Zkuste to prosím znovu.",
     "removed": "Odebráno ze seznamu",
     "save": "Zajímá mě",
@@ -2459,6 +2879,8 @@
       "nowFree": "Na akci se mezitím uvolnilo místo. Můžete se rovnou přihlásit.",
       "offText": "Akce je plná. Zapněte hlídání a dáme vám vědět, jakmile se uvolní místo.",
       "onText": "Jakmile se uvolní místo, pošleme vám upozornění. Místo vám nedržíme: dostane ho, kdo se přihlásí první.",
+      "premiumMore": "Zjistit víc",
+      "premiumNote": "S Premium se o volném místě dozvíte o 15 minut dřív.",
       "start": "Hlídat volné místo",
       "startError": "Hlídání se nepodařilo zapnout. Zkuste to prosím znovu.",
       "stopError": "Hlídání se nepodařilo vypnout. Zkuste to prosím znovu."
@@ -2676,6 +3098,7 @@
       "EVENT_CANCELLED": "Akce zrušena",
       "PENDING": "Čeká na schválení",
       "REJECTED": "Zamítnuto",
+      "SUBSTITUTE": "Náhradník",
       "WITHDRAWN": "Odhlášeno"
     },
     "tabs": {
@@ -2820,9 +3243,13 @@
         "group": {
           "APPROVED": "Tvoje žádost o členství ve skupině {{title}} byla schválena",
           "REJECTED": "Tvoje žádost o členství ve skupině {{title}} byla zamítnuta"
-        }
+        },
+        "substitute": "Tvoje žádost o účast na akci {{title}} byla schválena. Akce je plná, jsi náhradník"
       },
       "SPOT_AVAILABLE": "Na akci {{title}} se uvolnilo místo",
+      "SPOT_AVAILABLE_FIRST": "Na akci {{title}} se uvolnilo místo. Víte to jako první. Ostatním dáme vědět v {{time}}.",
+      "SUBSTITUTE_PROMOTED": "Uvolnilo se místo na akci {{title}} a je tvoje",
+      "SUBSTITUTE_TOOK_SEAT": "Náhradník {{name}} dostal uvolněné místo na akci {{title}}",
       "other": "Novinka k {{title}}"
     },
     "title": "Notifikace",
@@ -2941,18 +3368,26 @@
       "messageTooLong": "Zpráva může mít nejvýš {{count}} znaků.",
       "note": "Organizátor žádost schválí ručně. Zrušit ji můžeš, dokud ji nevyřídí.",
       "noteAutomatic": "Místo získáš hned, organizátor ho nemusí schvalovat.",
+      "noteAutomaticSubstitute": "Akce je plná. Budeš náhradník a uvolněné místo dostaneš, až na tebe přijde řada. Dáme ti vědět.",
+      "noteSubstitute": "Akce je plná. Když tě organizátor schválí, budeš náhradník a uvolněné místo dostaneš, až na tebe přijde řada.",
       "organizerSees": "Organizátor uvidí",
       "sendFailed": "Žádost se nepodařilo odeslat. Zkus to znovu.",
       "sendFailedAutomatic": "Místo se nepodařilo obsadit. Zkus to znovu.",
       "submit": "Odeslat žádost",
       "submitAutomatic": "Obsadit místo",
+      "submitAutomaticSubstitute": "Přihlásit se",
+      "submitSubstitute": "Odeslat žádost",
       "title": "Požádat o účast",
-      "titleAutomatic": "Obsadit místo"
+      "titleAutomatic": "Obsadit místo",
+      "titleAutomaticSubstitute": "Přihlásit se jako náhradník",
+      "titleSubstitute": "Požádat o místo náhradníka"
     },
     "joined": {
       "close": "Zavřít",
       "text": "Organizátor uvidí, že jdeš.",
-      "title": "Máš místo"
+      "textSubstitute": "Až se uvolní místo a budeš první na řadě, dostaneš ho a dáme ti vědět.",
+      "title": "Máš místo",
+      "titleSubstitute": "Jsi náhradník"
     },
     "manage": {
       "approveFailed": "Žádost se nepodařilo schválit. Zkus to znovu.",
@@ -3032,6 +3467,7 @@
         "full": "Akce je plná, žádost jde jen zamítnout.",
         "minimumReached": "Po schválení bude minimum splněno ({{taken}} z {{min}}).",
         "missing": "Po schválení: {{taken}} z min. {{min}}, do minima chybí {{count}}.",
+        "substitute": "Akce je plná: po schválení bude náhradník.",
         "taken": "Po schválení bude obsazeno {{taken}} z {{max}}."
       },
       "participants": {
@@ -3058,17 +3494,34 @@
           "since": "Účast zrušil(a) {{date}}",
           "title": "Odhlášení"
         },
+        "WAITLISTED": {
+          "empty": "Zatím nikdo nečeká. Až bude akce plná, objeví se tu náhradníci v pořadí, v jakém dostanou uvolněné místo.",
+          "loadError": "Náhradníky se nepodařilo načíst",
+          "loading": "Načítáme náhradníky…",
+          "more_few": "{{count}} další náhradníci",
+          "more_one": "{{count}} další náhradník",
+          "more_other": "{{count}} dalších náhradníků",
+          "since": "Náhradníkem od {{date}}",
+          "title": "Náhradníci"
+        },
         "asksAgain": "Znovu žádá o účast"
       },
       "refused": {
         "APPLICANT_HAS_SEAT": "Žadatel už na akci místo má.",
         "EVENT_FULL": "Akce se mezitím zaplnila, žádost už nejde schválit.",
-        "NOT_PENDING": "Žádost už není aktuální."
+        "NOT_PENDING": "Žádost už není aktuální.",
+        "SUBSTITUTES_FULL": "Akce je plná a náhradníků je už nejvíc, kolik jste dovolili."
       },
       "rejectFailed": "Žádost se nepodařilo zamítnout. Zkus to znovu.",
       "rejected": "Žádost zamítnuta",
       "requests": "Čekající",
       "retry": "Zkusit znovu",
+      "substitutes": {
+        "moveDown": "Posunout {{name}} níž",
+        "moveFailed": "Pořadí se nepodařilo změnit. Zkuste to znovu.",
+        "moveUp": "Posunout {{name}} výš",
+        "position": "{{position}}. v pořadí"
+      },
       "summary": "Souhrn akce",
       "tabs": {
         "participants": "Účastníci",
@@ -3099,7 +3552,9 @@
       "EVENT_STARTED": "Akce už začala, o účast se nedá žádat.",
       "HAS_SEAT": "Na akci už máš místo.",
       "IS_ORGANIZER": "Tuto akci pořádáš.",
-      "REJECTED_BEFORE": "Organizátor tvou žádost zamítl, novou poslat nemůžeš."
+      "IS_SUBSTITUTE": "Na akci už jsi náhradník.",
+      "REJECTED_BEFORE": "Organizátor tvou žádost zamítl, novou poslat nemůžeš.",
+      "SUBSTITUTES_FULL": "Akce je plná a náhradníků už je, kolik organizátor dovolil."
     },
     "reject": {
       "cancel": "Nechat čekat",
@@ -3114,8 +3569,22 @@
     "sent": {
       "findMore": "Najít další akce",
       "text": "Organizátor ji schválí, nebo zamítne.",
+      "textSubstitute": "Když ji organizátor schválí, budeš náhradník.",
       "title": "Žádost je odeslaná",
       "withdraw": "Zrušit žádost"
+    },
+    "substitute": {
+      "description": "Jsi náhradník. Až se uvolní místo a budeš první na řadě, dostaneš ho a dáme ti vědět.",
+      "leave": {
+        "action": "Přestat být náhradníkem",
+        "confirm": "Přestat být náhradníkem",
+        "done": "Už nejsi náhradník",
+        "failed": "Nepodařilo se to. Zkus to znovu.",
+        "keep": "Zůstat náhradníkem",
+        "text": "Přijdeš o své místo v pořadí. Když se přihlásíš znovu, zařadíš se na konec.",
+        "title": "Přestat být náhradníkem?"
+      },
+      "position": "Jsi {{position}}. v pořadí."
     },
     "withdraw": {
       "confirm": "Zrušit žádost",
@@ -3249,11 +3718,17 @@
     },
     "back": "Zpět do nastavení",
     "benefits": {
-      "channels": "Pozvánka přijde e-mailem i do zvonečku.",
-      "partners": "Neomezené swipování v Najdi parťáka.",
-      "people": "Oslovíte až 50 lidí z okolí, kteří mají stejnou aktivitu mezi oblíbenými.",
-      "promotions": "Každý měsíc můžete propagovat 3 své akce.",
-      "title": "Co premium odemyká"
+      "adFree": "Aplikace bude bez reklam.",
+      "headStart": "O volném místě na plné akci víte o 15 minut dřív než ostatní.",
+      "look": "6 zlatých obálek profilu a zlatý odznak u jména.",
+      "organizer": "Když akce pořádáte",
+      "partners": "Najdi parťáka bez denního limitu.",
+      "player": "Když hledáte, kde si zahrát",
+      "private": "Soukromé akce jen pro lidi s vaším odkazem.",
+      "promotions": "3 propagace měsíčně: pozvánka přijde až 50 lidem z okolí, e-mailem i do zvonečku.",
+      "repeat": "Povedenou akci zopakujete jedním kliknutím.",
+      "statistics": "Statistiky každé vaší akce.",
+      "toppings": "3 topování měsíčně, aby byla akce v seznamech první."
     },
     "cancelSheet": {
       "confirm": "Zrušit předplatné",
@@ -3316,6 +3791,52 @@
       "startFailed": "Platbu se nepodařilo zahájit. Zkuste to prosím znovu.",
       "terms": "Platí se kartou na měsíc dopředu a předplatné se samo obnovuje. Zrušit ho můžete kdykoli: premium vám zůstane do konce zaplaceného měsíce, peníze se nevracejí."
     },
+    "offers": {
+      "cover": {
+        "facts": {
+          "badge": "U fotky budete mít zlatý odznak Premium.",
+          "choose": "Na profil si dáte korunu, medaili, pohár, ohňostroj, hvězdy nebo vavřín.",
+          "kept": "Když Premium skončí, obálka na vás počká."
+        },
+        "figure": "6 obálek",
+        "returned": "Premium je aktivní. Vyberte si zlatou obálku.",
+        "text": "jen pro členy Premium",
+        "title": "Zlaté obálky"
+      },
+      "repeat": {
+        "facts": {
+          "change": "Před zveřejněním můžete cokoli změnit.",
+          "date": "Vy jen vyberete nový termín.",
+          "filled": "Místo, čas, kapacitu i popis vyplníme podle téhle akce."
+        },
+        "figure": "1 kliknutí",
+        "returned": "Premium je aktivní. Vyberte termín nové akce.",
+        "text": "a nová akce je skoro hotová",
+        "title": "Zopakovat akci"
+      },
+      "statistics": {
+        "facts": {
+          "days": "Počet zobrazení za každý den.",
+          "private": "Jen počty, nikdy jména. Vidíte je pouze vy.",
+          "requests": "Kolik lidí požádalo, dostalo místo a odhlásilo se."
+        },
+        "figure": "Den po dni",
+        "returned": "Premium je aktivní. Statistiky najdete u popisu akce.",
+        "text": "kolik lidí si vaši akci otevřelo",
+        "title": "Statistiky akce"
+      },
+      "watch": {
+        "facts": {
+          "first": "Upozorníme vás hned, jak se místo uvolní. Ostatní až za 15 minut.",
+          "near": "U akce, která začíná do 2 hodin, dáme vědět všem najednou.",
+          "where": "Upozornění přijde do aplikace i na e-mail."
+        },
+        "figure": "O 15 minut dřív",
+        "returned": "Premium je aktivní. O volném místě se dozvíte o 15 minut dřív.",
+        "text": "víte o volném místě než ostatní",
+        "title": "Hlídání volného místa"
+      }
+    },
     "outcome": {
       "cancelled": "Platbu jste zrušili, nic se nestrhlo.",
       "cardCancelled": "Změnu karty jste zrušili. Platíte dál původní kartou.",
@@ -3361,7 +3882,28 @@
       "renewalFailed": "Neobnoví se"
     },
     "title": "HobbyHub Premium",
-    "validUntil": "Platí do {{date}}"
+    "validUntil": "Platí do {{date}}",
+    "welcome": {
+      "continue": {
+        "cover": "Vybrat zlatou obálku",
+        "partner": "Pokračovat v Najdi parťáka",
+        "private": "Pokračovat k soukromé akci",
+        "promote": "Pokračovat k propagaci akce",
+        "repeat": "Pokračovat k nové akci",
+        "statistics": "Pokračovat ke statistikám akce",
+        "top": "Pokračovat k topování akce",
+        "watch": "Pokračovat k akci"
+      },
+      "facts": {
+        "headStart": "O volném místě víte o 15 minut dřív",
+        "promotions": "Každý měsíc pozvete lidi z okolí na 3 své akce",
+        "statistics": "U svých akcí vidíte statistiky",
+        "toppings": "3 akce měsíčně posunete v seznamech na první místo"
+      },
+      "start": "Začít používat Premium",
+      "title": "Vítejte mezi členy Premium",
+      "until": "Členství platí do {{date}}"
+    }
   },
   "profile": {
     "cancel": "Zrušit",
@@ -3472,7 +4014,8 @@
       "noBio": "Zatím nic o sobě.",
       "noBirthYear": "Rok narození jste zatím nezadali",
       "privateHint": "Tohle ostatní neuvidí.",
-      "privateTitle": "Jen pro vás"
+      "privateTitle": "Jen pro vás",
+      "waitingCover": "Zlatá obálka {{cover}} na vás čeká. Vrátí se, jakmile <premium>obnovíte Premium</premium>."
     }
   },
   "rating": {

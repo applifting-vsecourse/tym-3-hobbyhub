@@ -43,6 +43,7 @@ export function TopEvents({ row, onRetry, now }: TopEventsProps) {
                   {...landingCardOf(event)}
                   when={`${landingDay(t, event.startAt, now, locale)} · ${landingTime(event.startAt, locale)}`}
                   organizerName={event.organizerName}
+                  isOrganizerPremium={event.isOrganizerPremium}
                   className="transition-colors group-hover:border-primary"
                 />
               </EventCardLink>

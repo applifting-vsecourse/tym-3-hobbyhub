@@ -21,6 +21,8 @@ export const landingEventSchema = z.object({
   maxParticipants: z.number(),
   takenCount: z.number(),
   organizerName: z.string(),
+  /** The organizer has premium, for the medal by their name; a visitor is not told. */
+  isOrganizerPremium: z.boolean().optional(),
   /** Its organizer paid to have it sent to people; marked on the card. */
   isPromoted: z.boolean(),
   /** Topped by its organizer, so first in the rows; marked on the card too. */

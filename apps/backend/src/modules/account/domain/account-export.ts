@@ -62,8 +62,13 @@ export type AccountExport = {
       | 'EVENT_MESSAGE'
       | 'BOARD_REACTION'
       | 'BOARD_VOTE'
-      | 'REPORT';
-    /** The event or group the text belongs to; empty for the bio. */
+      | 'REPORT'
+      | 'DIRECT_MESSAGE'
+      | 'DIRECT_MESSAGE_REACTION';
+    /**
+     * The event or group the text belongs to; empty for the bio, reports,
+     * direct messages and the reactions to them, which would name another person.
+     */
     about: string | null;
     date: Date | null;
     text: string;

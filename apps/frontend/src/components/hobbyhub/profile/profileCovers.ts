@@ -11,6 +11,12 @@ import konfety from "@/assets/covers/konfety.svg"
 import lanParty from "@/assets/covers/lan-party.svg"
 import ostatni from "@/assets/covers/ostatni.svg"
 import plavani from "@/assets/covers/plavani.svg"
+import hvezdy from "@/assets/covers/premium/hvezdy.svg"
+import koruna from "@/assets/covers/premium/koruna.svg"
+import medaile from "@/assets/covers/premium/medaile.svg"
+import ohnostroj from "@/assets/covers/premium/ohnostroj.svg"
+import pohar from "@/assets/covers/premium/pohar.svg"
+import vavrin from "@/assets/covers/premium/vavrin.svg"
 import roster from "@/assets/covers/roster.svg"
 import sachy from "@/assets/covers/sachy.svg"
 import sedadla from "@/assets/covers/sedadla.svg"
@@ -61,6 +67,27 @@ export const COVER_IDS = Object.keys(COVERS) as CoverId[]
 
 export const isCoverId = (id: string): id is CoverId => Object.hasOwn(COVERS, id)
 
+/**
+ * The gold covers of HobbyHub Premium, apart from the others: only a profile
+ * offers them, the photo of an event does not. The server knows them by the
+ * start of the id (`PREMIUM_COVER_PREFIX`) and refuses them without premium.
+ */
+export const PREMIUM_COVERS = {
+  "premium-koruna": koruna,
+  "premium-medaile": medaile,
+  "premium-pohar": pohar,
+  "premium-ohnostroj": ohnostroj,
+  "premium-hvezdy": hvezdy,
+  "premium-vavrin": vavrin,
+} as const
+
+export type PremiumCoverId = keyof typeof PREMIUM_COVERS
+
+export const PREMIUM_COVER_IDS = Object.keys(PREMIUM_COVERS) as PremiumCoverId[]
+
+export const isPremiumCoverId = (id: string): id is PremiumCoverId =>
+  Object.hasOwn(PREMIUM_COVERS, id)
+
 /** With no choice made, the profile wears the cover of the first sport, or the people. */
 export const defaultCoverId = (firstActivityIcon: string | undefined): CoverId =>
   firstActivityIcon && isCoverId(firstActivityIcon) ? firstActivityIcon : "roster"
@@ -73,7 +100,8 @@ export const isOwnCover = (cover: string | null | undefined): cover is string =>
 export const coverSrc = (
   chosen: string | null | undefined,
   firstActivityIcon: string | undefined,
-): string =>
-  isOwnCover(chosen)
-    ? chosen
-    : COVERS[chosen && isCoverId(chosen) ? chosen : defaultCoverId(firstActivityIcon)]
+): string => {
+  if (isOwnCover(chosen)) return chosen
+  if (chosen && isPremiumCoverId(chosen)) return PREMIUM_COVERS[chosen]
+  return COVERS[chosen && isCoverId(chosen) ? chosen : defaultCoverId(firstActivityIcon)]
+}

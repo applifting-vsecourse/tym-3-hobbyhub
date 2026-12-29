@@ -32,7 +32,7 @@ import { useNicknameAvailability } from "@/hooks/useNicknameAvailability"
 import { useRevalidateOnLanguageChange } from "@/hooks/useRevalidateOnLanguageChange"
 import { languageOf, toAccountLanguage } from "@/i18n/resources"
 import { BIRTH_YEAR_MESSAGES, birthYearProblem } from "@/lib/birthYear"
-import { GENDER_LABELS } from "@/lib/gender"
+import { GENDER_LABELS, GENDERS } from "@/lib/gender"
 import {
   NICKNAME_LIMITS,
   NICKNAME_MAX_LENGTH,
@@ -43,8 +43,6 @@ import {
 import { type GoogleRegistration } from "@/features/auth/components/GoogleButton"
 import { OrDivider } from "@/features/auth/components/OrDivider"
 import { LegalConsentText } from "@/features/auth/components/SignUpForm/LegalConsentText"
-
-const GENDERS = ["MALE", "FEMALE"] as const
 
 // Built per render so validation messages follow the current language.
 // Signing up with Google has no e-mail or password: those fields are not

@@ -41,4 +41,16 @@ describe("FreeSpotWatch", () => {
       "/login?from=%2Fevents%2Fe1",
     )
   })
+
+  it("says under the button what premium would add", async () => {
+    await renderWithRouter(
+      <FreeSpotWatch
+        isWatching={false}
+        onToggle={vi.fn()}
+        premiumNote={<p>O 15 minut dřív</p>}
+      />,
+    )
+
+    expect(screen.getByText("O 15 minut dřív")).toBeInTheDocument()
+  })
 })

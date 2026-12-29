@@ -1,5 +1,5 @@
 import { screen, within } from "@testing-library/react"
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { renderWithRouter } from "@/test/renderWithRouter"
 
@@ -36,6 +36,9 @@ const event = (overrides: Partial<EventDetailData> = {}): EventDetailData => ({
   contributionNote: null,
   status: "PUBLISHED",
   approvalMode: "MANUAL",
+  allowsSubstitutes: false,
+  maxSubstitutes: null,
+  substituteCount: 0,
   organizerId: "u1",
   organizerName: "Jana Nováková",
   cancellationReason: null,
@@ -486,6 +489,33 @@ describe("EventDetail", () => {
     expect(screen.queryByRole("button", { name: "Obsadit místo" })).not.toBeInTheDocument()
   })
 
+  // ADR-0051: a full event that takes substitutes offers the line instead.
+  it("offers to become a substitute on a full event", async () => {
+    await renderDetail({
+      takenCount: 10,
+      approvalMode: "AUTOMATIC",
+      allowsSubstitutes: true,
+      maxSubstitutes: 3,
+      substituteCount: 2,
+    })
+
+    expect(screen.getByText("10 z 10 míst · 2 náhradníci")).toBeInTheDocument()
+    expect(screen.getByText(/^Akce je plná\. Přihlas se jako náhradník/)).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Obsadit místo" })).toBeInTheDocument()
+  })
+
+  it("offers no line of substitutes once it is as long as allowed", async () => {
+    await renderDetail({
+      takenCount: 10,
+      allowsSubstitutes: true,
+      maxSubstitutes: 2,
+      substituteCount: 2,
+    })
+
+    expect(screen.queryByText(/náhradník\. Uvolněné|Požádej o účast: když/)).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Obsadit místo" })).not.toBeInTheDocument()
+  })
+
   it("shows the person's own request instead of the seat, even on a full event", async () => {
     await renderWithRouter(
       <EventDetail
@@ -566,5 +596,42 @@ describe("EventDetail", () => {
   it("shows no rating section below three ratings", async () => {
     await renderDetail()
     expect(screen.queryByRole("heading", { name: "Hodnocení akce" })).not.toBeInTheDocument()
+  })
+
+  describe("the ad for gear", () => {
+    afterEach(() => {
+      vi.restoreAllMocks()
+    })
+
+    const renderWithAd = () =>
+      renderWithRouter(
+        <EventDetail
+          event={event()}
+          activityLabel="Florbal"
+          joinAction={null}
+          gearAd={<p>Reklama</p>}
+          now={NOW}
+        />,
+      )
+    // Is the ad before the description, i.e. in the column with the roster?
+    const isBeforeDescription = () =>
+      Boolean(
+        screen
+          .getByText("Reklama")
+          .compareDocumentPosition(screen.getByText("Přátelský zápas v tělocvičně.")) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      )
+
+    it("sits once in the roster's column on a wide screen", async () => {
+      await renderWithAd()
+      expect(isBeforeDescription()).toBe(true)
+    })
+
+    it("sits once under the practical facts on a phone", async () => {
+      const wide = window.matchMedia("(min-width: 64rem)")
+      vi.spyOn(window, "matchMedia").mockReturnValue({ ...wide, matches: false })
+      await renderWithAd()
+      expect(isBeforeDescription()).toBe(false)
+    })
   })
 })

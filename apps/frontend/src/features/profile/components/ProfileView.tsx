@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button"
 import type { Profile } from "@/features/profile/api/profileSchemas"
 import { ActivityChip } from "@/features/profile/components/ActivityChip"
 import { ProfileRatings } from "@/features/profile/components/ProfileRatings"
+import { WaitingCoverNote } from "@/features/profile/components/ProfileView/WaitingCoverNote"
 import { firstSportIcon } from "@/features/profile/lib/firstSport"
 
 type ProfileViewProps = {
@@ -90,6 +91,7 @@ export function ProfileView({
             <p className="typo-small text-muted-foreground">
               {t("profile.view.memberSince", { date: joined })}
             </p>
+            <WaitingCoverNote cover={profile.waitingCover} />
             {profile.bio ? (
               <p className="mt-1 typo-body-lg whitespace-pre-line text-foreground">{profile.bio}</p>
             ) : (

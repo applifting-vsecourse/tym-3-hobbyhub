@@ -29,6 +29,9 @@ const state = (
   violations,
   seat,
   cancelViolations: [],
+  joinsAsSubstitute: false,
+  substitutePosition: null,
+  leaveViolations: [],
   applicant: { name: "Honza", image: null, bio: null, hasVerifiedEmail: true },
 })
 
@@ -101,5 +104,24 @@ describe("refusalOf", () => {
   it("explains a blocked organizer", () => {
     expect(refusalOf(["BLOCKED_ORGANIZER"])).toBe("BLOCKED_ORGANIZER")
     expect(refusalOf(["BLOCKED_ORGANIZER", "EVENT_FULL"])).toBe("EVENT_FULL")
+  })
+})
+
+// ADR-0051: the approval stands, the seat is not there yet.
+describe("ownSeatView for a substitute", () => {
+  it.each([state("APPROVED", ["IS_SUBSTITUTE"], "WAITLISTED"), state(null, ["IS_SUBSTITUTE"])])(
+    "shows the place in the line",
+    (given) => {
+      expect(ownSeatView(given)).toBe("substitute")
+    },
+  )
+
+  it("quotes the approval that made the substitute", () => {
+    const given = state("APPROVED", ["IS_SUBSTITUTE"], "WAITLISTED", "Jsi první náhradník")
+    expect(decisionMessageOf(given, ownSeatView(given))).toBe("Jsi první náhradník")
+  })
+
+  it("explains a full line of substitutes before anything personal", () => {
+    expect(refusalOf(["REJECTED_BEFORE", "SUBSTITUTES_FULL"])).toBe("SUBSTITUTES_FULL")
   })
 })

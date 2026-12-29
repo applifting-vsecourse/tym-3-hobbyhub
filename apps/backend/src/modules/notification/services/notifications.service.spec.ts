@@ -294,6 +294,25 @@ describe('NotificationsService', () => {
       );
     });
 
+    // ADR-0051: approved on a full event, the applicant waits for a seat.
+    it('says an approval made the applicant a substitute', async () => {
+      const { repository, service } = setup();
+
+      await service.notifyParticipationRequestDecided({
+        event: { id: 'e1' },
+        request: { userId: 'applicant', decisionMessage: null },
+        decision: 'APPROVED',
+        decidedBy: { id: 'organizer' },
+        asSubstitute: true,
+      });
+
+      expect(repository.createForRecipients).toHaveBeenCalledWith(
+        expect.objectContaining({
+          payload: { decision: 'APPROVED', asSubstitute: true },
+        }),
+      );
+    });
+
     it('leaves the message out when there is none', async () => {
       const { repository, service } = setup();
 
@@ -395,19 +414,20 @@ describe('NotificationsService', () => {
   });
 
   describe('a cancelled event', () => {
-    it('tells the participants and the people still waiting', async () => {
+    it('tells the participants, the people still waiting and the substitutes', async () => {
       const { repository, service } = setup();
 
       await service.notifyEventCancelled({
         event: { id: 'e1' },
         participantIds: ['p1'],
         applicantIds: ['a1', 'p1'],
+        waitlistedIds: ['s1'],
         cancelledBy: { id: 'organizer' },
       });
 
       expect(repository.createForRecipients).toHaveBeenCalledWith({
         type: 'EVENT_CANCELLED',
-        recipientIds: ['p1', 'a1'],
+        recipientIds: ['p1', 'a1', 's1'],
         actorId: 'organizer',
         eventId: 'e1',
       });
@@ -420,6 +440,7 @@ describe('NotificationsService', () => {
         event: { id: 'e1' },
         participantIds: [],
         applicantIds: [],
+        waitlistedIds: [],
         cancelledBy: { id: 'organizer' },
       });
 
@@ -560,6 +581,24 @@ describe('NotificationsService', () => {
       expect(emails.queueFor).toHaveBeenCalledWith(['n1']);
     });
 
+    it('tells someone with a head start when the others hear', async () => {
+      const { repository, service } = setup();
+
+      await service.notifySpotAvailable({
+        event: { id: 'e1' },
+        watcherIds: ['w1'],
+        freedBy: null,
+        othersToldAt: new Date('2030-01-01T17:45:00Z'),
+      });
+
+      expect(repository.createForRecipients).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: 'SPOT_AVAILABLE',
+          payload: { othersToldAt: '2030-01-01T17:45:00.000Z' },
+        }),
+      );
+    });
+
     it('leaves out whoever freed the seat', async () => {
       const { repository, service } = setup();
 
@@ -581,6 +620,44 @@ describe('NotificationsService', () => {
         event: { id: 'e1' },
         watcherIds: [],
         freedBy: null,
+      });
+
+      expect(repository.createForRecipients).not.toHaveBeenCalled();
+    });
+  });
+
+  // ADR-0051: a substitute got a freed seat.
+  describe('notifySubstitutesPromoted', () => {
+    it('tells the substitutes, unnamed, and the organizers who got the seat', async () => {
+      const { repository, service } = setup();
+
+      await service.notifySubstitutesPromoted({
+        event: { id: 'e1', organizerIds: ['organizer', 'co-organizer'] },
+        substituteIds: ['s1', 's2'],
+      });
+
+      expect(repository.createForRecipients).toHaveBeenCalledWith({
+        type: 'SUBSTITUTE_PROMOTED',
+        recipientIds: ['s1', 's2'],
+        actorId: null,
+        eventId: 'e1',
+      });
+      for (const substituteId of ['s1', 's2']) {
+        expect(repository.createForRecipients).toHaveBeenCalledWith({
+          type: 'SUBSTITUTE_TOOK_SEAT',
+          recipientIds: ['organizer', 'co-organizer'],
+          actorId: substituteId,
+          eventId: 'e1',
+        });
+      }
+    });
+
+    it('writes nothing when nobody moved up', async () => {
+      const { repository, service } = setup();
+
+      await service.notifySubstitutesPromoted({
+        event: { id: 'e1', organizerIds: ['organizer'] },
+        substituteIds: [],
       });
 
       expect(repository.createForRecipients).not.toHaveBeenCalled();
@@ -764,6 +841,7 @@ describe('NotificationsService', () => {
           event: { id: 'e1' },
           participantIds: ['p1'],
           applicantIds: [],
+          waitlistedIds: [],
           cancelledBy: { id: 'organizer' },
         }),
       ).resolves.toBeUndefined();

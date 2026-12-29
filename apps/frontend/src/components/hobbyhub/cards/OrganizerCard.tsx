@@ -1,6 +1,7 @@
 import { ActivityIcon, isActivityKey } from "@/components/hobbyhub/activity/ActivityIcon"
 import { CardFoot } from "@/components/hobbyhub/cards/CardFoot"
 import type { LandingCardBase } from "@/components/hobbyhub/cards/landingCard"
+import { NameMedal } from "@/components/hobbyhub/premium/NameMedal"
 import { PromotedMark } from "@/components/hobbyhub/premium/PromotedMark"
 import { cn } from "@/lib/utils"
 
@@ -8,6 +9,8 @@ export type OrganizerCardProps = LandingCardBase & {
   /** Day and time, e.g. "so 21. 11. · 9:00". */
   when: string
   organizerName: string
+  /** The premium medal after the organizer's name; never for a visitor. */
+  isOrganizerPremium?: boolean
   /** Without a photo the card shows the activity's icon on a muted band. */
   photo?: { src: string; alt: string }
 }
@@ -17,6 +20,7 @@ export function OrganizerCard({
   title,
   when,
   organizerName,
+  isOrganizerPremium,
   photo,
   activity,
   taken,
@@ -53,7 +57,13 @@ export function OrganizerCard({
         </div>
       )}
       <div className="flex flex-1 flex-col gap-1.5 p-4.5">
-        <p className="truncate typo-note text-muted-foreground">{organizerName}</p>
+        {/* A long name shortens itself, never the medal after it. */}
+        <p className="flex typo-note text-muted-foreground">
+          <span className="truncate">{organizerName}</span>
+          <span className="shrink-0 pl-1.5">
+            <NameMedal isPremium={isOrganizerPremium} />
+          </span>
+        </p>
         <h3 className="line-clamp-2 typo-card-title text-foreground">
           {title}
           {isPromoted ? <PromotedMark /> : null}

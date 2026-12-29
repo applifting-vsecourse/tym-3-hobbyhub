@@ -108,7 +108,14 @@ export function notificationText(
     case "NEW_REQUESTS":
       return t(`notifications.text.NEW_REQUESTS.${about}`, { name, title })
     case "REQUEST_DECIDED":
-      return t(`notifications.text.REQUEST_DECIDED.${about}.${decision ?? "APPROVED"}`, { title })
+      // ADR-0051: the event was full, so the approval made a substitute.
+      return notification.asSubstitute
+        ? t("notifications.text.REQUEST_DECIDED.substitute", { title })
+        : t(`notifications.text.REQUEST_DECIDED.${about}.${decision ?? "APPROVED"}`, { title })
+    case "SUBSTITUTE_PROMOTED":
+      return t("notifications.text.SUBSTITUTE_PROMOTED", { title })
+    case "SUBSTITUTE_TOOK_SEAT":
+      return t("notifications.text.SUBSTITUTE_TOOK_SEAT", { name, title })
     case "EVENT_CHANGED": {
       const what = changes.includes("TIME") && changes.includes("PLACE") ? "BOTH" : changes[0]
       return t(`notifications.text.EVENT_CHANGED.${what ?? "BOTH"}`, { title })
@@ -124,8 +131,16 @@ export function notificationText(
     case "PARTICIPANT_CANCELLED":
       return t("notifications.text.PARTICIPANT_CANCELLED", { name, title })
     // Nobody named; who left is none of the watcher's business.
-    case "SPOT_AVAILABLE":
-      return t("notifications.text.SPOT_AVAILABLE", { title })
+    case "SPOT_AVAILABLE": {
+      // The head start of premium, while it lasts; later the others know too.
+      const { othersToldAt } = notification
+      return othersToldAt && othersToldAt > now
+        ? t("notifications.text.SPOT_AVAILABLE_FIRST", {
+            title,
+            time: new Intl.DateTimeFormat(locale, { timeStyle: "short" }).format(othersToldAt),
+          })
+        : t("notifications.text.SPOT_AVAILABLE", { title })
+    }
     // Says it is paid for, as the visibility matrix asks.
     case "EVENT_PROMOTED":
       return t("notifications.text.EVENT_PROMOTED", { title })

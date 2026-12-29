@@ -14,6 +14,8 @@ import {
   EVENT_EQUIPMENT_MAX_LENGTH,
   EVENT_IMAGE_MAX_LENGTH,
   EVENT_IMAGE_PATTERN,
+  EVENT_MAX_SUBSTITUTES_MAX,
+  EVENT_MAX_SUBSTITUTES_MIN,
   EVENT_PARTICIPANTS_LIMIT,
   EVENT_PLACE_NAME_MAX_LENGTH,
   EVENT_POSTAL_CODE_MAX_LENGTH,
@@ -213,6 +215,31 @@ export class CreateEventDto {
   })
   @IsIn(APPROVAL_MODES)
   approvalMode!: ApprovalMode;
+
+  // ADR-0051: an edit sends the whole form, so leaving these out switches
+  // the substitutes on without a limit, as for a new event.
+  @ApiPropertyOptional({
+    default: true,
+    description:
+      'Whether a full event takes substitutes, who get a freed seat in their order. Switching them off sends nobody away',
+  })
+  @IsOptional()
+  @IsBoolean()
+  allowsSubstitutes?: boolean;
+
+  @ApiPropertyOptional({
+    type: Number,
+    nullable: true,
+    minimum: EVENT_MAX_SUBSTITUTES_MIN,
+    maximum: EVENT_MAX_SUBSTITUTES_MAX,
+    description:
+      'The most substitutes at once; null or left out: no limit. Lowering it sends nobody away',
+  })
+  @IsOptional()
+  @IsInt()
+  @Min(EVENT_MAX_SUBSTITUTES_MIN)
+  @Max(EVENT_MAX_SUBSTITUTES_MAX)
+  maxSubstitutes?: number | null;
 
   @ApiProperty({ type: String, format: 'date-time' })
   @Type(() => Date)

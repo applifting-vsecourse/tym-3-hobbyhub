@@ -15,15 +15,20 @@ import { ConfigModule } from '@applifting-io/nestjs-decorated-config';
 import { Module } from '@nestjs/common';
 import { AdminEventsController } from './controllers/admin-events.controller';
 import { AdminUserEventsController } from './controllers/admin-user-events.controller';
+import { EventStatisticsController } from './controllers/event-statistics.controller';
 import { EventsController } from './controllers/events.controller';
 import { FriendEventsController } from './controllers/friend-events.controller';
 import { GroupEventsController } from './controllers/group-events.controller';
 import { ToppingsController } from './controllers/toppings.controller';
 import { EventReminderRepository } from './repositories/event-reminder.repository';
+import { EventStatisticsRepository } from './repositories/event-statistics.repository';
 import { EventRepository } from './repositories/event.repository';
+import { FreeSpotNoticeRepository } from './repositories/free-spot-notice.repository';
 import { EventRemindersService } from './services/event-reminders.service';
+import { EventStatisticsService } from './services/event-statistics.service';
 import { EventToppingsService } from './services/event-toppings.service';
 import { EventsService } from './services/events.service';
+import { FreeSpotNoticesService } from './services/free-spot-notices.service';
 import { FriendEventsService } from './services/friend-events.service';
 
 @Module({
@@ -49,6 +54,7 @@ import { FriendEventsService } from './services/friend-events.service';
   ],
   controllers: [
     EventsController,
+    EventStatisticsController,
     GroupEventsController,
     AdminEventsController,
     AdminUserEventsController,
@@ -61,6 +67,12 @@ import { FriendEventsService } from './services/friend-events.service';
     // ADR-0021: reminders before the start, sent by a poller.
     EventRemindersService,
     EventReminderRepository,
+    // The head start of premium on a freed seat, ended by a poller.
+    FreeSpotNoticesService,
+    FreeSpotNoticeRepository,
+    // How much interest an event drew; numbers only.
+    EventStatisticsService,
+    EventStatisticsRepository,
     // Events seen through friends.
     FriendEventsService,
     // ADR-0037: topping an event.

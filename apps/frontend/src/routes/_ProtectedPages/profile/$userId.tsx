@@ -5,6 +5,7 @@ import { z } from "zod"
 
 import { activityName } from "@/features/activity/activityName"
 import { useSession } from "@/features/auth/hooks/useSession"
+import { WriteMessageButton } from "@/features/chat/components/WriteMessageButton"
 import { PersonEvents } from "@/features/event/components/PersonEvents"
 import { FriendRelationAction } from "@/features/friendship/components/relation/FriendRelationAction"
 import { PublicProfilePage } from "@/features/profile/components/PublicProfilePage"
@@ -38,7 +39,18 @@ function ProfileRoute() {
       ownUserId={user?.id}
       activityLabel={activityLabel}
       // Ask for friendship, or see where the request stands.
-      renderFriendAction={(friendship) => <FriendRelationAction {...friendship} />}
+      // A friend also gets "Napsat zprávu"; the chat feature owns it.
+      renderFriendAction={(friendship) => (
+        <FriendRelationAction
+          {...friendship}
+          messageAction={
+            <WriteMessageButton
+              friendId={friendship.userId}
+              friendName={friendship.userName}
+            />
+          }
+        />
+      )}
       // The person's own block, one way, without the administration.
       blockAction={(profile) => <BlockUserAction user={profile} />}
       // A friend's events, the parts they let friends see.

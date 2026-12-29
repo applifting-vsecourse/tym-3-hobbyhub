@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next"
 
 import { EventPhoto } from "@/components/hobbyhub/cards/EventPhoto"
 import { eventPhotoSrc } from "@/components/hobbyhub/cards/eventPhotoSource"
+import { useMediaQuery, WIDE_QUERY } from "@/hooks/useMediaQuery"
 
 import type { EventDetail as EventDetailData } from "@/features/event/api/eventSchemas"
 import { EventFacts } from "@/features/event/components/detail/EventDetail/EventFacts"
@@ -76,6 +77,15 @@ type EventDetailProps = {
    */
   careBand?: ReactNode
   /**
+   * A freed seat the person knows about before the others (premium); under the
+   * time and the place, where the main organizer has `careBand`.
+   */
+  headStart?: ReactNode
+  /** Host the event again once it is over, for its main organizer; under the rating. */
+  repeatAction?: ReactNode
+  /** How much interest the event drew, for its main organizer only. */
+  statistics?: ReactNode
+  /**
    * The "Propagovaná akce" badge, for everyone who sees a promoted or topped
    * event; false for the main organizer, whom `careBand` tells.
    */
@@ -85,6 +95,11 @@ type EventDetailProps = {
    * card (never inside it: no card in a card).
    */
   premiumTeaser?: ReactNode
+  /**
+   * The ad for gear: under the roster where there is a right column, on a
+   * narrower screen under the practical facts.
+   */
+  gearAd?: ReactNode
   /** Injectable so "today" and "over" are stable in tests. */
   now?: Date
 }
@@ -106,11 +121,16 @@ export function EventDetail({
   reportAction,
   ratingPrompt,
   careBand,
+  headStart,
+  repeatAction,
+  statistics,
   isPromotedBadgeShown = true,
   premiumTeaser,
+  gearAd,
   now = new Date(),
 }: EventDetailProps) {
   const { t, i18n } = useTranslation()
+  const isWide = useMediaQuery(WIDE_QUERY)
   const state = eventState(event, now)
   const isHidden = event.hiddenReason !== null
   const photoSrc = eventPhotoSrc(event.imageUrl)
@@ -146,12 +166,14 @@ export function EventDetail({
             isHidden={isHidden}
           />
           {ratingPrompt}
+          {repeatAction}
         </div>
         <EventWhenWhere
           event={event}
           now={now}
         />
         {careBand}
+        {headStart}
       </header>
 
       {/* One column from `lg`; on a phone its two parts take their own places. */}
@@ -177,6 +199,7 @@ export function EventDetail({
           inviteLink={inviteLink}
         />
         {premiumTeaser}
+        {isWide ? gearAd : null}
       </div>
 
       <div className="flex flex-col gap-8 lg:col-start-1 lg:row-start-2">
@@ -185,6 +208,8 @@ export function EventDetail({
         </p>
 
         <EventFacts facts={practicalFacts(t, event, i18n.language, Boolean(participantInfo))} />
+
+        {isWide ? null : gearAd}
 
         {participantInfo ?? (
           <>
@@ -208,6 +233,7 @@ export function EventDetail({
           stats={event.stats}
           minParticipants={event.statsMinParticipants}
         />
+        {statistics}
 
         {reportAction ? <div className="border-t border-border pt-4">{reportAction}</div> : null}
       </div>

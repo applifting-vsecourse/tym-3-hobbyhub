@@ -15,12 +15,14 @@ const aNotification = (overrides: Partial<Notification> = {}): Notification => (
   group: null,
   friendRequest: null,
   decision: null,
+  asSubstitute: false,
   message: null,
   changes: [],
   reason: null,
   reminder: null,
   ratingPrompt: null,
   premiumUntil: null,
+  othersToldAt: null,
   ...overrides,
 })
 
@@ -44,6 +46,21 @@ describe("notificationText", () => {
       "an approved request",
       aNotification({ type: "REQUEST_DECIDED", decision: "APPROVED" }),
       "Tvoje žádost o účast na akci Čtvrteční florbal byla schválena",
+    ],
+    [
+      "an approval that made a substitute",
+      aNotification({ type: "REQUEST_DECIDED", decision: "APPROVED", asSubstitute: true }),
+      "Tvoje žádost o účast na akci Čtvrteční florbal byla schválena. Akce je plná, jsi náhradník",
+    ],
+    [
+      "a seat given to the substitute",
+      aNotification({ type: "SUBSTITUTE_PROMOTED" }),
+      "Uvolnilo se místo na akci Čtvrteční florbal a je tvoje",
+    ],
+    [
+      "a substitute who took a seat, to the organizers",
+      aNotification({ type: "SUBSTITUTE_TOOK_SEAT" }),
+      "Náhradník Honza_K dostal uvolněné místo na akci Čtvrteční florbal",
     ],
     [
       "a rejected membership",
@@ -112,6 +129,21 @@ describe("notificationText", () => {
     ],
   ])("says %s in Czech", (_, notification, expected) => {
     expect(notificationText(i18n.t, notification)).toBe(expected)
+  })
+
+  it("says when the others hear about a free seat, while the head start lasts", () => {
+    const notification = aNotification({
+      type: "SPOT_AVAILABLE",
+      actor: null,
+      othersToldAt: new Date(2030, 0, 15, 18, 45),
+    })
+
+    expect(notificationText(i18n.t, notification, { now: new Date(2030, 0, 15, 18, 30) })).toBe(
+      "Na akci Čtvrteční florbal se uvolnilo místo. Víte to jako první. Ostatním dáme vědět v 18:45.",
+    )
+    expect(notificationText(i18n.t, notification, { now: new Date(2030, 0, 15, 18, 45) })).toBe(
+      "Na akci Čtvrteční florbal se uvolnilo místo",
+    )
   })
 
   it("stands in for a deleted author", () => {

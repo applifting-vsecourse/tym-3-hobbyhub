@@ -279,7 +279,7 @@ describe("eventPremiumRights", () => {
       expect(rights.canOfferPromotion || rights.canOfferTopping || rights.isCareBandShown).toBe(
         false,
       )
-      expect(premiumOf(role, upcoming, premium).canPromote).toBe(false)
+      expect(premiumOf(role, upcoming, premium)).toMatchObject({ canPromote: false, canTop: false })
     }
   })
 
@@ -295,6 +295,43 @@ describe("eventPremiumRights", () => {
       premiumOf(ROLES.mainOrganizer, { ...topped, hiddenReason: "Spam" }, premium).isCareBandShown,
     ).toBe(false)
   })
+
+  describe("the statistics and hosting the event again", () => {
+    it("are for the main organizer, with premium or its offer, once that is known", () => {
+      for (const subscription of [premium, free]) {
+        expect(premiumOf(ROLES.mainOrganizer, over, subscription)).toMatchObject({
+          hasStatistics: true,
+          hasRepeat: true,
+        })
+      }
+      expect(premiumOf(ROLES.mainOrganizer, over, undefined)).toMatchObject({
+        hasStatistics: false,
+        hasRepeat: false,
+      })
+    })
+
+    it.each(["visitor", "stranger", "participant", "coOrganizer"] as const)(
+      "are not for the %s",
+      (role) => {
+        expect(premiumOf(ROLES[role], over, premium)).toMatchObject({
+          hasStatistics: false,
+          hasRepeat: false,
+        })
+      },
+    )
+
+    it("repeats only an event that took place and can be hosted the same way", () => {
+      const canRepeat = (event: EventForRights) =>
+        premiumOf(ROLES.mainOrganizer, event, premium).hasRepeat
+
+      expect(canRepeat({ ...over, visibility: "PRIVATE" })).toBe(true)
+      expect(canRepeat(upcoming)).toBe(false)
+      expect(canRepeat(running)).toBe(false)
+      expect(canRepeat({ ...over, status: "CANCELLED" })).toBe(false)
+      expect(canRepeat({ ...over, hiddenReason: "Spam" })).toBe(false)
+      expect(canRepeat({ ...over, visibility: "GROUP_ONLY" })).toBe(false)
+    })
+  })
 })
 
 describe("interestOffer and freeSpotWatchOffer", () => {
@@ -303,6 +340,7 @@ describe("interestOffer and freeSpotWatchOffer", () => {
     violations: [],
     isWatching: false,
     watchViolations: [],
+    headStartUntil: null,
     ...overrides,
   })
   const full: EventForRights = { ...upcoming, takenCount: 10 }

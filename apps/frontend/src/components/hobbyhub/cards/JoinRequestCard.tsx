@@ -1,4 +1,4 @@
-import { useId } from "react"
+import { useId, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
 import {
@@ -22,6 +22,8 @@ type JoinRequestCardProps = JoinRequestApplicantProps & {
   /** Without both handlers the card only shows the request (an event that has started). */
   onApprove?: () => void
   onReject?: () => void
+  /** Other buttons for a card that is not decided, e.g. moving a substitute. */
+  actions?: ReactNode
   isPending?: boolean
   className?: string
 }
@@ -34,6 +36,7 @@ export function JoinRequestCard({
   isApproveDisabled = false,
   onApprove,
   onReject,
+  actions,
   isPending = false,
   className,
   ...applicant
@@ -76,7 +79,9 @@ export function JoinRequestCard({
             {t("hobbyhub.joinRequest.reject")}
           </Button>
         </div>
-      ) : null}
+      ) : (
+        actions
+      )}
 
       {note ? <p className="typo-small text-muted-foreground">{note}</p> : null}
 

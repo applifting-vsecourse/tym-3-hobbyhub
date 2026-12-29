@@ -5,12 +5,19 @@ import { renderWithRouter } from "@/test/renderWithRouter"
 
 import type { SessionUser } from "@/features/auth/api/authSessionQueryOptions"
 import { useSession } from "@/features/auth/hooks/useSession"
+import { useIsPremium } from "@/features/premium/hooks/usePremium"
 
 vi.mock("@/features/auth/hooks/useSession", () => ({ useSession: vi.fn() }))
-// The real menu and bell need the query client; the shell only places them.
-vi.mock("@/features/auth/components/HeaderMenu", () => ({ HeaderMenu: () => null }))
+vi.mock("@/features/premium/hooks/usePremium", () => ({ useIsPremium: vi.fn(() => false) }))
+// The real menu, bell and messages need the query client; the shell only places them.
+vi.mock("@/features/auth/components/HeaderMenu", () => ({
+  HeaderMenu: ({ isPremium }: { isPremium?: boolean }) => (isPremium ? "menu s odznakem" : null),
+}))
 vi.mock("@/features/notification/components/NotificationBell", () => ({
   NotificationBell: () => <button type="button">zvoneček</button>,
+}))
+vi.mock("@/features/chat/components/ChatHeaderLink", () => ({
+  ChatHeaderLink: () => <a href="/messages">zprávy</a>,
 }))
 
 const session = (user: Omit<SessionUser, "language"> | null) =>
@@ -21,7 +28,7 @@ const session = (user: Omit<SessionUser, "language"> | null) =>
   })
 
 describe("AppShell", () => {
-  it("shows the whole navigation, Přidat and the bell to a signed-in user", async () => {
+  it("shows the whole navigation, Přidat, the messages and the bell to a signed-in user", async () => {
     session({ id: "u1", name: "Jana Nováková", email: "jana@example.com", emailVerified: true })
     await renderWithRouter(<AppShell>obsah</AppShell>)
 
@@ -32,10 +39,11 @@ describe("AppShell", () => {
     expect(screen.getAllByRole("link", { name: "Přátelé" })).toHaveLength(2)
     expect(screen.getAllByRole("link", { name: "Přidat akci" })).not.toHaveLength(0)
     expect(screen.getByRole("button", { name: "zvoneček" })).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "zprávy" })).toBeInTheDocument()
     expect(screen.getByRole("main")).toHaveTextContent("obsah")
   })
 
-  it("gives a visitor Akce, Přidat akci and Skupiny, without the bell", async () => {
+  it("gives a visitor Akce, Přidat akci and Skupiny, without the bell or the messages", async () => {
     session(null)
     await renderWithRouter(<AppShell>obsah</AppShell>)
 
@@ -49,7 +57,26 @@ describe("AppShell", () => {
     }
     expect(screen.getAllByRole("link", { name: "Přidat akci" })).not.toHaveLength(0)
     expect(screen.queryByRole("button", { name: "zvoneček" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: "zprávy" })).not.toBeInTheDocument()
     expect(screen.getByRole("main")).toHaveTextContent("obsah")
+  })
+
+  it.each([false, true])(
+    "puts the premium badge in the header, on the photo too: %s",
+    async (isHeaderOnPhoto) => {
+      session({ id: "u1", name: "Jana Nováková", email: "jana@example.com", emailVerified: true })
+      vi.mocked(useIsPremium).mockReturnValueOnce(true)
+      await renderWithRouter(<AppShell isHeaderOnPhoto={isHeaderOnPhoto}>obsah</AppShell>)
+
+      expect(screen.getByRole("banner")).toHaveTextContent("menu s odznakem")
+    },
+  )
+
+  it("does not ask for the premium of a visitor", async () => {
+    session(null)
+    await renderWithRouter(<AppShell>obsah</AppShell>)
+
+    expect(useIsPremium).toHaveBeenLastCalledWith({ isEnabled: false })
   })
 
   it("lays the header on the photo with the same ways on", async () => {

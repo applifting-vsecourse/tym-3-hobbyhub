@@ -14,6 +14,7 @@ WORKDIR /app
 COPY pnpm-workspace.yaml package.json pnpm-lock.yaml ./
 COPY apps/backend/package.json ./apps/backend/
 COPY apps/frontend/package.json ./apps/frontend/
+COPY apps/e2e/package.json ./apps/e2e/
 
 # Cached pnpm store: rebuilds reuse it instead of re-downloading, and a failed
 # install resumes rather than starting over.

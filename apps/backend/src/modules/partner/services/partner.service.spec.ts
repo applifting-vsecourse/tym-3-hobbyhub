@@ -53,6 +53,7 @@ describe('PartnerService', () => {
     repository.swipe.mockResolvedValue({ kind: 'LIKED' });
     const premium = mock<PremiumStatus>();
     premium.isPremium.mockResolvedValue(false);
+    premium.premiumAmong.mockResolvedValue(new Set());
     const blocks = mock<UserBlockVisibility>();
     blocks.mutedFor.mockResolvedValue(['blocked-by-me']);
     blocks.notHearingFrom.mockResolvedValue(['blocked-me', 'blocked-by-me']);
@@ -129,7 +130,7 @@ describe('PartnerService', () => {
     it('reads a page of cards without everyone a block stands between', async () => {
       const { service, repository } = setup();
       const deck = await service.getDeck(me, {}, now);
-      expect(deck.cards).toEqual([card]);
+      expect(deck.cards).toEqual([{ ...card, isPremium: false }]);
       expect(deck.allowance).toEqual({
         likesLeft: PARTNER_FREE_LIKES_PER_DAY - 1,
         likesPerDay: PARTNER_FREE_LIKES_PER_DAY,
@@ -144,6 +145,28 @@ describe('PartnerService', () => {
         gender: undefined,
         limit: PARTNER_DECK_PAGE_SIZE,
       });
+    });
+
+    it('marks the cards of people with premium', async () => {
+      const { service, premium } = setup();
+      premium.premiumAmong.mockResolvedValue(new Set(['tomas']));
+      const deck = await service.getDeck(me, {}, now);
+      expect(deck.cards).toEqual([{ ...card, isPremium: true }]);
+      expect(premium.premiumAmong).toHaveBeenCalledWith(['tomas'], now);
+    });
+
+    it('hides a gold cover of someone whose premium ended', async () => {
+      const { service, repository, premium } = setup();
+      repository.loadCards.mockResolvedValue([
+        { ...card, id: 'member', cover: 'premium-koruna' },
+        { ...card, id: 'lapsed', cover: 'premium-koruna' },
+      ]);
+      premium.premiumAmong.mockResolvedValue(new Set(['member']));
+      const deck = await service.getDeck(me, {}, now);
+      expect(deck.cards.map(({ id, cover }) => [id, cover])).toEqual([
+        ['member', 'premium-koruna'],
+        ['lapsed', null],
+      ]);
     });
 
     it('has no cards while the feature is off', async () => {
@@ -178,7 +201,7 @@ describe('PartnerService', () => {
       repository.countLikesSince.mockResolvedValue(100);
       const deck = await service.getDeck(me, {}, now);
       expect(deck.allowance.likesLeft).toBeNull();
-      expect(deck.cards).toEqual([card]);
+      expect(deck.cards).toEqual([{ ...card, isPremium: false }]);
     });
 
     it('filters by gender only for someone who shows their own', async () => {

@@ -239,8 +239,14 @@ export class FriendshipService {
         RECEIVED_FRIEND_REQUESTS_PAGE_SIZE,
         await this.blockedWith(recipient.id),
       );
+    const premium = await this.premium.premiumAmong(
+      items.map((item) => item.sender.id),
+    );
     return {
-      items,
+      items: items.map((item) => ({
+        ...item,
+        sender: { ...item.sender, isPremium: premium.has(item.sender.id) },
+      })),
       total,
       nextOffset:
         items.length > 0 && offset + items.length < total
@@ -370,8 +376,14 @@ export class FriendshipService {
       FRIENDS_PAGE_SIZE,
       await this.blockedWith(user.id),
     );
+    const premium = await this.premium.premiumAmong(
+      items.map((friend) => friend.id),
+    );
     return {
-      items,
+      items: items.map((friend) => ({
+        ...friend,
+        isPremium: premium.has(friend.id),
+      })),
       total,
       nextOffset:
         items.length > 0 && offset + items.length < total
@@ -423,6 +435,32 @@ export class FriendshipService {
   ): Promise<FriendVisibility | null> {
     if (viewerId === otherId) return null;
     return this.friendshipRepository.findFriendVisibility(viewerId, otherId);
+  }
+
+  /**
+   * ADR-0049: the user's friends, whose accounts still count and who are not
+   * blocked with the user either way: the people the user may write to.
+   */
+  async friendIdsOf(userId: string): Promise<string[]> {
+    const [friendIds, blocked] = await Promise.all([
+      this.friendshipRepository.findFriendIds(userId),
+      this.blockedWith(userId),
+    ]);
+    const excluded = new Set(blocked);
+    return friendIds.filter((id) => !excluded.has(id));
+  }
+
+  /**
+   * ADR-0049: whether the two are friends now, the other's account still
+   * counts and no block stands between them either way. Never with oneself.
+   */
+  async isFriend(viewerId: string, otherId: string): Promise<boolean> {
+    if (viewerId === otherId) return false;
+    const [visibility, blocked] = await Promise.all([
+      this.friendshipRepository.findFriendVisibility(viewerId, otherId),
+      this.blockedWith(viewerId),
+    ]);
+    return visibility !== null && !blocked.includes(otherId);
   }
 
   // The people blocked with the user either way: by an administrator

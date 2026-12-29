@@ -69,7 +69,7 @@ describe("TopEventOffer", () => {
     await user.click(await screen.findByRole("button", { name: /Předplatit za 99\sKč/ }))
 
     await waitFor(() => expect(goTo).toHaveBeenCalledWith("http://gateway.test/pay"))
-    expect(settlePremiumReturn("SUCCEEDED")).toBe("/")
+    expect(settlePremiumReturn("SUCCEEDED")?.path).toBe("/")
     expect(peekPremiumReturn("/", "top")).toMatchObject({ outcome: "SUCCEEDED" })
   })
 })

@@ -1,16 +1,16 @@
 import {
-  Friend,
   FRIEND_SEARCH_MAX_RESULTS,
   FRIEND_SEARCH_PAGE_SIZE,
   FriendRequest,
   FRIENDS_PAGE_SIZE,
   RECEIVED_FRIEND_REQUESTS_PAGE_SIZE,
-  ReceivedFriendRequest,
 } from '@/modules/friendship/domain/friendship';
 import {
   FoundUserRow,
   FriendshipRepository,
   PendingRequestExistsError,
+  StoredFriend,
+  StoredFriendRequest,
   StoredRelation,
 } from '@/modules/friendship/repositories/friendship.repository';
 import { NotificationsService } from '@/modules/notification/services/notifications.service';
@@ -450,7 +450,7 @@ describe('FriendshipService', () => {
   });
 
   describe('listReceivedRequests', () => {
-    const aReceived = (id: string): ReceivedFriendRequest => ({
+    const aReceived = (id: string): StoredFriendRequest => ({
       id,
       requestedAt: new Date('2026-11-15T10:00:00Z'),
       sender: {
@@ -515,6 +515,24 @@ describe('FriendshipService', () => {
       await expect(service.listReceivedRequests(me, 20)).resolves.toMatchObject(
         { total: 45, nextOffset: 40 },
       );
+    });
+
+    it("gives each sender's premium badge, asked for the whole page at once", async () => {
+      const { repository, premium, service } = setup();
+      premium.premiumAmong.mockResolvedValue(new Set(['s-b']));
+      repository.listReceivedRequests.mockResolvedValue({
+        items: [aReceived('a'), aReceived('b')],
+        total: 2,
+      });
+
+      const page = await service.listReceivedRequests(me, 0);
+
+      expect(page.items.map((item) => item.sender.isPremium)).toEqual([
+        false,
+        true,
+      ]);
+      expect(premium.premiumAmong).toHaveBeenCalledTimes(1);
+      expect(premium.premiumAmong).toHaveBeenCalledWith(['s-a', 's-b']);
     });
 
     it('has no next page after the last one', async () => {
@@ -644,7 +662,7 @@ describe('FriendshipService', () => {
   });
 
   describe('listFriends', () => {
-    const aFriend = (id: string): Friend => ({
+    const aFriend = (id: string): StoredFriend => ({
       id,
       name: `Friend ${id}`,
       image: null,
@@ -652,7 +670,8 @@ describe('FriendshipService', () => {
     });
 
     it('asks for a page in the order chosen, without people blocked either way', async () => {
-      const { repository, blocks, service } = setup();
+      const { repository, blocks, premium, service } = setup();
+      premium.premiumAmong.mockResolvedValue(new Set(['u2']));
       blocks.hiddenFor.mockResolvedValue(['b1']);
       blocks.hiddenFrom.mockResolvedValue(['b2', 'b1']);
       repository.listFriends.mockResolvedValue({
@@ -661,7 +680,8 @@ describe('FriendshipService', () => {
       });
 
       await expect(service.listFriends(me, 'name_desc', 0)).resolves.toEqual({
-        items: [aFriend('u2')],
+        // ADR-0041: with the premium badge.
+        items: [{ ...aFriend('u2'), isPremium: true }],
         total: 1,
         nextOffset: null,
       });
@@ -783,6 +803,48 @@ describe('FriendshipService', () => {
       const { repository, service } = setup();
       await service.removeBlockedPair('u1', 'u1');
       expect(repository.removeBlockedPair).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('friendIdsOf', () => {
+    it('leaves out friends blocked with the user either way', async () => {
+      const { repository, blocks, service } = setup();
+      repository.findFriendIds.mockResolvedValue(['u2', 'u3', 'u4']);
+      blocks.hiddenFor.mockResolvedValue(['u3']);
+      blocks.hiddenFrom.mockResolvedValue(['u4']);
+      await expect(service.friendIdsOf('u1')).resolves.toEqual(['u2']);
+    });
+  });
+
+  describe('isFriend', () => {
+    const visibility = {
+      friendsSeeEventHistory: true,
+      friendsSeeUpcomingEvents: false,
+    };
+
+    it('says yes for a friend', async () => {
+      const { repository, service } = setup();
+      repository.findFriendVisibility.mockResolvedValue(visibility);
+      await expect(service.isFriend('u1', 'u2')).resolves.toBe(true);
+    });
+
+    it('says no without a friendship, or when the account no longer counts', async () => {
+      const { repository, service } = setup();
+      repository.findFriendVisibility.mockResolvedValue(null);
+      await expect(service.isFriend('u1', 'u2')).resolves.toBe(false);
+    });
+
+    it('says no while a block stands between them', async () => {
+      const { repository, blocks, service } = setup();
+      repository.findFriendVisibility.mockResolvedValue(visibility);
+      blocks.hiddenFrom.mockResolvedValue(['u2']);
+      await expect(service.isFriend('u1', 'u2')).resolves.toBe(false);
+    });
+
+    it('is never friends with oneself, without asking', async () => {
+      const { repository, service } = setup();
+      await expect(service.isFriend('u1', 'u1')).resolves.toBe(false);
+      expect(repository.findFriendVisibility).not.toHaveBeenCalled();
     });
   });
 });
