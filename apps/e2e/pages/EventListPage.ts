@@ -3,9 +3,8 @@ import { pickActivity } from './fields.ts';
 
 export class EventListPage {
   readonly heading: Locator;
-  /** What the list shows now, narrowed down by the search and the filters. */
-  readonly results: Locator;
   private readonly page: Page;
+  private readonly results: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -29,6 +28,14 @@ export class EventListPage {
     await pickActivity(this.page, 'Aktivita', activity);
     await this.page.keyboard.press('Escape');
     await this.page.getByRole('button', { name: 'Použít' }).click();
+  }
+
+  /**
+   * Names of the listed events that have the text in them. A test asks for its
+   * own unique text, so events of tests running beside it do not count.
+   */
+  namesWith(text: string): Locator {
+    return this.results.getByRole('heading', { name: text });
   }
 
   async openEvent(title: string): Promise<void> {

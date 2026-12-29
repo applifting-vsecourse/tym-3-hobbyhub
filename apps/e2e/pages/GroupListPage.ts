@@ -2,9 +2,8 @@ import type { Locator, Page } from '@playwright/test';
 import { pickActivity } from './fields.ts';
 
 export class GroupListPage {
-  /** What the list shows now, narrowed down by the search and the filters. */
-  readonly results: Locator;
   private readonly page: Page;
+  private readonly results: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -33,6 +32,14 @@ export class GroupListPage {
     await pickActivity(this.page, 'Aktivita', activity);
     await this.page.keyboard.press('Escape');
     await this.page.getByRole('button', { name: 'Použít' }).click();
+  }
+
+  /**
+   * Names of the listed groups that have the text in them. A test asks for its
+   * own unique text, so groups of tests running beside it do not count.
+   */
+  namesWith(text: string): Locator {
+    return this.results.getByRole('heading', { name: text });
   }
 
   async openGroup(name: string): Promise<void> {

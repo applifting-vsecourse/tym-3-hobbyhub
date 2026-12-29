@@ -8,7 +8,9 @@ test('uživatel vytvoří skupinu a ostatní ji najdou', async ({
   organizer,
   player,
 }) => {
-  const name = unique('Volejbalisté');
+  const series = unique('Volejbalisté');
+  const name = `${series} pokročilí`;
+  await aGroup({ owner: organizer, name: `${series} začátečníci` });
   const organizerApp = await openApp(organizer);
 
   await organizerApp.header.openHome();
@@ -28,8 +30,10 @@ test('uživatel vytvoří skupinu a ostatní ji najdou', async ({
 
   const playerApp = await openApp(player);
   await playerApp.groups.open();
+  await playerApp.groups.search(series);
+  await expect(playerApp.groups.namesWith(series)).toHaveCount(2);
   await playerApp.groups.search(name);
-  await expect(playerApp.groups.results).toHaveCount(1);
+  await expect(playerApp.groups.namesWith(series)).toHaveText([name]);
   await playerApp.groups.openGroup(name);
 
   await expect(playerApp.group.name).toHaveText(name);
@@ -45,25 +49,35 @@ test('uživatel vyhledá skupinu a požádá v jejím detailu o členství', asy
   organizer,
   player,
 }) => {
-  const name = unique('Parta');
+  const series = unique('Parta');
   const volleyball = await aGroup({
     owner: organizer,
     activity: activities.volleyball,
-    name: `${name} volejbal`,
+    name: `${series} dospělí volejbal`,
   });
+  // One the filter has to leave out, and one the fulltext has to.
   await aGroup({
     owner: organizer,
     activity: activities.football,
-    name: `${name} fotbal`,
+    name: `${series} dospělí fotbal`,
+  });
+  const juniors = await aGroup({
+    owner: organizer,
+    activity: activities.volleyball,
+    name: `${series} junioři volejbal`,
   });
   const playerApp = await openApp(player);
 
   await test.step('fulltext a filtr nechají jen hledanou skupinu', async () => {
     await playerApp.groups.open();
-    await playerApp.groups.search(name);
-    await expect(playerApp.groups.results).toHaveCount(2);
+    const found = playerApp.groups.namesWith(series);
+    await playerApp.groups.search(series);
+    await expect(found).toHaveCount(3);
+    await playerApp.groups.search(`${series} dospělí`);
+    await expect(found).toHaveCount(2);
+    await expect(playerApp.groups.namesWith(juniors.name)).toHaveCount(0);
     await playerApp.groups.filterByActivity(activities.volleyball);
-    await expect(playerApp.groups.results).toHaveCount(1);
+    await expect(found).toHaveText([volleyball.name]);
   });
 
   await playerApp.groups.openGroup(volleyball.name);

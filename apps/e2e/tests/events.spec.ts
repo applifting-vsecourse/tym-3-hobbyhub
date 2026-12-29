@@ -8,7 +8,9 @@ test('uživatel vytvoří akci a ostatní ji najdou', async ({
   organizer,
   player,
 }) => {
-  const title = unique('Večerní tenis');
+  const series = unique('Tenis');
+  const title = `${series} večerní`;
+  await anEvent({ organizer, title: `${series} ranní` });
   const nextYear = new Date().getFullYear() + 1;
   const organizerApp = await openApp(organizer);
 
@@ -29,8 +31,10 @@ test('uživatel vytvoří akci a ostatní ji najdou', async ({
 
   const playerApp = await openApp(player);
   await playerApp.events.open();
+  await playerApp.events.search(series);
+  await expect(playerApp.events.namesWith(series)).toHaveCount(2);
   await playerApp.events.search(title);
-  await expect(playerApp.events.results).toHaveCount(1);
+  await expect(playerApp.events.namesWith(series)).toHaveText([title]);
   await playerApp.events.openEvent(title);
 
   await expect(playerApp.event.title).toHaveText(title);
@@ -49,25 +53,35 @@ test('uživatel vyhledá akci a požádá v jejím detailu o účast', async ({
   organizer,
   player,
 }) => {
-  const name = unique('Turnaj');
+  const series = unique('Turnaj');
   const tennis = await anEvent({
     organizer,
     activity: activities.tennis,
-    title: `${name} tenis`,
+    title: `${series} dospělí tenis`,
   });
+  // One the filter has to leave out, and one the fulltext has to.
   await anEvent({
     organizer,
     activity: activities.football,
-    title: `${name} fotbal`,
+    title: `${series} dospělí fotbal`,
+  });
+  const juniors = await anEvent({
+    organizer,
+    activity: activities.tennis,
+    title: `${series} junioři tenis`,
   });
   const playerApp = await openApp(player);
 
   await test.step('fulltext a filtr nechají jen hledanou akci', async () => {
     await playerApp.events.open();
-    await playerApp.events.search(name);
-    await expect(playerApp.events.results).toHaveCount(2);
+    const found = playerApp.events.namesWith(series);
+    await playerApp.events.search(series);
+    await expect(found).toHaveCount(3);
+    await playerApp.events.search(`${series} dospělí`);
+    await expect(found).toHaveCount(2);
+    await expect(playerApp.events.namesWith(juniors.title)).toHaveCount(0);
     await playerApp.events.filterByActivity(activities.tennis);
-    await expect(playerApp.events.results).toHaveCount(1);
+    await expect(found).toHaveText([tennis.title]);
   });
 
   await playerApp.events.openEvent(tennis.title);
