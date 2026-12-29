@@ -1,5 +1,6 @@
 import { z } from "zod"
 
+import { genderSchema, type Gender } from "@/lib/gender"
 import { userRatingScoresSchema } from "@/lib/ratingScore"
 
 const activitySchema = z.object({ id: z.string(), name: z.string(), icon: z.string() })
@@ -27,8 +28,6 @@ export type SaveInterestsInput = {
   items: { activityId: string; levelId: string | null }[]
 }
 
-export const GENDERS = ["MALE", "FEMALE"] as const
-
 /** My own profile: the public parts and the private ones only I see. */
 export const profileSchema = z.object({
   /** The public nickname, unique. */
@@ -42,7 +41,7 @@ export const profileSchema = z.object({
   image: z.string().nullable(),
   /** The chosen cover id; null = the default of the first sport. */
   cover: z.string().nullable(),
-  gender: z.enum(GENDERS).nullable(),
+  gender: genderSchema.nullable(),
   /** Only the year, never the full date. */
   birthYear: z.number().int().nullable(),
   interests: z.array(interestSchema),
@@ -99,7 +98,7 @@ export type UpdateProfileInput = {
  * whole or not at all; the server refuses half of one.
  */
 export type UpdatePrivateDetailsInput = {
-  gender?: (typeof GENDERS)[number]
+  gender?: Gender
   birthYear?: number
   friendsSeeEventHistory?: boolean
   friendsSeeUpcomingEvents?: boolean

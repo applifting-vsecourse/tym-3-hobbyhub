@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { goTo } from "@/lib/redirect"
 import { renderWithRouter } from "@/test/renderWithRouter"
 
-import { PremiumPage } from "@/features/premium/components/PremiumPage"
+import { PremiumPage } from "./PremiumPage"
 
 vi.mock("@/lib/redirect", () => ({ goTo: vi.fn() }))
 
