@@ -869,6 +869,7 @@ export class ParticipationRequestRepository {
     eventId: string;
     requestId: string;
     message?: string;
+    decidedById?: string;
     at: Date;
   }): Promise<
     | Joined
@@ -902,6 +903,7 @@ export class ParticipationRequestRepository {
         data: {
           status: RequestStatus.APPROVED,
           decidedAt: data.at,
+          decidedById: data.decidedById,
           decisionMessage: data.message ?? null,
         },
       });
@@ -925,6 +927,7 @@ export class ParticipationRequestRepository {
     eventId: string;
     requestId: string;
     message?: string;
+    decidedById?: string;
     at: Date;
   }): Promise<ParticipationRequest | null> {
     const { count } = await this.prisma.participationRequest.updateMany({
@@ -936,6 +939,7 @@ export class ParticipationRequestRepository {
       data: {
         status: RequestStatus.REJECTED,
         decidedAt: data.at,
+        decidedById: data.decidedById,
         decisionMessage: data.message ?? null,
       },
     });

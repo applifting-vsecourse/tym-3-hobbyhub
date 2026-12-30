@@ -389,6 +389,7 @@ describe('MembershipRequestsService', () => {
         groupId: 'g1',
         requestId: 'r1',
         message: 'Vítej',
+        decidedById: admin.id,
         at: now,
       });
       // ADR-0015: the applicant hears the outcome.
@@ -459,6 +460,7 @@ describe('MembershipRequestsService', () => {
         groupId: 'g1',
         requestId: 'r1',
         message: 'Plno',
+        decidedById: admin.id,
         at: now,
       });
       expect(notifications.notifyMembershipRequestDecided).toHaveBeenCalledWith(

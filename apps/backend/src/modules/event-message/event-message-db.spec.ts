@@ -151,6 +151,8 @@ describeDb('event messages in the database', () => {
       const [yes, no] = message!.pollOptions;
       await board.vote(message!.id, organizerId, yes!.id);
       await board.vote(message!.id, organizerId, no!.id);
+      // Somebody without a seat (any more): their vote is not counted.
+      await board.vote(message!.id, await aUser(), yes!.id);
       await board.setReaction(message!.id, organizerId, '👍', true);
       await board.setReaction(message!.id, organizerId, '👍', true);
       await expect(

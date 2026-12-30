@@ -3,7 +3,7 @@ import { useFieldArray, type Control } from "react-hook-form"
 import { useTranslation } from "react-i18next"
 
 import { Button } from "@/components/ui/button"
-import { FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form"
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 
 import { POLL_MAX_OPTIONS, POLL_MIN_OPTIONS } from "@/features/event-message/api/boardSchemas"
@@ -48,11 +48,10 @@ export function PollFields({ control, isPending }: PollFieldsProps) {
           name={`pollOptions.${index}.label`}
           render={({ field: input }) => (
             <FormItem>
+              <FormLabel>{t("eventMessage.poll.option", { number: index + 1 })}</FormLabel>
               <div className="flex items-center gap-2">
                 <FormControl>
                   <Input
-                    aria-label={t("eventMessage.poll.option", { number: index + 1 })}
-                    placeholder={t("eventMessage.poll.option", { number: index + 1 })}
                     disabled={isPending}
                     {...input}
                   />

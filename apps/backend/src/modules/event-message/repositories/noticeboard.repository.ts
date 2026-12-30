@@ -38,23 +38,45 @@ const readableBy = (
   ],
 });
 
-const messageSelect = {
-  id: true,
-  createdAt: true,
-  editedAt: true,
-  body: true,
-  isForEveryone: true,
-  event: { select: { organizerId: true } },
-  sender: { select: { id: true, name: true, image: true } },
-  reactions: { select: { userId: true, emoji: true } },
-  pollOptions: {
-    select: { id: true, label: true },
-    orderBy: { position: 'asc' },
-  },
-  pollVotes: { select: { userId: true, optionId: true } },
-} satisfies Prisma.EventMessageSelect;
+// The type is what `satisfies` infers: Prisma derives the row from it.
+// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
+const messageSelect = (eventId: string) =>
+  ({
+    id: true,
+    createdAt: true,
+    editedAt: true,
+    body: true,
+    isForEveryone: true,
+    event: { select: { organizerId: true } },
+    sender: { select: { id: true, name: true, image: true } },
+    reactions: { select: { userId: true, emoji: true } },
+    pollOptions: {
+      select: { id: true, label: true },
+      orderBy: { position: 'asc' },
+    },
+    // Only the votes of those still coming: the organizer plans by the answer,
+    // so whoever gave the seat back no longer counts into it.
+    pollVotes: {
+      where: {
+        user: {
+          OR: [
+            {
+              participations: {
+                some: { eventId, status: { in: ['APPROVED', 'ATTENDED'] } },
+              },
+            },
+            { organizedEvents: { some: { id: eventId } } },
+            { coOrganizedEvents: { some: { id: eventId } } },
+          ],
+        },
+      },
+      select: { userId: true, optionId: true },
+    },
+  }) satisfies Prisma.EventMessageSelect;
 
-type Row = Prisma.EventMessageGetPayload<{ select: typeof messageSelect }>;
+type Row = Prisma.EventMessageGetPayload<{
+  select: ReturnType<typeof messageSelect>;
+}>;
 
 const toRecord = ({
   event,
@@ -86,7 +108,7 @@ export class NoticeboardRepository {
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         skip: page.offset,
         take: page.limit,
-        select: messageSelect,
+        select: messageSelect(eventId),
       }),
       this.prisma.eventMessage.count({ where }),
     ]);
@@ -100,7 +122,7 @@ export class NoticeboardRepository {
   ): Promise<BoardMessageRecord | null> {
     const row = await this.prisma.eventMessage.findFirst({
       where: { ...readableBy(eventId, reader), id: messageId },
-      select: messageSelect,
+      select: messageSelect(eventId),
     });
     return row ? toRecord(row) : null;
   }

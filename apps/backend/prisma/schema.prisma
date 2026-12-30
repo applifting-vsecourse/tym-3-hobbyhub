@@ -362,13 +362,17 @@ model MembershipRequest {
   requestedAt     DateTime      @default(now())
   decidedAt       DateTime?
 
-  group   Group  @relation(fields: [groupId], references: [id], onDelete: Cascade)
-  groupId String
-  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId  String
+  group       Group   @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  groupId     String
+  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId      String
+  // Who decided, so deleting their account can erase `decisionMessage`.
+  decidedBy   User?   @relation("DecidedMembershipRequests", fields: [decidedById], references: [id], onDelete: SetNull)
+  decidedById String?
 
   @@index([groupId, status])
   @@index([userId])
+  @@index([decidedById])
   @@map("membership_request")
 }
 
@@ -846,13 +850,17 @@ model ParticipationRequest {
   // APPROVED or REJECTED only.
   decisionMessage String?       @db.VarChar(500)
 
-  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
-  eventId String
-  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId  String
+  event       Event   @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  eventId     String
+  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId      String
+  // Who decided, so deleting their account can erase `decisionMessage`.
+  decidedBy   User?   @relation("DecidedParticipationRequests", fields: [decidedById], references: [id], onDelete: SetNull)
+  decidedById String?
 
   @@index([eventId, status])
   @@index([userId])
+  @@index([decidedById])
   @@map("participation_request")
 }
 
@@ -1535,6 +1543,10 @@ model User {
   eventMessagesFor       EventMessageRecipient[]
   eventMessageReactions  EventMessageReaction[]
   eventPollVotes         EventPollVote[]
+
+  // The answers to requests this user wrote.
+  decidedParticipations ParticipationRequest[] @relation("DecidedParticipationRequests")
+  decidedMemberships    MembershipRequest[]    @relation("DecidedMembershipRequests")
 
   @@unique([email])
   @@unique([username])

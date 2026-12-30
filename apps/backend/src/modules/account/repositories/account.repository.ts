@@ -633,6 +633,12 @@ export class AccountRepository {
     // With the recipients, reactions and polls of each.
     await tx.eventMessage.deleteMany({ where: { senderId: userId } });
 
+    const own = { decidedById: userId };
+    const erased = { decisionMessage: null };
+    await tx.participationRequest.updateMany({ where: own, data: erased });
+    await tx.membershipRequest.updateMany({ where: own, data: erased });
+
+    // Decisions from before `decidedById`: their notifications say whose.
     const decisions = await tx.notification.findMany({
       where: { actorId: userId, type: 'REQUEST_DECIDED' },
       select: {
@@ -664,12 +670,20 @@ export class AccountRepository {
       where: { id: userId },
       select: { email: true },
     });
-    const sameEmail = { equals: email, mode: 'insensitive' as const };
     // Invitations keep their address lower-cased (a CHECK constraint).
     await tx.groupInvitation.deleteMany({
       where: { email: email.toLowerCase() },
     });
-    await tx.emailDelivery.deleteMany({ where: { toAddress: sameEmail } });
+    // Those of the account go with it by `recipientId`; an invitation sent
+    // before the address had an account has none. Compared exactly: a case-insensitive
+    // filter is ILIKE, where `_` of one address matches another one.
+    await tx.emailDelivery.deleteMany({
+      where: {
+        recipientId: null,
+        administratorId: null,
+        toAddress: email.toLowerCase(),
+      },
+    });
     // BetterAuth's password reset tokens point at the user by value.
     await tx.verification.deleteMany({ where: { value: userId } });
   }
