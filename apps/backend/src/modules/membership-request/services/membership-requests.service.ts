@@ -218,6 +218,7 @@ export class MembershipRequestsService {
       groupId,
       requestId,
       message,
+      decidedById: user.id,
       at: now,
     });
     if (typeof approved === 'string') throw violationsError([approved]);
@@ -251,6 +252,7 @@ export class MembershipRequestsService {
       groupId,
       requestId,
       message,
+      decidedById: user.id,
       at: now,
     });
     if (!rejected) throw violationsError(['NOT_PENDING']);

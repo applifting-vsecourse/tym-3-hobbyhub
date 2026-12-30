@@ -362,6 +362,107 @@ describeDb('deleting an account in the database', () => {
     });
   });
 
+  it('erases the messages, the answers to requests and what carries the e-mail', async () => {
+    const [jana, petr, eva] = [await aUser(), await aUser(), await aUser()];
+    // An underscore, which a case-insensitive filter would read as any sign.
+    const email = `${jana}_x@example.com`;
+    await prisma.user.update({ where: { id: jana }, data: { email } });
+    // Jana co-organized Petr's event and answered Eva.
+    const petrs = await anEvent(petr, {
+      coOrganizers: { connect: { id: jana } },
+    });
+    await prisma.eventMessage.create({
+      data: {
+        eventId: petrs,
+        senderId: jana,
+        body: 'Sraz u zadního vchodu.',
+        recipientCount: 1,
+        isForEveryone: true,
+      },
+    });
+    await prisma.participationRequest.create({
+      data: {
+        eventId: petrs,
+        userId: eva,
+        status: 'REJECTED',
+        message: 'Můžu přijít?',
+        decidedAt: now,
+        decisionMessage: 'Už je plno.',
+      },
+    });
+    await prisma.notification.create({
+      data: {
+        type: 'REQUEST_DECIDED',
+        recipientId: eva,
+        actorId: jana,
+        eventId: petrs,
+        payload: { decision: 'REJECTED', message: 'Už je plno.' },
+      },
+    });
+    const group = await aGroup([[petr, GroupRole.OWNER]]);
+    await prisma.groupInvitation.create({
+      data: {
+        groupId: group,
+        email,
+        tokenHash: random(),
+        expiresAt: now,
+      },
+    });
+
+    // An answer whose notification was never recorded.
+    await prisma.participationRequest.create({
+      data: {
+        eventId: petrs,
+        userId: petr,
+        status: 'REJECTED',
+        decidedAt: now,
+        decisionMessage: 'Bez upozornění.',
+        decidedById: jana,
+      },
+    });
+    // A mail waiting for somebody whose address only looks like Jana's.
+    const mail = (toAddress: string): Promise<{ id: string }> =>
+      prisma.emailDelivery.create({
+        data: {
+          kind: 'GROUP_INVITATION',
+          critical: true,
+          toAddress,
+          subject: 'Ověření',
+          html: '<p></p>',
+        },
+      });
+    const janas = await mail(email);
+    const others = await mail(`${jana}.x@example.com`);
+
+    await deleteAccount(jana);
+
+    await expect(
+      prisma.emailDelivery.findMany({
+        where: { id: { in: [janas.id, others.id] } },
+        select: { id: true },
+      }),
+    ).resolves.toEqual([{ id: others.id }]);
+    await prisma.emailDelivery.delete({ where: { id: others.id } });
+    await expect(
+      prisma.participationRequest.count({
+        where: { eventId: petrs, decisionMessage: { not: null } },
+      }),
+    ).resolves.toBe(0);
+    await expect(
+      prisma.eventMessage.count({ where: { eventId: petrs } }),
+    ).resolves.toBe(0);
+    // Eva keeps her request and her own words, without Jana's answer.
+    await expect(
+      prisma.participationRequest.findFirstOrThrow({
+        where: { eventId: petrs, userId: eva },
+        select: { message: true, decisionMessage: true },
+      }),
+    ).resolves.toEqual({ message: 'Můžu přijít?', decisionMessage: null });
+    await expect(
+      prisma.groupInvitation.count({ where: { groupId: group } }),
+    ).resolves.toBe(0);
+  });
+
   it('exports the own rows and no one else’s name', async () => {
     const [jana, petr] = [await aUser(), await aUser()];
     const petrName = (

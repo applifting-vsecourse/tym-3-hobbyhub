@@ -169,6 +169,8 @@ describe('EventMessagesService', () => {
         senderId: 'organizer',
         body: 'Vezměte si sálovky.',
         recipientCount: 3,
+        pickedIds: null,
+        pollOptions: [],
         windowStart: hoursAgo(24),
         limit: 5,
         now,

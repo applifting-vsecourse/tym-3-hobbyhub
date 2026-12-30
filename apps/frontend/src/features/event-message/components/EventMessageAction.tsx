@@ -7,6 +7,7 @@ import { toast } from "sonner"
 import { Loader } from "@/components/hobbyhub/Loader"
 import { ResponsiveSheet } from "@/components/hobbyhub/ResponsiveSheet"
 import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 
 import {
   EventMessageRefusedError,
@@ -26,7 +27,14 @@ import { firstReason } from "@/features/event-message/lib/firstReason"
  * or a co-organizer, writes to the approved participants, all of them or a
  * few. When no message can go, the section says why instead of offering it.
  */
-export function EventMessageAction({ eventId }: { eventId: string }) {
+export function EventMessageAction({
+  eventId,
+  isEmbedded = false,
+}: {
+  eventId: string
+  /** Inside another section, which has its own heading (the noticeboard). */
+  isEmbedded?: boolean
+}) {
   const { t, i18n } = useTranslation()
   const formId = useId()
   const headingId = useId()
@@ -45,8 +53,8 @@ export function EventMessageAction({ eventId }: { eventId: string }) {
     })
 
   // Throws on a failure, so the form keeps its text and stays guarded.
-  const submit = async ({ message, recipientIds }: EventMessageValues) => {
-    const sent = await send.mutateAsync({ eventId, message, recipientIds })
+  const submit = async (values: EventMessageValues) => {
+    const sent = await send.mutateAsync({ eventId, ...values })
     setIsOpen(false)
     toast.success(t("eventMessage.sent", { count: sent.recipientCount }))
   }
@@ -59,17 +67,21 @@ export function EventMessageAction({ eventId }: { eventId: string }) {
       : t("eventMessage.failed")
     : null
 
+  const Wrapper = isEmbedded ? "div" : "section"
+
   return (
-    <section
-      aria-labelledby={headingId}
-      className="flex flex-col gap-3 border-t border-border pt-6"
+    <Wrapper
+      aria-labelledby={isEmbedded ? undefined : headingId}
+      className={cn("flex flex-col gap-3", !isEmbedded && "border-t border-border pt-6")}
     >
-      <h2
-        id={headingId}
-        className="typo-h3 text-foreground"
-      >
-        {t("eventMessage.title")}
-      </h2>
+      {isEmbedded ? null : (
+        <h2
+          id={headingId}
+          className="typo-h3 text-foreground"
+        >
+          {t("eventMessage.title")}
+        </h2>
+      )}
       {state ? (
         <MessagingState
           state={state}
@@ -132,6 +144,6 @@ export function EventMessageAction({ eventId }: { eventId: string }) {
           />
         ) : null}
       </ResponsiveSheet>
-    </section>
+    </Wrapper>
   )
 }

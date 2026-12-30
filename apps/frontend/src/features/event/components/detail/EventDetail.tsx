@@ -64,6 +64,8 @@ type EventDetailProps = {
    * address public. The contacts still wait for a seat.
    */
   publicPlace?: ReactNode
+  /** "Nástěnka", for the organizers and people with a seat. */
+  noticeboard?: ReactNode
   /** "Nahlásit akci", for a signed-in person who does not organize it. */
   reportAction?: ReactNode
   /**
@@ -119,6 +121,7 @@ export function EventDetail({
   freeSpotWatch,
   participantInfo,
   publicPlace,
+  noticeboard,
   reportAction,
   ratingPrompt,
   careBand,
@@ -229,6 +232,8 @@ export function EventDetail({
             ) : null}
           </>
         )}
+
+        {noticeboard}
 
         <EventRatingSection rating={event.rating} />
         {event.statsAccess === "VISIBLE" ? (

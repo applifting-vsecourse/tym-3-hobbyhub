@@ -1039,6 +1039,7 @@ describe('ParticipationRequestsService', () => {
           eventId: 'e1',
           requestId: 'r1',
           message: 'Vítej',
+          decidedById: organizer.id,
           at: now,
         });
       });
@@ -1198,6 +1199,7 @@ describe('ParticipationRequestsService', () => {
           eventId: 'e1',
           requestId: 'r1',
           message: 'Plno',
+          decidedById: organizer.id,
           at: now,
         });
       });

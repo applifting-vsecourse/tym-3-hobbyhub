@@ -90,7 +90,11 @@ export class EventMessagesService {
   async send(
     user: Identity,
     eventId: string,
-    input: { message: string; recipientIds?: string[] },
+    input: {
+      message: string;
+      recipientIds?: string[];
+      pollOptions?: string[];
+    },
     now: Date = new Date(),
   ): Promise<SentEventMessage> {
     const { event, recipients, sentAtInWindow } = await this.load(
@@ -120,6 +124,9 @@ export class EventMessagesService {
       senderId: user.id,
       body: input.message,
       recipientCount: picked.recipientIds.length,
+      // ADR-0052: who reads it on the board.
+      pickedIds: input.recipientIds ? picked.recipientIds : null,
+      pollOptions: input.pollOptions ?? [],
       windowStart: messageWindowStart(now),
       limit: EVENT_MESSAGES_PER_WINDOW,
       now,

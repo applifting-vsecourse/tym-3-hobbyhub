@@ -1,5 +1,10 @@
 import { CharLength } from '@/core/validation/char-length.decorator';
 import { EVENT_MESSAGE_MAX_LENGTH } from '@/modules/event-message/domain/event-message';
+import {
+  POLL_MAX_OPTIONS,
+  POLL_MIN_OPTIONS,
+  POLL_OPTION_MAX_LENGTH,
+} from '@/modules/event-message/domain/noticeboard';
 import { EVENT_PARTICIPANTS_LIMIT } from '@/modules/event/domain/event';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
@@ -15,6 +20,11 @@ import {
 
 const trim = ({ value }: { value: unknown }): unknown =>
   typeof value === 'string' ? value.trim() : value;
+
+const trimEach = ({ value }: { value: unknown }): unknown =>
+  Array.isArray(value)
+    ? value.map((item: unknown) => trim({ value: item }))
+    : value;
 
 // ADR-0040: the words and, optionally, whom of the approved participants
 // they are for. Who writes is the session, never the body.
@@ -46,4 +56,22 @@ export class SendEventMessageDto {
   @IsString({ each: true })
   @IsNotEmpty({ each: true })
   recipientIds?: string[];
+
+  @ApiPropertyOptional({
+    type: [String],
+    description:
+      'Answers of a poll the message asks (ADR-0052); no poll without it',
+    minItems: POLL_MIN_OPTIONS,
+    maxItems: POLL_MAX_OPTIONS,
+  })
+  @IsOptional()
+  @Transform(trimEach)
+  @IsArray()
+  @ArrayMinSize(POLL_MIN_OPTIONS)
+  @ArrayMaxSize(POLL_MAX_OPTIONS)
+  @ArrayUnique()
+  @IsString({ each: true })
+  @IsNotEmpty({ each: true })
+  @CharLength(1, POLL_OPTION_MAX_LENGTH, { each: true })
+  pollOptions?: string[];
 }

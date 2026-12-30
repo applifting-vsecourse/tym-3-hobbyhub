@@ -60,6 +60,10 @@ export type AccountExport = {
       | 'PARTICIPATION_CANCELLATION_MESSAGE'
       | 'MEMBERSHIP_REQUEST_MESSAGE'
       | 'RATING_COMMENT'
+      // ADR-0052: the noticeboard of an event.
+      | 'EVENT_MESSAGE'
+      | 'BOARD_REACTION'
+      | 'BOARD_VOTE'
       | 'REPORT'
       | 'DIRECT_MESSAGE'
       | 'DIRECT_MESSAGE_REACTION';

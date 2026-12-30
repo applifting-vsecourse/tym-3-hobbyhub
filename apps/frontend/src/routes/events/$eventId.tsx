@@ -65,6 +65,7 @@ import {
 } from "./-detail/eventDetailRights"
 import { eventDetailSearchSchema } from "./-detail/eventDetailSearch"
 import { EventJoinAction } from "./-detail/EventJoinAction"
+import { EventNoticeboard } from "./-detail/EventNoticeboard"
 import { EventParticipantInfo } from "./-detail/EventParticipantInfo"
 import { EventPremiumTeaser } from "./-detail/EventPremiumTeaser"
 import { EventStatisticsSection } from "./-detail/EventStatisticsSection"
@@ -447,6 +448,16 @@ function EventDetailPage() {
                   longitude={eventQuery.data.longitude}
                   radiusM={eventQuery.data.approximateRadiusM}
                   pin={pinOf(eventQuery.data)}
+                />
+              ) : undefined
+            }
+            noticeboard={
+              user ? (
+                <EventNoticeboard
+                  eventId={eventId}
+                  userId={user.id}
+                  ownView={ownView}
+                  isHidden={isHidden}
                 />
               ) : undefined
             }

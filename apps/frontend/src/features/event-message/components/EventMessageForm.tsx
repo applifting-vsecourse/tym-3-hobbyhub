@@ -1,14 +1,10 @@
 import { useMemo } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
-import type { TFunction } from "i18next"
 import { useForm, useWatch } from "react-hook-form"
 import { useTranslation } from "react-i18next"
-import { z } from "zod"
 
 import { AppForm } from "@/components/form/AppForm"
-import { PersonAvatar } from "@/components/hobbyhub/profile/PersonAvatar"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Checkbox } from "@/components/ui/checkbox"
 import {
   FormControl,
   FormDescription,
@@ -25,45 +21,21 @@ import {
   EVENT_MESSAGE_MAX_LENGTH,
   type MessageRecipient,
 } from "@/features/event-message/api/eventMessageSchemas"
-
-// Characters as the server and the database count them: code points, after
-// the same `trim()` the server does.
-const charCount = (value: string) => [...value].length
-
-const AUDIENCES = ["ALL", "PICKED"] as const
-
-// Built per render so validation messages follow the current language.
-const createSchema = (t: TFunction) =>
-  z
-    .object({
-      audience: z.enum(AUDIENCES),
-      recipientIds: z.array(z.string()),
-      message: z
-        .string()
-        .trim()
-        .refine((message) => charCount(message) > 0, {
-          message: t("eventMessage.messageRequired"),
-        })
-        .refine((message) => charCount(message) <= EVENT_MESSAGE_MAX_LENGTH, {
-          message: t("eventMessage.messageTooLong", { count: EVENT_MESSAGE_MAX_LENGTH }),
-        }),
-    })
-    .superRefine((values, context) => {
-      if (values.audience === "PICKED" && values.recipientIds.length === 0) {
-        context.addIssue({
-          code: "custom",
-          path: ["recipientIds"],
-          message: t("eventMessage.recipientsRequired"),
-        })
-      }
-    })
-
-type FormValues = z.infer<ReturnType<typeof createSchema>>
+import { PollFields } from "@/features/event-message/components/EventMessageForm/PollFields"
+import { RecipientsField } from "@/features/event-message/components/EventMessageForm/RecipientsField"
+import { charCount } from "@/features/event-message/lib/charCount"
+import {
+  AUDIENCES,
+  eventMessageFormSchema,
+  type EventMessageFormValues,
+} from "@/features/event-message/lib/eventMessageFormSchema"
 
 export type EventMessageValues = {
   message: string
   /** Undefined for everyone the organizer may write to. */
   recipientIds?: string[]
+  /** Answers of a poll the message asks. */
+  pollOptions?: string[]
 }
 
 type EventMessageFormProps = {
@@ -91,14 +63,13 @@ export function EventMessageForm({
   onSubmit,
 }: EventMessageFormProps) {
   const { t } = useTranslation()
-  const schema = useMemo(() => createSchema(t), [t])
-  const form = useForm<FormValues>({
+  const schema = useMemo(() => eventMessageFormSchema(t), [t])
+  const form = useForm<EventMessageFormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { audience: "ALL", recipientIds: [], message: "" },
+    defaultValues: { audience: "ALL", recipientIds: [], message: "", pollOptions: [] },
   })
   const audience = useWatch({ control: form.control, name: "audience" })
   const message = useWatch({ control: form.control, name: "message" })
-  const recipientsLabelId = `${formId}-recipients`
 
   return (
     <AppForm
@@ -107,6 +78,9 @@ export function EventMessageForm({
       onSubmit={(values) =>
         onSubmit({
           message: values.message,
+          ...(values.pollOptions.length > 0
+            ? { pollOptions: values.pollOptions.map((option) => option.label) }
+            : {}),
           ...(values.audience === "PICKED"
             ? // In the order of the list, whatever order they were ticked in.
               {
@@ -158,51 +132,11 @@ export function EventMessageForm({
       />
 
       {audience === "PICKED" ? (
-        <FormField
+        <RecipientsField
           control={form.control}
-          name="recipientIds"
-          render={({ field }) => (
-            <FormItem className="gap-2">
-              <p
-                id={recipientsLabelId}
-                className="typo-label-lg text-foreground"
-              >
-                {t("eventMessage.recipientsLabel")}
-              </p>
-              <ul
-                aria-labelledby={recipientsLabelId}
-                className="flex flex-col"
-              >
-                {recipients.map((recipient) => {
-                  const isPicked = field.value.includes(recipient.id)
-                  return (
-                    <li key={recipient.id}>
-                      <Label className="min-h-11 gap-3">
-                        <Checkbox
-                          checked={isPicked}
-                          disabled={isPending}
-                          onCheckedChange={(checked) =>
-                            field.onChange(
-                              checked === true
-                                ? [...field.value, recipient.id]
-                                : field.value.filter((id) => id !== recipient.id),
-                            )
-                          }
-                        />
-                        <PersonAvatar
-                          name={recipient.name}
-                          photo={recipient.image}
-                          size="sm"
-                        />
-                        <span className="min-w-0 break-words">{recipient.name}</span>
-                      </Label>
-                    </li>
-                  )
-                })}
-              </ul>
-              <FormMessage />
-            </FormItem>
-          )}
+          recipients={recipients}
+          labelId={`${formId}-recipients`}
+          isPending={isPending}
         />
       ) : null}
 
@@ -232,6 +166,11 @@ export function EventMessageForm({
             <FormMessage />
           </FormItem>
         )}
+      />
+
+      <PollFields
+        control={form.control}
+        isPending={isPending}
       />
 
       <p className="typo-small text-muted-foreground">{remainingText}</p>

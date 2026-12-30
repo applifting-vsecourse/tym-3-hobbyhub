@@ -81,6 +81,9 @@ export class EventMessageRepository {
     senderId: string;
     body: string;
     recipientCount: number;
+    /** The people picked; null for a message to everyone. */
+    pickedIds: readonly string[] | null;
+    pollOptions: readonly string[];
     windowStart: Date;
     limit: number;
     now: Date;
@@ -102,6 +105,16 @@ export class EventMessageRepository {
           body: input.body,
           recipientCount: input.recipientCount,
           createdAt: input.now,
+          isForEveryone: input.pickedIds === null,
+          recipients: {
+            create: (input.pickedIds ?? []).map((userId) => ({ userId })),
+          },
+          pollOptions: {
+            create: input.pollOptions.map((label, position) => ({
+              label,
+              position,
+            })),
+          },
         },
         select: { id: true, createdAt: true },
       });

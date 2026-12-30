@@ -214,6 +214,7 @@ export class MembershipRequestRepository {
     groupId: string;
     requestId: string;
     message?: string;
+    decidedById?: string;
     at: Date;
   }): Promise<
     | MembershipRequest
@@ -233,6 +234,7 @@ export class MembershipRequestRepository {
           data: {
             status: RequestStatus.APPROVED,
             decidedAt: data.at,
+            decidedById: data.decidedById,
             decisionMessage: data.message ?? null,
           },
         });
@@ -264,6 +266,7 @@ export class MembershipRequestRepository {
     groupId: string;
     requestId: string;
     message?: string;
+    decidedById?: string;
     at: Date;
   }): Promise<MembershipRequest | null> {
     const { count } = await this.prisma.membershipRequest.updateMany({
@@ -275,6 +278,7 @@ export class MembershipRequestRepository {
       data: {
         status: RequestStatus.REJECTED,
         decidedAt: data.at,
+        decidedById: data.decidedById,
         decisionMessage: data.message ?? null,
       },
     });

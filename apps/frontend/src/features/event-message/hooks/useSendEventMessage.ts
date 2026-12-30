@@ -12,6 +12,10 @@ export function useSendEventMessage(eventId: string) {
 
   return useMutation({
     mutationFn: sendEventMessage,
-    onSettled: () => queryClient.invalidateQueries({ queryKey: eventMessageKeys.state(eventId) }),
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: eventMessageKeys.state(eventId) }),
+        queryClient.invalidateQueries({ queryKey: eventMessageKeys.board(eventId) }),
+      ]),
   })
 }

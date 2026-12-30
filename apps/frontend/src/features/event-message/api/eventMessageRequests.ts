@@ -37,6 +37,8 @@ export type SendEventMessageInput = {
   message: string
   /** Only these participants; everyone the organizer may write to without it. */
   recipientIds?: string[]
+  /** Answers of a poll the message asks; no poll without them. */
+  pollOptions?: string[]
 }
 
 /** Sends the message; the server says to how many people it went. */
@@ -44,12 +46,17 @@ export async function sendEventMessage({
   eventId,
   message,
   recipientIds,
+  pollOptions,
 }: SendEventMessageInput): Promise<SentEventMessage> {
   try {
     return sentEventMessageSchema.parse(
       await api
         .post(`events/${eventId}/messages`, {
-          json: recipientIds ? { message, recipientIds } : { message },
+          json: {
+            message,
+            ...(recipientIds ? { recipientIds } : {}),
+            ...(pollOptions ? { pollOptions } : {}),
+          },
         })
         .json(),
     )
