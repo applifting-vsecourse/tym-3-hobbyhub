@@ -33,6 +33,11 @@ export default defineConfig(({ mode }) => {
       strictPort: true,
       allowedHosts: env.VITE_ALLOWED_HOSTS ? env.VITE_ALLOWED_HOSTS.split(",") : [],
     },
-    build: { outDir: "build" },
+    build: {
+      outDir: "build",
+      // The ads show three pictures of over a hundred: inlined, all of them
+      // would travel in the script of every event page.
+      assetsInlineLimit: (file) => (file.includes("/assets/gear/") ? false : undefined),
+    },
   }
 })

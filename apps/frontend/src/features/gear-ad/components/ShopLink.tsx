@@ -16,13 +16,17 @@ export function ShopLink({ href, children }: ShopLinkProps) {
       href={href}
       target="_blank"
       rel="noopener noreferrer sponsored"
-      className="inline-flex h-11 w-fit items-center gap-2 rounded-sm typo-label whitespace-nowrap text-primary outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+      className="inline-flex min-h-11 w-fit items-center rounded-sm py-2 typo-label text-primary outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
     >
-      <span className="underline underline-offset-4">{children}</span>
-      <ExternalLink
-        aria-hidden
-        className="size-4 shrink-0"
-      />
+      <span>
+        {/* The padding holds the icon's place next to the last word: a long name
+            wraps, but never leaves the icon alone on a line. */}
+        <span className="pr-6 underline underline-offset-4">{children}</span>
+        <ExternalLink
+          aria-hidden
+          className="-ml-4 inline size-4 align-[-0.125em]"
+        />
+      </span>
       <span className="sr-only">{t("common.newWindow")}</span>
     </a>
   )
