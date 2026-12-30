@@ -148,6 +148,15 @@ describe("ParticipationRequestSheet", () => {
     ).toBeInTheDocument()
   })
 
+  // Following it must not throw away what is already typed.
+  it("opens the safety advice in a new tab and says so", async () => {
+    await renderSheet("form")
+
+    expect(
+      await screen.findByRole("link", { name: /Zásady bezpečného setkání.*v novém okně/ }),
+    ).toHaveAttribute("target", "_blank")
+  })
+
   // The message is sent once; the rest is arranged after approval.
   it("says the message is one-off and how to talk to the organizer later", async () => {
     await renderSheet("form")

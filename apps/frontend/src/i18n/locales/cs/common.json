@@ -773,13 +773,17 @@
       "EARLIER_STEPS_NOT_DONE": "Nejdřív dokonči nebo přeskoč předchozí kroky.",
       "EMAIL_NOT_VERIFIED": "Nejdřív si ověř e-mail.",
       "END_NOT_AFTER_START": "Konec akce musí být po jejím začátku.",
+      "EVENT_CANCELLED": "Akce je zrušená.",
       "EVENT_CHANGED": "Akce se mezitím změnila. Zkus to znovu.",
       "EVENT_HIDDEN": "Akci skrytou administrátorem upravit nejde.",
       "EVENT_LIMIT_REACHED": "Bez HobbyHub Premium můžeš mít jen omezený počet nadcházejících akcí.",
       "EVENT_NOT_CANCELLABLE": "Zrušit jde jen akci, která ještě nezačala.",
       "EVENT_NOT_CHANGEABLE": "Akce už začala nebo ji nejde upravit.",
+      "EVENT_NOT_HELD": "Akce se neuskutečnila.",
       "EVENT_NOT_ON": "Akce už neprobíhá.",
       "EVENT_NOT_PRIVATE": "Odkaz s pozvánkou má jen soukromá akce.",
+      "EVENT_NOT_PUBLISHED": "Akce není zveřejněná.",
+      "EVENT_NOT_STARTED": "Akce ještě nezačala.",
       "EVENT_OVER": "Akce už skončila.",
       "EXTERNAL_GROUPS_ABOVE_OCCUPIED": "Skupiny mimo aplikaci mají víc lidí, než je obsazených míst.",
       "FORBIDDEN": "K tomu nemáš oprávnění.",
@@ -3353,6 +3357,13 @@
       "description": "Organizátor tvou účast schválil.",
       "descriptionAutomatic": "Na akci máš místo."
     },
+    "attendance": {
+      "came": "Přišel",
+      "label": "Docházka: {{name}}",
+      "missed": "Nepřišel",
+      "ownCame": "Organizátor potvrdil tvou účast na akci.",
+      "ownMissed": "Podle organizátora jsi na akci nepřišel(a)."
+    },
     "cancel": {
       "confirm": "Zrušit účast",
       "done": "Účast zrušena",
@@ -4265,6 +4276,32 @@
       "textPlaceholder": "Např. opakované zprávy po akci, i přes prosbu, ať toho nechá.",
       "title": "Nahlásit uživatele"
     }
+  },
+  "safety": {
+    "after": {
+      "block": "Kdo vám je nepříjemný, toho můžete na jeho profilu zablokovat.",
+      "emergency": "V ohrožení volejte 112.",
+      "report": "Nevhodné chování nahlaste na detailu akce nebo na profilu člověka.",
+      "title": "Když se něco stane"
+    },
+    "before": {
+      "contact": "Domlouvejte se přes kontakt nebo chat uvedený u akce. Další osobní údaje a adresu domova sdílejte, jen když sami chcete.",
+      "money": "Neposílejte peníze předem lidem, které neznáte. Nikdy nikomu nesdělujte hesla ani údaje z karty.",
+      "profile": "Podívejte se na profil a hodnocení organizátora a přečtěte si popis akce.",
+      "tell": "Dejte někomu blízkému vědět, kam jdete, s kým a kdy se chcete vrátit.",
+      "title": "Než vyrazíte"
+    },
+    "description": "Stručná doporučení, jak se bezpečně setkat s lidmi z HobbyHubu.",
+    "during": {
+      "drink": "Mějte své pití a věci pod dohledem.",
+      "leave": "Když se necítíte dobře, odejděte. Nemusíte nic vysvětlovat.",
+      "public": "Poprvé se potkejte raději na veřejném místě, kde jsou i další lidé.",
+      "title": "Na místě",
+      "transport": "Zajistěte si vlastní dopravu tam i zpět, ať můžete kdykoli odejít."
+    },
+    "intro": "Na akcích se potkáváte s lidmi, které ještě neznáte. Pár jednoduchých pravidel vám pomůže, aby to bylo příjemné pro všechny.",
+    "linkLabel": "Zásady bezpečného setkání",
+    "title": "Bezpečné setkání"
   },
   "settings": {
     "back": "Zpět na profil",

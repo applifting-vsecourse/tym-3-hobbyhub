@@ -26,6 +26,8 @@ type JoinRequestCardProps = JoinRequestApplicantProps & {
   actions?: ReactNode
   isPending?: boolean
   className?: string
+  /** What else the organizer does with the person, e.g. their attendance. */
+  children?: ReactNode
 }
 
 /** Žádost o účast — what the organiser sees before approving a request. */
@@ -39,6 +41,7 @@ export function JoinRequestCard({
   actions,
   isPending = false,
   className,
+  children,
   ...applicant
 }: JoinRequestCardProps) {
   const { t } = useTranslation()
@@ -82,6 +85,8 @@ export function JoinRequestCard({
       ) : (
         actions
       )}
+
+      {children}
 
       {note ? <p className="typo-small text-muted-foreground">{note}</p> : null}
 

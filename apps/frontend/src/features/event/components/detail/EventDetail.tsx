@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next"
 
 import { EventPhoto } from "@/components/hobbyhub/cards/EventPhoto"
 import { eventPhotoSrc } from "@/components/hobbyhub/cards/eventPhotoSource"
+import { SafetyLink } from "@/components/hobbyhub/SafetyLink"
 import { useMediaQuery, WIDE_QUERY } from "@/hooks/useMediaQuery"
 
 import type { EventDetail as EventDetailData } from "@/features/event/api/eventSchemas"
@@ -249,6 +250,11 @@ export function EventDetail({
           />
         ) : null}
         {statistics}
+
+        {/* Before meeting people one does not know, never for a hidden event. */}
+        {!isHidden && (state === "open" || state === "full" || state === "started") ? (
+          <SafetyLink />
+        ) : null}
 
         {reportAction ? <div className="border-t border-border pt-4">{reportAction}</div> : null}
       </div>

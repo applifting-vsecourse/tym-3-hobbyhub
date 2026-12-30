@@ -11,7 +11,15 @@ import {
  * with their words to the organizers. Between them the substitutes, in the order
  * they get a freed seat (ADR-0051).
  */
-export function Participants({ event }: { event: ManagedEventOverview }) {
+export function Participants({
+  event,
+  now = new Date(),
+}: {
+  event: ManagedEventOverview
+  now?: Date
+}) {
+  const isAttendanceOpen =
+    event.status !== "CANCELLED" && event.status !== "NOT_HELD" && event.startAt <= now
   const canMoveSubstitutes = decisionLockOf(event, new Date()) === null
 
   return (
@@ -21,6 +29,7 @@ export function Participants({ event }: { event: ManagedEventOverview }) {
           key={status}
           eventId={event.id}
           status={status}
+          isAttendanceOpen={isAttendanceOpen}
           externalOccupied={status === "APPROVED" ? event.externalOccupied : 0}
           canMoveSubstitutes={status === "WAITLISTED" && canMoveSubstitutes}
         />

@@ -44,6 +44,7 @@ export function OwnSeatPanel({
       onCancel={myRequest?.cancelViolations.length === 0 ? () => onSheetStep("cancel") : undefined}
       rejoinAction={joinAction}
       decisionMessage={myRequest ? decisionMessageOf(myRequest, view) : null}
+      hasAttended={myRequest?.attended}
       substitutePosition={myRequest?.substitutePosition}
       leaveSubstitutes={
         myRequest?.leaveViolations.length === 0 ? { eventId, onChange, onLeft } : undefined
