@@ -24,6 +24,7 @@ const COLUMNS = [
     links: [
       { to: ROUTES.terms, labelKey: "legal.terms.title" },
       { to: ROUTES.privacy, labelKey: "legal.privacy.title" },
+      { to: ROUTES.safety, labelKey: "safety.title" },
     ],
   },
 ] as const

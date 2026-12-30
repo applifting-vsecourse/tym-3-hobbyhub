@@ -8,6 +8,7 @@ export const ROUTES = {
   designSystem: "/design-system",
   terms: "/terms",
   privacy: "/privacy",
+  safety: "/safety",
   groups: "/groups",
   newGroup: "/groups/new",
   events: "/events",

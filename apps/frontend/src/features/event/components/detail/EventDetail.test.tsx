@@ -139,6 +139,19 @@ describe("EventDetail", () => {
     },
   )
 
+  it("links to the safety advice, but not on an event an administrator hid", async () => {
+    const name = "Zásady bezpečného setkání"
+    const shown = await renderDetail()
+
+    expect(await screen.findByRole("link", { name })).toHaveAttribute("href", "/safety")
+    shown.unmount()
+
+    await renderDetail({ hiddenReason: "Porušuje pravidla" })
+
+    await screen.findByRole("heading", { level: 1 })
+    expect(screen.queryByRole("link", { name })).not.toBeInTheDocument()
+  })
+
   it("offers no Zajímá mě on an event an administrator hid", async () => {
     await renderWithRouter(
       <EventDetail
