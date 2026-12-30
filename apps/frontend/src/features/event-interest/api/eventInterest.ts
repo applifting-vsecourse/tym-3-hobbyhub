@@ -1,5 +1,7 @@
+import { z } from "zod"
+
 import { api } from "@/lib/api-client"
-import { refusalOf } from "@/lib/apiError"
+import { errorDetailsOf, isRefusedFor, refusalOf } from "@/lib/apiError"
 
 import {
   eventInterestStateSchema,
@@ -32,11 +34,39 @@ export class WatchRefusedError extends Error {
   }
 }
 
-/** Watch the full event for a free seat; saves it to the list too. Idempotent. */
-export async function watchFreeSpot(eventId: string): Promise<EventInterestState> {
+const watchLimitSchema = z.object({
+  watched: z
+    .array(z.object({ id: z.string(), title: z.string(), startAt: z.coerce.date() }))
+    .min(1),
+})
+export type WatchedEvent = z.infer<typeof watchLimitSchema>["watched"][number]
+
+/** Without premium only so many events may be watched at once; `watched` are the ones that are. */
+export class WatchLimitError extends Error {
+  constructor(readonly watched: WatchedEvent[]) {
+    super("WATCH_LIMIT_REACHED")
+    this.name = "WatchLimitError"
+  }
+}
+
+/**
+ * Watch the full event for a free seat; saves it to the list too. Idempotent.
+ * `insteadOf` stops being watched in the same step.
+ */
+export async function watchFreeSpot(
+  eventId: string,
+  insteadOf?: string,
+): Promise<EventInterestState> {
   try {
-    return eventInterestStateSchema.parse(await api.put(`events/${eventId}/interest/watch`).json())
+    const searchParams = insteadOf ? { insteadOf } : undefined
+    return eventInterestStateSchema.parse(
+      await api.put(`events/${eventId}/interest/watch`, { searchParams }).json(),
+    )
   } catch (error) {
+    if (isRefusedFor(error, "WATCH_LIMIT_REACHED")) {
+      const details = errorDetailsOf(error, watchLimitSchema)
+      if (details) throw new WatchLimitError(details.watched)
+    }
     const violations = refusalOf(error, watchRuleViolationSchema)
     if (violations) throw new WatchRefusedError(violations)
     throw error

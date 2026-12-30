@@ -3,6 +3,7 @@ import { Crown, XIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import { PremiumFigure } from "@/components/hobbyhub/ResponsiveSheet/PremiumFigure"
+import { PremiumTitle } from "@/components/hobbyhub/ResponsiveSheet/PremiumTitle"
 import { useReturnFocus } from "@/components/hobbyhub/ResponsiveSheet/useReturnFocus"
 import { useSheetKeyboard } from "@/components/hobbyhub/ResponsiveSheet/useSheetKeyboard"
 import { Button } from "@/components/ui/button"
@@ -55,8 +56,9 @@ type ResponsiveSheetProps = {
    * crown, the title and, when there is one, the fact that matters most, big,
    * with a line under it. Pass `{}` while it is not known. It takes the place
    * of `description` and `headerAction`, and always has a close button.
+   * `isFigureInTitle`: the two make one sentence, so the name of the sheet has both.
    */
-  premium?: { figure?: string; text?: string }
+  premium?: { figure?: string; text?: string; isFigureInTitle?: boolean }
   /**
    * What gets the focus back when the sheet closes. Radix returns it only to
    * `trigger`; a sheet opened from elsewhere drops it on the page.
@@ -101,6 +103,8 @@ export function ResponsiveSheet({
     </div>
   )
 
+  const premiumTitle = <PremiumTitle premium={premium}>{title}</PremiumTitle>
+
   if (isDesktop) {
     return (
       <Dialog
@@ -123,8 +127,8 @@ export function ResponsiveSheet({
                 aria-hidden
                 className="size-7"
               />
-              <DialogTitle className="text-premium-surface-foreground">{title}</DialogTitle>
-              <PremiumFigure>{premium.figure}</PremiumFigure>
+              <DialogTitle className="text-premium-surface-foreground">{premiumTitle}</DialogTitle>
+              <PremiumFigure isInTitle={premium.isFigureInTitle}>{premium.figure}</PremiumFigure>
               {premium.text ? (
                 <DialogDescription className="text-premium-surface-foreground">
                   {premium.text}
@@ -173,8 +177,8 @@ export function ResponsiveSheet({
               aria-hidden
               className="size-7"
             />
-            <DrawerTitle className="text-premium-surface-foreground">{title}</DrawerTitle>
-            <PremiumFigure>{premium.figure}</PremiumFigure>
+            <DrawerTitle className="text-premium-surface-foreground">{premiumTitle}</DrawerTitle>
+            <PremiumFigure isInTitle={premium.isFigureInTitle}>{premium.figure}</PremiumFigure>
             {premium.text ? (
               <DrawerDescription className="text-premium-surface-foreground">
                 {premium.text}

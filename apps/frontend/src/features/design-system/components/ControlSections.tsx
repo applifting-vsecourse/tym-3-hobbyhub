@@ -13,7 +13,6 @@ import { PremiumMedal } from "@/components/hobbyhub/premium/PremiumBadge"
 import { PremiumButton } from "@/components/hobbyhub/premium/PremiumButton"
 import { PremiumCard } from "@/components/hobbyhub/premium/PremiumCard"
 import { PremiumCareBand } from "@/components/hobbyhub/premium/PremiumCareBand"
-import { PremiumNotice } from "@/components/hobbyhub/premium/PremiumNotice"
 import { PromotedMark } from "@/components/hobbyhub/premium/PromotedMark"
 import { PersonAvatar } from "@/components/hobbyhub/profile/PersonAvatar"
 import { StatusBadge } from "@/components/hobbyhub/StatusBadge"
@@ -194,24 +193,6 @@ export function ControlSections() {
               className="align-middle"
             />
           </p>
-        </Example>
-        <Example label="Upozornění premium (PremiumNotice): klidná nabídka funkce pod soupiskou vlastní akce; zavřít ji jde na týden">
-          <div className="w-full max-w-md">
-            <PremiumNotice
-              title="Sežeňte hráče rychleji"
-              text="Propagace pošle pozvánku lidem z okolí, kteří mají tuhle aktivitu mezi oblíbenými."
-              action={
-                <Button
-                  variant="link"
-                  className="h-auto p-0"
-                >
-                  Jak propagace funguje
-                </Button>
-              }
-              dismissLabel="Skrýt na týden"
-              onDismiss={() => undefined}
-            />
-          </div>
         </Example>
         <PremiumExtrasExample />
         <Example label="Zpět nahoru (ScrollToTopButton): do lišty, která zůstává vidět při posouvání dlouhé stránky; na začátek stránky, nebo s targetId k sekci, které lišta patří">

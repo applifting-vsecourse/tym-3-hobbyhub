@@ -775,6 +775,7 @@
       "END_NOT_AFTER_START": "Konec akce musí být po jejím začátku.",
       "EVENT_CHANGED": "Akce se mezitím změnila. Zkus to znovu.",
       "EVENT_HIDDEN": "Akci skrytou administrátorem upravit nejde.",
+      "EVENT_LIMIT_REACHED": "Bez HobbyHub Premium můžeš mít jen omezený počet nadcházejících akcí.",
       "EVENT_NOT_CANCELLABLE": "Zrušit jde jen akci, která ještě nezačala.",
       "EVENT_NOT_CHANGEABLE": "Akce už začala nebo ji nejde upravit.",
       "EVENT_NOT_ON": "Akce už neprobíhá.",
@@ -784,6 +785,7 @@
       "FORBIDDEN": "K tomu nemáš oprávnění.",
       "GENDER_MISSING": "Nejdřív si v profilu vyplň pohlaví.",
       "GENDER_NOT_SHOWN": "Nejdřív v profilu zveřejni své pohlaví.",
+      "GROUP_LIMIT_REACHED": "Bez HobbyHub Premium můžeš vlastnit jen jednu skupinu.",
       "GROUP_NEEDS_APPROVAL": "Tahle skupina o nových členech rozhoduje. Požádej o členství.",
       "GROUP_OPEN": "Do téhle skupiny se můžeš přidat rovnou, žádost není potřeba.",
       "IMAGE_FORMAT": "Fotku se nepodařilo načíst. Zkus jinou.",
@@ -832,7 +834,8 @@
       "UNAUTHORIZED": "Přihlas se prosím znovu.",
       "USER_ID_OR_EMAIL": "Pozvi buď člověka z HobbyHubu, nebo e-mailovou adresu, ne obojí.",
       "VALIDATION_FAILED": "Některé údaje nejsou vyplněné správně.",
-      "VENUE_KIND_CHANGED": "Z online akce nejde udělat akci na místě, ani naopak."
+      "VENUE_KIND_CHANGED": "Z online akce nejde udělat akci na místě, ani naopak.",
+      "WATCH_LIMIT_REACHED": "Bez HobbyHub Premium můžeš hlídat jen jednu akci."
     },
     "generic": {
       "description": "Došlo k neočekávané chybě.",
@@ -1005,10 +1008,16 @@
     "soon": "Akce začíná brzy. E-mail nemusí dorazit včas, ve zvonečku bude pozvánka hned.",
     "submit": "Propagovat akci",
     "teaser": {
-      "action": "Jak propagace funguje",
-      "dismiss": "Skrýt na týden",
-      "text": "Propagace pošle pozvánku lidem z okolí, kteří mají tuhle aktivitu mezi oblíbenými.",
-      "title": "Sežeňte hráče rychleji"
+      "action": "Propagovat akci",
+      "startsIn_few": "Do začátku zbývají {{count}} dny",
+      "startsIn_one": "Do začátku zbývá {{count}} den",
+      "startsIn_other": "Do začátku zbývá {{count}} dní",
+      "startsToday": "Akce začíná dnes",
+      "startsTomorrow": "Akce začíná zítra",
+      "text": "S Premium pozvete až 50 lidí z okolí, kteří mají tuhle aktivitu mezi oblíbenými.",
+      "title_few": "{{start}} a chybí {{count}} hráči",
+      "title_one": "{{start}} a chybí {{count}} hráč",
+      "title_other": "{{start}} a chybí {{count}} hráčů"
     },
     "title": "Propagace akce",
     "usage": {
@@ -1232,6 +1241,7 @@
         "finished": "Proběhlo",
         "finishedText": "Akce už proběhla, o účast se nedá žádat.",
         "full": "Naplněno",
+        "fullSubstitutesText": "Akce je plná, přihlásit se dá už jen jako náhradník.",
         "fullText": "Akce je plná, o účast se nedá žádat.",
         "notHeld": "Neuskutečnilo se",
         "notHeldText": "Akce se neuskutečnila, o účast se nedá žádat.",
@@ -1244,6 +1254,16 @@
         "hidden_few": "Složení ukážeme, až budou na akci aspoň {{count}} lidé se známým věkem a pohlavím. Účastníky z aplikace počítáme, až jsou aspoň {{count}} z nich s vyplněným věkem a pohlavím. Lidi mimo aplikaci podle toho, jak je popsal organizátor.",
         "hidden_one": "Složení ukážeme, až bude na akci aspoň {{count}} člověk se známým věkem a pohlavím. Účastníky z aplikace počítáme, až je aspoň {{count}} z nich s vyplněným věkem a pohlavím. Lidi mimo aplikaci podle toho, jak je popsal organizátor.",
         "hidden_other": "Složení ukážeme, až bude na akci aspoň {{count}} lidí se známým věkem a pohlavím. Účastníky z aplikace počítáme, až je aspoň {{count}} z nich s vyplněným věkem a pohlavím. Lidi mimo aplikaci podle toho, jak je popsal organizátor.",
+        "locked": {
+          "age": "Medián věku",
+          "gender": "Muži a ženy",
+          "hint": "(ukáže Premium)",
+          "taken_few": "{{count}} lidé už mají místo",
+          "taken_one": "{{count}} člověk už má místo",
+          "taken_other": "{{count}} lidí už má místo",
+          "title": "Kdo jde",
+          "unlock": "Zobrazit s Premium"
+        },
         "male": "Muži",
         "medianAgeLabel": "Medián věku",
         "medianFromApp_few": "Medián věku je jen ze {{count}} účastníků z aplikace, bez lidí mimo aplikaci.",
@@ -1353,6 +1373,9 @@
       "created": "Akce je zveřejněná.",
       "editTitle": "Upravit akci",
       "externalHint": "Lidé z vaší party bez účtu, včetně vás. Počítají se do obsazenosti.",
+      "limitReached_few": "Akce zatím není zveřejněná. Bez Premium můžete mít {{count}} nadcházející akce. Počkejte, až některá skončí, nebo ji zrušte.",
+      "limitReached_one": "Akce zatím není zveřejněná. Bez Premium můžete mít {{count}} nadcházející akci. Počkejte, až skončí, nebo ji zrušte.",
+      "limitReached_other": "Akce zatím není zveřejněná. Bez Premium můžete mít {{count}} nadcházejících akcí. Počkejte, až některá skončí, nebo ji zrušte.",
       "minimumReached": "Minimum je naplněné",
       "missingHint": "Počet chybějících lidí se počítá z minima a obsazených míst.",
       "missingToMinimum_few": "Chybí {{count}} do minima",
@@ -2132,6 +2155,7 @@
       "createFailed": "Skupinu se nepodařilo založit. Zkuste to prosím znovu.",
       "created": "Skupina je založená.",
       "editTitle": "Upravit skupinu",
+      "limitReached": "Skupina zatím není založená. Bez Premium můžete vlastnit jen jednu.",
       "place": "Vyberte adresu místa setkání",
       "placeClear": "Odebrat místo",
       "placeHint": "Na mapě se ukáže jen přibližná poloha místa.",
@@ -3719,6 +3743,7 @@
     "back": "Zpět do nastavení",
     "benefits": {
       "adFree": "Aplikace bude bez reklam.",
+      "composition": "Vidíte poměr mužů a žen a věk účastníků.",
       "headStart": "O volném místě na plné akci víte o 15 minut dřív než ostatní.",
       "look": "6 zlatých obálek profilu a zlatý odznak u jména.",
       "organizer": "Když akce pořádáte",
@@ -3728,7 +3753,9 @@
       "promotions": "3 propagace měsíčně: pozvánka přijde až 50 lidem z okolí, e-mailem i do zvonečku.",
       "repeat": "Povedenou akci zopakujete jedním kliknutím.",
       "statistics": "Statistiky každé vaší akce.",
-      "toppings": "3 topování měsíčně, aby byla akce v seznamech první."
+      "toppings": "3 topování měsíčně, aby byla akce v seznamech první.",
+      "unlimited": "Akce a skupiny bez omezení počtu.",
+      "watching": "Hlídáte tolik plných akcí, kolik chcete."
     },
     "cancelSheet": {
       "confirm": "Zrušit předplatné",
@@ -3781,6 +3808,63 @@
       "title": "Testovací platební brána",
       "verification": "Ověřovací platba: částka se vám hned vrátí."
     },
+    "hideOffers": "Skrýt na týden",
+    "limits": {
+      "events": {
+        "figureOver_few": "{{count}} akce",
+        "figureOver_one": "{{count}} akci",
+        "figureOver_other": "{{count}} akcí",
+        "figure_few": "{{count}} akce ze {{count}}",
+        "figure_one": "{{count}} akci z {{count}}",
+        "figure_other": "{{count}} akcí z {{count}}",
+        "kept": "Rozepsaná akce se neztratí, po zaplacení se k ní vrátíte.",
+        "publish": "{{when}} · zveřejníte s Premium",
+        "returned": "Premium je aktivní. Akci teď můžete zveřejnit.",
+        "text": "Další vytvoříte s Premium.",
+        "textOver": "Vypsané akce vám zůstanou. Další vytvoříte s Premium.",
+        "title_few": "Máte vypsané",
+        "title_one": "Máte vypsanou",
+        "title_other": "Máte vypsaných"
+      },
+      "groups": {
+        "facts": {
+          "kept": "Rozepsaná skupina se neztratí, po zaplacení se k ní vrátíte.",
+          "unlimited": "Založíte skupinu pro každou partu."
+        },
+        "find": "Najít skupinu",
+        "kept": "Platba neproběhla. Rozepsaná skupina zůstala, jak jste ji nechali.",
+        "offerText": "vlastníte, kolik skupin chcete",
+        "offerTitle": "Další skupina s Premium",
+        "returned": "Premium je aktivní. Skupinu teď můžete založit.",
+        "text": "Bez Premium můžete mít jednu. Do cizích skupin vstupujete dál bez omezení.",
+        "title_few": "Vlastníte {{count}} skupiny",
+        "title_one": "Vlastníte skupinu {{name}}",
+        "title_other": "Vlastníte {{count}} skupin"
+      },
+      "more_few": "a další {{count}} akce",
+      "more_one": "a ještě {{count}} akce",
+      "more_other": "a dalších {{count}} akcí",
+      "notNow": "Teď ne",
+      "unlimited": "Bez omezení",
+      "watch": {
+        "facts": {
+          "first": "O volném místě víte o 15 minut dřív než ostatní."
+        },
+        "figure_few": "{{count}} akce",
+        "figure_one": "{{count}} akci z {{count}}",
+        "figure_other": "{{count}} akcí",
+        "now": "Teď hlídáte",
+        "returned": "Premium je aktivní. Můžete hlídat, kolik akcí chcete.",
+        "showList": "Zobrazit hlídané akce",
+        "swap": "Hlídat radši tuhle",
+        "text": "Další můžete hlídat s Premium.",
+        "textMany": "Bez Premium jde hlídat jen jedna. Další můžete hlídat s Premium.",
+        "title": "Hlídáte už",
+        "watchBoth": "Hlídat obě s Premium",
+        "watchMore": "Hlídat i tuhle s Premium"
+      },
+      "when": "{{day}} v {{time}}"
+    },
     "loadError": "Předplatné se nepodařilo načíst.",
     "loading": "Načítáme předplatné",
     "offer": {
@@ -3792,6 +3876,17 @@
       "terms": "Platí se kartou na měsíc dopředu a předplatné se samo obnovuje. Zrušit ho můžete kdykoli: premium vám zůstane do konce zaplaceného měsíce, peníze se nevracejí."
     },
     "offers": {
+      "composition": {
+        "facts": {
+          "age": "Medián věku lidí, kteří mají místo.",
+          "gender": "Kolik na akci jde mužů a kolik žen.",
+          "private": "Jen souhrnná čísla, nikdy jména."
+        },
+        "figure": "Muži, ženy, věk",
+        "returned": "Premium je aktivní. Složení účastníků najdete pod popisem akce.",
+        "text": "předem víte, jaká parta se sejde",
+        "title": "Složení účastníků"
+      },
       "cover": {
         "facts": {
           "badge": "U fotky budete mít zlatý odznak Premium.",
@@ -3829,6 +3924,7 @@
         "facts": {
           "first": "Upozorníme vás hned, jak se místo uvolní. Ostatní až za 15 minut.",
           "near": "U akce, která začíná do 2 hodin, dáme vědět všem najednou.",
+          "unlimited": "Hlídáte tolik plných akcí, kolik chcete.",
           "where": "Upozornění přijde do aplikace i na e-mail."
         },
         "figure": "O 15 minut dřív",
@@ -3885,14 +3981,18 @@
     "validUntil": "Platí do {{date}}",
     "welcome": {
       "continue": {
+        "composition": "Pokračovat k akci",
         "cover": "Vybrat zlatou obálku",
+        "events": "Pokračovat ke zveřejnění akce",
+        "groups": "Pokračovat k nové skupině",
         "partner": "Pokračovat v Najdi parťáka",
         "private": "Pokračovat k soukromé akci",
         "promote": "Pokračovat k propagaci akce",
         "repeat": "Pokračovat k nové akci",
         "statistics": "Pokračovat ke statistikám akce",
         "top": "Pokračovat k topování akce",
-        "watch": "Pokračovat k akci"
+        "watch": "Pokračovat k akci",
+        "watchMore": "Pokračovat k hlídání akcí"
       },
       "facts": {
         "headStart": "O volném místě víte o 15 minut dřív",

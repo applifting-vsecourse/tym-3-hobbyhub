@@ -26,13 +26,14 @@ export function HeadStartBand({ title, figure, text, action, className }: HeadSt
     <section
       aria-labelledby={headingId}
       className={cn(
-        "flex overflow-hidden rounded-lg border-2 border-premium bg-card text-card-foreground",
+        "flex rounded-lg border-2 border-premium bg-card text-card-foreground",
         className,
       )}
     >
       <div
         aria-hidden
-        className="flex w-16 shrink-0 items-center justify-center bg-premium text-premium-foreground md:w-20"
+        // Over the outline, not inside it, or the page shows through between the two.
+        className="-my-0.5 -ml-0.5 flex w-16.5 shrink-0 items-center justify-center rounded-l-lg bg-premium text-premium-foreground md:w-20.5"
       >
         <Timer className="size-7" />
       </div>

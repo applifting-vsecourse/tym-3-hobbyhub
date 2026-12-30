@@ -22,7 +22,6 @@ import { eventInterestQueryOptions } from "@/features/event-interest/api/eventIn
 import { EventHeadStart } from "@/features/event-interest/components/EventHeadStart"
 import { InterestAction } from "@/features/event-interest/components/InterestAction"
 import { useToggleEventInterest } from "@/features/event-interest/hooks/useToggleEventInterest"
-import { useToggleFreeSpotWatch } from "@/features/event-interest/hooks/useToggleFreeSpotWatch"
 import { EventCareBand } from "@/features/event-promotion/components/EventCareBand"
 import { PromoteEventAction } from "@/features/event-promotion/components/PromoteEventAction"
 import { PromotionCheckoutOutcome } from "@/features/event-promotion/components/PromotionCheckoutOutcome"
@@ -44,15 +43,13 @@ import { eventClock, eventDate, eventPlaceAndLevel } from "@/features/event/lib/
 import { GearAd } from "@/features/gear-ad/components/GearAd"
 import { GearPrompt } from "@/features/gear-ad/components/GearPrompt"
 import { myRequestQueryOptions } from "@/features/participation-request/api/myRequestQueryOptions"
-import { participationRequestKeys } from "@/features/participation-request/api/participationRequestKeys"
 import {
   ParticipationRequestSheet,
   type RequestSheetStep,
 } from "@/features/participation-request/components/ParticipationRequestSheet"
 import { ownSeatView } from "@/features/participation-request/lib/joinPanel"
-import { PromoteEventOffer } from "@/features/premium/components/PromoteEventOffer"
-import { PromotionTeaser } from "@/features/premium/components/PromotionTeaser"
-import { TopEventOffer } from "@/features/premium/components/TopEventOffer"
+import { PromoteEventOffer } from "@/features/premium/components/offers/PromoteEventOffer"
+import { TopEventOffer } from "@/features/premium/components/offers/TopEventOffer"
 import { useSubscription } from "@/features/premium/hooks/usePremium"
 import { eventRatingStateQueryOptions } from "@/features/rating/api/ratingQueryOptions"
 import { RateOrganizerPrompt } from "@/features/rating/components/RateOrganizerPrompt"
@@ -70,12 +67,15 @@ import { eventDetailSearchSchema } from "./-detail/eventDetailSearch"
 import { EventJoinAction } from "./-detail/EventJoinAction"
 import { EventNoticeboard } from "./-detail/EventNoticeboard"
 import { EventParticipantInfo } from "./-detail/EventParticipantInfo"
+import { EventPremiumTeaser } from "./-detail/EventPremiumTeaser"
 import { EventStatisticsSection } from "./-detail/EventStatisticsSection"
 import { FreeSpotWatchPanel } from "./-detail/FreeSpotWatchPanel"
 import { joinLabelKey, joinsAsSubstitute } from "./-detail/joinLabel"
 import { OwnSeatPanel } from "./-detail/OwnSeatPanel"
 import { RepeatEventSection } from "./-detail/RepeatEventSection"
+import { UnlockComposition } from "./-detail/UnlockComposition"
 import { useEventDetailReturn } from "./-detail/useEventDetailReturn"
+import { useFreeSpotWatching } from "./-detail/useFreeSpotWatching"
 import { useGearOffer } from "./-detail/useGearOffer"
 
 export const Route = createFileRoute("/events/$eventId")({
@@ -184,16 +184,7 @@ function EventDetailPage() {
         queryKey: eventInterestKeys.state(eventId, user?.id ?? ""),
       }),
     ])
-  // A refused watch may mean a seat freed up meanwhile; the page then
-  // shows the seats as they are, and the way to join.
-  const toggleWatch = useToggleFreeSpotWatch(user?.id ?? "", {
-    onFailure: () => {
-      void refreshEvent()
-      void queryClient.invalidateQueries({
-        queryKey: participationRequestKeys.mine(eventId, user?.id ?? ""),
-      })
-    },
-  })
+  const watching = useFreeSpotWatching(eventId, user?.id ?? "")
   // The sheet lives here, not in the seat panel: sending a request swaps the
   // free seat for the pending request, and the sheet has to survive that.
   const [sheetStep, setSheetStep] = useState<RequestSheetStep | null>(null)
@@ -308,11 +299,11 @@ function EventDetailPage() {
             freeSpotWatch={
               watchOffer ? (
                 <FreeSpotWatchPanel
+                  eventId={eventId}
                   offer={watchOffer}
                   signInFrom={from}
-                  onToggle={(isWatching) =>
-                    toggleWatch.mutate({ eventId, shouldWatch: isWatching })
-                  }
+                  watching={watching}
+                  onPaidWatchingTaken={arrival.onPaidWatchingTaken}
                 />
               ) : undefined
             }
@@ -370,7 +361,19 @@ function EventDetailPage() {
                 />
               ) : undefined
             }
-            premiumTeaser={premium.hasPromotionTeaser ? <PromotionTeaser /> : undefined}
+            premiumTeaser={
+              <EventPremiumTeaser
+                event={eventQuery.data}
+                hasPromotionTeaser={premium.hasPromotionTeaser}
+                now={now}
+              />
+            }
+            unlockCompositionAction={
+              <UnlockComposition
+                isSignedIn={user !== null}
+                signInFrom={from}
+              />
+            }
             gearAd={gearOffer ? <GearAd {...gearOffer} /> : undefined}
             organizerActions={
               organizerActions.isShown && user ? (

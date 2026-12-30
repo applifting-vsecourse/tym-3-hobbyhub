@@ -1,9 +1,11 @@
+import { FREE_WATCHED_EVENTS_LIMIT } from '@/modules/event-interest/domain/watch-limit';
 import { EventInterestRepository } from '@/modules/event-interest/repositories/event-interest.repository';
 import { EventFilter, EventSeatFacts } from '@/modules/event/domain/event';
 import { EventsService } from '@/modules/event/services/events.service';
 import { JoinRuleViolation } from '@/modules/participation-request/domain/participation-request';
 import { ParticipationRequestsService } from '@/modules/participation-request/services/participation-requests.service';
 import { Identity } from '@/shared/auth/domain/identity';
+import { PremiumStatus } from '@/shared/premium/premium-status';
 import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { mock, MockProxy } from 'jest-mock-extended';
@@ -47,6 +49,7 @@ describe('EventInterestsService', () => {
   let events: MockProxy<EventsService>;
   let requests: MockProxy<ParticipationRequestsService>;
   let blocks: MockProxy<UserBlockVisibility>;
+  let premium: MockProxy<PremiumStatus>;
   let service: EventInterestsService;
 
   beforeEach(() => {
@@ -58,7 +61,16 @@ describe('EventInterestsService', () => {
     requests.getJoinViolations.mockResolvedValue(joining(['EVENT_FULL']));
     blocks = mock<UserBlockVisibility>();
     blocks.hiddenFor.mockResolvedValue([]);
-    service = new EventInterestsService(repository, events, requests, blocks);
+    premium = mock<PremiumStatus>();
+    premium.isPremium.mockResolvedValue(false);
+    repository.watch.mockResolvedValue(null);
+    service = new EventInterestsService(
+      repository,
+      events,
+      requests,
+      blocks,
+      premium,
+    );
   });
 
   describe('save', () => {
@@ -216,14 +228,68 @@ describe('EventInterestsService', () => {
     it('watches a full event the user could otherwise join, saving it too', async () => {
       events.getVisibleEventSeatFacts.mockResolvedValue(facts());
 
-      await expect(service.watch(user, 'e1', now)).resolves.toEqual({
+      await expect(service.watch(user, 'e1', {}, now)).resolves.toEqual({
         isSaved: true,
         violations: [],
         isWatching: true,
         watchViolations: [],
         headStartUntil: null,
       });
-      expect(repository.watch).toHaveBeenCalledWith('u1', 'e1');
+      expect(repository.watch).toHaveBeenCalledWith('u1', 'e1', {
+        limit: FREE_WATCHED_EVENTS_LIMIT,
+        insteadOf: undefined,
+        hiddenOrganizerIds: [],
+        now,
+      });
+    });
+
+    // ADR-0055
+    it('refuses another one without premium and names the watched one', async () => {
+      const watched = [
+        { id: 'e2', title: 'Páteční basketbal', startAt: new Date() },
+      ];
+      events.getVisibleEventSeatFacts.mockResolvedValue(facts());
+      repository.watch.mockResolvedValue(watched);
+
+      const error = await service
+        .watch(user, 'e1', {}, now)
+        .catch((caught: unknown) => caught);
+
+      expect(error).toBeInstanceOf(BadRequestException);
+      expect((error as BadRequestException).getResponse()).toMatchObject({
+        violations: ['WATCH_LIMIT_REACHED'],
+        details: { limit: FREE_WATCHED_EVENTS_LIMIT, watched },
+      });
+    });
+
+    it('has no limit with premium', async () => {
+      premium.isPremium.mockResolvedValue(true);
+      events.getVisibleEventSeatFacts.mockResolvedValue(facts());
+
+      await service.watch(user, 'e1', {}, now);
+
+      expect(premium.isPremium).toHaveBeenCalledWith('u1', now);
+      expect(repository.watch).toHaveBeenCalledWith(
+        'u1',
+        'e1',
+        expect.objectContaining({ limit: null }),
+      );
+    });
+
+    it('passes on the event given up for this one, and who is out of sight', async () => {
+      blocks.hiddenFor.mockResolvedValue(['blocked']);
+      events.getVisibleEventSeatFacts.mockResolvedValue(facts());
+
+      await service.watch(user, 'e1', { insteadOf: 'e2' }, now);
+
+      expect(repository.watch).toHaveBeenCalledWith(
+        'u1',
+        'e1',
+        expect.objectContaining({
+          insteadOf: 'e2',
+          hiddenOrganizerIds: ['blocked'],
+        }),
+      );
     });
 
     it.each<[string[], string[]]>([
@@ -242,7 +308,7 @@ describe('EventInterestsService', () => {
         );
 
         const error = await service
-          .watch(user, 'e1', now)
+          .watch(user, 'e1', {}, now)
           .catch((caught: unknown) => caught);
 
         expect(error).toBeInstanceOf(BadRequestException);
@@ -257,7 +323,7 @@ describe('EventInterestsService', () => {
       events.getVisibleEventSeatFacts.mockResolvedValue(null);
       requests.getJoinViolations.mockResolvedValue(null);
 
-      await expect(service.watch(user, 'e1', now)).rejects.toBeInstanceOf(
+      await expect(service.watch(user, 'e1', {}, now)).rejects.toBeInstanceOf(
         NotFoundException,
       );
       expect(repository.watch).not.toHaveBeenCalled();
@@ -321,7 +387,7 @@ describe('EventInterestsService', () => {
     await expect(service.save(user, 'e1', now)).rejects.toBeInstanceOf(
       BadRequestException,
     );
-    await expect(service.watch(user, 'e1', now)).rejects.toBeInstanceOf(
+    await expect(service.watch(user, 'e1', {}, now)).rejects.toBeInstanceOf(
       BadRequestException,
     );
     expect(repository.save).not.toHaveBeenCalled();
