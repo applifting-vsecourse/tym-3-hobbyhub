@@ -267,8 +267,14 @@ export const eventDetailSchema = eventListItemSchema.extend({
   visibility: z.enum(["PUBLIC", "GROUP_ONLY", "PRIVATE"]),
   cancellationReason: z.string().nullable(),
   cancellationNote: z.string().nullable(),
-  /** Hidden by the server until enough participants are included. */
+  /** Null until enough participants are included, and for whoever may not have it. */
   stats: participantStatsSchema.nullable(),
+  /**
+   * VISIBLE: the viewer gets the composition, or waits for enough people.
+   * LOCKED: there is one, premium would show it; its numbers are not sent.
+   * NOT_OFFERED: nothing to say to this viewer, e.g. they see the names.
+   */
+  statsAccess: z.enum(["VISIBLE", "LOCKED", "NOT_OFFERED"]),
   /** Included participants needed before the server shows stats. */
   statsMinParticipants: z.number(),
   /**

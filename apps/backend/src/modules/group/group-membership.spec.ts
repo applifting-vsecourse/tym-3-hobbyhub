@@ -75,6 +75,72 @@ describeDb('group membership', () => {
     await prisma.$disconnect();
   });
 
+  // ADR-0055
+  describe('the limit of owned groups', () => {
+    const found = async (
+      ownerId: string,
+      limit: number | null,
+    ): ReturnType<GroupRepository['createGroupWithOwner']> => {
+      const { activityId } = await prisma.group.findUniqueOrThrow({
+        where: { id: groupId },
+        select: { activityId: true },
+      });
+      return repository.createGroupWithOwner(
+        {
+          name: `group-${unique()}`,
+          description: 'Test',
+          activityId,
+          approvalMode: 'OPEN',
+          locationName: 'Praha',
+          latitude: 50.08,
+          longitude: 14.43,
+          ownerId,
+        },
+        limit,
+      );
+    };
+
+    afterEach(async () => {
+      await prisma.group.deleteMany({
+        where: { activity: { categoryId }, id: { not: groupId } },
+      });
+    });
+
+    it('lets one through of two founded at once', async () => {
+      const owner = await createUser();
+
+      const results = await Promise.all([found(owner, 1), found(owner, 1)]);
+
+      expect(results.filter((group) => group !== null)).toHaveLength(1);
+      await expect(repository.listOwnedGroups(owner)).resolves.toHaveLength(1);
+    });
+
+    it('counts a group taken over, not one the person only runs or closed', async () => {
+      const owner = await createUser();
+      const other = await createUser();
+      await prisma.groupMembership.createMany({
+        data: [
+          { groupId, userId: other, role: GroupRole.OWNER },
+          { groupId, userId: owner, role: GroupRole.ADMIN },
+        ],
+      });
+      const first = await found(owner, 1);
+      expect(first).not.toBeNull();
+      await prisma.group.update({
+        where: { id: first!.id },
+        data: { status: 'CANCELLED' },
+      });
+      // Taking over is never limited, but the group counts from then on.
+      await repository.transferOwnership(groupId, other, owner);
+
+      await expect(found(owner, 1)).resolves.toBeNull();
+      await expect(repository.listOwnedGroups(owner)).resolves.toEqual([
+        expect.objectContaining({ id: groupId }),
+      ]);
+      await expect(found(owner, null)).resolves.not.toBeNull();
+    });
+  });
+
   it('hands the group over and keeps the old owner as an admin', async () => {
     const owner = await createUser();
     const member = await createUser();

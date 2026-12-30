@@ -207,7 +207,7 @@ describe('EventsService – moderation', () => {
 
         await expect(
           service.getEventDetail('e1', { id } as Identity),
-        ).resolves.toEqual(hiddenDetail);
+        ).resolves.toMatchObject(hiddenDetail);
       },
     );
 

@@ -1,3 +1,5 @@
+import { missingCount } from "@/components/hobbyhub/seats/capacity"
+
 import type { EventInterestState } from "@/features/event-interest/api/eventInterestSchemas"
 import type { EventDetail } from "@/features/event/api/eventSchemas"
 import {
@@ -6,6 +8,7 @@ import {
 } from "@/features/event/lib/organizerActions"
 import type { OwnSeatView } from "@/features/participation-request/lib/joinPanel"
 import type { Subscription } from "@/features/premium/api/premiumSchemas"
+import { arePremiumOffersHidden } from "@/features/premium/lib/premiumOffers"
 
 /** What of the event the rules read. */
 export type EventForRights = Pick<
@@ -17,6 +20,7 @@ export type EventForRights = Pick<
   | "startAt"
   | "endAt"
   | "takenCount"
+  | "minParticipants"
   | "maxParticipants"
   | "isTopped"
   | "isPromoted"
@@ -116,6 +120,14 @@ export function eventDetailRights(
   }
 }
 
+// Later there is little time to get people, earlier they may still come by themselves.
+const MISSING_PLAYERS_WITHIN_MS = 3 * 24 * 60 * 60 * 1000
+
+/** The event starts within three days and has fewer people than it needs. */
+const isSoonMissingPlayers = (event: EventForRights, now: Date) =>
+  event.startAt.getTime() - now.getTime() <= MISSING_PLAYERS_WITHIN_MS &&
+  missingCount({ taken: event.takenCount, min: event.minParticipants }) > 0
+
 /** What premium lets the main organizer do on the event. */
 export type EventPremiumRights = {
   hasPremium: boolean
@@ -123,7 +135,10 @@ export type EventPremiumRights = {
   canPromote: boolean
   /** The promote button offers premium instead; only once it is known to be missing. */
   canOfferPromotion: boolean
-  /** ADR-0041: the card under the roster, unless it was closed this week. */
+  /**
+   * ADR-0055: the notice under the roster that the event starts soon and is
+   * missing players, unless the offers of premium were closed this week.
+   */
   hasPromotionTeaser: boolean
   canTop: boolean
   /** The top button offers premium instead. */
@@ -152,7 +167,6 @@ export function eventPremiumRights(
   const hasPremium = subscription?.isPremium ?? false
   const isPremiumMissing = subscription !== undefined && !hasPremium
   const canOfferPromotion = isMainOrganizer && isPremiumMissing && !isPrivate && !isHidden
-  const teaserHiddenUntil = subscription?.teaserHiddenUntil
   return {
     hasPremium,
     canPromote: isMainOrganizer && hasPremium,
@@ -160,7 +174,9 @@ export function eventPremiumRights(
     hasPromotionTeaser:
       canOfferPromotion &&
       organizerActions.isShown &&
-      (teaserHiddenUntil == null || teaserHiddenUntil <= now),
+      event !== undefined &&
+      isSoonMissingPlayers(event, now) &&
+      !arePremiumOffersHidden(subscription, now),
     canTop: isMainOrganizer && isToppable && hasPremium,
     canOfferTopping: isMainOrganizer && isToppable && isPremiumMissing,
     isCareBandShown:

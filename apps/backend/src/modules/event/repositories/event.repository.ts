@@ -63,6 +63,10 @@ import {
   ViewerEventState,
 } from '@/modules/event/domain/event';
 import {
+  eventLimitViolations,
+  EventOn,
+} from '@/modules/event/domain/event-limit';
+import {
   isPaidToppingApplicable,
   isToppedAt,
   ToppedEvent,
@@ -627,64 +631,105 @@ const replaceExternalGroups = async (
   });
 };
 
+type NewEventData = CreateEventData & {
+  organizerId: string;
+  publishedAt: Date;
+  // The invite link of a private event; null for a public one.
+  inviteToken: string | null;
+};
+
+const createEventRow = async (
+  db: Pick<Prisma.TransactionClient, 'event'>,
+  data: NewEventData,
+): Promise<Event> => {
+  const event = await db.event.create({
+    data: {
+      title: data.title,
+      description: data.description,
+      equipment: data.equipment ?? null,
+      status: EventStatus.PUBLISHED,
+      visibility: data.visibility,
+      inviteToken: data.inviteToken,
+      publishedAt: data.publishedAt,
+      venueType: 'PLACE',
+      isAddressPublic: data.isAddressPublic,
+      approvalMode: data.approvalMode,
+      allowsSubstitutes: data.allowsSubstitutes,
+      maxSubstitutes: data.maxSubstitutes,
+      startAt: data.startAt,
+      endAt: data.endAt,
+      minParticipants: data.minParticipants,
+      maxParticipants: data.maxParticipants,
+      externalOccupiedSpots: data.externalOccupiedSpots,
+      externalGroups: {
+        create: (data.externalGroups ?? []).map(({ gender, age, count }) => ({
+          gender,
+          age,
+          count,
+        })),
+      },
+      contributionAmount: data.contributionAmount ?? null,
+      contributionNote: data.contributionNote ?? null,
+      contact: data.contact ?? null,
+      externalChatUrl: data.externalChatUrl ?? null,
+      imageUrl: data.imageUrl ?? null,
+      accessNote: data.accessNote ?? null,
+      locationStreet: data.location.street,
+      locationCity: data.location.city,
+      locationPostalCode: data.location.postalCode,
+      locationCountry: data.location.country,
+      locationPlaceName: data.location.placeName ?? null,
+      locationLatitude: data.location.latitude ?? null,
+      locationLongitude: data.location.longitude ?? null,
+      activity: { connect: { id: data.activityId } },
+      organizer: { connect: { id: data.organizerId } },
+    },
+    include,
+  });
+  return mapPrismaEventToDomain(event);
+};
+
+// ADR-0055: what counts to the limit of events without premium.
+const eventsOnOf = (
+  organizerId: string,
+  now: Date,
+): Prisma.EventWhereInput => ({
+  organizerId,
+  status: EventStatus.PUBLISHED,
+  endAt: { gt: now },
+});
+
 @Injectable()
 export class EventRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  // There are no drafts: an event is created published, in one write.
+  // There are no drafts: an event is created published, in one write. With a
+  // `limit`, null when the organizer already has that many events on. They are
+  // counted under a lock of the user, so two events published at once cannot
+  // both slip under it.
   async createPublishedEvent(
-    data: CreateEventData & {
-      organizerId: string;
-      publishedAt: Date;
-      // The invite link of a private event; null for a public one.
-      inviteToken: string | null;
-    },
-  ): Promise<Event> {
-    const event = await this.prisma.event.create({
-      data: {
-        title: data.title,
-        description: data.description,
-        equipment: data.equipment ?? null,
-        status: EventStatus.PUBLISHED,
-        visibility: data.visibility,
-        inviteToken: data.inviteToken,
-        publishedAt: data.publishedAt,
-        venueType: 'PLACE',
-        isAddressPublic: data.isAddressPublic,
-        approvalMode: data.approvalMode,
-        allowsSubstitutes: data.allowsSubstitutes,
-        maxSubstitutes: data.maxSubstitutes,
-        startAt: data.startAt,
-        endAt: data.endAt,
-        minParticipants: data.minParticipants,
-        maxParticipants: data.maxParticipants,
-        externalOccupiedSpots: data.externalOccupiedSpots,
-        externalGroups: {
-          create: (data.externalGroups ?? []).map(({ gender, age, count }) => ({
-            gender,
-            age,
-            count,
-          })),
-        },
-        contributionAmount: data.contributionAmount ?? null,
-        contributionNote: data.contributionNote ?? null,
-        contact: data.contact ?? null,
-        externalChatUrl: data.externalChatUrl ?? null,
-        imageUrl: data.imageUrl ?? null,
-        accessNote: data.accessNote ?? null,
-        locationStreet: data.location.street,
-        locationCity: data.location.city,
-        locationPostalCode: data.location.postalCode,
-        locationCountry: data.location.country,
-        locationPlaceName: data.location.placeName ?? null,
-        locationLatitude: data.location.latitude ?? null,
-        locationLongitude: data.location.longitude ?? null,
-        activity: { connect: { id: data.activityId } },
-        organizer: { connect: { id: data.organizerId } },
-      },
-      include,
+    data: NewEventData,
+    limit: number | null,
+  ): Promise<Event | null> {
+    if (limit === null) return createEventRow(this.prisma, data);
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT 1 FROM "user" WHERE "id" = ${data.organizerId} FOR UPDATE`;
+      const count = await tx.event.count({
+        where: eventsOnOf(data.organizerId, data.publishedAt),
+      });
+      return eventLimitViolations(count, limit).length > 0
+        ? null
+        : createEventRow(tx, data);
     });
-    return mapPrismaEventToDomain(event);
+  }
+
+  // The events that make up the limit of `createPublishedEvent`, soonest first.
+  async listEventsOn(organizerId: string, now: Date): Promise<EventOn[]> {
+    return this.prisma.event.findMany({
+      where: eventsOnOf(organizerId, now),
+      select: { id: true, title: true, startAt: true },
+      orderBy: [{ startAt: 'asc' }, { id: 'asc' }],
+    });
   }
 
   // The service checked the rules on a copy it read earlier, so the write
@@ -1513,6 +1558,8 @@ export class EventRepository {
         event.startAt,
         listItem.takenCount,
       ),
+      // Who asks is the service's to know (`statsViewOf`).
+      statsAccess: 'NOT_OFFERED',
       statsMinParticipants: MIN_STATS_PARTICIPANTS,
       hiddenReason: event.isHidden ? event.hiddenReason : null,
       rating: await this.getPublicRatingScore(event.id),
@@ -1608,6 +1655,15 @@ export class EventRepository {
       }),
     ]);
     return participations + requests > 0;
+  }
+
+  // Whether someone has a seat on the event, or had one when it is over: the
+  // people who see its participants by name.
+  async isParticipantOf(eventId: string, userId: string): Promise<boolean> {
+    const count = await this.prisma.participation.count({
+      where: { eventId, userId, status: { in: LIST_TAKEN_STATUSES } },
+    });
+    return count > 0;
   }
 
   // A page of a group's events. Upcoming: not over yet, soonest
