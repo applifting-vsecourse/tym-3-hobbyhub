@@ -49,3 +49,5 @@ overrides:
   jsdom>parse5: ^8.1.1
   # html-to-text > htmlparser2 10 asks for domutils ^3, whose deep-nesting CPU and stack-overflow fixes start at 4.1.
   htmlparser2>domutils: ^4.1.0
+  # react-email > glob pins a minimatch below the fix of its CPU DoS.
+  'minimatch@>=11.0.0 <11.0.25': ^11.0.25
