@@ -77,7 +77,7 @@ describe('accountExportFiles', () => {
       `${BOM}group,kind,state,date\r\nFlorbalisté,MEMBERSHIP,MEMBER,2030-01-01T00:00:00.000Z\r\n`,
     );
     expect(files['events.csv']).toBe(
-      `${BOM}event,event_start,kind,state,date\r\n`,
+      `${BOM}event,event_start,kind,state,date,attended\r\n`,
     );
     expect(files['ratings.csv']).toBe(
       `${BOM}event,stars,comment,date\r\nFlorbal,4,,2030-01-02T00:00:00.000Z\r\n`,

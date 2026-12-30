@@ -199,6 +199,7 @@ export class AccountRepository {
             createdAt: true,
             cancelledAt: true,
             cancellationMessage: true,
+            attended: true,
             event: { select: { title: true, startAt: true } },
           },
           orderBy: { createdAt: 'asc' },
@@ -364,6 +365,7 @@ export class AccountRepository {
         eventStartAt: participation.event.startAt,
         kind: 'PARTICIPATION' as const,
         state: participation.status,
+        attended: participation.attended,
         date: participation.createdAt,
       })),
       ...user.participationRequests.map((request) => ({

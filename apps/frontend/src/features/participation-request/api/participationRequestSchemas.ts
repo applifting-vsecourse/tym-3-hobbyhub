@@ -95,6 +95,8 @@ export const myRequestStateSchema = z.object({
   violations: z.array(joinRuleViolationSchema),
   seat: seatStatusSchema.nullable(),
   cancelViolations: z.array(cancelRuleViolationSchema),
+  /** ADR-0056: what the organizers marked on the own seat. */
+  attended: z.boolean().nullable().optional(),
   /** ADR-0051: asking now makes me a substitute, the event being full. */
   joinsAsSubstitute: z.boolean(),
   /** My place among the substitutes, from 1, while I am one. */
@@ -153,6 +155,8 @@ export const participantSchema = z.object({
   substitutePosition: z.number().nullable(),
   /** CANCELLED only: they have asked to join again since. */
   asksAgain: z.boolean(),
+  /** APPROVED only: whether they came; null until an organizer says. */
+  attended: z.boolean().nullable().optional(),
   person: applicantProfileSchema,
   /** ADR-0041: whether the person has premium, for the badge. */
   isPremium: z.boolean().optional(),

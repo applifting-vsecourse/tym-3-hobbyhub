@@ -318,6 +318,13 @@ const visibleThroughFriend = (
     : {}),
 });
 
+// A seat friends may hear of. ADR-0056: marked as not having come counts as
+// a no-show, which friends are never told. Unmarked (null) stays.
+const friendSeat = {
+  status: { in: [...FRIEND_SEAT_STATUSES] },
+  OR: [{ attended: null }, { attended: true }],
+} satisfies Prisma.ParticipationWhereInput;
+
 // An event one of these people organizes, co-organizes or holds a seat on.
 const withAnyOf = (peopleIds: string[]): Prisma.EventWhereInput => ({
   OR: [
@@ -325,10 +332,7 @@ const withAnyOf = (peopleIds: string[]): Prisma.EventWhereInput => ({
     { coOrganizers: { some: { id: { in: peopleIds } } } },
     {
       participations: {
-        some: {
-          userId: { in: peopleIds },
-          status: { in: [...FRIEND_SEAT_STATUSES] },
-        },
+        some: { userId: { in: peopleIds }, ...friendSeat },
       },
     },
   ],
@@ -2052,10 +2056,7 @@ export class EventRepository {
           select: friendSelect,
         },
         participations: {
-          where: {
-            userId: { in: peopleIds },
-            status: { in: [...FRIEND_SEAT_STATUSES] },
-          },
+          where: { userId: { in: peopleIds }, ...friendSeat },
           select: { user: { select: friendSelect } },
         },
       },

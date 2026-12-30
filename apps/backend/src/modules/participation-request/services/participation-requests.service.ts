@@ -9,6 +9,8 @@ import { NotificationsService } from '@/modules/notification/services/notificati
 import {
   ApplicantProfile,
   ApplicationFactsPage,
+  AttendanceRuleViolation,
+  attendanceViolations,
   CancelRuleViolation,
   cancelRuleViolations,
   currentRequestOf,
@@ -47,6 +49,7 @@ type Violation =
   | JoinRuleViolation
   | DecisionRuleViolation
   | CancelRuleViolation
+  | AttendanceRuleViolation
   | LeaveSubstitutesViolation
   | ReorderSubstitutesViolation;
 
@@ -68,6 +71,8 @@ const VIOLATION_MESSAGES: Record<Violation, string> = {
   NOT_PENDING: 'The request no longer waits for a decision',
   APPLICANT_HAS_SEAT: 'The applicant already has a seat at this event',
   NO_SEAT: 'You have no seat at this event to cancel',
+  EVENT_NOT_PUBLISHED: 'The event is a draft',
+  EVENT_NOT_STARTED: 'Attendance is marked once the event starts',
 };
 
 // Event messages plus the codes, so the client can say why in its language.
@@ -86,6 +91,8 @@ export type MyRequestState = {
   seat: SeatStatus | null;
   // Empty when they may cancel their seat now.
   cancelViolations: CancelRuleViolation[];
+  // ADR-0056: what the organizers marked on their own seat.
+  attended: boolean | null;
   // ADR-0051: asking now makes them a substitute, the event being full.
   joinsAsSubstitute: boolean;
   // Their place among the substitutes, from 1, while they are one.
@@ -139,20 +146,28 @@ export class ParticipationRequestsService {
     invite?: string,
   ): Promise<MyRequestState> {
     const event = await this.getEvent(eventId, user, invite);
-    const [requests, seat, applicant, blockedIds, substitutePosition] =
-      await Promise.all([
-        this.repository.getRequestsOf(eventId, user.id),
-        this.repository.getSeatStatus(eventId, user.id),
-        this.repository.getApplicantProfile(user.id),
-        this.blocks.blockedBy(user.id),
-        event.isSubstitute
-          ? this.repository.getSubstitutePosition(eventId, user.id)
-          : Promise.resolve(null),
-      ]);
+    const [
+      requests,
+      seat,
+      applicant,
+      blockedIds,
+      substitutePosition,
+      attended,
+    ] = await Promise.all([
+      this.repository.getRequestsOf(eventId, user.id),
+      this.repository.getSeatStatus(eventId, user.id),
+      this.repository.getApplicantProfile(user.id),
+      this.blocks.blockedBy(user.id),
+      event.isSubstitute
+        ? this.repository.getSubstitutePosition(eventId, user.id)
+        : Promise.resolve(null),
+      this.repository.getAttendance(eventId, user.id),
+    ]);
     return {
       request: currentRequestOf(requests),
       violations: joinRuleViolations(event, user.id, requests, now, blockedIds),
       seat,
+      attended,
       cancelViolations: cancelRuleViolations(event, now),
       joinsAsSubstitute: joinOutcomeOf(event) === 'SUBSTITUTE',
       substitutePosition,
@@ -354,6 +369,26 @@ export class ParticipationRequestsService {
       })),
       total,
     };
+  }
+
+  // ADR-0056: an organizer, co-organizers included, says who came.
+  async setAttendance(
+    user: Identity,
+    eventId: string,
+    participationId: string,
+    attended: boolean | null,
+    now: Date = new Date(),
+  ): Promise<void> {
+    const event = await this.eventsService.getManagedEvent(user, eventId);
+    const violations = attendanceViolations(event, now);
+    if (violations.length > 0) throw violationsError(violations);
+    const isMarked = await this.repository.setAttendance(
+      eventId,
+      participationId,
+      attended,
+      await this.blocks.hiddenFor(user.id),
+    );
+    if (!isMarked) throw new NotFoundException('Participant not found');
   }
 
   // The rejected and withdrawn requests, for the event's organizers.

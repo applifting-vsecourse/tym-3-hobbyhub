@@ -448,6 +448,38 @@ export class ParticipationRequestRepository {
     });
   }
 
+  /** ADR-0056: what the organizers marked on this person's approved seat. */
+  async getAttendance(
+    eventId: string,
+    userId: string,
+  ): Promise<boolean | null> {
+    const seat = await this.prisma.participation.findUnique({
+      where: { eventId_userId: { eventId, userId } },
+      select: { status: true, attended: true },
+    });
+    return seat?.status === ParticipationStatus.APPROVED ? seat.attended : null;
+  }
+
+  /**
+   * Marks an approved seat; false when the event has no such seat among those
+   * the organizer sees. Raw SQL so `updatedAt` stays: it says since when the
+   * person has the seat, and orders the list.
+   */
+  async setAttendance(
+    eventId: string,
+    participationId: string,
+    attended: boolean | null,
+    hiddenUserIds: string[],
+  ): Promise<boolean> {
+    const changed = await this.prisma.$executeRaw`
+      UPDATE "participation" SET "attended" = ${attended}
+      WHERE "id" = ${participationId}
+        AND "eventId" = ${eventId}
+        AND "status" = 'APPROVED'
+        AND NOT ("userId" = ANY(${hiddenUserIds}::text[]))`;
+    return changed > 0;
+  }
+
   async getApplicantProfile(userId: string): Promise<ApplicantProfile> {
     const user = await this.prisma.user.findUniqueOrThrow({
       where: { id: userId },
@@ -538,6 +570,7 @@ export class ParticipationRequestRepository {
           id: true,
           userId: true,
           updatedAt: true,
+          attended: true,
           user: { select: applicantSelect },
         },
       }),
@@ -567,6 +600,7 @@ export class ParticipationRequestRepository {
         changedAt: seat.updatedAt,
         substitutePosition: null,
         asksAgain: false,
+        attended: seat.attended,
         person: mapApplicant(seat.user),
       })),
       total,
@@ -629,6 +663,7 @@ export class ParticipationRequestRepository {
         changedAt: approvals.get(row.userId)?.decidedAt ?? row.createdAt,
         substitutePosition: positions.get(row.id) ?? null,
         asksAgain: false,
+        attended: null,
         person: mapApplicant(row.user),
       })),
       total,
@@ -683,6 +718,7 @@ export class ParticipationRequestRepository {
         changedAt: seat.cancelledAt ?? seat.updatedAt,
         substitutePosition: null,
         asksAgain: askingIds.has(seat.userId),
+        attended: null,
         person: mapApplicant(seat.user),
       })),
       total,
