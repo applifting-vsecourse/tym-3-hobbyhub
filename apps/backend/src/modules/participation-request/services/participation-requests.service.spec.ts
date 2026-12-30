@@ -967,7 +967,7 @@ describe('ParticipationRequestsService', () => {
       });
     });
 
-    // ADR-0051.
+    // ADR-0056.
     describe('setAttendance', () => {
       const startsAt = (startAt: Date, status = 'PUBLISHED') => {
         const context = setup();

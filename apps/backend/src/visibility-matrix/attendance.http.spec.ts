@@ -2,6 +2,7 @@
 // only organizers mark and list it, a participant learns only their own. On
 // request: DB_TESTS=1 pnpm backend test attendance.http
 import 'dotenv/config';
+import { EventRepository } from '@/modules/event/repositories/event.repository';
 import { createHttpTestApp, HttpTestApp, TestUser } from '@/test/http-test-app';
 
 // React Email imports dynamically, which jest cannot; the sign-up's e-mail is
@@ -105,6 +106,20 @@ describeDb('visibility matrix over HTTP: attendance', () => {
       await mark(viewer).expect(404);
       await get('participations?status=APPROVED', viewer).expect(404);
     }
+  });
+
+  // Friends are told of the seats they went to, never of a no-show.
+  it('leaves a no-show out of what friends see', async () => {
+    const events = new EventRepository(t.prisma);
+    const onEvent = async (): Promise<string[]> =>
+      (
+        (
+          await events.getPeopleOnEvents([eventId], [participant.id, other.id])
+        ).get(eventId) ?? []
+      ).map((person) => person.id);
+
+    // `participant` was marked above; `other` was not marked at all.
+    await expect(onEvent()).resolves.toEqual([other.id]);
   });
 
   it('tells a participant their own only', async () => {

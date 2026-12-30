@@ -20,6 +20,8 @@ const RETURN_TEXTS = {
   repeat: "premium.offers.repeat.returned",
   statistics: "premium.offers.statistics.returned",
   watch: "premium.offers.watch.returned",
+  watchMore: "premium.limits.watch.returned",
+  composition: "premium.offers.composition.returned",
 } as const satisfies Partial<Record<PremiumOfferFeature, string>>
 
 type DetailFeature = keyof typeof RETURN_TEXTS
@@ -70,7 +72,14 @@ export function useEventDetailReturn({ canOfferTopping }: { canOfferTopping: boo
 
   // Back from paying for premium to use one of the tools here: it opens at
   // once; a payment that did not go through is said so.
-  const [premiumReturn] = useState(() => premiumReturnTo(href))
+  const [premiumReturn, setPremiumReturn] = useState(() => {
+    const found = premiumReturnTo(href)
+    return found && { ...found, eventId }
+  })
+  const dropPremiumReturn = useCallback(() => setPremiumReturn(null), [])
+  // The page stays mounted on the way to a similar event; what was paid for
+  // must not start or open there, nor again after coming back.
+  if (premiumReturn && premiumReturn.eventId !== eventId) setPremiumReturn(null)
   useEffect(() => {
     if (!premiumReturn) return
     clearPremiumReturn()
@@ -102,6 +111,8 @@ export function useEventDetailReturn({ canOfferTopping }: { canOfferTopping: boo
     dropCheckout,
     isPromotionOpen: paidFeature === "promote",
     isToppingOpen: isToppingOffered || paidFeature === "top",
+    /** Set when they paid to watch this event beside another one, until it is called. */
+    onPaidWatchingTaken: paidFeature === "watchMore" ? dropPremiumReturn : undefined,
     dropToppingOffer,
   }
 }

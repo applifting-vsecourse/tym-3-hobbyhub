@@ -1,7 +1,7 @@
 import { useState } from "react"
 
 import { RepeatEventAction } from "@/features/event/components/actions/RepeatEventAction"
-import { RepeatEventOfferSheet } from "@/features/premium/components/RepeatEventOfferSheet"
+import { RepeatEventOfferSheet } from "@/features/premium/components/offers/RepeatEventOfferSheet"
 
 type RepeatEventSectionProps = {
   readonly eventId: string

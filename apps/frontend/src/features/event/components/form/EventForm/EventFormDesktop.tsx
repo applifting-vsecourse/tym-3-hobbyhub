@@ -37,7 +37,6 @@ export function EventFormDesktop({
       <h1 className="typo-h1 text-foreground">{title}</h1>
       <div className="mt-8 grid gap-8 md:grid-cols-[minmax(0,1fr)_20rem] md:items-start">
         <div className="space-y-8">
-          {error}
           {STEPS.map((section, index) => (
             <section
               key={section}
@@ -62,6 +61,8 @@ export function EventFormDesktop({
         <aside className="space-y-4 md:sticky md:top-20">
           <PreviewFromForm activities={fieldProps.activities} />
           <MissingToMinimum />
+          {/* At the button: the top of the form is far out of sight from its end. */}
+          {error}
           <PublishButton
             isSubmitting={isSubmitting}
             label={submitLabel}

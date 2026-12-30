@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { flushSync } from "react-dom"
 
 import { useLastReturn } from "@/hooks/useLastReturn"
 import { goTo } from "@/lib/redirect"
@@ -80,11 +81,19 @@ function usePremiumMutation<TArgs, TResult>(send: (args: TArgs) => Promise<TResu
   })
 }
 
-/** Starts a payment and leaves for the gateway's page. */
-export function useStartCheckout() {
+/**
+ * Starts a payment and leaves for the gateway's page. `onLeave` runs right
+ * before that, and not at all when the payment cannot start.
+ */
+export function useStartCheckout({ onLeave }: { onLeave?: () => void } = {}) {
   return useMutation({
     mutationFn: startCheckout,
-    onSuccess: ({ redirectUrl }) => goTo(redirectUrl),
+    onSuccess: ({ redirectUrl }) => {
+      // Rendered before going: the browser asks about unsaved changes by what
+      // the form's guard registered in its last render.
+      if (onLeave) flushSync(onLeave)
+      goTo(redirectUrl)
+    },
   })
 }
 

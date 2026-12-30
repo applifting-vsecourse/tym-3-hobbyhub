@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button"
 import { activityName } from "@/features/activity/activityName"
 import { activitiesQueryOptions } from "@/features/activity/api/activitiesQueryOptions"
 import { levelsQueryOptions } from "@/features/level/api/levelsQueryOptions"
-import { GoldCoversOfferSheet } from "@/features/premium/components/GoldCoversOfferSheet"
+import { GoldCoversOfferSheet } from "@/features/premium/components/offers/GoldCoversOfferSheet"
 import { useSubscription } from "@/features/premium/hooks/usePremium"
 import { usePremiumReturn } from "@/features/premium/hooks/usePremiumReturn"
 import { profileQueryOptions } from "@/features/profile/api/profileQueryOptions"
@@ -30,7 +30,7 @@ function EditProfilePage() {
   const levels = useQuery(levelsQueryOptions())
   const subscription = useSubscription()
   // Back from paying for the gold covers: straight to the choice of one.
-  const isCoverUnlocked = usePremiumReturn("cover", t("premium.offers.cover.returned"))
+  const isCoverUnlocked = usePremiumReturn("cover", t("premium.offers.cover.returned")) !== null
   // A stable function, so the picker's list of options is not rebuilt on every render.
   const activityLabel = useCallback(
     (activity: { name: string; icon: string }) => activityName(t, activity),

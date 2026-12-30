@@ -18,7 +18,8 @@ vi.mock("sonner", () => ({
 const TOAST = { id: "premium-return" }
 
 function CoverPage() {
-  return <p>{usePremiumReturn("cover", "Vyberte si obálku.") ? "otevřeno" : "zavřeno"}</p>
+  const paid = usePremiumReturn("cover", "Vyberte si obálku.")
+  return <p>{paid ? ["otevřeno", paid.draft].filter(Boolean).join(" ") : "zavřeno"}</p>
 }
 
 const payFor = (
@@ -42,6 +43,14 @@ describe("usePremiumReturn", () => {
     expect(screen.getByText("otevřeno")).toBeInTheDocument()
     expect(toast.success).toHaveBeenCalledExactlyOnceWith("Vyberte si obálku.", TOAST)
     expect(peekPremiumReturn("/", "cover")).toBeNull()
+  })
+
+  it("gives back what the person left with", async () => {
+    rememberPremiumReturn({ path: "/", feature: "cover", draft: "crown" })
+    settlePremiumReturn("SUCCEEDED")
+    await renderWithRouter(<CoverPage />)
+
+    expect(screen.getByText("otevřeno crown")).toBeInTheDocument()
   })
 
   it("opens nothing after a cancelled or failed payment, and says which", async () => {

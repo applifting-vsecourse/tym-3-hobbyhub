@@ -5,12 +5,17 @@ import { expect, test } from '../fixtures/test.ts';
 
 test('uživatel vytvoří skupinu a ostatní ji najdou', async ({
   openApp,
+  createAccount,
   organizer,
   player,
 }) => {
   const series = unique('Volejbalisté');
   const name = `${series} pokročilí`;
-  await aGroup({ owner: organizer, name: `${series} začátečníci` });
+  // Somebody else's: without premium the organizer may found only one.
+  await aGroup({
+    owner: await createAccount('zakladatel'),
+    name: `${series} začátečníci`,
+  });
   const organizerApp = await openApp(organizer);
 
   await organizerApp.header.openHome();
@@ -46,6 +51,7 @@ test('uživatel vytvoří skupinu a ostatní ji najdou', async ({
 
 test('uživatel vyhledá skupinu a požádá v jejím detailu o členství', async ({
   openApp,
+  createAccount,
   organizer,
   player,
 }) => {
@@ -55,14 +61,15 @@ test('uživatel vyhledá skupinu a požádá v jejím detailu o členství', asy
     activity: activities.volleyball,
     name: `${series} dospělí volejbal`,
   });
-  // One the filter has to leave out, and one the fulltext has to.
+  // One the filter has to leave out, and one the fulltext has to. Each has its
+  // own owner: without premium a person may found only one.
   await aGroup({
-    owner: organizer,
+    owner: await createAccount('fotbalista'),
     activity: activities.football,
     name: `${series} dospělí fotbal`,
   });
   const juniors = await aGroup({
-    owner: organizer,
+    owner: await createAccount('trener'),
     activity: activities.volleyball,
     name: `${series} junioři volejbal`,
   });

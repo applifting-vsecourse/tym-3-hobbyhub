@@ -9,7 +9,7 @@ import { useSession } from "@/features/auth/hooks/useSession"
 import { EventPromotionUsage } from "@/features/event-promotion/components/EventPromotionUsage"
 import { EventToppingUsage } from "@/features/event-topping/components/EventToppingUsage"
 import type { CheckoutOutcome } from "@/features/premium/api/premiumSchemas"
-import { PremiumWelcome } from "@/features/premium/components/PremiumWelcome"
+import { PremiumWelcome } from "@/features/premium/components/membership/PremiumWelcome"
 import { settlePremiumReturn } from "@/features/premium/lib/premiumReturn"
 
 import { PremiumPage } from "./-premium/PremiumPage"
