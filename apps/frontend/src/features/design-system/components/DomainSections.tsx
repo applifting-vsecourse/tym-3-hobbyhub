@@ -23,6 +23,7 @@ import { GroupClusterPin } from "@/components/hobbyhub/map/GroupClusterPin"
 import { GroupPin } from "@/components/hobbyhub/map/GroupPin"
 import { MapPin } from "@/components/hobbyhub/map/MapPin"
 import { RatingScore } from "@/components/hobbyhub/rating/RatingScore"
+import { SafetyLink } from "@/components/hobbyhub/SafetyLink"
 import { FreeSeatsLabel } from "@/components/hobbyhub/seats/FreeSeatsLabel"
 import { RosterRow } from "@/components/hobbyhub/seats/RosterRow"
 import { RosterSeats } from "@/components/hobbyhub/seats/RosterSeats"
@@ -505,6 +506,9 @@ export function DomainSections() {
         </Example>
         <Example label="Hledání adresy: našeptávač s polohou (potřebuje VITE_MAPBOX_TOKEN)">
           <AddressSearchExample />
+        </Example>
+        <Example label="Odkaz na zásady bezpečného setkání: u volného místa v akci a ve formuláři žádosti">
+          <SafetyLink />
         </Example>
       </ShowcaseSection>
 

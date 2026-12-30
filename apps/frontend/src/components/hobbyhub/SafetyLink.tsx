@@ -19,6 +19,7 @@ export function SafetyLink({ isInNewTab = false }: SafetyLinkProps) {
       className="inline-flex min-h-11 w-fit items-center rounded-md typo-small text-foreground underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
     >
       {t("safety.linkLabel")}
+      {isInNewTab ? <span className="sr-only"> {t("common.newWindow")}</span> : null}
     </Link>
   )
 }
