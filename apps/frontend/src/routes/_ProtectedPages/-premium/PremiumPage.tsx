@@ -8,9 +8,9 @@ import { BackLink } from "@/components/BackLink"
 import { premiumKeys } from "@/features/premium/api/premiumKeys"
 import { checkoutCompletionQueryOptions } from "@/features/premium/api/premiumRequests"
 import type { CheckoutOutcome as PaymentOutcome } from "@/features/premium/api/premiumSchemas"
-import { CheckoutOutcome } from "@/features/premium/components/CheckoutOutcome"
-import { PaymentHistory } from "@/features/premium/components/PaymentHistory"
-import { PremiumSubscription } from "@/features/premium/components/PremiumSubscription"
+import { CheckoutOutcome } from "@/features/premium/components/checkout/CheckoutOutcome"
+import { PaymentHistory } from "@/features/premium/components/membership/PaymentHistory"
+import { PremiumSubscription } from "@/features/premium/components/membership/PremiumSubscription"
 
 type PremiumPageProps = {
   /** The signed-in user's nickname, for the card. */

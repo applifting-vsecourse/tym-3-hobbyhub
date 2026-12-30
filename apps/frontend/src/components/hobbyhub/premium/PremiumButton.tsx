@@ -21,8 +21,8 @@ type PremiumButtonProps = Omit<ComponentProps<typeof Button>, "variant" | "size"
 // The kit's button pads both sides less once it has an icon (`has-[>svg]`),
 // which would slide the label under the crown: the left stays clear of it.
 const SIZES = {
-  default: { button: "pr-4 pl-15 has-[>svg]:pr-4 has-[>svg]:pl-15", crown: "w-11" },
-  sm: { button: "pr-3 pl-12 has-[>svg]:pr-3 has-[>svg]:pl-12 max-md:h-11", crown: "w-9" },
+  default: { button: "pr-4 pl-15 has-[>svg]:pr-4 has-[>svg]:pl-15", crown: "w-11.5" },
+  sm: { button: "pr-3 pl-12 has-[>svg]:pr-3 has-[>svg]:pl-12 max-md:h-11", crown: "w-9.5" },
 } as const
 
 /**
@@ -47,7 +47,7 @@ export function PremiumButton({
       variant="outline"
       size={size}
       className={cn(
-        "relative overflow-hidden border-2",
+        "relative border-2",
         SIZES[size].button,
         isOnDark
           ? "border-premium-inverse text-signal-foreground hover:bg-premium-inverse/15 hover:text-signal-foreground"
@@ -56,10 +56,12 @@ export function PremiumButton({
       )}
       {...props}
     >
+      {/* The field lies over the outline, not inside it: side by side, a thin
+          line of the page shows through between the two. */}
       <span
         aria-hidden
         className={cn(
-          "absolute inset-y-0 left-0 flex items-center justify-center",
+          "absolute -inset-y-0.5 -left-0.5 flex items-center justify-center rounded-[inherit] rounded-r-none",
           SIZES[size].crown,
           isOnDark
             ? "bg-premium-inverse text-premium-inverse-foreground"

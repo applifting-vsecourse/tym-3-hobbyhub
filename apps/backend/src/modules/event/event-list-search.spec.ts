@@ -462,32 +462,35 @@ describeDb('public event list search', () => {
       seed: { organizerId: string; activityId: string },
       position: { latitude?: number; longitude?: number },
     ): Promise<string> => {
-      const event = await repository.createPublishedEvent({
-        title: `${MARK} nová akce`,
-        visibility: 'PUBLIC',
-        inviteToken: null,
-        activityId: seed.activityId,
-        description: 'Test',
-        isAddressPublic: true,
-        startAt: new Date('2030-02-01T18:00:00Z'),
-        endAt: new Date('2030-02-01T20:00:00Z'),
-        location: {
-          street: 'Chabařovická 4',
-          city: 'Praha',
-          postalCode: '18200',
-          country: 'Česko',
-          ...position,
+      const event = await repository.createPublishedEvent(
+        {
+          title: `${MARK} nová akce`,
+          visibility: 'PUBLIC',
+          inviteToken: null,
+          activityId: seed.activityId,
+          description: 'Test',
+          isAddressPublic: true,
+          startAt: new Date('2030-02-01T18:00:00Z'),
+          endAt: new Date('2030-02-01T20:00:00Z'),
+          location: {
+            street: 'Chabařovická 4',
+            city: 'Praha',
+            postalCode: '18200',
+            country: 'Česko',
+            ...position,
+          },
+          minParticipants: 2,
+          maxParticipants: 4,
+          externalOccupiedSpots: 0,
+          approvalMode: 'MANUAL',
+          allowsSubstitutes: true,
+          maxSubstitutes: null,
+          organizerId: seed.organizerId,
+          publishedAt: NOW,
         },
-        minParticipants: 2,
-        maxParticipants: 4,
-        externalOccupiedSpots: 0,
-        approvalMode: 'MANUAL',
-        allowsSubstitutes: true,
-        maxSubstitutes: null,
-        organizerId: seed.organizerId,
-        publishedAt: NOW,
-      });
-      return event.id;
+        null,
+      );
+      return event!.id;
     };
 
     it('stores the position of a picked address and reads it back', async () => {

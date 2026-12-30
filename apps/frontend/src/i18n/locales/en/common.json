@@ -769,6 +769,7 @@
       "END_NOT_AFTER_START": "The event must end after it starts.",
       "EVENT_CHANGED": "The event changed meanwhile. Please try again.",
       "EVENT_HIDDEN": "An event hidden by an administrator cannot be edited.",
+      "EVENT_LIMIT_REACHED": "Without HobbyHub Premium you can only have a limited number of upcoming events.",
       "EVENT_NOT_CANCELLABLE": "Only an event that has not started can be cancelled.",
       "EVENT_NOT_CHANGEABLE": "The event has started or can no longer be edited.",
       "EVENT_NOT_ON": "The event is no longer on.",
@@ -778,6 +779,7 @@
       "FORBIDDEN": "You are not allowed to do this.",
       "GENDER_MISSING": "Fill in your gender in your profile first.",
       "GENDER_NOT_SHOWN": "Make your gender visible in your profile first.",
+      "GROUP_LIMIT_REACHED": "Without HobbyHub Premium you can only own one group.",
       "GROUP_NEEDS_APPROVAL": "This group decides on new members. Ask to join instead.",
       "GROUP_OPEN": "You can join this group directly, no request is needed.",
       "IMAGE_FORMAT": "The photo could not be read. Please try another one.",
@@ -823,7 +825,8 @@
       "UNAUTHORIZED": "Please sign in again.",
       "USER_ID_OR_EMAIL": "Invite either a person on HobbyHub or an e-mail address, not both.",
       "VALIDATION_FAILED": "Some of the details are not filled in correctly.",
-      "VENUE_KIND_CHANGED": "An online event cannot become an event at a place, or the reverse."
+      "VENUE_KIND_CHANGED": "An online event cannot become an event at a place, or the reverse.",
+      "WATCH_LIMIT_REACHED": "Without HobbyHub Premium you can only watch one event."
     },
     "generic": {
       "description": "An unexpected error occurred.",
@@ -955,10 +958,16 @@
     "soon": "The event starts soon. The e-mail may not arrive in time; the invitation will be in the bell at once.",
     "submit": "Promote event",
     "teaser": {
-      "action": "How promotion works",
-      "dismiss": "Hide for a week",
-      "text": "Promotion invites people nearby who have this activity among their favourites.",
-      "title": "Find players faster"
+      "action": "Promote the event",
+      "startsIn_few": "{{count}} days left until the start",
+      "startsIn_one": "{{count}} day left until the start",
+      "startsIn_other": "{{count}} days left until the start",
+      "startsToday": "The event starts today",
+      "startsTomorrow": "The event starts tomorrow",
+      "text": "With Premium you can invite up to 50 people nearby who have this activity among their favourites.",
+      "title_few": "{{start}} and {{count}} players are missing",
+      "title_one": "{{start}} and {{count}} player is missing",
+      "title_other": "{{start}} and {{count}} players are missing"
     },
     "title": "Event promotion",
     "usage": {
@@ -1179,6 +1188,7 @@
         "finished": "Finished",
         "finishedText": "This event is over, you cannot ask to join.",
         "full": "Full",
+        "fullSubstitutesText": "This event is full, you can only join as a substitute now.",
         "fullText": "This event is full, you cannot ask to join.",
         "notHeld": "Not held",
         "notHeldText": "This event did not take place, you cannot ask to join.",
@@ -1190,6 +1200,16 @@
         "female": "Women",
         "hidden_one": "We show the mix once at least {{count}} person with a known age and gender is coming. People who joined through the app count once at least {{count}} of them have filled in their age and gender; people from outside the app count as the organizer described them.",
         "hidden_other": "We show the mix once at least {{count}} people with a known age and gender are coming. People who joined through the app count once at least {{count}} of them have filled in their age and gender; people from outside the app count as the organizer described them.",
+        "locked": {
+          "age": "Median age",
+          "gender": "Men and women",
+          "hint": "(shown with Premium)",
+          "taken_few": "{{count}} people already have a spot",
+          "taken_one": "{{count}} person already has a spot",
+          "taken_other": "{{count}} people already have a spot",
+          "title": "Who's going",
+          "unlock": "Show with Premium"
+        },
         "male": "Men",
         "medianAgeLabel": "Median age",
         "medianFromApp_one": "The median age is of {{count}} person who joined through the app only, without the people from outside the app.",
@@ -1296,6 +1316,9 @@
       "created": "The event is published.",
       "editTitle": "Edit event",
       "externalHint": "People from your crew without an account, you included. They count towards the occupancy.",
+      "limitReached_few": "The event isn't published yet. Without Premium you can have {{count}} upcoming events. Wait for one to end, or cancel one.",
+      "limitReached_one": "The event isn't published yet. Without Premium you can have {{count}} upcoming event. Wait for it to end, or cancel it.",
+      "limitReached_other": "The event isn't published yet. Without Premium you can have {{count}} upcoming events. Wait for one to end, or cancel one.",
       "minimumReached": "The minimum is reached",
       "missingHint": "The number of missing people comes from the minimum and the taken seats.",
       "missingToMinimum_one": "{{count}} missing to the minimum",
@@ -2057,6 +2080,7 @@
       "createFailed": "Could not create the group. Please try again.",
       "created": "The group has been created.",
       "editTitle": "Edit the group",
+      "limitReached": "The group isn't created yet. Without Premium you can only own one.",
       "place": "Pick the address where you meet",
       "placeClear": "Remove the place",
       "placeHint": "The map shows only the approximate position.",
@@ -3615,6 +3639,7 @@
     "back": "Back to settings",
     "benefits": {
       "adFree": "The app will be ad-free.",
+      "composition": "You see the ratio of men and women and the participants' age.",
       "headStart": "You know about a free seat at a full event 15 minutes before the others.",
       "look": "6 gold profile covers and a gold badge by your name.",
       "organizer": "When you run events",
@@ -3624,7 +3649,9 @@
       "promotions": "3 promotions a month: the invitation reaches up to 50 people nearby, by e-mail and in the bell.",
       "repeat": "You repeat a good event with one click.",
       "statistics": "Statistics of each of your events.",
-      "toppings": "3 toppings a month, so the event comes first in the lists."
+      "toppings": "3 toppings a month, so the event comes first in the lists.",
+      "unlimited": "Any number of events and groups.",
+      "watching": "You watch as many full events as you like."
     },
     "cancelSheet": {
       "confirm": "Cancel subscription",
@@ -3677,6 +3704,63 @@
       "title": "Test payment gateway",
       "verification": "Verification payment: the amount is refunded at once."
     },
+    "hideOffers": "Hide for a week",
+    "limits": {
+      "events": {
+        "figureOver_few": "{{count}} events",
+        "figureOver_one": "{{count}} event",
+        "figureOver_other": "{{count}} events",
+        "figure_few": "{{count}} events of {{count}}",
+        "figure_one": "{{count}} event of {{count}}",
+        "figure_other": "{{count}} events of {{count}}",
+        "kept": "The event you're writing won't get lost, you'll come back to it after paying.",
+        "publish": "{{when}} · publish it with Premium",
+        "returned": "Premium is active. You can publish the event now.",
+        "text": "Create another one with Premium.",
+        "textOver": "The events you have will stay. Create another one with Premium.",
+        "title_few": "You already have",
+        "title_one": "You already have",
+        "title_other": "You already have"
+      },
+      "groups": {
+        "facts": {
+          "kept": "The group you're writing won't get lost, you'll come back to it after paying.",
+          "unlimited": "Start a group for every crew."
+        },
+        "find": "Find a group",
+        "kept": "The payment didn't go through. The group you were writing is just as you left it.",
+        "offerText": "own as many groups as you like",
+        "offerTitle": "Another group with Premium",
+        "returned": "Premium is active. You can create the group now.",
+        "text": "Without Premium you can have one. You can still join other people's groups without limits.",
+        "title_few": "You own {{count}} groups",
+        "title_one": "You own the group {{name}}",
+        "title_other": "You own {{count}} groups"
+      },
+      "more_few": "and {{count}} more events",
+      "more_one": "and {{count}} more event",
+      "more_other": "and {{count}} more events",
+      "notNow": "Not now",
+      "unlimited": "No limits",
+      "watch": {
+        "facts": {
+          "first": "You know about a free seat 15 minutes before the others."
+        },
+        "figure_few": "{{count}} events",
+        "figure_one": "{{count}} event of {{count}}",
+        "figure_other": "{{count}} events",
+        "now": "Watching now",
+        "returned": "Premium is active. You can now watch as many events as you like.",
+        "showList": "Show watched events",
+        "swap": "Watch this one instead",
+        "text": "You can watch more with Premium.",
+        "textMany": "Without Premium you can only watch one. You can watch more with Premium.",
+        "title": "You already watch",
+        "watchBoth": "Watch both with Premium",
+        "watchMore": "Watch this one too with Premium"
+      },
+      "when": "{{day}} at {{time}}"
+    },
     "loadError": "Your subscription could not be loaded.",
     "loading": "Loading your subscription",
     "offer": {
@@ -3688,6 +3772,17 @@
       "terms": "Paid by card a month in advance; the subscription renews itself. Cancel any time: premium stays until the end of the paid month, and there are no refunds."
     },
     "offers": {
+      "composition": {
+        "facts": {
+          "age": "The median age of people with a spot.",
+          "gender": "How many men and how many women are going.",
+          "private": "Only totals, never names."
+        },
+        "figure": "Men, women, age",
+        "returned": "Premium is active. You'll find the mix of participants under the event's description.",
+        "text": "know in advance who's getting together",
+        "title": "Mix of participants"
+      },
       "cover": {
         "facts": {
           "badge": "Your photo gets the gold Premium badge.",
@@ -3725,6 +3820,7 @@
         "facts": {
           "first": "We let you know as soon as a spot frees up. Others hear 15 minutes later.",
           "near": "If the event starts within 2 hours, everyone hears at once.",
+          "unlimited": "You watch as many full events as you like.",
           "where": "The notification comes to the app and by e-mail."
         },
         "figure": "15 minutes sooner",
@@ -3781,14 +3877,18 @@
     "validUntil": "Valid until {{date}}",
     "welcome": {
       "continue": {
+        "composition": "Continue to the event",
         "cover": "Choose a gold cover",
+        "events": "Continue to publishing the event",
+        "groups": "Continue to the new group",
         "partner": "Continue in Find a partner",
         "private": "Continue to the private event",
         "promote": "Continue to promoting the event",
         "repeat": "Continue to the new event",
         "statistics": "Continue to the event statistics",
         "top": "Continue to topping the event",
-        "watch": "Continue to the event"
+        "watch": "Continue to the event",
+        "watchMore": "Continue to watching events"
       },
       "facts": {
         "headStart": "You know about a free seat 15 minutes sooner",

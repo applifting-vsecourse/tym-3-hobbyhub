@@ -53,6 +53,7 @@ const event = (overrides: Partial<EventDetailData> = {}): EventDetailData => ({
     gender: { male: 3, female: 1, unknown: 1 },
   },
   statsMinParticipants: 3,
+  statsAccess: "VISIBLE",
   hiddenReason: null,
   rating: { count: null, average: null },
   location: null,
@@ -396,6 +397,45 @@ describe("EventDetail", () => {
     expect(screen.getByText("Věk a pohlaví známe u 5 z 7 lidí na akci.")).toBeInTheDocument()
   })
 
+  // ADR-0055: the numbers are not sent without premium, so none may show up,
+  // not even the made-up ones for a screen reader.
+  it("shows how many people go and the locked rows without premium", async () => {
+    await renderWithRouter(
+      <EventDetail
+        event={event({ takenCount: 7, stats: null, statsAccess: "LOCKED" })}
+        activityLabel="Florbal"
+        joinAction={null}
+        unlockCompositionAction={<button type="button">Zobrazit s Premium</button>}
+        now={NOW}
+      />,
+    )
+
+    const section = screen.getByRole("region", { name: "Kdo jde" })
+    expect(within(section).getByText("7 lidí už má místo")).toBeInTheDocument()
+    expect(within(section).getAllByText("(ukáže Premium)")).toHaveLength(2)
+    expect(within(section).getByText("5 : 4")).toHaveAttribute("aria-hidden", "true")
+    expect(within(section).getByRole("button", { name: "Zobrazit s Premium" })).toBeInTheDocument()
+    expect(screen.queryByText("Složení účastníků")).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ["to someone who sees the names", { statsAccess: "NOT_OFFERED" as const }],
+    [
+      "once the event is over",
+      {
+        statsAccess: "LOCKED" as const,
+        status: "FINISHED" as const,
+        startAt: new Date(NOW.getTime() - 4 * 3_600_000),
+        endAt: new Date(NOW.getTime() - 2 * 3_600_000),
+      },
+    ],
+  ])("shows neither the mix nor its offer %s", async (_name, overrides) => {
+    await renderDetail({ stats: null, ...overrides })
+
+    expect(screen.queryByText("Složení účastníků")).not.toBeInTheDocument()
+    expect(screen.queryByText("Kdo jde")).not.toBeInTheDocument()
+  })
+
   // ADR-0039: with three app participants the median is theirs alone.
   it("says when the median leaves the people outside the app out", async () => {
     await renderDetail({
@@ -502,6 +542,20 @@ describe("EventDetail", () => {
     expect(screen.getByText("10 z 10 míst · 2 náhradníci")).toBeInTheDocument()
     expect(screen.getByText(/^Akce je plná\. Přihlas se jako náhradník/)).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Obsadit místo" })).toBeInTheDocument()
+  })
+
+  // The sentence stands right by the button of the substitutes.
+  it("does not say that joining a full event is over while it takes substitutes", async () => {
+    const full = { takenCount: 10, allowsSubstitutes: true, maxSubstitutes: 2 }
+    const text = "Akce je plná, přihlásit se dá už jen jako náhradník."
+    const { unmount } = await renderDetail({ ...full, substituteCount: 1 })
+    expect(screen.getByText(text)).toBeInTheDocument()
+    expect(screen.queryByText(/o účast se nedá žádat/)).not.toBeInTheDocument()
+    unmount()
+
+    await renderDetail({ ...full, substituteCount: 2 })
+    expect(screen.queryByText(text)).not.toBeInTheDocument()
+    expect(screen.getByText("Akce je plná, o účast se nedá žádat.")).toBeInTheDocument()
   })
 
   it("offers no line of substitutes once it is as long as allowed", async () => {

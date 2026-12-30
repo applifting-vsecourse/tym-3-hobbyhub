@@ -5,7 +5,7 @@ import { z } from "zod"
 import { AppShell } from "@/app/AppShell"
 import { Seo } from "@/components/Seo"
 
-import { MockCheckout } from "@/features/premium/components/MockCheckout"
+import { MockCheckout } from "@/features/premium/components/checkout/MockCheckout"
 
 // ADR-0032: the mock payment gateway's page. A real gateway serves it
 // on its own domain and knows nothing of our sign-in: the signed session in

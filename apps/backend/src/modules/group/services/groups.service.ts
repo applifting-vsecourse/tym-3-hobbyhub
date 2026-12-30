@@ -25,6 +25,7 @@ import {
   SIMILAR_GROUPS_LIMIT,
   UpdateGroupData,
 } from '@/modules/group/domain/group';
+import { groupLimitOf } from '@/modules/group/domain/group-limit';
 import { GroupRepository } from '@/modules/group/repositories/group.repository';
 import {
   AdminListQuery,
@@ -75,12 +76,26 @@ export class GroupsService {
         message: 'Activity does not exist or is no longer offered',
       });
     }
-    return this.groupRepository.createGroupWithOwner({
-      ...data,
-      // The founder owns the group; taken from the session, never
-      // from the request body.
-      ownerId: user.id,
-    });
+    const limit = groupLimitOf(await this.premium.isPremium(user.id));
+    const group = await this.groupRepository.createGroupWithOwner(
+      {
+        ...data,
+        // The founder owns the group; taken from the session, never
+        // from the request body.
+        ownerId: user.id,
+      },
+      limit,
+    );
+    if (!group) {
+      throw apiError(HttpStatus.BAD_REQUEST, ['GROUP_LIMIT_REACHED'], {
+        message: 'No more groups may be owned without premium',
+        details: {
+          limit,
+          groups: await this.groupRepository.listOwnedGroups(user.id),
+        },
+      });
+    }
+    return group;
   }
 
   // ADR-0028: what the admins of a group may change. A place comes with its

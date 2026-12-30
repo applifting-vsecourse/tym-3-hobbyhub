@@ -26,6 +26,10 @@ import {
   UpdateGroupData,
 } from '@/modules/group/domain/group';
 import {
+  groupLimitViolations,
+  OwnedGroup,
+} from '@/modules/group/domain/group-limit';
+import {
   ADMIN_PAGE_SIZE,
   AdminListQuery,
   AdminPage,
@@ -40,6 +44,11 @@ class TargetNotMemberError extends Error {}
 // A group is "active" while it has a public event upcoming or ended in
 // this many days; nothing to store, the repository counts them.
 const ACTIVE_WITHIN_DAYS = 60;
+
+const ownedBy = (userId: string): Prisma.GroupWhereInput => ({
+  status: GroupStatus.ACTIVE,
+  memberships: { some: { userId, role: GroupRole.OWNER } },
+});
 
 const TAKEN_STATUSES = [
   ParticipationStatus.APPROVED,
@@ -226,10 +235,37 @@ export class GroupRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   // One nested write, so the group never exists without its owner.
+  // With a `limit`, null when the founder already owns that many groups. They
+  // are counted under a lock of the user, so two groups founded at once cannot
+  // both slip under it.
   async createGroupWithOwner(
     data: CreateGroupData & { ownerId: string },
+    limit: number | null,
+  ): Promise<Group | null> {
+    if (limit === null) return this.createGroupRow(this.prisma, data);
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT 1 FROM "user" WHERE "id" = ${data.ownerId} FOR UPDATE`;
+      const count = await tx.group.count({ where: ownedBy(data.ownerId) });
+      return groupLimitViolations(count, limit).length > 0
+        ? null
+        : this.createGroupRow(tx, data);
+    });
+  }
+
+  // The groups that count to the limit, oldest first.
+  async listOwnedGroups(ownerId: string): Promise<OwnedGroup[]> {
+    return this.prisma.group.findMany({
+      where: ownedBy(ownerId),
+      select: { id: true, name: true },
+      orderBy: { createdAt: 'asc' },
+    });
+  }
+
+  private async createGroupRow(
+    db: Pick<Prisma.TransactionClient, 'group'>,
+    data: CreateGroupData & { ownerId: string },
   ): Promise<Group> {
-    const group = await this.prisma.group.create({
+    const group = await db.group.create({
       data: {
         name: data.name,
         description: data.description,

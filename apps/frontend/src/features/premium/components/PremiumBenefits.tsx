@@ -1,6 +1,8 @@
 import { useId } from "react"
 import {
   Ban,
+  Bell,
+  CalendarDays,
   ChartColumn,
   CopyPlus,
   HeartHandshake,
@@ -9,6 +11,7 @@ import {
   Megaphone,
   Timer,
   TrendingUp,
+  Users,
 } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
@@ -29,6 +32,8 @@ export function PremiumBenefits() {
       title: t("premium.benefits.player"),
       facts: [
         { icon: Timer, text: t("premium.benefits.headStart") },
+        { icon: Users, text: t("premium.benefits.composition") },
+        { icon: Bell, text: t("premium.benefits.watching") },
         { icon: HeartHandshake, text: t("premium.benefits.partners") },
         { icon: Image, text: t("premium.benefits.look") },
         { icon: Ban, text: t("premium.benefits.adFree") },
@@ -43,6 +48,7 @@ export function PremiumBenefits() {
         { icon: Lock, text: t("premium.benefits.private") },
         { icon: CopyPlus, text: t("premium.benefits.repeat") },
         { icon: ChartColumn, text: t("premium.benefits.statistics") },
+        { icon: CalendarDays, text: t("premium.benefits.unlimited") },
       ],
     },
   ]

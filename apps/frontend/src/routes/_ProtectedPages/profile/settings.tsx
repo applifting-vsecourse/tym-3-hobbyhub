@@ -9,7 +9,7 @@ import { AccountDataSection } from "@/features/auth/components/AccountDataSectio
 import { AppSettingsForm } from "@/features/auth/components/AppSettingsForm"
 import { DeleteAccountSection } from "@/features/auth/components/DeleteAccountSection"
 import { LegalLinksSection } from "@/features/legal/components/LegalLinksSection"
-import { PremiumSettingsLink } from "@/features/premium/components/PremiumSettingsLink"
+import { PremiumSettingsLink } from "@/features/premium/components/membership/PremiumSettingsLink"
 import { BlockedUsersSection } from "@/features/user-block/components/BlockedUsersSection"
 
 export const Route = createFileRoute("/_ProtectedPages/profile/settings")({

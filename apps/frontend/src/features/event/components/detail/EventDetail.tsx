@@ -13,6 +13,7 @@ import { EventRoster } from "@/features/event/components/detail/EventDetail/Even
 import { EventStateNotes } from "@/features/event/components/detail/EventDetail/EventStateNotes"
 import { EventStatsSection } from "@/features/event/components/detail/EventDetail/EventStatsSection"
 import { EventWhenWhere } from "@/features/event/components/detail/EventDetail/EventWhenWhere"
+import { LockedComposition } from "@/features/event/components/detail/EventDetail/LockedComposition"
 import { FriendsOnEvent } from "@/features/event/components/detail/FriendsOnEvent"
 import { eventState, practicalFacts } from "@/features/event/lib/eventDetailFacts"
 
@@ -89,10 +90,12 @@ type EventDetailProps = {
    */
   isPromotedBadgeShown?: boolean
   /**
-   * The quiet offer of premium for the main organizer, under the roster
-   * card (never inside it: no card in a card).
+   * What premium has to say about the event (it is missing players), under the
+   * roster card, never inside it: no card in a card.
    */
   premiumTeaser?: ReactNode
+  /** The way to the composition of the participants, for whoever has it locked. */
+  unlockCompositionAction?: ReactNode
   /**
    * The ad for gear: under the roster where there is a right column, on a
    * narrower screen under the practical facts.
@@ -123,6 +126,7 @@ export function EventDetail({
   statistics,
   isPromotedBadgeShown = true,
   premiumTeaser,
+  unlockCompositionAction,
   gearAd,
   now = new Date(),
 }: EventDetailProps) {
@@ -136,7 +140,9 @@ export function EventDetail({
     // On a large screen the photo and the roster share the right
     // column, one under the other and equally wide; the description keeps its
     // line length on the left. On a phone the photo still opens the page.
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-x-8 lg:gap-y-8 xl:grid-cols-[minmax(0,1fr)_26rem] xl:gap-x-12">
+    // The second row takes what is left, or a tall right column would push the
+    // description away from the time and the place.
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_1fr] lg:gap-x-8 lg:gap-y-8 xl:grid-cols-[minmax(0,1fr)_26rem] xl:gap-x-12">
       <header className="flex flex-col gap-4 lg:col-start-1 lg:row-start-1">
         <div className="flex flex-col gap-2">
           <EventHeading
@@ -224,10 +230,19 @@ export function EventDetail({
         )}
 
         <EventRatingSection rating={event.rating} />
-        <EventStatsSection
-          stats={event.stats}
-          minParticipants={event.statsMinParticipants}
-        />
+        {event.statsAccess === "VISIBLE" ? (
+          <EventStatsSection
+            stats={event.stats}
+            minParticipants={event.statsMinParticipants}
+          />
+        ) : null}
+        {/* Whoever could still join; once it is over, there is nothing to buy it for. */}
+        {event.statsAccess === "LOCKED" && (state === "open" || state === "full") ? (
+          <LockedComposition
+            takenCount={event.takenCount}
+            unlockAction={unlockCompositionAction}
+          />
+        ) : null}
         {statistics}
 
         {reportAction ? <div className="border-t border-border pt-4">{reportAction}</div> : null}

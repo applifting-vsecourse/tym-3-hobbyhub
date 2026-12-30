@@ -123,7 +123,7 @@ export class EventsController {
   @ApiResponse({
     status: 400,
     description:
-      'Invalid input, broken rule between fields, or activity; `violations` says PREMIUM_REQUIRED for a private event without premium',
+      'Invalid input, broken rule between fields, or activity; `violations` says PREMIUM_REQUIRED for a private event without premium, and EVENT_LIMIT_REACHED when the user has too many events on without it, with them in `details.events`',
   })
   @ApiResponse({ status: 401, description: 'Not signed in' })
   async create(

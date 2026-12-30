@@ -5,7 +5,8 @@ import { describe, expect, it, vi } from "vitest"
 
 import { renderWithRouter } from "@/test/renderWithRouter"
 
-import { GroupForm, type ActivityOption } from "@/features/group/components/manage/GroupForm"
+import { GroupForm } from "@/features/group/components/manage/GroupForm"
+import type { ActivityOption } from "@/features/group/lib/groupFormValues"
 
 // The real one asks a geocoder; here picking an address is one click.
 vi.mock("@/components/hobbyhub/fields/AddressSearch", () => ({
@@ -154,6 +155,62 @@ describe("GroupForm", () => {
     expect(onSubmit).toHaveBeenCalledWith(
       expect.objectContaining({ approvalMode: "OPEN", meetingDays: [4] }),
     )
+  })
+
+  // Back from paying for premium: as typed, and sent as if never left.
+  it("gives back the group as it was typed", async () => {
+    const { onSubmit, user } = await renderForm({
+      restoredDraft: {
+        name: "Letenští florbalisté",
+        activityId: "a-florbal",
+        locationName: "Praha 7",
+        latitude: 50.1,
+        longitude: 14.42,
+        description: "Hrajeme každé úterý.",
+        approvalMode: "OPEN",
+        meetingDays: [2],
+      },
+    })
+
+    expect(screen.getByLabelText("Název skupiny")).toHaveValue("Letenští florbalisté")
+    await user.click(screen.getByRole("button", { name: "Vytvořit skupinu" }))
+
+    await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: "Letenští florbalisté",
+        locationName: "Praha 7",
+        approvalMode: "OPEN",
+        meetingDays: [2],
+      }),
+    )
+  })
+
+  it.each([["nonsense"], [{ name: 5 }], [null]])(
+    "starts empty when the kept group is broken: %j",
+    async (restoredDraft) => {
+      await renderForm({ restoredDraft })
+      expect(screen.getByLabelText("Název skupiny")).toHaveValue("")
+    },
+  )
+
+  it("hands the typed group to the notice over the form", async () => {
+    const onDraft = vi.fn()
+    const { user } = await renderForm({
+      premiumNotice: ({ getDraft }) => (
+        <button
+          type="button"
+          onClick={() => void onDraft(getDraft())}
+        >
+          Bez omezení
+        </button>
+      ),
+    })
+
+    await user.type(screen.getByLabelText("Název skupiny"), "Letná")
+    await user.click(screen.getByRole("button", { name: "Bez omezení" }))
+
+    expect(onDraft).toHaveBeenCalledWith(expect.objectContaining({ name: "Letná" }))
   })
 
   it("offers a retry when activities fail to load", async () => {

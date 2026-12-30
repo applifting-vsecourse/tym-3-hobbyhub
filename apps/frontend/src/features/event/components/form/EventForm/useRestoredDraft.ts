@@ -3,9 +3,15 @@ import type { UseFormReturn } from "react-hook-form"
 import { useTranslation } from "react-i18next"
 
 import type { EventFormValues } from "@/features/event/lib/eventFormSchema"
+import type { Step } from "@/features/event/lib/eventFormSteps"
 import { defaultValues, restoreValues } from "@/features/event/lib/eventFormValues"
 
-export type RestoredDraft = { readonly values: unknown; readonly isPrivate: boolean }
+export type RestoredDraft = {
+  readonly values: unknown
+  readonly isPrivate: boolean
+  /** The phone step the organizer left for the payment from. */
+  readonly step: Step
+}
 
 /**
  * The typed event comes back as typed, still unsaved: the defaults
