@@ -21,6 +21,7 @@ const render = (
       error={null}
       onRetry={vi.fn()}
       onCityChange={vi.fn()}
+      search={<input type="search" />}
       now={NOW}
       {...props}
     />,
@@ -49,10 +50,6 @@ describe("LandingContent", () => {
     await render(aLanding())
 
     expect(title()).toHaveTextContent("ve čtvrtek?")
-    expect(screen.getByRole("link", { name: "Podívat se na čtvrtek" })).toHaveAttribute(
-      "href",
-      "#tyden",
-    )
     expect(day(/^Čtvrtek 17\. prosince, 3 akce/)).toHaveAttribute("aria-pressed", "true")
   })
 
@@ -62,7 +59,6 @@ describe("LandingContent", () => {
     await userEvent.click(day(/^Úterý 15\. prosince, 2 akce/))
 
     expect(title()).toHaveTextContent("dnes?")
-    expect(screen.getByRole("link", { name: "Podívat se na dnešek" })).toBeInTheDocument()
     expect(screen.getByRole("heading", { name: "Úterý 15. prosince" })).toBeInTheDocument()
     expect(screen.getByRole("link", { name: /Akce 2026-12-15-0/ })).toBeInTheDocument()
     expect(screen.queryByRole("link", { name: /Akce 2026-12-17-0/ })).not.toBeInTheDocument()
@@ -180,6 +176,12 @@ describe("LandingContent", () => {
 
     expect(screen.getByRole("alert")).toBeInTheDocument()
     expect(screen.getByRole("heading", { name: "Top akce" })).toBeInTheDocument()
+  })
+
+  it("puts the search it is given under the title", async () => {
+    await render(aLanding())
+
+    expect(screen.getByRole("searchbox")).toBeInTheDocument()
   })
 
   it("has a tile for each day of the week", async () => {

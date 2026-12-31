@@ -36,6 +36,8 @@ const COLOR_GROUPS = [
       "photo-foreground",
       "photo-ink",
       "photo-accent",
+      "photo-action",
+      "photo-action-foreground",
     ],
   },
   { label: "Stav: čeká", tokens: ["pending", "pending-foreground", "pending-soft", "pending-ink"] },

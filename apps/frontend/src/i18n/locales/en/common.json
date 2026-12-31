@@ -2927,11 +2927,8 @@
       "title": "Play regularly? Find a group"
     },
     "hero": {
-      "host": "Or host something yourself →",
       "photoAlt": "Beach volleyball in a park at sunset",
-      "seeDay": "See what's on {{day}}",
       "text": "Whether you're looking for people to play sports or board games with, or want to organize an event of your own.",
-      "textShort": "Whether you're looking for people to play sports or board games with, or want to organize an event of your own.",
       "title": "Plans for"
     },
     "host": {
@@ -2973,7 +2970,8 @@
     "rowError": "This row could not be loaded.",
     "search": {
       "label": "Search events",
-      "placeholder": "Name, place or activity"
+      "placeholder": "Name, place or activity",
+      "submit": "Search"
     },
     "seoDescription": "Find an event with a free spot near you: football, board games, trips and more. Join, play and find your crew.",
     "seoTitle": "Find and create events",
