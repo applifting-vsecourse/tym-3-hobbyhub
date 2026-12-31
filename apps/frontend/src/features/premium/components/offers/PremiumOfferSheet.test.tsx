@@ -142,7 +142,7 @@ describe("PremiumOfferSheet", () => {
     await renderSheet()
 
     const more = screen.getByRole("link", { name: /Co všechno premium umí/ })
-    expect(more).toHaveAttribute("href", "/premium")
+    expect(more).toHaveAttribute("href", "/premium#benefit-private")
     expect(more).toHaveAttribute("target", "_blank")
     expect(more).toHaveAccessibleName(/otevře se v novém okně/)
   })

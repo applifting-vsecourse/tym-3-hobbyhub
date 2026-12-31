@@ -111,22 +111,77 @@ describe("PremiumPage", () => {
     })
     await renderPage()
 
-    // The same card as for a member, then what premium unlocks.
-    expect(await screen.findByText("Zatím bez premia")).toBeInTheDocument()
-    expect(screen.getByRole("heading", { level: 1, name: "HobbyHub Premium" })).toBeInTheDocument()
-    expect(screen.getByText("CaffeinatedDuck")).toBeInTheDocument()
+    // The promise, then what premium unlocks.
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Víc her, míň shánění" }),
+    ).toBeInTheDocument()
     expect(screen.getByRole("heading", { name: "Když hledáte, kde si zahrát" })).toBeInTheDocument()
     expect(screen.getByRole("heading", { name: "Když akce pořádáte" })).toBeInTheDocument()
     expect(screen.queryByText("Využití v měsíci")).not.toBeInTheDocument()
-    await user.click(screen.getByRole("button", { name: /Předplatit za 99\sKč měsíčně/ }))
+    // At the top and at the end of the page; the bar of a phone has a shorter one.
+    const [buy, ...others] = screen.getAllByRole("button", {
+      name: /Předplatit za 99\sKč měsíčně/,
+    })
+    if (!buy) throw new Error("no way to buy premium")
+    expect(others).toHaveLength(1)
+    expect(screen.getByRole("button", { name: "Předplatit" })).toBeInTheDocument()
+    await user.click(buy)
 
     await waitFor(() => expect(goTo).toHaveBeenCalledWith("http://gateway.test/pay"))
     expect(sent).toContainEqual(
       expect.objectContaining({ method: "POST", path: "subscription/checkout" }),
     )
-    expect(
-      screen.getByText("Zatím jste nic nezaplatili. Každá platba se objeví tady."),
-    ).toBeInTheDocument()
+    // No payments, nothing about them.
+    expect(screen.queryByRole("heading", { name: "Platby" })).not.toBeInTheDocument()
+  })
+
+  it("tells a former member when premium ended and keeps their payments", async () => {
+    server({
+      "GET subscription": () =>
+        json(200, { ...NONE, status: "EXPIRED", currentPeriodEnd: "2026-01-26T12:00:00.000Z" }),
+      "GET subscription/payments": () => json(200, [PAID]),
+    })
+    await renderPage()
+
+    expect(await screen.findByText("Vaše premium skončilo 26. ledna 2026.")).toBeInTheDocument()
+    expect(await screen.findByRole("heading", { name: "Platby" })).toBeInTheDocument()
+  })
+
+  it("says so when the payment cannot start", async () => {
+    const user = userEvent.setup()
+    server({
+      "GET subscription": () => json(200, NONE),
+      "GET subscription/payments": () => json(200, []),
+      "POST subscription/checkout": () => json(500, {}),
+    })
+    await renderPage()
+
+    const [buy] = await screen.findAllByRole("button", { name: /Předplatit za 99\sKč měsíčně/ })
+    if (!buy) throw new Error("no way to buy premium")
+    await user.click(buy)
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Platbu se nepodařilo zahájit.")
+    expect(goTo).not.toHaveBeenCalled()
+  })
+
+  it("puts the subscription of a member above what premium can do", async () => {
+    server({
+      "GET subscription": () => json(200, ACTIVE),
+      "GET subscription/payments": () => json(200, [PAID]),
+    })
+    await renderPage()
+
+    expect(await screen.findByRole("heading", { name: "Předplatné" })).toBeInTheDocument()
+    expect(screen.getByRole("heading", { level: 1, name: "HobbyHub Premium" })).toBeInTheDocument()
+    const headings = screen.getAllByRole("heading", { level: 2 }).map((node) => node.textContent)
+    expect(headings).toEqual([
+      "Tento měsíc vám zbývá",
+      "Předplatné",
+      "Platby",
+      "Když hledáte, kde si zahrát",
+      "Když akce pořádáte",
+    ])
+    expect(screen.queryByRole("button", { name: /^Předplatit/ })).not.toBeInTheDocument()
   })
 
   it("shows an active subscription with its payments, and cancels it after asking", async () => {

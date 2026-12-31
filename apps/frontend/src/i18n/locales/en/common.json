@@ -3817,6 +3817,10 @@
     },
     "loadError": "Your subscription could not be loaded.",
     "loading": "Loading your subscription",
+    "membership": {
+      "remaining": "Left this month",
+      "subscription": "Subscription"
+    },
     "offer": {
       "anytime": "Cancel anytime",
       "buy": "Subscribe for {{price}} a month",
@@ -3924,10 +3928,129 @@
     "state": {
       "active": "Active",
       "cancelled": "Cancelled",
-      "none": "No premium yet",
       "renewalFailed": "Will not renew"
     },
     "title": "HobbyHub Premium",
+    "tour": {
+      "adFree": "And the whole app is ad-free.",
+      "buyShort": "Subscribe",
+      "closing": "Everything you have just seen. Cancel anytime.",
+      "composition": {
+        "link": "Find an event",
+        "text": "How many men and women are going and their median age. Totals only, never names.",
+        "title": "You know who you will play with",
+        "without": "Without Premium you only see how many people are going."
+      },
+      "headStart": {
+        "link": "Watched events",
+        "text": "When someone leaves a full event, we tell you right away, in the app and by e-mail. The others hear 15 minutes later.",
+        "title": "You know about a free seat 15 minutes sooner",
+        "without": "Without Premium you find out together with the others."
+      },
+      "hero": {
+        "text": "Hear about a free seat before the others and invite people nearby to your own event.",
+        "title": "More games, less chasing people"
+      },
+      "look": {
+        "link": "Choose a cover",
+        "text": "Six covers for members only and a gold badge on your picture. Friends, organizers and people in your group will see it.",
+        "title": "A profile in gold",
+        "without": "Without Premium you choose from the ordinary covers."
+      },
+      "partners": {
+        "link": "Find a partner",
+        "text": "People nearby who play what you play. Say you want to play together to anyone, as often as you like.",
+        "title": "Find a partner without the daily limit",
+        "without": "Without Premium you can say it three times a day."
+      },
+      "private": {
+        "link": "Host a private event",
+        "text": "They are not in the list, on the map or in the search. Only people you send the link to can get there.",
+        "title": "Private events just for your crew",
+        "without": "Without Premium an event is public, or just for a group."
+      },
+      "promotions": {
+        "link": "Choose an event",
+        "text": "The invitation comes by e-mail and in the bell to those who have your activity among their favourites. Three events a month are included.",
+        "title": "You invite up to 50 people nearby",
+        "without": "Without Premium only people who are searching will find the event."
+      },
+      "questions": {
+        "cancel": {
+          "answer": "Yes, on this page. Premium stays with you until the end of the paid month; the money is not returned.",
+          "question": "Can I cancel anytime?"
+        },
+        "end": {
+          "answer": "You keep all of them, and your groups too. You can add more once you are below the limit again. Your gold cover will wait for you.",
+          "question": "What happens to my events when Premium ends?"
+        },
+        "headStart": {
+          "answer": "At events that start in more than 2 hours. When there is less time left, we tell everyone at once so the seat is not wasted.",
+          "question": "Do I have a head start on every free seat?"
+        },
+        "payment": {
+          "answer": "By card, a month ahead. The subscription renews itself until you cancel it.",
+          "question": "How do I pay?"
+        },
+        "title": "Before you decide"
+      },
+      "repeat": {
+        "link": "Past events",
+        "text": "We fill in the place, time, capacity and description from last time. You pick the day.",
+        "title": "You repeat a good event with one click",
+        "without": "Without Premium you fill in a new event from scratch."
+      },
+      "samples": {
+        "age": "33 years",
+        "events": {
+          "badminton": "Friday badminton",
+          "floorball": "Tuesday floorball",
+          "running": "Thursday run",
+          "swimming": "Swim before work",
+          "tennis": "Saturday tennis doubles",
+          "volleyball": "Sunday volleyball"
+        },
+        "headStart": {
+          "lead": "15 minutes ahead",
+          "member": "A seat is free and you know it",
+          "others": "The others find out"
+        },
+        "partner": {
+          "bio": "Looking for someone to run with after work, about 5 km at a chatty pace.",
+          "name": "Eva Králová"
+        },
+        "places": {
+          "gym": "Strahov Hall, Prague 6",
+          "hall": "Letná Hall, Prague 7",
+          "park": "Stromovka, Prague 7"
+        },
+        "watched": "Watched events"
+      },
+      "statistics": {
+        "link": "My events",
+        "text": "How often people opened it each day, how many asked to join and how many got a seat.",
+        "title": "You see how the event is doing",
+        "without": "Without Premium you only see who joined."
+      },
+      "toppings": {
+        "link": "Choose an event",
+        "text": "Topping keeps it up there until it starts. Three events a month are included.",
+        "title": "Your event comes first in the list",
+        "without": "Without Premium events are sorted by date."
+      },
+      "unlimited": {
+        "link": "Host an event",
+        "text": "Host the whole season ahead and start a group for every crew.",
+        "title": "Any number of events and groups",
+        "without": "Without Premium you can have 3 upcoming events and 1 group of your own."
+      },
+      "watching": {
+        "link": "Watched events",
+        "text": "Turn watching on wherever you would like to go. Where a seat frees up, you have a head start.",
+        "title": "You watch as many full events as you like",
+        "without": "Without Premium you can watch just one event."
+      }
+    },
     "validUntil": "Valid until {{date}}",
     "welcome": {
       "continue": {

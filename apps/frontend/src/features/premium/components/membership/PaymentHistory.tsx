@@ -14,15 +14,21 @@ import { PaymentRow } from "@/features/premium/components/membership/PaymentHist
  * ADR-0032: the user's paid and failed payments, newest first: for
  * premium, toppings, and promotions over the monthly limit.
  */
-export function PaymentHistory() {
+export function PaymentHistory({
+  isHiddenWhenEmpty = false,
+}: {
+  /** Nothing at all until there is a payment: on the offer, where most people have none. */
+  isHiddenWhenEmpty?: boolean
+}) {
   const { t } = useTranslation()
   const headingId = useId()
   const query = useQuery(paymentsQueryOptions())
 
+  if (isHiddenWhenEmpty && !query.isError && !query.data?.length) return null
   return (
     <section
       aria-labelledby={headingId}
-      className="flex flex-col gap-4 border-t border-border pt-8"
+      className="flex flex-col gap-4"
     >
       <h2
         id={headingId}
