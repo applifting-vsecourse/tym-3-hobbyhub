@@ -8,10 +8,10 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 
 import { subscriptionQueryOptions } from "@/features/premium/api/premiumRequests"
-import { PaymentHistory } from "@/features/premium/components/membership/PaymentHistory"
 import { PageColumn } from "@/features/premium/components/membership/PremiumSubscription/PageColumn"
 import type { PremiumSubscriptionProps } from "@/features/premium/components/membership/PremiumSubscription/premiumSubscriptionProps"
 import { SubscriptionState } from "@/features/premium/components/membership/PremiumSubscription/SubscriptionState"
+import { RecentPayments } from "@/features/premium/components/payments/RecentPayments"
 
 /**
  * ADR-0032: the user's premium and what to do with it: buy, cancel or take the
@@ -55,7 +55,7 @@ export function PremiumSubscription(props: PremiumSubscriptionProps) {
             </Button>
           </AlertDescription>
         </Alert>
-        <PaymentHistory />
+        <RecentPayments />
       </PageColumn>
     )
   }

@@ -53,6 +53,7 @@ const claimed: Payment = {
   periodEnd: null,
   createdAt: NOW,
   decidedAt: null,
+  cardLast4: null,
   event: null,
 };
 

@@ -817,6 +817,7 @@
       "OWNER_CANNOT_LEAVE": "Vlastník nemůže skupinu opustit. Nejdřív ji předej někomu jinému.",
       "PARTNER_SEARCH_OFF": "Hledání parťáků máš vypnuté.",
       "PAYLOAD_TOO_LARGE": "Odesílaná data jsou příliš velká.",
+      "PAYMENT_NOT_PAID": "Potvrzení je jen k platbě, která prošla.",
       "PAYMENT_RESULT_INVALID": "Výsledek platby se nepodařilo ověřit.",
       "PLACE_INCOMPLETE": "Místo potřebuje název i polohu na mapě.",
       "POLL_NOT_EDITABLE": "Zprávu s anketou upravit nejde.",
@@ -3768,7 +3769,9 @@
   "premium": {
     "active": {
       "cancel": "Zrušit předplatné",
-      "description": "Premium máte do {{date}}. Pak se samo obnoví a strhne se {{price}}."
+      "charged": "Strhne se {{price}}.",
+      "fromCard": "{{price}} z karty končící {{last4}}",
+      "next": "Další platba {{date}}"
     },
     "back": "Zpět do nastavení",
     "benefits": {
@@ -3979,13 +3982,50 @@
       "succeeded": "Zaplaceno. Premium máte do {{date}}."
     },
     "payments": {
+      "back": "Zpět na Premium",
+      "dateAndCard": "{{date}} · karta •••• {{last4}}",
       "empty": "Zatím jste nic nezaplatili. Každá platba se objeví tady.",
+      "facts": {
+        "card": "Karta",
+        "cardEnding": "•••• {{last4}}",
+        "event": "Akce",
+        "number": "Číslo platby",
+        "paidAt": "Kdy",
+        "period": "Za období",
+        "toppedUntil": "Platí do"
+      },
       "failed": "Zamítnuto",
+      "failedExplained": "Banka platbu zamítla, nic se nestrhlo.",
+      "filter": {
+        "all": "Vše",
+        "allYears": "Všechny roky",
+        "kind": "Za co jste platili",
+        "promotion": "Propagace",
+        "subscription": "Předplatné",
+        "topping": "Topování",
+        "year": "Rok"
+      },
+      "historyTitle": "Historie plateb",
       "loadError": "Platby se nepodařilo načíst.",
+      "loadMore": "Načíst další",
       "loading": "Načítáme platby",
+      "noMatch": {
+        "clear": "Zobrazit všechny platby",
+        "description": "Pro tento výběr tu nic není.",
+        "title": "Žádná taková platba"
+      },
       "paid": "Zaplaceno",
       "period": "{{from}} – {{to}}",
       "promotionOf": "Propagace akce {{title}}",
+      "receipt": {
+        "download": "Stáhnout potvrzení",
+        "downloading": "Připravujeme potvrzení",
+        "failed": "Potvrzení se nepodařilo stáhnout. Zkuste to prosím znovu.",
+        "fileName": "hobbyhub-potvrzeni-{{number}}.pdf"
+      },
+      "returned": "Vráceno",
+      "returnedExplained": "Peníze vracíme na kartu, ze které přišly.",
+      "showAll": "Zobrazit celou historii",
       "title": "Platby",
       "toppingOf": "Topování akce {{title}}",
       "type": {

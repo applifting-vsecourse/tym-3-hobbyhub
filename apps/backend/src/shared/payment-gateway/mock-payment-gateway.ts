@@ -151,7 +151,12 @@ export class MockPaymentGateway extends PaymentGateway {
       (card) => card.number === cardNumber,
     )?.behaviour;
     if (behaviour === undefined || behaviour === 'DECLINED') {
-      return this.finish(token, 'FAILED', null, now);
+      return this.finish(
+        token,
+        'FAILED',
+        { id: null, last4: cardNumber.slice(-4) },
+        now,
+      );
     }
     return this.finish(
       token,
@@ -175,7 +180,7 @@ export class MockPaymentGateway extends PaymentGateway {
   private finish(
     token: string,
     outcome: CheckoutOutcome,
-    card: { id: string; last4: string } | null,
+    card: { id: string | null; last4: string } | null,
     now: Date,
   ): { redirectUrl: string } | null {
     const checkout = this.verify<CheckoutClaims>(token, 'checkout', now);

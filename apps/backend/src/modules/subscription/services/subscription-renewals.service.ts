@@ -175,7 +175,7 @@ export class SubscriptionRenewalsService implements OnApplicationBootstrap {
         outcome: charge.outcome,
         gatewayPaymentId: charge.gatewayPaymentId,
         paymentMethodId: null,
-        cardLast4: null,
+        cardLast4: candidate.paymentMethodLast4,
       },
       // Cancelled while it was charged: the cancellation stands, the money
       // goes back.

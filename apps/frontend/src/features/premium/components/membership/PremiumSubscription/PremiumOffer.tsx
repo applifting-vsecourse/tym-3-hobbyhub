@@ -6,8 +6,8 @@ import { BackLink } from "@/components/BackLink"
 import { FloatingActionBar } from "@/components/form/FloatingActionBar"
 import { PremiumHero } from "@/components/hobbyhub/premium/page/PremiumHero"
 
-import { PaymentHistory } from "@/features/premium/components/membership/PaymentHistory"
 import { BuyButton } from "@/features/premium/components/membership/PremiumSubscription/BuyButton"
+import { RecentPayments } from "@/features/premium/components/payments/RecentPayments"
 import { PremiumQuestions } from "@/features/premium/components/tour/PremiumQuestions"
 import { PremiumTour } from "@/features/premium/components/tour/PremiumTour"
 import { HeroPreview } from "@/features/premium/components/tour/previews/HeroPreview"
@@ -77,7 +77,7 @@ export function PremiumOffer({ name, image, price, endedOn, outcome }: PremiumOf
           <BuyButton label={buyLabel} />
           <p className="max-w-prose typo-small text-muted-foreground">{t("premium.offer.terms")}</p>
         </section>
-        <PaymentHistory isHiddenWhenEmpty />
+        <RecentPayments isHiddenWhenEmpty />
       </div>
       <FloatingActionBar className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t border-border bg-background px-page pt-3 pb-above-bottom-nav md:hidden">
         <div className="flex min-w-0 flex-col">

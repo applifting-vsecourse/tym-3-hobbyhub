@@ -151,4 +151,5 @@ export type ToppingPayment = {
 export type ToppingPaymentDecision = {
   outcome: 'SUCCEEDED' | 'FAILED' | 'CANCELLED';
   gatewayPaymentId: string | null;
+  cardLast4: string | null;
 };

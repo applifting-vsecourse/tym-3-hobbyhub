@@ -383,7 +383,7 @@ describeDb('topping an event in the database', () => {
       repository.decideToppingPayment({
         paymentId,
         userId: scene.userId,
-        decision,
+        decision: { ...decision, cardLast4: '4242' },
         now,
       });
     // Premium is read with the decision; every scene has it for the month.

@@ -11,9 +11,11 @@ type BuyButtonProps = {
   label: string
   /** `gold` on `PremiumHero`, which has a button of its own. */
   surface?: "page" | "gold"
+  /** In the footer of a sheet. */
+  isFullWidth?: boolean
 }
 
-export function BuyButton({ label, surface = "page" }: BuyButtonProps) {
+export function BuyButton({ label, surface = "page", isFullWidth = false }: BuyButtonProps) {
   const { t } = useTranslation()
   const checkout = useStartCheckout()
   // Stays pending while the browser leaves for the gateway.
@@ -22,7 +24,7 @@ export function BuyButton({ label, surface = "page" }: BuyButtonProps) {
   const SurfaceButton = isOnGold ? GoldSurfaceButton : Button
 
   return (
-    <div className="flex flex-col items-start gap-2">
+    <div className={cn("flex flex-col gap-2", !isFullWidth && "items-start")}>
       <SurfaceButton
         type="button"
         disabled={isLeaving}

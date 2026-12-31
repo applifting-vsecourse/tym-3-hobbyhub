@@ -1,3 +1,4 @@
+import { PaymentsService } from '@/modules/subscription/services/payments.service';
 import { SubscriptionsService } from '@/modules/subscription/services/subscriptions.service';
 import { User } from '@/shared/auth/decorators/user.decorator';
 import { Identity } from '@/shared/auth/domain/identity';
@@ -6,15 +7,20 @@ import {
   Body,
   Controller,
   Get,
+  Header,
   HttpCode,
   HttpStatus,
+  Param,
   Post,
+  Query,
+  StreamableFile,
   UseGuards,
   UsePipes,
 } from '@nestjs/common';
 import {
   ApiCookieAuth,
   ApiOperation,
+  ApiProduces,
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
@@ -23,7 +29,8 @@ import {
   CompleteCheckoutDto,
   CompleteCheckoutResponseDto,
 } from './dto/checkout.dto';
-import { PaymentResponseDto } from './dto/payment.response.dto';
+import { PaymentPageResponseDto } from './dto/payment.response.dto';
+import { PaymentsQuery } from './dto/payments.query';
 import { SubscriptionResponseDto } from './dto/subscription.response.dto';
 import { subscriptionsValidationPipe } from './subscriptions-validation.pipe';
 
@@ -36,7 +43,10 @@ import { subscriptionsValidationPipe } from './subscriptions-validation.pipe';
 @UsePipes(subscriptionsValidationPipe)
 @ApiResponse({ status: 401, description: 'Not signed in' })
 export class SubscriptionsController {
-  constructor(private readonly subscriptions: SubscriptionsService) {}
+  constructor(
+    private readonly subscriptions: SubscriptionsService,
+    private readonly paymentsService: PaymentsService,
+  ) {}
 
   @Get()
   @ApiOperation({ summary: 'My premium: whether I have it, and until when' })
@@ -48,11 +58,45 @@ export class SubscriptionsController {
   }
 
   @Get('payments')
-  @ApiOperation({ summary: 'My paid and failed payments, newest first' })
-  @ApiResponse({ status: 200, type: [PaymentResponseDto] })
-  async payments(@User() user: Identity): Promise<PaymentResponseDto[]> {
-    const payments = await this.subscriptions.listMyPayments(user);
-    return payments.map((payment) => PaymentResponseDto.fromDomain(payment));
+  @ApiOperation({
+    summary: 'My paid, refused and returned payments, newest first',
+  })
+  @ApiResponse({ status: 200, type: PaymentPageResponseDto })
+  @ApiResponse({ status: 400, description: 'Invalid filter or page' })
+  async payments(
+    @User() user: Identity,
+    @Query() { kind, year, limit, offset }: PaymentsQuery,
+  ): Promise<PaymentPageResponseDto> {
+    return PaymentPageResponseDto.fromDomain(
+      await this.paymentsService.getMine(
+        user,
+        { kind, year },
+        { limit, offset },
+      ),
+    );
+  }
+
+  @Get('payments/:id/receipt')
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({
+    summary: 'The confirmation of my payment as a PDF; not a tax document',
+  })
+  @ApiProduces('application/pdf')
+  @ApiResponse({ status: 200, description: 'The PDF' })
+  @ApiResponse({ status: 400, description: 'The payment did not go through' })
+  @ApiResponse({ status: 404, description: 'Not my payment' })
+  async receipt(
+    @User() user: Identity,
+    @Param('id') id: string,
+  ): Promise<StreamableFile> {
+    const { fileName, content } = await this.paymentsService.getReceipt(
+      user,
+      id,
+    );
+    return new StreamableFile(content, {
+      type: 'application/pdf',
+      disposition: `attachment; filename="${fileName}"`,
+    });
   }
 
   @Post('checkout')

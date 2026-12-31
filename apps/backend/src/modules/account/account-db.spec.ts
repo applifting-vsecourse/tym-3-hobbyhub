@@ -306,6 +306,7 @@ describeDb('deleting an account in the database', () => {
         periodStart: paidAt,
         periodEnd: new Date('2030-02-01T10:00:00Z'),
         decidedAt: paidAt,
+        cardLast4: '4242',
       },
     });
     await prisma.subscription.create({
@@ -349,7 +350,7 @@ describeDb('deleting an account in the database', () => {
 
     await expect(
       prisma.payment.findUniqueOrThrow({ where: { id: paid.id } }),
-    ).resolves.toMatchObject({ userId: null, amount: 9900 });
+    ).resolves.toMatchObject({ userId: null, amount: 9900, cardLast4: null });
     await expect(
       prisma.subscription.count({ where: { userId: jana } }),
     ).resolves.toBe(0);

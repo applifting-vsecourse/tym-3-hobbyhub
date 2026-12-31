@@ -8,7 +8,6 @@ import {
   completeCheckoutSchema,
   mockCheckoutSchema,
   mockRedirectSchema,
-  paymentsSchema,
   subscriptionSchema,
 } from "@/features/premium/api/premiumSchemas"
 
@@ -16,9 +15,6 @@ import {
 
 export const getSubscription = async () =>
   subscriptionSchema.parse(await api.get("subscription").json())
-
-export const getPayments = async () =>
-  paymentsSchema.parse(await api.get("subscription/payments").json())
 
 /** ADR-0041: closes the offer of premium for a week, on every device. */
 export const dismissPremiumTeaser = async () =>
@@ -65,12 +61,6 @@ export const checkoutCompletionQueryOptions = (result: string) =>
     gcTime: Infinity,
     retry: false,
     refetchOnWindowFocus: false,
-  })
-
-export const paymentsQueryOptions = () =>
-  queryOptions({
-    queryKey: premiumKeys.payments(),
-    queryFn: getPayments,
   })
 
 // --- The mock gateway's page ---

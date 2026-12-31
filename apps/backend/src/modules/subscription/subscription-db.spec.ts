@@ -5,12 +5,14 @@
 import 'dotenv/config';
 import { PrismaService } from '@/core/prisma/prisma.service';
 import { PremiumStatus } from '@/shared/premium/premium-status';
+import { PaymentFilter } from './domain/payment-history';
 import {
   addMonth,
   checkoutViolations,
   isAccountClosed,
   isEndingNoticeDue,
   isRenewalDue,
+  Payment,
   periodPaidAt,
   Subscription,
 } from './domain/subscription';
@@ -87,7 +89,30 @@ describeDb('subscriptions in the database', () => {
       now: at,
     });
 
+  const page = { limit: 20, offset: 0 };
+  const history = async (userId: string): Promise<Payment[]> =>
+    (await repository.listPayments(userId, {}, page)).items;
+
   describe('CHECK constraints', () => {
+    it('refuses a card that is not four digits', async () => {
+      const userId = await aUser();
+      const withCard = (cardLast4: string): Promise<unknown> =>
+        prisma.payment.create({
+          data: {
+            userId,
+            type: 'INITIAL',
+            status: 'FAILED',
+            amount: 9900,
+            currency: 'CZK',
+            decidedAt: now,
+            cardLast4,
+          },
+        });
+
+      await expect(withCard('42')).rejects.toThrow(/payment_card_last4_digits/);
+      await expect(withCard('4242')).resolves.toBeDefined();
+    });
+
     it('refuses a payment of nothing', async () => {
       const userId = await aUser();
       await expect(
@@ -178,7 +203,9 @@ describeDb('subscriptions in the database', () => {
       await expect(premium.isPremium(userId, addMonth(now))).resolves.toBe(
         false,
       );
-      await expect(repository.listPayments(userId)).resolves.toHaveLength(1);
+      await expect(history(userId)).resolves.toMatchObject([
+        { status: 'SUCCEEDED', cardLast4: '4242' },
+      ]);
     });
 
     // The result of paying for a topping, brought to /premium,
@@ -218,7 +245,7 @@ describeDb('subscriptions in the database', () => {
       });
 
       await expect(repository.findSubscription(userId)).resolves.toBeNull();
-      await expect(repository.listPayments(userId)).resolves.toEqual([]);
+      await expect(history(userId)).resolves.toEqual([]);
     });
 
     it("does not decide someone else's payment", async () => {
@@ -254,7 +281,10 @@ describeDb('subscriptions in the database', () => {
         status: 'REFUND_PENDING',
         periodStart: null,
       });
-      await expect(repository.listPayments(userId)).resolves.toHaveLength(1);
+      // The money comes back, and the history says so.
+      expect(
+        (await history(userId)).map(({ status }) => status).sort(),
+      ).toEqual(['REFUND_PENDING', 'SUCCEEDED']);
       // Waits for the hourly job once it is older than `decidedBefore`. Other
       // suites run against the same database: only this payment counts.
       const dueOfThis = async (decidedBefore: Date): Promise<unknown[]> =>
@@ -275,6 +305,116 @@ describeDb('subscriptions in the database', () => {
       await expect(repository.findPayment(second)).resolves.toMatchObject({
         status: 'REFUNDED',
       });
+    });
+  });
+
+  describe('the history of payments', () => {
+    const paidFor = async (
+      userId: string,
+      type: 'INITIAL' | 'EVENT_TOPPING' | 'EVENT_PROMOTION',
+      createdAt: string,
+      status: 'FAILED' | 'REFUNDED' | 'PENDING' = 'FAILED',
+    ): Promise<string> =>
+      (
+        await prisma.payment.create({
+          data: {
+            userId,
+            type,
+            status,
+            amount: 2900,
+            currency: 'CZK',
+            createdAt: new Date(createdAt),
+            decidedAt: status === 'PENDING' ? null : new Date(createdAt),
+          },
+        })
+      ).id;
+
+    it('is read by kind, by year and by pages, with the years to choose from', async () => {
+      const userId = await aUser();
+      const premium2029 = await paidFor(
+        userId,
+        'INITIAL',
+        '2029-05-01T10:00:00Z',
+      );
+      const topping = await paidFor(
+        userId,
+        'EVENT_TOPPING',
+        '2030-02-01T10:00:00Z',
+        'REFUNDED',
+      );
+      const promotion = await paidFor(
+        userId,
+        'EVENT_PROMOTION',
+        '2030-03-01T10:00:00Z',
+      );
+      await paidFor(userId, 'EVENT_TOPPING', '2031-03-01T10:00:00Z', 'PENDING');
+      const read = async (
+        filter: PaymentFilter,
+        at = page,
+      ): Promise<[string[], number]> => {
+        const { items, total } = await repository.listPayments(
+          userId,
+          filter,
+          at,
+        );
+        return [items.map(({ id }) => id), total];
+      };
+
+      await expect(read({})).resolves.toEqual([
+        [promotion, topping, premium2029],
+        3,
+      ]);
+      await expect(read({ kind: 'TOPPING' })).resolves.toEqual([[topping], 1]);
+      await expect(read({ year: 2030 })).resolves.toEqual([
+        [promotion, topping],
+        2,
+      ]);
+      await expect(read({ kind: 'SUBSCRIPTION', year: 2030 })).resolves.toEqual(
+        [[], 0],
+      );
+      await expect(read({}, { limit: 1, offset: 1 })).resolves.toEqual([
+        [topping],
+        3,
+      ]);
+      // Whatever the filter; a payment never finished has no year here.
+      const { years } = await repository.listPayments(
+        userId,
+        { kind: 'SUBSCRIPTION' },
+        page,
+      );
+      expect(years).toEqual([2030, 2029]);
+    });
+
+    it('counts New Year by the clock in Prague', async () => {
+      const userId = await aUser();
+      const late = await paidFor(userId, 'INITIAL', '2029-12-31T22:59:59Z');
+      const early = await paidFor(userId, 'INITIAL', '2029-12-31T23:00:00Z');
+      const idsOf = async (year: number): Promise<string[]> =>
+        (await repository.listPayments(userId, { year }, page)).items.map(
+          ({ id }) => id,
+        );
+
+      await expect(idsOf(2029)).resolves.toEqual([late]);
+      await expect(idsOf(2030)).resolves.toEqual([early]);
+      expect((await repository.listPayments(userId, {}, page)).years).toEqual([
+        2030, 2029,
+      ]);
+    });
+
+    it("finds one's own payment only, and none left out of the history", async () => {
+      const [owner, other] = [await aUser(), await aUser()];
+      const mine = await paidFor(owner, 'INITIAL', '2030-01-01T10:00:00Z');
+      const open = await pendingPayment(owner);
+
+      await expect(
+        repository.findHistoryPayment(owner, mine),
+      ).resolves.toMatchObject({ id: mine });
+      await expect(
+        repository.findHistoryPayment(other, mine),
+      ).resolves.toBeNull();
+      await expect(
+        repository.findHistoryPayment(owner, open),
+      ).resolves.toBeNull();
     });
   });
 
@@ -311,7 +451,7 @@ describeDb('subscriptions in the database', () => {
       await expect(
         repository.findPayment(verification.id),
       ).resolves.toMatchObject({ status: 'REFUND_PENDING' });
-      await expect(repository.listPayments(userId)).resolves.toHaveLength(1);
+      await expect(history(userId)).resolves.toHaveLength(1);
     });
 
     // The subscription stopped renewing while the new card

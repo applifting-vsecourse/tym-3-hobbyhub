@@ -229,6 +229,7 @@ export class EventPromotionsService {
       decision: {
         outcome: result.outcome,
         gatewayPaymentId: result.gatewayPaymentId,
+        cardLast4: result.cardLast4,
       },
       audience: loaded?.audience ?? null,
       period: await this.premium.paidPeriodAt(user.id, now),

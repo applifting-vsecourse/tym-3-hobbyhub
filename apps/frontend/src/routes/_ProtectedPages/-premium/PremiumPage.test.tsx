@@ -1,6 +1,6 @@
 import { StrictMode } from "react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { screen, waitFor } from "@testing-library/react"
+import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -52,6 +52,8 @@ const ACTIVE = { ...ACTIVE_BASE, cardLast4: "4242" }
 
 const PAID = {
   id: "pay1",
+  number: "HH-2030-0000A1",
+  cardLast4: "4242",
   type: "INITIAL",
   status: "SUCCEEDED",
   amount: 9900,
@@ -61,6 +63,10 @@ const PAID = {
   createdAt: "2030-01-15T12:00:00.000Z",
   event: null,
 }
+
+// The page shows the last three and asks for no more.
+const payments = (...items: unknown[]) =>
+  json(200, { items: items.slice(0, 3), total: items.length, years: items.length ? [2030] : [] })
 
 type Routes = Record<string, () => Response>
 
@@ -106,7 +112,7 @@ describe("PremiumPage", () => {
     const user = userEvent.setup()
     const sent = server({
       "GET subscription": () => json(200, NONE),
-      "GET subscription/payments": () => json(200, []),
+      "GET subscription/payments": () => payments(),
       "POST subscription/checkout": () => json(201, { redirectUrl: "http://gateway.test/pay" }),
     })
     await renderPage()
@@ -138,7 +144,7 @@ describe("PremiumPage", () => {
     server({
       "GET subscription": () =>
         json(200, { ...NONE, status: "EXPIRED", currentPeriodEnd: "2026-01-26T12:00:00.000Z" }),
-      "GET subscription/payments": () => json(200, [PAID]),
+      "GET subscription/payments": () => payments(PAID),
     })
     await renderPage()
 
@@ -150,7 +156,7 @@ describe("PremiumPage", () => {
     const user = userEvent.setup()
     server({
       "GET subscription": () => json(200, NONE),
-      "GET subscription/payments": () => json(200, []),
+      "GET subscription/payments": () => payments(),
       "POST subscription/checkout": () => json(500, {}),
     })
     await renderPage()
@@ -166,7 +172,7 @@ describe("PremiumPage", () => {
   it("puts the subscription of a member above what premium can do", async () => {
     server({
       "GET subscription": () => json(200, ACTIVE),
-      "GET subscription/payments": () => json(200, [PAID]),
+      "GET subscription/payments": () => payments(PAID),
     })
     await renderPage()
 
@@ -187,7 +193,7 @@ describe("PremiumPage", () => {
     const user = userEvent.setup()
     const sent = server({
       "GET subscription": () => json(200, ACTIVE),
-      "GET subscription/payments": () => json(200, [PAID]),
+      "GET subscription/payments": () => payments(PAID),
       "POST subscription/cancel": () => json(200, { ...ACTIVE, cancelAtPeriodEnd: true }),
     })
     await renderPage()
@@ -196,7 +202,13 @@ describe("PremiumPage", () => {
     expect(screen.getByText("Platí do 15. února 2030")).toBeInTheDocument()
     expect(screen.getByText("Využití v měsíci")).toBeInTheDocument()
     expect(screen.queryByText("Co premium odemyká")).not.toBeInTheDocument()
-    expect(await screen.findByText("Zaplaceno")).toBeInTheDocument()
+    // What comes next, then what was paid; a paid payment needs no badge.
+    expect(screen.getByText("Další platba 15. února 2030")).toBeInTheDocument()
+    expect(screen.getByText(/^99\sKč z karty končící 4242$/)).toBeInTheDocument()
+    expect(
+      await screen.findByRole("button", { name: /Předplatné na měsíc.*karta •••• 4242/ }),
+    ).toBeInTheDocument()
+    expect(screen.queryByText("Zaplaceno")).not.toBeInTheDocument()
     await user.click(screen.getByRole("button", { name: "Zrušit předplatné" }))
     // The sheet's own button; the open sheet hides the one that opened it.
     const confirm = (await screen.findAllByRole("button", { name: "Zrušit předplatné" })).at(-1)
@@ -214,7 +226,7 @@ describe("PremiumPage", () => {
     const user = userEvent.setup()
     const sent = server({
       "GET subscription": () => json(200, { ...ACTIVE, cancelAtPeriodEnd: true }),
-      "GET subscription/payments": () => json(200, [PAID]),
+      "GET subscription/payments": () => payments(PAID),
       "POST subscription/resume": () => json(200, ACTIVE),
     })
     await renderPage()
@@ -232,7 +244,7 @@ describe("PremiumPage", () => {
   it("says premium runs out after a failed renewal, and offers to buy again", async () => {
     server({
       "GET subscription": () => json(200, { ...ACTIVE, status: "EXPIRED" }),
-      "GET subscription/payments": () => json(200, []),
+      "GET subscription/payments": () => payments(),
     })
     await renderPage()
 
@@ -246,7 +258,7 @@ describe("PremiumPage", () => {
     const onCheckoutHandled = vi.fn()
     const sent = server({
       "GET subscription": () => json(200, ACTIVE),
-      "GET subscription/payments": () => json(200, [PAID]),
+      "GET subscription/payments": () => payments(PAID),
       "POST subscription/checkout/complete": () =>
         json(200, { outcome: "SUCCEEDED", purpose: "SUBSCRIPTION", subscription: ACTIVE }),
     })
@@ -266,7 +278,7 @@ describe("PremiumPage", () => {
   it("says a payment for premium paid already is refunded", async () => {
     server({
       "GET subscription": () => json(200, ACTIVE),
-      "GET subscription/payments": () => json(200, [PAID]),
+      "GET subscription/payments": () => payments(PAID),
       "POST subscription/checkout/complete": () =>
         json(200, { outcome: "REFUNDED", purpose: "SUBSCRIPTION", subscription: ACTIVE }),
     })
@@ -278,7 +290,7 @@ describe("PremiumPage", () => {
   it("reports a declined payment", async () => {
     server({
       "GET subscription": () => json(200, NONE),
-      "GET subscription/payments": () => json(200, []),
+      "GET subscription/payments": () => payments(),
       "POST subscription/checkout/complete": () =>
         json(200, { outcome: "FAILED", purpose: "SUBSCRIPTION", subscription: NONE }),
     })
@@ -309,7 +321,7 @@ describe("PremiumPage", () => {
     const onCheckoutHandled = vi.fn()
     server({
       "GET subscription": () => json(200, NONE),
-      "GET subscription/payments": () => json(200, []),
+      "GET subscription/payments": () => payments(),
       "POST subscription/checkout/complete": () =>
         json(200, { outcome: "CANCELLED", purpose: "SUBSCRIPTION", subscription: NONE }),
     })
@@ -324,12 +336,12 @@ describe("PremiumPage", () => {
     const user = userEvent.setup()
     const sent = server({
       "GET subscription": () => json(200, ACTIVE),
-      "GET subscription/payments": () => json(200, [PAID]),
+      "GET subscription/payments": () => payments(PAID),
       "POST subscription/card": () => json(201, { redirectUrl: "http://gateway.test/verify" }),
     })
     await renderPage()
 
-    expect(await screen.findByText("Platíte kartou končící 4242.")).toBeInTheDocument()
+    expect(await screen.findByText(/z karty končící 4242$/)).toBeInTheDocument()
     await user.click(screen.getByRole("button", { name: "Změnit kartu" }))
 
     await waitFor(() => expect(goTo).toHaveBeenCalledWith("http://gateway.test/verify"))
@@ -341,7 +353,7 @@ describe("PremiumPage", () => {
   it("lets a cancelled subscription change its card too", async () => {
     server({
       "GET subscription": () => json(200, { ...ACTIVE, cancelAtPeriodEnd: true }),
-      "GET subscription/payments": () => json(200, [PAID]),
+      "GET subscription/payments": () => payments(PAID),
     })
     await renderPage()
 
@@ -351,7 +363,7 @@ describe("PremiumPage", () => {
   it("reports a changed card", async () => {
     server({
       "GET subscription": () => json(200, { ...ACTIVE, cardLast4: "0341" }),
-      "GET subscription/payments": () => json(200, [PAID]),
+      "GET subscription/payments": () => payments(PAID),
       "POST subscription/checkout/complete": () =>
         json(200, {
           outcome: "SUCCEEDED",
@@ -371,7 +383,7 @@ describe("PremiumPage", () => {
   it("reports a card that could not be verified", async () => {
     server({
       "GET subscription": () => json(200, ACTIVE),
-      "GET subscription/payments": () => json(200, [PAID]),
+      "GET subscription/payments": () => payments(PAID),
       "POST subscription/checkout/complete": () =>
         json(200, { outcome: "FAILED", purpose: "CARD_CHANGE", subscription: ACTIVE }),
     })
@@ -382,50 +394,59 @@ describe("PremiumPage", () => {
     ).toBeInTheDocument()
   })
 
-  it("lists a topping over the monthly limit among the payments, linked to its event", async () => {
+  it("opens the detail of a topping, linked to its event", async () => {
+    const user = userEvent.setup()
     server({
       "GET subscription": () => json(200, ACTIVE),
       "GET subscription/payments": () =>
-        json(200, [
-          {
-            ...PAID,
-            id: "pay2",
-            type: "EVENT_TOPPING",
-            amount: 2900,
-            periodStart: null,
-            periodEnd: null,
-            event: { id: "e1", title: "Čtvrteční florbal" },
-          },
-        ]),
+        payments({
+          ...PAID,
+          id: "pay2",
+          type: "EVENT_TOPPING",
+          amount: 2900,
+          periodStart: null,
+          periodEnd: null,
+          event: { id: "e1", title: "Čtvrteční florbal", startAt: END },
+        }),
     })
     await renderPage()
 
-    expect(
-      await screen.findByRole("link", { name: "Topování akce Čtvrteční florbal" }),
-    ).toHaveAttribute("href", "/events/e1")
-    expect(screen.getByText("29 Kč")).toBeInTheDocument()
+    await user.click(
+      await screen.findByRole("button", { name: /Topování akce Čtvrteční florbal.*29\sKč/ }),
+    )
+
+    const sheet = await screen.findByRole("dialog", { name: "Topování akce Čtvrteční florbal" })
+    expect(within(sheet).getByRole("link", { name: "Čtvrteční florbal" })).toHaveAttribute(
+      "href",
+      "/events/e1",
+    )
   })
 
-  it("lists a promotion over the monthly limit among the payments, linked to its event", async () => {
+  it("leads to the whole history only when there is more than it shows", async () => {
     server({
       "GET subscription": () => json(200, ACTIVE),
       "GET subscription/payments": () =>
-        json(200, [
-          {
-            ...PAID,
-            id: "pay3",
-            type: "EVENT_PROMOTION",
-            amount: 2900,
-            periodStart: null,
-            periodEnd: null,
-            event: { id: "e2", title: "Nohejbal na Ladronce" },
-          },
-        ]),
+        payments(...["a", "b", "c", "d"].map((id) => ({ ...PAID, id }))),
     })
     await renderPage()
 
-    expect(
-      await screen.findByRole("link", { name: "Propagace akce Nohejbal na Ladronce" }),
-    ).toHaveAttribute("href", "/events/e2")
+    expect(await screen.findByRole("link", { name: "Zobrazit celou historii" })).toHaveAttribute(
+      "href",
+      "/profile/settings/payments",
+    )
+    expect(screen.getAllByRole("button", { name: /Předplatné na měsíc/ })).toHaveLength(3)
+  })
+
+  it("says nothing of a next payment once the subscription is cancelled", async () => {
+    server({
+      "GET subscription": () => json(200, { ...ACTIVE, cancelAtPeriodEnd: true }),
+      "GET subscription/payments": () => payments(PAID),
+    })
+    await renderPage()
+
+    expect(await screen.findByRole("button", { name: /Předplatné na měsíc/ })).toBeInTheDocument()
+    expect(screen.queryByText(/^Další platba/)).not.toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: "Zobrazit celou historii" })).not.toBeInTheDocument()
+    expect(screen.getByText("Platíte kartou končící 4242.")).toBeInTheDocument()
   })
 })

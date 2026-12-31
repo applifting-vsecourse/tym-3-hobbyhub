@@ -3,13 +3,14 @@ import { useTranslation } from "react-i18next"
 
 import { PremiumCard } from "@/components/hobbyhub/premium/page/PremiumCard"
 
-import { PaymentHistory } from "@/features/premium/components/membership/PaymentHistory"
 import { BuyButton } from "@/features/premium/components/membership/PremiumSubscription/BuyButton"
 import { CancelAction } from "@/features/premium/components/membership/PremiumSubscription/CancelAction"
 import { CardOnFile } from "@/features/premium/components/membership/PremiumSubscription/CardOnFile"
+import { NextPayment } from "@/features/premium/components/membership/PremiumSubscription/NextPayment"
 import { PageColumn } from "@/features/premium/components/membership/PremiumSubscription/PageColumn"
 import type { PremiumSubscriptionProps } from "@/features/premium/components/membership/PremiumSubscription/premiumSubscriptionProps"
 import { ResumeButton } from "@/features/premium/components/membership/PremiumSubscription/ResumeButton"
+import { RecentPayments } from "@/features/premium/components/payments/RecentPayments"
 import { PremiumTour } from "@/features/premium/components/tour/PremiumTour"
 
 export type MembershipState = "active" | "cancelled" | "renewalFailed"
@@ -46,7 +47,8 @@ export function Membership({
     ) : (
       <>
         {state === "cancelled" ? <ResumeButton /> : <CancelAction end={end} />}
-        <CardOnFile last4={cardLast4} />
+        {/* The next payment already names the card. */}
+        <CardOnFile last4={state === "active" ? null : cardLast4} />
       </>
     )
 
@@ -88,12 +90,20 @@ export function Membership({
         </h2>
         <div className="grid gap-8 lg:grid-cols-2 lg:items-start lg:gap-12">
           <div className="flex flex-col items-start gap-4">
-            <p className="typo-body text-foreground">
-              {t(`premium.${state}.description`, { date: end, price })}
-            </p>
+            {state === "active" ? (
+              <NextPayment
+                date={end}
+                price={price}
+                cardLast4={cardLast4}
+              />
+            ) : (
+              <p className="typo-body text-foreground">
+                {t(`premium.${state}.description`, { date: end, price })}
+              </p>
+            )}
             {management}
           </div>
-          <PaymentHistory />
+          <RecentPayments />
         </div>
       </section>
       <PremiumTour

@@ -73,10 +73,12 @@ export type Payment = {
   periodEnd: Date | null;
   createdAt: Date;
   decidedAt: Date | null;
+  // ADR-0058: the card that paid; null when it is not known.
+  cardLast4: string | null;
   // ADR-0038: the event an EVENT_TOPPING (or an EVENT_PROMOTION)
   // paid for; null otherwise, or
   // once the event is gone.
-  event: { id: string; title: string } | null;
+  event: { id: string; title: string; startAt: Date } | null;
 };
 
 /** The single source of truth: premium runs to the end of the paid period. */

@@ -102,7 +102,8 @@ describe('MockPaymentGateway', () => {
       expect(result).toMatchObject({
         outcome: 'FAILED',
         paymentMethodId: null,
-        cardLast4: null,
+        // Which card it was, for the history of payments.
+        cardLast4: card.slice(-4),
       });
     },
   );

@@ -226,6 +226,7 @@ export class EventToppingsService {
       decision: {
         outcome: result.outcome,
         gatewayPaymentId: result.gatewayPaymentId,
+        cardLast4: result.cardLast4,
       },
       now,
     });
