@@ -54,6 +54,7 @@ import { Route as ProtectedPagesEventsEventIdParticipantsRouteImport } from './r
 import { Route as ProtectedPagesEventsEventIdRatingsRouteImport } from './routes/_ProtectedPages/events/$eventId/ratings'
 import { Route as ProtectedPagesGroupsGroupIdEditRouteImport } from './routes/_ProtectedPages/groups/$groupId/edit'
 import { Route as ProtectedPagesGroupsGroupIdMembersRouteImport } from './routes/_ProtectedPages/groups/$groupId/members'
+import { Route as ProtectedPagesProfileSettingsPaymentsRouteImport } from './routes/_ProtectedPages/profile/settings_.payments'
 import { Route as AdminAdminPagesEventsIndexRouteImport } from './routes/admin/_AdminPages/events/index'
 import { Route as AdminAdminPagesEventsEventIdRouteImport } from './routes/admin/_AdminPages/events/$eventId'
 import { Route as AdminAdminPagesGroupsIndexRouteImport } from './routes/admin/_AdminPages/groups/index'
@@ -300,6 +301,12 @@ const ProtectedPagesGroupsGroupIdMembersRoute =
     path: '/groups/$groupId/members',
     getParentRoute: () => ProtectedPagesRoute,
   } as any)
+const ProtectedPagesProfileSettingsPaymentsRoute =
+  ProtectedPagesProfileSettingsPaymentsRouteImport.update({
+    id: '/profile/settings_/payments',
+    path: '/profile/settings/payments',
+    getParentRoute: () => ProtectedPagesRoute,
+  } as any)
 const AdminAdminPagesEventsIndexRoute =
   AdminAdminPagesEventsIndexRouteImport.update({
     id: '/events/',
@@ -394,6 +401,7 @@ export interface FileRoutesByFullPath {
   '/events/$eventId/ratings': typeof ProtectedPagesEventsEventIdRatingsRoute
   '/groups/$groupId/edit': typeof ProtectedPagesGroupsGroupIdEditRoute
   '/groups/$groupId/members': typeof ProtectedPagesGroupsGroupIdMembersRoute
+  '/profile/settings/payments': typeof ProtectedPagesProfileSettingsPaymentsRoute
   '/admin/events/$eventId': typeof AdminAdminPagesEventsEventIdRoute
   '/admin/groups/$groupId': typeof AdminAdminPagesGroupsGroupIdRoute
   '/admin/reports/$reportId': typeof AdminAdminPagesReportsReportIdRoute
@@ -447,6 +455,7 @@ export interface FileRoutesByTo {
   '/events/$eventId/ratings': typeof ProtectedPagesEventsEventIdRatingsRoute
   '/groups/$groupId/edit': typeof ProtectedPagesGroupsGroupIdEditRoute
   '/groups/$groupId/members': typeof ProtectedPagesGroupsGroupIdMembersRoute
+  '/profile/settings/payments': typeof ProtectedPagesProfileSettingsPaymentsRoute
   '/admin/events/$eventId': typeof AdminAdminPagesEventsEventIdRoute
   '/admin/groups/$groupId': typeof AdminAdminPagesGroupsGroupIdRoute
   '/admin/reports/$reportId': typeof AdminAdminPagesReportsReportIdRoute
@@ -503,6 +512,7 @@ export interface FileRoutesById {
   '/_ProtectedPages/events/$eventId/ratings': typeof ProtectedPagesEventsEventIdRatingsRoute
   '/_ProtectedPages/groups/$groupId/edit': typeof ProtectedPagesGroupsGroupIdEditRoute
   '/_ProtectedPages/groups/$groupId/members': typeof ProtectedPagesGroupsGroupIdMembersRoute
+  '/_ProtectedPages/profile/settings_/payments': typeof ProtectedPagesProfileSettingsPaymentsRoute
   '/admin/_AdminPages/events/$eventId': typeof AdminAdminPagesEventsEventIdRoute
   '/admin/_AdminPages/groups/$groupId': typeof AdminAdminPagesGroupsGroupIdRoute
   '/admin/_AdminPages/reports/$reportId': typeof AdminAdminPagesReportsReportIdRoute
@@ -559,6 +569,7 @@ export interface FileRouteTypes {
     | '/events/$eventId/ratings'
     | '/groups/$groupId/edit'
     | '/groups/$groupId/members'
+    | '/profile/settings/payments'
     | '/admin/events/$eventId'
     | '/admin/groups/$groupId'
     | '/admin/reports/$reportId'
@@ -612,6 +623,7 @@ export interface FileRouteTypes {
     | '/events/$eventId/ratings'
     | '/groups/$groupId/edit'
     | '/groups/$groupId/members'
+    | '/profile/settings/payments'
     | '/admin/events/$eventId'
     | '/admin/groups/$groupId'
     | '/admin/reports/$reportId'
@@ -667,6 +679,7 @@ export interface FileRouteTypes {
     | '/_ProtectedPages/events/$eventId/ratings'
     | '/_ProtectedPages/groups/$groupId/edit'
     | '/_ProtectedPages/groups/$groupId/members'
+    | '/_ProtectedPages/profile/settings_/payments'
     | '/admin/_AdminPages/events/$eventId'
     | '/admin/_AdminPages/groups/$groupId'
     | '/admin/_AdminPages/reports/$reportId'
@@ -1021,6 +1034,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedPagesGroupsGroupIdMembersRouteImport
       parentRoute: typeof ProtectedPagesRoute
     }
+    '/_ProtectedPages/profile/settings_/payments': {
+      id: '/_ProtectedPages/profile/settings_/payments'
+      path: '/profile/settings/payments'
+      fullPath: '/profile/settings/payments'
+      preLoaderRoute: typeof ProtectedPagesProfileSettingsPaymentsRouteImport
+      parentRoute: typeof ProtectedPagesRoute
+    }
     '/admin/_AdminPages/events/': {
       id: '/admin/_AdminPages/events/'
       path: '/events'
@@ -1099,6 +1119,7 @@ interface ProtectedPagesRouteChildren {
   ProtectedPagesEventsEventIdRatingsRoute: typeof ProtectedPagesEventsEventIdRatingsRoute
   ProtectedPagesGroupsGroupIdEditRoute: typeof ProtectedPagesGroupsGroupIdEditRoute
   ProtectedPagesGroupsGroupIdMembersRoute: typeof ProtectedPagesGroupsGroupIdMembersRoute
+  ProtectedPagesProfileSettingsPaymentsRoute: typeof ProtectedPagesProfileSettingsPaymentsRoute
 }
 
 const ProtectedPagesRouteChildren: ProtectedPagesRouteChildren = {
@@ -1123,6 +1144,8 @@ const ProtectedPagesRouteChildren: ProtectedPagesRouteChildren = {
   ProtectedPagesGroupsGroupIdEditRoute: ProtectedPagesGroupsGroupIdEditRoute,
   ProtectedPagesGroupsGroupIdMembersRoute:
     ProtectedPagesGroupsGroupIdMembersRoute,
+  ProtectedPagesProfileSettingsPaymentsRoute:
+    ProtectedPagesProfileSettingsPaymentsRoute,
 }
 
 const ProtectedPagesRouteWithChildren = ProtectedPagesRoute._addFileChildren(

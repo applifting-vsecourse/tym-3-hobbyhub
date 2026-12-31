@@ -403,7 +403,11 @@ describe('EventPromotionsService', () => {
         expect.objectContaining({
           paymentId: 'pay1',
           userId: 'organizer',
-          decision: { outcome: 'SUCCEEDED', gatewayPaymentId: 'gw1' },
+          decision: {
+            outcome: 'SUCCEEDED',
+            gatewayPaymentId: 'gw1',
+            cardLast4: null,
+          },
           audience: expect.objectContaining({ eventId: 'e1' }),
           period,
         }),

@@ -31,22 +31,45 @@ export type Subscription = z.infer<typeof subscriptionSchema>
 
 export const paymentSchema = z.object({
   id: z.string(),
+  // What to say when asking about the payment: "HH-2026-7K3F9Q".
+  number: z.string(),
   // ADR-0038: EVENT_TOPPING is one topping over the monthly limit.
   // ADR-0043: EVENT_PROMOTION is one promotion over the monthly limit.
   type: z.enum(["INITIAL", "RENEWAL", "EVENT_TOPPING", "EVENT_PROMOTION"]),
-  status: z.enum(["PENDING", "SUCCEEDED", "FAILED", "CANCELLED"]),
+  // REFUND_PENDING: the money is on its way back.
+  status: z.enum(["SUCCEEDED", "FAILED", "REFUND_PENDING", "REFUNDED"]),
   amount: z.number().int(),
   currency: z.string(),
   periodStart: z.coerce.date().nullable(),
   periodEnd: z.coerce.date().nullable(),
-  createdAt: z.coerce.date(),
-  // The event a topping paid for; null otherwise, or once it is gone.
-  event: z.object({ id: z.string(), title: z.string() }).nullable(),
+  // When the gateway decided it; the person left for the gateway a while before.
+  decidedAt: z.coerce.date(),
+  // The card that paid or was refused; null when nobody wrote it down.
+  cardLast4: z.string().nullable(),
+  // The event a topping or a promotion paid for; null otherwise, or once it is gone.
+  event: z.object({ id: z.string(), title: z.string(), startAt: z.coerce.date() }).nullable(),
 })
 
 export type Payment = z.infer<typeof paymentSchema>
 
-export const paymentsSchema = z.array(paymentSchema)
+export const paymentPageSchema = z.object({
+  items: z.array(paymentSchema),
+  // All that match the filter.
+  total: z.number().int(),
+  // The years the user paid in, the latest first, whatever the filter.
+  years: z.array(z.number().int()),
+})
+
+/** What a payment was for; small, as it stands in the address. */
+export const PAYMENT_KINDS = ["subscription", "topping", "promotion"] as const
+
+/** The filter of the history. A nonsense in the address filters nothing. */
+export const paymentFilterSchema = z.object({
+  kind: z.enum(PAYMENT_KINDS).optional().catch(undefined),
+  year: z.number().int().min(2026).max(2100).optional().catch(undefined),
+})
+
+export type PaymentFilter = z.infer<typeof paymentFilterSchema>
 
 export const checkoutSchema = z.object({ redirectUrl: z.string() })
 

@@ -421,6 +421,7 @@ describeDb('event promotions in the database', () => {
         decision: {
           outcome,
           gatewayPaymentId: outcome === 'SUCCEEDED' ? `gw-${random()}` : null,
+          cardLast4: '4242',
         },
         audience: audienceOf(eventId, userId),
         period,

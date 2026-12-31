@@ -6,7 +6,6 @@ import {
   cardChangeViolations,
   checkoutViolations,
   hasPremiumAt,
-  Payment,
   PaymentType,
   periodPaidAt,
   PREMIUM_CURRENCY,
@@ -125,10 +124,6 @@ export class SubscriptionsService {
   ): Promise<SubscriptionView> {
     await this.repository.saveIntroSeen(user.id, intro);
     return this.getMine(user, now);
-  }
-
-  listMyPayments(user: Identity): Promise<Payment[]> {
-    return this.repository.listPayments(user.id);
   }
 
   /** Starts a payment; the user finishes it on the gateway's page. */

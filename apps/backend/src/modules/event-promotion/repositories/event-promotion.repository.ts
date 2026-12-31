@@ -316,6 +316,7 @@ export class EventPromotionRepository {
     decision: {
       outcome: 'SUCCEEDED' | 'FAILED' | 'CANCELLED';
       gatewayPaymentId: string | null;
+      cardLast4: string | null;
     };
     // Null when the event is gone or the organizer has no paid month.
     audience: PromotionAudience | null;
@@ -343,6 +344,7 @@ export class EventPromotionRepository {
           data: {
             status,
             gatewayPaymentId: decision.gatewayPaymentId,
+            cardLast4: decision.cardLast4,
             decidedAt: now,
           },
         });

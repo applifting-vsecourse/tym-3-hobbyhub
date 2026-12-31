@@ -8,10 +8,10 @@ import { PageTab } from "@/components/hobbyhub/navigation/PageTab"
 import { PageTabs } from "@/components/hobbyhub/navigation/PageTabs"
 import { ScrollToTopButton } from "@/components/hobbyhub/navigation/ScrollToTopButton"
 import { ViewToggle, type EventsView } from "@/components/hobbyhub/navigation/ViewToggle"
+import { PremiumCard } from "@/components/hobbyhub/premium/page/PremiumCard"
 import { PremiumAvatar } from "@/components/hobbyhub/premium/PremiumAvatar"
 import { PremiumMedal } from "@/components/hobbyhub/premium/PremiumBadge"
 import { PremiumButton } from "@/components/hobbyhub/premium/PremiumButton"
-import { PremiumCard } from "@/components/hobbyhub/premium/PremiumCard"
 import { PremiumCareBand } from "@/components/hobbyhub/premium/PremiumCareBand"
 import { PromotedMark } from "@/components/hobbyhub/premium/PromotedMark"
 import { PersonAvatar } from "@/components/hobbyhub/profile/PersonAvatar"
@@ -47,6 +47,7 @@ import { FilterExample } from "@/features/design-system/components/ControlSectio
 import { PhotoPickerExample } from "@/features/design-system/components/ControlSections/PhotoPickerExample"
 import { PopularActivitiesExample } from "@/features/design-system/components/ControlSections/PopularActivitiesExample"
 import { PremiumExtrasExample } from "@/features/design-system/components/ControlSections/PremiumExtrasExample"
+import { PremiumPageExample } from "@/features/design-system/components/ControlSections/PremiumPageExample"
 import { PremiumRemindersExample } from "@/features/design-system/components/ControlSections/PremiumRemindersExample"
 import { ProfilePicturePickerExample } from "@/features/design-system/components/ControlSections/ProfilePicturePickerExample"
 import { UnsavedChangesExample } from "@/features/design-system/components/ControlSections/UnsavedChangesExample"
@@ -114,7 +115,7 @@ export function ControlSections() {
           <PremiumButton size="sm">Najít parťáka</PremiumButton>
           <PremiumButton disabled>Topovat akci</PremiumButton>
         </Example>
-        <Example label="Členská karta (PremiumCard): zlatá hlavička stránky Premium, pro člena i bez premia">
+        <Example label="Členská karta (PremiumCard): zlatá hlavička stránky Premium pro člena">
           <div className="w-full max-w-md">
             <PremiumCard
               title="HobbyHub Premium"
@@ -195,6 +196,7 @@ export function ControlSections() {
             />
           </p>
         </Example>
+        <PremiumPageExample />
         <PremiumExtrasExample />
         <PremiumRemindersExample />
         <Example label="Zpět nahoru (ScrollToTopButton): do lišty, která zůstává vidět při posouvání dlouhé stránky; na začátek stránky, nebo s targetId k sekci, které lišta patří">

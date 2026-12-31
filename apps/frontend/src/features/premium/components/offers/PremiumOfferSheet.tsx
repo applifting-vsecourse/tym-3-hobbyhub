@@ -16,6 +16,7 @@ import {
   rememberPremiumReturn,
   type PremiumOfferFeature,
 } from "@/features/premium/lib/premiumReturn"
+import { BENEFIT_OF_FEATURE, tourAnchor } from "@/features/premium/lib/premiumTour"
 
 type PremiumOfferSheetProps = {
   isOpen: boolean
@@ -58,7 +59,8 @@ type PremiumOfferSheetProps = {
  * clicked. One sheet for every feature: only the header and the facts change.
  * "Předplatit" goes straight to the payment and remembers this page, so the
  * user comes back here after paying, to the feature they wanted; the page of
- * premium opens in a new window, so this one stays as it is.
+ * premium opens in a new window, at the benefit the offer is about, so this one
+ * stays as it is.
  */
 export function PremiumOfferSheet({
   isOpen,
@@ -151,6 +153,7 @@ export function PremiumOfferSheet({
             >
               <Link
                 to={ROUTES.premium}
+                hash={tourAnchor(BENEFIT_OF_FEATURE[feature])}
                 target="_blank"
                 rel="noopener noreferrer"
               >

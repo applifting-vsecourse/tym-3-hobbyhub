@@ -24,12 +24,12 @@ export function EventPromotionUsage({ userId }: { userId: string }) {
       aria-labelledby={headingId}
       className="flex flex-col gap-3"
     >
-      <h2
+      <h3
         id={headingId}
-        className="typo-h3 text-foreground"
+        className="typo-title text-foreground"
       >
         {t("eventPromotion.usage.title")}
-      </h2>
+      </h3>
       {query.isPending ? (
         <Loader
           variant="dice"
