@@ -2967,11 +2967,8 @@
       "title": "Hraješ pravidelně? Najdi si skupinu"
     },
     "hero": {
-      "host": "Nebo něco uspořádej sám →",
       "photoAlt": "Plážový volejbal v parku při západu slunce",
-      "seeDay": "Podívat se na {{day}}",
-      "text": "Ať už hledáš spoluhráče pro sport, deskovky, nebo chceš zorganizovat svojí akci.",
-      "textShort": "Ať už hledáš spoluhráče pro sport, deskovky, nebo chceš zorganizovat svojí akci.",
+      "text": "Ať už hledáš spoluhráče pro sport, deskovky, nebo chceš zorganizovat svoji akci.",
       "title": "Co děláš"
     },
     "host": {
@@ -3011,10 +3008,32 @@
       "radius": "Do {{radiusKm}} km od domova",
       "title": "Ve tvém okolí"
     },
+    "organizer": {
+      "confirm": {
+        "text": "Žádosti vidíš hned. Stačí jedno klepnutí.",
+        "title": "Potvrď, kdo se hlásí"
+      },
+      "field": {
+        "label": "Hřiště se sedmi hráči a jedním volným místem",
+        "note": "Dnes 20:00 · Strahov · chybí 1 hráč",
+        "seat": "Volné místo"
+      },
+      "intro": "Pořádáš a chybí ti lidi do počtu? Stačí tři kroky.",
+      "play": {
+        "text": "Když někdo vypadne, místo se uvolní dalším zájemcům.",
+        "title": "Hrajte v plném počtu"
+      },
+      "post": {
+        "text": "Řekni kdy, kde a kolik lidí ti chybí.",
+        "title": "Vypiš akci"
+      },
+      "title": "Doplň hráče na svou akci"
+    },
     "rowError": "Tuhle řadu se nepodařilo načíst.",
     "search": {
       "label": "Hledat akce",
-      "placeholder": "Název, místo nebo aktivita"
+      "placeholder": "Název, místo nebo aktivita",
+      "submit": "Hledat"
     },
     "seoDescription": "Najdi akci s volným místem kousek od tebe: fotbal, deskovky, výlety a další. Přidej se, zahraj si a najdi partu.",
     "seoTitle": "Najdi a vytvářej akce",

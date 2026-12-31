@@ -46,6 +46,8 @@
   --color-photo-foreground: var(--photo-foreground);
   --color-photo-ink: var(--photo-ink);
   --color-photo-accent: var(--photo-accent);
+  --color-photo-action: var(--photo-action);
+  --color-photo-action-foreground: var(--photo-action-foreground);
 
   --color-signal: var(--signal);
   --color-signal-foreground: var(--signal-foreground);
@@ -246,6 +248,8 @@
   --photo-foreground: #ffffff;
   --photo-ink: #15121c;
   --photo-accent: #a78bfa;
+  --photo-action: #6d28d9;
+  --photo-action-foreground: #ffffff;
 
   --signal: #1f1a29;
   --signal-foreground: #ffffff;
@@ -308,6 +312,8 @@
   --photo-foreground: #ffffff;
   --photo-ink: #15121c;
   --photo-accent: #a78bfa;
+  --photo-action: #6d28d9;
+  --photo-action-foreground: #ffffff;
 
   --signal: #f3f0f8;
   --signal-foreground: #15121c;
@@ -433,11 +439,11 @@
   font-family: var(--font-heading);
   /* Follows the window below 390 px, so the longest day still fits. */
   font-size: min(4.25rem, 17.4vw);
-  line-height: 0.9;
+  line-height: 0.95;
   font-weight: 600;
   letter-spacing: -0.04em;
   @variant md {
-    font-size: clamp(3.75rem, 10.4vw, 9.75rem);
+    font-size: clamp(3.5rem, 9.4vw, 8.5rem);
   }
 }
 @utility typo-section {
@@ -551,36 +557,27 @@
 }
 
 /*
- * What lies over a darkened photo: the page's colours turn white there, so the
- * buttons and links of the header work on it as they are. Menus open outside of
- * it (in a portal) and keep the theme.
- */
-@utility on-photo {
-  --foreground: var(--photo-foreground);
-  --muted-foreground: var(--photo-foreground);
-  --accent: rgb(255 255 255 / 0.16);
-  --accent-foreground: var(--photo-foreground);
-  --input: rgb(255 255 255 / 0.7);
-  --ring: var(--photo-foreground);
-  --premium: var(--gold-bright);
-  --premium-foreground: var(--gold-bright-ink);
-  color: var(--photo-foreground);
-}
-
-/*
- * A white field lying on the photo (the search in the header). The photo looks
- * the same in both themes, so the field does too; inside `on-photo` it also has
- * to take the text back from white.
+ * White paper lying on the photo: the bar of the header and the search under
+ * the title. The photo looks the same in both themes, so the paper does too:
+ * what stands on it takes the light theme's ink and violet whatever the theme.
+ * Menus open outside of it (in a portal) and keep the theme.
  */
 @utility photo-paper {
   color-scheme: light;
+  /* Rings that cut a shape out of the surface under it (the premium avatar) take this one. */
+  --background: var(--photo-foreground);
   --card: var(--photo-foreground);
   --foreground: var(--photo-ink);
+  --muted: color-mix(in srgb, var(--photo-ink) 8%, var(--photo-foreground));
   --muted-foreground: color-mix(in srgb, var(--photo-ink) 70%, var(--photo-foreground));
   --accent: color-mix(in srgb, var(--photo-ink) 8%, transparent);
   --accent-foreground: var(--photo-ink);
+  --primary: var(--photo-action);
+  --primary-foreground: var(--photo-action-foreground);
   --border: transparent;
-  --ring: var(--photo-accent);
+  --ring: var(--photo-action);
+  --premium: var(--gold-deep);
+  --premium-foreground: var(--gold-deep-ink);
 }
 
 /*

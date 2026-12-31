@@ -2927,11 +2927,8 @@
       "title": "Play regularly? Find a group"
     },
     "hero": {
-      "host": "Or host something yourself →",
       "photoAlt": "Beach volleyball in a park at sunset",
-      "seeDay": "See what's on {{day}}",
       "text": "Whether you're looking for people to play sports or board games with, or want to organize an event of your own.",
-      "textShort": "Whether you're looking for people to play sports or board games with, or want to organize an event of your own.",
       "title": "Plans for"
     },
     "host": {
@@ -2970,10 +2967,32 @@
       "radius": "Within {{radiusKm}} km of home",
       "title": "Near you"
     },
+    "organizer": {
+      "confirm": {
+        "text": "You see requests right away. One tap is enough.",
+        "title": "Confirm who's joining"
+      },
+      "field": {
+        "label": "A playing field with seven players and one free spot",
+        "note": "Today 8 pm · Strahov · 1 spot left",
+        "seat": "Free spot"
+      },
+      "intro": "Hosting and short of players? It takes three steps.",
+      "play": {
+        "text": "When someone drops out, the spot opens up for the next people interested.",
+        "title": "Play with a full team"
+      },
+      "post": {
+        "text": "Say when, where and how many people you're missing.",
+        "title": "Post an event"
+      },
+      "title": "Fill the spots at your event"
+    },
     "rowError": "This row could not be loaded.",
     "search": {
       "label": "Search events",
-      "placeholder": "Name, place or activity"
+      "placeholder": "Name, place or activity",
+      "submit": "Search"
     },
     "seoDescription": "Find an event with a free spot near you: football, board games, trips and more. Join, play and find your crew.",
     "seoTitle": "Find and create events",

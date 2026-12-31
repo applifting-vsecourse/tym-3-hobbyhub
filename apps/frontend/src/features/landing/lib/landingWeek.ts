@@ -1,8 +1,5 @@
 import type { LandingDay } from "@/features/landing/api/landingSchemas"
 
-/** Where the hero's button leads. */
-export const WEEK_ID = "tyden"
-
 const WEEKDAYS = [
   "sunday",
   "monday",

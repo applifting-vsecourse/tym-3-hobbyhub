@@ -8,7 +8,7 @@ type HeaderNavProps = {
   active: NavSection | null
   /** A visitor gets the public places only. */
   isSignedIn: boolean
-  /** `lg` on the photo of the landing page. */
+  /** `lg` on the white bar of the landing page's header. */
   size?: "md" | "lg"
 }
 

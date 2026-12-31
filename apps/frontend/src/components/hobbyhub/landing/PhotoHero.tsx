@@ -2,22 +2,23 @@ import type { ReactNode } from "react"
 
 type PhotoHeroProps = {
   photo: { src: string; alt: string }
-  /** The small line above the title. */
-  kicker: ReactNode
   /** What the `h1` says. */
   title: ReactNode
-  /** The text and the ways on, beside the title on a wide screen and under it otherwise. */
-  children: ReactNode
+  /** The sentence under the title. */
+  text: string
+  /** The search under it (`HeroSearch` in its form). */
+  search: ReactNode
 }
 
 /**
  * The opening of the landing page: one photo over the whole width, darkened so
- * the white text on it reads, the same in both themes. The page's header lies
- * over its top (`AppShell` with `isHeaderOnPhoto`), so nothing starts there.
+ * the white text in its middle reads, the same in both themes. The page's
+ * header lies over its top (`AppShell` with `isHeaderOnPhoto`), so the column
+ * starts under it.
  */
-export function PhotoHero({ photo, kicker, title, children }: PhotoHeroProps) {
+export function PhotoHero({ photo, title, text, search }: PhotoHeroProps) {
   return (
-    <section className="relative flex min-h-150 flex-col justify-end overflow-hidden bg-photo-ink text-photo-foreground md:min-h-205">
+    <section className="relative flex min-h-150 flex-col overflow-hidden bg-photo-ink text-photo-foreground md:min-h-205">
       <img
         src={photo.src}
         alt={photo.alt}
@@ -25,22 +26,12 @@ export function PhotoHero({ photo, kicker, title, children }: PhotoHeroProps) {
       />
       <div
         aria-hidden
-        className="absolute inset-0 bg-photo-ink/45 md:bg-photo-ink/42"
+        className="absolute inset-0 bg-photo-ink/58"
       />
-      <div className="relative mx-auto flex w-full max-w-page flex-col gap-4 px-page pt-36 pb-7 md:flex-row md:flex-wrap md:items-end md:gap-12 md:pt-40 md:pb-16">
-        <div className="flex min-w-0 flex-col gap-4 md:flex-[2_1_32.5rem] md:gap-6">
-          <p className="flex items-center gap-2 typo-label md:gap-2.5 md:typo-label-lg">
-            <span
-              aria-hidden
-              className="size-2 shrink-0 rounded-full bg-photo-accent"
-            />
-            {kicker}
-          </p>
-          <h1 className="typo-poster">{title}</h1>
-        </div>
-        <div className="flex min-w-0 flex-col gap-4 md:flex-[1_1_20rem] md:items-start md:gap-6 md:pb-3">
-          {children}
-        </div>
+      <div className="relative mx-auto flex w-full max-w-column-5xl flex-1 flex-col items-center justify-center gap-5 px-page pt-28 pb-12 text-center md:gap-7 md:pt-37 md:pb-20">
+        <h1 className="typo-poster">{title}</h1>
+        <p className="max-w-[32em] typo-lead">{text}</p>
+        <div className="w-full max-w-170 md:pt-2">{search}</div>
       </div>
     </section>
   )

@@ -1,6 +1,8 @@
+import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
 import { todayRange } from "@/components/hobbyhub/filters/filterDateRanges"
+import { ForOrganizers } from "@/components/hobbyhub/landing/ForOrganizers"
 import { GroupsInvitation } from "@/components/hobbyhub/landing/GroupsInvitation"
 import { HowItWorks } from "@/components/hobbyhub/landing/HowItWorks"
 import { LandingLayout } from "@/components/hobbyhub/landing/LandingLayout"
@@ -13,7 +15,6 @@ import { LoadError } from "@/features/landing/components/LoadError"
 import { NearbyEvents } from "@/features/landing/components/NearbyEvents"
 import { TopEvents } from "@/features/landing/components/TopEvents"
 import { useWeekSelection } from "@/features/landing/hooks/useWeekSelection"
-import { WEEK_ID } from "@/features/landing/lib/landingWeek"
 
 type LandingContentProps = {
   /** Undefined while it loads, or when it failed with `error`. */
@@ -21,6 +22,8 @@ type LandingContentProps = {
   error: Error | null
   onRetry: () => void
   onCityChange: (city: string) => void
+  /** The event search under the title; a slot, since it leads into another feature. */
+  search: ReactNode
   /** Injectable so "today" is stable in tests. */
   now?: Date
 }
@@ -31,6 +34,7 @@ export function LandingContent({
   error,
   onRetry,
   onCityChange,
+  search,
   now = new Date(),
 }: LandingContentProps) {
   const { t } = useTranslation()
@@ -45,10 +49,10 @@ export function LandingContent({
           days={days}
           selected={selected}
           today={today}
+          search={search}
         />
       }
       week={{
-        id: WEEK_ID,
         label: t("landing.week.label"),
         content: selected ? (
           <LandingWeek
@@ -91,6 +95,7 @@ export function LandingContent({
         />
       ) : null}
       <GroupsInvitation />
+      <ForOrganizers />
     </LandingLayout>
   )
 }
