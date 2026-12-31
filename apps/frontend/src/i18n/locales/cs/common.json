@@ -3814,12 +3814,15 @@
         "composition": "Neuvidíte, kolik na akci jde mužů a žen a jaký je medián věku.",
         "cover": "Zlatá obálka {{name}} a odznak u fotky se schovají.",
         "events": "Novou akci vypíšete, až jich budete mít míň než tři.",
+        "groups": "Další skupinu nezaložíte, dokud jednu vlastníte.",
         "headStart": "O volném místě se dozvíte až spolu s ostatními.",
         "partners": "„Chci hrát spolu“ dáte nejvýš třikrát denně.",
+        "privateEvents": "Novou soukromou akci už nevypíšete.",
         "promotions": "Vlastní akce už nepůjde propagovat ani topovat.",
         "repeat": "Povedenou akci už nezopakujete jedním kliknutím.",
         "statistics": "Statistiky vašich akcí se zamknou.",
-        "title": "Co {{day}} skončí"
+        "title": "Co {{day}} skončí",
+        "watching": "Volné místo budete moct hlídat jen u jedné akce."
       },
       "failed": "Předplatné se nepodařilo zrušit. Zkuste to prosím znovu.",
       "keep": "Nechat si Premium",

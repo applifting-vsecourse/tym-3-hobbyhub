@@ -3750,12 +3750,15 @@
         "composition": "You will not see how many men and women are going or their median age.",
         "cover": "The gold cover {{name}} and the badge on your picture will hide.",
         "events": "You can host a new event once you have fewer than three.",
+        "groups": "You will not start another group while you own one.",
         "headStart": "You will hear about a free seat together with the others.",
         "partners": "You can say you want to play together at most three times a day.",
+        "privateEvents": "You will not host a new private event.",
         "promotions": "You will not be able to promote or top your events.",
         "repeat": "You will not repeat a good event with one click any more.",
         "statistics": "The statistics of your events will lock.",
-        "title": "What ends on {{day}}"
+        "title": "What ends on {{day}}",
+        "watching": "You will be able to watch only one event for a free seat."
       },
       "failed": "The subscription could not be cancelled. Please try again.",
       "keep": "Keep Premium",

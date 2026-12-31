@@ -1,15 +1,18 @@
 import { useId } from "react"
 import {
   Ban,
+  BellRing,
   CalendarCheck,
   ChartColumn,
   Check,
   CopyPlus,
   HeartHandshake,
   Image,
+  Lock,
   Megaphone,
   Timer,
   Users,
+  UsersRound,
 } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
@@ -25,7 +28,7 @@ type CancelConsequencesProps = {
 
 /**
  * What ends with premium and what stays. Everything that ends is there, tried
- * or not, and never how much the member used it: whoever used little would only
+ * or not: whatever the server refuses without premium has a line here, and never how much the member used it: whoever used little would only
  * read a reason to leave (ADR-0057).
  */
 export function CancelConsequences({ day, facts }: CancelConsequencesProps) {
@@ -35,6 +38,7 @@ export function CancelConsequences({ day, facts }: CancelConsequencesProps) {
 
   const ends = [
     { icon: Timer, text: t("premium.cancelSheet.ends.headStart") },
+    { icon: BellRing, text: t("premium.cancelSheet.ends.watching") },
     { icon: Users, text: t("premium.cancelSheet.ends.composition") },
     {
       icon: Image,
@@ -45,6 +49,8 @@ export function CancelConsequences({ day, facts }: CancelConsequencesProps) {
     { icon: ChartColumn, text: t("premium.cancelSheet.ends.statistics") },
     { icon: Megaphone, text: t("premium.cancelSheet.ends.promotions") },
     { icon: CalendarCheck, text: t("premium.cancelSheet.ends.events") },
+    { icon: Lock, text: t("premium.cancelSheet.ends.privateEvents") },
+    { icon: UsersRound, text: t("premium.cancelSheet.ends.groups") },
     { icon: CopyPlus, text: t("premium.cancelSheet.ends.repeat") },
     { icon: HeartHandshake, text: t("premium.cancelSheet.ends.partners") },
     { icon: Ban, text: t("premium.cancelSheet.ends.ads") },

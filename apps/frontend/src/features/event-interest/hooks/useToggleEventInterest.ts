@@ -46,6 +46,8 @@ export function useToggleEventInterest(eventId: string, userId: string) {
       Promise.all([
         queryClient.invalidateQueries({ queryKey }),
         queryClient.invalidateQueries({ queryKey: myEventsKeys.interestedAll() }),
+        // Taking the event off the list ends its watching too.
+        queryClient.invalidateQueries({ queryKey: myEventsKeys.freeLimitsAll() }),
       ]),
   })
 }

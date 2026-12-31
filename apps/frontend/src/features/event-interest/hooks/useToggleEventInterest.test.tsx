@@ -3,6 +3,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { act, renderHook, waitFor } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
 
+import { myEventsKeys } from "@/lib/my-events-keys"
+
 import { eventInterestKeys } from "@/features/event-interest/api/eventInterestKeys"
 import type { EventInterestState } from "@/features/event-interest/api/eventInterestSchemas"
 import { useToggleEventInterest } from "@/features/event-interest/hooks/useToggleEventInterest"
@@ -78,6 +80,25 @@ describe("useToggleEventInterest", () => {
     await waitFor(() => expect(result.current.isError).toBe(true))
     expect(queryClient.getQueryData<EventInterestState>(key)?.isSaved).toBe(false)
     expect(toast.error).toHaveBeenCalledWith("Akci se nepodařilo uložit. Zkuste to prosím znovu.")
+  })
+
+  // Taken off the list, the event is not watched either, and the sentence in
+  // Moje akce counts the watched ones.
+  it("has the count of watched events read again", async () => {
+    removeEventInterest.mockResolvedValue(undefined)
+    const { queryClient, result } = setup({
+      isSaved: true,
+      violations: [],
+      isWatching: true,
+      watchViolations: [],
+      headStartUntil: null,
+    })
+    const limits = myEventsKeys.freeLimits("u1")
+    queryClient.setQueryData(limits, { watching: { count: 2, freeLimit: 1 } })
+
+    act(() => result.current.mutate(false))
+
+    await waitFor(() => expect(queryClient.getQueryState(limits)?.isInvalidated).toBe(true))
   })
 
   it("removes when tapped in the saved state", async () => {

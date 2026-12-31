@@ -71,7 +71,7 @@ import { EventParticipantInfo } from "./-detail/EventParticipantInfo"
 import { EventPremiumTeaser } from "./-detail/EventPremiumTeaser"
 import { EventStatisticsSection } from "./-detail/EventStatisticsSection"
 import { FreeSpotWatchPanel } from "./-detail/FreeSpotWatchPanel"
-import { announceHeadStartSeat } from "./-detail/headStartSeat"
+import { announceHeadStartSeat, mayHeadStartRun } from "./-detail/headStartSeat"
 import { joinLabelKey, joinsAsSubstitute } from "./-detail/joinLabel"
 import { OwnSeatPanel } from "./-detail/OwnSeatPanel"
 import { RepeatEventSection } from "./-detail/RepeatEventSection"
@@ -377,7 +377,9 @@ function EventDetailPage() {
               />
             }
             // One reminder of premium at a time: the head start speaks first.
-            compositionIntro={headStartUntil ? undefined : <PremiumIntro intro="COMPOSITION" />}
+            compositionIntro={
+              mayHeadStartRun(interestQuery) ? undefined : <PremiumIntro intro="COMPOSITION" />
+            }
             gearAd={gearOffer ? <GearAd {...gearOffer} /> : undefined}
             organizerActions={
               organizerActions.isShown && user ? (

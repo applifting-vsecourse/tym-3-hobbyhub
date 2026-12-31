@@ -72,7 +72,7 @@ const PAID = {
 const payments = (...items: unknown[]) =>
   json(200, { items: items.slice(0, 3), total: items.length, years: items.length ? [2030] : [] })
 
-type Routes = Record<string, () => Response>
+type Routes = Record<string, () => Response | Promise<Response>>
 
 // Answers by "METHOD path"; records what was sent.
 const server = (routes: Routes) => {
@@ -233,7 +233,7 @@ describe("PremiumPage", () => {
     const user = userEvent.setup()
     const sent = server({
       "GET subscription": () => json(200, ACTIVE),
-      "GET subscription/payments": () => json(200, [PAID]),
+      "GET subscription/payments": () => payments(PAID),
     })
     await renderPage({
       cancelFacts: { goldCover: "Koruna", hasUnusedAllowance: true, hasRunningTopping: false },
@@ -242,7 +242,15 @@ describe("PremiumPage", () => {
 
     const dialog = await screen.findByRole("dialog", { name: "Zrušit předplatné?" })
     const ends = within(dialog).getByRole("region", { name: "Co 15. února skončí" })
-    expect(within(ends).getAllByRole("listitem")).toHaveLength(9)
+    // Everything the server refuses without premium, limits included.
+    expect(within(ends).getAllByRole("listitem")).toHaveLength(12)
+    for (const line of [
+      "Volné místo budete moct hlídat jen u jedné akce.",
+      "Novou soukromou akci už nevypíšete.",
+      "Další skupinu nezaložíte, dokud jednu vlastníte.",
+    ]) {
+      expect(within(ends).getByText(line)).toBeInTheDocument()
+    }
     expect(
       within(ends).getByText("Zlatá obálka Koruna a odznak u fotky se schovají."),
     ).toBeInTheDocument()
@@ -264,11 +272,39 @@ describe("PremiumPage", () => {
     expect(sent.some(({ method }) => method === "POST")).toBe(false)
   })
 
+  it("does not pretend premium is kept once the cancellation is on its way", async () => {
+    const user = userEvent.setup()
+    let answer: (response: Response) => void = () => undefined
+    server({
+      "GET subscription": () => json(200, ACTIVE),
+      "GET subscription/payments": () => payments(PAID),
+      "POST subscription/cancel": () =>
+        new Promise<Response>((resolve) => {
+          answer = resolve
+        }),
+    })
+    await renderPage()
+    await user.click(await screen.findByRole("button", { name: "Zrušit předplatné" }))
+    const dialog = await screen.findByRole("dialog", { name: "Zrušit předplatné?" })
+    await user.click(within(dialog).getByRole("button", { name: "Zrušit předplatné" }))
+
+    await waitFor(() =>
+      expect(within(dialog).getByRole("button", { name: "Nechat si Premium" })).toBeDisabled(),
+    )
+    // Closed another way, and the cancellation fails meanwhile.
+    await user.keyboard("{Escape}")
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
+    answer(json(500, {}))
+
+    await user.click(screen.getByRole("button", { name: "Zrušit předplatné" }))
+    expect(await screen.findByText(/^Předplatné se nepodařilo zrušit/)).toBeInTheDocument()
+  })
+
   it("leaves out what is not known of the member", async () => {
     const user = userEvent.setup()
     server({
       "GET subscription": () => json(200, ACTIVE),
-      "GET subscription/payments": () => json(200, [PAID]),
+      "GET subscription/payments": () => payments(PAID),
     })
     await renderPage()
     await user.click(await screen.findByRole("button", { name: "Zrušit předplatné" }))

@@ -37,7 +37,9 @@ export function CancelAction({ end, endsAt, facts = NO_CANCEL_FACTS }: CancelAct
   const cancel = useCancelSubscription()
   const changeOpen = (isNowOpen: boolean) => {
     setIsOpen(isNowOpen)
-    if (!isNowOpen) cancel.reset()
+    // A cancellation on its way goes on without the window; if it fails, the
+    // window says so when it opens again.
+    if (!isNowOpen && !cancel.isPending) cancel.reset()
   }
 
   return (
@@ -68,6 +70,8 @@ export function CancelAction({ end, endsAt, facts = NO_CANCEL_FACTS }: CancelAct
           <Button
             type="button"
             variant="outline"
+            // Too late to keep it once the cancellation is on its way.
+            disabled={cancel.isPending}
             onClick={() => changeOpen(false)}
           >
             {t("premium.cancelSheet.keep")}
