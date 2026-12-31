@@ -112,9 +112,8 @@ describe("PremiumPage", () => {
     await renderPage()
 
     // The promise, then what premium unlocks.
-    expect(
-      await screen.findByRole("heading", { level: 1, name: "Víc her, míň shánění" }),
-    ).toBeInTheDocument()
+    expect(await screen.findByText("Více hraní, méně shánění")).toBeInTheDocument()
+    expect(screen.getByRole("heading", { level: 1, name: "HobbyHub Premium" })).toBeInTheDocument()
     expect(screen.getByRole("heading", { name: "Když hledáte, kde si zahrát" })).toBeInTheDocument()
     expect(screen.getByRole("heading", { name: "Když akce pořádáte" })).toBeInTheDocument()
     expect(screen.queryByText("Využití v měsíci")).not.toBeInTheDocument()

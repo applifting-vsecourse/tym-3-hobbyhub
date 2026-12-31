@@ -352,6 +352,18 @@
   font-weight: 600;
   letter-spacing: -0.02em;
 }
+/* The name on the gold of the premium page, one word a line. Nowhere else. */
+@utility typo-brand {
+  font-family: var(--font-heading);
+  font-size: 3.625rem;
+  line-height: 0.95;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  @variant lg {
+    font-size: 5.75rem;
+    line-height: 0.92;
+  }
+}
 @utility typo-h1 {
   font-family: var(--font-heading);
   font-size: 2rem;

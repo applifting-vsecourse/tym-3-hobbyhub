@@ -12,6 +12,12 @@ const TYPE_STYLES = [
     sample: "Rozpis a soupiska",
   },
   {
+    name: "Brand",
+    className: "typo-brand",
+    spec: "Outfit SemiBold, 58 → 92, −3,5 %, jen úvod Premium",
+    sample: "Premium",
+  },
+  {
     name: "H1",
     className: "typo-h1",
     spec: "Outfit SemiBold, 32/38, −1,5 %",

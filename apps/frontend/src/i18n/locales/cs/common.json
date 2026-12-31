@@ -4028,8 +4028,8 @@
         "without": "Bez Premium se to dozvíte až spolu s ostatními."
       },
       "hero": {
-        "text": "O volném místě se dozvíte dřív než ostatní a na vlastní akci pozvete lidi z okolí.",
-        "title": "Víc her, míň shánění"
+        "claim": "Více hraní, méně shánění",
+        "text": "O volném místě se dozvíte dřív než ostatní a na vlastní akci pozvete lidi z okolí."
       },
       "look": {
         "link": "Vybrat obálku",
@@ -4092,7 +4092,7 @@
         },
         "headStart": {
           "lead": "15 minut náskok",
-          "member": "Místo se uvolnilo a vy to víte",
+          "member": "Místo se uvolnilo a dali jsme vám vědět",
           "others": "Dozví se to ostatní"
         },
         "partner": {

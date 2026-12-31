@@ -3,7 +3,7 @@ import { Timer } from "lucide-react"
 type Moment = {
   /** "18:30" */
   time: string
-  /** What happens then: "Místo se uvolnilo a vy to víte". */
+  /** What happens then: "Místo se uvolnilo a dali jsme vám vědět". */
   text: string
 }
 

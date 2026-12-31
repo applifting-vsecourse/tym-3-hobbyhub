@@ -44,8 +44,8 @@ export function PremiumOffer({ name, image, price, endedOn, outcome }: PremiumOf
             label={t("premium.back")}
           />
         }
-        label={t("premium.title")}
-        title={t("premium.tour.hero.title")}
+        title={t("premium.title")}
+        claim={t("premium.tour.hero.claim")}
         text={t("premium.tour.hero.text")}
         action={
           <BuyButton

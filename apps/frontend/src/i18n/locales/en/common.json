@@ -3967,8 +3967,8 @@
         "without": "Without Premium you find out together with the others."
       },
       "hero": {
-        "text": "Hear about a free seat before the others and invite people nearby to your own event.",
-        "title": "More games, less chasing people"
+        "claim": "More playing, less chasing people",
+        "text": "Hear about a free seat before the others and invite people nearby to your own event."
       },
       "look": {
         "link": "Choose a cover",
@@ -4031,7 +4031,7 @@
         },
         "headStart": {
           "lead": "15 minutes ahead",
-          "member": "A seat is free and you know it",
+          "member": "A seat is free and we let you know",
           "others": "The others find out"
         },
         "partner": {

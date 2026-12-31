@@ -53,6 +53,15 @@ describe("PremiumTour", () => {
     )
   })
 
+  it("keeps the picture of the list to the order of the events", async () => {
+    await renderTour(false)
+
+    const toppings = document.getElementById(tourAnchor("toppings"))
+    if (!toppings) throw new Error("no toppings on the page")
+    expect(within(toppings).getByText(/^Nedělní volejbal/)).toBeInTheDocument()
+    expect(within(toppings).queryByText(/^chybí|minimum splněno/)).not.toBeInTheDocument()
+  })
+
   it("goes to the benefit the address names", async () => {
     const { router } = await renderTour(false)
     const benefit = document.getElementById("benefit-statistics")

@@ -58,7 +58,7 @@ export function PremiumCareBand({ title, note, facts, className }: PremiumCareBa
           {facts.map(({ figure, text, detail }) => (
             <li
               key={text}
-              className="flex items-baseline gap-3 sm:px-4 sm:first:pl-0 sm:last:pr-0"
+              className="flex items-center gap-3 sm:px-4 sm:first:pl-0 sm:last:pr-0"
             >
               <span className="typo-numeral text-foreground">{figure}</span>
               <span className="flex flex-col">
