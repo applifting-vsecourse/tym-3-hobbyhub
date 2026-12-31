@@ -2,6 +2,11 @@ import { z } from "zod"
 
 // ADR-0032: the signed-in user's own premium; nobody else sees it.
 
+// ADR-0057: the features that introduce themselves to a member once.
+export const premiumIntroSchema = z.enum(["COMPOSITION", "STATISTICS"])
+
+export type PremiumIntro = z.infer<typeof premiumIntroSchema>
+
 export const subscriptionSchema = z.object({
   // The single source of truth: the paid period has not ended.
   isPremium: z.boolean(),
@@ -18,6 +23,8 @@ export const subscriptionSchema = z.object({
   // ADR-0041: the user closed the offer of premium; it stays hidden
   // until then, on every device. Null: it may show.
   teaserHiddenUntil: z.coerce.date().nullable(),
+  // The introductions the user has closed.
+  seenIntros: z.array(premiumIntroSchema),
 })
 
 export type Subscription = z.infer<typeof subscriptionSchema>

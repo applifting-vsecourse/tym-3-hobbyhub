@@ -7,6 +7,7 @@ import {
   Payment,
   PaymentStatus,
   PaymentType,
+  PremiumIntro,
   Subscription,
 } from '@/modules/subscription/domain/subscription';
 import { Injectable } from '@nestjs/common';
@@ -408,6 +409,25 @@ export class SubscriptionRepository {
       update: { dismissedAt: at },
     });
   }
+
+  /** ADR-0057: the introductions of premium features the user has closed. */
+  async findSeenIntros(userId: string): Promise<PremiumIntro[]> {
+    const rows = await this.prisma.premiumIntroSeen.findMany({
+      where: { userId },
+      select: { intro: true },
+      orderBy: { intro: 'asc' },
+    });
+    return rows.map(({ intro }) => intro);
+  }
+
+  /** Closing it twice (two windows) keeps one row. */
+  async saveIntroSeen(userId: string, intro: PremiumIntro): Promise<void> {
+    await this.prisma.premiumIntroSeen.createMany({
+      data: [{ userId, intro }],
+      skipDuplicates: true,
+    });
+  }
+
   /**
    * Stops the renewals; the paid period still runs to its end. False when it
    * was not active, so this call ended nothing.

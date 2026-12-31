@@ -17,7 +17,7 @@ import { SubscriptionState } from "@/features/premium/components/membership/Prem
  * period whatever happens to the renewals. The gold card on top, then
  * what was used of it this month, or what it would unlock.
  */
-export function PremiumSubscription({ name, usage }: PremiumSubscriptionProps) {
+export function PremiumSubscription({ name, usage, cancelFacts }: PremiumSubscriptionProps) {
   const { t } = useTranslation()
   const query = useQuery(subscriptionQueryOptions())
 
@@ -59,6 +59,7 @@ export function PremiumSubscription({ name, usage }: PremiumSubscriptionProps) {
       subscription={query.data}
       name={name}
       usage={usage}
+      cancelFacts={cancelFacts}
     />
   )
 }

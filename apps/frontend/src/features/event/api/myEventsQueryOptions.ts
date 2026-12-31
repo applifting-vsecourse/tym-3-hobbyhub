@@ -1,4 +1,4 @@
-import { infiniteQueryOptions } from "@tanstack/react-query"
+import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query"
 
 import { api } from "@/lib/api-client"
 import { myEventsKeys } from "@/lib/my-events-keys"
@@ -6,6 +6,7 @@ import { myEventsKeys } from "@/lib/my-events-keys"
 import { type EventListFilters } from "@/features/event/api/eventKeys"
 import { filterSearchParams, NO_FILTERS } from "@/features/event/api/eventsQueryOptions"
 import {
+  freeLimitsSchema,
   hostedEventsPageSchema,
   interestedEventsPageSchema,
   myApplicationsPageSchema,
@@ -87,4 +88,12 @@ export const myInterestedEventsQueryOptions = (
       const next = lastPageParam + lastPage.items.length
       return next < lastPage.total && lastPage.items.length > 0 ? next : undefined
     },
+  })
+
+/** Counts what the limits do, whatever the filter of the lists says. */
+export const freeLimitsQueryOptions = (userId: string) =>
+  queryOptions({
+    queryKey: myEventsKeys.freeLimits(userId),
+    staleTime: MY_EVENTS_STALE_TIME,
+    queryFn: async () => freeLimitsSchema.parse(await api.get("my-events/free-limits").json()),
   })

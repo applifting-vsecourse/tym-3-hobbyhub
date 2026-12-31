@@ -24,6 +24,7 @@ export function SubscriptionState({
   subscription,
   name,
   usage,
+  cancelFacts,
 }: PremiumSubscriptionProps & { subscription: Subscription }) {
   const { t, i18n } = useTranslation()
   const price = formatMoney(
@@ -78,7 +79,15 @@ export function SubscriptionState({
           <BuyButton label={t("premium.renewalFailed.buy", { price })} />
         ) : (
           <>
-            {membership === "cancelled" ? <ResumeButton /> : <CancelAction end={end} />}
+            {membership === "cancelled" ? (
+              <ResumeButton />
+            ) : (
+              <CancelAction
+                end={end}
+                endsAt={subscription.currentPeriodEnd}
+                facts={cancelFacts}
+              />
+            )}
             <CardOnFile last4={subscription.cardLast4} />
           </>
         )}

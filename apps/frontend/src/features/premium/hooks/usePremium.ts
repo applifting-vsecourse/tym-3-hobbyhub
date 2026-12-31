@@ -8,6 +8,7 @@ import { premiumKeys } from "@/features/premium/api/premiumKeys"
 import {
   cancelSubscription,
   dismissPremiumTeaser,
+  markIntroSeen,
   resumeSubscription,
   startCardChange,
   startCheckout,
@@ -69,6 +70,15 @@ export function useDismissPremiumTeaser() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: dismissPremiumTeaser,
+    onSuccess: (subscription) => queryClient.setQueryData(premiumKeys.subscription(), subscription),
+  })
+}
+
+/** ADR-0057: closes the introduction of a feature for good, on every device. */
+export function useMarkIntroSeen() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: markIntroSeen,
     onSuccess: (subscription) => queryClient.setQueryData(premiumKeys.subscription(), subscription),
   })
 }

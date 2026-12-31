@@ -1,6 +1,8 @@
 import {
   PREMIUM_CURRENCY,
+  PREMIUM_INTROS,
   PREMIUM_MONTHLY_PRICE,
+  PremiumIntro,
 } from '@/modules/subscription/domain/subscription';
 import { SubscriptionView } from '@/modules/subscription/services/subscriptions.service';
 import { ApiProperty } from '@nestjs/swagger';
@@ -63,6 +65,14 @@ export class SubscriptionResponseDto {
   })
   teaserHiddenUntil!: Date | null;
 
+  @ApiProperty({
+    enum: PREMIUM_INTROS,
+    isArray: true,
+    description:
+      'The introductions of premium features the user has closed; the others may show once',
+  })
+  seenIntros!: PremiumIntro[];
+
   static fromDomain(view: SubscriptionView): SubscriptionResponseDto {
     const { subscription } = view;
     return {
@@ -74,6 +84,7 @@ export class SubscriptionResponseDto {
       cardLast4: subscription?.paymentMethodLast4 ?? null,
       price: { amount: PREMIUM_MONTHLY_PRICE, currency: PREMIUM_CURRENCY },
       teaserHiddenUntil: view.teaserHiddenUntil,
+      seenIntros: view.seenIntros,
     };
   }
 }

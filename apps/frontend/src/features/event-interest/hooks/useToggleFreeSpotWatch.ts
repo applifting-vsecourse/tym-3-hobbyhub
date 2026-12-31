@@ -128,6 +128,7 @@ export function useToggleFreeSpotWatch(
           queryClient.invalidateQueries({ queryKey: eventInterestKeys.state(id, userId) }),
         ),
         queryClient.invalidateQueries({ queryKey: myEventsKeys.interestedAll() }),
+        queryClient.invalidateQueries({ queryKey: myEventsKeys.freeLimitsAll() }),
       ]),
   })
 }

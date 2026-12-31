@@ -78,6 +78,7 @@ describe('SubscriptionsService', () => {
     repository.decideCardVerification.mockResolvedValue('CARD_SAVED');
     repository.setCancelAtPeriodEnd.mockResolvedValue(true);
     repository.findTeaserDismissal.mockResolvedValue(null);
+    repository.findSeenIntros.mockResolvedValue([]);
     const gateway = mock<PaymentGateway>();
     gateway.createCheckout.mockResolvedValue({
       checkoutId: 'cs1',
@@ -115,6 +116,7 @@ describe('SubscriptionsService', () => {
         isPremium: false,
         subscription: null,
         teaserHiddenUntil: null,
+        seenIntros: [],
       });
       await expect(
         setup(subscription({ currentPeriodEnd: NOW })).service.getMine(
@@ -144,6 +146,19 @@ describe('SubscriptionsService', () => {
       await expect(service.getMine(user, NOW)).resolves.toMatchObject({
         teaserHiddenUntil: null,
       });
+    });
+  });
+
+  // ADR-0057: an introduction shows once, on every device.
+  describe('markIntroSeen', () => {
+    it('remembers it for the signed-in user and says which are seen', async () => {
+      const { repository, service } = setup(subscription());
+      repository.findSeenIntros.mockResolvedValue(['STATISTICS']);
+
+      await expect(
+        service.markIntroSeen(user, 'STATISTICS', NOW),
+      ).resolves.toMatchObject({ isPremium: true, seenIntros: ['STATISTICS'] });
+      expect(repository.saveIntroSeen).toHaveBeenCalledWith('u1', 'STATISTICS');
     });
   });
 

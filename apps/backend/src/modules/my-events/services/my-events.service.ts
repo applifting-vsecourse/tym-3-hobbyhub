@@ -1,4 +1,5 @@
 import { interestedEventStateOf } from '@/modules/event-interest/domain/event-interest';
+import { FREE_WATCHED_EVENTS_LIMIT } from '@/modules/event-interest/domain/watch-limit';
 import { EventInterestsService } from '@/modules/event-interest/services/event-interests.service';
 import {
   EventFilter,
@@ -6,9 +7,11 @@ import {
   OrganizedEventFilter,
   Page,
 } from '@/modules/event/domain/event';
+import { FREE_EVENTS_LIMIT } from '@/modules/event/domain/event-limit';
 import { EventsService } from '@/modules/event/services/events.service';
 import {
   applicationStatusOf,
+  FreeLimitsUse,
   MyApplication,
   MyApplicationPage,
   MyHostedEventPage,
@@ -97,6 +100,22 @@ export class MyEventsService {
         participantsToRate: toRate.get(event.id) ?? 0,
       })),
       total,
+    };
+  }
+
+  // ADR-0057: how the person stands against the limits without premium. The
+  // numbers count what the limits do, not the rows of a filtered list.
+  async getFreeLimitsUse(
+    user: Identity,
+    now: Date = new Date(),
+  ): Promise<FreeLimitsUse> {
+    const [events, watching] = await Promise.all([
+      this.eventsService.countEventsOn(user, now),
+      this.interestsService.countWatched(user, now),
+    ]);
+    return {
+      events: { count: events, freeLimit: FREE_EVENTS_LIMIT },
+      watching: { count: watching, freeLimit: FREE_WATCHED_EVENTS_LIMIT },
     };
   }
 

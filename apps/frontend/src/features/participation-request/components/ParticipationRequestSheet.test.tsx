@@ -13,8 +13,9 @@ import {
   type RequestSheetStep,
 } from "@/features/participation-request/components/ParticipationRequestSheet"
 
-const { requestToJoin, withdrawRequest, toast } = vi.hoisted(() => ({
+const { requestToJoin, withdrawRequest, onSeatTaken, toast } = vi.hoisted(() => ({
   requestToJoin: vi.fn(),
+  onSeatTaken: vi.fn(),
   withdrawRequest: vi.fn(),
   toast: { success: vi.fn(), error: vi.fn() },
 }))
@@ -38,6 +39,7 @@ beforeAll(() => {
 beforeEach(() => {
   requestToJoin.mockReset()
   withdrawRequest.mockReset()
+  onSeatTaken.mockReset()
   toast.success.mockReset()
   toast.error.mockReset()
 })
@@ -94,6 +96,7 @@ function Page({
           setHasEventChanged(true)
           return Promise.resolve()
         }}
+        onSeatTaken={onSeatTaken}
         gearPrompt={<p>Reklama na výbavu</p>}
       />
     </>
@@ -304,6 +307,7 @@ describe("ParticipationRequestSheet", () => {
       await userEvent.click(await screen.findByRole("button", { name: "Obsadit místo" }))
 
       const joined = await screen.findByRole("dialog", { name: "Máš místo" })
+      expect(onSeatTaken).toHaveBeenCalledOnce()
       expect(within(joined).getByText("Schváleno")).toBeInTheDocument()
       expect(within(joined).getByText("Organizátor uvidí, že jdeš.")).toBeInTheDocument()
       expect(
@@ -366,6 +370,8 @@ describe("ParticipationRequestSheet", () => {
 
       const joined = await screen.findByRole("dialog", { name: "Jsi náhradník" })
       expect(within(joined).getByText("Náhradník")).toBeInTheDocument()
+      // A place in the line is no seat.
+      expect(onSeatTaken).not.toHaveBeenCalled()
     })
 
     it("asks the organizer of a manual event", async () => {

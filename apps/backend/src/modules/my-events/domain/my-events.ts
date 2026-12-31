@@ -98,3 +98,10 @@ export type MyInterestedEventPage = {
   items: MyInterestedEvent[];
   total: number;
 };
+
+// ADR-0057: what the person has that would count to the limits without
+// premium (ADR-0055), beside those limits. A member is over them without ever
+// meeting them; the overview says so. Only ever about the person asking.
+export type LimitUse = { count: number; freeLimit: number };
+
+export type FreeLimitsUse = { events: LimitUse; watching: LimitUse };

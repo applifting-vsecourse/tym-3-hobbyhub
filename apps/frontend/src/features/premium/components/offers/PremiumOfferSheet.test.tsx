@@ -30,6 +30,7 @@ const NONE = {
   cardLast4: null,
   price: { amount: 9900, currency: "CZK" },
   teaserHiddenUntil: null,
+  seenIntros: [],
 }
 
 const server = (checkout: () => Response) =>

@@ -99,6 +99,8 @@ type EventDetailProps = {
   premiumTeaser?: ReactNode
   /** The way to the composition of the participants, for whoever has it locked. */
   unlockCompositionAction?: ReactNode
+  /** Introduces the composition to a member who sees it for the first time. */
+  compositionIntro?: ReactNode
   /**
    * The ad for gear: under the roster where there is a right column, on a
    * narrower screen under the practical facts.
@@ -131,6 +133,7 @@ export function EventDetail({
   isPromotedBadgeShown = true,
   premiumTeaser,
   unlockCompositionAction,
+  compositionIntro,
   gearAd,
   now = new Date(),
 }: EventDetailProps) {
@@ -240,6 +243,7 @@ export function EventDetail({
           <EventStatsSection
             stats={event.stats}
             minParticipants={event.statsMinParticipants}
+            intro={compositionIntro}
           />
         ) : null}
         {/* Whoever could still join; once it is over, there is nothing to buy it for. */}

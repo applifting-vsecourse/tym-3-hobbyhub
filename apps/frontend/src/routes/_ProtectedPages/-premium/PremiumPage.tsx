@@ -11,6 +11,7 @@ import type { CheckoutOutcome as PaymentOutcome } from "@/features/premium/api/p
 import { CheckoutOutcome } from "@/features/premium/components/checkout/CheckoutOutcome"
 import { PaymentHistory } from "@/features/premium/components/membership/PaymentHistory"
 import { PremiumSubscription } from "@/features/premium/components/membership/PremiumSubscription"
+import type { CancelFacts } from "@/features/premium/components/membership/PremiumSubscription/cancelFacts"
 
 type PremiumPageProps = {
   /** The signed-in user's nickname, for the card. */
@@ -20,6 +21,8 @@ type PremiumPageProps = {
    * feature brings its own; shown only with premium.
    */
   usage?: ReactNode
+  /** What the window that cancels premium says about this member. */
+  cancelFacts?: CancelFacts
   /** The signed result the payment gateway sent the user back with. */
   checkoutResult?: string
   /**
@@ -36,7 +39,13 @@ type PremiumPageProps = {
  * then dropped from the address, so a reload does not send it again; what
  * came of it stays on the page.
  */
-export function PremiumPage({ name, usage, checkoutResult, onCheckoutHandled }: PremiumPageProps) {
+export function PremiumPage({
+  name,
+  usage,
+  cancelFacts,
+  checkoutResult,
+  onCheckoutHandled,
+}: PremiumPageProps) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   // The result the page opened with: dropping it from the address must not
@@ -79,6 +88,7 @@ export function PremiumPage({ name, usage, checkoutResult, onCheckoutHandled }: 
         <PremiumSubscription
           name={name}
           usage={usage}
+          cancelFacts={cancelFacts}
         />
         <PaymentHistory />
       </div>

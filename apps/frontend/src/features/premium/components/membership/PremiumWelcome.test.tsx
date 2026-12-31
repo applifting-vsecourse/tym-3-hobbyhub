@@ -15,6 +15,7 @@ const MEMBER = {
   cardLast4: "4242",
   price: { amount: 9900, currency: "CZK" },
   teaserHiddenUntil: null,
+  seenIntros: [],
 }
 
 beforeEach(() => {

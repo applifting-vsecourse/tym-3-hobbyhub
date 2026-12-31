@@ -1526,6 +1526,7 @@ model User {
   payments                Payment[]
   // ADR-0041: when the user last closed the offer of premium.
   premiumTeaserDismissal  PremiumTeaserDismissal?
+  premiumIntrosSeen       PremiumIntroSeen[]
   // ADR-0034: promotions this user paid for with premium, and the ones
   // that reached them.
   eventPromotions         EventPromotion[]          @relation("EventPromotionPromoter")
@@ -1623,6 +1624,25 @@ model PremiumTeaserDismissal {
   dismissedAt DateTime
 
   @@map("premium_teaser_dismissal")
+}
+
+// ADR-0057: the features of premium that introduce themselves to a member.
+enum PremiumIntro {
+  COMPOSITION
+  STATISTICS
+
+  @@map("premium_intro")
+}
+
+// ADR-0057: the introductions a member has already closed, so each shows once,
+// on every device. Only that it was seen; when does not matter to anyone.
+model PremiumIntroSeen {
+  user   User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+  intro  PremiumIntro
+
+  @@id([userId, intro])
+  @@map("premium_intro_seen")
 }
 
 // ADR-0032: one attempt to pay for a month of premium, or to verify a

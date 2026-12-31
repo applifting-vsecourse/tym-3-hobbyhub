@@ -23,6 +23,7 @@ import {
   CompleteCheckoutDto,
   CompleteCheckoutResponseDto,
 } from './dto/checkout.dto';
+import { IntroSeenDto } from './dto/intro-seen.dto';
 import { PaymentResponseDto } from './dto/payment.response.dto';
 import { SubscriptionResponseDto } from './dto/subscription.response.dto';
 import { subscriptionsValidationPipe } from './subscriptions-validation.pipe';
@@ -130,6 +131,23 @@ export class SubscriptionsController {
   ): Promise<SubscriptionResponseDto> {
     return SubscriptionResponseDto.fromDomain(
       await this.subscriptions.dismissTeaser(user),
+    );
+  }
+
+  @Post('intros/seen')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary:
+      'Close the introduction of a premium feature: it never shows again, on any device',
+  })
+  @ApiResponse({ status: 200, type: SubscriptionResponseDto })
+  @ApiResponse({ status: 400, description: 'Unknown introduction' })
+  async markIntroSeen(
+    @User() user: Identity,
+    @Body() body: IntroSeenDto,
+  ): Promise<SubscriptionResponseDto> {
+    return SubscriptionResponseDto.fromDomain(
+      await this.subscriptions.markIntroSeen(user, body.intro),
     );
   }
 

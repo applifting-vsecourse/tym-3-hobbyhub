@@ -11,6 +11,7 @@ import {
   periodPaidAt,
   PREMIUM_CURRENCY,
   PREMIUM_MONTHLY_PRICE,
+  PremiumIntro,
   resumeViolations,
   Subscription,
   SubscriptionViolation,
@@ -68,6 +69,8 @@ export type SubscriptionView = {
   subscription: Subscription | null;
   /** ADR-0041: the offer of premium stays hidden until then; null = may show. */
   teaserHiddenUntil: Date | null;
+  /** ADR-0057: the introductions the user has closed, never shown again. */
+  seenIntros: PremiumIntro[];
 };
 
 // ADR-0032: buying, cancelling and resuming premium. Payments go
@@ -89,14 +92,16 @@ export class SubscriptionsService {
     user: Identity,
     now: Date = new Date(),
   ): Promise<SubscriptionView> {
-    const [subscription, dismissedAt] = await Promise.all([
+    const [subscription, dismissedAt, seenIntros] = await Promise.all([
       this.repository.findSubscription(user.id),
       this.repository.findTeaserDismissal(user.id),
+      this.repository.findSeenIntros(user.id),
     ]);
     return {
       isPremium: hasPremiumAt(subscription, now),
       subscription,
       teaserHiddenUntil: teaserHiddenUntil(dismissedAt ?? null, now),
+      seenIntros,
     };
   }
 
@@ -109,6 +114,16 @@ export class SubscriptionsService {
     now: Date = new Date(),
   ): Promise<SubscriptionView> {
     await this.repository.saveTeaserDismissal(user.id, now);
+    return this.getMine(user, now);
+  }
+
+  /** ADR-0057: the user closed an introduction; it is gone on every device. */
+  async markIntroSeen(
+    user: Identity,
+    intro: PremiumIntro,
+    now: Date = new Date(),
+  ): Promise<SubscriptionView> {
+    await this.repository.saveIntroSeen(user.id, intro);
     return this.getMine(user, now);
   }
 

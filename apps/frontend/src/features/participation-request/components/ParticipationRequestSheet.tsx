@@ -49,6 +49,8 @@ type ParticipationRequestSheetProps = {
   onStepChange: (step: RequestSheetStep | null) => void
   /** Refreshes the page around the request once it is sent, refused or withdrawn. */
   onChange?: () => Promise<unknown>
+  /** The seat was taken at once: not a request, not a place among the substitutes. */
+  onSeatTaken?: () => void
   /** After the request was withdrawn or the seat given back. */
   onLeft?: () => void
   /** The ad for gear, shown once the request is sent or the seat taken. */
@@ -72,6 +74,7 @@ export function ParticipationRequestSheet({
   step,
   onStepChange,
   onChange,
+  onSeatTaken,
   onLeft,
   gearPrompt,
 }: ParticipationRequestSheetProps) {
@@ -103,7 +106,9 @@ export function ParticipationRequestSheet({
   // The server says which it was: approved means the seat is taken.
   const send = async (message: string | undefined) => {
     const request = await requestToJoin.mutateAsync({ eventId, message, invite })
-    onStepChange(request.status === "APPROVED" ? "joined" : "sent")
+    const isApproved = request.status === "APPROVED"
+    onStepChange(isApproved ? "joined" : "sent")
+    if (isApproved && !request.isSubstitute) onSeatTaken?.()
   }
 
   const { error } = requestToJoin

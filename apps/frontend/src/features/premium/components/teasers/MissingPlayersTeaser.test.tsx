@@ -16,6 +16,7 @@ const FREE = {
   cardLast4: null,
   price: { amount: 9900, currency: "CZK" },
   teaserHiddenUntil: null,
+  seenIntros: [],
 }
 
 const NOW = new Date(2026, 11, 29, 12, 0)
@@ -33,7 +34,11 @@ const server = () => {
       const path = new URL(request.url).pathname
       requests.push(`${request.method} ${path.replace(/^.*\/subscription/, "/subscription")}`)
       return Promise.resolve(
-        json(path.endsWith("/teaser/dismiss") ? { ...FREE, teaserHiddenUntil: IN_A_WEEK } : FREE),
+        json(
+          path.endsWith("/teaser/dismiss")
+            ? { ...FREE, teaserHiddenUntil: IN_A_WEEK, seenIntros: [] }
+            : FREE,
+        ),
       )
     }),
   )

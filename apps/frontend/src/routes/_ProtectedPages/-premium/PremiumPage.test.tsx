@@ -1,11 +1,13 @@
 import { StrictMode } from "react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { screen, waitFor } from "@testing-library/react"
+import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { goTo } from "@/lib/redirect"
 import { renderWithRouter } from "@/test/renderWithRouter"
+
+import type { CancelFacts } from "@/features/premium/components/membership/PremiumSubscription/cancelFacts"
 
 import { PremiumPage } from "./PremiumPage"
 
@@ -37,6 +39,7 @@ const NONE = {
   cardLast4: null,
   price: PRICE,
   teaserHiddenUntil: null,
+  seenIntros: [],
 }
 const ACTIVE_BASE = {
   isPremium: true,
@@ -47,6 +50,7 @@ const ACTIVE_BASE = {
   cardLast4: null,
   price: PRICE,
   teaserHiddenUntil: null,
+  seenIntros: [],
 }
 const ACTIVE = { ...ACTIVE_BASE, cardLast4: "4242" }
 
@@ -82,6 +86,7 @@ const server = (routes: Routes) => {
 const renderPage = (
   props: {
     checkoutResult?: string
+    cancelFacts?: CancelFacts
     onCheckoutHandled?: (outcome: string | null) => void
     isStrict?: boolean
   } = {},
@@ -93,6 +98,7 @@ const renderPage = (
       <PremiumPage
         name="CaffeinatedDuck"
         usage={<p>Využití v měsíci</p>}
+        cancelFacts={props.cancelFacts}
         checkoutResult={props.checkoutResult}
         onCheckoutHandled={props.onCheckoutHandled ?? (() => undefined)}
       />
@@ -154,6 +160,56 @@ describe("PremiumPage", () => {
         expect.objectContaining({ method: "POST", path: "subscription/cancel" }),
       ),
     )
+  })
+
+  // ADR-0057
+  it("says what ends and what stays before cancelling, and lets the member keep it", async () => {
+    const user = userEvent.setup()
+    const sent = server({
+      "GET subscription": () => json(200, ACTIVE),
+      "GET subscription/payments": () => json(200, [PAID]),
+    })
+    await renderPage({
+      cancelFacts: { goldCover: "Koruna", hasUnusedAllowance: true, hasRunningTopping: false },
+    })
+    await user.click(await screen.findByRole("button", { name: "Zrušit předplatné" }))
+
+    const dialog = await screen.findByRole("dialog", { name: "Zrušit předplatné?" })
+    const ends = within(dialog).getByRole("region", { name: "Co 15. února skončí" })
+    expect(within(ends).getAllByRole("listitem")).toHaveLength(9)
+    expect(
+      within(ends).getByText("Zlatá obálka Koruna a odznak u fotky se schovají."),
+    ).toBeInTheDocument()
+    const stays = within(dialog).getByRole("region", { name: "Co vám zůstane" })
+    expect(
+      within(stays).getByText("Nevyužité propagace a topování můžete použít do 15. února."),
+    ).toBeInTheDocument()
+    expect(within(stays).queryByText(/Topování, které už běží/)).not.toBeInTheDocument()
+
+    // Leaving is as easy to see as staying.
+    const [cancel, keep] = ["Zrušit předplatné", "Nechat si Premium"].map((name) =>
+      within(dialog).getByRole("button", { name }),
+    )
+    if (!cancel || !keep) throw new Error("two buttons expected")
+    expect(cancel.className).toBe(keep.className)
+    await user.click(keep)
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
+    expect(sent.some(({ method }) => method === "POST")).toBe(false)
+  })
+
+  it("leaves out what is not known of the member", async () => {
+    const user = userEvent.setup()
+    server({
+      "GET subscription": () => json(200, ACTIVE),
+      "GET subscription/payments": () => json(200, [PAID]),
+    })
+    await renderPage()
+    await user.click(await screen.findByRole("button", { name: "Zrušit předplatné" }))
+
+    const dialog = await screen.findByRole("dialog", { name: "Zrušit předplatné?" })
+    expect(within(dialog).getByText("Zlatý odznak u vaší fotky se schová.")).toBeInTheDocument()
+    expect(within(dialog).queryByText(/^Nevyužité propagace/)).not.toBeInTheDocument()
   })
 
   it("offers to take a cancellation back", async () => {

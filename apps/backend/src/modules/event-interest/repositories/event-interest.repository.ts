@@ -117,7 +117,9 @@ export class EventInterestRepository {
       JOIN "event_interest" i ON i."eventId" = e."id"
       WHERE ${allOf([
         Prisma.sql`i."userId" = ${userId} AND i."watchesFreeSpot"`,
-        Prisma.sql`e."id" NOT IN (${Prisma.join(exceptIds)})`,
+        ...(exceptIds.length > 0
+          ? [Prisma.sql`e."id" NOT IN (${Prisma.join(exceptIds)})`]
+          : []),
         Prisma.sql`e."status" = 'PUBLISHED' AND e."startAt" > ${now}`,
         Prisma.sql`NOT e."isHidden"`,
         visibleTo(userId),
@@ -126,6 +128,18 @@ export class EventInterestRepository {
           : []),
       ])}
       ORDER BY e."startAt", e."id"`;
+  }
+
+  // How many of them there are.
+  async countWatched(
+    userId: string,
+    options: { hiddenOrganizerIds: string[]; now: Date },
+  ): Promise<number> {
+    const watched = await this.listWatched(this.prisma, userId, {
+      ...options,
+      exceptIds: [],
+    });
+    return watched.length;
   }
 
   // The event stays on the list. Nothing to stop is no error.

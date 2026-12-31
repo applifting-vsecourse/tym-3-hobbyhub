@@ -34,6 +34,7 @@ const renderStatistics = () =>
       <EventStatistics
         eventId="e1"
         userId="u1"
+        intro={<p>Představení statistik</p>}
       />
     </QueryClientProvider>,
   )
@@ -45,6 +46,9 @@ describe("EventStatistics", () => {
 
     expect(await screen.findByText("zobrazení od 17. prosince")).toBeInTheDocument()
     expect(screen.getByText("Jen pro vás")).toBeInTheDocument()
+    // The member sees what they have it for.
+    expect(screen.getByText("Premium")).toBeInTheDocument()
+    expect(screen.getByText("Představení statistik")).toBeInTheDocument()
     expect(screen.getByText("138")).toBeInTheDocument()
     expect(screen.getByRole("list", { name: "Zobrazení po dnech" }).children).toHaveLength(3)
     expect(screen.getByText("18. prosince: 0 zobrazení")).toBeInTheDocument()
@@ -58,6 +62,7 @@ describe("EventStatistics", () => {
     renderStatistics()
 
     expect(await screen.findByText("Akci si zatím nikdo další neotevřel.")).toBeInTheDocument()
+    expect(screen.queryByText("Představení statistik")).not.toBeInTheDocument()
     expect(screen.queryByRole("list", { name: "Zobrazení po dnech" })).not.toBeInTheDocument()
   })
 

@@ -312,6 +312,10 @@ describeDb('EventInterestRepository', () => {
       await expect(
         watch(me, next, { limit: 1, hiddenOrganizerIds: [blocked] }),
       ).resolves.toBeNull();
+      // Six are watched, one of them counts.
+      await expect(
+        repository.countWatched(me, { hiddenOrganizerIds: [blocked], now }),
+      ).resolves.toBe(1);
     });
   });
 

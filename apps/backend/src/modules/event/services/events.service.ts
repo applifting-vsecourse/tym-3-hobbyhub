@@ -246,6 +246,12 @@ export class EventsService {
     return event;
   }
 
+  // ADR-0057: how many of the person's events count to the limit without
+  // premium, whether they have premium or not.
+  async countEventsOn(user: Identity, now: Date = new Date()): Promise<number> {
+    return this.eventRepository.countEventsOn(user.id, now);
+  }
+
   // ADR-0035: the invite link of a private event, for its organizers;
   // to anyone else the event does not exist. Null when the link is off.
   async getInviteToken(

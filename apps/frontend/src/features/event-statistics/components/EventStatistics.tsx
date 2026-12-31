@@ -1,8 +1,10 @@
+import type { ReactNode } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Eye } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import { Loader } from "@/components/hobbyhub/Loader"
+import { PremiumTag } from "@/components/hobbyhub/premium/reminders/PremiumTag"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -13,6 +15,8 @@ import { StatisticsFigures } from "@/features/event-statistics/components/EventS
 type EventStatisticsProps = {
   readonly eventId: string
   readonly userId: string
+  /** Introduces the numbers to a member who sees them for the first time. */
+  readonly intro?: ReactNode
 }
 
 /**
@@ -20,7 +24,7 @@ type EventStatisticsProps = {
  * by day, and how many people asked, got a seat and cancelled. For its main
  * organizer with premium only; the page renders it for nobody else.
  */
-export function EventStatistics({ eventId, userId }: EventStatisticsProps) {
+export function EventStatistics({ eventId, userId, intro }: EventStatisticsProps) {
   const { t } = useTranslation()
   const statistics = useQuery(eventStatisticsQueryOptions(eventId, userId))
 
@@ -36,10 +40,13 @@ export function EventStatistics({ eventId, userId }: EventStatisticsProps) {
         >
           {t("eventStatistics.title")}
         </h2>
-        <Badge variant="secondary">
-          <Eye aria-hidden />
-          {t("eventStatistics.onlyYou")}
-        </Badge>
+        <div className="flex flex-wrap items-center gap-2">
+          <PremiumTag />
+          <Badge variant="secondary">
+            <Eye aria-hidden />
+            {t("eventStatistics.onlyYou")}
+          </Badge>
+        </div>
       </div>
       {statistics.isPending ? (
         <div className="flex justify-center py-4">
@@ -62,7 +69,11 @@ export function EventStatistics({ eventId, userId }: EventStatisticsProps) {
           </AlertDescription>
         </Alert>
       ) : (
-        <StatisticsFigures statistics={statistics.data} />
+        <>
+          <StatisticsFigures statistics={statistics.data} />
+          {/* Nothing to introduce until somebody has opened the event. */}
+          {statistics.data.viewsSince === null ? null : intro}
+        </>
       )}
     </section>
   )
