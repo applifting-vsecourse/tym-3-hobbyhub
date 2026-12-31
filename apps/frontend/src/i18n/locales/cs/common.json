@@ -3814,7 +3814,7 @@
         "composition": "Neuvidíte, kolik na akci jde mužů a žen a jaký je medián věku.",
         "cover": "Zlatá obálka {{name}} a odznak u fotky se schovají.",
         "events": "Novou akci vypíšete, až jich budete mít míň než tři.",
-        "groups": "Další skupinu nezaložíte, dokud jednu vlastníte.",
+        "groups": "Další skupinu nezaložíte, pokud už jednu vlastníte.",
         "headStart": "O volném místě se dozvíte až spolu s ostatními.",
         "partners": "„Chci hrát spolu“ dáte nejvýš třikrát denně.",
         "privateEvents": "Novou soukromou akci už nevypíšete.",

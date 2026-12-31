@@ -247,7 +247,7 @@ describe("PremiumPage", () => {
     for (const line of [
       "Volné místo budete moct hlídat jen u jedné akce.",
       "Novou soukromou akci už nevypíšete.",
-      "Další skupinu nezaložíte, dokud jednu vlastníte.",
+      "Další skupinu nezaložíte, pokud už jednu vlastníte.",
     ]) {
       expect(within(ends).getByText(line)).toBeInTheDocument()
     }
