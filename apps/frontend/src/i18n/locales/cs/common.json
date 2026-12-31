@@ -2774,6 +2774,7 @@
     "premiumButton": {
       "hint": "(funkce Premium)"
     },
+    "premiumTag": "Premium",
     "privateMark": "Soukromá akce",
     "profileCover": {
       "auto": "Podle prvního sportu",
@@ -2895,7 +2896,13 @@
     "headStart": {
       "minutes": "{{count}} min",
       "text": "než dáme vědět ostatním",
-      "title": "Uvolnilo se místo a máte náskok"
+      "title": "Uvolnilo se místo a máte náskok",
+      "won": {
+        "text_few": "Ostatní by se o něm dozvěděli až za {{count}} minuty.",
+        "text_one": "Ostatní by se o něm dozvěděli až za {{count}} minutu.",
+        "text_other": "Ostatní by se o něm dozvěděli až za {{count}} minut.",
+        "title": "Místo je vaše"
+      }
     },
     "removeError": "Akci se nepodařilo odebrat ze seznamu. Zkuste to prosím znovu.",
     "removed": "Odebráno ze seznamu",
@@ -3109,6 +3116,14 @@
       "description": "Až se přihlásíte na akci nebo nějakou vypíšete, najdete ji tady.",
       "find": "Najít akci",
       "title": "Zatím tu nic není"
+    },
+    "freeLimits": {
+      "events_few": "Máte {{count}} vypsané akce. Bez Premium byste jich mohli mít jen {{freeLimit}}.",
+      "events_one": "Máte {{count}} vypsanou akci. Bez Premium byste jich mohli mít jen {{freeLimit}}.",
+      "events_other": "Máte {{count}} vypsaných akcí. Bez Premium byste jich mohli mít jen {{freeLimit}}.",
+      "watching_few": "Díky Premium hlídáte {{count}} akce najednou. Bez něj by to byla jedna.",
+      "watching_one": "Díky Premium hlídáte {{count}} akci.",
+      "watching_other": "Díky Premium hlídáte {{count}} akcí najednou. Bez něj by to byla jedna."
     },
     "hidden": "Skrytá správcem",
     "hosted": {
@@ -3793,7 +3808,30 @@
     "cancelSheet": {
       "confirm": "Zrušit předplatné",
       "description": "Peníze se nevracejí. Premium vám zůstane do {{date}} a další měsíc se už nestrhne. Do té doby můžete zrušení vzít zpět.",
+      "ends": {
+        "ads": "U akcí se zase objeví reklamy.",
+        "badge": "Zlatý odznak u vaší fotky se schová.",
+        "composition": "Neuvidíte, kolik na akci jde mužů a žen a jaký je medián věku.",
+        "cover": "Zlatá obálka {{name}} a odznak u fotky se schovají.",
+        "events": "Novou akci vypíšete, až jich budete mít míň než tři.",
+        "groups": "Další skupinu nezaložíte, pokud už jednu vlastníte.",
+        "headStart": "O volném místě se dozvíte až spolu s ostatními.",
+        "partners": "„Chci hrát spolu“ dáte nejvýš třikrát denně.",
+        "privateEvents": "Novou soukromou akci už nevypíšete.",
+        "promotions": "Vlastní akce už nepůjde propagovat ani topovat.",
+        "repeat": "Povedenou akci už nezopakujete jedním kliknutím.",
+        "statistics": "Statistiky vašich akcí se zamknou.",
+        "title": "Co {{day}} skončí",
+        "watching": "Volné místo budete moct hlídat jen u jedné akce."
+      },
       "failed": "Předplatné se nepodařilo zrušit. Zkuste to prosím znovu.",
+      "keep": "Nechat si Premium",
+      "stays": {
+        "allowance": "Nevyužité propagace a topování můžete použít do {{day}}.",
+        "events": "Všechny vypsané, soukromé i hlídané akce a vaše skupiny.",
+        "title": "Co vám zůstane",
+        "topping": "Topování, které už běží, vydrží do začátku akce."
+      },
       "title": "Zrušit předplatné?"
     },
     "cancelled": {
@@ -3842,6 +3880,12 @@
       "verification": "Ověřovací platba: částka se vám hned vrátí."
     },
     "hideOffers": "Skrýt na týden",
+    "intro": {
+      "COMPOSITION": "Ještě před přihlášením víte, jaká parta se sejde. Jména neukazujeme nikdy.",
+      "STATISTICS": "Každý den vidíte, kolik lidí si vaši akci otevřelo.",
+      "close": "Rozumím",
+      "title": "Tohle vám odemklo Premium"
+    },
     "limits": {
       "events": {
         "figureOver_few": "{{count}} akce",

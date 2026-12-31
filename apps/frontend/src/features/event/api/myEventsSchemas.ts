@@ -80,3 +80,8 @@ export const interestedEventsPageSchema = z.object({
   /** All saved events the person may still see that match the filter. */
   total: z.number(),
 })
+
+const limitUseSchema = z.object({ count: z.number(), freeLimit: z.number() })
+
+/** What the person has that counts to the limits without premium, beside those limits. */
+export const freeLimitsSchema = z.object({ events: limitUseSchema, watching: limitUseSchema })

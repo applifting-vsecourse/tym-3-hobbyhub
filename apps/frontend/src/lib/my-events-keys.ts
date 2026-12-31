@@ -14,4 +14,8 @@ export const myEventsKeys = {
   interestedAll: () => [...myEventsKeys.all(), "interested"] as const,
   interested: (userId: string, filters: object) =>
     [...myEventsKeys.interestedAll(), userId, filters] as const,
+  // What the person has beside the limits without premium: it changes with
+  // the events they host and the ones they watch.
+  freeLimitsAll: () => [...myEventsKeys.all(), "free-limits"] as const,
+  freeLimits: (userId: string) => [...myEventsKeys.freeLimitsAll(), userId] as const,
 }

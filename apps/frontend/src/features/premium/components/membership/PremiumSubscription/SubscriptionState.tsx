@@ -24,6 +24,7 @@ export function SubscriptionState({
   image,
   usage,
   outcome,
+  cancelFacts,
 }: PremiumSubscriptionProps & { subscription: Subscription }) {
   const { i18n } = useTranslation()
   const price = formatMoney(
@@ -55,8 +56,10 @@ export function SubscriptionState({
       image={image}
       usage={usage}
       outcome={outcome}
+      cancelFacts={cancelFacts}
       state={state}
       end={end}
+      endsAt={subscription.currentPeriodEnd}
       price={price}
       cardLast4={subscription.cardLast4}
     />

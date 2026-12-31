@@ -167,6 +167,15 @@ export class EventInterestsService {
     await this.repository.unwatch(user.id, eventId);
   }
 
+  // ADR-0057: how many events the person watches that count to the limit
+  // without premium, whether they have premium or not.
+  async countWatched(user: Identity, now: Date = new Date()): Promise<number> {
+    return this.repository.countWatched(user.id, {
+      hiddenOrganizerIds: await this.blocks.hiddenFor(user.id),
+      now,
+    });
+  }
+
   // Which of the person's saved events they may start watching now,
   // for the rows of "Zajímá mě". One look per event; a page is short.
   async getWatchableEventIds(

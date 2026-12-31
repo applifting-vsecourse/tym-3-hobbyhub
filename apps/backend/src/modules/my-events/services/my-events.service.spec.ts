@@ -370,6 +370,21 @@ describe('MyEventsService', () => {
     });
   });
 
+  // ADR-0057: asked for by members too, so it counts what the limits do.
+  describe('getFreeLimitsUse', () => {
+    it('puts what the user has beside the limits without premium', async () => {
+      events.countEventsOn.mockResolvedValue(5);
+      interests.countWatched.mockResolvedValue(2);
+
+      await expect(service.getFreeLimitsUse(user, now)).resolves.toEqual({
+        events: { count: 5, freeLimit: 3 },
+        watching: { count: 2, freeLimit: 1 },
+      });
+      expect(events.countEventsOn).toHaveBeenCalledWith(user, now);
+      expect(interests.countWatched).toHaveBeenCalledWith(user, now);
+    });
+  });
+
   // The same rule between fields as the public list.
   describe('a date range that ends before it starts', () => {
     const reversed: EventFilter = {

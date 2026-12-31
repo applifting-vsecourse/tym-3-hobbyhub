@@ -732,6 +732,22 @@ describeDb('subscriptions in the database', () => {
     });
   });
 
+  // ADR-0057
+  it('remembers a closed introduction once, and only for its user', async () => {
+    const [member, other] = [await aUser(), await aUser()];
+
+    await repository.saveIntroSeen(member, 'STATISTICS');
+    // Closed in a second window too.
+    await repository.saveIntroSeen(member, 'STATISTICS');
+    await repository.saveIntroSeen(member, 'COMPOSITION');
+
+    await expect(repository.findSeenIntros(member)).resolves.toEqual([
+      'COMPOSITION',
+      'STATISTICS',
+    ]);
+    await expect(repository.findSeenIntros(other)).resolves.toEqual([]);
+  });
+
   it('lists who has premium', async () => {
     const [paid, unpaid] = [await aUser(), await aUser()];
     await pay(paid, await pendingPayment(paid));

@@ -16,6 +16,7 @@ describe('SubscriptionResponseDto', () => {
         paymentMethodLast4: '4242',
       },
       teaserHiddenUntil: null,
+      seenIntros: [],
     });
 
     expect(JSON.stringify(dto)).not.toContain('mock_pm_ok_secret');
@@ -34,6 +35,7 @@ describe('SubscriptionResponseDto', () => {
         isPremium: false,
         subscription: null,
         teaserHiddenUntil: null,
+        seenIntros: [],
       }),
     ).toEqual({
       isPremium: false,
@@ -44,6 +46,7 @@ describe('SubscriptionResponseDto', () => {
       cardLast4: null,
       price: { amount: 9900, currency: 'CZK' },
       teaserHiddenUntil: null,
+      seenIntros: [],
     });
   });
 
@@ -55,6 +58,7 @@ describe('SubscriptionResponseDto', () => {
         isPremium: false,
         subscription: null,
         teaserHiddenUntil: until,
+        seenIntros: [],
       }),
     ).toMatchObject({ teaserHiddenUntil: until });
   });

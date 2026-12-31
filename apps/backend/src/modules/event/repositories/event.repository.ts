@@ -736,6 +736,11 @@ export class EventRepository {
     });
   }
 
+  // How many there are of them.
+  async countEventsOn(organizerId: string, now: Date): Promise<number> {
+    return this.prisma.event.count({ where: eventsOnOf(organizerId, now) });
+  }
+
   // The service checked the rules on a copy it read earlier, so the write
   // repeats them: it only matches an event that is still editable, and the
   // seats taken are counted in the same transaction. The location is

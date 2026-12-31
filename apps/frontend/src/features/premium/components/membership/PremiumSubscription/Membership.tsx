@@ -19,6 +19,7 @@ type MembershipProps = PremiumSubscriptionProps & {
   state: MembershipState
   /** The last day of the paid period, in words. */
   end: string
+  endsAt: Date | null
   price: string
   cardLast4: string | null
 }
@@ -33,8 +34,10 @@ export function Membership({
   image,
   usage,
   outcome,
+  cancelFacts,
   state,
   end,
+  endsAt,
   price,
   cardLast4,
 }: MembershipProps) {
@@ -46,7 +49,15 @@ export function Membership({
       <BuyButton label={t("premium.renewalFailed.buy", { price })} />
     ) : (
       <>
-        {state === "cancelled" ? <ResumeButton /> : <CancelAction end={end} />}
+        {state === "cancelled" ? (
+          <ResumeButton />
+        ) : (
+          <CancelAction
+            end={end}
+            endsAt={endsAt}
+            facts={cancelFacts}
+          />
+        )}
         {/* The next payment already names the card. */}
         <CardOnFile last4={state === "active" ? null : cardLast4} />
       </>

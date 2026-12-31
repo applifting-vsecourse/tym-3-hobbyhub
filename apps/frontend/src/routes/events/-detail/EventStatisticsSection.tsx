@@ -3,6 +3,7 @@ import { useState } from "react"
 import { EventStatistics } from "@/features/event-statistics/components/EventStatistics"
 import { LockedStatistics } from "@/features/event-statistics/components/LockedStatistics"
 import { StatisticsOfferSheet } from "@/features/premium/components/offers/StatisticsOfferSheet"
+import { PremiumIntro } from "@/features/premium/components/reminders/PremiumIntro"
 
 type EventStatisticsSectionProps = {
   readonly eventId: string
@@ -25,6 +26,7 @@ export function EventStatisticsSection({
       <EventStatistics
         eventId={eventId}
         userId={userId}
+        intro={<PremiumIntro intro="STATISTICS" />}
       />
     )
   }

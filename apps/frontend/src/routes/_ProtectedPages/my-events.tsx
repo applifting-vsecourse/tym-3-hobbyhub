@@ -45,6 +45,7 @@ import {
 } from "@/features/event/lib/eventsSearch"
 
 import { ApplicationSheet, type ApplicationSheetState } from "./-my-events/ApplicationSheet"
+import { FreeLimitNote } from "./-my-events/FreeLimitNote"
 import { InterestedWatchLimit } from "./-my-events/InterestedWatchLimit"
 
 // The filters of the event list, and the tab: "Přihlášky" is the default and
@@ -110,6 +111,8 @@ function MyEventsPage() {
     isHostedTab ? search : { ...search, private: undefined },
   )
   const fields = isHostedTab ? HOSTED_FIELDS : SHARED_FIELDS
+  // Both sit above their list: how much premium lets the member host and watch.
+  const limitNoteOf = isHostedTab ? "events" : search.tab === "interested" ? "watching" : null
   // The previous list stays on screen while the next one loads, so typing does not flash.
   const applications = useInfiniteQuery({
     ...myApplicationsQueryOptions(userId, filters),
@@ -189,19 +192,27 @@ function MyEventsPage() {
             isFiltered={hasFilters(filters)}
             onClearFilters={clearFilters}
             filters={
-              <EventFiltersBar
-                filters={filters}
-                isRangeReversed={isRangeReversed}
-                searchText={searchText}
-                onSearchTextChange={setSearchText}
-                fields={fields}
-                activityOptions={activityOptions.options}
-                activitiesState={activityOptions.state}
-                sortNote={t("myEvents.sortNote")}
-                onFiltersChange={onFiltersChange}
-                onOpenFilters={panelFiltersButton(filtersPanel)}
-                shouldShowChips={!isPanelOpen(filtersPanel)}
-              />
+              <>
+                <EventFiltersBar
+                  filters={filters}
+                  isRangeReversed={isRangeReversed}
+                  searchText={searchText}
+                  onSearchTextChange={setSearchText}
+                  fields={fields}
+                  activityOptions={activityOptions.options}
+                  activitiesState={activityOptions.state}
+                  sortNote={t("myEvents.sortNote")}
+                  onFiltersChange={onFiltersChange}
+                  onOpenFilters={panelFiltersButton(filtersPanel)}
+                  shouldShowChips={!isPanelOpen(filtersPanel)}
+                />
+                {limitNoteOf ? (
+                  <FreeLimitNote
+                    userId={userId}
+                    of={limitNoteOf}
+                  />
+                ) : null}
+              </>
             }
             activityLabel={(activity) => activityName(t, activity)}
             onApplicationAction={(step, application) =>

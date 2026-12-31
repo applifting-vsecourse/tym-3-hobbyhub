@@ -22,6 +22,7 @@ const subscription = (isPremium: boolean) => ({
   cardLast4: null,
   price: { amount: 9900, currency: "CZK" },
   teaserHiddenUntil: null,
+  seenIntros: [],
 })
 
 const PAST = {

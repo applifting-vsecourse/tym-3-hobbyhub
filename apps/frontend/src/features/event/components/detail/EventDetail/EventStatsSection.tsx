@@ -1,4 +1,7 @@
+import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
+
+import { PremiumTag } from "@/components/hobbyhub/premium/reminders/PremiumTag"
 
 import type { EventDetail as EventDetailData } from "@/features/event/api/eventSchemas"
 import { statFigures } from "@/features/event/lib/eventDetailFacts"
@@ -7,15 +10,23 @@ type EventStatsSectionProps = {
   readonly stats: EventDetailData["stats"]
   /** Included participants needed before the server shows stats. */
   readonly minParticipants: number
+  /** Introduces the numbers to a member who sees them for the first time. */
+  readonly intro?: ReactNode
 }
 
-/** Who goes: the median age and the genders, once enough people are in. */
-export function EventStatsSection({ stats, minParticipants }: EventStatsSectionProps) {
+/**
+ * Who goes: the median age and the genders, once enough people are in. The
+ * server sends them to members of premium only, hence the tag.
+ */
+export function EventStatsSection({ stats, minParticipants, intro }: EventStatsSectionProps) {
   const { t } = useTranslation()
 
   return (
     <section className="flex flex-col gap-3 border-t border-border pt-4">
-      <h2 className="typo-h3 text-foreground">{t("events.detail.stats.title")}</h2>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="typo-h3 text-foreground">{t("events.detail.stats.title")}</h2>
+        <PremiumTag />
+      </div>
       {stats ? (
         <>
           <dl className="flex flex-wrap gap-x-8 gap-y-3">
@@ -29,6 +40,7 @@ export function EventStatsSection({ stats, minParticipants }: EventStatsSectionP
               </div>
             ))}
           </dl>
+          {intro}
           {stats.included < stats.total ? (
             <p className="typo-small text-muted-foreground">
               {t("events.detail.stats.coverage", {

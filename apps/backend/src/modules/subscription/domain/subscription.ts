@@ -109,6 +109,13 @@ export const teaserHiddenUntil = (
 };
 
 /**
+ * ADR-0057: the features that introduce themselves the first time a member
+ * meets them. Closed once, an introduction never comes back.
+ */
+export const PREMIUM_INTROS = ['COMPOSITION', 'STATISTICS'] as const;
+export type PremiumIntro = (typeof PREMIUM_INTROS)[number];
+
+/**
  * One calendar month later, in UTC. A day the next month lacks becomes its
  * last day: 31 January → 28 (29) February.
  */

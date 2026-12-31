@@ -26,6 +26,7 @@ const SUBSCRIPTION = {
   cardLast4: null,
   price: { amount: 9900, currency: "CZK" },
   teaserHiddenUntil: null,
+  seenIntros: [],
 }
 
 /** The answer waits for `answer()`, so the time before it can be looked at. */

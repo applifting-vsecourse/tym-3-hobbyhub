@@ -6,6 +6,7 @@ import { checkoutCompletionQueryOptions } from "@/features/premium/api/premiumRe
 import type { CheckoutOutcome as PaymentOutcome } from "@/features/premium/api/premiumSchemas"
 import { CheckoutOutcome } from "@/features/premium/components/checkout/CheckoutOutcome"
 import { PremiumSubscription } from "@/features/premium/components/membership/PremiumSubscription"
+import type { CancelFacts } from "@/features/premium/components/membership/PremiumSubscription/cancelFacts"
 
 type PremiumPageProps = {
   /** The signed-in user's nickname and picture. */
@@ -16,6 +17,8 @@ type PremiumPageProps = {
    * feature brings its own; shown only with premium.
    */
   usage?: ReactNode
+  /** What the window that cancels premium says about this member. */
+  cancelFacts?: CancelFacts
   /** The signed result the payment gateway sent the user back with. */
   checkoutResult?: string
   /**
@@ -36,6 +39,7 @@ export function PremiumPage({
   name,
   image = null,
   usage,
+  cancelFacts,
   checkoutResult,
   onCheckoutHandled,
 }: PremiumPageProps) {
@@ -69,6 +73,7 @@ export function PremiumPage({
       name={name}
       image={image}
       usage={usage}
+      cancelFacts={cancelFacts}
       outcome={
         result ? (
           <CheckoutOutcome

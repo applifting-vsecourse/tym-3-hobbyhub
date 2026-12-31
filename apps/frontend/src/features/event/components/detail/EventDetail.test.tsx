@@ -449,6 +449,33 @@ describe("EventDetail", () => {
     expect(screen.queryByText("Kdo jde")).not.toBeInTheDocument()
   })
 
+  // ADR-0057: only a member gets the numbers, so the heading says whom to thank.
+  it("tags the composition as premium and introduces it once there are numbers", async () => {
+    const props = {
+      activityLabel: "Florbal",
+      joinAction: null,
+      compositionIntro: <p>Představení složení</p>,
+      now: NOW,
+    }
+    const { unmount } = await renderWithRouter(
+      <EventDetail
+        event={event({})}
+        {...props}
+      />,
+    )
+    expect(screen.getByText("Premium")).toBeInTheDocument()
+    expect(screen.getByText("Představení složení")).toBeInTheDocument()
+    unmount()
+
+    await renderWithRouter(
+      <EventDetail
+        event={event({ stats: null })}
+        {...props}
+      />,
+    )
+    expect(screen.queryByText("Představení složení")).not.toBeInTheDocument()
+  })
+
   // ADR-0039: with three app participants the median is theirs alone.
   it("says when the median leaves the people outside the app out", async () => {
     await renderDetail({

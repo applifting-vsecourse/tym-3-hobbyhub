@@ -48,6 +48,7 @@ import { PhotoPickerExample } from "@/features/design-system/components/ControlS
 import { PopularActivitiesExample } from "@/features/design-system/components/ControlSections/PopularActivitiesExample"
 import { PremiumExtrasExample } from "@/features/design-system/components/ControlSections/PremiumExtrasExample"
 import { PremiumPageExample } from "@/features/design-system/components/ControlSections/PremiumPageExample"
+import { PremiumRemindersExample } from "@/features/design-system/components/ControlSections/PremiumRemindersExample"
 import { ProfilePicturePickerExample } from "@/features/design-system/components/ControlSections/ProfilePicturePickerExample"
 import { UnsavedChangesExample } from "@/features/design-system/components/ControlSections/UnsavedChangesExample"
 import { Example } from "@/features/design-system/components/Example"
@@ -197,6 +198,7 @@ export function ControlSections() {
         </Example>
         <PremiumPageExample />
         <PremiumExtrasExample />
+        <PremiumRemindersExample />
         <Example label="Zpět nahoru (ScrollToTopButton): do lišty, která zůstává vidět při posouvání dlouhé stránky; na začátek stránky, nebo s targetId k sekci, které lišta patří">
           <ScrollToTopButton />
         </Example>

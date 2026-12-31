@@ -2734,6 +2734,7 @@
     "premiumButton": {
       "hint": "(Premium feature)"
     },
+    "premiumTag": "Premium",
     "privateMark": "Private event",
     "profileCover": {
       "auto": "Based on my first sport",
@@ -2855,7 +2856,12 @@
     "headStart": {
       "minutes": "{{count}} min",
       "text": "before we tell the others",
-      "title": "A spot has opened up and you have a head start"
+      "title": "A spot has opened up and you have a head start",
+      "won": {
+        "text_one": "The others would only hear about it in {{count}} minute.",
+        "text_other": "The others would only hear about it in {{count}} minutes.",
+        "title": "The seat is yours"
+      }
     },
     "removeError": "The event could not be removed from the list. Please try again.",
     "removed": "Removed from the list",
@@ -3065,6 +3071,12 @@
       "description": "Once you sign up for an event or post one, you will find it here.",
       "find": "Find an event",
       "title": "Nothing here yet"
+    },
+    "freeLimits": {
+      "events_one": "You have {{count}} event on. Without Premium you could have just {{freeLimit}}.",
+      "events_other": "You have {{count}} events on. Without Premium you could have just {{freeLimit}}.",
+      "watching_one": "Thanks to Premium you are watching {{count}} event.",
+      "watching_other": "Thanks to Premium you are watching {{count}} events at once. Without it there would be one."
     },
     "hidden": "Hidden by an administrator",
     "hosted": {
@@ -3732,7 +3744,30 @@
     "cancelSheet": {
       "confirm": "Cancel subscription",
       "description": "There are no refunds. Premium stays until {{date}} and the next month is not charged. Until then you can take the cancellation back.",
+      "ends": {
+        "ads": "Ads will show at events again.",
+        "badge": "The gold badge on your picture will hide.",
+        "composition": "You will not see how many men and women are going or their median age.",
+        "cover": "The gold cover {{name}} and the badge on your picture will hide.",
+        "events": "You can host a new event once you have fewer than three.",
+        "groups": "You will not start another group if you already own one.",
+        "headStart": "You will hear about a free seat together with the others.",
+        "partners": "You can say you want to play together at most three times a day.",
+        "privateEvents": "You will not host a new private event.",
+        "promotions": "You will not be able to promote or top your events.",
+        "repeat": "You will not repeat a good event with one click any more.",
+        "statistics": "The statistics of your events will lock.",
+        "title": "What ends on {{day}}",
+        "watching": "You will be able to watch only one event for a free seat."
+      },
       "failed": "The subscription could not be cancelled. Please try again.",
+      "keep": "Keep Premium",
+      "stays": {
+        "allowance": "Promotions and toppings you have left can be used until {{day}}.",
+        "events": "All your hosted, private and watched events and your groups.",
+        "title": "What you keep",
+        "topping": "A topping already running lasts until the event starts."
+      },
       "title": "Cancel the subscription?"
     },
     "cancelled": {
@@ -3781,6 +3816,12 @@
       "verification": "Verification payment: the amount is refunded at once."
     },
     "hideOffers": "Hide for a week",
+    "intro": {
+      "COMPOSITION": "You know who you will play with before you join. We never show names.",
+      "STATISTICS": "You see every day how many people opened your event.",
+      "close": "Got it",
+      "title": "Premium unlocked this for you"
+    },
     "limits": {
       "events": {
         "figureOver_few": "{{count}} events",

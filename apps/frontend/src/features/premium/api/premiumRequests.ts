@@ -9,6 +9,7 @@ import {
   mockCheckoutSchema,
   mockRedirectSchema,
   subscriptionSchema,
+  type PremiumIntro,
 } from "@/features/premium/api/premiumSchemas"
 
 // ADR-0032: always the session's user; nothing here names anyone.
@@ -19,6 +20,10 @@ export const getSubscription = async () =>
 /** ADR-0041: closes the offer of premium for a week, on every device. */
 export const dismissPremiumTeaser = async () =>
   subscriptionSchema.parse(await api.post("subscription/teaser/dismiss").json())
+
+/** ADR-0057: closes the introduction of a feature for good, on every device. */
+export const markIntroSeen = async (intro: PremiumIntro) =>
+  subscriptionSchema.parse(await api.post("subscription/intros/seen", { json: { intro } }).json())
 
 /** Where to send the user: the payment gateway's page. */
 export const startCheckout = async () =>

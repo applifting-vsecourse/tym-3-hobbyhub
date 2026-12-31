@@ -15,6 +15,7 @@ import { settlePremiumReturn } from "@/features/premium/lib/premiumReturn"
 import { profileQueryOptions } from "@/features/profile/api/profileQueryOptions"
 
 import { PremiumPage } from "./-premium/PremiumPage"
+import { useCancelFacts } from "./-premium/useCancelFacts"
 
 // ADR-0032: `checkout` is the signed result the payment gateway sends
 // the user back with.
@@ -33,6 +34,7 @@ function PremiumRoute() {
   // Their own picture in the picture of a gold profile; the initials until then.
   const profile = useQuery(profileQueryOptions()).data
   const { checkout } = Route.useSearch()
+  const cancelFacts = useCancelFacts(user?.id ?? "")
   const navigate = Route.useNavigate()
   // Open right after paying, with the feature the person was buying premium for.
   const [welcome, setWelcome] = useState<{ back: ReturnType<typeof settlePremiumReturn> } | null>(
@@ -72,6 +74,7 @@ function PremiumRoute() {
             </>
           ) : undefined
         }
+        cancelFacts={cancelFacts}
         checkoutResult={checkout}
         onCheckoutHandled={handleCheckout}
       />

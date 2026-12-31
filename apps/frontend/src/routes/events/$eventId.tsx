@@ -50,6 +50,7 @@ import {
 import { ownSeatView } from "@/features/participation-request/lib/joinPanel"
 import { PromoteEventOffer } from "@/features/premium/components/offers/PromoteEventOffer"
 import { TopEventOffer } from "@/features/premium/components/offers/TopEventOffer"
+import { PremiumIntro } from "@/features/premium/components/reminders/PremiumIntro"
 import { useSubscription } from "@/features/premium/hooks/usePremium"
 import { eventRatingStateQueryOptions } from "@/features/rating/api/ratingQueryOptions"
 import { RateOrganizerPrompt } from "@/features/rating/components/RateOrganizerPrompt"
@@ -70,6 +71,7 @@ import { EventParticipantInfo } from "./-detail/EventParticipantInfo"
 import { EventPremiumTeaser } from "./-detail/EventPremiumTeaser"
 import { EventStatisticsSection } from "./-detail/EventStatisticsSection"
 import { FreeSpotWatchPanel } from "./-detail/FreeSpotWatchPanel"
+import { announceHeadStartSeat, mayHeadStartRun } from "./-detail/headStartSeat"
 import { joinLabelKey, joinsAsSubstitute } from "./-detail/joinLabel"
 import { OwnSeatPanel } from "./-detail/OwnSeatPanel"
 import { RepeatEventSection } from "./-detail/RepeatEventSection"
@@ -374,6 +376,10 @@ function EventDetailPage() {
                 signInFrom={from}
               />
             }
+            // One reminder of premium at a time: the head start speaks first.
+            compositionIntro={
+              mayHeadStartRun(interestQuery) ? undefined : <PremiumIntro intro="COMPOSITION" />
+            }
             gearAd={gearOffer ? <GearAd {...gearOffer} /> : undefined}
             organizerActions={
               organizerActions.isShown && user ? (
@@ -513,6 +519,7 @@ function EventDetailPage() {
             step={sheetStep}
             onStepChange={setSheetStep}
             onChange={isLeavingForGood ? undefined : refreshAfterRequest}
+            onSeatTaken={() => announceHeadStartSeat(t, headStartUntil)}
             onLeft={isLeavingForGood ? () => void leaveForGood() : undefined}
             gearPrompt={gearOffer ? <GearPrompt {...gearOffer} /> : undefined}
           />

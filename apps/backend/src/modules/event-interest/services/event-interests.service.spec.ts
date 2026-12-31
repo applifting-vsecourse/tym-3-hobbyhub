@@ -341,6 +341,20 @@ describe('EventInterestsService', () => {
     });
   });
 
+  // ADR-0057
+  describe('countWatched', () => {
+    it('leaves out events of people blocked from the user', async () => {
+      blocks.hiddenFor.mockResolvedValue(['blocked']);
+      repository.countWatched.mockResolvedValue(2);
+
+      await expect(service.countWatched(user, now)).resolves.toBe(2);
+      expect(repository.countWatched).toHaveBeenCalledWith('u1', {
+        hiddenOrganizerIds: ['blocked'],
+        now,
+      });
+    });
+  });
+
   describe('getWatchableEventIds', () => {
     it('keeps the events the user may start watching now', async () => {
       requests.getJoinViolations.mockImplementation((_user, eventId) =>

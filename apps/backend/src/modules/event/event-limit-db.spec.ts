@@ -181,6 +181,7 @@ describeDb('the limit of events without premium', () => {
       { id: expect.any(String) as string, title: 'Sooner', startAt: sooner },
       { id: expect.any(String) as string, title: 'Later', startAt: later },
     ]);
+    await expect(repository.countEventsOn(organizerId, now)).resolves.toBe(2);
   });
 
   it('does not count what is over, called off, or someone else’s', async () => {

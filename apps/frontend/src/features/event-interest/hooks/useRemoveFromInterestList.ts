@@ -48,6 +48,8 @@ export function useRemoveFromInterestList() {
             Promise.all([
               queryClient.invalidateQueries({ queryKey: myEventsKeys.interestedAll() }),
               queryClient.invalidateQueries({ queryKey: eventInterestKeys.all() }),
+              // The watching went with it.
+              queryClient.invalidateQueries({ queryKey: myEventsKeys.freeLimitsAll() }),
             ]),
           )
           .catch(() => {

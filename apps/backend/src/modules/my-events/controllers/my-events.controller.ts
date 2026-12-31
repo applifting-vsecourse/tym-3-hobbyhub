@@ -10,6 +10,7 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import { FreeLimitsResponseDto } from './dto/free-limits.response.dto';
 import {
   MyEventsPageQuery,
   MyHostedEventsQuery,
@@ -67,6 +68,18 @@ export class MyEventsController {
         { limit: query.limit, offset: query.offset },
         { ...eventFilterOf(query), onlyPrivate: query.onlyPrivate },
       ),
+    );
+  }
+
+  @Get('free-limits')
+  @ApiOperation({
+    summary:
+      'What the user has that counts to the limits without premium, and those limits; for everyone, a member too',
+  })
+  @ApiResponse({ status: 200, type: FreeLimitsResponseDto })
+  async freeLimits(@User() user: Identity): Promise<FreeLimitsResponseDto> {
+    return FreeLimitsResponseDto.fromDomain(
+      await this.service.getFreeLimitsUse(user),
     );
   }
 
