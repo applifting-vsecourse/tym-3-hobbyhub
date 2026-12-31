@@ -11,15 +11,17 @@ describe('paymentNumber', () => {
       paymentNumber({
         id: 'cmybj4t5j003dscimq7k3f9q',
         createdAt: new Date('2026-12-30T10:00:00Z'),
+        decidedAt: new Date('2026-12-30T10:04:00Z'),
       }),
     ).toBe('HH-2026-7K3F9Q');
   });
 
-  it('takes the year in Prague', () => {
+  it('takes the year it was paid in, by the clock in Prague', () => {
     expect(
       paymentNumber({
         id: 'cmybj4t5j003dscimq7k3f9q',
-        createdAt: new Date('2026-12-31T23:30:00Z'),
+        createdAt: new Date('2026-12-31T22:58:00Z'),
+        decidedAt: new Date('2026-12-31T23:01:00Z'),
       }),
     ).toBe('HH-2027-7K3F9Q');
   });

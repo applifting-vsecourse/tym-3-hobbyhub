@@ -29,14 +29,14 @@ export const byMonth = (payments: Payment[], language: string | undefined): Paym
   const format = new Intl.DateTimeFormat(language, { month: "long", year: "numeric" })
   const months: PaymentMonth[] = []
   for (const payment of payments) {
-    const key = `${payment.createdAt.getFullYear()}-${payment.createdAt.getMonth()}`
+    const key = `${payment.decidedAt.getFullYear()}-${payment.decidedAt.getMonth()}`
     const last = months.at(-1)
     if (last?.key === key) {
       last.payments.push(payment)
       continue
     }
     // Czech writes months small; as a heading the word starts the line.
-    const label = format.format(payment.createdAt)
+    const label = format.format(payment.decidedAt)
     months.push({
       key,
       label: label.charAt(0).toLocaleUpperCase(language) + label.slice(1),

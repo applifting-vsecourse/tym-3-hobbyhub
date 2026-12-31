@@ -1,3 +1,4 @@
+import type { RefObject } from "react"
 import { useTranslation } from "react-i18next"
 
 import { ResponsiveSheet } from "@/components/hobbyhub/ResponsiveSheet"
@@ -17,10 +18,12 @@ type PaymentSheetProps = {
   payment: Payment
   isOpen: boolean
   onOpenChange: (isOpen: boolean) => void
+  /** The row the detail was opened from. */
+  returnFocusRef: RefObject<HTMLElement | null>
 }
 
 /** The detail of a payment, with the confirmation to download when it was paid. */
-export function PaymentSheet({ payment, isOpen, onOpenChange }: PaymentSheetProps) {
+export function PaymentSheet({ payment, isOpen, onOpenChange, returnFocusRef }: PaymentSheetProps) {
   const { t, i18n } = useTranslation()
   const receipt = useDownloadReceipt()
   const status = paymentStatus(t, payment)
@@ -31,13 +34,18 @@ export function PaymentSheet({ payment, isOpen, onOpenChange }: PaymentSheetProp
         ? t("premium.payments.failedExplained")
         : t("premium.payments.returnedExplained")
 
+  // Every way out goes through here: the list has one sheet, and a download
+  // that failed must not be told of the payment opened next.
+  const changeOpen = (isNowOpen: boolean) => {
+    if (!isNowOpen) receipt.reset()
+    onOpenChange(isNowOpen)
+  }
+
   return (
     <ResponsiveSheet
       isOpen={isOpen}
-      onOpenChange={(isNowOpen) => {
-        onOpenChange(isNowOpen)
-        if (!isNowOpen) receipt.reset()
-      }}
+      onOpenChange={changeOpen}
+      returnFocusRef={returnFocusRef}
       title={paymentTitle(t, payment)}
       hasCloseButton
       footer={
@@ -53,7 +61,7 @@ export function PaymentSheet({ payment, isOpen, onOpenChange }: PaymentSheetProp
             type="button"
             variant="outline"
             className="w-full"
-            onClick={() => onOpenChange(false)}
+            onClick={() => changeOpen(false)}
           >
             {t("common.close")}
           </Button>

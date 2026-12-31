@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { screen, waitFor, within } from "@testing-library/react"
-import userEvent from "@testing-library/user-event"
+import userEvent, { type UserEvent as User } from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { saveFile } from "@/lib/saveFile"
@@ -35,7 +35,7 @@ const PAID = {
   currency: "CZK",
   periodStart: "2026-12-30T12:00:00.000Z",
   periodEnd: "2027-01-30T12:00:00.000Z",
-  createdAt: "2026-12-30T12:00:00.000Z",
+  decidedAt: "2026-12-30T12:00:00.000Z",
   cardLast4: "4242",
   event: null,
 }
@@ -54,7 +54,7 @@ const FAILED = {
   status: "FAILED",
   periodStart: null,
   periodEnd: null,
-  createdAt: "2026-11-30T12:00:00.000Z",
+  decidedAt: "2026-11-30T12:00:00.000Z",
   cardLast4: "0341",
 }
 const REFUNDED = {
@@ -62,7 +62,7 @@ const REFUNDED = {
   id: "p3",
   type: "EVENT_TOPPING",
   status: "REFUNDED",
-  createdAt: "2026-11-14T12:00:00.000Z",
+  decidedAt: "2026-11-14T12:00:00.000Z",
 }
 
 const page = (items: unknown[], total = items.length) => ({ items, total, years: [2027, 2026] })
@@ -169,6 +169,32 @@ describe("PaymentHistory", () => {
     expect(screen.queryByRole("button", { name: "Načíst další" })).not.toBeInTheDocument()
   })
 
+  it("keeps the loaded payments when the next page fails, and lets the user try again", async () => {
+    let isDown = true
+    server({
+      payments: (search) =>
+        search.get("offset") === "0"
+          ? json(200, page([PAID], 2))
+          : isDown
+            ? json(500, {})
+            : json(200, page([FAILED], 2)),
+    })
+    await renderHistory()
+
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole("button", { name: "Načíst další" }))
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Další platby se nepodařilo načíst.")
+    expect(screen.getByRole("region", { name: "Prosinec 2026" })).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Topování" })).toBeInTheDocument()
+
+    isDown = false
+    await user.click(screen.getByRole("button", { name: "Načíst další" }))
+
+    expect(await screen.findByRole("region", { name: "Listopad 2026" })).toBeInTheDocument()
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument()
+  })
+
   it("shows the way out of a filter nothing matches", async () => {
     server({
       payments: (search) => json(200, page(search.has("kind") ? [] : [PAID])),
@@ -229,6 +255,31 @@ describe("PaymentHistory", () => {
     expect(await sheet.findByRole("alert")).toHaveTextContent("Potvrzení se nepodařilo stáhnout.")
     expect(saveFile).not.toHaveBeenCalled()
   })
+
+  it.each([
+    ["the button", (user: User) => user.click(screen.getByRole("button", { name: "Zavřít" }))],
+    ["Escape", (user: User) => user.keyboard("{Escape}")],
+  ])(
+    "tells nothing of a failed download to the next payment, closed by %s",
+    async (_way, close) => {
+      // Both under the same month, so both open the same sheet.
+      const refused = { ...FAILED, decidedAt: "2026-12-29T12:00:00.000Z" }
+      server({ payments: () => json(200, page([PAID, refused])), receipt: () => json(500, {}) })
+      await renderHistory()
+
+      const { user, sheet } = await open(/Předplatné na měsíc/)
+      await user.click(sheet.getByRole("button", { name: "Stáhnout potvrzení" }))
+      await sheet.findByRole("alert")
+      await close(user)
+      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
+      // The focus is back on the row, not lost on the page.
+      expect(screen.getByRole("button", { name: /Předplatné na měsíc/ })).toHaveFocus()
+
+      const next = await open(/Obnovení předplatného/)
+      expect(next.sheet.getByText("Banka platbu zamítla, nic se nestrhlo.")).toBeInTheDocument()
+      expect(next.sheet.queryByText(/Potvrzení se nepodařilo stáhnout/)).not.toBeInTheDocument()
+    },
+  )
 
   it("explains a refused payment and offers to subscribe again, with nothing to confirm", async () => {
     server({ payments: () => json(200, page([FAILED])) })

@@ -60,7 +60,7 @@ const PAID = {
   currency: "CZK",
   periodStart: "2030-01-15T12:00:00.000Z",
   periodEnd: END,
-  createdAt: "2030-01-15T12:00:00.000Z",
+  decidedAt: "2030-01-15T12:00:00.000Z",
   event: null,
 }
 

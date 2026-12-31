@@ -35,7 +35,8 @@ export function PaymentHistory({ filter, onFilterChange }: PaymentHistoryProps) 
       />
     )
   }
-  if (query.isError) return <PaymentsLoadError onRetry={() => void query.refetch()} />
+  // A failed next page keeps the loaded ones; only a first load fails here.
+  if (!query.data) return <PaymentsLoadError onRetry={() => void query.refetch()} />
 
   const payments = query.data.pages.flatMap((page) => page.items)
   const years = query.data.pages[0]?.years ?? []
@@ -60,21 +61,30 @@ export function PaymentHistory({ filter, onFilterChange }: PaymentHistoryProps) 
         <PaymentMonths payments={payments} />
       )}
       {query.hasNextPage ? (
-        <Button
-          type="button"
-          variant="outline"
-          className="self-center"
-          disabled={query.isFetchingNextPage}
-          onClick={() => void query.fetchNextPage()}
-        >
-          {query.isFetchingNextPage ? (
-            <Loader2
-              aria-hidden
-              className="size-4 animate-spin"
-            />
+        <div className="flex flex-col items-center gap-2">
+          {query.isFetchNextPageError ? (
+            <p
+              role="alert"
+              className="typo-small text-destructive"
+            >
+              {t("premium.payments.loadMoreError")}
+            </p>
           ) : null}
-          {t("premium.payments.loadMore")}
-        </Button>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={query.isFetchingNextPage}
+            onClick={() => void query.fetchNextPage()}
+          >
+            {query.isFetchingNextPage ? (
+              <Loader2
+                aria-hidden
+                className="size-4 animate-spin"
+              />
+            ) : null}
+            {t("premium.payments.loadMore")}
+          </Button>
+        </div>
       ) : null}
     </div>
   )

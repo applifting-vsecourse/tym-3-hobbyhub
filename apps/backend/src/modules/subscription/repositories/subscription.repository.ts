@@ -146,13 +146,13 @@ export class SubscriptionRepository {
     const where: Prisma.PaymentWhereInput = {
       ...historyOf(userId),
       ...(kind ? { type: { in: [...TYPES_OF_KIND[kind]] } } : {}),
-      ...(year ? { createdAt: yearRange(year) } : {}),
+      ...(year ? { decidedAt: yearRange(year) } : {}),
     };
     const [items, total, years] = await Promise.all([
       this.prisma.payment.findMany({
         where,
         select: paymentSelect,
-        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        orderBy: [{ decidedAt: 'desc' }, { id: 'desc' }],
         take: limit,
         skip: offset,
       }),
@@ -166,7 +166,7 @@ export class SubscriptionRepository {
   private async listPaymentYears(userId: string): Promise<number[]> {
     const rows = await this.prisma.$queryRaw<{ year: number }[]>`
       SELECT DISTINCT EXTRACT(YEAR FROM
-        "createdAt" AT TIME ZONE 'UTC' AT TIME ZONE ${PAYMENTS_TIME_ZONE})::int AS "year"
+        "decidedAt" AT TIME ZONE 'UTC' AT TIME ZONE ${PAYMENTS_TIME_ZONE})::int AS "year"
       FROM "payment"
       WHERE "userId" = ${userId}
         AND "status"::text IN (${Prisma.join(HISTORY_STATUSES)})

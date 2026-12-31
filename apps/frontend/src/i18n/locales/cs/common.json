@@ -4008,6 +4008,7 @@
       "historyTitle": "Historie plateb",
       "loadError": "Platby se nepodařilo načíst.",
       "loadMore": "Načíst další",
+      "loadMoreError": "Další platby se nepodařilo načíst. Zkuste to prosím znovu.",
       "loading": "Načítáme platby",
       "noMatch": {
         "clear": "Zobrazit všechny platby",

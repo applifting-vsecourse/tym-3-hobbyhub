@@ -35,7 +35,8 @@ export const paymentSchema = z.object({
   currency: z.string(),
   periodStart: z.coerce.date().nullable(),
   periodEnd: z.coerce.date().nullable(),
-  createdAt: z.coerce.date(),
+  // When the gateway decided it; the person left for the gateway a while before.
+  decidedAt: z.coerce.date(),
   // The card that paid or was refused; null when nobody wrote it down.
   cardLast4: z.string().nullable(),
   // The event a topping or a promotion paid for; null otherwise, or once it is gone.

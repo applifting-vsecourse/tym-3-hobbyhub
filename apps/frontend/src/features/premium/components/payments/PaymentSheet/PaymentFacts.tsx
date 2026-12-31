@@ -15,7 +15,7 @@ export function PaymentFacts({ payment }: { payment: Payment }) {
   const facts: { label: string; value: ReactNode }[] = [
     {
       label: t("premium.payments.facts.paidAt"),
-      value: format(payment.createdAt, { dateStyle: "medium", timeStyle: "short" }),
+      value: format(payment.decidedAt, { dateStyle: "medium", timeStyle: "short" }),
     },
     ...(periodStart && periodEnd
       ? [

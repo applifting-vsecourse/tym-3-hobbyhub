@@ -11,7 +11,8 @@ const payment = (extra: Partial<Payment> = {}): Payment => ({
   periodStart: new Date('2026-12-30T10:00:00Z'),
   periodEnd: new Date('2027-01-30T10:00:00Z'),
   createdAt: new Date('2026-12-30T10:00:00Z'),
-  decidedAt: new Date('2026-12-30T10:00:05Z'),
+  // Four minutes at the gateway.
+  decidedAt: new Date('2026-12-30T10:04:00Z'),
   cardLast4: '4242',
   event: null,
   ...extra,
@@ -37,7 +38,7 @@ describe('receiptOf', () => {
     expect(rowsOf(payment(), payer)).toEqual([
       'Na jméno: Žofie Příkladná',
       'E-mail: zofie@example.com',
-      'Kdy: 30. 12. 2026 11:00',
+      'Kdy: 30. 12. 2026 11:04',
       'Jak: kartou končící 4242',
       'Za co: HobbyHub Premium na měsíc',
       'Období: 30. 12. 2026 – 30. 1. 2027',

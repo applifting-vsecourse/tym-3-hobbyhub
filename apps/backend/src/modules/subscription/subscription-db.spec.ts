@@ -385,6 +385,20 @@ describeDb('subscriptions in the database', () => {
       expect(years).toEqual([2030, 2029]);
     });
 
+    // Left for the gateway in the old year, paid in the new one.
+    it('counts a payment to the year it was paid in', async () => {
+      const userId = await aUser();
+      const id = await paidFor(userId, 'INITIAL', '2029-12-31T22:58:00Z');
+      await prisma.payment.update({
+        where: { id },
+        data: { decidedAt: new Date('2029-12-31T23:01:00Z') },
+      });
+
+      await expect(
+        repository.listPayments(userId, { year: 2030 }, page),
+      ).resolves.toMatchObject({ items: [{ id }], years: [2030] });
+    });
+
     it('counts New Year by the clock in Prague', async () => {
       const userId = await aUser();
       const late = await paidFor(userId, 'INITIAL', '2029-12-31T22:59:59Z');

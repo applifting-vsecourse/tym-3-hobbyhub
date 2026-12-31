@@ -40,15 +40,23 @@ const yearOf = (date: Date): string =>
   }).format(date);
 
 /**
+ * When the money went, or was refused: the gateway decides a payment once,
+ * minutes after the person left for it.
+ */
+export const settledAt = ({
+  decidedAt,
+  createdAt,
+}: Pick<Payment, 'decidedAt' | 'createdAt'>): Date => decidedAt ?? createdAt;
+
+/**
  * What the person reads out when they ask about a payment: "HH-2026-7K3F9Q".
  * Made of the id, whose end is random, so it says nothing of how many payments
  * there are.
  */
-export const paymentNumber = ({
-  id,
-  createdAt,
-}: Pick<Payment, 'id' | 'createdAt'>): string =>
-  `HH-${yearOf(createdAt)}-${id.slice(-6).toUpperCase()}`;
+export const paymentNumber = (
+  payment: Pick<Payment, 'id' | 'decidedAt' | 'createdAt'>,
+): string =>
+  `HH-${yearOf(settledAt(payment))}-${payment.id.slice(-6).toUpperCase()}`;
 
 export type ReceiptViolation = 'PAYMENT_NOT_PAID';
 

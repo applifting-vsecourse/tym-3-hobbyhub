@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 import { paymentFilterSchema, type Payment } from "@/features/premium/api/premiumSchemas"
 import { byMonth } from "@/features/premium/lib/payments"
 
-const paidAt = (id: string, createdAt: Date) => ({ id, createdAt }) as Payment
+const paidAt = (id: string, decidedAt: Date) => ({ id, decidedAt }) as Payment
 
 describe("byMonth", () => {
   it("puts the payments under their months, in the order they came", () => {

@@ -45,7 +45,8 @@ function PaymentsPage() {
         </div>
         <PaymentHistory
           filter={filter}
-          onFilterChange={(search) => void navigate({ search, replace: true })}
+          // Every choice is a step back takes back, the same as the links beside it.
+          onFilterChange={(search) => void navigate({ search })}
         />
       </section>
     </>

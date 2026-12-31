@@ -1,4 +1,8 @@
-import { paymentNumber, PAYMENTS_TIME_ZONE } from './payment-history';
+import {
+  paymentNumber,
+  PAYMENTS_TIME_ZONE,
+  settledAt,
+} from './payment-history';
 import { Payment } from './subscription';
 
 // ADR-0058: what the confirmation of a payment says, in the reader's language.
@@ -93,7 +97,7 @@ export const receiptOf = (payment: Payment, payer: ReceiptPayer): Receipt => {
       { label: text.email, value: payer.email },
       {
         label: text.paidAt,
-        value: format(payment.createdAt, {
+        value: format(settledAt(payment), {
           dateStyle: 'medium',
           timeStyle: 'short',
         }),

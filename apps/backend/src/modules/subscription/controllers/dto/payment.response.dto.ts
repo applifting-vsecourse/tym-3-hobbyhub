@@ -1,6 +1,7 @@
 import {
   paymentNumber,
   PaymentPage,
+  settledAt,
 } from '@/modules/subscription/domain/payment-history';
 import {
   Payment,
@@ -53,8 +54,10 @@ export class PaymentResponseDto {
   @ApiProperty({ type: Date, nullable: true, description: 'Set when paid' })
   periodEnd!: Date | null;
 
-  @ApiProperty()
-  createdAt!: Date;
+  @ApiProperty({
+    description: 'When the gateway decided it: the money went or was refused',
+  })
+  decidedAt!: Date;
 
   @ApiProperty({
     type: String,
@@ -82,7 +85,7 @@ export class PaymentResponseDto {
       currency: payment.currency,
       periodStart: payment.periodStart,
       periodEnd: payment.periodEnd,
-      createdAt: payment.createdAt,
+      decidedAt: settledAt(payment),
       cardLast4: payment.cardLast4,
       event: payment.event,
     };

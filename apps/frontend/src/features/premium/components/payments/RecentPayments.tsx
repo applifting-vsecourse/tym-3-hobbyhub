@@ -21,9 +21,9 @@ type RecentPaymentsProps = {
 export function RecentPayments({ isHiddenWhenEmpty = false }: RecentPaymentsProps) {
   const { t } = useTranslation()
   const headingId = useId()
-  const query = useQuery(recentPaymentsQueryOptions())
+  const { data, isError, refetch } = useQuery(recentPaymentsQueryOptions())
 
-  if (isHiddenWhenEmpty && !query.isError && !query.data?.total) return null
+  if (isHiddenWhenEmpty && (data ? data.total === 0 : !isError)) return null
   return (
     <section
       aria-labelledby={headingId}
@@ -36,19 +36,22 @@ export function RecentPayments({ isHiddenWhenEmpty = false }: RecentPaymentsProp
         {t("premium.payments.title")}
       </h2>
 
-      {query.isPending ? (
-        <Loader
-          variant="dice"
-          label={t("premium.payments.loading")}
-        />
-      ) : query.isError ? (
-        <PaymentsLoadError onRetry={() => void query.refetch()} />
-      ) : query.data.total === 0 ? (
+      {/* What is loaded stays when reading it again fails. */}
+      {!data ? (
+        isError ? (
+          <PaymentsLoadError onRetry={() => void refetch()} />
+        ) : (
+          <Loader
+            variant="dice"
+            label={t("premium.payments.loading")}
+          />
+        )
+      ) : data.total === 0 ? (
         <p className="typo-body text-muted-foreground">{t("premium.payments.empty")}</p>
       ) : (
         <>
-          <PaymentList payments={query.data.items} />
-          {query.data.total > query.data.items.length ? (
+          <PaymentList payments={data.items} />
+          {data.total > data.items.length ? (
             <Button
               asChild
               variant="link"

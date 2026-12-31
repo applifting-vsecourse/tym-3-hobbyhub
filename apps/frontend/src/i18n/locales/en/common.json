@@ -3947,6 +3947,7 @@
       "historyTitle": "Payment history",
       "loadError": "Payments could not be loaded.",
       "loadMore": "Load more",
+      "loadMoreError": "More payments could not be loaded. Please try again.",
       "loading": "Loading payments",
       "noMatch": {
         "clear": "Show all payments",

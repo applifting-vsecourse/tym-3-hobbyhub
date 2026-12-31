@@ -16,7 +16,8 @@ const ICONS: Record<Payment["type"], LucideIcon> = {
 
 type PaymentRowProps = {
   payment: Payment
-  onOpen: () => void
+  /** With the row itself, which gets the focus back once the detail closes. */
+  onOpen: (row: HTMLElement) => void
 }
 
 /** One payment; only what went wrong or came back has a badge. Opens its detail. */
@@ -25,14 +26,14 @@ export function PaymentRow({ payment, onOpen }: PaymentRowProps) {
   const Icon = ICONS[payment.type]
   const status = paymentStatus(t, payment)
   const date = new Intl.DateTimeFormat(i18n.resolvedLanguage, { dateStyle: "medium" }).format(
-    payment.createdAt,
+    payment.decidedAt,
   )
 
   return (
     <li className="border-b border-border last:border-b-0">
       <button
         type="button"
-        onClick={onOpen}
+        onClick={(event) => onOpen(event.currentTarget)}
         className="-mx-3 flex w-[calc(100%+1.5rem)] items-center gap-3 rounded-lg px-3 py-3 text-left transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
       >
         <span
