@@ -564,6 +564,8 @@
  */
 @utility photo-paper {
   color-scheme: light;
+  /* Rings that cut a shape out of the surface under it (the premium avatar) take this one. */
+  --background: var(--photo-foreground);
   --card: var(--photo-foreground);
   --foreground: var(--photo-ink);
   --muted: color-mix(in srgb, var(--photo-ink) 8%, var(--photo-foreground));
