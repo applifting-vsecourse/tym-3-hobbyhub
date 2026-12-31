@@ -50,8 +50,6 @@ test('uživatel bez premia si ho při propagaci koupí a akci propaguje', async 
   await test.step('premium je zaplacené', async () => {
     await hostApp.premium.open();
     await expect(hostApp.premium.content).toContainText('Aktivní');
-    await expect(hostApp.premium.content).toContainText(
-      'Předplatné na měsíc',
-    );
+    await expect(hostApp.premium.content).toContainText('Předplatné na měsíc');
   });
 });
