@@ -1076,6 +1076,7 @@ export class EventRepository {
           data: {
             status,
             gatewayPaymentId: decision.gatewayPaymentId,
+            cardLast4: decision.cardLast4,
             decidedAt: now,
           },
         });

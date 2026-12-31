@@ -43,6 +43,7 @@ export type AccountExport = {
     status: string;
     amount: number | null;
     currency: string | null;
+    cardLast4: string | null;
     periodStart: Date | null;
     periodEnd: Date | null;
     date: Date;
@@ -129,6 +130,7 @@ export const accountExportFiles = (
       'status',
       'amount_heller',
       'currency',
+      'card_last4',
       'period_start',
       'period_end',
       'date',
@@ -139,6 +141,7 @@ export const accountExportFiles = (
       row.status,
       row.amount,
       row.currency,
+      row.cardLast4,
       row.periodStart,
       row.periodEnd,
       row.date,

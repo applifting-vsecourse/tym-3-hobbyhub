@@ -39,6 +39,11 @@ type ScheduleRowProps = Capacity & {
    * akce): the title leaves it room instead of running under it.
    */
   hasCornerMenu?: boolean
+  /**
+   * "chybí N" or "minimum splněno" after the seats. Off only in a picture of a
+   * list (the page of premium), where the order of the rows is the point.
+   */
+  hasSeatsText?: boolean
   /** The gold crown after the title of a promoted or topped event. */
   isPromoted?: boolean
   /** The lock after the title of a private event, on its organizer's list. */
@@ -72,6 +77,7 @@ export function ScheduleRow({
   details,
   badge,
   hasCornerMenu = false,
+  hasSeatsText = true,
   isPromoted = false,
   isPrivate = false,
   className,
@@ -136,11 +142,15 @@ export function ScheduleRow({
                 size="sm"
                 {...capacity}
               />
-              <p className={cn("typo-small", missing > 0 ? "text-signal-ink" : "text-success-ink")}>
-                {missing > 0
-                  ? t("hobbyhub.capacity.missing", { count: missing })
-                  : t("hobbyhub.capacity.full")}
-              </p>
+              {hasSeatsText ? (
+                <p
+                  className={cn("typo-small", missing > 0 ? "text-signal-ink" : "text-success-ink")}
+                >
+                  {missing > 0
+                    ? t("hobbyhub.capacity.missing", { count: missing })
+                    : t("hobbyhub.capacity.full")}
+                </p>
+              ) : null}
             </div>
             {badge || distance ? (
               <div

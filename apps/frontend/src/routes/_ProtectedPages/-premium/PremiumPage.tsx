@@ -1,20 +1,16 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { useTranslation } from "react-i18next"
-
-import { ROUTES } from "@/app/routes"
-import { BackLink } from "@/components/BackLink"
 
 import { premiumKeys } from "@/features/premium/api/premiumKeys"
 import { checkoutCompletionQueryOptions } from "@/features/premium/api/premiumRequests"
 import type { CheckoutOutcome as PaymentOutcome } from "@/features/premium/api/premiumSchemas"
 import { CheckoutOutcome } from "@/features/premium/components/checkout/CheckoutOutcome"
-import { PaymentHistory } from "@/features/premium/components/membership/PaymentHistory"
 import { PremiumSubscription } from "@/features/premium/components/membership/PremiumSubscription"
 
 type PremiumPageProps = {
-  /** The signed-in user's nickname, for the card. */
+  /** The signed-in user's nickname and picture. */
   name: string
+  image?: string | null
   /**
    * What the user used of each premium feature this month. Every
    * feature brings its own; shown only with premium.
@@ -36,8 +32,13 @@ type PremiumPageProps = {
  * then dropped from the address, so a reload does not send it again; what
  * came of it stays on the page.
  */
-export function PremiumPage({ name, usage, checkoutResult, onCheckoutHandled }: PremiumPageProps) {
-  const { t } = useTranslation()
+export function PremiumPage({
+  name,
+  image = null,
+  usage,
+  checkoutResult,
+  onCheckoutHandled,
+}: PremiumPageProps) {
   const queryClient = useQueryClient()
   // The result the page opened with: dropping it from the address must not
   // drop what came of it.
@@ -64,24 +65,18 @@ export function PremiumPage({ name, usage, checkoutResult, onCheckoutHandled }: 
   }, [isSettled, onCheckoutHandled, outcome, queryClient])
 
   return (
-    <section className="mx-auto w-full max-w-column-2xl px-page py-6 md:py-12">
-      <BackLink
-        to={ROUTES.settings}
-        label={t("premium.back")}
-      />
-      <div className="flex flex-col gap-8">
-        {result ? (
+    <PremiumSubscription
+      name={name}
+      image={image}
+      usage={usage}
+      outcome={
+        result ? (
           <CheckoutOutcome
             completion={completion.data}
             isError={completion.isError}
           />
-        ) : null}
-        <PremiumSubscription
-          name={name}
-          usage={usage}
-        />
-        <PaymentHistory />
-      </div>
-    </section>
+        ) : null
+      }
+    />
   )
 }

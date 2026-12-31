@@ -236,6 +236,7 @@ export class AccountRepository {
             status: true,
             amount: true,
             currency: true,
+            cardLast4: true,
             periodStart: true,
             periodEnd: true,
             createdAt: true,
@@ -426,6 +427,7 @@ export class AccountRepository {
               status: user.subscription.status,
               amount: null,
               currency: null,
+              cardLast4: user.subscription.paymentMethodLast4,
               periodStart: user.subscription.currentPeriodStart,
               periodEnd: user.subscription.currentPeriodEnd,
               date: user.subscription.createdAt,
@@ -438,6 +440,7 @@ export class AccountRepository {
         status: payment.status,
         amount: payment.amount,
         currency: payment.currency,
+        cardLast4: payment.cardLast4,
         periodStart: payment.periodStart,
         periodEnd: payment.periodEnd,
         date: payment.createdAt,
@@ -614,6 +617,12 @@ export class AccountRepository {
         await tx.payment.updateMany({
           where: { userId, status: 'PENDING' },
           data: { status: 'CANCELLED', decidedAt: now },
+        });
+        // The payments stay as accounting records; which card it was is
+        // nobody's business any more (ADR-0058).
+        await tx.payment.updateMany({
+          where: { userId },
+          data: { cardLast4: null },
         });
         await this.deleteWithPlan(tx, userId, decision.plan);
         return [];

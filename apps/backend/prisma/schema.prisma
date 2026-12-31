@@ -1645,6 +1645,10 @@ model Payment {
   periodEnd         DateTime?
   gatewayCheckoutId String?         @db.VarChar(100)
   gatewayPaymentId  String?         @db.VarChar(100)
+  // ADR-0058: the last four digits of the card that paid, or was refused
+  // (CHECK payment_card_last4_digits). Null when the gateway did not say, on
+  // payments older than this column, and once the account is deleted.
+  cardLast4         String?         @db.VarChar(4)
   createdAt         DateTime        @default(now())
   decidedAt         DateTime?
   // ADR-0038: the event an EVENT_TOPPING pays for, ADR-0043: or

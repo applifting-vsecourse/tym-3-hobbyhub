@@ -309,7 +309,11 @@ describe('EventToppingsService', () => {
       expect(repository.decideToppingPayment).toHaveBeenCalledWith({
         paymentId: 'pay1',
         userId: 'org',
-        decision: { outcome: 'SUCCEEDED', gatewayPaymentId: 'gp1' },
+        decision: {
+          outcome: 'SUCCEEDED',
+          gatewayPaymentId: 'gp1',
+          cardLast4: '4242',
+        },
         now,
       });
       expect(refunds.refund).not.toHaveBeenCalled();

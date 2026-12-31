@@ -7,6 +7,8 @@ import { ConfigModule } from '@applifting-io/nestjs-decorated-config';
 import { Module } from '@nestjs/common';
 import { SubscriptionsController } from './controllers/subscriptions.controller';
 import { SubscriptionRepository } from './repositories/subscription.repository';
+import { PaymentReceiptRenderer } from './services/payment-receipt.renderer';
+import { PaymentsService } from './services/payments.service';
 import { SubscriptionRefundsService } from './services/subscription-refunds.service';
 import { SubscriptionRenewalsService } from './services/subscription-renewals.service';
 import { SubscriptionsService } from './services/subscriptions.service';
@@ -25,6 +27,8 @@ import { SubscriptionsService } from './services/subscriptions.service';
   controllers: [SubscriptionsController],
   providers: [
     SubscriptionsService,
+    PaymentsService,
+    PaymentReceiptRenderer,
     SubscriptionRenewalsService,
     SubscriptionRefundsService,
     SubscriptionRepository,

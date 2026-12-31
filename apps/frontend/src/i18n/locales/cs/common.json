@@ -817,6 +817,7 @@
       "OWNER_CANNOT_LEAVE": "Vlastník nemůže skupinu opustit. Nejdřív ji předej někomu jinému.",
       "PARTNER_SEARCH_OFF": "Hledání parťáků máš vypnuté.",
       "PAYLOAD_TOO_LARGE": "Odesílaná data jsou příliš velká.",
+      "PAYMENT_NOT_PAID": "Potvrzení je jen k platbě, která prošla.",
       "PAYMENT_RESULT_INVALID": "Výsledek platby se nepodařilo ověřit.",
       "PLACE_INCOMPLETE": "Místo potřebuje název i polohu na mapě.",
       "POLL_NOT_EDITABLE": "Zprávu s anketou upravit nejde.",
@@ -3768,7 +3769,9 @@
   "premium": {
     "active": {
       "cancel": "Zrušit předplatné",
-      "description": "Premium máte do {{date}}. Pak se samo obnoví a strhne se {{price}}."
+      "charged": "Strhne se {{price}}.",
+      "fromCard": "{{price}} z karty končící {{last4}}",
+      "next": "Další platba {{date}}"
     },
     "back": "Zpět do nastavení",
     "benefits": {
@@ -3897,6 +3900,10 @@
     },
     "loadError": "Předplatné se nepodařilo načíst.",
     "loading": "Načítáme předplatné",
+    "membership": {
+      "remaining": "Tento měsíc vám zbývá",
+      "subscription": "Předplatné"
+    },
     "offer": {
       "anytime": "Zrušíte kdykoli",
       "buy": "Předplatit za {{price}} měsíčně",
@@ -3975,13 +3982,51 @@
       "succeeded": "Zaplaceno. Premium máte do {{date}}."
     },
     "payments": {
+      "back": "Zpět na Premium",
+      "dateAndCard": "{{date}} · karta •••• {{last4}}",
       "empty": "Zatím jste nic nezaplatili. Každá platba se objeví tady.",
+      "facts": {
+        "card": "Karta",
+        "cardEnding": "•••• {{last4}}",
+        "event": "Akce",
+        "number": "Číslo platby",
+        "paidAt": "Kdy",
+        "period": "Za období",
+        "toppedUntil": "Platí do"
+      },
       "failed": "Zamítnuto",
+      "failedExplained": "Banka platbu zamítla, nic se nestrhlo.",
+      "filter": {
+        "all": "Vše",
+        "allYears": "Všechny roky",
+        "kind": "Za co jste platili",
+        "promotion": "Propagace",
+        "subscription": "Předplatné",
+        "topping": "Topování",
+        "year": "Rok"
+      },
+      "historyTitle": "Historie plateb",
       "loadError": "Platby se nepodařilo načíst.",
+      "loadMore": "Načíst další",
+      "loadMoreError": "Další platby se nepodařilo načíst. Zkuste to prosím znovu.",
       "loading": "Načítáme platby",
+      "noMatch": {
+        "clear": "Zobrazit všechny platby",
+        "description": "Pro tento výběr tu nic není.",
+        "title": "Žádná taková platba"
+      },
       "paid": "Zaplaceno",
       "period": "{{from}} – {{to}}",
       "promotionOf": "Propagace akce {{title}}",
+      "receipt": {
+        "download": "Stáhnout potvrzení",
+        "downloading": "Připravujeme potvrzení",
+        "failed": "Potvrzení se nepodařilo stáhnout. Zkuste to prosím znovu.",
+        "fileName": "hobbyhub-potvrzeni-{{number}}.pdf"
+      },
+      "returned": "Vráceno",
+      "returnedExplained": "Peníze vracíme na kartu, ze které přišly.",
+      "showAll": "Zobrazit celou historii",
       "title": "Platby",
       "toppingOf": "Topování akce {{title}}",
       "type": {
@@ -4004,10 +4049,129 @@
     "state": {
       "active": "Aktivní",
       "cancelled": "Zrušeno",
-      "none": "Zatím bez premia",
       "renewalFailed": "Neobnoví se"
     },
     "title": "HobbyHub Premium",
+    "tour": {
+      "adFree": "A celá aplikace je bez reklam.",
+      "buyShort": "Předplatit",
+      "closing": "Všechno, co jste teď viděli. Zrušíte kdykoli.",
+      "composition": {
+        "link": "Najít akci",
+        "text": "Kolik jde mužů, kolik žen a jaký je medián jejich věku. Jen souhrnná čísla, nikdy jména.",
+        "title": "Předem víte, jaká parta se sejde",
+        "without": "Bez Premium vidíte jen počet lidí."
+      },
+      "headStart": {
+        "link": "Hlídané akce",
+        "text": "Když se na plné akci někdo odhlásí, dáme vám vědět hned, v aplikaci i e-mailem. Ostatním až za 15 minut.",
+        "title": "O volném místě víte o 15 minut dřív",
+        "without": "Bez Premium se to dozvíte až spolu s ostatními."
+      },
+      "hero": {
+        "claim": "Více hraní, méně shánění",
+        "text": "O volném místě se dozvíte dřív než ostatní a na vlastní akci pozvete lidi z okolí."
+      },
+      "look": {
+        "link": "Vybrat obálku",
+        "text": "Šest obálek jen pro členy a zlatý odznak u vaší fotky. Uvidí ho přátelé, pořadatelé i lidé ve skupině.",
+        "title": "Profil ve zlatém",
+        "without": "Bez Premium vybíráte z běžných obálek."
+      },
+      "partners": {
+        "link": "Najít parťáka",
+        "text": "Lidé z okolí, kteří hrají to co vy. „Chci hrát spolu“ dáte komukoli, kolikrát chcete.",
+        "title": "Najdi parťáka bez denního limitu",
+        "without": "Bez Premium ho můžete dát třikrát denně."
+      },
+      "private": {
+        "link": "Vypsat soukromou akci",
+        "text": "Nejsou v seznamu, na mapě ani ve vyhledávání. Dostane se na ně jen ten, komu pošlete odkaz.",
+        "title": "Soukromé akce jen pro vaši partu",
+        "without": "Bez Premium je akce veřejná, nebo jen pro skupinu."
+      },
+      "promotions": {
+        "link": "Vybrat akci",
+        "text": "Pozvánka přijde e-mailem i do zvonečku těm, kdo mají vaši aktivitu mezi oblíbenými. Tři akce měsíčně máte v ceně.",
+        "title": "Na akci pozvete až 50 lidí z okolí",
+        "without": "Bez Premium akci najde jen ten, kdo ji zrovna hledá."
+      },
+      "questions": {
+        "cancel": {
+          "answer": "Ano, na téhle stránce. Premium vám zůstane do konce zaplaceného měsíce, peníze se nevracejí.",
+          "question": "Můžu ho kdykoli zrušit?"
+        },
+        "end": {
+          "answer": "Zůstanou vám všechny, skupiny také. Další přidáte, až budete zase pod limitem. Zlatá obálka na vás počká.",
+          "question": "Co se stane s mými akcemi, až Premium skončí?"
+        },
+        "headStart": {
+          "answer": "U akcí, které začínají za víc než 2 hodiny. Když je do začátku míň, dáme vědět všem najednou, aby místo nepropadlo.",
+          "question": "Mám náskok u každého volného místa?"
+        },
+        "payment": {
+          "answer": "Kartou na měsíc dopředu. Předplatné se samo obnovuje, dokud ho nezrušíte.",
+          "question": "Jak se platí?"
+        },
+        "title": "Než se rozhodnete"
+      },
+      "repeat": {
+        "link": "Proběhlé akce",
+        "text": "Místo, čas, kapacitu i popis vyplníme podle minule. Vy vyberete den.",
+        "title": "Povedenou akci zopakujete jedním kliknutím",
+        "without": "Bez Premium vyplňujete novou akci od začátku."
+      },
+      "samples": {
+        "age": "33 let",
+        "events": {
+          "badminton": "Páteční badminton",
+          "floorball": "Úterní florbal",
+          "running": "Čtvrteční běh",
+          "swimming": "Plavání před prací",
+          "tennis": "Sobotní tenisová čtyřhra",
+          "volleyball": "Nedělní volejbal"
+        },
+        "headStart": {
+          "lead": "15 minut náskok",
+          "member": "Místo se uvolnilo a dali jsme vám vědět",
+          "others": "Dozví se to ostatní"
+        },
+        "partner": {
+          "bio": "Hledám někoho na běhání po práci, tak pětku tempem na povídání.",
+          "name": "Eva Králová"
+        },
+        "places": {
+          "gym": "Hala Strahov, Praha 6",
+          "hall": "Hala Letná, Praha 7",
+          "park": "Stromovka, Praha 7"
+        },
+        "watched": "Hlídané akce"
+      },
+      "statistics": {
+        "link": "Moje akce",
+        "text": "Kolikrát si ji lidé každý den otevřeli, kolik jich požádalo a kolik dostalo místo.",
+        "title": "Vidíte, jak si akce vede",
+        "without": "Bez Premium vidíte jen to, kdo se přihlásil."
+      },
+      "toppings": {
+        "link": "Vybrat akci",
+        "text": "Topování ji drží nahoře až do začátku. Tři akce měsíčně máte v ceně.",
+        "title": "Vaše akce je v seznamu první",
+        "without": "Bez Premium se akce řadí podle data."
+      },
+      "unlimited": {
+        "link": "Vypsat akci",
+        "text": "Vypište si celou sezónu dopředu a založte skupinu pro každou partu.",
+        "title": "Akce a skupiny bez omezení počtu",
+        "without": "Bez Premium můžete mít 3 vypsané akce a 1 vlastní skupinu."
+      },
+      "watching": {
+        "link": "Hlídané akce",
+        "text": "Zapněte hlídání všude, kam byste rádi šli. Kde se uvolní místo, tam máte náskok.",
+        "title": "Hlídáte tolik plných akcí, kolik chcete",
+        "without": "Bez Premium můžete hlídat jen jednu akci."
+      }
+    },
     "validUntil": "Platí do {{date}}",
     "welcome": {
       "continue": {

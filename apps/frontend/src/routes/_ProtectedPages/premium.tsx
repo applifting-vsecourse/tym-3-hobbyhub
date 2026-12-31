@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react"
+import { useQuery } from "@tanstack/react-query"
 import { createFileRoute } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 import { z } from "zod"
@@ -11,6 +12,7 @@ import { EventToppingUsage } from "@/features/event-topping/components/EventTopp
 import type { CheckoutOutcome } from "@/features/premium/api/premiumSchemas"
 import { PremiumWelcome } from "@/features/premium/components/membership/PremiumWelcome"
 import { settlePremiumReturn } from "@/features/premium/lib/premiumReturn"
+import { profileQueryOptions } from "@/features/profile/api/profileQueryOptions"
 
 import { PremiumPage } from "./-premium/PremiumPage"
 
@@ -28,6 +30,8 @@ export const Route = createFileRoute("/_ProtectedPages/premium")({
 function PremiumRoute() {
   const { t } = useTranslation()
   const { user } = useSession()
+  // Their own picture in the picture of a gold profile; the initials until then.
+  const profile = useQuery(profileQueryOptions()).data
   const { checkout } = Route.useSearch()
   const navigate = Route.useNavigate()
   // Open right after paying, with the feature the person was buying premium for.
@@ -58,6 +62,7 @@ function PremiumRoute() {
       <Seo title={t("premium.title")} />
       <PremiumPage
         name={user?.name ?? ""}
+        image={profile?.image}
         // Each premium feature adds its own usage here.
         usage={
           user ? (

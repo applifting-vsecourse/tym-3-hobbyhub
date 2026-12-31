@@ -24,6 +24,8 @@ export const ROUTES = {
   profileEdit: "/profile/edit",
   profileRatings: "/profile/ratings",
   settings: "/profile/settings",
+  // ADR-0058: every payment of the signed-in user.
+  payments: "/profile/settings/payments",
   onboarding: "/onboarding",
   // ADR-0032: HobbyHub Premium, and the mock payment gateway's page.
   premium: "/premium",

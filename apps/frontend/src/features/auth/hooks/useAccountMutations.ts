@@ -5,23 +5,10 @@ import { toast } from "sonner"
 
 import { ROUTES } from "@/app/routes"
 import { authKeys } from "@/lib/auth-keys"
+import { saveFile } from "@/lib/saveFile"
 
 import { deleteAccount, downloadAccountData } from "@/features/auth/api/accountRequests"
 import type { DeleteAccountInput } from "@/features/auth/api/accountSchemas"
-
-/** Hands the browser the ZIP as a file to save. */
-const saveFile = (blob: Blob, name: string) => {
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement("a")
-  link.href = url
-  link.download = name
-  document.body.append(link)
-  link.click()
-  link.remove()
-  // Not at once: Safari and iOS WebKit read the file after the click, and a
-  // blob revoked by then is saved empty or not at all.
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
-}
 
 /** Downloads the person's own data as `hobbyhub-data-<date>.zip`. */
 export function useDownloadAccountData() {

@@ -1,6 +1,13 @@
 import { PrismaService } from '@/core/prisma/prisma.service';
 import { Prisma } from '@/generated/prisma/client';
 import {
+  PaymentFilter,
+  PaymentPage,
+  PAYMENTS_TIME_ZONE,
+  TYPES_OF_KIND,
+} from '@/modules/subscription/domain/payment-history';
+import { ReceiptPayer } from '@/modules/subscription/domain/payment-receipt';
+import {
   AccountStatus,
   ENDING_NOTICE_LEAD_MS,
   PaidPeriod,
@@ -34,26 +41,38 @@ const paymentSelect = {
   periodEnd: true,
   createdAt: true,
   decidedAt: true,
-  event: { select: { id: true, title: true } },
+  cardLast4: true,
+  event: { select: { id: true, title: true, startAt: true } },
 } as const;
 
-// The history shows what was decided: a payment the user gave up on or never
-// finished at the gateway is no part of it.
-// A card verification is no payment for anything either; a topping over the
-// monthly limit is (ADR-0038).
-const HISTORY_STATUSES: PaymentStatus[] = ['SUCCEEDED', 'FAILED'];
-const HISTORY_TYPES: PaymentType[] = [
-  'INITIAL',
-  'RENEWAL',
-  'EVENT_TOPPING',
-  // ADR-0043: and so is a promotion over the monthly limit.
-  'EVENT_PROMOTION',
+// The history shows what was decided, returned money too (ADR-0058): a payment
+// the user gave up on or never finished at the gateway is no part of it.
+// A card verification is no payment for anything either; a topping and a
+// promotion over the monthly limit are (ADR-0038, ADR-0043).
+const HISTORY_STATUSES: PaymentStatus[] = [
+  'SUCCEEDED',
+  'FAILED',
+  'REFUND_PENDING',
+  'REFUNDED',
 ];
+const HISTORY_TYPES: PaymentType[] = Object.values(TYPES_OF_KIND).flat();
 
 // What this module decides itself: a payment for an event is decided with
 // what it pays for, by the module that does it (ADR-0038, ADR-0043).
 const OWN_TYPES: PaymentType[] = ['INITIAL', 'RENEWAL', 'CARD_VERIFICATION'];
-const HISTORY_LIMIT = 100;
+
+const historyOf = (userId: string): Prisma.PaymentWhereInput => ({
+  userId,
+  status: { in: HISTORY_STATUSES },
+  type: { in: HISTORY_TYPES },
+});
+
+// The instants a year starts and ends at in Prague, where it is an hour ahead
+// of UTC in winter.
+const yearRange = (year: number): Prisma.DateTimeFilter => ({
+  gte: new Date(`${year}-01-01T00:00:00+01:00`),
+  lt: new Date(`${year + 1}-01-01T00:00:00+01:00`),
+});
 
 /** A subscription the renewal job looks at, with its owner's account state. */
 export type RenewalCandidate = Subscription & {
@@ -99,6 +118,7 @@ export type PaymentDecision = {
   gatewayPaymentId: string | null;
   // Set when a paid checkout saved a card for the renewals.
   paymentMethodId: string | null;
+  // The card that paid or was refused, when the gateway says.
   cardLast4: string | null;
 };
 
@@ -117,18 +137,65 @@ export class SubscriptionRepository {
     });
   }
 
-  /** The decided payments of the user, the newest first. */
-  listPayments(userId: string): Promise<Payment[]> {
-    return this.prisma.payment.findMany({
-      where: {
-        userId,
-        status: { in: HISTORY_STATUSES },
-        type: { in: HISTORY_TYPES },
-      },
+  /** A page of the decided payments of the user, the newest first. */
+  async listPayments(
+    userId: string,
+    { kind, year }: PaymentFilter,
+    { limit, offset }: { limit: number; offset: number },
+  ): Promise<PaymentPage> {
+    const where: Prisma.PaymentWhereInput = {
+      ...historyOf(userId),
+      ...(kind ? { type: { in: [...TYPES_OF_KIND[kind]] } } : {}),
+      ...(year ? { decidedAt: yearRange(year) } : {}),
+    };
+    const [items, total, years] = await Promise.all([
+      this.prisma.payment.findMany({
+        where,
+        select: paymentSelect,
+        orderBy: [{ decidedAt: 'desc' }, { id: 'desc' }],
+        take: limit,
+        skip: offset,
+      }),
+      this.prisma.payment.count({ where }),
+      this.listPaymentYears(userId),
+    ]);
+    return { items, total, years };
+  }
+
+  // Prisma cannot group by a part of a date.
+  private async listPaymentYears(userId: string): Promise<number[]> {
+    const rows = await this.prisma.$queryRaw<{ year: number }[]>`
+      SELECT DISTINCT EXTRACT(YEAR FROM
+        "decidedAt" AT TIME ZONE 'UTC' AT TIME ZONE ${PAYMENTS_TIME_ZONE})::int AS "year"
+      FROM "payment"
+      WHERE "userId" = ${userId}
+        AND "status"::text IN (${Prisma.join(HISTORY_STATUSES)})
+        AND "type"::text IN (${Prisma.join(HISTORY_TYPES)})
+      ORDER BY "year" DESC`;
+    return rows.map(({ year }) => year);
+  }
+
+  /** One of the payments of `listPayments`; null for anyone else's. */
+  findHistoryPayment(userId: string, id: string): Promise<Payment | null> {
+    return this.prisma.payment.findFirst({
+      where: { ...historyOf(userId), id },
       select: paymentSelect,
-      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-      take: HISTORY_LIMIT,
     });
+  }
+
+  /** Whose name and language the confirmation of a payment carries. */
+  async findPayer(userId: string): Promise<ReceiptPayer | null> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { name: true, email: true, preferredLanguage: true },
+    });
+    return (
+      user && {
+        name: user.name,
+        email: user.email,
+        language: user.preferredLanguage,
+      }
+    );
   }
 
   async findAccountStatus(userId: string): Promise<AccountStatus | null> {
@@ -193,6 +260,7 @@ export class SubscriptionRepository {
           data: {
             status: decision.outcome,
             gatewayPaymentId: decision.gatewayPaymentId,
+            cardLast4: decision.cardLast4,
             decidedAt: now,
           },
         });
@@ -216,6 +284,7 @@ export class SubscriptionRepository {
           data: {
             status: 'REFUND_PENDING',
             gatewayPaymentId: decision.gatewayPaymentId,
+            cardLast4: decision.cardLast4,
             decidedAt: now,
           },
         });
@@ -227,6 +296,7 @@ export class SubscriptionRepository {
         data: {
           status: 'SUCCEEDED',
           gatewayPaymentId: decision.gatewayPaymentId,
+          cardLast4: decision.cardLast4,
           periodStart: period.start,
           periodEnd: period.end,
           decidedAt: now,
