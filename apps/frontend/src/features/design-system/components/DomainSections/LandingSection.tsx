@@ -6,6 +6,8 @@ import volejbalPhoto from "@/assets/event-photos/volejbal.jpg"
 import { AgendaRow } from "@/components/hobbyhub/landing/AgendaRow"
 import { DayTile } from "@/components/hobbyhub/landing/DayTile"
 import { FlipDay } from "@/components/hobbyhub/landing/FlipDay"
+import { ForOrganizers } from "@/components/hobbyhub/landing/ForOrganizers"
+import { HeroSearch } from "@/components/hobbyhub/landing/HeroSearch"
 import { HostInvitation } from "@/components/hobbyhub/landing/HostInvitation"
 import { PhotoHero } from "@/components/hobbyhub/landing/PhotoHero"
 import { Button } from "@/components/ui/button"
@@ -27,11 +29,10 @@ export function LandingSection() {
     <ShowcaseSection
       id="uvodni-stranka"
       title="Úvodní stránka"
-      description="Fotka s překlápěcím nadpisem, týden po dnech, řádek programu a pozvánka k pořádání. Jen na úvodní stránce, jinde platí běžné karty a řádky."
+      description="Fotka s překlápěcím nadpisem a hledáním, týden po dnech, řádek programu, pozvánka k pořádání a rámeček pro organizátora. Jen na úvodní stránce, jinde platí běžné karty a řádky."
     >
       <PhotoHero
         photo={{ src: volejbalPhoto, alt: "Plážový volejbal v parku" }}
-        kicker="Úterý 15. prosince · 18:47"
         title={
           <>
             Co děláš
@@ -42,9 +43,15 @@ export function LandingSection() {
             />
           </>
         }
-      >
-        <p className="typo-lead">Všude je ještě místo, i pro někoho, kdo přijde sám.</p>
-      </PhotoHero>
+        text="Ať už hledáš spoluhráče pro sport, deskovky, nebo chceš zorganizovat svoji akci."
+        search={
+          <HeroSearch
+            label="Hledat akce"
+            placeholder="Název, místo nebo aktivita"
+            action="Hledat"
+          />
+        }
+      />
       <Example label="Dny týdne: vybraný, s akcemi, prázdný">
         <div className="grid w-full max-w-xl grid-cols-3 gap-3">
           {DAYS.map(({ label, shortLabel, dayOfMonth, events }, index) => (
@@ -90,6 +97,11 @@ export function LandingSection() {
               </Button>
             }
           />
+        </div>
+      </Example>
+      <Example label="Pro organizátora: hřiště s volným místem a tři kroky">
+        <div className="w-full">
+          <ForOrganizers />
         </div>
       </Example>
     </ShowcaseSection>

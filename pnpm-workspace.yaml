@@ -51,3 +51,7 @@ overrides:
   htmlparser2>domutils: ^4.1.0
   # react-email > glob pins a minimatch below the fix of its CPU DoS.
   'minimatch@>=11.0.0 <11.0.25': ^11.0.25
+  # react-email > socket.io > engine.io asks for ws ~8.23.2, below the fix of two DoS in parsing frames.
+  'ws@>=8.0.0 <8.23.4': ^8.23.4
+  # react-email asks for glob ^14, which has no fix of its ignore-pattern leak; only its CLI (email:dev) loads it.
+  react-email>glob: ^15.0.5

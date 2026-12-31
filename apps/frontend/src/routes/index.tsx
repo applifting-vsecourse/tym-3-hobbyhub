@@ -47,7 +47,6 @@ function LandingPage() {
       />
       <AppShell
         isHeaderOnPhoto
-        search={<LandingSearch />}
         footer={<Footer language={<AccountLanguageChoice />} />}
       >
         <LandingContent
@@ -55,6 +54,7 @@ function LandingPage() {
           error={landingQuery.error}
           onRetry={() => void landingQuery.refetch()}
           onCityChange={changeCity}
+          search={<LandingSearch />}
         />
       </AppShell>
     </>

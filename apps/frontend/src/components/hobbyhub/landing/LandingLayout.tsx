@@ -3,8 +3,8 @@ import type { ReactNode } from "react"
 type LandingLayoutProps = {
   /** The photo over the whole width. */
   hero: ReactNode
-  /** What the hero's button jumps to, right under it. */
-  week: { id: string; label: string; content: ReactNode }
+  /** The page's main content, right under the photo. */
+  week: { label: string; content: ReactNode }
   /** The sections after it. */
   children: ReactNode
 }
@@ -16,7 +16,6 @@ export function LandingLayout({ hero, week, children }: LandingLayoutProps) {
     <div className="max-md:[--page-gutter:1.25rem]">
       {hero}
       <section
-        id={week.id}
         aria-label={week.label}
         className="mx-auto w-full max-w-page px-page pt-5 pb-12 md:pt-14 md:pb-24"
       >

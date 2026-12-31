@@ -81,18 +81,10 @@ describe("AppShell", () => {
 
   it("lays the header on the photo with the same ways on", async () => {
     session(null)
-    await renderWithRouter(
-      <AppShell
-        isHeaderOnPhoto
-        search={<input type="search" />}
-      >
-        obsah
-      </AppShell>,
-    )
+    await renderWithRouter(<AppShell isHeaderOnPhoto>obsah</AppShell>)
 
     const header = screen.getByRole("banner")
     expect(within(header).getByRole("link", { name: "HobbyHub" })).toHaveAttribute("href", "/")
-    expect(within(header).getByRole("searchbox")).toBeInTheDocument()
     expect(within(header).getByRole("link", { name: "Akce" })).toHaveAttribute("href", "/events")
     expect(within(header).getByRole("link", { name: "Přidat akci" })).toHaveAttribute(
       "href",

@@ -20,7 +20,7 @@ import { useSession } from "@/features/auth/hooks/useSession"
 import { useSignOut } from "@/features/auth/hooks/useSignOut"
 
 type HeaderMenuProps = {
-  /** How a visitor's "Přihlásit se" looks: a plain link on the photo of the landing page. */
+  /** How a visitor's "Přihlásit se" looks: a plain link in the header of the landing page. */
   signInLook?: "button" | "link"
   /** The signed-in person has premium: the gold badge on their avatar. */
   isPremium?: boolean

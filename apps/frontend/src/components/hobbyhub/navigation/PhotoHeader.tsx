@@ -9,38 +9,39 @@ import { Button } from "@/components/ui/button"
 type PhotoHeaderProps = {
   /** Slots for the same reason as in `Header`: what they show depends on the session. */
   nav: ReactNode
-  search?: ReactNode
+  /** A visitor's way in, before "Přidat akci"; nothing for someone signed in. */
+  signIn?: ReactNode
   notifications: ReactNode
   userMenu: ReactNode
 }
 
 /**
- * The header of the landing page: the logo, the search, the navigation and the actions of
- * `Header`, in white straight on the photo of `PhotoHero` under it. It scrolls
- * away with the photo, since below it white on nothing would not read. The
- * search moves to a line of its own where the navigation leaves it no room.
+ * The header of the landing page: the logo, the navigation and the actions of
+ * `Header` on a white bar that lies on the photo of `PhotoHero`, the same in
+ * both themes. It scrolls away with the photo.
  */
-export function PhotoHeader({ nav, search, notifications, userMenu }: PhotoHeaderProps) {
+export function PhotoHeader({ nav, signIn, notifications, userMenu }: PhotoHeaderProps) {
   const { t } = useTranslation()
   return (
-    <header className="absolute inset-x-0 top-0 z-40 on-photo">
-      <div className="mx-auto flex w-full max-w-page flex-wrap items-center gap-4 px-page py-3.75 max-md:[--page-gutter:1.25rem] md:py-4.75 xl:flex-nowrap xl:gap-6">
-        <HeaderLogo />
-        {search ? (
-          <div className="order-last w-full photo-paper md:max-w-xl xl:order-none xl:w-auto xl:min-w-0 xl:flex-1">
-            {search}
+    <header className="absolute inset-x-0 top-0 z-40">
+      <div className="mx-auto w-full max-w-page px-page pt-3 max-md:[--page-gutter:1.25rem] md:pt-5">
+        <div className="flex min-h-14 items-center gap-2 rounded-tile bg-card py-1.5 pr-1 pl-3 text-foreground photo-paper md:min-h-16 md:gap-7 md:py-2.5 md:pr-3 md:pl-6">
+          {/* On the narrowest phones the three icons of someone signed in leave
+              the logo less than its width: it gives way instead of pushing them out. */}
+          <HeaderLogo className="min-w-0 shrink" />
+          {nav}
+          <div className="ml-auto flex shrink-0 items-center gap-1 md:gap-2">
+            {signIn ? <div className="flex items-center max-md:pr-2 md:pr-3">{signIn}</div> : null}
+            <Button
+              asChild
+              className="px-4.5 not-last:mr-2 max-md:hidden"
+            >
+              <Link to={ROUTES.newEvent}>{t("hobbyhub.nav.add")}</Link>
+            </Button>
+            {notifications}
+            {userMenu}
           </div>
-        ) : null}
-        <div className="ml-auto flex items-center">{nav}</div>
-        <Button
-          asChild
-          variant="outline"
-          className="h-10.5 px-4.5 text-[0.9375rem] max-md:hidden"
-        >
-          <Link to={ROUTES.newEvent}>{t("hobbyhub.nav.add")}</Link>
-        </Button>
-        {notifications}
-        {userMenu}
+        </div>
       </div>
     </header>
   )
