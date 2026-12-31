@@ -43,6 +43,7 @@ describe("LandingContent", () => {
       "Top akce",
       "Ve tvém okolí",
       "Hraješ pravidelně? Najdi si skupinu",
+      "Doplň hráče na svou akci",
     ])
   })
 

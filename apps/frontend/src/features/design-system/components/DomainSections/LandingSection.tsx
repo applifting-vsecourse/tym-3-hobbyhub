@@ -6,6 +6,7 @@ import volejbalPhoto from "@/assets/event-photos/volejbal.jpg"
 import { AgendaRow } from "@/components/hobbyhub/landing/AgendaRow"
 import { DayTile } from "@/components/hobbyhub/landing/DayTile"
 import { FlipDay } from "@/components/hobbyhub/landing/FlipDay"
+import { ForOrganizers } from "@/components/hobbyhub/landing/ForOrganizers"
 import { HeroSearch } from "@/components/hobbyhub/landing/HeroSearch"
 import { HostInvitation } from "@/components/hobbyhub/landing/HostInvitation"
 import { PhotoHero } from "@/components/hobbyhub/landing/PhotoHero"
@@ -28,7 +29,7 @@ export function LandingSection() {
     <ShowcaseSection
       id="uvodni-stranka"
       title="Úvodní stránka"
-      description="Fotka s překlápěcím nadpisem a hledáním, týden po dnech, řádek programu a pozvánka k pořádání. Jen na úvodní stránce, jinde platí běžné karty a řádky."
+      description="Fotka s překlápěcím nadpisem a hledáním, týden po dnech, řádek programu, pozvánka k pořádání a rámeček pro organizátora. Jen na úvodní stránce, jinde platí běžné karty a řádky."
     >
       <PhotoHero
         photo={{ src: volejbalPhoto, alt: "Plážový volejbal v parku" }}
@@ -96,6 +97,11 @@ export function LandingSection() {
               </Button>
             }
           />
+        </div>
+      </Example>
+      <Example label="Pro organizátora: hřiště s volným místem a tři kroky">
+        <div className="w-full">
+          <ForOrganizers />
         </div>
       </Example>
     </ShowcaseSection>

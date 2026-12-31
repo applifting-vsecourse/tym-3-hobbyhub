@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
 import { todayRange } from "@/components/hobbyhub/filters/filterDateRanges"
+import { ForOrganizers } from "@/components/hobbyhub/landing/ForOrganizers"
 import { GroupsInvitation } from "@/components/hobbyhub/landing/GroupsInvitation"
 import { HowItWorks } from "@/components/hobbyhub/landing/HowItWorks"
 import { LandingLayout } from "@/components/hobbyhub/landing/LandingLayout"
@@ -94,6 +95,7 @@ export function LandingContent({
         />
       ) : null}
       <GroupsInvitation />
+      <ForOrganizers />
     </LandingLayout>
   )
 }

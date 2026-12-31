@@ -2967,6 +2967,27 @@
       "radius": "Within {{radiusKm}} km of home",
       "title": "Near you"
     },
+    "organizer": {
+      "confirm": {
+        "text": "You see requests right away. One tap is enough.",
+        "title": "Confirm who's joining"
+      },
+      "field": {
+        "label": "A playing field with seven players and one free spot",
+        "note": "Today 8 pm · Strahov · 1 player missing",
+        "seat": "Free spot"
+      },
+      "intro": "Hosting and short of players? It takes three steps.",
+      "play": {
+        "text": "When someone drops out, the spot opens up for the next people interested.",
+        "title": "Play with a full team"
+      },
+      "post": {
+        "text": "Say when, where and how many people you're missing.",
+        "title": "Post an event"
+      },
+      "title": "Fill the spots at your event"
+    },
     "rowError": "This row could not be loaded.",
     "search": {
       "label": "Search events",
