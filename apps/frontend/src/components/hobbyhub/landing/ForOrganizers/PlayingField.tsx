@@ -53,10 +53,11 @@ export function PlayingField({ className }: { className?: string }) {
       <span className="absolute top-[77%] left-1/2 flex aspect-square w-[10%] -translate-1/2 items-center justify-center rounded-full border-2 border-dashed border-primary bg-background text-highlight">
         <PlusIcon className="size-[45%]" />
       </span>
-      <span className="absolute top-[59%] left-1/2 flex -translate-1/2 flex-col gap-0.5 rounded-md bg-primary px-3 py-1.5 text-center whitespace-nowrap text-primary-foreground @md:px-4 @md:py-2">
-        <span className="typo-label @md:typo-label-lg">{t("landing.organizer.field.seat")}</span>
-        {/* A field too small for two lines keeps the name of the place only. */}
-        <span className="typo-small @max-md:hidden">{t("landing.organizer.field.note")}</span>
+      <span className="absolute top-[59%] left-1/2 flex -translate-1/2 flex-col gap-0.5 rounded-md bg-primary px-3 py-1.5 text-center whitespace-nowrap text-primary-foreground @lg:px-4 @lg:py-2">
+        <span className="typo-label @lg:typo-label-lg">{t("landing.organizer.field.seat")}</span>
+        {/* On a smaller field the second line would reach the players beside
+            it, so there the bubble keeps the name of the place only. */}
+        <span className="typo-small @max-lg:hidden">{t("landing.organizer.field.note")}</span>
       </span>
     </div>
   )

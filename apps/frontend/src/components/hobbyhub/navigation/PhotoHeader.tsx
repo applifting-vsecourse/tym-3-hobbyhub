@@ -25,10 +25,12 @@ export function PhotoHeader({ nav, signIn, notifications, userMenu }: PhotoHeade
   return (
     <header className="absolute inset-x-0 top-0 z-40">
       <div className="mx-auto w-full max-w-page px-page pt-3 max-md:[--page-gutter:1.25rem] md:pt-5">
-        <div className="flex min-h-14 items-center gap-7 rounded-tile bg-card py-1.5 pr-2 pl-4 text-foreground photo-paper md:min-h-16 md:py-2.5 md:pr-3 md:pl-6">
-          <HeaderLogo />
+        <div className="flex min-h-14 items-center gap-2 rounded-tile bg-card py-1.5 pr-1 pl-3 text-foreground photo-paper md:min-h-16 md:gap-7 md:py-2.5 md:pr-3 md:pl-6">
+          {/* On the narrowest phones the three icons of someone signed in leave
+              the logo less than its width: it gives way instead of pushing them out. */}
+          <HeaderLogo className="min-w-0 shrink" />
           {nav}
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex shrink-0 items-center gap-1 md:gap-2">
             {signIn ? <div className="flex items-center max-md:pr-2 md:pr-3">{signIn}</div> : null}
             <Button
               asChild
