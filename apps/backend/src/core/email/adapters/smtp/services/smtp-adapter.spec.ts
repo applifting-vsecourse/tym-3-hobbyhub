@@ -79,6 +79,13 @@ describe('SMTPAdapter', () => {
     );
   });
 
+  it('passes the headers on', async () => {
+    const headers = { 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' };
+    await new SMTPAdapter(config).sendEmail('a@b.cz', 'Hi', 'x', headers);
+
+    expect(sendMail).toHaveBeenCalledWith(expect.objectContaining({ headers }));
+  });
+
   it('treats an empty sender as unset', async () => {
     await new SMTPAdapter({ ...config, from: '' }).sendEmail(
       'a@example.com',

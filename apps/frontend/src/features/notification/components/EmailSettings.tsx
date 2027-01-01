@@ -9,7 +9,10 @@ import { Button } from "@/components/ui/button"
 import { emailSettingsQueryOptions } from "@/features/notification/api/emailSettings"
 import { EmailSettingsForm } from "@/features/notification/components/EmailSettings/EmailSettingsForm"
 
-/** ADR-0059: which e-mails come. The bell in the app keeps showing everything. */
+/**
+ * ADR-0059: which e-mails come. The bell in the app keeps showing everything,
+ * except promotions (ADR-0060).
+ */
 export function EmailSettings({ email }: { email: string }) {
   const { t } = useTranslation()
   const query = useQuery(emailSettingsQueryOptions())

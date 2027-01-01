@@ -1,6 +1,7 @@
 import { EventPromotionRepository } from '@/modules/event-promotion/repositories/event-promotion.repository';
 import { Event, EventFacts } from '@/modules/event/domain/event';
 import { EventsService } from '@/modules/event/services/events.service';
+import { EmailSettingsService } from '@/modules/notification/services/email-settings.service';
 import { NotificationsService } from '@/modules/notification/services/notifications.service';
 import { SubscriptionRefundsService } from '@/modules/subscription/services/subscription-refunds.service';
 import { Identity } from '@/shared/auth/domain/identity';
@@ -47,6 +48,7 @@ describe('EventPromotionsService', () => {
     events: MockProxy<EventsService>;
     premium: MockProxy<PremiumStatus>;
     notifications: MockProxy<NotificationsService>;
+    emailSettings: MockProxy<EmailSettingsService>;
     gateway: MockProxy<PaymentGateway>;
     refunds: MockProxy<SubscriptionRefundsService>;
     service: EventPromotionsService;
@@ -69,6 +71,8 @@ describe('EventPromotionsService', () => {
       Promise.resolve([`blocked-with-${id}`]),
     );
     const notifications = mock<NotificationsService>();
+    const emailSettings = mock<EmailSettingsService>();
+    emailSettings.usersWithout.mockResolvedValue([]);
     const gateway = mock<PaymentGateway>();
     const refunds = mock<SubscriptionRefundsService>();
     return {
@@ -76,6 +80,7 @@ describe('EventPromotionsService', () => {
       events,
       premium,
       notifications,
+      emailSettings,
       gateway,
       refunds,
       service: new EventPromotionsService(
@@ -84,6 +89,7 @@ describe('EventPromotionsService', () => {
         premium,
         blocks,
         notifications,
+        emailSettings,
         gateway,
         refunds,
         { frontendUrl: 'https://hobbyhub.test' } as Config,
@@ -128,6 +134,32 @@ describe('EventPromotionsService', () => {
         ],
       }),
       now,
+    );
+  });
+
+  it('leaves out whoever switched promotions off, once', async () => {
+    const { repository, emailSettings, service } = setup();
+    emailSettings.usersWithout.mockResolvedValue(['quiet', 'co-organizer']);
+
+    await service.promote(organizer, 'e1', now).catch(() => undefined);
+
+    expect(emailSettings.usersWithout).toHaveBeenCalledWith('PROMOTIONS');
+    const excludedUserIds = [
+      'organizer',
+      'co-organizer',
+      'blocked-with-organizer',
+      'blocked-with-co-organizer',
+      'quiet',
+    ];
+    // The number shown before and the people really picked are the same rule.
+    expect(repository.findRecipientIds).toHaveBeenCalledWith(
+      expect.objectContaining({ excludedUserIds }),
+      now,
+    );
+    expect(repository.promote).toHaveBeenCalledWith(
+      expect.objectContaining({
+        audience: expect.objectContaining({ excludedUserIds }) as unknown,
+      }),
     );
   });
 

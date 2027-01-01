@@ -1,7 +1,4 @@
-import {
-  EMAIL_TOPICS,
-  EmailTopic,
-} from '@/modules/notification/domain/email-settings';
+import { EMAIL_TOPICS, EmailTopic } from '@/shared/unsubscribe/email-topics';
 import { ApiProperty } from '@nestjs/swagger';
 import { ArrayUnique, IsArray, IsIn } from 'class-validator';
 
@@ -11,7 +8,7 @@ export class EmailSettingsDto {
     enum: EMAIL_TOPICS,
     isArray: true,
     description:
-      'The topics I get no e-mail about; everything else comes. The bell shows them all the same',
+      'The topics I get no e-mail about; everything else comes. The bell shows them all the same, except PROMOTIONS: who switches those off is not picked as a recipient, so the bell stays quiet too',
   })
   @IsArray()
   @ArrayUnique()

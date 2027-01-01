@@ -1,8 +1,5 @@
-import {
-  disabledTopicsOf,
-  disabledTypesWith,
-  EMAIL_TOPICS,
-} from './email-settings';
+import { EMAIL_TOPICS } from '@/shared/unsubscribe/email-topics';
+import { disabledTopicsOf, disabledTypesWith } from './email-settings';
 
 describe('email settings', () => {
   it('has everything on for an account that switched nothing off', () => {

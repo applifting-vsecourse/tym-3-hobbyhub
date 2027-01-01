@@ -19,6 +19,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SafetyRouteImport } from './routes/safety'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
 import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as ProtectedPagesFriendsRouteImport } from './routes/_ProtectedPages/friends'
 import { Route as ProtectedPagesMyEventsRouteImport } from './routes/_ProtectedPages/my-events'
@@ -119,6 +120,11 @@ const SignupRoute = SignupRouteImport.update({
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UnsubscribeRoute = UnsubscribeRouteImport.update({
+  id: '/unsubscribe',
+  path: '/unsubscribe',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VerifyEmailRoute = VerifyEmailRouteImport.update({
@@ -422,6 +428,7 @@ export interface FileRoutesByFullPath {
   '/safety': typeof SafetyRoute
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
+  '/unsubscribe': typeof UnsubscribeRoute
   '/verify-email': typeof VerifyEmailRoute
   '/friends': typeof ProtectedPagesFriendsRoute
   '/my-events': typeof ProtectedPagesMyEventsRoute
@@ -485,6 +492,7 @@ export interface FileRoutesByTo {
   '/safety': typeof SafetyRoute
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
+  '/unsubscribe': typeof UnsubscribeRoute
   '/verify-email': typeof VerifyEmailRoute
   '/friends': typeof ProtectedPagesFriendsRoute
   '/my-events': typeof ProtectedPagesMyEventsRoute
@@ -548,6 +556,7 @@ export interface FileRoutesById {
   '/safety': typeof SafetyRoute
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
+  '/unsubscribe': typeof UnsubscribeRoute
   '/verify-email': typeof VerifyEmailRoute
   '/_ProtectedPages/friends': typeof ProtectedPagesFriendsRoute
   '/_ProtectedPages/my-events': typeof ProtectedPagesMyEventsRoute
@@ -613,6 +622,7 @@ export interface FileRouteTypes {
     | '/safety'
     | '/signup'
     | '/terms'
+    | '/unsubscribe'
     | '/verify-email'
     | '/friends'
     | '/my-events'
@@ -676,6 +686,7 @@ export interface FileRouteTypes {
     | '/safety'
     | '/signup'
     | '/terms'
+    | '/unsubscribe'
     | '/verify-email'
     | '/friends'
     | '/my-events'
@@ -738,6 +749,7 @@ export interface FileRouteTypes {
     | '/safety'
     | '/signup'
     | '/terms'
+    | '/unsubscribe'
     | '/verify-email'
     | '/_ProtectedPages/friends'
     | '/_ProtectedPages/my-events'
@@ -803,6 +815,7 @@ export interface RootRouteChildren {
   SafetyRoute: typeof SafetyRoute
   SignupRoute: typeof SignupRoute
   TermsRoute: typeof TermsRoute
+  UnsubscribeRoute: typeof UnsubscribeRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
   AdminAdminPagesRoute: typeof AdminAdminPagesRouteWithChildren
   AdminForgotPasswordRoute: typeof AdminForgotPasswordRoute
@@ -889,6 +902,13 @@ declare module '@tanstack/react-router' {
       path: '/terms'
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/unsubscribe': {
+      id: '/unsubscribe'
+      path: '/unsubscribe'
+      fullPath: '/unsubscribe'
+      preLoaderRoute: typeof UnsubscribeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/verify-email': {
@@ -1390,6 +1410,7 @@ const rootRouteChildren: RootRouteChildren = {
   SafetyRoute: SafetyRoute,
   SignupRoute: SignupRoute,
   TermsRoute: TermsRoute,
+  UnsubscribeRoute: UnsubscribeRoute,
   VerifyEmailRoute: VerifyEmailRoute,
   AdminAdminPagesRoute: AdminAdminPagesRouteWithChildren,
   AdminForgotPasswordRoute: AdminForgotPasswordRoute,

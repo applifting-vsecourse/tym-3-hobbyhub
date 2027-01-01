@@ -21,6 +21,7 @@ import {
 import { EventPromotionRepository } from '@/modules/event-promotion/repositories/event-promotion.repository';
 import { Event } from '@/modules/event/domain/event';
 import { EventsService } from '@/modules/event/services/events.service';
+import { EmailSettingsService } from '@/modules/notification/services/email-settings.service';
 import { NotificationsService } from '@/modules/notification/services/notifications.service';
 import { isAccountClosed } from '@/modules/subscription/domain/subscription';
 import { SubscriptionRefundsService } from '@/modules/subscription/services/subscription-refunds.service';
@@ -99,6 +100,7 @@ export class EventPromotionsService {
     private readonly premium: PremiumStatus,
     private readonly blocks: UserBlockVisibility,
     private readonly notifications: NotificationsService,
+    private readonly emailSettings: EmailSettingsService,
     private readonly gateway: PaymentGateway,
     private readonly refunds: SubscriptionRefundsService,
     private readonly config: Config,
@@ -331,13 +333,18 @@ export class EventPromotionsService {
     const apart = await Promise.all(
       organizerIds.map((id) => this.blocks.notHearingFrom(id)),
     );
+    // ADR-0060: the organizer has 50 people at most and may pay for them, so
+    // nobody the e-mail would not reach takes a place among them.
+    const notInterested = await this.emailSettings.usersWithout('PROMOTIONS');
     return {
       event,
       audience: {
         eventId,
         activityId: event.activity.id,
         area: promotionAreaOf(event),
-        excludedUserIds: [...new Set([...organizerIds, ...apart.flat()])],
+        excludedUserIds: [
+          ...new Set([...organizerIds, ...apart.flat(), ...notInterested]),
+        ],
       },
     };
   }

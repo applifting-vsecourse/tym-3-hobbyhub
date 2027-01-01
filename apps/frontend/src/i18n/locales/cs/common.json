@@ -796,6 +796,7 @@
       "IMAGE_FORMAT": "Fotku se nepodařilo načíst. Zkus jinou.",
       "IMAGE_TOO_LARGE": "Fotka je příliš velká.",
       "INTERNAL_SERVER_ERROR": "Na serveru se něco pokazilo. Zkus to prosím později.",
+      "INVALID_UNSUBSCRIBE_LINK": "Odkaz na odhlášení není platný. E-maily vypneš i v Nastavení.",
       "INVITATION_SENT_MEANWHILE": "Mezitím odešla jiná pozvánka. Zkus to znovu.",
       "IS_SUBSTITUTE": "Na akci už jsi náhradník.",
       "LEVEL_NOT_AVAILABLE": "Tahle úroveň už není v nabídce. Vyber jinou.",
@@ -3215,7 +3216,7 @@
     "deletedTarget": "smazaná akce",
     "emailSettings": {
       "always": "Vždycky přijde: změna, zrušení nebo skrytí akce, rozhodnutí o vaší žádosti, přidělené místo, platby, vyřízené nahlášení, obnova hesla, ověření e-mailu a pozvánka do skupiny.",
-      "intro": "Vyberte, co vám má chodit na {{email}}. V aplikaci uvidíte upozornění vždycky všechna.",
+      "intro": "Vyberte, co vám má chodit na {{email}}. V aplikaci uvidíte upozornění dál všechna, kromě propagovaných akcí, když je vypnete.",
       "loadError": "Nastavení e-mailů se nepodařilo načíst.",
       "retry": "Zkusit znovu",
       "topics": {
@@ -3232,7 +3233,7 @@
           "label": "Zprávy od organizátora"
         },
         "PROMOTIONS": {
-          "hint": "Placené pozvánky na akce podle vašich aktivit.",
+          "hint": "Placené pozvánky na akce podle vašich aktivit. Když je vypnete, nepřijdou ani v aplikaci.",
           "label": "Propagované akce"
         },
         "RATINGS": {
@@ -3369,7 +3370,27 @@
       "other": "Novinka k {{title}}"
     },
     "title": "Notifikace",
-    "unread": "Nepřečtená:"
+    "unread": "Nepřečtená:",
+    "unsubscribe": {
+      "ask": {
+        "description": "Přestanou ti chodit jen e-maily tohoto druhu, ostatní se nezmění.",
+        "title": "Nechceš {{emails}}?"
+      },
+      "confirm": "Odhlásit odběr",
+      "done": {
+        "badge": "Odhlášeno",
+        "description": "Už ti nepřijdou {{emails}}. Kdykoli je zase zapneš v Nastavení.",
+        "title": "Hotovo, máš klid"
+      },
+      "emails": "e-maily „{{topic}}“",
+      "invalid": {
+        "badge": "Odkaz nefunguje",
+        "description": "Odkaz je poškozený nebo neúplný, nic se nezměnilo. E-maily vypneš i v Nastavení po přihlášení.",
+        "title": "Tímhle odkazem se odhlásit nejde"
+      },
+      "settings": "Otevřít Nastavení",
+      "theseEmails": "tyhle e-maily"
+    }
   },
   "onboarding": {
     "activities": {

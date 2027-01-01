@@ -21,7 +21,9 @@ export const EMAIL_TOPICS = [
 
 export type EmailTopic = (typeof EMAIL_TOPICS)[number]
 
-const emailSettingsSchema = z.object({ disabledTopics: z.array(z.enum(EMAIL_TOPICS)) })
+export const emailTopicSchema = z.enum(EMAIL_TOPICS)
+
+const emailSettingsSchema = z.object({ disabledTopics: z.array(emailTopicSchema) })
 
 export const emailSettingsQueryOptions = () =>
   queryOptions({
@@ -35,3 +37,12 @@ export const saveEmailSettings = async (disabledTopics: EmailTopic[]) =>
   emailSettingsSchema.parse(
     await api.put("notifications/email-settings", { json: { disabledTopics } }).json(),
   )
+
+/**
+ * ADR-0061: by the signed token of the link in an e-mail; works without signing
+ * in. Answers with the topic that is off now.
+ */
+export const unsubscribe = async (token: string) =>
+  z
+    .object({ topic: emailTopicSchema })
+    .parse(await api.post("notifications/unsubscribe", { searchParams: { token } }).json()).topic
