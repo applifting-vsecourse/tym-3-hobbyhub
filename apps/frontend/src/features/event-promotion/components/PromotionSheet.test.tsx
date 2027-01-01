@@ -1,7 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { render, screen, waitFor } from "@testing-library/react"
+import { screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
+
+import { apiRefusal } from "@/test/apiError"
+import { renderWithRouter } from "@/test/renderWithRouter"
 
 import { eventPromotionStateSchema } from "@/features/event-promotion/api/eventPromotionSchemas"
 import { PromotionSheet } from "@/features/event-promotion/components/PromotionSheet"
@@ -35,13 +38,16 @@ const aState = (overrides: object = {}) => ({
   ...overrides,
 })
 const answers = (state: object) => ({ json: () => Promise.resolve(state) })
+const refusesWithoutPremium = () => ({
+  json: () => Promise.reject(apiRefusal(["PREMIUM_REQUIRED"], { status: 403 })),
+})
 
 const open = async (
-  state: object,
+  state: object | null,
   { startAt = new Date("2030-01-20T18:00:00Z"), onPromoted = vi.fn(), onBack = vi.fn() } = {},
 ) => {
-  get.mockReturnValue(answers(state))
-  render(
+  get.mockReturnValue(state ? answers(state) : refusesWithoutPremium())
+  await renderWithRouter(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
     >
@@ -146,6 +152,31 @@ describe("PromotionSheet", () => {
 
     expect(await screen.findByText(/nepodařilo propagovat/)).toBeInTheDocument()
     await waitFor(() => expect(screen.getByText(/Akce je plná/)).toBeInTheDocument())
+  })
+
+  it("leads to Premium when it ended meanwhile, offering no other try", async () => {
+    await open(null)
+
+    expect(await screen.findByText(/Propagace je součástí HobbyHub Premium/)).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Zobrazit Premium" })).toHaveAttribute(
+      "href",
+      "/premium",
+    )
+    expect(submit()).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Zkusit znovu" })).not.toBeInTheDocument()
+  })
+
+  it("does not ask to try again when Premium ends before the confirmation", async () => {
+    await open(aState())
+    await screen.findByText("lidí pozveme na vaši akci")
+    post.mockReturnValue(refusesWithoutPremium())
+    get.mockReturnValue(refusesWithoutPremium())
+
+    await userEvent.click(submit()!)
+
+    expect(await screen.findByRole("link", { name: "Zobrazit Premium" })).toBeInTheDocument()
+    expect(post).toHaveBeenCalledTimes(1)
+    expect(screen.queryByText(/nepodařilo propagovat/)).not.toBeInTheDocument()
   })
 
   it("offers another try when the state does not load", async () => {

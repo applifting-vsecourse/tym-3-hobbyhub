@@ -1,9 +1,6 @@
-import { Link } from "@tanstack/react-router"
 import { ArrowUpToLine } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
-import { ROUTES } from "@/app/routes"
-import { PremiumButton } from "@/components/hobbyhub/premium/PremiumButton"
 import { PremiumChoice } from "@/components/hobbyhub/premium/PremiumChoice"
 import { Button } from "@/components/ui/button"
 import { formatMoney } from "@/lib/formatMoney"
@@ -12,6 +9,7 @@ import type { ToppingOverview } from "@/features/event-topping/api/eventToppingS
 import { toppingOptionOf } from "@/features/event-topping/lib/toppingOption"
 
 type ToppingChoiceProps = {
+  /** No allowance without premium; the sheet leads to it, once for both choices. */
   overview: Pick<ToppingOverview, "allowance" | "price">
   isTopped: boolean
   /** Goes on to the confirmation; nothing is used before it. */
@@ -44,15 +42,6 @@ export function ToppingChoice({
         icon={ArrowUpToLine}
         title={t("eventTopping.open")}
         text={t("eventTopping.noPremium")}
-        action={
-          <PremiumButton
-            asChild
-            hasHint={false}
-            className="w-full"
-          >
-            <Link to={ROUTES.premium}>{t("eventTopping.toPremium")}</Link>
-          </PremiumButton>
-        }
       />
     )
   }

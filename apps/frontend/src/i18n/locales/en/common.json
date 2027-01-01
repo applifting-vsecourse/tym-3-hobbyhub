@@ -874,6 +874,7 @@
       "text": "Up to 50 people around get an invitation, by e-mail and in the bell. We pick those who have {{activity}} among their favourites."
     },
     "title": "Get the event noticed",
+    "toPremium": "See Premium",
     "topping": {
       "action": "Top",
       "done": "Topped",
@@ -981,6 +982,7 @@
     "fewerThanFive": "Fewer than 5",
     "loadError": "The promotion could not be loaded.",
     "loading": "Finding out whom the event will reach",
+    "noPremium": "Promoting comes with HobbyHub Premium: it lets you promote 3 events a month.",
     "offer": {
       "figure": "up to 50",
       "returned": "Premium is on. You can promote the event now.",
@@ -1127,7 +1129,6 @@
     "retry": "Try again",
     "submit": "Top event",
     "title": "Event topping",
-    "toPremium": "See Premium",
     "topped": "The event is topped until it starts. It cannot be topped again.",
     "until": "until {{date}}",
     "usage": {

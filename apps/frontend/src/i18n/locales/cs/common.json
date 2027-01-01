@@ -880,6 +880,7 @@
       "text": "Pozvánku dostane až 50 lidí z okolí, e-mailem a do zvonečku. Vybíráme ty, kteří mají mezi oblíbenými aktivitu {{activity}}."
     },
     "title": "Zviditelnit akci",
+    "toPremium": "Zobrazit Premium",
     "topping": {
       "action": "Topovat",
       "done": "Topováno",
@@ -989,6 +990,7 @@
     "fewerThanFive": "Méně než 5",
     "loadError": "Propagaci se nepodařilo načíst.",
     "loading": "Zjišťujeme, koho akce osloví",
+    "noPremium": "Propagace je součástí HobbyHub Premium: s ním můžete propagovat 3 akce měsíčně.",
     "offer": {
       "figure": "až 50",
       "returned": "Premium je aktivní. Teď můžete akci propagovat.",
@@ -1136,7 +1138,6 @@
     "retry": "Zkusit znovu",
     "submit": "Topovat akci",
     "title": "Topování akce",
-    "toPremium": "Zobrazit Premium",
     "topped": "Akce je topovaná do svého začátku. Podruhé to nejde.",
     "until": "do {{date}}",
     "usage": {

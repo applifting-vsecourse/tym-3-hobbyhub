@@ -7,12 +7,13 @@ import type {
 
 /**
  * What the organizer can do with the promotion now: use one the month includes,
- * buy one more (ADR-0043), or nothing, because the event had its one promotion
- * or the server would refuse it.
+ * buy one more (ADR-0043), or nothing, because the event had its one promotion,
+ * the server would refuse it or the premium is over.
  */
-export type PromotionOption = "included" | "paid" | "done" | "refused"
+export type PromotionOption = "included" | "paid" | "done" | "refused" | "noPremium"
 
-export const promotionOptionOf = (state: EventPromotionState): PromotionOption => {
+export const promotionOptionOf = (state: EventPromotionState | null): PromotionOption => {
+  if (!state) return "noPremium"
   if (state.promotedAt) return "done"
   if (state.violations.length === 0) return "included"
   return state.paid.violations.length === 0 ? "paid" : "refused"

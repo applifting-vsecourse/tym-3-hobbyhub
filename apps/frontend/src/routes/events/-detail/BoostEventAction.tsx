@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
+import { Link } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 
+import { ROUTES } from "@/app/routes"
 import { Loader } from "@/components/hobbyhub/Loader"
 import { PremiumButton } from "@/components/hobbyhub/premium/PremiumButton"
 import { ResponsiveSheet } from "@/components/hobbyhub/ResponsiveSheet"
@@ -64,14 +66,16 @@ export function BoostEventAction({
     ...myToppingsQueryOptions(userId),
     enabled: isChoosing || isToppingOffered,
   })
+  const promotionOption = promotion.data === undefined ? null : promotionOptionOf(promotion.data)
   const toppingOption = toppings.data
     ? toppingOptionOf(toppings.data.allowance, event.isTopped)
     : null
   // One loader until both answered for the first time. After that each choice
   // stands on its own: trying one again must not hide the other, usable one.
   const isLoading = !promotion.isFetched || !toppings.isFetched
-  const hasChoice =
-    isUsable(toppingOption) || isUsable(promotion.data ? promotionOptionOf(promotion.data) : null)
+  const hasChoice = isUsable(toppingOption) || isUsable(promotionOption)
+  // Premium ended with the event open.
+  const isWithoutPremium = promotionOption === "noPremium" || toppingOption === "noPremium"
 
   // Once the allowance is known, unless there is nothing to offer; then the
   // page drops the offer from the address.
@@ -116,7 +120,7 @@ export function BoostEventAction({
           </div>
         ) : (
           <div className="flex flex-col gap-6 pb-1">
-            {promotion.data ? (
+            {promotion.data !== undefined ? (
               <PromotionChoice
                 state={promotion.data}
                 activityLabel={activityLabel}
@@ -142,6 +146,15 @@ export function BoostEventAction({
                 onRetry={() => void toppings.refetch()}
               />
             )}
+            {isWithoutPremium ? (
+              <PremiumButton
+                asChild
+                hasHint={false}
+                className="w-full"
+              >
+                <Link to={ROUTES.premium}>{t("eventBoost.toPremium")}</Link>
+              </PremiumButton>
+            ) : null}
           </div>
         )}
       </ResponsiveSheet>

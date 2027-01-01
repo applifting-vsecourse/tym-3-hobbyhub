@@ -128,7 +128,7 @@ export function ToppingSheet({
               hasHint={false}
               className="w-full"
             >
-              <Link to={ROUTES.premium}>{t("eventTopping.toPremium")}</Link>
+              <Link to={ROUTES.premium}>{t("eventBoost.toPremium")}</Link>
             </PremiumButton>
           ) : null}
           <Button

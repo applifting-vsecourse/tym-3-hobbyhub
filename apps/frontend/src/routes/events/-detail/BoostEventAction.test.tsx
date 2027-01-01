@@ -3,6 +3,7 @@ import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
+import { apiErrorBody } from "@/test/apiError"
 import { renderWithRouter } from "@/test/renderWithRouter"
 
 import { BoostEventAction } from "./BoostEventAction"
@@ -261,6 +262,33 @@ describe("BoostEventAction", () => {
     expect(
       await within(await choice("Propagovat akci")).findByRole("button", { name: "Propagovat" }),
     ).toBeEnabled()
+  })
+
+  it("says both belong to premium once it ended, with one way to it", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((request: Request) =>
+        Promise.resolve(
+          new URL(request.url).pathname.endsWith("/promotion")
+            ? json(403, apiErrorBody(["PREMIUM_REQUIRED"], { status: 403 }))
+            : json(200, { ...toppings(0), allowance: null }),
+        ),
+      ),
+    )
+    await renderAction()
+    const sheet = await openChoice()
+
+    expect(await choice("Propagovat akci")).toHaveTextContent(
+      "Propagace je součástí HobbyHub Premium",
+    )
+    expect(await choice("Topovat akci")).toHaveTextContent("Topování je součástí HobbyHub Premium")
+    expect(within(sheet).getByRole("link", { name: "Zobrazit Premium" })).toHaveAttribute(
+      "href",
+      "/premium",
+    )
+    // Trying again would not help.
+    expect(within(sheet).queryByRole("button", { name: "Zkusit znovu" })).not.toBeInTheDocument()
+    expect(sheet).not.toHaveTextContent("Vyberte, jak akce získá víc hráčů")
   })
 
   it.each([

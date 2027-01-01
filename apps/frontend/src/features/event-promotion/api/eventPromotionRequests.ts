@@ -1,6 +1,7 @@
 import { queryOptions } from "@tanstack/react-query"
 
 import { api } from "@/lib/api-client"
+import { isRefusedFor } from "@/lib/apiError"
 
 import { eventPromotionKeys } from "@/features/event-promotion/api/eventPromotionKeys"
 import {
@@ -10,12 +11,21 @@ import {
   promotionUsageSchema,
 } from "@/features/event-promotion/api/eventPromotionSchemas"
 
-/** For the main organizer with premium only; refused to anyone else. */
+/**
+ * For the main organizer only; refused to anyone else. Null without premium:
+ * it can end while the event is open, and trying again would not help.
+ */
 export const eventPromotionQueryOptions = (eventId: string, userId: string) =>
   queryOptions({
     queryKey: eventPromotionKeys.state(eventId, userId),
-    queryFn: async () =>
-      eventPromotionStateSchema.parse(await api.get(`events/${eventId}/promotion`).json()),
+    queryFn: async () => {
+      try {
+        return eventPromotionStateSchema.parse(await api.get(`events/${eventId}/promotion`).json())
+      } catch (error) {
+        if (isRefusedFor(error, "PREMIUM_REQUIRED")) return null
+        throw error
+      }
+    },
   })
 
 /** What the user used of their promotions in the paid month; refused without premium. */
