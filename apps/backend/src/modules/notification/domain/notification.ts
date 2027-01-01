@@ -7,7 +7,8 @@ export const NOTIFICATION_LIST_DEFAULT_LIMIT = 20;
 export const NOTIFICATION_LIST_MAX_LIMIT = 50;
 
 // The same values as the `notification_type` enum. They double as the
-// categories a user can switch off for e-mail; the bell ignores that.
+// categories a user can switch off for e-mail; the bell ignores that, except
+// for EVENT_PROMOTED: a promotion does not pick who switched it off (ADR-0060).
 export const NOTIFICATION_TYPES = [
   'NEW_REQUESTS',
   'PARTICIPANT_CANCELLED',
