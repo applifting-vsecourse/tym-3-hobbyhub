@@ -3151,7 +3151,7 @@
     "deletedTarget": "a deleted event",
     "emailSettings": {
       "always": "These always come: an event changed, cancelled or hidden, the decision on your request, a place you were given, payments, a report we dealt with, password reset, e-mail verification and a group invitation.",
-      "intro": "Choose what to send to {{email}}. In the app you always see all notifications.",
+      "intro": "Choose what to send to {{email}}. In the app you still see all notifications, except promoted events.",
       "loadError": "The e-mail settings could not be loaded.",
       "retry": "Try again",
       "topics": {
@@ -3168,7 +3168,7 @@
           "label": "Messages from the organizer"
         },
         "PROMOTIONS": {
-          "hint": "Paid invitations to events that match your activities.",
+          "hint": "Paid invitations to events that match your activities. Once off, they do not come in the app either.",
           "label": "Promoted events"
         },
         "RATINGS": {
