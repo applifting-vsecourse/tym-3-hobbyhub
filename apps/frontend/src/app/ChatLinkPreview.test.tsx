@@ -109,7 +109,7 @@ describe("ChatLinkPreview", () => {
     const link = await screen.findByRole("link", { name: /Čtvrteční florbal/ })
     expect(link).toHaveAttribute("href", "/events/e1?invite=abc")
     expect(link).toHaveTextContent("Florbal · Praha 8")
-    expect(link).toHaveTextContent("2 volná místa")
+    expect(link).toHaveTextContent("Poslední 2 místa")
     expect(get).toHaveBeenCalledWith("events/e1", { headers: { "X-Event-Invite": "abc" } })
   })
 
@@ -118,6 +118,16 @@ describe("ChatLinkPreview", () => {
     const link = await screen.findByRole("link")
     expect(link).toHaveTextContent("Zrušená")
     expect(link).not.toHaveTextContent("volná")
+  })
+
+  it.each([
+    ["Probíhá", { startAt: "2020-01-17T17:00:00.000Z" }],
+    ["Proběhlá", { startAt: "2020-01-17T17:00:00.000Z", endAt: "2020-01-17T19:00:00.000Z" }],
+  ])("says %s instead of the seats nobody can take any more", async (text, times) => {
+    await renderPreview({ kind: "event", id: "e1" }, anEvent(times))
+    const link = await screen.findByRole("link")
+    expect(link).toHaveTextContent(text)
+    expect(link).not.toHaveTextContent(/míst/)
   })
 
   it("shows a group with its members", async () => {

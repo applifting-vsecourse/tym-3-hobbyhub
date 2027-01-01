@@ -69,9 +69,24 @@ describe("MyUpcomingEvents", () => {
   it("lists the events ahead with a seat or organized, soonest first", async () => {
     respond(
       [
-        { status: "APPROVED", canRateOrganizer: false, event: event("e2", "Volejbal", 14) },
-        { status: "PENDING", canRateOrganizer: false, event: event("e3", "Čeká na schválení", 12) },
-        { status: "APPROVED", canRateOrganizer: false, event: event("e4", "Už proběhlo", 2) },
+        {
+          status: "APPROVED",
+          isEventCancelled: false,
+          canRateOrganizer: false,
+          event: event("e2", "Volejbal", 14),
+        },
+        {
+          status: "PENDING",
+          isEventCancelled: false,
+          canRateOrganizer: false,
+          event: event("e3", "Čeká na schválení", 12),
+        },
+        {
+          status: "APPROVED",
+          isEventCancelled: false,
+          canRateOrganizer: false,
+          event: event("e4", "Už proběhlo", 2),
+        },
       ],
       // The hosted list says whether an administrator hid the event.
       [
@@ -103,7 +118,14 @@ describe("MyUpcomingEvents", () => {
 
   it("says there is nothing ahead and where to find something", async () => {
     respond(
-      [{ status: "APPROVED", canRateOrganizer: false, event: event("e4", "Už proběhlo", 2) }],
+      [
+        {
+          status: "APPROVED",
+          isEventCancelled: false,
+          canRateOrganizer: false,
+          event: event("e4", "Už proběhlo", 2),
+        },
+      ],
       [],
     )
     await renderPanel()

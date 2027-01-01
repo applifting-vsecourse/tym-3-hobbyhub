@@ -93,6 +93,7 @@ export function EventParticipants({
             taken={event.taken}
             min={event.min}
             capacity={event.max}
+            phase={isLocked ? "over" : "upcoming"}
           />
           <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             {missing > 0 ? (

@@ -87,7 +87,7 @@ describe("LandingContent", () => {
     ).toBeVisible()
   })
 
-  it("says who an event of the day still needs", async () => {
+  it("says how many seats an event of the day has left", async () => {
     const events = [
       anEvent("a"),
       anEvent("b", { takenCount: 9 }),
@@ -101,9 +101,10 @@ describe("LandingContent", () => {
       }),
     )
 
-    expect(screen.getByText("Chybí 3 do počtu")).toBeInTheDocument()
-    expect(screen.getByText("Chybíš už jenom ty")).toBeInTheDocument()
-    expect(screen.queryByText("3 volná místa")).not.toBeInTheDocument()
+    expect(screen.getByText("7 volných míst")).toBeInTheDocument()
+    expect(screen.getByText("Poslední místo")).toBeInTheDocument()
+    // The viewer already goes to the third one.
+    expect(screen.queryByText("Poslední 3 místa")).not.toBeInTheDocument()
     expect(screen.getAllByText("Hala Žižkov, Praha 3 · začátečníci · pořádá Marek")).toHaveLength(3)
     // Only three are here; the rest is one click away.
     expect(screen.getByRole("link", { name: "Zobrazit všech 5 akcí →" })).toHaveAttribute(

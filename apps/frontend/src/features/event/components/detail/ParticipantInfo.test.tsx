@@ -74,7 +74,7 @@ const info = (overrides: Partial<ParticipantInfoData> = {}): ParticipantInfoData
   ...overrides,
 })
 
-const pin = { activity: "florbal", title: "Čtvrteční florbal", state: "missing" as const }
+const pin = { activity: "florbal", title: "Čtvrteční florbal", state: "open" as const }
 
 describe("ParticipantInfo", () => {
   it("shows the exact address, the map and a navigation link", async () => {

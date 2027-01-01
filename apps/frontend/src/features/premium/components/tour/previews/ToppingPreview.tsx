@@ -46,7 +46,7 @@ export function ToppingPreview() {
             title={t(`premium.tour.samples.events.${event}`)}
             subtitle={t(`premium.tour.samples.places.${place}`)}
             isPromoted={index === 0}
-            hasSeatsText={false}
+            seatsText="none"
             {...capacity}
           />
         ))}

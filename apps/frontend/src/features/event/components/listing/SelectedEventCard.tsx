@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils"
 
 import type { EventListItem } from "@/features/event/api/eventSchemas"
 import { eventMeta, eventWhen } from "@/features/event/lib/eventLabels"
+import { eventSeatsOf } from "@/features/event/lib/eventSeats"
 
 type SelectedEventCardProps = {
   event: EventListItem
@@ -51,9 +52,7 @@ export function SelectedEventCard({
           isPromoted={event.isPromoted || event.isTopped}
           when={eventWhen(t, event.startAt, now, i18n.language)}
           meta={eventMeta(t, event, activityLabel)}
-          taken={event.takenCount}
-          min={event.minParticipants}
-          max={event.maxParticipants}
+          {...eventSeatsOf(event, now)}
           photo={eventPhotoOf(event.imageUrl)}
           activity={event.activity.icon}
         />

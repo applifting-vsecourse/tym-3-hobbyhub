@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils"
 import type { EventListItem } from "@/features/event/api/eventSchemas"
 import { EventsLoadError } from "@/features/event/components/EventsLoadError"
 import { eventMeta, eventWhen } from "@/features/event/lib/eventLabels"
+import { eventSeatsOf } from "@/features/event/lib/eventSeats"
 
 type UpcomingEventsProps = {
   /** Soonest first, already cut to the few the section shows. */
@@ -84,9 +85,7 @@ export function UpcomingEvents({
               isPromoted={event.isPromoted || event.isTopped}
               when={eventWhen(t, event.startAt, now, i18n.language)}
               meta={eventMeta(t, event, activityLabel(event.activity))}
-              taken={event.takenCount}
-              min={event.minParticipants}
-              max={event.maxParticipants}
+              {...eventSeatsOf(event, now)}
               // The title next to it says what the photo shows.
               photo={eventPhotoOf(event.imageUrl)}
               activity={event.activity.icon}

@@ -24,6 +24,12 @@ export class MyApplicationResponseDto {
 
   @ApiProperty({
     description:
+      'The event was called off; true also where the status is WITHDRAWN or REJECTED, which says only what became of the application',
+  })
+  isEventCancelled!: boolean;
+
+  @ApiProperty({
+    description:
       'The event is over and the signed-in person may still rate its organizer: they had a seat, the rating period is on and they have not rated yet',
   })
   canRateOrganizer!: boolean;
@@ -32,6 +38,7 @@ export class MyApplicationResponseDto {
     return {
       status: application.status,
       event: EventListItemResponseDto.fromDomain(application.event),
+      isEventCancelled: application.isEventCancelled,
       canRateOrganizer: application.canRateOrganizer,
     };
   }

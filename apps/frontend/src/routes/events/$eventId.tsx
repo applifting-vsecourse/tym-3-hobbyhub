@@ -8,7 +8,6 @@ import { ROUTES } from "@/app/routes"
 import { BackLink } from "@/components/BackLink"
 import { NotFound } from "@/components/Error/NotFound"
 import { Loader } from "@/components/hobbyhub/Loader"
-import { missingCount } from "@/components/hobbyhub/seats/capacity"
 import { Seo } from "@/components/Seo"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -37,6 +36,7 @@ import { EventApproximatePlace } from "@/features/event/components/detail/EventA
 import { EventDetail } from "@/features/event/components/detail/EventDetail"
 import { EventPlace } from "@/features/event/components/detail/EventPlace"
 import { SimilarEvents } from "@/features/event/components/detail/SimilarEvents"
+import { eventState } from "@/features/event/lib/eventDetailFacts"
 import { eventClock, eventDate, eventPlaceAndLevel } from "@/features/event/lib/eventLabels"
 import { GearAd } from "@/features/gear-ad/components/GearAd"
 import { GearPrompt } from "@/features/gear-ad/components/GearPrompt"
@@ -83,14 +83,11 @@ export const Route = createFileRoute("/events/$eventId")({
   component: EventDetailPage,
 })
 
-// The map pin of the event: the place with a seat or without one.
+// The map pin of the event, as on the big map: whether there is a seat to take.
 const pinOf = (event: EventDetailData) => ({
   activity: event.activity.icon,
   title: event.title,
-  state:
-    missingCount({ taken: event.takenCount, min: event.minParticipants }) > 0
-      ? ("missing" as const)
-      : ("full" as const),
+  state: eventState(event, new Date()) === "open" ? ("open" as const) : ("closed" as const),
 })
 
 // "Zajímá mě" as the rules offer it; a visitor is sent to sign in.

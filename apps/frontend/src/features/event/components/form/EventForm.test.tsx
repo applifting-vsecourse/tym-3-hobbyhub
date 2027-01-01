@@ -406,7 +406,7 @@ describe("EventForm on a phone", () => {
     await user.clear(counterValue("Počet míst obsazených mimo aplikaci"))
     await user.type(counterValue("Počet míst obsazených mimo aplikaci"), "40")
 
-    expect(screen.getByText("Minimum je naplněné")).toBeInTheDocument()
+    expect(screen.getByText("Minimum splněno")).toBeInTheDocument()
     await continueToNextStep(user)
     expect(await screen.findByText("Krok 5 z 5 · Detaily a zveřejnění")).toBeInTheDocument()
   })
@@ -496,7 +496,7 @@ describe("EventForm on a phone", () => {
     expect(within(preview).getByText("Praha 8")).toBeInTheDocument()
     expect(within(preview).getByText("15. 1. 2030")).toBeInTheDocument()
     expect(within(preview).getByText("út 19:00")).toBeInTheDocument()
-    expect(within(preview).getByText("chybí 4")).toBeInTheDocument()
+    expect(within(preview).getByText("8 volných míst")).toBeInTheDocument()
 
     await user.click(screen.getByRole("button", { name: "Zveřejnit akci" }))
 

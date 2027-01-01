@@ -58,6 +58,10 @@ export const applicationStatusOf = (
 export type MyApplication = {
   status: ApplicationStatus;
   event: EventListItem;
+  // The event was called off. The status says so only to those who were still
+  // in; a person who had left or been turned down keeps their own outcome, and
+  // without this their row would offer the seats of an event that is not on.
+  isEventCancelled: boolean;
   // The event is over and the person may still rate its organizer, so
   // the overview points to the rating page. Only ever about the person asking.
   canRateOrganizer: boolean;

@@ -1,11 +1,12 @@
 import type { ReactNode } from "react"
-import { useTranslation } from "react-i18next"
 
 import { ActivityIcon, isActivityKey } from "@/components/hobbyhub/activity/ActivityIcon"
 import { EventPhoto } from "@/components/hobbyhub/cards/EventPhoto"
 import { PrivateMark } from "@/components/hobbyhub/cards/PrivateMark"
 import { PromotedMark } from "@/components/hobbyhub/premium/PromotedMark"
-import { missingCount, type Capacity } from "@/components/hobbyhub/seats/capacity"
+import type { Capacity, SeatsPhase } from "@/components/hobbyhub/seats/capacity"
+import { FreeSeatsLabel } from "@/components/hobbyhub/seats/FreeSeatsLabel"
+import { MinimumLabel } from "@/components/hobbyhub/seats/MinimumLabel"
 import { SeatMeter } from "@/components/hobbyhub/seats/SeatMeter"
 import { cn } from "@/lib/utils"
 
@@ -39,11 +40,14 @@ type ScheduleRowProps = Capacity & {
    * akce): the title leaves it room instead of running under it.
    */
   hasCornerMenu?: boolean
+  /** Whether the event still takes people; decides what the words after the seats say. */
+  phase?: SeatsPhase
   /**
-   * "chybí N" or "minimum splněno" after the seats. Off only in a picture of a
-   * list (the page of premium), where the order of the rows is the point.
+   * The words after the seats: how many are free, or on the organizer's own
+   * events how many people are missing to the minimum. `none` only in a picture
+   * of a list (the page of premium), where the order of the rows is the point.
    */
-  hasSeatsText?: boolean
+  seatsText?: "free" | "minimum" | "none"
   /** The gold crown after the title of a promoted or topped event. */
   isPromoted?: boolean
   /** The lock after the title of a private event, on its organizer's list. */
@@ -59,7 +63,7 @@ type ScheduleRowProps = Capacity & {
  *
  * The row reads its own width (a container query), not the screen's:
  * - Narrow (a phone, the list beside the map): the date column, then the texts
- *   with the seats, "chybí N" and the badge on one line under them. The title
+ *   with the seats, their words and the badge on one line under them. The title
  *   gets every pixel the date leaves, so a row stays about 100px tall.
  * - Wide (Moje akce on a computer): a grid — date and photo, what and where,
  *   who runs it and the person's state, and the seats in a column aligned to
@@ -77,14 +81,14 @@ export function ScheduleRow({
   details,
   badge,
   hasCornerMenu = false,
-  hasSeatsText = true,
+  phase = "upcoming",
+  seatsText = "free",
   isPromoted = false,
   isPrivate = false,
   className,
   ...capacity
 }: ScheduleRowProps) {
-  const { t } = useTranslation()
-  const missing = missingCount(capacity)
+  const { taken, min, max = min } = capacity
 
   return (
     <div className={cn("@container border-t border-border", className)}>
@@ -140,16 +144,23 @@ export function ScheduleRow({
             <div className="flex items-center gap-2 @3xl:col-start-4 @3xl:row-span-2 @3xl:row-start-1 @3xl:min-w-28 @3xl:flex-col @3xl:items-end @3xl:text-right">
               <SeatMeter
                 size="sm"
+                phase={phase}
                 {...capacity}
               />
-              {hasSeatsText ? (
-                <p
-                  className={cn("typo-small", missing > 0 ? "text-signal-ink" : "text-success-ink")}
-                >
-                  {missing > 0
-                    ? t("hobbyhub.capacity.missing", { count: missing })
-                    : t("hobbyhub.capacity.full")}
-                </p>
+              {seatsText === "free" ? (
+                <FreeSeatsLabel
+                  taken={taken}
+                  max={max}
+                  phase={phase}
+                  size="sm"
+                />
+              ) : seatsText === "minimum" ? (
+                <MinimumLabel
+                  taken={taken}
+                  min={min}
+                  max={max}
+                  phase={phase}
+                />
               ) : null}
             </div>
             {badge || distance ? (

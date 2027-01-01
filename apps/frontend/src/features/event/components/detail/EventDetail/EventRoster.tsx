@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
 import { missingCount } from "@/components/hobbyhub/seats/capacity"
+import { FreeSeatsPill } from "@/components/hobbyhub/seats/FreeSeatsPill"
 import { RosterSeats } from "@/components/hobbyhub/seats/RosterSeats"
 import { YourSeat } from "@/components/hobbyhub/seats/YourSeat"
 
@@ -36,6 +37,8 @@ export function EventRoster({
 }: EventRosterProps) {
   const { t } = useTranslation()
   const missing = missingCount({ taken: event.takenCount, min: event.minParticipants })
+  const phase =
+    state === "open" || state === "full" ? "upcoming" : state === "started" ? "running" : "over"
 
   return (
     <aside
@@ -49,10 +52,13 @@ export function EventRoster({
         >
           {t("events.detail.roster")}
         </h2>
-        {missing > 0 && state === "open" ? (
-          <span className="rounded-full bg-signal-foreground px-2 py-1 typo-small text-signal">
-            {t("events.detail.missingToMin", { count: missing })}
-          </span>
+        {/* Once it runs or is over, the badge by the title says so. */}
+        {phase === "upcoming" ? (
+          <FreeSeatsPill
+            taken={event.takenCount}
+            max={event.maxParticipants}
+            className="bg-signal-foreground"
+          />
         ) : null}
       </div>
       <RosterSeats
@@ -61,7 +67,12 @@ export function EventRoster({
         taken={event.takenCount}
         min={event.minParticipants}
         capacity={event.maxParticipants}
+        phase={phase}
       />
+      {/* The one thing about the minimum a player may care about: whether it will happen. */}
+      {missing > 0 && state === "open" ? (
+        <p className="typo-label">{t("events.detail.missingToPlay", { count: missing })}</p>
+      ) : null}
       <p className="typo-small text-signal-soft">
         {t("events.detail.seats", { taken: event.takenCount, total: event.maxParticipants })}
         {/* ADR-0051: the number is for everyone, the names for the organizers. */}

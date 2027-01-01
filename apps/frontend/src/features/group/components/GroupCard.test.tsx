@@ -86,6 +86,24 @@ describe("GroupCard", () => {
     expect(screen.getByText("Otevřená, bez schvalování")).toBeInTheDocument()
     expect(screen.getByText(/Příští akce .* · Volná místa/)).toBeInTheDocument()
   })
+
+  it("says a full next event is full in the same word as everywhere", async () => {
+    renderInRouter(
+      <GroupCard
+        group={aGroup({
+          nextEvent: {
+            id: "e1",
+            title: "Florbal",
+            startAt: new Date(2030, 0, 3, 19, 0),
+            hasFreeSeats: false,
+          },
+        })}
+        activityLabel={activityLabel}
+      />,
+    )
+
+    expect(await screen.findByText(/Příští akce .* · Plno/)).toBeInTheDocument()
+  })
 })
 
 describe("GroupGrid", () => {

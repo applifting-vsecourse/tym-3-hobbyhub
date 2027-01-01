@@ -5,14 +5,16 @@ import { ViewerStateBadge } from "@/components/hobbyhub/cards/CardFoot/ViewerSta
 import { ClockTime } from "@/components/hobbyhub/cards/ClockTime"
 import type { ViewerState } from "@/components/hobbyhub/cards/landingCard"
 import { PromotedMark } from "@/components/hobbyhub/premium/PromotedMark"
+import { FreeSeatsLabel } from "@/components/hobbyhub/seats/FreeSeatsLabel"
 
 type AgendaRowProps = {
   time: string
   title: string
   /** Place, level and organizer with their premium medal; only where there is room for it. */
   details: ReactNode
-  /** Who is still missing, e.g. "Chybí 3 do počtu". */
-  seats: ReactNode
+  taken: number
+  /** Seats on the roster. */
+  max: number
   activity?: string
   photo?: { src: string; alt: string }
   viewerState?: ViewerState
@@ -26,7 +28,8 @@ export function AgendaRow({
   time,
   title,
   details,
-  seats,
+  taken,
+  max,
   activity,
   photo,
   viewerState = null,
@@ -47,9 +50,12 @@ export function AgendaRow({
         {viewerState ? (
           <ViewerStateBadge state={viewerState} />
         ) : (
-          <p className="typo-small leading-tight font-semibold text-highlight md:text-[0.9375rem]">
-            {seats}
-          </p>
+          <FreeSeatsLabel
+            taken={taken}
+            max={max}
+            size="sm"
+            className="leading-tight md:text-[0.9375rem]"
+          />
         )}
       </div>
       {photo ? (
