@@ -1269,6 +1269,26 @@ describe("EventForm editing an event", () => {
     expect(screen.queryByRole("button", { name: /funkce Premium/ })).not.toBeInTheDocument()
   })
 
+  // Six approved and four from outside the app hold ten of the twelve seats.
+  it("counts the approved people into the preview and the minimum", async () => {
+    setViewport(true)
+    await renderForm({ event: EXISTING })
+
+    const preview = screen.getByRole("region", { name: "Takto uvidí akci ostatní" })
+    expect(within(preview).getByText("Poslední 2 místa")).toBeInTheDocument()
+    expect(screen.getByText("Minimum splněno")).toBeInTheDocument()
+  })
+
+  it("counts them on a phone too", async () => {
+    const { user } = await renderForm({ event: EXISTING })
+
+    await continueTo(user, "Kdo a kolik")
+    expect(screen.getByText("Minimum splněno")).toBeInTheDocument()
+    await continueTo(user, "Detaily a zveřejnění")
+    const preview = screen.getByRole("region", { name: "Takto uvidí akci ostatní" })
+    expect(within(preview).getByText("Poslední 2 místa")).toBeInTheDocument()
+  })
+
   it("starts with the values of the event", async () => {
     const { user } = await renderForm({ event: EXISTING })
 

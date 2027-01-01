@@ -10,8 +10,8 @@ const event = {
   endAt: new Date(2026, 9, 22, 21, 0),
   maxParticipants: 10,
 }
-const pinOf = (takenCount: number, startAt = event.startAt) =>
-  eventPinOf(i18n.t, { ...event, takenCount, startAt }, NOW, "cs")
+const pinOf = (takenCount: number, times: Partial<typeof event> = {}) =>
+  eventPinOf(i18n.t, { ...event, takenCount, ...times }, NOW, "cs")
 
 describe("eventPinOf", () => {
   it.each([
@@ -27,6 +27,13 @@ describe("eventPinOf", () => {
   })
 
   it("closes an event that has started, without a count", () => {
-    expect(pinOf(7, new Date(2026, 9, 22, 11, 0))).toEqual({ state: "closed", seats: "probíhá" })
+    const startAt = new Date(2026, 9, 22, 11, 0)
+    expect(pinOf(7, { startAt })).toEqual({ state: "closed", seats: "probíhá" })
+  })
+
+  it("does not say that an event runs once it has ended", () => {
+    const startAt = new Date(2026, 9, 22, 9, 0)
+    const endAt = new Date(2026, 9, 22, 11, 0)
+    expect(pinOf(7, { startAt, endAt })).toEqual({ state: "closed", seats: "proběhlo" })
   })
 })

@@ -7,7 +7,13 @@ import { combineDateTime } from "@/features/event/lib/eventDateTime"
 import type { EventFormValues } from "@/features/event/lib/eventFormSchema"
 import type { ActivityOption } from "@/features/event/lib/eventFormValues"
 
-export function PreviewFromForm({ activities }: { readonly activities: ActivityOption[] }) {
+type PreviewFromFormProps = {
+  readonly activities: ActivityOption[]
+  /** People with an account who already have a seat; none on a new event. */
+  readonly approvedCount?: number
+}
+
+export function PreviewFromForm({ activities, approvedCount = 0 }: PreviewFromFormProps) {
   const { control } = useFormContext<EventFormValues>()
   const [
     activityId,
@@ -43,7 +49,7 @@ export function PreviewFromForm({ activities }: { readonly activities: ActivityO
       title={title.trim()}
       start={combineDateTime(startDate, startTime)}
       place={placeName.trim() || city.trim()}
-      taken={externalOccupiedSpots}
+      taken={externalOccupiedSpots + approvedCount}
       min={minParticipants}
       max={maxParticipants}
       photo={eventPhotoOf(imageUrl)}

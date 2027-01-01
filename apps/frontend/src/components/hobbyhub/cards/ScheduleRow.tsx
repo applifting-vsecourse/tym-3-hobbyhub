@@ -138,10 +138,12 @@ export function ScheduleRow({
             </p>
           ) : null}
           <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1.5 @3xl:contents">
-            {/* Wide: one width for every row and aligned to the right edge, so
+            {/* Narrow: the words never break, so where they do not fit beside
+              the seats they go under them, next to the badge.
+              Wide: one width for every row and aligned to the right edge, so
               the seats and the word under them stay in one column whatever the
               word says. */}
-            <div className="flex items-center gap-2 @3xl:col-start-4 @3xl:row-span-2 @3xl:row-start-1 @3xl:min-w-28 @3xl:flex-col @3xl:items-end @3xl:text-right">
+            <div className="contents @3xl:col-start-4 @3xl:row-span-2 @3xl:row-start-1 @3xl:flex @3xl:min-w-28 @3xl:flex-col @3xl:items-end @3xl:gap-2 @3xl:text-right">
               <SeatMeter
                 size="sm"
                 phase={phase}

@@ -20,8 +20,11 @@ export function eventPinOf(
   now: Date,
   locale: string,
 ): EventPinView {
-  if (seatsPhaseOf(event, now) !== "upcoming") {
-    return { state: "closed", seats: t("hobbyhub.capacity.running").toLocaleLowerCase(locale) }
+  const phase = seatsPhaseOf(event, now)
+  if (phase !== "upcoming") {
+    // A map left open may still hold an event that has ended meanwhile.
+    const words = t(phase === "over" ? "events.detail.state.finished" : "hobbyhub.capacity.running")
+    return { state: "closed", seats: words.toLocaleLowerCase(locale) }
   }
   const free = freeCount({ taken: event.takenCount, max: event.maxParticipants })
   if (free === 0) {

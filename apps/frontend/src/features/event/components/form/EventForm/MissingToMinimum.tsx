@@ -3,15 +3,20 @@ import { useTranslation } from "react-i18next"
 
 import type { EventFormValues } from "@/features/event/lib/eventFormSchema"
 
+type MissingToMinimumProps = {
+  /** People with an account who already have a seat; none on a new event. */
+  readonly approvedCount?: number
+}
+
 /** "Chybí 4 do minima" — how many people the organizer is looking for. */
-export function MissingToMinimum() {
+export function MissingToMinimum({ approvedCount = 0 }: MissingToMinimumProps) {
   const { t } = useTranslation()
   const { control } = useFormContext<EventFormValues>()
   const [minParticipants, externalOccupiedSpots] = useWatch({
     control,
     name: ["minParticipants", "externalOccupiedSpots"],
   })
-  const missing = Math.max(minParticipants - externalOccupiedSpots, 0)
+  const missing = Math.max(minParticipants - externalOccupiedSpots - approvedCount, 0)
 
   return (
     <div

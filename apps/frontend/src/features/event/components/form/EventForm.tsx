@@ -154,6 +154,7 @@ export function EventForm({
       {isInSections ? (
         <EventFormSections
           {...layoutProps}
+          approvedCount={approvedCount}
           sections={sections}
           cancelAction={cancelAction}
         />
@@ -166,6 +167,7 @@ export function EventForm({
       ) : (
         <EventFormWizard
           {...layoutProps}
+          approvedCount={approvedCount}
           steps={steps}
           backLink={backLink}
         />

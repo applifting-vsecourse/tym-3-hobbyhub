@@ -20,6 +20,7 @@ type EventFormWizardProps = {
   readonly title: string
   readonly error: ReactNode
   readonly fieldProps: StepFieldsProps
+  readonly approvedCount: number
   readonly isSubmitting: boolean
   readonly submitLabel: string
   readonly backLink?: ReactNode
@@ -31,6 +32,7 @@ export function EventFormWizard({
   title,
   error,
   fieldProps,
+  approvedCount,
   isSubmitting,
   submitLabel,
   backLink,
@@ -81,8 +83,13 @@ export function EventFormWizard({
           step={step}
           {...fieldProps}
         />
-        {step === "who" ? <MissingToMinimum /> : null}
-        {step === "details" ? <PreviewFromForm activities={fieldProps.activities} /> : null}
+        {step === "who" ? <MissingToMinimum approvedCount={approvedCount} /> : null}
+        {step === "details" ? (
+          <PreviewFromForm
+            activities={fieldProps.activities}
+            approvedCount={approvedCount}
+          />
+        ) : null}
       </div>
       {/* Under the BottomNav (z-40), so its raised "Přidat akci" stays on top. */}
       <FloatingActionBar className="fixed inset-x-0 bottom-0 z-30 bg-background px-4 pt-3 pb-above-bottom-nav">
