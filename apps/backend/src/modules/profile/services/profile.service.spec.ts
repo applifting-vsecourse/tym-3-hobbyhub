@@ -448,8 +448,21 @@ describe('ProfileService', () => {
   describe('updatePrivate', () => {
     const now = new Date('2026-11-03T10:00:00Z');
 
-    it('corrects the gender and the year of birth', async () => {
+    it('corrects the gender beside the same year of birth', async () => {
       const { service, repository } = setup();
+      await service.updatePrivate(
+        user,
+        { details: { gender: 'MALE', birthYear: 1990 } },
+        now,
+      );
+      expect(repository.updatePrivate).toHaveBeenCalledWith('u1', {
+        gender: 'MALE',
+        birthYear: 1990,
+      });
+    });
+
+    it('fills in a year of birth the account does not have', async () => {
+      const { service, repository } = setup(aRow({ birthYear: null }));
       await service.updatePrivate(
         user,
         { details: { gender: 'MALE', birthYear: 1985 } },
@@ -459,6 +472,27 @@ describe('ProfileService', () => {
         gender: 'MALE',
         birthYear: 1985,
       });
+    });
+
+    it('refuses another year of birth, switches and all', async () => {
+      const { service, repository } = setup();
+      await expect(
+        service.updatePrivate(
+          user,
+          {
+            details: { gender: 'MALE', birthYear: 1985 },
+            friendVisibility: {
+              friendsSeeEventHistory: false,
+              friendsSeeUpcomingEvents: false,
+            },
+          },
+          now,
+        ),
+      ).rejects.toMatchObject({
+        status: 409,
+        response: { code: 'BIRTH_YEAR_LOCKED' },
+      });
+      expect(repository.updatePrivate).not.toHaveBeenCalled();
     });
 
     // The switches alone, for an account without the details too.
@@ -501,7 +535,7 @@ describe('ProfileService', () => {
     });
 
     it('refuses someone under 18, switches and all', async () => {
-      const { service, repository } = setup();
+      const { service, repository } = setup(aRow({ birthYear: null }));
       await expect(
         service.updatePrivate(
           user,
@@ -545,6 +579,18 @@ describe('ProfileService', () => {
       expect(onboardingService.replaceLocation).toHaveBeenCalledWith(user, {
         address,
         travelRadiusKm: 40,
+      });
+    });
+
+    it('saves a new travel radius with the address', async () => {
+      const { service, onboardingService } = setup(
+        aRow(),
+        anOnboarding({ travelRadiusKm: 40 }),
+      );
+      await service.updateLocation(user, { ...address, travelRadiusKm: 15 });
+      expect(onboardingService.replaceLocation).toHaveBeenCalledWith(user, {
+        address,
+        travelRadiusKm: 15,
       });
     });
 

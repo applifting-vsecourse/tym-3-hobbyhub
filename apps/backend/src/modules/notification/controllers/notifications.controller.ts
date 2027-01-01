@@ -1,14 +1,17 @@
+import { EmailSettingsService } from '@/modules/notification/services/email-settings.service';
 import { NotificationsService } from '@/modules/notification/services/notifications.service';
 import { User } from '@/shared/auth/decorators/user.decorator';
 import { Identity } from '@/shared/auth/domain/identity';
 import { AuthenticatedUserGuard } from '@/shared/auth/guards/authenticated-user.guard';
 import {
+  Body,
   Controller,
   Get,
   HttpCode,
   HttpStatus,
   Param,
   Post,
+  Put,
   Query,
   UseGuards,
   UsePipes,
@@ -19,6 +22,7 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import { EmailSettingsDto } from './dto/email-settings.dto';
 import { ListNotificationsQuery } from './dto/list-notifications.query';
 import {
   NotificationCountResponseDto,
@@ -37,7 +41,10 @@ import { notificationsValidationPipe } from './notifications-validation.pipe';
 @UsePipes(notificationsValidationPipe)
 @ApiResponse({ status: 401, description: 'Not signed in' })
 export class NotificationsController {
-  constructor(private readonly service: NotificationsService) {}
+  constructor(
+    private readonly service: NotificationsService,
+    private readonly emailSettings: EmailSettingsService,
+  ) {}
 
   @Get()
   @ApiOperation({
@@ -69,6 +76,33 @@ export class NotificationsController {
     @User() user: Identity,
   ): Promise<NotificationCountResponseDto> {
     return { count: await this.service.countUnread(user) };
+  }
+
+  @Get('email-settings')
+  @ApiOperation({ summary: 'Which e-mails I switched off' })
+  @ApiResponse({ status: 200, type: EmailSettingsDto })
+  async getEmailSettings(@User() user: Identity): Promise<EmailSettingsDto> {
+    return { disabledTopics: await this.emailSettings.getDisabledTopics(user) };
+  }
+
+  @Put('email-settings')
+  @ApiOperation({
+    summary: 'Choose which e-mails I do not want',
+    description:
+      'The whole choice at once. What someone would miss (a cancelled event, a payment) has no topic and always comes.',
+  })
+  @ApiResponse({ status: 200, type: EmailSettingsDto })
+  @ApiResponse({ status: 400, description: 'Not a topic, or one twice' })
+  async saveEmailSettings(
+    @User() user: Identity,
+    @Body() body: EmailSettingsDto,
+  ): Promise<EmailSettingsDto> {
+    return {
+      disabledTopics: await this.emailSettings.saveDisabledTopics(
+        user,
+        body.disabledTopics,
+      ),
+    };
   }
 
   @Post('read-all')

@@ -16,6 +16,7 @@ import {
   AdminUserListItem,
   coverViolations,
   imageViolations,
+  isBirthYearLocked,
   privateDetailsViolations,
   Profile,
   PublicProfile,
@@ -273,6 +274,11 @@ export class ProfileService {
     now = new Date(),
   ): Promise<Profile> {
     if (data.details) {
+      const saved = await this.profileRepository.getRow(user.id);
+      if (!saved) throw new NotFoundException('User not found');
+      if (isBirthYearLocked(saved.birthYear, data.details.birthYear)) {
+        throw apiError(HttpStatus.CONFLICT, ['BIRTH_YEAR_LOCKED']);
+      }
       const violations = privateDetailsViolations(
         data.details.gender,
         data.details.birthYear,
@@ -298,13 +304,17 @@ export class ProfileService {
     return this.getProfile(user);
   }
 
-  // The travel radius is out of scope of the profile: it stays as it was, or
-  // takes the default for a first address.
-  async updateLocation(user: Identity, address: HomeAddress): Promise<Profile> {
-    const { travelRadiusKm } = await this.onboardingService.getOnboarding(user);
+  // Without a travel radius the saved one stays, or a first address takes the
+  // default.
+  async updateLocation(
+    user: Identity,
+    { travelRadiusKm, ...address }: HomeAddress & { travelRadiusKm?: number },
+  ): Promise<Profile> {
+    const saved = await this.onboardingService.getOnboarding(user);
     await this.onboardingService.replaceLocation(user, {
       address,
-      travelRadiusKm: travelRadiusKm ?? TRAVEL_RADIUS_DEFAULT_KM,
+      travelRadiusKm:
+        travelRadiusKm ?? saved.travelRadiusKm ?? TRAVEL_RADIUS_DEFAULT_KM,
     });
     return this.getProfile(user);
   }
