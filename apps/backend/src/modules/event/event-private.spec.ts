@@ -12,6 +12,7 @@ import {
 } from '@/generated/prisma/client';
 import { RatingPromptRepository } from '@/modules/rating/repositories/rating-prompt.repository';
 import { EventRepository } from './repositories/event.repository';
+import { FriendEventsRepository } from './repositories/friend-events.repository';
 
 const TOKEN = 'tajny-token-v-testu';
 
@@ -20,6 +21,7 @@ const describeDb = process.env.DB_TESTS ? describe : describe.skip;
 describeDb('EventRepository: private events', () => {
   const prisma = new PrismaService();
   const repository = new EventRepository(prisma);
+  const friendEvents = new FriendEventsRepository(prisma);
   const now = new Date('2029-12-31T10:00:00Z');
   const created = {
     eventIds: [] as string[],
@@ -195,7 +197,7 @@ describeDb('EventRepository: private events', () => {
   it('is not shown through a friend on it', async () => {
     const { participant, publicId } = await aPair();
 
-    const events = await repository.getEventsWithPeople(
+    const events = await friendEvents.getEventsWithPeople(
       [participant],
       {
         period: 'upcoming',

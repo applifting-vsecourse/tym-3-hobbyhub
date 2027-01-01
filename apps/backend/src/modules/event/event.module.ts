@@ -25,6 +25,7 @@ import { EventStatisticsRepository } from './repositories/event-statistics.repos
 import { EventToppingRepository } from './repositories/event-topping.repository';
 import { EventRepository } from './repositories/event.repository';
 import { FreeSpotNoticeRepository } from './repositories/free-spot-notice.repository';
+import { FriendEventsRepository } from './repositories/friend-events.repository';
 import { EventRemindersService } from './services/event-reminders.service';
 import { EventStatisticsService } from './services/event-statistics.service';
 import { EventToppingsService } from './services/event-toppings.service';
@@ -76,6 +77,7 @@ import { FriendEventsService } from './services/friend-events.service';
     EventStatisticsRepository,
     // Events seen through friends.
     FriendEventsService,
+    FriendEventsRepository,
     // ADR-0037: topping an event.
     EventToppingsService,
     EventToppingRepository,

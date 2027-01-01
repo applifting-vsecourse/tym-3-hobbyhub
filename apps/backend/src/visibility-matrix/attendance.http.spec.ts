@@ -2,7 +2,7 @@
 // only organizers mark and list it, a participant learns only their own. On
 // request: DB_TESTS=1 pnpm backend test attendance.http
 import 'dotenv/config';
-import { EventRepository } from '@/modules/event/repositories/event.repository';
+import { FriendEventsRepository } from '@/modules/event/repositories/friend-events.repository';
 import { createHttpTestApp, HttpTestApp, TestUser } from '@/test/http-test-app';
 
 // React Email imports dynamically, which jest cannot; the sign-up's e-mail is
@@ -110,7 +110,7 @@ describeDb('visibility matrix over HTTP: attendance', () => {
 
   // Friends are told of the seats they went to, never of a no-show.
   it('leaves a no-show out of what friends see', async () => {
-    const events = new EventRepository(t.prisma);
+    const events = new FriendEventsRepository(t.prisma);
     const onEvent = async (): Promise<string[]> =>
       (
         (

@@ -4,7 +4,7 @@ import {
   EventListItem,
   FRIEND_EVENTS_PAGE_SIZE,
 } from '@/modules/event/domain/event';
-import { EventRepository } from '@/modules/event/repositories/event.repository';
+import { FriendEventsRepository } from '@/modules/event/repositories/friend-events.repository';
 import { EventsService } from '@/modules/event/services/events.service';
 import { FriendshipService } from '@/modules/friendship/services/friendship.service';
 import { MyGroup } from '@/modules/group/domain/group';
@@ -33,13 +33,13 @@ const libor: EventFriend = { id: 'f1', name: 'Libor', image: null };
 
 describe('FriendEventsService', () => {
   const setup = (): {
-    repository: ReturnType<typeof mock<EventRepository>>;
+    repository: ReturnType<typeof mock<FriendEventsRepository>>;
     eventsService: ReturnType<typeof mock<EventsService>>;
     friendship: ReturnType<typeof mock<FriendshipService>>;
     premium: ReturnType<typeof mock<PremiumStatus>>;
     service: FriendEventsService;
   } => {
-    const repository = mock<EventRepository>();
+    const repository = mock<FriendEventsRepository>();
     const eventsService = mock<EventsService>();
     const friendship = mock<FriendshipService>();
     const groups = mock<GroupsService>();
