@@ -1143,6 +1143,11 @@ model Notification {
   @@index([recipientId, createdAt(sort: Desc)])
   @@index([recipientId, readAt])
   @@index([friendRequestId])
+  // Deleting an event, a group or an account looks up its notifications by the
+  // foreign key. The type is there for the reads by event and type.
+  @@index([eventId, type])
+  @@index([groupId])
+  @@index([actorId])
   @@map("notification")
 }
 
