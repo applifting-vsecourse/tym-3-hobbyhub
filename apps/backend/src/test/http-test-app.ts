@@ -9,6 +9,7 @@ import { Config } from '@/shared/config/config.service';
 import { MockPaymentGateway } from '@/shared/payment-gateway/mock-payment-gateway';
 import { PaymentGateway } from '@/shared/payment-gateway/payment-gateway';
 import { INestApplication } from '@nestjs/common';
+import { DiscoveryService } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 import * as request from 'supertest';
 import type { Test as HttpCall } from 'supertest';
@@ -43,6 +44,26 @@ export type HttpMethod = 'get' | 'post' | 'put' | 'patch' | 'delete';
 
 export type TestUser = { id: string; email: string; cookie: string };
 
+// Every background job (the e-mail poller, renewals and refunds, reminders,
+// calls to rate, free-seat notices) goes through the whole database, which on a
+// developer's machine holds more than the test's rows: it would fail renewals
+// paid through Stripe or swallow waiting e-mails. They all start from this one
+// hook, `@nestjs/schedule` mounting the `@Cron` methods included, so without it
+// none runs. A test that wants a job calls its `tick()`.
+const withoutBackgroundJobs = (app: INestApplication): void => {
+  const discovery = app.get(DiscoveryService, { strict: false });
+  for (const wrapper of discovery.getProviders()) {
+    const instance: unknown = wrapper.instance;
+    if (
+      typeof instance === 'object' &&
+      instance !== null &&
+      'onApplicationBootstrap' in instance
+    ) {
+      instance.onApplicationBootstrap = undefined;
+    }
+  }
+};
+
 const PASSWORD = 'correct-horse-battery';
 
 export async function createHttpTestApp(): Promise<HttpTestApp> {
@@ -63,6 +84,7 @@ export async function createHttpTestApp(): Promise<HttpTestApp> {
     .compile();
   const app = moduleRef.createNestApplication({ logger: ['error'] });
   configureApp(app);
+  withoutBackgroundJobs(app);
   await app.init();
 
   const prisma = app.get(PrismaService);
