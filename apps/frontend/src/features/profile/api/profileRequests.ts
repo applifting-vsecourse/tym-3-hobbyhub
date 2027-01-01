@@ -3,8 +3,8 @@ import { api } from "@/lib/api-client"
 import {
   profileSchema,
   publicProfileSchema,
-  type HomeAddress,
   type SaveInterestsInput,
+  type UpdateLocationInput,
   type UpdatePrivateDetailsInput,
   type UpdateProfileInput,
 } from "@/features/profile/api/profileSchemas"
@@ -26,5 +26,5 @@ export const updateInterests = async (input: SaveInterestsInput) =>
 export const removeLocation = async () =>
   profileSchema.parse(await api.delete("profile/location").json())
 
-export const updateLocation = async (input: HomeAddress) =>
+export const updateLocation = async (input: UpdateLocationInput) =>
   profileSchema.parse(await api.put("profile/location", { json: input }).json())

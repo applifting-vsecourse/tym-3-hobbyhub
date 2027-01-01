@@ -11,16 +11,14 @@ import { Button } from "@/components/ui/button"
 import { useMediaQuery, WIDE_QUERY } from "@/hooks/useMediaQuery"
 
 import { activityName } from "@/features/activity/activityName"
-import { AppSettingsSection } from "@/features/auth/components/AppSettingsSection"
-import { ChangePassword } from "@/features/auth/components/ChangePassword"
 import { VerifyEmailPrompt } from "@/features/auth/components/VerifyEmailPrompt"
 import { useSession } from "@/features/auth/hooks/useSession"
 import { MyUpcomingEvents } from "@/features/event/components/my-events/MyUpcomingEvents"
 import { ProfilePrompt } from "@/features/onboarding/components/ProfilePrompt"
-import { PremiumSettingsLink } from "@/features/premium/components/membership/PremiumSettingsLink"
 import { useIsPremium } from "@/features/premium/hooks/usePremium"
 import { profileQueryOptions } from "@/features/profile/api/profileQueryOptions"
 import { ProfileView } from "@/features/profile/components/ProfileView"
+import { ProfileSettingsLink } from "@/features/settings/components/ProfileSettingsLink"
 
 export const Route = createFileRoute("/_ProtectedPages/profile/")({
   component: ProfilePage,
@@ -89,9 +87,7 @@ function ProfilePage() {
                 ) : null
               }
             >
-              <ChangePassword />
-              <AppSettingsSection />
-              <PremiumSettingsLink className="pt-6" />
+              <ProfileSettingsLink />
             </ProfileView>
           </>
         )}

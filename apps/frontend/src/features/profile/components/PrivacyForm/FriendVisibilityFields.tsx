@@ -5,7 +5,7 @@ import { FormControl, FormDescription, FormField, FormItem, FormLabel } from "@/
 import { Switch } from "@/components/ui/switch"
 
 import { ProfileSection } from "@/features/profile/components/ProfileSection"
-import type { EditProfileValues } from "@/features/profile/lib/editProfile"
+import type { PrivacyValues } from "@/features/profile/lib/privacySettings"
 
 const FRIEND_VISIBILITY_SWITCHES = [
   {
@@ -26,7 +26,7 @@ const FRIEND_VISIBILITY_SWITCHES = [
  */
 export function FriendVisibilityFields() {
   const { t } = useTranslation()
-  const form = useFormContext<EditProfileValues>()
+  const form = useFormContext<PrivacyValues>()
 
   return (
     <ProfileSection

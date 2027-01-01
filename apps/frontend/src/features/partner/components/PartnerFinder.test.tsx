@@ -197,7 +197,7 @@ describe("PartnerFinder", () => {
     expect(await screen.findByRole("heading", { name: "Chybí vám domovská adresa" })).toBeVisible()
     expect(screen.getByRole("link", { name: "Doplnit adresu" })).toHaveAttribute(
       "href",
-      "/profile/edit",
+      "/profile/settings/privacy",
     )
   })
 

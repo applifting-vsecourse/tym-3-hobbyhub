@@ -12,8 +12,7 @@ import type { PremiumSubscriptionProps } from "@/features/premium/components/mem
 import { ResumeButton } from "@/features/premium/components/membership/PremiumSubscription/ResumeButton"
 import { RecentPayments } from "@/features/premium/components/payments/RecentPayments"
 import { PremiumTour } from "@/features/premium/components/tour/PremiumTour"
-
-export type MembershipState = "active" | "cancelled" | "renewalFailed"
+import type { MembershipState } from "@/features/premium/lib/membershipState"
 
 type MembershipProps = PremiumSubscriptionProps & {
   state: MembershipState
