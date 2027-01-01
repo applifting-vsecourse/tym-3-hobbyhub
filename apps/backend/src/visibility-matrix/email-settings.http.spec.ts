@@ -3,6 +3,8 @@
 // switches, and the signed link switches off only whom and what it was signed
 // for. On request: DB_TESTS=1 pnpm backend test email-settings.http
 import 'dotenv/config';
+import { isSwitchedOff } from '@/core/email/outbox/email-delivery';
+import { EmailDeliveryRepository } from '@/core/email/outbox/email-delivery.repository';
 import { Config } from '@/shared/config/config.service';
 import { EmailTopic } from '@/shared/unsubscribe/email-topics';
 import { unsubscribeTokenOf } from '@/shared/unsubscribe/unsubscribe-link';
@@ -52,6 +54,32 @@ describeDb('e-mail settings over HTTP', () => {
     t.http().post('/api/notifications/unsubscribe').query({ token });
   const linkOf = (user: TestUser, topic: EmailTopic = 'RATINGS'): string =>
     unsubscribeTokenOf({ userId: user.id, topic }, t.app.get(Config));
+
+  // A notification of Jana's whose e-mail is in the queue.
+  const queued = async (
+    type: 'RATING_PROMPT' | 'EVENT_CANCELLED',
+    status: 'PENDING' | 'SENDING' = 'PENDING',
+  ): Promise<{ id: string; emailId: string }> => {
+    const { id, emailDelivery } = await t.prisma.notification.create({
+      data: {
+        recipientId: jana.id,
+        type,
+        emailDelivery: {
+          create: {
+            kind: 'NOTIFICATION',
+            critical: false,
+            status,
+            recipientId: jana.id,
+            toAddress: 'jana@example.com',
+            subject: type,
+            html: '<p></p>',
+          },
+        },
+      },
+      select: { id: true, emailDelivery: { select: { id: true } } },
+    });
+    return { id, emailId: emailDelivery?.id ?? '' };
+  };
 
   it('has everything on and changes only its owner’s', async () => {
     await expect(offOf(jana)).resolves.toEqual([]);
@@ -116,30 +144,8 @@ describeDb('e-mail settings over HTTP', () => {
   });
 
   it('withdraws what waits in the queue', async () => {
-    const waiting = async (
-      type: 'RATING_PROMPT' | 'EVENT_CANCELLED',
-    ): Promise<string> => {
-      const { id } = await t.prisma.notification.create({
-        data: {
-          recipientId: jana.id,
-          type,
-          emailDelivery: {
-            create: {
-              kind: 'NOTIFICATION',
-              critical: false,
-              recipientId: jana.id,
-              toAddress: 'jana@example.com',
-              subject: type,
-              html: '<p></p>',
-            },
-          },
-        },
-        select: { id: true },
-      });
-      return id;
-    };
-    const rating = await waiting('RATING_PROMPT');
-    const cancelled = await waiting('EVENT_CANCELLED');
+    const { id: rating } = await queued('RATING_PROMPT');
+    const { id: cancelled } = await queued('EVENT_CANCELLED');
 
     await unsubscribe(linkOf(jana)).expect(200);
 
@@ -155,5 +161,22 @@ describeDb('e-mail settings over HTTP', () => {
     expect(
       deliveries.find((row) => row.notificationId === cancelled)?.skipReason,
     ).not.toBe('WITHDRAWN');
+  });
+
+  it('knows an e-mail that failed meanwhile and came back as switched off', async () => {
+    const outbox = t.app.get(EmailDeliveryRepository, { strict: false });
+    const now = new Date();
+    const rating = await queued('RATING_PROMPT', 'SENDING');
+    const cancelled = await queued('EVENT_CANCELLED', 'SENDING');
+
+    await unsubscribe(linkOf(jana)).expect(200);
+    await outbox.markRetry(rating.emailId, 1, now, 'timeout');
+    await outbox.markRetry(cancelled.emailId, 1, now, 'timeout');
+
+    const due = await outbox.findDue(now, { criticalOnly: false, limit: 1000 });
+    const switchedOff = (id: string): boolean | undefined =>
+      due.filter((email) => email.id === id).map(isSwitchedOff)[0];
+    expect(switchedOff(rating.emailId)).toBe(true);
+    expect(switchedOff(cancelled.emailId)).toBe(false);
   });
 });

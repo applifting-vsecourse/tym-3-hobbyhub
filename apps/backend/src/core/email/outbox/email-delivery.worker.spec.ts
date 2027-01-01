@@ -18,6 +18,7 @@ const aDueEmail = (overrides: Partial<DueEmail> = {}): DueEmail => ({
   attempts: 0,
   validUntil: null,
   notificationType: null,
+  disabledTypes: [],
   ...overrides,
 });
 
@@ -73,6 +74,30 @@ describe('EmailDeliveryWorker', () => {
     expect(repository.markSkipped).toHaveBeenCalledWith('late', 'EXPIRED');
     expect(emailService.sendEmail).toHaveBeenCalledTimes(1);
     expect(repository.markSent).toHaveBeenCalledWith('fine', 1, 'msg-1', now);
+  });
+
+  // Switched off while it was being sent; the send failed and queued it again.
+  it('skips an e-mail of a type its recipient has switched off meanwhile', async () => {
+    const { repository, emailService, worker } = setup([
+      aDueEmail({
+        id: 'off',
+        attempts: 1,
+        notificationType: 'EVENT_PROMOTED',
+        disabledTypes: ['EVENT_PROMOTED'],
+      }),
+      aDueEmail({
+        id: 'other',
+        notificationType: 'EVENT_REMINDER',
+        disabledTypes: ['EVENT_PROMOTED'],
+      }),
+      aDueEmail({ id: 'reset', disabledTypes: ['EVENT_PROMOTED'] }),
+    ]);
+
+    await worker.tick(now);
+
+    expect(repository.markSkipped).toHaveBeenCalledTimes(1);
+    expect(repository.markSkipped).toHaveBeenCalledWith('off', 'WITHDRAWN');
+    expect(emailService.sendEmail).toHaveBeenCalledTimes(2);
   });
 
   it('sends what is due and records the provider’s id', async () => {

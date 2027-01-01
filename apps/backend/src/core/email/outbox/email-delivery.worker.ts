@@ -17,6 +17,7 @@ import {
   HOUR_MS,
   isExpired,
   isPermanentFailure,
+  isSwitchedOff,
   MAX_ATTEMPTS,
   nextAttemptAt,
   sendableNow,
@@ -119,6 +120,10 @@ export class EmailDeliveryWorker
       if (!(await this.repository.claim(email.id))) continue;
       if (isExpired(email, now)) {
         await this.repository.markSkipped(email.id, 'EXPIRED');
+        continue;
+      }
+      if (isSwitchedOff(email)) {
+        await this.repository.markSkipped(email.id, 'WITHDRAWN');
         continue;
       }
       if (await this.overRecipientCap(email, now)) {

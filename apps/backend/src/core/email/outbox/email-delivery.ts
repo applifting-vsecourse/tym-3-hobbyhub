@@ -71,6 +71,8 @@ export type DueEmail = {
   validUntil: Date | null;
   // The type of the notification it was made of; null when there is none.
   notificationType: string | null;
+  // The types its recipient has switched off by now.
+  disabledTypes: readonly string[];
 };
 
 /** Too late to be of use, whatever it waited for. */
@@ -79,6 +81,16 @@ export const isExpired = (
   now: Date,
 ): boolean =>
   email.validUntil !== null && email.validUntil.getTime() <= now.getTime();
+
+/**
+ * Switched off after it was queued. What waits is withdrawn at that moment;
+ * this is for the e-mail that was just being sent, failed and came back.
+ */
+export const isSwitchedOff = ({
+  notificationType,
+  disabledTypes,
+}: Pick<DueEmail, 'notificationType' | 'disabledTypes'>): boolean =>
+  notificationType !== null && disabledTypes.includes(notificationType);
 
 // One send and four more tries; the CHECK on `attempts` in the migration
 // keeps the same bound.

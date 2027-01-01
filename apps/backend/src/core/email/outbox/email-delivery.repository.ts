@@ -60,12 +60,14 @@ export class EmailDeliveryRepository {
         attempts: true,
         validUntil: true,
         notification: { select: { type: true } },
+        recipient: { select: { disabledNotifications: true } },
       },
     });
-    return rows.map(({ toAddress, notification, ...row }) => ({
+    return rows.map(({ toAddress, notification, recipient, ...row }) => ({
       ...row,
       to: toAddress,
       notificationType: notification?.type ?? null,
+      disabledTypes: recipient?.disabledNotifications ?? [],
     }));
   }
 

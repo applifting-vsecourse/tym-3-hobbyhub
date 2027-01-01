@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { OutgoingEmail } from '@/core/email/outbox/email-delivery';
 import {
   EmailOutbox,
@@ -19,9 +20,6 @@ import {
 } from '@/shared/unsubscribe/unsubscribe-link';
 import { Injectable } from '@nestjs/common';
 
-// Stands in the rendered e-mail for the token of whoever gets it.
-const TOKEN_PLACEHOLDER = '__UNSUBSCRIBE_TOKEN__';
-
 /**
  * ADR-0018: turns freshly recorded notifications into e-mails and
  * hands them to the outbox, one per notification. An address its owner has
@@ -42,6 +40,10 @@ export class NotificationEmailsService {
     // The e-mail names nobody, so every participant of a cancelled event
     // gets the same one: it is rendered once. Only the link to unsubscribe is
     // the recipient's own, so its token is filled in at the end.
+    // What stands for it until then is random: the heading holds the event's
+    // title, and an organizer who could write it there would get the tokens of
+    // everyone who opens a link made of it.
+    const tokenPlaceholder = randomUUID();
     const rendered = new Map<string, Promise<string>>();
     const htmlOf = async (
       { recipientId, type }: NotificationForEmail,
@@ -51,7 +53,7 @@ export class NotificationEmailsService {
       const key = [topic, content.heading, content.path].join('\n');
       let html = rendered.get(key);
       if (!html) {
-        html = this.render(content, topic);
+        html = this.render(content, topic, tokenPlaceholder);
         rendered.set(key, html);
       }
       if (topic === null) return html;
@@ -59,7 +61,7 @@ export class NotificationEmailsService {
         { userId: recipientId, topic },
         this.config,
       );
-      return (await html).split(TOKEN_PLACEHOLDER).join(token);
+      return (await html).split(tokenPlaceholder).join(token);
     };
 
     const emails = await Promise.all(
@@ -101,6 +103,7 @@ export class NotificationEmailsService {
   private render(
     content: NotificationEmailContent,
     topic: EmailTopic | null,
+    unsubscribeToken: string,
   ): Promise<string> {
     return renderEmail(NotificationEmail, {
       heading: content.heading,
@@ -112,7 +115,7 @@ export class NotificationEmailsService {
       ...(topic && {
         unsubscribeUrl: unsubscribePageUrl(
           topic,
-          TOKEN_PLACEHOLDER,
+          unsubscribeToken,
           this.config,
         ),
       }),

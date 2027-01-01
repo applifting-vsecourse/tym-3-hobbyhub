@@ -187,6 +187,39 @@ describe('NotificationEmailsService', () => {
     expect(mockRender).toHaveBeenCalledTimes(1);
   });
 
+  // The organizer writes the title, and it is in the heading everyone gets.
+  it('never puts the token where the title of the event is', async () => {
+    const title = 'example.com/__UNSUBSCRIBE_TOKEN__';
+    const promoted = aNotification({
+      type: 'EVENT_PROMOTED',
+      event: { id: 'e1', title },
+      payload: {
+        startsAt: '2030-01-10T17:00:00.000Z',
+        promotion: { activity: 'Florbal', city: 'Praha' },
+      },
+    });
+    const { service, queued, outbox } = setup([promoted]);
+
+    await service.queueFor(['n1']);
+    await service.queueFor(['n1']);
+
+    const { heading, unsubscribeUrl } = JSON.parse(queued()[0].html) as {
+      heading: string;
+      unsubscribeUrl: string;
+    };
+    const token = new URL(unsubscribeUrl).searchParams.get('token') ?? '';
+    expect(heading).toContain(title);
+    expect(queued()[0].html.split(token)).toHaveLength(2);
+    // What stands for the token cannot be learned from an earlier e-mail.
+    const placeholders = mockRender.mock.calls.map(([, props]) =>
+      new URL(
+        (props as { unsubscribeUrl: string }).unsubscribeUrl,
+      ).searchParams.get('token'),
+    );
+    expect(outbox.enqueue).toHaveBeenCalledTimes(2);
+    expect(new Set(placeholders).size).toBe(2);
+  });
+
   it('offers no such link in an e-mail that always comes', async () => {
     const { service, queued } = setup([
       aNotification({ type: 'EVENT_CANCELLED', payload: {} }),
