@@ -13,7 +13,7 @@ import {
   VenueType,
 } from '@/generated/prisma/client';
 import { EventPeriod, EventViewerScope } from './domain/event';
-import { EventRepository } from './repositories/event.repository';
+import { FriendEventsRepository } from './repositories/friend-events.repository';
 
 // ADR-0022: hidden means since when and why (CHECK event_hidden_all_or_nothing).
 const HIDDEN = {
@@ -24,9 +24,9 @@ const HIDDEN = {
 
 const describeDb = process.env.DB_TESTS ? describe : describe.skip;
 
-describeDb('EventRepository: events of friends', () => {
+describeDb('FriendEventsRepository: events of friends', () => {
   const prisma = new PrismaService();
-  const repository = new EventRepository(prisma);
+  const repository = new FriendEventsRepository(prisma);
   // Events take place on day N of January 2030, 18:00–20:00 UTC.
   const now = new Date('2030-01-10T10:00:00Z');
   const created = {

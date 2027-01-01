@@ -11,7 +11,12 @@ import {
   VenueType,
 } from '@/generated/prisma/client';
 import { RatingPromptRepository } from '@/modules/rating/repositories/rating-prompt.repository';
+import { EventAdministrationRepository } from './repositories/event-administration.repository';
+import { EventDetailRepository } from './repositories/event-detail.repository';
+import { EventLandingRepository } from './repositories/event-landing.repository';
+import { EventListRepository } from './repositories/event-list.repository';
 import { EventRepository } from './repositories/event.repository';
+import { FriendEventsRepository } from './repositories/friend-events.repository';
 
 const TOKEN = 'tajny-token-v-testu';
 
@@ -20,6 +25,11 @@ const describeDb = process.env.DB_TESTS ? describe : describe.skip;
 describeDb('EventRepository: private events', () => {
   const prisma = new PrismaService();
   const repository = new EventRepository(prisma);
+  const details = new EventDetailRepository(prisma);
+  const lists = new EventListRepository(prisma);
+  const landing = new EventLandingRepository(prisma);
+  const administration = new EventAdministrationRepository(prisma);
+  const friendEvents = new FriendEventsRepository(prisma);
   const now = new Date('2029-12-31T10:00:00Z');
   const created = {
     eventIds: [] as string[],
@@ -147,7 +157,7 @@ describeDb('EventRepository: private events', () => {
   it('is not in the public list nor in its total', async () => {
     const { activityId, publicId } = await aPair();
 
-    const list = await repository.getUpcomingPublicEvents(now, page, {
+    const list = await lists.getUpcomingPublicEvents(now, page, {
       activityIds: [activityId],
     });
 
@@ -158,8 +168,8 @@ describeDb('EventRepository: private events', () => {
   it("stays on its organizer's list, and alone when asked for the private ones", async () => {
     const { organizer, publicId, privateId } = await aPair();
 
-    const all = await repository.getOrganizedBy(organizer, now, page);
-    const onlyPrivate = await repository.getOrganizedBy(organizer, now, page, {
+    const all = await lists.getOrganizedBy(organizer, now, page);
+    const onlyPrivate = await lists.getOrganizedBy(organizer, now, page, {
       activityIds: [],
       onlyPrivate: true,
     });
@@ -172,7 +182,7 @@ describeDb('EventRepository: private events', () => {
   it('is not on the landing page', async () => {
     const { publicId, privateId } = await aPair();
 
-    const found = await repository.getLandingEventIds(
+    const found = await landing.getLandingEventIds(
       now,
       { order: 'soonest', limit: 100 },
       [],
@@ -185,8 +195,8 @@ describeDb('EventRepository: private events', () => {
   it('is not among similar events, and does offer the public ones itself', async () => {
     const { publicId, privateId } = await aPair();
 
-    const ofPublic = await repository.getSimilarEvents(publicId, now);
-    const ofPrivate = await repository.getSimilarEvents(privateId, now);
+    const ofPublic = await lists.getSimilarEvents(publicId, now);
+    const ofPrivate = await lists.getSimilarEvents(privateId, now);
 
     expect(ofPublic.map((item) => item.id)).not.toContain(privateId);
     expect(ofPrivate.map((item) => item.id)).toEqual([publicId]);
@@ -195,7 +205,7 @@ describeDb('EventRepository: private events', () => {
   it('is not shown through a friend on it', async () => {
     const { participant, publicId } = await aPair();
 
-    const events = await repository.getEventsWithPeople(
+    const events = await friendEvents.getEventsWithPeople(
       [participant],
       {
         period: 'upcoming',
@@ -226,14 +236,14 @@ describeDb('EventRepository: private events', () => {
     const { organizer, participant, privateId } = await aPair();
 
     const shown = await Promise.all([
-      repository.getShowableEventById(privateId),
-      repository.getParticipantInfo(privateId),
+      details.getShowableEventById(privateId),
+      details.getParticipantInfo(privateId),
       repository.getEventById(privateId),
-      repository.getOrganizedBy(organizer, now, page),
-      repository.getListItemsByIds([privateId]),
-      repository.getAdministrationDetail(privateId),
-      repository.getUserEventsForAdministration(participant),
-      repository.listForAdministration({ search: 'Test 5', offset: 0 }),
+      lists.getOrganizedBy(organizer, now, page),
+      lists.getListItemsByIds([privateId]),
+      administration.getAdministrationDetail(privateId),
+      administration.getUserEventsForAdministration(participant),
+      administration.listForAdministration({ search: 'Test 5', offset: 0 }),
     ]);
 
     for (const result of shown) {

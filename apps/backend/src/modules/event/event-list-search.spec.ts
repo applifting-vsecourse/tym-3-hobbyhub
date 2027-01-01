@@ -13,6 +13,7 @@ import {
   VenueType,
 } from '@/generated/prisma/client';
 import { EventListPage, EventListRanges } from './domain/event';
+import { EventListRepository } from './repositories/event-list.repository';
 import { EventRepository } from './repositories/event.repository';
 
 // ADR-0022: hidden means since when and why (CHECK event_hidden_all_or_nothing).
@@ -49,9 +50,10 @@ describeDb('public event list search', () => {
   const withEvents = async (
     overrides: EventOverride[],
     check: (
-      repository: EventRepository,
+      repository: EventListRepository,
       ids: string[],
       activityIds: string[],
+      events: EventRepository,
     ) => Promise<void>,
     setup: {
       organizerName?: string;
@@ -133,9 +135,10 @@ describeDb('public event list search', () => {
           ids.push(event.id);
         }
         await check(
-          new EventRepository(tx as unknown as PrismaService),
+          new EventListRepository(tx as unknown as PrismaService),
           ids,
           activityIds,
+          new EventRepository(tx as unknown as PrismaService),
         );
         throw new Rollback();
       });
@@ -145,7 +148,7 @@ describeDb('public event list search', () => {
   };
 
   const search = (
-    repository: EventRepository,
+    repository: EventListRepository,
     filter: EventListRanges & {
       search?: string;
       location?: string;
@@ -458,11 +461,11 @@ describeDb('public event list search', () => {
 
   describe('saving the position of an event', () => {
     const create = async (
-      repository: EventRepository,
+      events: EventRepository,
       seed: { organizerId: string; activityId: string },
       position: { latitude?: number; longitude?: number },
     ): Promise<string> => {
-      const event = await repository.createPublishedEvent(
+      const event = await events.createPublishedEvent(
         {
           title: `${MARK} nová akce`,
           visibility: 'PUBLIC',
@@ -494,48 +497,54 @@ describeDb('public event list search', () => {
     };
 
     it('stores the position of a picked address and reads it back', async () => {
-      await withEvents([{}], async (repository, [existing], [activityId]) => {
-        const organizerId = (await repository.getEventById(existing as string))
-          ?.organizerId as string;
-        const id = await create(
-          repository,
-          { organizerId, activityId: activityId as string },
-          { latitude: 50.129712, longitude: 14.442123 },
-        );
+      await withEvents(
+        [{}],
+        async (repository, [existing], [activityId], events) => {
+          const organizerId = (await events.getEventById(existing as string))
+            ?.organizerId as string;
+          const id = await create(
+            events,
+            { organizerId, activityId: activityId as string },
+            { latitude: 50.129712, longitude: 14.442123 },
+          );
 
-        const { location } = (await repository.getEventById(id)) ?? {};
-        expect(location?.latitude).toBeCloseTo(50.129712, 6);
-        expect(location?.longitude).toBeCloseTo(14.442123, 6);
-        // And the event is found by distance from there.
-        const page = await repository.getUpcomingPublicEvents(
-          NOW,
-          { limit: 50, offset: 0 },
-          {
-            activityIds: [],
-            search: MARK,
-            near: { latitude: 50.13, longitude: 14.44 },
-          },
-        );
-        expect(
-          page.items.find((item) => item.id === id)?.distanceKm,
-        ).toBeLessThan(1);
-      });
+          const { location } = (await events.getEventById(id)) ?? {};
+          expect(location?.latitude).toBeCloseTo(50.129712, 6);
+          expect(location?.longitude).toBeCloseTo(14.442123, 6);
+          // And the event is found by distance from there.
+          const page = await repository.getUpcomingPublicEvents(
+            NOW,
+            { limit: 50, offset: 0 },
+            {
+              activityIds: [],
+              search: MARK,
+              near: { latitude: 50.13, longitude: 14.44 },
+            },
+          );
+          expect(
+            page.items.find((item) => item.id === id)?.distanceKm,
+          ).toBeLessThan(1);
+        },
+      );
     });
 
     it('stores an address typed by hand without a position', async () => {
-      await withEvents([{}], async (repository, [existing], [activityId]) => {
-        const organizerId = (await repository.getEventById(existing as string))
-          ?.organizerId as string;
-        const id = await create(
-          repository,
-          { organizerId, activityId: activityId as string },
-          {},
-        );
+      await withEvents(
+        [{}],
+        async (_repository, [existing], [activityId], events) => {
+          const organizerId = (await events.getEventById(existing as string))
+            ?.organizerId as string;
+          const id = await create(
+            events,
+            { organizerId, activityId: activityId as string },
+            {},
+          );
 
-        const { location } = (await repository.getEventById(id)) ?? {};
-        expect(location?.latitude).toBeNull();
-        expect(location?.longitude).toBeNull();
-      });
+          const { location } = (await events.getEventById(id)) ?? {};
+          expect(location?.latitude).toBeNull();
+          expect(location?.longitude).toBeNull();
+        },
+      );
     });
   });
 
@@ -544,7 +553,7 @@ describeDb('public event list search', () => {
   describe('within a radius', () => {
     const around = { latitude: 50.0875, longitude: 14.4213, radiusKm: 10 };
     const inRadius = (
-      repository: EventRepository,
+      repository: EventListRepository,
       radiusKm: number,
     ): Promise<EventListPage> =>
       repository.getUpcomingPublicEvents(
@@ -608,7 +617,7 @@ describeDb('public event list search', () => {
   describe('sorted by distance', () => {
     // Staroměstské náměstí in Prague.
     const near = { latitude: 50.0875, longitude: 14.4213 };
-    const nearest = (repository: EventRepository): Promise<EventListPage> =>
+    const nearest = (repository: EventListRepository): Promise<EventListPage> =>
       repository.getUpcomingPublicEvents(
         NOW,
         { limit: 50, offset: 0 },

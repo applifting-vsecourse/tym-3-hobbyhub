@@ -12,7 +12,7 @@ import {
   RequestStatus,
   VenueType,
 } from '@/generated/prisma/client';
-import { EventRepository } from '@/modules/event/repositories/event.repository';
+import { EventListRepository } from '@/modules/event/repositories/event-list.repository';
 import { GroupRepository } from '@/modules/group/repositories/group.repository';
 import { MembershipRequestRepository } from '@/modules/membership-request/repositories/membership-request.repository';
 import { NotificationRepository } from '@/modules/notification/repositories/notification.repository';
@@ -28,7 +28,7 @@ describeDb('blocks between two people in the database', () => {
   const prisma = new PrismaService();
   const blocks = new UserBlockRepository(prisma);
   const visibility = new UserBlockVisibility(prisma);
-  const events = new EventRepository(prisma);
+  const events = new EventListRepository(prisma);
   const participations = new ParticipationRequestRepository(prisma);
   const memberships = new MembershipRequestRepository(prisma);
   const groups = new GroupRepository(prisma);
