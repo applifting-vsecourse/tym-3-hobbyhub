@@ -26,6 +26,7 @@ export const tourAnchor = (benefit: TourBenefitKey) => `benefit-${benefit}`
 
 /** The benefit that explains the feature an offer is about. */
 export const BENEFIT_OF_FEATURE: Record<PremiumOfferFeature, TourBenefitKey> = {
+  boost: "promotions",
   composition: "composition",
   cover: "look",
   events: "unlimited",
@@ -35,7 +36,6 @@ export const BENEFIT_OF_FEATURE: Record<PremiumOfferFeature, TourBenefitKey> = {
   promote: "promotions",
   repeat: "repeat",
   statistics: "statistics",
-  top: "toppings",
   watch: "headStart",
   watchMore: "watching",
 }

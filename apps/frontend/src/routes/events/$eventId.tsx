@@ -23,10 +23,8 @@ import { EventHeadStart } from "@/features/event-interest/components/EventHeadSt
 import { InterestAction } from "@/features/event-interest/components/InterestAction"
 import { useToggleEventInterest } from "@/features/event-interest/hooks/useToggleEventInterest"
 import { EventCareBand } from "@/features/event-promotion/components/EventCareBand"
-import { PromoteEventAction } from "@/features/event-promotion/components/PromoteEventAction"
 import { PromotionCheckoutOutcome } from "@/features/event-promotion/components/PromotionCheckoutOutcome"
 import { useCountEventView } from "@/features/event-statistics/hooks/useCountEventView"
-import { TopEventAction } from "@/features/event-topping/components/TopEventAction"
 import { ToppingCheckoutOutcome } from "@/features/event-topping/components/ToppingCheckoutOutcome"
 import { eventDetailQueryOptions } from "@/features/event/api/eventDetailQueryOptions"
 import { eventKeys } from "@/features/event/api/eventKeys"
@@ -48,8 +46,7 @@ import {
   type RequestSheetStep,
 } from "@/features/participation-request/components/ParticipationRequestSheet"
 import { ownSeatView } from "@/features/participation-request/lib/joinPanel"
-import { PromoteEventOffer } from "@/features/premium/components/offers/PromoteEventOffer"
-import { TopEventOffer } from "@/features/premium/components/offers/TopEventOffer"
+import { BoostEventOffer } from "@/features/premium/components/offers/BoostEventOffer"
 import { PremiumIntro } from "@/features/premium/components/reminders/PremiumIntro"
 import { useSubscription } from "@/features/premium/hooks/usePremium"
 import { eventRatingStateQueryOptions } from "@/features/rating/api/ratingQueryOptions"
@@ -57,6 +54,7 @@ import { RateOrganizerPrompt } from "@/features/rating/components/RateOrganizerP
 import { RateParticipantsPrompt } from "@/features/rating/components/RateParticipantsPrompt"
 import { ReportAction } from "@/features/report/components/ReportAction"
 
+import { BoostEventAction } from "./-detail/BoostEventAction"
 import {
   eventDetailRights,
   eventPremiumRights,
@@ -145,8 +143,8 @@ function EventDetailPage() {
   // its tools.
   const subscription = useSubscription({ isEnabled: isMainOrganizer })
   const premium = eventPremiumRights(event, rights, subscription, now)
-  const { hasPremium, canOfferTopping } = premium
-  const arrival = useEventDetailReturn({ canOfferTopping })
+  const { hasPremium, canOfferBoost } = premium
+  const arrival = useEventDetailReturn({ canOfferBoost })
   const gearOffer = useGearOffer(event?.activity.icon)
   const inviteAction =
     rights.canShareInvite && user && event ? (
@@ -294,7 +292,7 @@ function EventDetailPage() {
             joinAction={joinAction}
             isOrganizerLinked={Boolean(user)}
             shareAction={isPrivate ? undefined : <ShareEventAction event={eventQuery.data} />}
-            // Beside the promotion when the organizer's tools are there,
+            // Among the organizer's tools while they are there,
             // on its own once the event started.
             inviteLink={organizerActions.isShown ? undefined : inviteAction}
             interestAction={interestAction}
@@ -387,44 +385,25 @@ function EventDetailPage() {
                   event={eventQuery.data}
                   access={organizerActions}
                   surface="dark"
-                  promoteAction={
-                    inviteAction || premium.canPromote || premium.canOfferPromotion ? (
-                      // The premium tools together: the invite link of a
-                      // private event, then the promotion, or
-                      // its offer to someone without premium.
-                      <>
-                        {inviteAction}
-                        {premium.canPromote ? (
-                          <PromoteEventAction
-                            event={eventQuery.data}
-                            userId={user.id}
-                            surface="dark"
-                            onPromoted={() => void refreshEvent()}
-                            isInitiallyOpen={arrival.isPromotionOpen}
-                          />
-                        ) : premium.canOfferPromotion ? (
-                          <PromoteEventOffer surface="dark" />
-                        ) : null}
-                      </>
-                    ) : undefined
-                  }
-                  topAction={
-                    // ADR-0037: only an event the public list can show.
-                    // Without premium the same offer as promoting.
-                    premium.canTop ? (
-                      <TopEventAction
+                  premiumAction={
+                    // A private event has its invite link here instead: it is in
+                    // no list and nobody is invited to it.
+                    inviteAction ??
+                    (premium.canBoost ? (
+                      <BoostEventAction
+                        // What opened by itself belongs to this event only.
+                        key={eventId}
                         event={eventQuery.data}
                         userId={user.id}
-                        isOffered={arrival.isToppingOpen}
-                        onOfferShown={arrival.dropToppingOffer}
-                        surface="dark"
+                        activityLabel={activityName(t, eventQuery.data.activity)}
+                        initialStep={arrival.paidBoostStep}
+                        isToppingOffered={arrival.isToppingOffered}
+                        onToppingOfferShown={arrival.dropToppingOffer}
+                        onPromoted={() => void refreshEvent()}
                       />
-                    ) : canOfferTopping ? (
-                      <TopEventOffer
-                        startAt={eventQuery.data.startAt}
-                        surface="dark"
-                      />
-                    ) : undefined
+                    ) : canOfferBoost ? (
+                      <BoostEventOffer surface="dark" />
+                    ) : undefined)
                   }
                 />
               ) : null

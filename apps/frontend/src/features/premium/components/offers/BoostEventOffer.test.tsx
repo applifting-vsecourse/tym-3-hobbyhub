@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { goTo } from "@/lib/redirect"
 import { renderWithRouter } from "@/test/renderWithRouter"
 
-import { TopEventOffer } from "@/features/premium/components/offers/TopEventOffer"
+import { BoostEventOffer } from "@/features/premium/components/offers/BoostEventOffer"
 import { peekPremiumReturn, settlePremiumReturn } from "@/features/premium/lib/premiumReturn"
 
 vi.mock("@/lib/redirect", () => ({ goTo: vi.fn() }))
@@ -34,8 +34,8 @@ afterEach(() => {
   sessionStorage.clear()
 })
 
-describe("TopEventOffer", () => {
-  it("offers premium with the same sheet as promoting, and comes back to topping", async () => {
+describe("BoostEventOffer", () => {
+  it("offers promoting and topping in one sheet, and comes back to choose", async () => {
     const user = userEvent.setup()
     vi.stubGlobal(
       "fetch",
@@ -54,16 +54,15 @@ describe("TopEventOffer", () => {
       <QueryClientProvider
         client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
       >
-        <TopEventOffer startAt={new Date(2026, 11, 18, 18)} />
+        <BoostEventOffer />
       </QueryClientProvider>,
     )
 
-    await user.click(screen.getByRole("button", { name: "Topovat akci (funkce Premium)" }))
+    await user.click(screen.getByRole("button", { name: "Zviditelnit akci (funkce Premium)" }))
 
-    const sheet = await screen.findByRole("dialog", { name: "Topování akce" })
-    expect(sheet).toHaveTextContent("do 18. 12.")
-    expect(sheet).toHaveTextContent("bude akce v seznamech na prvních místech")
-    expect(sheet).toHaveTextContent(/před ostatními/)
+    const sheet = await screen.findByRole("dialog", { name: "Zviditelnit akci" })
+    expect(sheet).toHaveTextContent("3 propagace měsíčně: pozvánku dostane až 50 lidí z okolí")
+    expect(sheet).toHaveTextContent("3 topování měsíčně: v seznamech bude akce mezi prvními")
     expect(sheet).toHaveTextContent(/součást HobbyHub Premium/)
     expect(screen.getByRole("link", { name: /Co všechno premium umí/ })).toBeInTheDocument()
 
@@ -71,6 +70,6 @@ describe("TopEventOffer", () => {
 
     await waitFor(() => expect(goTo).toHaveBeenCalledWith("http://gateway.test/pay"))
     expect(settlePremiumReturn("SUCCEEDED")?.path).toBe("/")
-    expect(peekPremiumReturn("/", "top")).toMatchObject({ outcome: "SUCCEEDED" })
+    expect(peekPremiumReturn("/", "boost")).toMatchObject({ outcome: "SUCCEEDED" })
   })
 })

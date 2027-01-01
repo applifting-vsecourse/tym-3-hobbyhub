@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { eventPromotionStateSchema } from "@/features/event-promotion/api/eventPromotionSchemas"
-import { PromoteEventAction } from "@/features/event-promotion/components/PromoteEventAction"
+import { PromotionSheet } from "@/features/event-promotion/components/PromotionSheet"
 
 const { get, post, toast, goTo } = vi.hoisted(() => ({
   get: vi.fn(),
@@ -38,32 +38,33 @@ const answers = (state: object) => ({ json: () => Promise.resolve(state) })
 
 const open = async (
   state: object,
-  { startAt = new Date("2030-01-20T18:00:00Z"), onPromoted = vi.fn() } = {},
+  { startAt = new Date("2030-01-20T18:00:00Z"), onPromoted = vi.fn(), onBack = vi.fn() } = {},
 ) => {
   get.mockReturnValue(answers(state))
   render(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
     >
-      <PromoteEventAction
-        event={{ id: "e1", title: "Nohejbal na Ladronce", startAt, isPromoted: false }}
+      <PromotionSheet
+        isOpen
+        onOpenChange={vi.fn()}
+        onBack={onBack}
+        event={{ id: "e1", title: "Nohejbal na Ladronce", startAt }}
         userId="u1"
         onPromoted={onPromoted}
         now={NOW}
       />
     </QueryClientProvider>,
   )
-  await userEvent.click(screen.getByRole("button", { name: "Propagovat akci (funkce Premium)" }))
   await screen.findByRole("dialog")
-  return { onPromoted }
+  return { onPromoted, onBack }
 }
-// In the sheet; the button that opened it is hidden behind it.
 const submit = () => screen.queryByRole("button", { name: "Propagovat akci" })
 
-describe("PromoteEventAction", () => {
+describe("PromotionSheet", () => {
   beforeEach(() => vi.clearAllMocks())
 
-  it("says how many people it reaches and what is left, and asks only when opened", async () => {
+  it("says how many people it reaches and what is left, and uses nothing yet", async () => {
     await open(aState())
 
     expect(await screen.findByText("lidí pozveme na vaši akci")).toBeInTheDocument()
@@ -119,6 +120,16 @@ describe("PromoteEventAction", () => {
     expect(submit()).not.toBeInTheDocument()
   })
 
+  it("lets the person go back to the choice without using anything", async () => {
+    const { onBack } = await open(aState())
+    await screen.findByText("lidí pozveme na vaši akci")
+
+    await userEvent.click(screen.getByRole("button", { name: "Zpět" }))
+
+    expect(onBack).toHaveBeenCalledOnce()
+    expect(post).not.toHaveBeenCalled()
+  })
+
   it("warns that the e-mail may be late on the last day", async () => {
     await open(aState(), { startAt: new Date("2030-01-11T11:00:00Z") })
 
@@ -146,8 +157,9 @@ describe("PromoteEventAction", () => {
   })
 })
 
-// ADR-0043: once the month's are used, one more for a price (variant B).
-describe("PromoteEventAction over the monthly limit", () => {
+// ADR-0043: once the month's are used, one more for a price. The choice made the
+// offer, so this one sums the payment up.
+describe("PromotionSheet over the monthly limit", () => {
   beforeEach(() => vi.clearAllMocks())
 
   const spent = (paid: object = {}) =>
@@ -162,30 +174,12 @@ describe("PromoteEventAction over the monthly limit", () => {
         ...paid,
       },
     })
-  const button = (name: string | RegExp) => screen.getByRole("button", { name })
-
-  it("says the included ones are used and offers one more for a price", async () => {
-    await open(spent())
-
-    expect(await screen.findByText("lidí by dostalo pozvánku na vaši akci")).toBeInTheDocument()
-    expect(screen.getByText("12")).toBeInTheDocument()
-    expect(
-      screen.getByText(
-        "Propagace v ceně jsou na tento měsíc využité. Další budete mít 1. února 2030.",
-      ),
-    ).toBeInTheDocument()
-    expect(screen.getByText("Nechcete čekat?")).toBeInTheDocument()
-    expect(screen.getByText(/Tuto akci můžete propagovat hned za 29\sKč/)).toBeInTheDocument()
-    // The limit of paid ones is no part of the offer.
-    expect(screen.queryByText(/nejvýš 3 akce/)).not.toBeInTheDocument()
-    expect(submit()).not.toBeInTheDocument()
-  })
+  const pay = () => screen.findByRole("button", { name: /Zaplatit 29\sKč/ })
 
   it("sums the payment up and only then leaves for the gateway", async () => {
     await open(spent())
-    await userEvent.click(await screen.findByRole("button", { name: "Pokračovat k platbě" }))
 
-    expect(screen.getByRole("heading", { name: "Shrnutí platby" })).toBeInTheDocument()
+    expect(await screen.findByRole("heading", { name: "Shrnutí platby" })).toBeInTheDocument()
     expect(screen.getByText(/^Nohejbal na Ladronce, /)).toBeInTheDocument()
     expect(screen.getByText("12 lidí z okolí")).toBeInTheDocument()
     expect(screen.getByText("označení „Propagovaná akce“")).toBeInTheDocument()
@@ -195,33 +189,31 @@ describe("PromoteEventAction over the monthly limit", () => {
         "Za příplatek jde propagovat nejvýš 3 akce za měsíc, tento měsíc vám zbývají 3.",
       ),
     ).toBeInTheDocument()
+    expect(submit()).not.toBeInTheDocument()
     expect(post).not.toHaveBeenCalled()
 
     post.mockReturnValue(answers({ redirectUrl: "https://gateway.test/pay" }))
-    await userEvent.click(button(/Zaplatit 29\sKč/))
+    await userEvent.click(await pay())
 
     expect(post).toHaveBeenCalledWith("events/e1/promotion/checkout")
     await waitFor(() => expect(goTo).toHaveBeenCalledWith("https://gateway.test/pay"))
   })
 
-  it("goes back from the summary, and lets the offer be turned down", async () => {
-    await open(spent())
-    await userEvent.click(await screen.findByRole("button", { name: "Pokračovat k platbě" }))
-    await userEvent.click(button("Zpět"))
+  it("goes back from the summary without paying", async () => {
+    const { onBack } = await open(spent())
+    await pay()
 
-    expect(await screen.findByText("Nechcete čekat?")).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Zpět" }))
 
-    await userEvent.click(button("Počkám na nový měsíc"))
-    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
+    expect(onBack).toHaveBeenCalledOnce()
     expect(post).not.toHaveBeenCalled()
   })
 
   it("says when the payment could not start", async () => {
     await open(spent())
-    await userEvent.click(await screen.findByRole("button", { name: "Pokračovat k platbě" }))
     post.mockReturnValue({ json: () => Promise.reject(new Error("400")) })
 
-    await userEvent.click(button(/Zaplatit 29\sKč/))
+    await userEvent.click(await pay())
 
     expect(
       await screen.findByText("Platbu se nepodařilo zahájit. Zkuste to prosím znovu."),
@@ -236,7 +228,7 @@ describe("PromoteEventAction over the monthly limit", () => {
     await open(spent({ violations: [violation] }))
 
     expect(await screen.findByText(text)).toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: "Pokračovat k platbě" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: /Zaplatit/ })).not.toBeInTheDocument()
   })
 })
 

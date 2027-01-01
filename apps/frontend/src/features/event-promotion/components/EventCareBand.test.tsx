@@ -46,7 +46,7 @@ const renderBand = (
 describe("EventCareBand", () => {
   beforeEach(() => vi.clearAllMocks())
 
-  it("says whom the promotion reached and that the event is first in the lists", async () => {
+  it("says whom the promotion reached and that the event is on top of the lists", async () => {
     renderBand({ isPromoted: true, isTopped: true })
 
     // The topping shows at once; whom the promotion reached comes with it.
@@ -56,8 +56,7 @@ describe("EventCareBand", () => {
     ).toBeInTheDocument()
     expect(screen.getByText("lidí z okolí dostalo pozvánku")).toBeInTheDocument()
     expect(screen.getByText(/^propagováno 10\. 1\. 2030$/)).toBeInTheDocument()
-    expect(screen.getByText("1.")).toBeInTheDocument()
-    expect(screen.getByText("v seznamech akcí")).toBeInTheDocument()
+    expect(screen.getByText("Nahoře v seznamech akcí")).toBeInTheDocument()
     expect(screen.getByText(/^topováno do 11\. 1\. 2030/)).toBeInTheDocument()
     expect(screen.getByText("vidíte jen vy")).toBeInTheDocument()
     expect(get).toHaveBeenCalledWith("events/e1/promotion")
@@ -68,20 +67,20 @@ describe("EventCareBand", () => {
     renderBand({ isPromoted: true, isTopped: false }, { state: aState({ size: "FEW" }) })
 
     expect(await screen.findByText("< 5")).toBeInTheDocument()
-    expect(screen.queryByText("v seznamech akcí")).not.toBeInTheDocument()
+    expect(screen.queryByText("Nahoře v seznamech akcí")).not.toBeInTheDocument()
   })
 
   it("shows a topping alone, without asking for the promotion", () => {
     renderBand({ isPromoted: false, isTopped: true })
 
-    expect(screen.getByText("v seznamech akcí")).toBeInTheDocument()
+    expect(screen.getByText("Nahoře v seznamech akcí")).toBeInTheDocument()
     expect(get).not.toHaveBeenCalled()
   })
 
   it("asks no premium endpoint once premium ended, and keeps the topping", () => {
     renderBand({ isPromoted: true, isTopped: true }, { hasPremium: false })
 
-    expect(screen.getByText("v seznamech akcí")).toBeInTheDocument()
+    expect(screen.getByText("Nahoře v seznamech akcí")).toBeInTheDocument()
     expect(screen.queryByText("lidí z okolí dostalo pozvánku")).not.toBeInTheDocument()
     expect(get).not.toHaveBeenCalled()
   })

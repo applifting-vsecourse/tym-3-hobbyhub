@@ -4,6 +4,7 @@ import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
 
+import { buttonLooks } from "@/test/buttonLooks"
 import { renderWithRouter } from "@/test/renderWithRouter"
 
 import { CancelRefusedError } from "@/features/participation-request/api/cancelParticipation"
@@ -75,6 +76,18 @@ const renderSheet = (initialStep: SeatSheetStep | null) =>
   )
 
 describe("CancelParticipationSheet", () => {
+  it.each([
+    ["withdraw", "Zrušit žádost", "Nechat žádost"],
+    ["cancel", "Zrušit účast", "Nechat účast"],
+  ] as const)("puts what the person came for first: %s", async (step, confirm, keep) => {
+    await renderSheet(step)
+
+    expect(buttonLooks(await screen.findByRole("dialog"), [keep, confirm])).toEqual([
+      [confirm, "default"],
+      [keep, "outline"],
+    ])
+  })
+
   describe("withdrawing the request", () => {
     it("withdraws only after confirming and closes", async () => {
       withdrawRequest.mockResolvedValue(undefined)

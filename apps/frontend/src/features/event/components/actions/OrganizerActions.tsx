@@ -17,10 +17,11 @@ type OrganizerActionsProps = {
   readonly access: Pick<OrganizerActionsAccess, "canEdit" | "canCancel">
   /** On the dark roster surface of the detail the outlines turn light. */
   readonly surface?: "default" | "dark"
-  /** "Propagovat akci", on a row of its own; the page decides who gets it. */
-  readonly promoteAction?: ReactNode
-  /** "Topovat", on a row of its own like promoting; the page decides who gets it. */
-  readonly topAction?: ReactNode
+  /**
+   * On a row of its own: "Zviditelnit akci", or the invite link of a private
+   * event; the page decides who gets which.
+   */
+  readonly premiumAction?: ReactNode
 }
 
 /** Edit and cancel of an event that has not started; the page decides who gets which. */
@@ -28,8 +29,7 @@ export function OrganizerActions({
   event,
   access: { canEdit, canCancel },
   surface = "default",
-  promoteAction,
-  topAction,
+  premiumAction,
 }: OrganizerActionsProps) {
   const { t } = useTranslation()
   const [isCancelOpen, setIsCancelOpen] = useState(false)
@@ -76,8 +76,7 @@ export function OrganizerActions({
           {t("events.manage.cancel")}
         </Button>
       ) : null}
-      {promoteAction}
-      {topAction}
+      {premiumAction}
       <CancelEventDialog
         isOpen={isCancelOpen}
         onOpenChange={setIsCancelOpen}

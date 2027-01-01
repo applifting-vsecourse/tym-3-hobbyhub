@@ -51,16 +51,18 @@ export function LeaveSubstitutes({ eventId, onChange, onLeft }: LeaveSubstitutes
         hasCloseButton
         footer={
           <>
-            <Button onClick={() => setIsOpen(false)}>
-              {t("participationRequests.substitute.leave.keep")}
-            </Button>
             <Button
-              variant="outline"
               disabled={leave.isPending}
               onClick={() => void confirm()}
             >
               {leave.isPending ? <Loader2 className="size-4 animate-spin" /> : null}
               {t("participationRequests.substitute.leave.confirm")}
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => setIsOpen(false)}
+            >
+              {t("participationRequests.substitute.leave.keep")}
             </Button>
           </>
         }

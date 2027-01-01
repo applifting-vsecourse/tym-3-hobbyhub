@@ -850,6 +850,38 @@
       "title": "Page not found"
     }
   },
+  "eventBoost": {
+    "back": "Back",
+    "loading": "Checking what you have left",
+    "offer": {
+      "facts": {
+        "promotions": "3 promotions a month: up to 50 people around get an invitation, by e-mail and in the bell.",
+        "toppings": "3 toppings a month: the event is among the first in the lists until it starts."
+      },
+      "figure": "More players",
+      "returned": "Premium is active. Now you can get the event noticed.",
+      "text": "you invite people around and the event moves up in the lists"
+    },
+    "pick": "Choose how the event gets more players",
+    "promotion": {
+      "action": "Promote",
+      "allSpent": "You have used the promotions included and {{limit}} paid ones. You will have more on {{date}}.",
+      "done": "Promoted",
+      "paidAction": "Promote for {{price}}",
+      "reachedFew": "Fewer than 5 people around got an invitation. This event cannot be promoted again.",
+      "reached_one": "{{count}} person around got an invitation. This event cannot be promoted again.",
+      "reached_other": "{{count}} people around got an invitation. This event cannot be promoted again.",
+      "text": "Up to 50 people around get an invitation, by e-mail and in the bell. We pick those who have {{activity}} among their favourites."
+    },
+    "title": "Get the event noticed",
+    "topping": {
+      "action": "Top",
+      "done": "Topped",
+      "doneText": "The event is among the first in the lists until it starts. This event cannot be topped again.",
+      "paidAction": "Top for {{price}}",
+      "text": "The event will be among the first in the lists until it starts. It may show on the home page too."
+    }
+  },
   "eventMessage": {
     "audience": {
       "ALL": "All participants ({{count}})",
@@ -930,8 +962,7 @@
   "eventPromotion": {
     "care": {
       "fewFigure": "< 5",
-      "first": "in the event lists",
-      "firstFigure": "1st",
+      "first": "On top of the event lists",
       "note": "only you can see this",
       "promotedOn": "promoted on {{date}}",
       "reached_few": "people nearby got an invitation",
@@ -957,11 +988,8 @@
     },
     "once": "Each event can be promoted only once. If you cancel it afterwards, the promotion is not returned.",
     "open": "Promote event",
-    "openPromoted": "Event promotion",
     "paid": {
       "allSpent": "This month you have used all promotions, those included and those paid for. You will have more on {{date}} with the next paid month.",
-      "back": "Back",
-      "continue": "Continue to payment",
       "failed": "The payment could not be started. Please try again.",
       "outcome": {
         "CANCELLED": "You cancelled the payment. The event is not promoted and you paid nothing.",
@@ -992,12 +1020,7 @@
         "submit": "Pay {{price}}",
         "title": "Payment summary"
       },
-      "teaserText": "You can promote this event right away for {{price}}.",
-      "teaserTitle": "Don’t want to wait?",
-      "tooFew": "A promotion would now reach fewer than 5 people, so it is not offered for a price: it would not be worth it. You will have included promotions again on {{date}}.",
-      "used": "The promotions included in premium are used for this month. You will have more on {{date}}.",
-      "wait": "I’ll wait for the next month",
-      "willReach": "people would be invited to your event"
+      "tooFew": "A promotion would now reach fewer than 5 people, so it is not offered for a price: it would not be worth it. You will have included promotions again on {{date}}."
     },
     "promotedOn": "You promoted the event on {{date}}. It cannot be promoted again.",
     "reached": "people were invited to your event",
@@ -1074,21 +1097,17 @@
   "eventTopping": {
     "done": "The event is topped.",
     "facts": {
-      "first": "The event comes before the others in the event list, on the home page and among similar events.",
+      "first": "The event will be among the first in the event list, on the home page and among similar events.",
       "label": "The event gets the label “Promoted event”.",
       "until": "It lasts until the event starts."
     },
     "failed": "The event could not be topped. Please try again.",
-    "isFirst": "the event comes first in the lists",
+    "isFirst": "the event is among the first in the lists",
     "loadError": "The toppings could not be loaded.",
     "loading": "Loading toppings",
     "noPremium": "Topping comes with HobbyHub Premium: it lets you top 3 events a month.",
-    "offer": {
-      "returned": "Premium is on. You can top the event now."
-    },
     "once": "Each event can be topped only once. If you cancel it afterwards, the topping is not returned.",
     "open": "Top event",
-    "openTopped": "Event topping",
     "paid": {
       "failed": "The payment could not be started. Please try again.",
       "offer": "All toppings of this month are used; you will have more on {{date}}. You can top this event right away for {{price}}.",
@@ -1125,7 +1144,7 @@
       "NOT_PREMIUM": "Topping comes with HobbyHub Premium.",
       "NO_TOPPING_LEFT": "Every topping of this month is used. You get the next on {{date}}."
     },
-    "willBeFirst": "the event will come first in the lists"
+    "willBeFirst": "the event will be among the first in the lists"
   },
   "events": {
     "addressVisibility": {
@@ -2736,6 +2755,11 @@
     "premiumButton": {
       "hint": "(Premium feature)"
     },
+    "premiumChoice": {
+      "remaining_one": "You have {{count}} of {{limit}} left until {{date}}.",
+      "remaining_other": "You have {{count}} of {{limit}} left until {{date}}.",
+      "spent": "{{limit}} of {{limit}} used this month. You will have {{limit}} more on {{date}}."
+    },
     "premiumTag": "Premium",
     "privateMark": "Private event",
     "profileCover": {
@@ -3642,13 +3666,13 @@
     "substitute": {
       "description": "You are a substitute. When a seat frees up and you are first in line, it is yours and we will let you know.",
       "leave": {
-        "action": "Stop being a substitute",
-        "confirm": "Stop being a substitute",
+        "action": "Leave the queue",
+        "confirm": "Leave the queue",
         "done": "You are no longer a substitute",
         "failed": "That did not work. Please try again.",
-        "keep": "Stay a substitute",
+        "keep": "Stay in the queue",
         "text": "You lose your place in line. If you sign up again, you go to the end.",
-        "title": "Stop being a substitute?"
+        "title": "Leave the queue of substitutes?"
       },
       "position": "You are number {{position}} in line."
     },
@@ -3697,7 +3721,7 @@
     "filter": {
       "apply": "Apply",
       "button": "Filter and settings",
-      "locked": "You can filter by gender only while you show your own.",
+      "locked": "The gender filter is only for people who share their own.",
       "options": {
         "ALL": "Everyone",
         "FEMALE": "Women only",
@@ -3710,8 +3734,8 @@
       "who": "Whom I want to see"
     },
     "gender": {
-      "hint": "Only then can you filter by gender.",
-      "label": "Show my gender to others",
+      "hint": "It will be on your card and you will be able to filter by gender.",
+      "label": "Show others whether I am a man or a woman",
       "missing": "You have no gender filled in under Privacy."
     },
     "hint": "Swipe left or right, or use the buttons",
@@ -3798,7 +3822,7 @@
       "promotions": "3 promotions a month: the invitation reaches up to 50 people nearby, by e-mail and in the bell.",
       "repeat": "You repeat a good event with one click.",
       "statistics": "Statistics of each of your events.",
-      "toppings": "3 toppings a month, so the event comes first in the lists.",
+      "toppings": "3 toppings a month, so the event is among the first in the lists.",
       "unlimited": "Any number of events and groups.",
       "watching": "You watch as many full events as you like."
     },
@@ -4196,7 +4220,7 @@
       "toppings": {
         "link": "Choose an event",
         "text": "Topping keeps it up there until it starts. Three events a month are included.",
-        "title": "Your event comes first in the list",
+        "title": "Your event is among the first in the list",
         "without": "Without Premium events are sorted by date."
       },
       "unlimited": {
@@ -4215,6 +4239,7 @@
     "validUntil": "Valid until {{date}}",
     "welcome": {
       "continue": {
+        "boost": "Continue to getting the event noticed",
         "composition": "Continue to the event",
         "cover": "Choose a gold cover",
         "events": "Continue to publishing the event",
@@ -4224,7 +4249,6 @@
         "promote": "Continue to promoting the event",
         "repeat": "Continue to the new event",
         "statistics": "Continue to the event statistics",
-        "top": "Continue to topping the event",
         "watch": "Continue to the event",
         "watchMore": "Continue to watching events"
       },
@@ -4232,7 +4256,7 @@
         "headStart": "You know about a free seat 15 minutes sooner",
         "promotions": "Every month you invite people nearby to 3 of your events",
         "statistics": "You see the statistics of your events",
-        "toppings": "You move 3 events a month to the top of the lists"
+        "toppings": "You move 3 events a month among the first in the lists"
       },
       "start": "Start using Premium",
       "title": "Welcome to HobbyHub Premium",

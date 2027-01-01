@@ -86,11 +86,7 @@ export function MyMembershipRequests({ userId }: { userId: string }) {
         hasCloseButton
         footer={
           <>
-            <Button onClick={() => setWithdrawing(null)}>
-              {t("groups.membershipRequest.withdraw.keep")}
-            </Button>
             <Button
-              variant="outline"
               disabled={withdraw.isPending}
               onClick={() => {
                 if (withdrawing) void confirmWithdraw(withdrawing.group.id)
@@ -98,6 +94,12 @@ export function MyMembershipRequests({ userId }: { userId: string }) {
             >
               {withdraw.isPending ? <Loader2 className="size-4 animate-spin" /> : null}
               {t("groups.membershipRequest.withdraw.confirm")}
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => setWithdrawing(null)}
+            >
+              {t("groups.membershipRequest.withdraw.keep")}
             </Button>
           </>
         }

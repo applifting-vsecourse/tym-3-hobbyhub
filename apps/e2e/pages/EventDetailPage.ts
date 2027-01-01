@@ -28,7 +28,9 @@ export class EventDetailPage {
     await sheet.getByRole('button', { name: 'Odeslat žádost' }).click();
   }
 
-  async openPromotion(): Promise<void> {
-    await this.roster.getByRole('button', { name: /^Propagovat akci/ }).click();
+  async openBoost(): Promise<void> {
+    await this.roster
+      .getByRole('button', { name: /^Zviditelnit akci/ })
+      .click();
   }
 }

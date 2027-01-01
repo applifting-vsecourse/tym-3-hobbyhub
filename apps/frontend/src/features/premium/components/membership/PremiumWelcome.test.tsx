@@ -59,7 +59,7 @@ describe("PremiumWelcome", () => {
   })
 
   it("leads there when it is closed too", async () => {
-    const onContinue = renderWelcome("top")
+    const onContinue = renderWelcome("boost")
     await screen.findByRole("dialog")
     await userEvent.keyboard("{Escape}")
 

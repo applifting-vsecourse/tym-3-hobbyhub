@@ -109,14 +109,18 @@ export function CancelParticipationSheet({
       ),
       footer: (
         <>
-          <Button onClick={close}>{t("participationRequests.withdraw.keep")}</Button>
           <Button
-            variant="outline"
             disabled={withdraw.isPending}
             onClick={() => void confirmWithdraw()}
           >
             {withdraw.isPending ? <Loader2 className="size-4 animate-spin" /> : null}
             {t("participationRequests.withdraw.confirm")}
+          </Button>
+          <Button
+            variant="outline"
+            onClick={close}
+          >
+            {t("participationRequests.withdraw.keep")}
           </Button>
         </>
       ),
@@ -134,15 +138,19 @@ export function CancelParticipationSheet({
       ),
       footer: (
         <>
-          <Button onClick={close}>{t("participationRequests.cancel.keep")}</Button>
           <Button
             type="submit"
             form={cancelFormId}
-            variant="outline"
             disabled={cancelSeat.isPending}
           >
             {cancelSeat.isPending ? <Loader2 className="size-4 animate-spin" /> : null}
             {t("participationRequests.cancel.confirm")}
+          </Button>
+          <Button
+            variant="outline"
+            onClick={close}
+          >
+            {t("participationRequests.cancel.keep")}
           </Button>
         </>
       ),

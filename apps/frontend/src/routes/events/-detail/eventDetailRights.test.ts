@@ -231,25 +231,20 @@ describe("eventPremiumRights", () => {
   it("lets the main organizer with premium promote and top", () => {
     expect(premiumOf(ROLES.mainOrganizer, upcoming, premium)).toMatchObject({
       hasPremium: true,
-      canPromote: true,
-      canTop: true,
-      canOfferPromotion: false,
-      canOfferTopping: false,
+      canBoost: true,
+      canOfferBoost: false,
       hasPromotionTeaser: false,
     })
   })
 
   it("offers premium to the main organizer without it, once that is known", () => {
     expect(premiumOf(ROLES.mainOrganizer, upcoming, free)).toMatchObject({
-      canPromote: false,
-      canTop: false,
-      canOfferPromotion: true,
-      canOfferTopping: true,
+      canBoost: false,
+      canOfferBoost: true,
       hasPromotionTeaser: true,
     })
     expect(premiumOf(ROLES.mainOrganizer, upcoming, undefined)).toMatchObject({
-      canOfferPromotion: false,
-      canOfferTopping: false,
+      canOfferBoost: false,
       hasPromotionTeaser: false,
     })
   })
@@ -274,26 +269,24 @@ describe("eventPremiumRights", () => {
     expect(premiumOf(ROLES.mainOrganizer, upcoming, reopened).hasPromotionTeaser).toBe(true)
   })
 
-  it("offers neither promotion nor topping of a private or hidden event", () => {
-    for (const event of [privateEvent, hidden]) {
-      expect(premiumOf(ROLES.mainOrganizer, event, free)).toMatchObject({
-        canOfferPromotion: false,
-        canOfferTopping: false,
-      })
-    }
-    expect(premiumOf(ROLES.mainOrganizer, groupOnly, free)).toMatchObject({
-      canOfferPromotion: true,
-      canOfferTopping: false,
+  // The server promotes and tops only what the public list can show.
+  it.each([
+    ["a private event", privateEvent],
+    ["an event for a group only", groupOnly],
+    ["a hidden event", hidden],
+  ])("lets nobody get %s noticed, nor pay for premium to do it", (_, event) => {
+    expect(premiumOf(ROLES.mainOrganizer, event, premium).canBoost).toBe(false)
+    expect(premiumOf(ROLES.mainOrganizer, event, free)).toMatchObject({
+      canOfferBoost: false,
+      hasPromotionTeaser: false,
     })
   })
 
   it("gives premium tools to nobody but the main organizer", () => {
     for (const role of [ROLES.coOrganizer, ROLES.participant, ROLES.stranger, ROLES.visitor]) {
       const rights = premiumOf(role, { ...upcoming, isTopped: true }, free)
-      expect(rights.canOfferPromotion || rights.canOfferTopping || rights.isCareBandShown).toBe(
-        false,
-      )
-      expect(premiumOf(role, upcoming, premium)).toMatchObject({ canPromote: false, canTop: false })
+      expect(rights.canOfferBoost || rights.isCareBandShown).toBe(false)
+      expect(premiumOf(role, upcoming, premium).canBoost).toBe(false)
     }
   })
 

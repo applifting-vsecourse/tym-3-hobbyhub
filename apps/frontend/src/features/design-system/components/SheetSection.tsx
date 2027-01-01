@@ -23,7 +23,7 @@ export function SheetSection() {
       <Example label="Sdílet do chatu">
         <ShareEventDemo trigger={<Button variant="outline">Sdílet akci</Button>} />
       </Example>
-      <Example label="Prémiová funkce (premium): zlatá hlavička a zbývající použití (PremiumAllowance)">
+      <Example label="Prémiová funkce (premium): zlatá hlavička a možnosti k výběru (PremiumChoice) se zbývajícím použitím (PremiumAllowance)">
         <PremiumSheetDemo />
       </Example>
     </ShowcaseSection>

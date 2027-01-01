@@ -1,4 +1,3 @@
-import type { TFunction } from "i18next"
 import { BadgeCheck, Bell, Clock, Heart, type LucideIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
@@ -6,38 +5,15 @@ import { PremiumAllowance } from "@/components/hobbyhub/premium/PremiumAllowance
 import { PremiumFacts } from "@/components/hobbyhub/premium/PremiumFacts"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 
-import type {
-  EventPromotionState,
-  PromotionViolation,
-} from "@/features/event-promotion/api/eventPromotionSchemas"
+import type { EventPromotionState } from "@/features/event-promotion/api/eventPromotionSchemas"
 import { formatLongDate } from "@/features/event-promotion/lib/formatLongDate"
+import { promotionRefusalText } from "@/features/event-promotion/lib/promotionOption"
 
 const FACTS: { icon: LucideIcon; key: "who" | "how" | "label" }[] = [
   { icon: Heart, key: "who" },
   { icon: Bell, key: "how" },
   { icon: BadgeCheck, key: "label" },
 ]
-
-/**
- * With the included promotions used, the reason says whether paying
- * would help: not when the paid ones are used too, or too few are reached.
- */
-const violationText = (
-  t: TFunction,
-  violation: PromotionViolation,
-  state: EventPromotionState,
-  date: string,
-): string => {
-  if (violation === "LIMIT_REACHED") {
-    if (state.paid.violations.includes("PAID_LIMIT_REACHED")) {
-      return t("eventPromotion.paid.allSpent", { date })
-    }
-    if (state.paid.violations.includes("TOO_FEW_RECIPIENTS")) {
-      return t("eventPromotion.paid.tooFew", { date })
-    }
-  }
-  return t(`eventPromotion.violations.${violation}`, { date })
-}
 
 export function PromotionState({ state, isSoon }: { state: EventPromotionState; isSoon: boolean }) {
   const { t, i18n } = useTranslation()
@@ -74,7 +50,7 @@ export function PromotionState({ state, isSoon }: { state: EventPromotionState; 
         <ul className="flex flex-col gap-2 typo-body text-foreground">
           {violations.map((violation) => (
             <li key={violation}>
-              {violationText(t, violation, state, formatDate(state.periodEndsAt))}
+              {promotionRefusalText(t, violation, state, formatDate(state.periodEndsAt))}
             </li>
           ))}
         </ul>
