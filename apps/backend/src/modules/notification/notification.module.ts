@@ -4,6 +4,7 @@ import { UserBlockVisibilityModule } from '@/shared/user-block/user-block.module
 import { Module } from '@nestjs/common';
 import { NotificationsController } from './controllers/notifications.controller';
 import { NotificationRepository } from './repositories/notification.repository';
+import { EmailSettingsService } from './services/email-settings.service';
 import { NotificationEmailsService } from './services/notification-emails.service';
 import { NotificationsService } from './services/notifications.service';
 
@@ -16,6 +17,7 @@ import { NotificationsService } from './services/notifications.service';
   providers: [
     NotificationsService,
     NotificationEmailsService,
+    EmailSettingsService,
     NotificationRepository,
   ],
   exports: [NotificationsService],

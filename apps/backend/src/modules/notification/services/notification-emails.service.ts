@@ -84,6 +84,7 @@ export class NotificationEmailsService {
       buttonLabel: content.buttonLabel,
       url: `${this.config.frontendUrl}${content.path}`,
       notificationsUrl: `${this.config.frontendUrl}/notifications`,
+      emailSettingsUrl: `${this.config.frontendUrl}/profile/settings/emails`,
     });
   }
 }

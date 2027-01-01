@@ -106,6 +106,25 @@ export class NotificationRepository {
     }));
   }
 
+  // The types the user gets no e-mail about.
+  async disabledTypesOf(userId: string): Promise<NotificationType[]> {
+    const user = await this.prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { disabledNotifications: true },
+    });
+    return user.disabledNotifications;
+  }
+
+  async saveDisabledTypes(
+    userId: string,
+    types: NotificationType[],
+  ): Promise<void> {
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { disabledNotifications: types, updatedAt: new Date() },
+    });
+  }
+
   // The recipient's notifications, newest first, a page at a time; `total`
   // counts the ones the filter lets through.
   async listOf(

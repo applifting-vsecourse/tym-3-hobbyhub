@@ -5,7 +5,7 @@
 
 Kdo co v aplikaci vidí. Platí pro UI i API: co role nemá vidět, nesmí přijít ani v odpovědi API.
 
-Viditelnost je daná rolí a vztahem k záznamu tak, jak ji popisuje matice. Jedinou výjimkou jsou **dva přepínače pro přátele** ([#227][227], [ADR-0026](../adr/adr-0026.md)), které si každý nastaví na úpravě svého profilu:
+Viditelnost je daná rolí a vztahem k záznamu tak, jak ji popisuje matice. Jedinou výjimkou jsou **dva přepínače pro přátele** ([#227][227], [ADR-0026](../adr/adr-0026.md)), které si každý nastaví v Nastavení v části Soukromí:
 
 - **„Přátelé vidí moji historii akcí“**, výchozí zapnuto: proběhlé akce na profilu.
 - **„Přátelé vidí moje budoucí akce“**, výchozí vypnuto: nadcházející akce na profilu a jméno v detailu akce.
@@ -194,6 +194,7 @@ Co ostatní vidí o jednom konkrétním člověku („dotyčném“). Záleží 
 | Nadcházející akce: se schválenou účastí a pořádané                                         | ✅  | ❌         | ❌          | jen když povolil | ❌                   | ❌                      | ✅            | ❌          | [#227][227], [#226][226]                                                                                                              |
 | Nastavení, co z akcí vidí přátelé (dva přepínače)                                          | ✅  | ❌         | ❌          | ❌               | ❌                   | ❌                      | ✅            | ❌          | [#227][227], [ADR-0026](../adr/adr-0026.md)                                                                                           |
 | Jazyk aplikace (čeština, angličtina)                                                       | ✅  | ❌         | ❌          | ❌               | ❌                   | ❌                      | ❌            | ❌          | [#262][262]                                                                                                                           |
+| Které e-maily si vypnul                                                                    | ✅  | ❌         | ❌          | ❌               | ❌                   | ❌                      | ❌            | ❌          | [ADR-0059](../adr/adr-0059.md)                                                                                                        |
 | Koho zablokoval                                                                            | ✅  | ❌         | ❌          | ❌               | ❌                   | ❌                      | ✅            | ❌          | [#65][65], [ADR-0031](../adr/adr-0031.md)                                                                                             |
 | Hodnocení, která obdržel, i se jménem autora, po lhůtě                                     | ✅  | ❌         | ❌          | ❌               | ❌                   | ❌                      | jen na report | ❌          | [#44][44], [#236][236], [PO][po]                                                                                                      |
 | Hodnocení, která sám dal, i před koncem lhůty                                              | ✅  | ❌         | ❌          | ❌               | ❌                   | ❌                      | jen na report | ❌          | [#236][236], [ADR-0027](../adr/adr-0027.md)                                                                                           |

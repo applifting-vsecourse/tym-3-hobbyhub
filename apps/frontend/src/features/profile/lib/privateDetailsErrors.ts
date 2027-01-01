@@ -14,6 +14,8 @@ const FIELD_OF_CODE: Record<string, PrivateDetailsError> = {
   INVALID_GENDER: { field: "gender", message: "auth.validation.genderRequired" },
   INVALID_BIRTH_YEAR: { field: "birthYear", message: BIRTH_YEAR_MESSAGES.invalid },
   UNDERAGE: { field: "birthYear", message: BIRTH_YEAR_MESSAGES.underage },
+  // Filled in meanwhile elsewhere, e.g. in another tab.
+  BIRTH_YEAR_LOCKED: { field: "birthYear", message: "profile.private.birthYearLocked" },
 }
 
 /**

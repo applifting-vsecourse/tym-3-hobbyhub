@@ -91,6 +91,7 @@ describe('NotificationEmailsService', () => {
       buttonLabel: 'Zobrazit akci',
       url: 'https://hobbyhub.test/events/e1',
       notificationsUrl: 'https://hobbyhub.test/notifications',
+      emailSettingsUrl: 'https://hobbyhub.test/profile/settings/emails',
     });
   });
 

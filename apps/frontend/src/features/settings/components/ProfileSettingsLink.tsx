@@ -5,8 +5,8 @@ import { useTranslation } from "react-i18next"
 import { ROUTES } from "@/app/routes"
 import { Button } from "@/components/ui/button"
 
-/** The way from one's own profile to the language and theme. */
-export function AppSettingsSection() {
+/** The one way from one's own profile to everything in Nastavení. */
+export function ProfileSettingsLink() {
   const { t } = useTranslation()
   const headingId = useId()
 
