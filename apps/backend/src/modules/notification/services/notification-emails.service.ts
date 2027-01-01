@@ -18,7 +18,9 @@ import { Injectable } from '@nestjs/common';
  * hands them to the outbox, one per notification. An address its owner has
  * not verified gets none: the row is kept as skipped, without HTML, and the
  * bell still shows the notification. A type the recipient switched off
- * (`disabledNotifications`) gets no e-mail at all; the bell keeps it.
+ * (`disabledNotifications`) gets no e-mail at all; the bell keeps it. For a
+ * promotion this is only a safety net: whoever switched them off is not among
+ * its recipients (ADR-0060).
  */
 @Injectable()
 export class NotificationEmailsService {

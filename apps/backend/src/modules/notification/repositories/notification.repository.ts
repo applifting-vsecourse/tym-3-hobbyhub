@@ -115,6 +115,17 @@ export class NotificationRepository {
     return user.disabledNotifications;
   }
 
+  // Everyone who gets no e-mail about any of these types.
+  async userIdsWithDisabled(
+    types: readonly NotificationType[],
+  ): Promise<string[]> {
+    const users = await this.prisma.user.findMany({
+      where: { disabledNotifications: { hasEvery: [...types] } },
+      select: { id: true },
+    });
+    return users.map((user) => user.id);
+  }
+
   async saveDisabledTypes(
     userId: string,
     types: NotificationType[],

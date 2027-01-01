@@ -16,6 +16,19 @@ describe('EmailSettingsService', () => {
     expect(repository.disabledTypesOf).toHaveBeenCalledWith('u1');
   });
 
+  it('says who does not want a topic', async () => {
+    const repository = mock<NotificationRepository>();
+    repository.userIdsWithDisabled.mockResolvedValue(['u1', 'u2']);
+    const service = new EmailSettingsService(repository);
+    await expect(service.usersWithout('PROMOTIONS')).resolves.toEqual([
+      'u1',
+      'u2',
+    ]);
+    expect(repository.userIdsWithDisabled).toHaveBeenCalledWith([
+      'EVENT_PROMOTED',
+    ]);
+  });
+
   it('stores the whole choice and answers with it', async () => {
     const repository = mock<NotificationRepository>();
     repository.disabledTypesOf.mockResolvedValue(['EVENT_PROMOTED']);

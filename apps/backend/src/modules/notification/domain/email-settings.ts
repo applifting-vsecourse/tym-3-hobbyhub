@@ -29,6 +29,10 @@ const TYPES_OF_TOPIC: Record<EmailTopic, readonly NotificationType[]> = {
 
 const SWITCHABLE_TYPES = new Set(Object.values(TYPES_OF_TOPIC).flat());
 
+/** Whoever has all of these off has the topic off. */
+export const typesOfTopic = (topic: EmailTopic): readonly NotificationType[] =>
+  TYPES_OF_TOPIC[topic];
+
 /** The topics switched off, from the types stored with the user. */
 export const disabledTopicsOf = (
   disabledTypes: readonly NotificationType[],
