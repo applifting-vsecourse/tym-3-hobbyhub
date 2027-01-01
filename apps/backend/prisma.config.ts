@@ -14,9 +14,8 @@ export default defineConfig({
   schema: 'prisma/schema.prisma',
   migrations: {
     path: 'prisma/migrations',
-    // `prisma migrate reset` drops everything and replays the migrations. Without
-    // this it stops there, leaving an empty database and an app that looks broken
-    // to whoever just ran it.
+    // Only for `prisma db seed`. `prisma migrate reset` has not run it since
+    // Prisma 7: after a reset there are no users until `pnpm backend seed`.
     seed: 'pnpm seed',
   },
   datasource: { url: process.env.DATABASE_URL ?? '' },
