@@ -2250,7 +2250,7 @@
       "loadingMore": "Načítáme…",
       "mineEmpty": "Zatím nejste v žádné skupině. Najděte si nějakou v záložce <discover>Objevit</discover>.",
       "nearbyEmpty": "Ve vašem okolí zatím žádná skupina není.",
-      "nearbyNoCity": "<profile>Nastavte si město v profilu</profile> a ukážeme vám skupiny ve vašem okolí.",
+      "nearbyNoCity": "<settings>Doplňte si adresu v Nastavení</settings> a ukážeme vám skupiny ve vašem okolí.",
       "nearbyTitle": "Skupiny ve vašem okolí",
       "role": {
         "ADMIN": "Správce",
