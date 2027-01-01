@@ -69,6 +69,8 @@ export type DueEmail = {
   html: string;
   attempts: number;
   validUntil: Date | null;
+  // The type of the notification it was made of; null when there is none.
+  notificationType: string | null;
 };
 
 /** Too late to be of use, whatever it waited for. */

@@ -174,6 +174,17 @@ export class NotificationRepository {
     return rows.map((row) => row.id);
   }
 
+  async findIdsOfRecipient(
+    recipientId: string,
+    type: NotificationType,
+  ): Promise<string[]> {
+    const rows = await this.prisma.notification.findMany({
+      where: { recipientId, type },
+      select: { id: true },
+    });
+    return rows.map((row) => row.id);
+  }
+
   async deleteByIds(ids: readonly string[]): Promise<void> {
     await this.prisma.notification.deleteMany({
       where: { id: { in: [...ids] } },

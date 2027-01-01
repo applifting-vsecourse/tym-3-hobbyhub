@@ -19,6 +19,8 @@ export interface NotificationEmailProps {
   buttonLabel: string;
   url: string;
   notificationsUrl: string;
+  // ADR-0059: only for a type the recipient may switch off.
+  unsubscribeUrl?: string;
 }
 
 export const NotificationEmail = ({
@@ -27,6 +29,7 @@ export const NotificationEmail = ({
   buttonLabel,
   url,
   notificationsUrl,
+  unsubscribeUrl,
 }: NotificationEmailProps): React.JSX.Element => (
   <Layout preview={heading} heading={heading}>
     {body ? <Text style={paragraph}>{body}</Text> : null}
@@ -40,6 +43,15 @@ export const NotificationEmail = ({
       </Link>
       .
     </Text>
+    {unsubscribeUrl ? (
+      <Text style={{ ...finePrint, marginTop: 8 }}>
+        Nechceš takové pozvánky dostávat?{' '}
+        <Link href={unsubscribeUrl} style={inlineLink}>
+          Odhlásit odběr
+        </Link>
+        . Přihlašovat se nemusíš.
+      </Text>
+    ) : null}
   </Layout>
 );
 

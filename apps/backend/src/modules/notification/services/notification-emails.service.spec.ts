@@ -3,6 +3,7 @@ import { EmailOutbox } from '@/core/email/outbox/email-outbox.interface';
 import { NotificationForEmail } from '@/modules/notification/domain/notification-email';
 import { NotificationRepository } from '@/modules/notification/repositories/notification.repository';
 import { Config } from '@/shared/config/config.service';
+import { readUnsubscribeToken } from '@/shared/unsubscribe/unsubscribe-link';
 import { mock, MockProxy } from 'jest-mock-extended';
 import { NotificationEmailsService } from './notification-emails.service';
 
@@ -53,7 +54,10 @@ describe('NotificationEmailsService', () => {
     repository.findForEmail.mockResolvedValue(notifications);
     const outbox = mock<EmailOutbox>();
     outbox.enqueue.mockResolvedValue();
-    const config = { frontendUrl: 'https://hobbyhub.test' } as Config;
+    const config = {
+      frontendUrl: 'https://hobbyhub.test',
+      betterAuthSecret: 'secret',
+    } as Config;
     return {
       repository,
       outbox,
@@ -110,6 +114,37 @@ describe('NotificationEmailsService', () => {
     expect(queued()[0].validUntil).toEqual(
       new Date('2030-01-10T17:00:00.000Z'),
     );
+  });
+
+  it('gives each recipient of a promotion their own link to unsubscribe', async () => {
+    const promoted = {
+      type: 'EVENT_PROMOTED' as const,
+      payload: {
+        startsAt: '2030-01-10T17:00:00.000Z',
+        promotion: { activity: 'Florbal', city: 'Praha' },
+      },
+    };
+    const { service, queued } = setup([
+      aNotification({ ...promoted, id: 'n1', recipientId: 'u1' }),
+      aNotification({ ...promoted, id: 'n2', recipientId: 'u3' }),
+    ]);
+
+    await service.queueFor(['n1', 'n2']);
+
+    const whose = queued().map(({ html }) => {
+      const { unsubscribeUrl } = JSON.parse(html) as { unsubscribeUrl: string };
+      const url = new URL(unsubscribeUrl);
+      expect(url.origin + url.pathname).toBe(
+        'https://hobbyhub.test/unsubscribe',
+      );
+      return readUnsubscribeToken(url.searchParams.get('token') ?? '', {
+        betterAuthSecret: 'secret',
+      });
+    });
+    expect(whose).toEqual([
+      { userId: 'u1', type: 'EVENT_PROMOTED' },
+      { userId: 'u3', type: 'EVENT_PROMOTED' },
+    ]);
   });
 
   it('records, but never sends, an e-mail to an unverified address', async () => {
