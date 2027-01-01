@@ -1,6 +1,6 @@
 import { Event } from '@/modules/event/domain/event';
 import { ToppedEvent } from '@/modules/event/domain/event-topping';
-import { EventRepository } from '@/modules/event/repositories/event.repository';
+import { EventToppingRepository } from '@/modules/event/repositories/event-topping.repository';
 import { EventsService } from '@/modules/event/services/events.service';
 import { SubscriptionRefundsService } from '@/modules/subscription/services/subscription-refunds.service';
 import { SubscriptionsService } from '@/modules/subscription/services/subscriptions.service';
@@ -47,7 +47,7 @@ describe('EventToppingsService', () => {
     isTopped = false,
     event = anEvent(),
   } = {}): {
-    repository: ReturnType<typeof mock<EventRepository>>;
+    repository: ReturnType<typeof mock<EventToppingRepository>>;
     eventsService: ReturnType<typeof mock<EventsService>>;
     premium: ReturnType<typeof mock<PremiumStatus>>;
     gateway: ReturnType<typeof mock<PaymentGateway>>;
@@ -55,7 +55,7 @@ describe('EventToppingsService', () => {
     subscriptions: ReturnType<typeof mock<SubscriptionsService>>;
     service: EventToppingsService;
   } => {
-    const repository = mock<EventRepository>();
+    const repository = mock<EventToppingRepository>();
     const eventsService = mock<EventsService>();
     const premium = mock<PremiumStatus>();
     const gateway = mock<PaymentGateway>();

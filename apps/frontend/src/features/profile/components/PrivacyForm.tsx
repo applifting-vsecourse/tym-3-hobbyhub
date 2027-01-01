@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { useMemo } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { useTranslation } from "react-i18next"
@@ -23,13 +23,13 @@ import {
 /** What only I see of my account and what friends see of my events, in Nastavení with one Uložit. */
 export function PrivacyForm({ profile }: { profile: Profile }) {
   const { t } = useTranslation()
-  const [initial] = useState(() => privacyValuesOf(profile))
+  const saved = useMemo(() => privacyValuesOf(profile), [profile])
   const schema = useMemo(() => createPrivacySchema(t), [t])
-  const form = useForm<PrivacyValues>({ resolver: zodResolver(schema), defaultValues: initial })
+  const form = useForm<PrivacyValues>({ resolver: zodResolver(schema), defaultValues: saved })
   useRevalidateOnLanguageChange(form)
 
-  const { save, saved, saveError, forgetLocation } = useSavePrivacy(form, initial)
-  const { onSubmit, isSaved } = useSavedForm(form, save)
+  const { save, saveError, forgetLocation } = useSavePrivacy(form, saved)
+  const { onSubmit, isSaved } = useSavedForm(form, saved, save)
 
   return (
     <AppForm
@@ -38,11 +38,11 @@ export function PrivacyForm({ profile }: { profile: Profile }) {
       className="flex flex-col gap-8"
     >
       <LocationFields
-        hasSavedAddress={saved.address !== null}
+        hasSavedAddress={profile.address !== null}
         onRemoved={forgetLocation}
       />
       <FriendVisibilityFields />
-      <PrivateFields isBirthYearLocked={saved.birthYear !== ""} />
+      <PrivateFields isBirthYearLocked={profile.birthYear !== null} />
       {saveError ? (
         <Alert variant="destructive">
           <AlertDescription>

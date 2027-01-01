@@ -1,8 +1,14 @@
 import { ParticipationStatus, Prisma } from '@/generated/prisma/client';
 import {
+  APPROXIMATE_LAT_CELLS_PER_DEGREE,
+  APPROXIMATE_LNG_CELLS_PER_DEGREE,
+} from '@/modules/event/domain/approximate-position';
+import {
   EVENT_LIST_TIME_ZONE,
   EventFilter,
+  EventListFilter,
   EventListRanges,
+  GeoPoint,
   INVOLVED_PARTICIPATION_STATUSES,
 } from '@/modules/event/domain/event';
 import { searchWords } from '@/shared/search/fold-for-search';
@@ -18,7 +24,7 @@ import { containsInAny } from '@/shared/search/folded-search';
 // TODO: this is an exact "contains" match, so "Brno" misses a
 // typo like "Brnoo". Similarity search (e.g. pg_trgm `similarity`, ranked by
 // closeness) belongs here. The radius filter is not text: see `listCondition`
-// in event.repository.ts.
+// below.
 // A hidden address may be someone's home: its name is never matched, like it
 // is never shown.
 const PLACE_COLUMNS = [
@@ -174,3 +180,70 @@ export const aheadFirstOrder = (isAhead: Prisma.Sql): Prisma.Sql =>
     CASE WHEN ${isAhead} THEN e."startAt" END ASC,
     e."startAt" DESC,
     e."id" ASC`;
+
+// The position of the event as `mapPosition` gives it, in SQL with the alias
+// `e`: exact for a public address, the middle of the grid cell for a hidden one
+// (ADR-0033), so a distance never says more than the map does.
+const positionSql = (
+  column: '"locationLatitude"' | '"locationLongitude"',
+  cellsPerDegree: number,
+): Prisma.Sql => {
+  const exact = Prisma.sql`e.${Prisma.raw(column)}::float8`;
+  return Prisma.sql`(CASE WHEN e."isAddressPublic" THEN ${exact}
+    ELSE (floor(${exact} * ${cellsPerDegree}::float8) + 0.5) / ${cellsPerDegree}::float8 END)`;
+};
+const LATITUDE_SQL = positionSql(
+  '"locationLatitude"',
+  APPROXIMATE_LAT_CELLS_PER_DEGREE,
+);
+const LONGITUDE_SQL = positionSql(
+  '"locationLongitude"',
+  APPROXIMATE_LNG_CELLS_PER_DEGREE,
+);
+
+// Great-circle distance in km (haversine) from `near` to the event's position
+// above, with the alias `e`. Null for an event without coordinates; those sort
+// last.
+export const distanceKmSql = ({ latitude, longitude }: GeoPoint): Prisma.Sql =>
+  Prisma.sql`CASE WHEN e."locationLatitude" IS NOT NULL AND e."locationLongitude" IS NOT NULL
+    THEN 2 * 6371 * asin(sqrt(least(1,
+      power(sin(radians(${LATITUDE_SQL} - ${latitude}::float8) / 2), 2)
+      + cos(radians(${latitude}::float8)) * cos(radians(${LATITUDE_SQL}))
+        * power(sin(radians(${LONGITUDE_SQL} - ${longitude}::float8) / 2), 2))))
+    END`;
+
+// ADR-0037: the topped events of a list first, while they are published
+// and have not started (`isToppedAt`); the list's own order goes on inside both
+// parts.
+export const toppedFirstSql = (now: Date): Prisma.Sql =>
+  Prisma.sql`(EXISTS (SELECT 1 FROM "event_topping" et WHERE et."eventId" = e."id")
+    AND e."status" = 'PUBLISHED' AND e."startAt" > ${now}) DESC`;
+
+// The condition of the public event list, with the alias `e` for the event and
+// `a` for its activity: what is public and not over, narrowed by the filter.
+export const listCondition = (
+  now: Date,
+  filter: EventListFilter,
+  withRadius = true,
+): Prisma.Sql =>
+  allOf([
+    Prisma.sql`e."status" = 'PUBLISHED'`,
+    Prisma.sql`e."visibility" = 'PUBLIC'`,
+    Prisma.sql`NOT e."isHidden"`,
+    Prisma.sql`e."endAt" > ${now}`,
+    ...eventFilterConditions(filter),
+    ...eventListRangeConditions(filter),
+    // "Last minute": not started yet, and starting soon.
+    ...(filter.startsWithinHours !== undefined
+      ? [
+          Prisma.sql`e."startAt" > ${now}`,
+          Prisma.sql`e."startAt" <= ${new Date(now.getTime() + filter.startsWithinHours * 3600 * 1000)}`,
+        ]
+      : []),
+    // No position gives a NULL distance, which is never within a radius.
+    ...(withRadius && filter.around
+      ? [
+          Prisma.sql`${distanceKmSql(filter.around)} <= ${filter.around.radiusKm}`,
+        ]
+      : []),
+  ]);

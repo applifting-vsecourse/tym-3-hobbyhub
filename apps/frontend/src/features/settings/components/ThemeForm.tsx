@@ -24,11 +24,9 @@ export function ThemeForm() {
   const { t } = useTranslation()
   const { theme, setTheme } = useTheme()
 
-  const form = useForm<ThemeValues>({
-    resolver: zodResolver(schema),
-    defaultValues: { theme: isTheme(theme) ? theme : "system" },
-  })
-  const { onSubmit, isSaved } = useSavedForm(form, (values) => {
+  const saved: ThemeValues = { theme: isTheme(theme) ? theme : "system" }
+  const form = useForm<ThemeValues>({ resolver: zodResolver(schema), defaultValues: saved })
+  const { onSubmit, isSaved } = useSavedForm(form, saved, (values) => {
     setTheme(values.theme)
     return Promise.resolve()
   })

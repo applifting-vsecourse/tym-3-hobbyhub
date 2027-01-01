@@ -1,3 +1,4 @@
+import { useMemo } from "react"
 import { useForm } from "react-hook-form"
 import { useTranslation } from "react-i18next"
 
@@ -14,6 +15,11 @@ import { useSaveEmailSettings } from "@/features/notification/hooks/useSaveEmail
 /** Whether the e-mails of each topic come. */
 type EmailSettingsValues = Record<EmailTopic, boolean>
 
+const valuesOf = (disabledTopics: EmailTopic[]) =>
+  Object.fromEntries(
+    EMAIL_TOPICS.map((topic) => [topic, !disabledTopics.includes(topic)]),
+  ) as EmailSettingsValues
+
 type EmailSettingsFormProps = {
   email: string
   disabledTopics: EmailTopic[]
@@ -23,12 +29,9 @@ type EmailSettingsFormProps = {
 export function EmailSettingsForm({ email, disabledTopics }: EmailSettingsFormProps) {
   const { t } = useTranslation()
   const saveSettings = useSaveEmailSettings()
-  const form = useForm<EmailSettingsValues>({
-    defaultValues: Object.fromEntries(
-      EMAIL_TOPICS.map((topic) => [topic, !disabledTopics.includes(topic)]),
-    ),
-  })
-  const { onSubmit, isSaved } = useSavedForm(form, (values) =>
+  const saved = useMemo(() => valuesOf(disabledTopics), [disabledTopics])
+  const form = useForm<EmailSettingsValues>({ defaultValues: saved })
+  const { onSubmit, isSaved } = useSavedForm(form, saved, (values) =>
     saveSettings.mutateAsync(EMAIL_TOPICS.filter((topic) => !values[topic])),
   )
 

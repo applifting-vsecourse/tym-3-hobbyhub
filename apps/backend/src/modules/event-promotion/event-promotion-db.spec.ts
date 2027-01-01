@@ -4,7 +4,7 @@
 import 'dotenv/config';
 import { PrismaService } from '@/core/prisma/prisma.service';
 import { Prisma } from '@/generated/prisma/client';
-import { EventRepository } from '@/modules/event/repositories/event.repository';
+import { EventListRepository } from '@/modules/event/repositories/event-list.repository';
 import { NotificationRepository } from '@/modules/notification/repositories/notification.repository';
 import { EmailSettingsService } from '@/modules/notification/services/email-settings.service';
 import {
@@ -29,7 +29,7 @@ const around: PromotionArea = { kind: 'AROUND', point: prague };
 describeDb('event promotions in the database', () => {
   const prisma = new PrismaService();
   const repository = new EventPromotionRepository(prisma);
-  const events = new EventRepository(prisma);
+  const events = new EventListRepository(prisma);
   const emailSettings = new EmailSettingsService(
     new NotificationRepository(prisma),
   );

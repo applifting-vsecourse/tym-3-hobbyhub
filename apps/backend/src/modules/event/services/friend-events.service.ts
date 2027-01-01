@@ -9,7 +9,7 @@ import {
   nextOffsetOf,
   PersonEventPage,
 } from '@/modules/event/domain/event';
-import { EventRepository } from '@/modules/event/repositories/event.repository';
+import { FriendEventsRepository } from '@/modules/event/repositories/friend-events.repository';
 import { EventsService } from '@/modules/event/services/events.service';
 import { FriendshipService } from '@/modules/friendship/services/friendship.service';
 import { GroupsService } from '@/modules/group/services/groups.service';
@@ -26,7 +26,7 @@ import { Injectable } from '@nestjs/common';
 @Injectable()
 export class FriendEventsService {
   constructor(
-    private readonly eventRepository: EventRepository,
+    private readonly friendEventsRepository: FriendEventsRepository,
     private readonly eventsService: EventsService,
     private readonly friendshipService: FriendshipService,
     private readonly groupsService: GroupsService,
@@ -46,11 +46,12 @@ export class FriendEventsService {
     offset: number,
     now: Date = new Date(),
   ): Promise<PersonEventPage> {
-    const { items, total } = await this.eventRepository.getEventsWithPeople(
-      [personId],
-      { period, now, viewer: await this.scopeOf(viewer) },
-      { limit: FRIEND_EVENTS_PAGE_SIZE, offset },
-    );
+    const { items, total } =
+      await this.friendEventsRepository.getEventsWithPeople(
+        [personId],
+        { period, now, viewer: await this.scopeOf(viewer) },
+        { limit: FRIEND_EVENTS_PAGE_SIZE, offset },
+      );
     return {
       items,
       total,
@@ -75,12 +76,12 @@ export class FriendEventsService {
     if (friendIds.length === 0)
       return { items: [], total: 0, nextOffset: null };
     const { items: events, total } =
-      await this.eventRepository.getEventsWithPeople(
+      await this.friendEventsRepository.getEventsWithPeople(
         friendIds,
         { period: 'upcoming', now, viewer: await this.scopeOf(viewer) },
         { limit: FRIEND_EVENTS_PAGE_SIZE, offset },
       );
-    const friendsOn = await this.eventRepository.getPeopleOnEvents(
+    const friendsOn = await this.friendEventsRepository.getPeopleOnEvents(
       events.map((event) => event.id),
       friendIds,
     );
@@ -134,7 +135,7 @@ export class FriendEventsService {
       viewer.id,
       period,
     );
-    const friendsOn = await this.eventRepository.getPeopleOnEvents(
+    const friendsOn = await this.friendEventsRepository.getPeopleOnEvents(
       [event.id],
       friendIds,
     );

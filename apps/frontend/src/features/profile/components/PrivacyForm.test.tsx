@@ -1,5 +1,5 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { screen, waitFor } from "@testing-library/react"
+import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query"
+import { act, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -7,7 +7,8 @@ import { HTTPError } from "@/lib/api-client"
 import { apiErrorBody } from "@/test/apiError"
 import { renderWithRouter } from "@/test/renderWithRouter"
 
-import type { Profile } from "@/features/profile/api/profileSchemas"
+import { profileKeys } from "@/features/profile/api/profileKeys"
+import type { Profile, UpdateLocationInput } from "@/features/profile/api/profileSchemas"
 import { PrivacyForm } from "@/features/profile/components/PrivacyForm"
 
 const requests = vi.hoisted(() => ({
@@ -47,12 +48,30 @@ const address = {
 const withAddress: Profile = { ...profile, address, travelRadiusKm: 40 }
 const withoutYear: Profile = { ...profile, gender: null, birthYear: null }
 
-const renderForm = (shown: Profile = profile) =>
-  renderWithRouter(
-    <QueryClientProvider client={new QueryClient()}>
-      <PrivacyForm profile={shown} />
+/** What the server has; the requests answer with it, as the real ones do. */
+let server: Profile = profile
+
+/** The form over the cached profile, as the page shows it. */
+function CachedForm() {
+  const { data } = useQuery({
+    queryKey: profileKeys.me(),
+    queryFn: () => Promise.resolve(server),
+    staleTime: Infinity,
+  })
+  return data ? <PrivacyForm profile={data} /> : null
+}
+
+const renderForm = async (shown: Profile = profile) => {
+  server = shown
+  const client = new QueryClient()
+  client.setQueryData(profileKeys.me(), shown)
+  const result = await renderWithRouter(
+    <QueryClientProvider client={client}>
+      <CachedForm />
     </QueryClientProvider>,
   )
+  return { ...result, client }
+}
 
 const save = () => userEvent.click(screen.getByRole("button", { name: "Uložit" }))
 
@@ -73,7 +92,19 @@ const pickGender = async (name: string) => {
 
 describe("PrivacyForm", () => {
   beforeEach(() => {
-    for (const request of Object.values(requests)) request.mockReset().mockResolvedValue(profile)
+    for (const request of Object.values(requests)) request.mockReset()
+    const answerWith = (changes: Partial<Profile>) => {
+      server = { ...server, ...changes }
+      return Promise.resolve(server)
+    }
+    requests.updateLocation.mockImplementation(
+      ({ travelRadiusKm, ...address }: UpdateLocationInput) =>
+        answerWith({ address, travelRadiusKm }),
+    )
+    requests.updatePrivateDetails.mockImplementation(answerWith)
+    requests.removeLocation.mockImplementation(() =>
+      answerWith({ address: null, travelRadiusKm: null }),
+    )
     window.matchMedia = vi.fn().mockImplementation((query: string) => ({
       matches: true,
       media: query,
@@ -92,6 +123,38 @@ describe("PrivacyForm", () => {
     expect(await screen.findByRole("status")).toHaveTextContent("Nastavení je uložené.")
     await userEvent.click(upcoming)
     expect(screen.queryByRole("status")).not.toBeInTheDocument()
+  })
+
+  // Only the button waits for the save, the fields do not.
+  it("keeps a change made while saving as unsaved", async () => {
+    let finish: (saved: Profile) => void = () => undefined
+    requests.updatePrivateDetails.mockImplementationOnce(
+      () => new Promise<Profile>((resolve) => (finish = resolve)),
+    )
+    const { navigateAway } = await renderForm()
+    const history = screen.getByRole("switch", { name: "Přátelé vidí moji historii akcí" })
+
+    await userEvent.click(screen.getByRole("switch", { name: "Přátelé vidí moje budoucí akce" }))
+    await save()
+    await userEvent.click(history)
+    act(() => finish({ ...profile, friendsSeeUpcomingEvents: true }))
+    await waitFor(() => expect(screen.getByRole("button", { name: "Uložit" })).toBeEnabled())
+
+    expect(history).not.toBeChecked()
+    expect(screen.queryByRole("status")).not.toBeInTheDocument()
+    navigateAway()
+    expect(await screen.findByRole("dialog")).toBeInTheDocument()
+  })
+
+  it("does not send the address along with a switch", async () => {
+    await renderForm(withAddress)
+
+    await userEvent.click(screen.getByRole("switch", { name: "Přátelé vidí moje budoucí akce" }))
+    await save()
+
+    expect(await screen.findByRole("status")).toBeInTheDocument()
+    expect(requests.updatePrivateDetails).toHaveBeenCalledTimes(1)
+    expect(requests.updateLocation).not.toHaveBeenCalled()
   })
 
   it("asks before leaving with a change that was not saved", async () => {
@@ -225,10 +288,39 @@ describe("PrivacyForm", () => {
       expect(requests.updatePrivateDetails).not.toHaveBeenCalled()
     })
 
-    // The form checks the same rules, so the server refuses only what changed
-    // meanwhile, e.g. the year filled in from another tab.
-    it("says at the field what the server refused, and that the switches wait for it", async () => {
+    // From another tab. The typed year can never be saved, so it must not
+    // stand in the way of everything else.
+    it("gives way to the one filled in elsewhere, and the next save passes", async () => {
+      await renderForm(withoutYear)
+      server = { ...withoutYear, gender: "FEMALE", birthYear: 1992 }
       requests.updatePrivateDetails.mockRejectedValueOnce(refusal(409, "BIRTH_YEAR_LOCKED"))
+
+      const upcoming = screen.getByRole("switch", { name: "Přátelé vidí moje budoucí akce" })
+      await userEvent.click(upcoming)
+      await pickGender("Žena")
+      await userEvent.type(screen.getByLabelText("Rok narození"), "1985")
+      await save()
+
+      expect(await screen.findByText(/Nastavení se nepodařilo uložit/)).toBeInTheDocument()
+      const birthYear = screen.getByLabelText("Rok narození")
+      await waitFor(() => expect(birthYear).toBeDisabled())
+      expect(birthYear).toHaveValue("1992")
+      // What the user set stays on screen.
+      expect(upcoming).toBeChecked()
+
+      await save()
+
+      expect(await screen.findByRole("status")).toBeInTheDocument()
+      expect(requests.updatePrivateDetails.mock.calls[1]?.[0]).toEqual({
+        friendsSeeEventHistory: true,
+        friendsSeeUpcomingEvents: true,
+      })
+    })
+
+    // The form checks the same rules, so this needs the two to disagree, e.g.
+    // the year turned over meanwhile.
+    it("says at the field what the server refused, and that the switches wait for it", async () => {
+      requests.updatePrivateDetails.mockRejectedValueOnce(refusal(400, "UNDERAGE"))
       await renderForm(withoutYear)
 
       const upcoming = screen.getByRole("switch", { name: "Přátelé vidí moje budoucí akce" })
@@ -237,10 +329,9 @@ describe("PrivacyForm", () => {
       await userEvent.type(screen.getByLabelText("Rok narození"), "1985")
       await save()
 
-      expect(await screen.findByText("Rok narození už změnit nejde.")).toBeInTheDocument()
+      expect(await screen.findByText("Registrace je možná až od 18 let")).toBeInTheDocument()
       expect(screen.getByText(/Soukromé údaje jsme neuložili/)).toBeInTheDocument()
       expect(screen.queryByText("Nastavení je uložené.")).not.toBeInTheDocument()
-      // What the user set stays on screen.
       expect(upcoming).toBeChecked()
     })
   })
@@ -302,7 +393,6 @@ describe("PrivacyForm", () => {
     })
 
     it("removes the whole location only after the confirmation", async () => {
-      requests.removeLocation.mockResolvedValue({ ...withAddress, address: null })
       await renderForm(withAddress)
 
       await userEvent.click(screen.getByRole("button", { name: "Odstranit lokalitu" }))

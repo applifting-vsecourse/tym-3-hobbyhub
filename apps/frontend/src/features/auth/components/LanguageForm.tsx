@@ -29,12 +29,10 @@ export function LanguageForm() {
   const { user } = useSession()
   const saveLanguage = useSaveLanguage()
 
-  const form = useForm<LanguageValues>({
-    resolver: zodResolver(schema),
-    defaultValues: { language: user?.language ?? languageOf(i18n.resolvedLanguage) },
-  })
-  const { onSubmit, isSaved } = useSavedForm(form, async ({ language }) => {
-    if (language !== form.formState.defaultValues?.language) {
+  const saved = { language: user?.language ?? languageOf(i18n.resolvedLanguage) }
+  const form = useForm<LanguageValues>({ resolver: zodResolver(schema), defaultValues: saved })
+  const { onSubmit, isSaved } = useSavedForm(form, saved, async ({ language }) => {
+    if (language !== saved.language) {
       await saveLanguage.mutateAsync(language)
     }
   })

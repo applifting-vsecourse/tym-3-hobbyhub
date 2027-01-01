@@ -1,10 +1,11 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { screen, waitFor } from "@testing-library/react"
+import { act, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { renderWithRouter } from "@/test/renderWithRouter"
 
+import { notificationKeys } from "@/features/notification/api/notificationKeys"
 import { EmailSettings } from "@/features/notification/components/EmailSettings"
 
 const json = (status: number, body: unknown) =>
@@ -60,6 +61,70 @@ describe("EmailSettings", () => {
 
     expect(await screen.findByRole("status")).toHaveTextContent("Nastavení je uložené.")
     expect(saved).toEqual([{ disabledTopics: ["RATINGS"] }])
+  })
+
+  // Only the button waits for the save, the switches do not.
+  it("keeps a switch turned while saving as unsaved", async () => {
+    let finish: (response: Response) => void = () => undefined
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((request: Request) =>
+        request.method === "PUT"
+          ? new Promise<Response>((resolve) => (finish = resolve))
+          : Promise.resolve(json(200, { disabledTopics: [] })),
+      ),
+    )
+    const { navigateAway } = await renderWithRouter(
+      <QueryClientProvider client={new QueryClient()}>
+        <EmailSettings email="jana@example.com" />
+      </QueryClientProvider>,
+    )
+
+    await userEvent.click(await screen.findByRole("switch", { name: "Hodnocení" }))
+    await userEvent.click(screen.getByRole("button", { name: "Uložit" }))
+    const promoted = screen.getByRole("switch", { name: "Propagované akce" })
+    await userEvent.click(promoted)
+    act(() => finish(json(200, { disabledTopics: ["RATINGS"] })))
+    await waitFor(() => expect(screen.getByRole("button", { name: "Uložit" })).toBeEnabled())
+
+    expect(promoted).not.toBeChecked()
+    expect(screen.getByRole("switch", { name: "Hodnocení" })).not.toBeChecked()
+    expect(screen.queryByRole("status")).not.toBeInTheDocument()
+    navigateAway()
+    expect(await screen.findByRole("dialog")).toBeInTheDocument()
+  })
+
+  // The whole choice is sent, so an old one would turn back on what was
+  // switched off elsewhere.
+  it("takes over what was switched off on another device, and keeps an unsaved change", async () => {
+    const saved: unknown[] = []
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (request: Request) => {
+        if (request.method !== "PUT") return json(200, { disabledTopics: ["PROMOTIONS"] })
+        const body: unknown = await request.json()
+        saved.push(body)
+        return json(200, body)
+      }),
+    )
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } })
+    client.setQueryData(notificationKeys.emailSettings(), { disabledTopics: [] })
+    await renderWithRouter(
+      <QueryClientProvider client={client}>
+        <EmailSettings email="jana@example.com" />
+      </QueryClientProvider>,
+    )
+    await userEvent.click(screen.getByRole("switch", { name: "Hodnocení" }))
+
+    await act(() => client.invalidateQueries({ queryKey: notificationKeys.emailSettings() }))
+
+    await waitFor(() =>
+      expect(screen.getByRole("switch", { name: "Propagované akce" })).not.toBeChecked(),
+    )
+    expect(screen.getByRole("switch", { name: "Hodnocení" })).not.toBeChecked()
+    await userEvent.click(screen.getByRole("button", { name: "Uložit" }))
+    expect(await screen.findByRole("status")).toBeInTheDocument()
+    expect(saved).toEqual([{ disabledTopics: ["RATINGS", "PROMOTIONS"] }])
   })
 
   it("keeps the choice and says so when it cannot be saved", async () => {
