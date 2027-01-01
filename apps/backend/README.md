@@ -23,7 +23,7 @@ pnpm backend start:dev      # watch mode
 | Postgres               | `localhost:5433`, user, password and database `quacker`  |
 | Mailpit                | http://localhost:8025, SMTP on 1025      |
 
-Every variable is explained in [`.env.example`](.env.example) and read through `src/shared/config/config.service.ts`, which validates them on start.
+The variables are explained in [`.env.example`](.env.example). `src/shared/config/config.service.ts` reads and validates them on start, except `DATABASE_URL`, which Prisma takes straight from the environment.
 
 ## Structure
 
@@ -79,8 +79,10 @@ The layers of a module, where a check belongs and how a failure is answered are 
 pnpm backend prisma:migrations:run      # create and apply a migration after a change of schema.prisma
 pnpm backend prisma:migrations:generate <name> # only write it, to add SQL by hand first
 pnpm backend prisma:studio              # browse the data
-pnpm backend db:reset                   # wipe, replay the migrations, seed
+pnpm backend db:reset                   # wipe and replay the migrations; no users until you run the seed
 ```
+
+Since Prisma 7 none of them generates the client: `start:dev`, `seed` and `build` do it first, `pnpm backend prisma:generate` does only that.
 
 A migration on `main` is frozen and a new one must sort after it: the rules, and `scripts/rebase-migrations.sh` that fixes the order, are in [`CLAUDE.md`](../../CLAUDE.md), section "Migrations".
 
@@ -88,7 +90,7 @@ After a change of BetterAuth's options or plugins in `src/shared/auth/config/bet
 
 ### Seed
 
-`pnpm backend seed` never deletes people: on a database with users it only adds the examples that are missing. The accounts and their passwords are in the [root README](../../README.md#seeded-users), the code in `src/scripts/seed/seed/`. Activities, levels and other lookup tables come from migrations, so production has them without a seed.
+On a database with users, `pnpm backend seed` deletes nobody: it adds the examples that are missing and gives `caffeinatedduck` its promotions and toppings back. Without users it starts from scratch and clears what is there, administrators included. The accounts and their passwords are in the [root README](../../README.md#seeded-users), the code in `src/scripts/seed/seed/`. Activities, levels and other lookup tables come from migrations, so production has them without a seed.
 
 ## Tests
 
@@ -104,7 +106,7 @@ A `*.http.spec.ts` goes through the whole application: `createHttpTestApp()` fro
 
 ## E-mails
 
-Every e-mail is a row in `email_delivery` first and a poller sends it ([ADR-0018](../../docs/adr/adr-0018.md)), so a module calls the outbox (`@InjectEmailOutbox()`), never an adapter. The adapter follows from `.env`: Resend with `RESEND_API_KEY`, else SMTP with `SMTP_*`, else the log. `.env.example` points SMTP at Mailpit, so nothing leaves the machine.
+Every e-mail of the running app is a row in `email_delivery` first and a poller sends it ([ADR-0018](../../docs/adr/adr-0018.md)), so a module calls the outbox (`@InjectEmailOutbox()`), never an adapter. The adapter follows from `.env`: Resend with `RESEND_API_KEY`, else SMTP with `SMTP_HOST`, `SMTP_USERNAME` and `SMTP_PASSWORD`, else the log. `.env.example` points SMTP at Mailpit, so nothing leaves the machine.
 
 The templates are React components in `src/core/email/templates/`; `pnpm backend email:dev` previews them.
 
