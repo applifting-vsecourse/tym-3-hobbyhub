@@ -16,7 +16,10 @@ import { EmailTopic } from '@/shared/unsubscribe/email-topics';
 import { readUnsubscribeToken } from '@/shared/unsubscribe/unsubscribe-link';
 import { HttpStatus, Injectable } from '@nestjs/common';
 
-/** ADR-0059: which e-mails the user does not want. The bell shows all of them. */
+/**
+ * ADR-0059: which e-mails the user does not want. The bell shows all of them,
+ * except promotions: whoever switched those off is not invited (ADR-0060).
+ */
 @Injectable()
 export class EmailSettingsService {
   constructor(
@@ -27,6 +30,11 @@ export class EmailSettingsService {
 
   async getDisabledTopics(user: Identity): Promise<EmailTopic[]> {
     return disabledTopicsOf(await this.repository.disabledTypesOf(user.id));
+  }
+
+  /** ADR-0060: who does not want e-mails about the topic, for its sender. */
+  usersWithout(topic: EmailTopic): Promise<string[]> {
+    return this.repository.userIdsWithDisabled(typesOfTopic(topic));
   }
 
   async saveDisabledTopics(

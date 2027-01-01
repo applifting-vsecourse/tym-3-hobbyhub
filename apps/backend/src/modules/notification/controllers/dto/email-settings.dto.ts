@@ -8,7 +8,7 @@ export class EmailSettingsDto {
     enum: EMAIL_TOPICS,
     isArray: true,
     description:
-      'The topics I get no e-mail about; everything else comes. The bell shows them all the same',
+      'The topics I get no e-mail about; everything else comes. The bell shows them all the same, except PROMOTIONS: who switches those off is not picked as a recipient, so the bell stays quiet too',
   })
   @IsArray()
   @ArrayUnique()

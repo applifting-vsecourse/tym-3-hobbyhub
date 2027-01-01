@@ -21,6 +21,6 @@ import { NotificationsService } from './services/notifications.service';
     EmailSettingsService,
     NotificationRepository,
   ],
-  exports: [NotificationsService],
+  exports: [NotificationsService, EmailSettingsService],
 })
 export class NotificationModule {}

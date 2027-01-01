@@ -170,7 +170,8 @@ export type PromotionAudience = {
   eventId: string;
   activityId: string;
   area: PromotionArea;
-  // The organizers, and everyone a block stands between them and an organizer.
+  // The organizers, everyone a block stands between them and an organizer, and
+  // everyone who switched promotions off (ADR-0060).
   excludedUserIds: string[];
 };
 
