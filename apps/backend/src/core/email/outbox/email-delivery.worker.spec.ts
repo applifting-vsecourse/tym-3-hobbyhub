@@ -17,6 +17,7 @@ const aDueEmail = (overrides: Partial<DueEmail> = {}): DueEmail => ({
   html: '<p>x</p>',
   attempts: 0,
   validUntil: null,
+  notificationType: null,
   ...overrides,
 });
 
@@ -50,6 +51,8 @@ describe('EmailDeliveryWorker', () => {
       emailCriticalReservePercent: 20,
       emailRecipientHourlyLimit: 10,
       emailPollIntervalMs: 5000,
+      backendUrl: 'https://api.test',
+      betterAuthSecret: 'secret',
     } as Config;
     return {
       repository,
@@ -81,8 +84,30 @@ describe('EmailDeliveryWorker', () => {
       'jana@example.com',
       'Předmět',
       '<p>x</p>',
+      undefined,
     );
     expect(repository.markSent).toHaveBeenCalledWith('d1', 1, 'msg-1', now);
+  });
+
+  // RFC 8058: the mail client's own button.
+  it('lets the mail client unsubscribe from a type that has a switch', async () => {
+    const { emailService, worker } = setup([
+      aDueEmail({ notificationType: 'EVENT_PROMOTED' }),
+      aDueEmail({ notificationType: 'EVENT_CANCELLED' }),
+    ]);
+
+    await worker.tick(now);
+
+    const [promoted, cancelled] = emailService.sendEmail.mock.calls.map(
+      ([, , , headers]) => headers,
+    );
+    expect(promoted).toEqual({
+      'List-Unsubscribe': expect.stringMatching(
+        /^<https:\/\/api\.test\/api\/notifications\/unsubscribe\?token=.+>$/,
+      ) as string,
+      'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+    });
+    expect(cancelled).toBeUndefined();
   });
 
   it('does not send an e-mail something else took first', async () => {

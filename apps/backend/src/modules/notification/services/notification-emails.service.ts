@@ -8,10 +8,19 @@ import { NotificationEmail } from '@/core/email/templates/notification';
 import {
   NotificationEmailContent,
   notificationEmailOf,
+  NotificationForEmail,
 } from '@/modules/notification/domain/notification-email';
 import { NotificationRepository } from '@/modules/notification/repositories/notification.repository';
 import { Config } from '@/shared/config/config.service';
+import { EmailTopic, emailTopicOf } from '@/shared/unsubscribe/email-topics';
+import {
+  unsubscribePageUrl,
+  unsubscribeTokenOf,
+} from '@/shared/unsubscribe/unsubscribe-link';
 import { Injectable } from '@nestjs/common';
+
+// Stands in the rendered e-mail for the token of whoever gets it.
+const TOKEN_PLACEHOLDER = '__UNSUBSCRIBE_TOKEN__';
 
 /**
  * ADR-0018: turns freshly recorded notifications into e-mails and
@@ -31,16 +40,26 @@ export class NotificationEmailsService {
   async queueFor(notificationIds: readonly string[]): Promise<void> {
     const notifications = await this.repository.findForEmail(notificationIds);
     // The e-mail names nobody, so every participant of a cancelled event
-    // gets the same one: it is rendered once.
+    // gets the same one: it is rendered once. Only the link to unsubscribe is
+    // the recipient's own, so its token is filled in at the end.
     const rendered = new Map<string, Promise<string>>();
-    const htmlOf = (content: NotificationEmailContent): Promise<string> => {
-      const key = `${content.heading}\n${content.path}`;
+    const htmlOf = async (
+      { recipientId, type }: NotificationForEmail,
+      content: NotificationEmailContent,
+    ): Promise<string> => {
+      const topic = emailTopicOf(type);
+      const key = [topic, content.heading, content.path].join('\n');
       let html = rendered.get(key);
       if (!html) {
-        html = this.render(content);
+        html = this.render(content, topic);
         rendered.set(key, html);
       }
-      return html;
+      if (topic === null) return html;
+      const token = unsubscribeTokenOf(
+        { userId: recipientId, topic },
+        this.config,
+      );
+      return (await html).split(TOKEN_PLACEHOLDER).join(token);
     };
 
     const emails = await Promise.all(
@@ -55,7 +74,9 @@ export class NotificationEmailsService {
           return [];
         }
         const verified = notification.recipient.emailVerified;
-        const html = verified ? htmlOf(content) : Promise.resolve('');
+        const html = verified
+          ? htmlOf(notification, content)
+          : Promise.resolve('');
         return html.then((html): OutgoingEmail => ({
           kind: 'NOTIFICATION',
           critical: content.critical,
@@ -77,7 +98,10 @@ export class NotificationEmailsService {
     return this.outbox.withdraw(notificationIds);
   }
 
-  private render(content: NotificationEmailContent): Promise<string> {
+  private render(
+    content: NotificationEmailContent,
+    topic: EmailTopic | null,
+  ): Promise<string> {
     return renderEmail(NotificationEmail, {
       heading: content.heading,
       body: content.body,
@@ -85,6 +109,13 @@ export class NotificationEmailsService {
       url: `${this.config.frontendUrl}${content.path}`,
       notificationsUrl: `${this.config.frontendUrl}/notifications`,
       emailSettingsUrl: `${this.config.frontendUrl}/profile/settings/emails`,
+      ...(topic && {
+        unsubscribeUrl: unsubscribePageUrl(
+          topic,
+          TOKEN_PLACEHOLDER,
+          this.config,
+        ),
+      }),
     });
   }
 }

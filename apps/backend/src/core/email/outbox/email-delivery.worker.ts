@@ -1,5 +1,7 @@
 import { EmailService } from '@/core/email/interfaces/email-service.interface';
 import { Config } from '@/shared/config/config.service';
+import { emailTopicOf } from '@/shared/unsubscribe/email-topics';
+import { oneClickUnsubscribeHeaders } from '@/shared/unsubscribe/unsubscribe-link';
 import {
   Inject,
   Injectable,
@@ -139,6 +141,18 @@ export class EmailDeliveryWorker
     return sentLastHour >= this.config.emailRecipientHourlyLimit;
   }
 
+  // ADR-0061: made when sending, so the outbox needs no column for them.
+  private headersOf({
+    recipientId,
+    notificationType,
+  }: DueEmail): Record<string, string> | undefined {
+    if (recipientId === null || notificationType === null) return undefined;
+    const topic = emailTopicOf(notificationType);
+    return topic === null
+      ? undefined
+      : oneClickUnsubscribeHeaders({ userId: recipientId, topic }, this.config);
+  }
+
   // True when it went.
   private async send(email: DueEmail, now: Date): Promise<boolean> {
     const attempts = email.attempts + 1;
@@ -148,6 +162,7 @@ export class EmailDeliveryWorker
         email.to,
         email.subject,
         email.html,
+        this.headersOf(email),
       ));
     } catch (error) {
       const message = errorMessageOf(error);

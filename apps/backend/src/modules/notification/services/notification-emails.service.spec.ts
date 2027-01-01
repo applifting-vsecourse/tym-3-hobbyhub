@@ -3,6 +3,7 @@ import { EmailOutbox } from '@/core/email/outbox/email-outbox.interface';
 import { NotificationForEmail } from '@/modules/notification/domain/notification-email';
 import { NotificationRepository } from '@/modules/notification/repositories/notification.repository';
 import { Config } from '@/shared/config/config.service';
+import { readUnsubscribeToken } from '@/shared/unsubscribe/unsubscribe-link';
 import { mock, MockProxy } from 'jest-mock-extended';
 import { NotificationEmailsService } from './notification-emails.service';
 
@@ -53,7 +54,10 @@ describe('NotificationEmailsService', () => {
     repository.findForEmail.mockResolvedValue(notifications);
     const outbox = mock<EmailOutbox>();
     outbox.enqueue.mockResolvedValue();
-    const config = { frontendUrl: 'https://hobbyhub.test' } as Config;
+    const config = {
+      frontendUrl: 'https://hobbyhub.test',
+      betterAuthSecret: 'secret',
+    } as Config;
     return {
       repository,
       outbox,
@@ -144,6 +148,53 @@ describe('NotificationEmailsService', () => {
     expect(queued()).toHaveLength(2);
     expect(queued()[0].html).toBe(queued()[1].html);
     expect(mockRender).toHaveBeenCalledTimes(1);
+  });
+
+  // ADR-0061.
+  it('gives everyone their own link to unsubscribe, rendering the e-mail once', async () => {
+    const promoted = {
+      type: 'EVENT_PROMOTED' as const,
+      payload: {
+        startsAt: '2030-01-10T17:00:00.000Z',
+        promotion: { activity: 'Florbal', city: 'Praha' },
+      },
+    };
+    const { service, queued } = setup([
+      aNotification({ ...promoted, id: 'n1', recipientId: 'u1' }),
+      aNotification({ ...promoted, id: 'n2', recipientId: 'u3' }),
+    ]);
+
+    await service.queueFor(['n1', 'n2']);
+
+    const links = queued().map(({ html }) => {
+      const props = JSON.parse(html) as { unsubscribeUrl: string };
+      return new URL(props.unsubscribeUrl);
+    });
+    expect(links.map((url) => url.searchParams.get('topic'))).toEqual([
+      'PROMOTIONS',
+      'PROMOTIONS',
+    ]);
+    expect(
+      links.map((url) =>
+        readUnsubscribeToken(url.searchParams.get('token') ?? '', {
+          betterAuthSecret: 'secret',
+        }),
+      ),
+    ).toEqual([
+      { userId: 'u1', topic: 'PROMOTIONS' },
+      { userId: 'u3', topic: 'PROMOTIONS' },
+    ]);
+    expect(mockRender).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers no such link in an e-mail that always comes', async () => {
+    const { service, queued } = setup([
+      aNotification({ type: 'EVENT_CANCELLED', payload: {} }),
+    ]);
+
+    await service.queueFor(['n1']);
+
+    expect(JSON.parse(queued()[0].html)).not.toHaveProperty('unsubscribeUrl');
   });
 
   it('leaves out a notification that has no e-mail', async () => {

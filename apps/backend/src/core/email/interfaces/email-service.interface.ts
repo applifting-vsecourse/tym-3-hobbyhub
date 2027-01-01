@@ -4,5 +4,10 @@
 export type SentEmail = { messageId: string | null };
 
 export interface EmailService {
-  sendEmail(to: string, subject: string, html: string): Promise<SentEmail>;
+  sendEmail(
+    to: string,
+    subject: string,
+    html: string,
+    headers?: Record<string, string>,
+  ): Promise<SentEmail>;
 }
