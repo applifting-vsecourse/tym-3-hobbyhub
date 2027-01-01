@@ -193,7 +193,8 @@ export class EventPromotionRepository {
    * The people a promotion would reach now: an active account with the
    * activity among its favourites, living within reach, who has had nothing to
    * do with the event yet (no seat and no request, whatever became of it) and
-   * is below the cap of promotions. Equally near people go in an order that
+   * is below the cap of promotions, and has not switched promotions off
+   * (ADR-0059): the organizer pays only for people it reaches. Equally near people go in an order that
    * differs per event, so it is not always the same ones.
    */
   async findRecipientIds(
@@ -209,6 +210,7 @@ export class EventPromotionRepository {
       JOIN "user_activity" ua
         ON ua."userId" = u."id" AND ua."activityId" = ${activityId}
       WHERE u."status" = 'ACTIVE'
+        AND 'EVENT_PROMOTED' <> ALL(COALESCE(u."disabledNotifications", '{}'))
         AND u."id" <> ALL(${excludedUserIds})
         AND ${condition}
         AND NOT EXISTS (SELECT 1 FROM "participation" p

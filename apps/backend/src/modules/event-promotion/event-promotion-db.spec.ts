@@ -192,6 +192,25 @@ describeDb('event promotions in the database', () => {
       ).resolves.toEqual([]);
     });
 
+    it('nobody who switched promotions off, whatever else they switched off', async () => {
+      const organizer = await aPlayer();
+      const eventId = await anEvent(organizer);
+      await aPlayer(1, {
+        disabledNotifications: ['EVENT_MESSAGE', 'EVENT_PROMOTED'],
+      });
+      const other = await aPlayer(2, {
+        disabledNotifications: ['EVENT_MESSAGE'],
+      });
+      const never = await aPlayer(3);
+      // The column allows NULL, which means nothing switched off.
+      await prisma.$executeRaw`
+        UPDATE "user" SET "disabledNotifications" = NULL WHERE "id" = ${never}`;
+
+      await expect(
+        repository.findRecipientIds(audienceOf(eventId, organizer), now),
+      ).resolves.toEqual([other, never]);
+    });
+
     it('nobody who has a seat, asks for one or was refused', async () => {
       const organizer = await aPlayer();
       const eventId = await anEvent(organizer);
