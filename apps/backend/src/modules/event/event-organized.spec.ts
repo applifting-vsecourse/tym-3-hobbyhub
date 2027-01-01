@@ -8,7 +8,7 @@ import {
   EventStatus,
   VenueType,
 } from '@/generated/prisma/client';
-import { EventRepository } from './repositories/event.repository';
+import { EventListRepository } from './repositories/event-list.repository';
 
 // ADR-0022: hidden means since when and why (CHECK event_hidden_all_or_nothing).
 const HIDDEN = {
@@ -19,9 +19,9 @@ const HIDDEN = {
 
 const describeDb = process.env.DB_TESTS ? describe : describe.skip;
 
-describeDb('EventRepository: organized events', () => {
+describeDb('EventListRepository: organized events', () => {
   const prisma = new PrismaService();
-  const repository = new EventRepository(prisma);
+  const repository = new EventListRepository(prisma);
   const now = new Date('2029-12-31T10:00:00Z');
   const created = {
     eventIds: [] as string[],

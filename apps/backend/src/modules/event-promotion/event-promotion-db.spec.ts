@@ -4,7 +4,7 @@
 import 'dotenv/config';
 import { PrismaService } from '@/core/prisma/prisma.service';
 import { Prisma } from '@/generated/prisma/client';
-import { EventRepository } from '@/modules/event/repositories/event.repository';
+import { EventListRepository } from '@/modules/event/repositories/event-list.repository';
 import {
   PAID_PROMOTION_MIN_RECIPIENTS,
   PromotionArea,
@@ -27,7 +27,7 @@ const around: PromotionArea = { kind: 'AROUND', point: prague };
 describeDb('event promotions in the database', () => {
   const prisma = new PrismaService();
   const repository = new EventPromotionRepository(prisma);
-  const events = new EventRepository(prisma);
+  const events = new EventListRepository(prisma);
   const now = new Date('2030-01-15T12:00:00Z');
   const period = {
     start: new Date('2030-01-01T12:00:00Z'),

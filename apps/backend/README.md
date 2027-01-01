@@ -1,196 +1,124 @@
 # HobbyHub Backend
 
-The REST API behind [HobbyHub](../../README.md), the app for filling the missing players at sports and hobby events. It started as the backend of the 4IT580 starter template, a simplified version of Applifting's backend template.
+The REST API behind [HobbyHub](../../README.md): NestJS, Prisma and PostgreSQL, with sign-in by [BetterAuth](https://www.better-auth.com). It serves the app at `/api` and the administration at `/api/admin`; administrators have their own accounts and sign-in (`/api/admin-auth`).
 
-What it serves:
+## Running it
 
-- **Users and onboarding** — accounts via BetterAuth, then a profile (photo, bio), favourite activities with a level, and the user's location and travel radius.
-- **Lookup tables** — activities and their categories, levels, cancellation reasons.
-- **Events** — create, edit and cancel; list, search and filter upcoming events; public event detail with participant statistics.
-- **Participation requests** — users ask to join an event, the organizer approves or rejects them.
-- **Groups and membership requests** — create and list groups, ask to join, founders and admins handle requests and manage members.
+`pnpm dev` from the root starts everything; the [root README](../../README.md#quick-start) has the prerequisites, the addresses and what to do when something goes wrong. To run only the backend:
 
-## What's been set up for you
-
-Compared to the bare bones Nest app you get when you create a new project, the template also set this all up:
-
-- **TypeScript Strict** mode
-- **Prisma ORM**
-- **Docker Compose** runs the **Postgres** database for local development
-- BetterAuth-based authentication - this should allow for easy extending with e.g. social login providers
-- Database entities with migrations — events, groups, requests, lookup tables
-- Configured tests and resolve common issues with them in Nest (like proper path resolving)
-- Decorator-based configuration with our `@applifting-io/nestjs-decorated-config` package
-- Unit tests
-
-## Basic feature module architecture
-
-The layers every module follows; what belongs in each and where validation goes is in the root `CLAUDE.md`, section "Backend module layers".
-
-```mermaid
-classDiagram
-
-  namespace domain {
-    class Feature
-    class featureRuleViolations
-  }
-
-  namespace services {
-    class FeatureService
-  }
-
-  namespace controllers {
-    class FeatureController
-    class CreateFeatureDto
-    class UpdateFeatureDto
-    class FeatureResponseDto
-  }
-
-  namespace repositories {
-    class FeatureRepository
-  }
-
-  FeatureController --> CreateFeatureDto
-  FeatureController --> UpdateFeatureDto
-  FeatureController --> FeatureResponseDto
-  FeatureController ..> FeatureService
-  FeatureService ..> FeatureRepository
-  FeatureService ..> featureRuleViolations
-  FeatureRepository --> Feature
-  FeatureResponseDto --> Feature
+```shell
+pnpm env:check              # creates the missing .env files from .env.example
+pnpm backend docker:up:wait # Postgres and Mailpit
+pnpm backend migrate        # applies the migrations
+pnpm backend seed           # demo data
+pnpm backend start:dev      # watch mode
 ```
 
-## Decisions explanation
+| What                   | Where                                    |
+| ---------------------- | ---------------------------------------- |
+| API                    | http://localhost:4050/api                |
+| Swagger                | http://localhost:4050/api/docs           |
+| BetterAuth's endpoints | http://localhost:4050/api/auth/reference |
+| Health check           | http://localhost:4050/api/health         |
+| Postgres               | `localhost:5433`, user, password and database `quacker`  |
+| Mailpit                | http://localhost:8025, SMTP on 1025      |
 
-- PostgreSQL running in Docker Compose for consistent development and production environments
-- Prisma over TypeORM as it's newer, more type safe and offers a better developer experience overall
-- REST API documented via Swagger/OpenAPI (NestJS `@nestjs/swagger`)
-- BetterAuth library for authentication to provide battery-included solution for registering users, logging in, email verification etc. without having to re-invent the wheel
+The variables are explained in [`.env.example`](.env.example). `src/shared/config/config.service.ts` reads and validates them on start, except `DATABASE_URL`, which Prisma takes straight from the environment.
 
-## Database Configuration
+## Structure
 
-This project uses PostgreSQL running in Docker Compose for both development and production-like environments.
-
-1. Start the database (`pnpm dev` from the repo root does this for you):
-
-```bash
-pnpm backend docker:up
+```
+prisma/          schema.prisma and migrations/
+src/modules/     features, one folder per entity
+src/shared/      what several modules use: sign-in, error bodies, payment gateway, audit log
+src/core/        what would fit any application: Prisma client, e-mail
+src/scripts/     seed and the administrators' scripts
+src/test/        helpers of the tests
+src/visibility-matrix/  tests of who sees what, over HTTP
 ```
 
-   It listens on host port **5433** so it can't clash with a Postgres you already run locally. Credentials for development are `quacker` / `quacker` / `quacker`.
+The layers of a module, where a check belongs and how a failure is answered are in the root [`CLAUDE.md`](../../CLAUDE.md), section "Backend module layers". Why things are the way they are is in [`docs/adr/`](../../docs/adr/), who may see which data in the [visibility matrix](../../docs/visibility-matrix/README.md).
 
-2. Browse the data:
+### Modules
 
-```bash
-pnpm backend prisma:studio
+| Module                  | What it does                                                              |
+| ----------------------- | ------------------------------------------------------------------------- |
+| `account`               | Download of a person's own data and deletion of their account             |
+| `activity`              | Activities and their categories                                           |
+| `administrator`         | Administrators: invitations, access, reset of their MFA                   |
+| `audit-log`             | Reading what administrators did                                           |
+| `cancellation-reason`   | Reasons an organizer can cancel an event for                              |
+| `direct-message`        | Private messages between friends                                          |
+| `event`                 | Events: writes, lists, detail, moderation, topping, statistics, reminders |
+| `event-interest`        | Saved events and watching a full one for a free seat                      |
+| `event-message`         | Noticeboard of an event, with reactions and polls                         |
+| `event-promotion`       | Promoting an event to people who play its activity                        |
+| `friendship`            | Friend requests and friends                                               |
+| `group`                 | Groups, their members and their administration                            |
+| `group-invitation`      | Invitations to a group                                                    |
+| `landing`               | The landing page, put together from other modules                         |
+| `legal-document`        | Versions of the terms of use and the privacy policy                       |
+| `level`                 | Levels of a player                                                        |
+| `membership-request`    | Requests to join a group                                                  |
+| `my-events`             | The signed-in user's own overview of events                               |
+| `notification`          | Notifications in the app and by e-mail                                    |
+| `onboarding`            | The steps after registration                                              |
+| `participation-request` | Requests to join an event, seats and attendance                           |
+| `partner`               | "Najdi parťáka": a deck of players to swipe                               |
+| `profile`               | Own and public profile, and users in the administration                   |
+| `rating`                | Ratings between organizer and participants after an event                 |
+| `report`                | Reports of events and users, and their queue in the administration        |
+| `report-reason`         | Reasons for a report                                                      |
+| `subscription`          | HobbyHub Premium: payments, renewals, refunds                             |
+| `user-block`            | Blocking between people                                                   |
+| `welcome`               | The API's welcome message and the health check                            |
+
+## Database and migrations
+
+```shell
+pnpm backend prisma:migrations:run      # create and apply a migration after a change of schema.prisma
+pnpm backend prisma:migrations:generate <name> # only write it, to add SQL by hand first
+pnpm backend prisma:studio              # browse the data
+pnpm backend db:reset                   # wipe and replay the migrations; no users until you run the seed
 ```
 
-## Running in Development
+Since Prisma 7 none of them generates the client: `start:dev`, `seed` and `build` do it first, `pnpm backend prisma:generate` does only that.
 
-```bash
-pnpm backend start:dev
+A migration on `main` is frozen and a new one must sort after it: the rules, and `scripts/rebase-migrations.sh` that fixes the order, are in [`CLAUDE.md`](../../CLAUDE.md), section "Migrations".
+
+After a change of BetterAuth's options or plugins in `src/shared/auth/config/better-auth.config.ts`, which the running app and the CLI share, `pnpm backend auth:generate` writes the tables it needs into `schema.prisma`.
+
+### Seed
+
+On a database with users, `pnpm backend seed` deletes nobody: it adds the examples that are missing and gives `caffeinatedduck` its promotions and toppings back. Without users it starts from scratch and clears what is there, administrators included. The accounts and their passwords are in the [root README](../../README.md#seeded-users), the code in `src/scripts/seed/seed/`. Activities, levels and other lookup tables come from migrations, so production has them without a seed.
+
+## Tests
+
+```shell
+pnpm backend test                       # unit tests; those that need Postgres are skipped
+DB_TESTS=1 pnpm backend test            # all of them, as CI runs them
+DB_TESTS=1 pnpm backend test event-schema # one file
 ```
 
-## API Documentation
+With `DB_TESTS` the specs connect to `DATABASE_URL` from `.env`, which has to have the migrations applied, and clean up after themselves.
 
-REST API (Swagger/OpenAPI) is available at http://localhost:4050/api/docs when the server is running.
+A `*.http.spec.ts` goes through the whole application: `createHttpTestApp()` from `src/test/http-test-app.ts` starts it the way `main.ts` does, and `aSignedInUser()` gives a person with the cookie of a real session. Use it where the guard, the DTO or the response is what matters; rules and services have unit tests.
 
-# Installation
+## E-mails
 
-First, make sure that you provided all the necessary env variables in .env file using .env.example as a template.
+Every e-mail of the running app is a row in `email_delivery` first and a poller sends it ([ADR-0018](../../docs/adr/adr-0018.md)), so a module calls the outbox (`@InjectEmailOutbox()`), never an adapter. The adapter follows from `.env`: Resend with `RESEND_API_KEY`, else SMTP with `SMTP_HOST`, `SMTP_USERNAME` and `SMTP_PASSWORD`, else the log. `.env.example` points SMTP at Mailpit, so nothing leaves the machine.
 
-```bash
-$ pnpm install
+The templates are React components in `src/core/email/templates/`; `pnpm backend email:dev` previews them.
+
+## Payments
+
+Premium, topping and promotion are paid through `PaymentGateway` (`src/shared/payment-gateway/`). Without `STRIPE_SECRET_KEY` it is a mock with its own page ([ADR-0032](../../docs/adr/adr-0032.md)); with a Stripe test key (`sk_test_…`) it is Stripe Checkout ([ADR-0045](../../docs/adr/adr-0045.md)). A live key stops the backend from starting.
+
+## Administrators
+
+```shell
+ADMIN_PASSWORD='…' pnpm backend admin:create --email jana@example.com --name "Jana"
+pnpm backend admin:reset-mfa --email jana@example.com
 ```
 
-or
-
-```bash
-$ pnpm backend docker:up # starts the Postgres container
-```
-
-### Running the app
-
-```bash
-# watch mode (you will mostly need this)
-$ pnpm backend start:dev
-
-# production mode
-$ pnpm backend start:prod
-
-# locally with docker compose (run in repo root) - will only run database for you now, you still need to run the server manually using the previous commands
-$ pnpm backend docker:up
-
-# regenerate prisma schema and reseed data after changes
-$ pnpm backend seed
-```
-
-### Prisma
-
-All Prisma commands should be run from the root directory of the project using the `pnpm backend` prefix:
-
-```bash
-# generate Prisma client and seed DB
-$ pnpm backend seed
-# open Prisma Studio to view/edit data
-$ pnpm backend prisma:studio
-```
-
-After changing `prisma/schema.prisma` you must create and apply a migration — the seed does not do it for you:
-
-```bash
-$ pnpm backend prisma:migrations:run   # creates + applies a migration
-$ pnpm backend seed                    # refill demo data
-```
-
-### Test
-
-Every module's service has unit tests that mock the repository and test the service in isolation (e.g. `src/modules/event/services/events.service.spec.ts`). CI runs them on every PR.
-
-```bash
-# unit tests
-$ pnpm backend test
-
-# test with coverage (will generate a coverage report HTML files in the coverage folder)
-$ pnpm backend test:cov
-```
-
-### Better Auth
-
-In this application, [**better-auth**](https://www.npmjs.com/package/better-auth) is utilized as the authentication module. It is designed to be easily extended with additional features or plugins, such as social login providers, multi-factor authentication, and more. Whenever database changes related to authentication are required, the following command should be run:
-
-```bash
-# propagate changes to the database schema (schema.prisma)
-$ pnpm backend auth:generate
-```
-
-Hopefully you won't need to use this command and the following part, unless you want to change how the auth works/add more features to it (better ask us if you're trying to/need to for your project):
-
-Keep in mind that there are 2 better auth configurations, one in the src/shared/auth/providers/better-auth.provider.ts (the complete config that is being used in the whole app) and one in the src/shared/auth/config/better-auth.config.ts (this config is being used by the CLI command above). You need to add the necessary changes to the better-auth config file to generate new database schema changes.
-
-
-
-### Email Service
-
-Emails are sent via [Resend](https://resend.com). Templates are authored as React components using [react-email](https://react.email) and live in `src/core/email/templates/`.
-
-- `ResendAdapter` is used automatically when `RESEND_API_KEY` is set.
-- If `RESEND_API_KEY` is empty (the default in `.env.example`), the `ConsoleMailerAdapter` logs emails to stdout — handy for local dev.
-- The `from` address comes from `EMAIL_FROM`.
-
-#### Authoring templates
-
-Templates are plain `.tsx` React components receiving typed props. Use the components from `@react-email/components` to keep markup email-client safe.
-
-Preview templates locally with the bundled react-email dev server:
-
-```bash
-pnpm backend email:dev
-```
-
-To render a template to HTML at runtime, use the `renderEmail` helper in `src/core/email/render.ts`:
-
-```ts
-const html = await renderEmail(VerifyEmail, { url });
-await emailProvider.sendEmail(user.email, 'Verify your email address', html);
-```
+The first creates an account, and leaves an existing one alone. The second is for an administrator who lost both the authenticator and the backup codes when no colleague can reset it: it signs them out and the next sign-in sets MFA up again ([ADR-0046](../../docs/adr/adr-0046.md)). In the production container they are `admin:create:prod` and `admin:reset-mfa:prod`.

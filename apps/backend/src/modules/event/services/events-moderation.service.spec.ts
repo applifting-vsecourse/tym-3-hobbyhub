@@ -6,6 +6,10 @@ import {
   EventDetail,
   EventFacts,
 } from '@/modules/event/domain/event';
+import { EventAdministrationRepository } from '@/modules/event/repositories/event-administration.repository';
+import { EventDetailRepository } from '@/modules/event/repositories/event-detail.repository';
+import { EventLandingRepository } from '@/modules/event/repositories/event-landing.repository';
+import { EventListRepository } from '@/modules/event/repositories/event-list.repository';
 import { EventRepository } from '@/modules/event/repositories/event.repository';
 import { FreeSpotNoticeRepository } from '@/modules/event/repositories/free-spot-notice.repository';
 import { GroupsService } from '@/modules/group/services/groups.service';
@@ -53,21 +57,31 @@ describe('EventsService – moderation', () => {
     event: Event | null = anEvent(),
   ): {
     repository: MockProxy<EventRepository>;
+    details: MockProxy<EventDetailRepository>;
+    administration: MockProxy<EventAdministrationRepository>;
     notifications: MockProxy<NotificationsService>;
     service: EventsService;
   } => {
     const repository = mock<EventRepository>();
+    const details = mock<EventDetailRepository>();
+    const administration = mock<EventAdministrationRepository>();
     repository.getEventById.mockResolvedValue(event);
     repository.getHiddenEventAudience.mockResolvedValue(audience);
-    repository.getAdministrationDetail.mockResolvedValue({
+    administration.getAdministrationDetail.mockResolvedValue({
       isHidden: true,
     } as AdminEventDetail);
     const notifications = mock<NotificationsService>();
     return {
       repository,
+      details,
+      administration,
       notifications,
       service: new EventsService(
         repository,
+        administration,
+        mock<EventLandingRepository>(),
+        mock<EventListRepository>(),
+        details,
         mock<ActivitiesService>(),
         mock<CancellationReasonsService>(),
         notifications,
@@ -80,8 +94,8 @@ describe('EventsService – moderation', () => {
   };
 
   it('hides an event with the reason, by the administrator', async () => {
-    const { repository, notifications, service } = setup();
-    repository.setHidden.mockResolvedValue(
+    const { administration, notifications, service } = setup();
+    administration.setHidden.mockResolvedValue(
       anEvent({ isHidden: true, hiddenReason: REASON }),
     );
 
@@ -92,7 +106,7 @@ describe('EventsService – moderation', () => {
       NOW,
     );
 
-    expect(repository.setHidden).toHaveBeenCalledWith('e1', {
+    expect(administration.setHidden).toHaveBeenCalledWith('e1', {
       kind: 'HIDE',
       adminId: 'admin1',
       reason: REASON,
@@ -111,14 +125,14 @@ describe('EventsService – moderation', () => {
   });
 
   it('brings a hidden event back and tells the same people', async () => {
-    const { repository, notifications, service } = setup(
+    const { administration, notifications, service } = setup(
       anEvent({ isHidden: true, hiddenReason: REASON }),
     );
-    repository.setHidden.mockResolvedValue(anEvent());
+    administration.setHidden.mockResolvedValue(anEvent());
 
     await service.moderateEvent(admin, 'e1', { kind: 'RESTORE' }, NOW);
 
-    expect(repository.setHidden).toHaveBeenCalledWith('e1', {
+    expect(administration.setHidden).toHaveBeenCalledWith('e1', {
       kind: 'RESTORE',
       adminId: 'admin1',
     });
@@ -130,8 +144,8 @@ describe('EventsService – moderation', () => {
 
   it('tells nobody about an event that is over', async () => {
     const over = anEvent({ endAt: new Date('2029-12-31T12:00:00Z') });
-    const { repository, notifications, service } = setup(over);
-    repository.setHidden.mockResolvedValue({ ...over, isHidden: true });
+    const { administration, notifications, service } = setup(over);
+    administration.setHidden.mockResolvedValue({ ...over, isHidden: true });
 
     await service.moderateEvent(
       admin,
@@ -140,7 +154,7 @@ describe('EventsService – moderation', () => {
       NOW,
     );
 
-    expect(repository.setHidden).toHaveBeenCalled();
+    expect(administration.setHidden).toHaveBeenCalled();
     expect(notifications.notifyEventHidden).not.toHaveBeenCalled();
   });
 
@@ -149,7 +163,7 @@ describe('EventsService – moderation', () => {
     ['a hidden event again', anEvent({ isHidden: true }), 'HIDE'],
     ['an event that is not hidden', anEvent(), 'RESTORE'],
   ] as const)('refuses to moderate %s', async (_case, event, kind) => {
-    const { repository, service } = setup(event);
+    const { administration, service } = setup(event);
 
     await expect(
       service.moderateEvent(
@@ -159,12 +173,12 @@ describe('EventsService – moderation', () => {
         NOW,
       ),
     ).rejects.toBeInstanceOf(BadRequestException);
-    expect(repository.setHidden).not.toHaveBeenCalled();
+    expect(administration.setHidden).not.toHaveBeenCalled();
   });
 
   it('refuses when another administrator got there first', async () => {
-    const { repository, notifications, service } = setup();
-    repository.setHidden.mockResolvedValue(null);
+    const { administration, notifications, service } = setup();
+    administration.setHidden.mockResolvedValue(null);
 
     await expect(
       service.moderateEvent(admin, 'e1', { kind: 'HIDE', reason: REASON }, NOW),
@@ -194,9 +208,9 @@ describe('EventsService – moderation', () => {
 
     const hiddenSetup = (): ReturnType<typeof setup> => {
       const context = setup();
-      context.repository.getShowableEventById.mockResolvedValue(null);
+      context.details.getShowableEventById.mockResolvedValue(null);
       context.repository.getEventFacts.mockResolvedValue(facts);
-      context.repository.getHiddenEventDetail.mockResolvedValue(hiddenDetail);
+      context.details.getHiddenEventDetail.mockResolvedValue(hiddenDetail);
       return context;
     };
 
@@ -212,7 +226,7 @@ describe('EventsService – moderation', () => {
     );
 
     it('does not exist for anyone else, nor for a visitor', async () => {
-      const { repository, service } = hiddenSetup();
+      const { details, service } = hiddenSetup();
 
       await expect(
         service.getEventDetail('e1', { id: 'participant' } as Identity),
@@ -220,7 +234,7 @@ describe('EventsService – moderation', () => {
       await expect(service.getEventDetail('e1')).rejects.toBeInstanceOf(
         NotFoundException,
       );
-      expect(repository.getHiddenEventDetail).not.toHaveBeenCalled();
+      expect(details.getHiddenEventDetail).not.toHaveBeenCalled();
     });
   });
 });

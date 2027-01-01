@@ -5,6 +5,10 @@ import {
   EventFacts,
   EventSeatFacts,
 } from '@/modules/event/domain/event';
+import { EventAdministrationRepository } from '@/modules/event/repositories/event-administration.repository';
+import { EventDetailRepository } from '@/modules/event/repositories/event-detail.repository';
+import { EventLandingRepository } from '@/modules/event/repositories/event-landing.repository';
+import { EventListRepository } from '@/modules/event/repositories/event-list.repository';
 import { EventRepository } from '@/modules/event/repositories/event.repository';
 import { FreeSpotNoticeRepository } from '@/modules/event/repositories/free-spot-notice.repository';
 import { EventsService } from '@/modules/event/services/events.service';
@@ -59,13 +63,23 @@ describe('blocks between two people', () => {
   describe('events', () => {
     const setup = (): {
       repository: MockProxy<EventRepository>;
+      details: MockProxy<EventDetailRepository>;
+      lists: MockProxy<EventListRepository>;
       service: EventsService;
     } => {
       const repository = mock<EventRepository>();
+      const details = mock<EventDetailRepository>();
+      const lists = mock<EventListRepository>();
       return {
         repository,
+        details,
+        lists,
         service: new EventsService(
           repository,
+          mock<EventAdministrationRepository>(),
+          mock<EventLandingRepository>(),
+          lists,
+          details,
           mock<ActivitiesService>(),
           mock<CancellationReasonsService>(),
           mock<NotificationsService>(),
@@ -91,8 +105,8 @@ describe('blocks between two people', () => {
     ])(
       'gives no detail of an event the blocked person %s',
       async (_case, organizerIds) => {
-        const { repository, service } = setup();
-        repository.getShowableEventById.mockResolvedValue({
+        const { repository, details, service } = setup();
+        details.getShowableEventById.mockResolvedValue({
           id: 'e1',
           visibility: 'PUBLIC',
         } as EventDetail);
@@ -107,8 +121,8 @@ describe('blocks between two people', () => {
     );
 
     it('lets the viewer neither ask to join nor hold a seat there', async () => {
-      const { repository, service } = setup();
-      repository.getShowableEventSeatFacts.mockResolvedValue({
+      const { details, service } = setup();
+      details.getShowableEventSeatFacts.mockResolvedValue({
         ...facts(['blocked']),
         hasSeat: false,
       } as EventSeatFacts);
@@ -119,8 +133,8 @@ describe('blocks between two people', () => {
     });
 
     it('leaves the events of the blocked person out of the list', async () => {
-      const { repository, service } = setup();
-      repository.getUpcomingPublicEvents.mockResolvedValue({
+      const { lists, service } = setup();
+      lists.getUpcomingPublicEvents.mockResolvedValue({
         items: [],
         total: 0,
       });
@@ -132,7 +146,7 @@ describe('blocks between two people', () => {
         viewer,
       );
 
-      expect(repository.getUpcomingPublicEvents).toHaveBeenCalledWith(
+      expect(lists.getUpcomingPublicEvents).toHaveBeenCalledWith(
         expect.any(Date),
         { limit: 20, offset: 0 },
         { activityIds: [], hiddenOrganizerIds: ['blocked'] },

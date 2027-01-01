@@ -6,6 +6,7 @@
 import 'dotenv/config';
 import { PrismaService } from '@/core/prisma/prisma.service';
 import { EventStatus, Prisma, VenueType } from '@/generated/prisma/client';
+import { EventListRepository } from './repositories/event-list.repository';
 import { EventRepository } from './repositories/event.repository';
 
 // ADR-0022: hidden means since when and why (CHECK event_hidden_all_or_nothing).
@@ -40,9 +41,10 @@ describeDb('similar events', () => {
   const withEvents = async (
     overrides: EventOverride[],
     check: (
-      repository: EventRepository,
+      repository: EventListRepository,
       ids: string[],
       activityIds: string[],
+      events: EventRepository,
     ) => Promise<void>,
   ): Promise<void> => {
     try {
@@ -104,9 +106,10 @@ describeDb('similar events', () => {
           ids.push(event.id);
         }
         await check(
-          new EventRepository(tx as unknown as PrismaService),
+          new EventListRepository(tx as unknown as PrismaService),
           ids,
           activityIds,
+          new EventRepository(tx as unknown as PrismaService),
         );
         throw new Rollback();
       });
@@ -116,7 +119,7 @@ describeDb('similar events', () => {
   };
 
   const similar = (
-    repository: EventRepository,
+    repository: EventListRepository,
     id: string,
     hiddenOrganizerIds: string[] = [],
   ): Promise<string[]> =>
@@ -206,8 +209,8 @@ describeDb('similar events', () => {
   it('leaves out events of organizers blocked from the viewer', async () => {
     await withEvents(
       [{ ...at(10) }, { ...at(11) }],
-      async (repository, ids) => {
-        const organizer = (await repository.getEventFacts(ids[1]))
+      async (repository, ids, _activityIds, events) => {
+        const organizer = (await events.getEventFacts(ids[1]))
           ?.organizerIds[0] as string;
         expect(await similar(repository, ids[0], [organizer])).toEqual([]);
       },

@@ -12,7 +12,8 @@ import {
   VenueType,
 } from '@/generated/prisma/client';
 import { LandingEventSelection } from './domain/event';
-import { EventRepository } from './repositories/event.repository';
+import { EventLandingRepository } from './repositories/event-landing.repository';
+import { EventListRepository } from './repositories/event-list.repository';
 
 const describeDb = process.env.DB_TESTS ? describe : describe.skip;
 
@@ -23,7 +24,8 @@ const NOW = new Date('2039-06-01T10:00:00Z');
 const HOUR = 3600 * 1000;
 
 type Fixture = {
-  repository: EventRepository;
+  landing: EventLandingRepository;
+  repository: EventListRepository;
   tx: Prisma.TransactionClient;
   organizer: string;
   viewer: string;
@@ -130,7 +132,8 @@ describeDb('landing rows', () => {
           });
         };
         await check({
-          repository: new EventRepository(tx as unknown as PrismaService),
+          landing: new EventLandingRepository(tx as unknown as PrismaService),
+          repository: new EventListRepository(tx as unknown as PrismaService),
           tx,
           organizer,
           viewer,
@@ -146,11 +149,11 @@ describeDb('landing rows', () => {
   };
 
   const row = (
-    repository: EventRepository,
+    landing: EventLandingRepository,
     selection: Partial<LandingEventSelection>,
     viewerId?: string,
   ): Promise<string[]> =>
-    repository.getLandingEventIds(
+    landing.getLandingEventIds(
       NOW,
       { order: 'soonest', limit: 20, ...selection },
       [],
@@ -158,7 +161,7 @@ describeDb('landing rows', () => {
     );
 
   it('shows only events not started, with a free seat, not organized by the viewer', async () => {
-    await withFixture(async ({ repository, event, seat, viewer, friend }) => {
+    await withFixture(async ({ landing, event, seat, viewer, friend }) => {
       const open = await event();
       const full = await event({ minParticipants: 1, maxParticipants: 1 });
       await seat(full, friend);
@@ -169,7 +172,7 @@ describeDb('landing rows', () => {
       const own = await event({ organizerId: viewer });
       const draft = await event({ status: EventStatus.DRAFT });
 
-      const ids = await row(repository, {}, viewer);
+      const ids = await row(landing, {}, viewer);
 
       expect(ids).toContain(open);
       for (const id of [full, started, own, draft]) {
@@ -205,16 +208,16 @@ describeDb('landing rows', () => {
   });
 
   it('matches the city ignoring case and spaces', async () => {
-    await withFixture(async ({ repository, event }) => {
+    await withFixture(async ({ landing, event }) => {
       const brno = await event({ locationCity: ' BRNO ' });
       await event({ locationCity: 'Praha' });
 
-      expect(await row(repository, { city: 'brno' })).toEqual([brno]);
+      expect(await row(landing, { city: 'brno' })).toEqual([brno]);
     });
   });
 
   it('counts the events of each day in Prague and names the first few', async () => {
-    await withFixture(async ({ repository, event, seat, viewer, friend }) => {
+    await withFixture(async ({ landing, event, seat, viewer, friend }) => {
       const at = (iso: string): { startAt: Date; endAt: Date } => ({
         startAt: new Date(iso),
         endAt: new Date(new Date(iso).getTime() + HOUR),
@@ -233,7 +236,7 @@ describeDb('landing rows', () => {
       const pastMidnight = await event(at('2039-06-02T23:30:00Z'));
       await event(at('2039-06-04T12:00:00Z'));
 
-      const days = await repository.getLandingDays(
+      const days = await landing.getLandingDays(
         NOW,
         ['2039-06-01', '2039-06-02', '2039-06-03'],
         2,
@@ -250,24 +253,24 @@ describeDb('landing rows', () => {
   });
 
   it('puts the fuller event first on "Top akce"', async () => {
-    await withFixture(async ({ repository, event, seat, viewer, friend }) => {
+    await withFixture(async ({ landing, event, seat, viewer, friend }) => {
       const empty = await event({ maxParticipants: 10 });
       const half = await event({ maxParticipants: 4 });
       await seat(half, viewer);
       await seat(half, friend);
 
-      expect(await row(repository, { order: 'top' })).toEqual([half, empty]);
+      expect(await row(landing, { order: 'top' })).toEqual([half, empty]);
     });
   });
 
   it('lists the cities with events, most first, spelled as most spell them', async () => {
-    await withFixture(async ({ repository, event }) => {
+    await withFixture(async ({ landing, event }) => {
       await event({ locationCity: 'Brno' });
       await event({ locationCity: 'brno' });
       await event({ locationCity: 'Brno' });
       await event({ locationCity: 'Ostrava' });
 
-      expect(await repository.getLandingCities(NOW, [], 10)).toEqual([
+      expect(await landing.getLandingCities(NOW, [], 10)).toEqual([
         { city: 'Brno', eventCount: 3 },
         { city: 'Ostrava', eventCount: 1 },
       ]);
