@@ -795,6 +795,7 @@
       "IMAGE_FORMAT": "Fotku se nepodařilo načíst. Zkus jinou.",
       "IMAGE_TOO_LARGE": "Fotka je příliš velká.",
       "INTERNAL_SERVER_ERROR": "Na serveru se něco pokazilo. Zkus to prosím později.",
+      "INVALID_UNSUBSCRIBE_LINK": "Odkaz na odhlášení není platný. Pozvánky vypneš i v Nastavení.",
       "INVITATION_SENT_MEANWHILE": "Mezitím odešla jiná pozvánka. Zkus to znovu.",
       "IS_SUBSTITUTE": "Na akci už jsi náhradník.",
       "LEVEL_NOT_AVAILABLE": "Tahle úroveň už není v nabídce. Vyber jinou.",
@@ -3235,6 +3236,18 @@
         "title": "Přečtené"
       }
     },
+    "settings": {
+      "EVENT_PROMOTED": {
+        "hint": "Placené pozvánky na akce z vašeho okolí, e-mailem i v notifikacích. Když je vypnete, přestanou chodit úplně.",
+        "label": "Pozvánky na propagované akce"
+      },
+      "description": "Co vám smíme posílat. Změna se uloží hned.",
+      "loadError": "Nastavení notifikací se nepodařilo načíst.",
+      "loading": "Načítáme nastavení notifikací",
+      "retry": "Zkusit znovu",
+      "saveFailed": "Změnu se nepodařilo uložit. Zkuste to prosím znovu.",
+      "title": "Notifikace"
+    },
     "showAll": "Zobrazit vše",
     "someone": "Někdo",
     "startsWhen": "{{day}} v {{time}}",
@@ -3316,7 +3329,25 @@
       "other": "Novinka k {{title}}"
     },
     "title": "Notifikace",
-    "unread": "Nepřečtená:"
+    "unread": "Nepřečtená:",
+    "unsubscribe": {
+      "ask": {
+        "description": "Přestanou ti chodit placené pozvánky na akce z okolí, e-mailem i v notifikacích. Ostatní notifikace se nezmění.",
+        "title": "Nechceš pozvánky na propagované akce?"
+      },
+      "confirm": "Odhlásit odběr",
+      "done": {
+        "badge": "Odhlášeno",
+        "description": "Pozvánky na propagované akce ti už nepřijdou. Kdykoli je zase zapneš v Nastavení.",
+        "title": "Hotovo, máš klid"
+      },
+      "invalid": {
+        "badge": "Odkaz nefunguje",
+        "description": "Odkaz je poškozený nebo neúplný, nic se nezměnilo. Pozvánky vypneš i v Nastavení po přihlášení.",
+        "title": "Tímhle odkazem se odhlásit nejde"
+      },
+      "settings": "Otevřít Nastavení"
+    }
   },
   "onboarding": {
     "activities": {

@@ -9,6 +9,7 @@ import { AccountDataSection } from "@/features/auth/components/AccountDataSectio
 import { AppSettingsForm } from "@/features/auth/components/AppSettingsForm"
 import { DeleteAccountSection } from "@/features/auth/components/DeleteAccountSection"
 import { LegalLinksSection } from "@/features/legal/components/LegalLinksSection"
+import { NotificationSettingsSection } from "@/features/notification/components/NotificationSettingsSection"
 import { PremiumSettingsLink } from "@/features/premium/components/membership/PremiumSettingsLink"
 import { BlockedUsersSection } from "@/features/user-block/components/BlockedUsersSection"
 
@@ -16,7 +17,8 @@ export const Route = createFileRoute("/_ProtectedPages/profile/settings")({
   component: SettingsPage,
 })
 
-// Language and theme, out of the header. The way to premium.
+// Language and theme, out of the header. Which notifications I want.
+// The way to premium.
 // The people I blocked. The legal documents. My data to download, and
 // deleting the account, last.
 function SettingsPage() {
@@ -35,6 +37,7 @@ function SettingsPage() {
           <p className="typo-body text-muted-foreground">{t("settings.description")}</p>
         </div>
         <AppSettingsForm />
+        <NotificationSettingsSection />
         <PremiumSettingsLink />
         <BlockedUsersSection />
         <LegalLinksSection />

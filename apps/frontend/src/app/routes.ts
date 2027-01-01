@@ -18,6 +18,8 @@ export const ROUTES = {
   // ADR-0044: Najdi parťáka.
   partners: "/partners",
   notifications: "/notifications",
+  // ADR-0059: where the link of a promotion e-mail leads; public.
+  unsubscribe: "/unsubscribe",
   // ADR-0049: private messages; the page of one conversation is /messages/$friendId.
   messages: "/messages",
   profile: "/profile",

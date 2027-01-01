@@ -790,6 +790,7 @@
       "IMAGE_FORMAT": "The photo could not be read. Please try another one.",
       "IMAGE_TOO_LARGE": "The photo is too large.",
       "INTERNAL_SERVER_ERROR": "Something went wrong on the server. Please try again later.",
+      "INVALID_UNSUBSCRIBE_LINK": "The unsubscribe link is not valid. You can also turn the invitations off in Settings.",
       "INVITATION_SENT_MEANWHILE": "Another invitation was sent meanwhile. Please try again.",
       "IS_SUBSTITUTE": "You are already a substitute for this event.",
       "LEVEL_NOT_AVAILABLE": "This level is no longer offered. Please choose another one.",
@@ -3184,6 +3185,18 @@
         "title": "Read"
       }
     },
+    "settings": {
+      "EVENT_PROMOTED": {
+        "hint": "Paid invitations to events near you, by e-mail and in notifications. Once off, they stop completely.",
+        "label": "Invitations to promoted events"
+      },
+      "description": "What we may send you. A change is saved right away.",
+      "loadError": "The notification settings could not be loaded.",
+      "loading": "Loading notification settings",
+      "retry": "Try again",
+      "saveFailed": "The change could not be saved. Please try again.",
+      "title": "Notifications"
+    },
     "showAll": "Show all",
     "someone": "Someone",
     "startsWhen": "{{day}} at {{time}}",
@@ -3264,7 +3277,25 @@
       "other": "News about {{title}}"
     },
     "title": "Notifications",
-    "unread": "Unread:"
+    "unread": "Unread:",
+    "unsubscribe": {
+      "ask": {
+        "description": "You will stop getting paid invitations to events near you, by e-mail and in notifications. Other notifications stay as they are.",
+        "title": "No more invitations to promoted events?"
+      },
+      "confirm": "Unsubscribe",
+      "done": {
+        "badge": "Unsubscribed",
+        "description": "You will get no more invitations to promoted events. You can turn them back on in Settings at any time.",
+        "title": "Done, you are unsubscribed"
+      },
+      "invalid": {
+        "badge": "Link does not work",
+        "description": "The link is damaged or incomplete, and nothing has changed. You can also turn the invitations off in Settings once you sign in.",
+        "title": "This link cannot unsubscribe you"
+      },
+      "settings": "Open Settings"
+    }
   },
   "onboarding": {
     "activities": {

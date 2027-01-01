@@ -19,4 +19,6 @@ export const notificationKeys = {
   list: (filter: NotificationListFilter = {}) => [...notificationKeys.lists(), filter] as const,
   // The number on the bell.
   unreadCount: () => [...notificationKeys.all(), "unread-count"] as const,
+  // Outside the root: reading a notification changes no setting.
+  settings: () => ["notification-settings"] as const,
 }
