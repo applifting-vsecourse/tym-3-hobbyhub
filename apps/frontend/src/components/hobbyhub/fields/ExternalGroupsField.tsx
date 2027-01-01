@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { EXTERNAL_GROUP_LIMITS, type ExternalGroup } from "@/lib/externalGroups"
+import { cn } from "@/lib/utils"
 
 /**
  * The people outside the app as the form holds them: how many men, how many
@@ -119,6 +120,8 @@ export const externalGroupsInputOf = (composition: ExternalCompositionValues): E
 type ExternalGroupsFieldProps = {
   /** The seats outside the app the composition describes. */
   readonly seats: number
+  /** From `md` up each count is a row, as the counts around it. */
+  readonly isInRows?: boolean
 }
 
 /**
@@ -127,7 +130,7 @@ type ExternalGroupsFieldProps = {
  * Optional, and may describe only some of the seats: the rest shows as
  * unknown in the composition.
  */
-export function ExternalGroupsField({ seats }: ExternalGroupsFieldProps) {
+export function ExternalGroupsField({ seats, isInRows = false }: ExternalGroupsFieldProps) {
   const { t } = useTranslation()
   const headingId = useId()
   const { control } = useFormContext<ExternalGroupsFormValues>()
@@ -151,6 +154,7 @@ export function ExternalGroupsField({ seats }: ExternalGroupsFieldProps) {
             onValueChange={field.onChange}
             min={0}
             max={Math.max(seats - other, field.value)}
+            isRow={isInRows}
           />
         </FormItem>
       )}
@@ -160,7 +164,7 @@ export function ExternalGroupsField({ seats }: ExternalGroupsFieldProps) {
   return (
     <section
       aria-labelledby={headingId}
-      className="flex flex-col gap-4"
+      className={cn("flex flex-col gap-4", isInRows && "md:gap-0")}
     >
       <div className="flex flex-col gap-1">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
@@ -180,7 +184,12 @@ export function ExternalGroupsField({ seats }: ExternalGroupsFieldProps) {
         <p className="typo-small text-muted-foreground">{t("events.externalGroups.hint")}</p>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div
+        className={cn(
+          "grid grid-cols-2 gap-3",
+          isInRows && "md:grid-cols-1 md:gap-0 md:divide-y md:divide-border md:*:py-3",
+        )}
+      >
         {counter("men", composition.women)}
         {counter("women", composition.men)}
       </div>
@@ -189,7 +198,12 @@ export function ExternalGroupsField({ seats }: ExternalGroupsFieldProps) {
         control={control}
         name="externalGroups.age"
         render={({ field }) => (
-          <FormItem>
+          <FormItem
+            className={cn(
+              isInRows &&
+                "md:grid-cols-[1fr_auto] md:items-center md:border-t md:border-border md:pt-3",
+            )}
+          >
             <FormLabel>{t("events.externalGroups.age")}</FormLabel>
             <div className="flex items-center gap-2">
               <FormControl>
@@ -211,7 +225,7 @@ export function ExternalGroupsField({ seats }: ExternalGroupsFieldProps) {
                 max: EXTERNAL_GROUP_LIMITS.ageMax,
               })}
             </FormDescription>
-            <FormMessage />
+            <FormMessage className="md:col-span-full" />
           </FormItem>
         )}
       />

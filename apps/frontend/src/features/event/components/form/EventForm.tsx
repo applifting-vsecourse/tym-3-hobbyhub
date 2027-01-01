@@ -9,9 +9,11 @@ import { DESKTOP_QUERY, useMediaQuery } from "@/hooks/useMediaQuery"
 import { useRevalidateOnLanguageChange } from "@/hooks/useRevalidateOnLanguageChange"
 
 import type { Event, EventFormInput } from "@/features/event/api/eventSchemas"
-import { EventFormDesktop } from "@/features/event/components/form/EventForm/EventFormDesktop"
+import { EventFormSections } from "@/features/event/components/form/EventForm/EventFormSections"
+import { EventFormSteps } from "@/features/event/components/form/EventForm/EventFormSteps"
 import { EventFormWizard } from "@/features/event/components/form/EventForm/EventFormWizard"
 import { useEventFormSteps } from "@/features/event/components/form/EventForm/useEventFormSteps"
+import { useOpenSections } from "@/features/event/components/form/EventForm/useOpenSections"
 import {
   useRestoredDraft,
   type RestoredDraft,
@@ -46,7 +48,7 @@ type EventFormProps = {
   readonly repeated?: Event
   /** Round back button of the first phone step (a link to the previous page). */
   readonly backLink?: ReactNode
-  /** "Zrušit" of the desktop sidebar (a link to the previous page). */
+  /** "Zrušit" on a computer (a link to the previous page). */
   readonly cancelAction?: ReactNode
   /** Overridable for tests. */
   readonly now?: () => Date
@@ -105,7 +107,17 @@ export function EventForm({
   const title = t(isEditing ? "events.form.editTitle" : "events.form.title")
   const submitLabel = t(isEditing ? "events.form.save" : "events.form.publish")
   useRevalidateOnLanguageChange(form)
-  const steps = useEventFormSteps({ form, isDesktop, initialStep: restoredDraft?.step })
+  const steps = useEventFormSteps({
+    form,
+    isDesktop,
+    isOnline,
+    // Back from paying, on the step the organizer left from. A repeated event
+    // is filled in but for its day, so it opens there.
+    initialStep: restoredDraft?.step ?? (repeated ? "when" : undefined),
+  })
+  const sections = useOpenSections()
+  // Who edits mostly changes one thing: on a computer the event stays on one page.
+  const isInSections = isDesktop && isEditing
   useRestoredDraft(form, restoredDraft)
 
   const fieldProps = {
@@ -125,35 +137,36 @@ export function EventForm({
     </Alert>
   ) : null
 
+  const layoutProps = { title, error, fieldProps, isSubmitting, submitLabel }
+
   return (
     <AppForm
       form={form}
       onSubmit={async (values) => onSubmit(toInput(await withPosition(values, i18n.language)))}
-      onInvalid={steps.showFirstBrokenStep}
-      // Enter on a phone step moves on; only the last step publishes.
+      onInvalid={isInSections ? sections.showBrokenSections : steps.showFirstBrokenStep}
+      // Enter on a step moves on; only the last step publishes.
       onBeforeSubmit={() => {
-        if (isDesktop || steps.isLastStep) return false
+        if (isInSections || steps.isLastStep) return false
         void steps.goNext()
         return true
       }}
     >
-      {isDesktop ? (
-        <EventFormDesktop
-          title={title}
-          error={error}
-          fieldProps={fieldProps}
-          isSubmitting={isSubmitting}
-          submitLabel={submitLabel}
+      {isInSections ? (
+        <EventFormSections
+          {...layoutProps}
+          sections={sections}
+          cancelAction={cancelAction}
+        />
+      ) : isDesktop ? (
+        <EventFormSteps
+          {...layoutProps}
+          steps={steps}
           cancelAction={cancelAction}
         />
       ) : (
         <EventFormWizard
+          {...layoutProps}
           steps={steps}
-          title={title}
-          error={error}
-          fieldProps={fieldProps}
-          isSubmitting={isSubmitting}
-          submitLabel={submitLabel}
           backLink={backLink}
         />
       )}

@@ -25,8 +25,8 @@ type EventPreviewProps = {
 }
 
 /**
- * "Takto uvidí akci ostatní" — the card of the form's last step and desktop
- * sidebar, drawn from the values typed so far.
+ * "Takto uvidí akci ostatní" — the card beside the form, on a phone on
+ * its last step, drawn from the values typed so far.
  */
 export function EventPreview({
   activityIcon,
