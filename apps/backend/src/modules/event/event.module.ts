@@ -22,6 +22,7 @@ import { GroupEventsController } from './controllers/group-events.controller';
 import { ToppingsController } from './controllers/toppings.controller';
 import { EventReminderRepository } from './repositories/event-reminder.repository';
 import { EventStatisticsRepository } from './repositories/event-statistics.repository';
+import { EventToppingRepository } from './repositories/event-topping.repository';
 import { EventRepository } from './repositories/event.repository';
 import { FreeSpotNoticeRepository } from './repositories/free-spot-notice.repository';
 import { EventRemindersService } from './services/event-reminders.service';
@@ -77,6 +78,7 @@ import { FriendEventsService } from './services/friend-events.service';
     FriendEventsService,
     // ADR-0037: topping an event.
     EventToppingsService,
+    EventToppingRepository,
   ],
   exports: [EventsService, FriendEventsService],
 })

@@ -6,6 +6,7 @@ import 'dotenv/config';
 import { PrismaService } from '@/core/prisma/prisma.service';
 import { EventStatus, Prisma, VenueType } from '@/generated/prisma/client';
 import { TOPPINGS_PER_MONTH } from './domain/event-topping';
+import { EventToppingRepository } from './repositories/event-topping.repository';
 import { EventRepository } from './repositories/event.repository';
 
 const describeDb = process.env.DB_TESTS ? describe : describe.skip;
@@ -13,6 +14,7 @@ const describeDb = process.env.DB_TESTS ? describe : describe.skip;
 describeDb('topping an event in the database', () => {
   const prisma = new PrismaService();
   const repository = new EventRepository(prisma);
+  const toppings = new EventToppingRepository(prisma);
   const now = new Date('2029-12-31T00:00:00Z');
   const month = {
     start: new Date('2029-12-20T00:00:00Z'),
@@ -142,8 +144,8 @@ describeDb('topping an event in the database', () => {
     scene: Scene,
     eventId: string,
     at = now,
-  ): ReturnType<EventRepository['topEvent']> =>
-    repository.topEvent(eventId, scene.userId, month, at);
+  ): ReturnType<EventToppingRepository['topEvent']> =>
+    toppings.topEvent(eventId, scene.userId, month, at);
 
   describe('the order of the lists', () => {
     it('puts topped events first in the list, each part soonest first', async () => {
@@ -287,11 +289,11 @@ describeDb('topping an event in the database', () => {
         ok: false,
         violation: 'ALREADY_TOPPED',
       });
-      await expect(repository.countToppings(scene.userId, month)).resolves.toBe(
+      await expect(toppings.countToppings(scene.userId, month)).resolves.toBe(
         1,
       );
       await expect(
-        repository.getToppedEvents(scene.userId, now),
+        toppings.getToppedEvents(scene.userId, now),
       ).resolves.toMatchObject([{ id: eventId, isTopped: true }]);
     });
 
@@ -326,7 +328,7 @@ describeDb('topping an event in the database', () => {
         },
       });
 
-      await expect(repository.countToppings(scene.userId, month)).resolves.toBe(
+      await expect(toppings.countToppings(scene.userId, month)).resolves.toBe(
         0,
       );
     });
@@ -364,7 +366,7 @@ describeDb('topping an event in the database', () => {
   describe('paying for a topping', () => {
     const aPayment = async (scene: Scene, eventId: string): Promise<string> =>
       (
-        await repository.createToppingPayment({
+        await toppings.createToppingPayment({
           userId: scene.userId,
           eventId,
           amount: 2900,
@@ -379,8 +381,8 @@ describeDb('topping an event in the database', () => {
         outcome: 'SUCCEEDED' | 'FAILED' | 'CANCELLED';
         gatewayPaymentId: string | null;
       } = paid,
-    ): ReturnType<EventRepository['decideToppingPayment']> =>
-      repository.decideToppingPayment({
+    ): ReturnType<EventToppingRepository['decideToppingPayment']> =>
+      toppings.decideToppingPayment({
         paymentId,
         userId: scene.userId,
         decision: { ...decision, cardLast4: '4242' },
@@ -408,10 +410,10 @@ describeDb('topping an event in the database', () => {
       expect(
         await prisma.eventTopping.findUnique({ where: { eventId } }),
       ).toMatchObject({ userId: scene.userId, paymentId });
-      await expect(repository.countToppings(scene.userId, month)).resolves.toBe(
+      await expect(toppings.countToppings(scene.userId, month)).resolves.toBe(
         0,
       );
-      const [topped] = await repository.getToppedEvents(scene.userId, now);
+      const [topped] = await toppings.getToppedEvents(scene.userId, now);
       expect(topped).toMatchObject({ id: eventId, isPaidTopping: true });
     });
 
@@ -464,7 +466,7 @@ describeDb('topping an event in the database', () => {
       });
 
       await expect(decide(scene, paymentId)).resolves.toBe('REFUND_DUE');
-      expect(await repository.isTopped(eventId)).toBe(false);
+      expect(await toppings.isTopped(eventId)).toBe(false);
     });
 
     it('only records a declined payment, and tops nothing', async () => {
@@ -476,7 +478,7 @@ describeDb('topping an event in the database', () => {
         decide(scene, paymentId, { outcome: 'FAILED', gatewayPaymentId: null }),
       ).resolves.toBe('NOT_PAID');
       expect(await statusOf(paymentId)).toBe('FAILED');
-      expect(await repository.isTopped(eventId)).toBe(false);
+      expect(await toppings.isTopped(eventId)).toBe(false);
     });
 
     it('two payments for one event top it once and refund the other', async () => {
@@ -550,11 +552,11 @@ describeDb('topping an event in the database', () => {
       });
 
       await expect(
-        repository.getToppedEvents(scene.userId, now),
+        toppings.getToppedEvents(scene.userId, now),
       ).resolves.toEqual([]);
       const detail = await repository.getAdministrationDetail(eventId, now);
       expect(detail?.topping?.isActive).toBe(false);
-      await expect(repository.countToppings(scene.userId, month)).resolves.toBe(
+      await expect(toppings.countToppings(scene.userId, month)).resolves.toBe(
         1,
       );
     });
