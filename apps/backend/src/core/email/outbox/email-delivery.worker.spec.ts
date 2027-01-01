@@ -17,6 +17,8 @@ const aDueEmail = (overrides: Partial<DueEmail> = {}): DueEmail => ({
   html: '<p>x</p>',
   attempts: 0,
   validUntil: null,
+  notificationType: null,
+  disabledTypes: [],
   ...overrides,
 });
 
@@ -50,6 +52,8 @@ describe('EmailDeliveryWorker', () => {
       emailCriticalReservePercent: 20,
       emailRecipientHourlyLimit: 10,
       emailPollIntervalMs: 5000,
+      backendUrl: 'https://api.test',
+      betterAuthSecret: 'secret',
     } as Config;
     return {
       repository,
@@ -72,6 +76,30 @@ describe('EmailDeliveryWorker', () => {
     expect(repository.markSent).toHaveBeenCalledWith('fine', 1, 'msg-1', now);
   });
 
+  // Switched off while it was being sent; the send failed and queued it again.
+  it('skips an e-mail of a type its recipient has switched off meanwhile', async () => {
+    const { repository, emailService, worker } = setup([
+      aDueEmail({
+        id: 'off',
+        attempts: 1,
+        notificationType: 'EVENT_PROMOTED',
+        disabledTypes: ['EVENT_PROMOTED'],
+      }),
+      aDueEmail({
+        id: 'other',
+        notificationType: 'EVENT_REMINDER',
+        disabledTypes: ['EVENT_PROMOTED'],
+      }),
+      aDueEmail({ id: 'reset', disabledTypes: ['EVENT_PROMOTED'] }),
+    ]);
+
+    await worker.tick(now);
+
+    expect(repository.markSkipped).toHaveBeenCalledTimes(1);
+    expect(repository.markSkipped).toHaveBeenCalledWith('off', 'WITHDRAWN');
+    expect(emailService.sendEmail).toHaveBeenCalledTimes(2);
+  });
+
   it('sends what is due and records the provider’s id', async () => {
     const { repository, emailService, worker } = setup([aDueEmail()]);
 
@@ -81,8 +109,30 @@ describe('EmailDeliveryWorker', () => {
       'jana@example.com',
       'Předmět',
       '<p>x</p>',
+      undefined,
     );
     expect(repository.markSent).toHaveBeenCalledWith('d1', 1, 'msg-1', now);
+  });
+
+  // RFC 8058: the mail client's own button.
+  it('lets the mail client unsubscribe from a type that has a switch', async () => {
+    const { emailService, worker } = setup([
+      aDueEmail({ notificationType: 'EVENT_PROMOTED' }),
+      aDueEmail({ notificationType: 'EVENT_CANCELLED' }),
+    ]);
+
+    await worker.tick(now);
+
+    const [promoted, cancelled] = emailService.sendEmail.mock.calls.map(
+      ([, , , headers]) => headers,
+    );
+    expect(promoted).toEqual({
+      'List-Unsubscribe': expect.stringMatching(
+        /^<https:\/\/api\.test\/api\/notifications\/unsubscribe\?token=.+>$/,
+      ) as string,
+      'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+    });
+    expect(cancelled).toBeUndefined();
   });
 
   it('does not send an e-mail something else took first', async () => {
