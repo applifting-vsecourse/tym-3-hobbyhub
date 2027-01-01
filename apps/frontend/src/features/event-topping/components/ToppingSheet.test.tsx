@@ -7,9 +7,9 @@ import { goTo } from "@/lib/redirect"
 import { apiErrorBody } from "@/test/apiError"
 import { renderWithRouter } from "@/test/renderWithRouter"
 
-import { TopEventAction } from "@/features/event-topping/components/TopEventAction"
+import { ToppingSheet } from "@/features/event-topping/components/ToppingSheet"
 
-// ADR-0037: "Topovat akci" on the detail of the main organizer's event;
+// ADR-0037: confirming "Topovat akci" on the main organizer's event;
 // ADR-0038: one more for 29 Kč once the month's are spent.
 
 vi.mock("@/lib/redirect", () => ({ goTo: vi.fn() }))
@@ -46,49 +46,62 @@ const server = (routes: Routes) => {
   return sent
 }
 
-const renderAction = (props: Partial<Parameters<typeof TopEventAction>[0]> = {}) =>
-  renderWithRouter(
+const openSheet = async (props: Partial<Parameters<typeof ToppingSheet>[0]> = {}) => {
+  await renderWithRouter(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
     >
-      <TopEventAction
+      <ToppingSheet
+        isOpen
+        onOpenChange={vi.fn()}
+        onBack={vi.fn()}
         event={{ id: "e1", startAt: new Date(2030, 0, 20, 18, 0), isTopped: false }}
         userId="u1"
         {...props}
       />
     </QueryClientProvider>,
   )
-
-const openSheet = async (label = "Topovat akci (funkce Premium)") => {
-  await userEvent.setup().click(screen.getByRole("button", { name: label }))
   return screen.findByRole("dialog", { name: "Topování akce" })
 }
 
-describe("TopEventAction", () => {
-  it("says until when it goes first and what is left, then tops the event", async () => {
+describe("ToppingSheet", () => {
+  it("says until when it is among the first and what is left, then tops the event", async () => {
     const sent = server({
       "GET event-toppings/mine": () =>
         json(200, { allowance: allowance(1), events: [], price: PRICE }),
       "POST events/e1/topping": () => json(201, allowance(2)),
     })
-    await renderAction()
+    const onOpenChange = vi.fn()
 
-    const sheet = await openSheet()
+    const sheet = await openSheet({ onOpenChange })
     expect(await within(sheet).findByText("do 20. 1.")).toBeInTheDocument()
+    expect(within(sheet).getByText("bude akce v seznamech mezi prvními")).toBeInTheDocument()
     expect(within(sheet).getByText(/vám zbývají 2 topování z 3/)).toBeInTheDocument()
 
     await userEvent.setup().click(within(sheet).getByRole("button", { name: "Topovat akci" }))
 
     await waitFor(() => expect(sent).toContain("POST events/e1/topping"))
-    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
+  })
+
+  it("lets the person go back to the choice without topping", async () => {
+    const sent = server({
+      "GET event-toppings/mine": () =>
+        json(200, { allowance: allowance(1), events: [], price: PRICE }),
+    })
+    const onBack = vi.fn()
+
+    const sheet = await openSheet({ onBack })
+    await userEvent.setup().click(within(sheet).getByRole("button", { name: "Zpět" }))
+
+    expect(onBack).toHaveBeenCalledOnce()
+    expect(sent).not.toContain("POST events/e1/topping")
   })
 
   it("leads to Premium without it, looking the same", async () => {
     const sent = server({
       "GET event-toppings/mine": () => json(200, { allowance: null, events: [], price: PRICE }),
     })
-    await renderAction()
-
     const sheet = await openSheet()
 
     expect(await within(sheet).findByRole("link", { name: "Zobrazit Premium" })).toHaveAttribute(
@@ -106,8 +119,6 @@ describe("TopEventAction", () => {
       "POST events/e1/topping/checkout": () =>
         json(201, { redirectUrl: "https://gateway.test/cs1" }),
     })
-    await renderAction()
-
     const sheet = await openSheet()
     expect(
       await within(sheet).findByText(/Tuto akci můžete topovat hned za 29\sKč/),
@@ -129,8 +140,6 @@ describe("TopEventAction", () => {
         json(200, { allowance: allowance(3), events: [], price: PRICE }),
       "POST events/e1/topping/checkout": () => json(400, apiErrorBody(["INCLUDED_TOPPING_LEFT"])),
     })
-    await renderAction()
-
     const sheet = await openSheet()
     await userEvent
       .setup()
@@ -148,8 +157,6 @@ describe("TopEventAction", () => {
         json(200, { allowance: allowance(0), events: [], price: PRICE }),
       "POST events/e1/topping": () => json(400, apiErrorBody(["EVENT_NOT_TOPPABLE"])),
     })
-    await renderAction()
-
     const sheet = await openSheet()
     await within(sheet).findByText(/vám zbývají 3 topování z 3/)
     await userEvent.setup().click(within(sheet).getByRole("button", { name: "Topovat akci" }))
@@ -164,36 +171,12 @@ describe("TopEventAction", () => {
       "GET event-toppings/mine": () =>
         json(200, { allowance: allowance(1), events: [], price: PRICE }),
     })
-    await renderAction({
+
+    const sheet = await openSheet({
       event: { id: "e1", startAt: new Date(2030, 0, 20, 18, 0), isTopped: true },
     })
 
-    const sheet = await openSheet("Topování akce (funkce Premium)")
-
     expect(await within(sheet).findByText(/Akce je topovaná do svého začátku/)).toBeInTheDocument()
     expect(within(sheet).queryByRole("button", { name: "Topovat akci" })).not.toBeInTheDocument()
-  })
-
-  it("offers itself right after the event was created", async () => {
-    server({
-      "GET event-toppings/mine": () =>
-        json(200, { allowance: allowance(0), events: [], price: PRICE }),
-    })
-    const onOfferShown = vi.fn()
-    await renderAction({ isOffered: true, onOfferShown })
-
-    expect(await screen.findByRole("dialog", { name: "Topování akce" })).toBeInTheDocument()
-    expect(onOfferShown).toHaveBeenCalled()
-  })
-
-  it("does not offer itself without premium", async () => {
-    server({
-      "GET event-toppings/mine": () => json(200, { allowance: null, events: [], price: PRICE }),
-    })
-    const onOfferShown = vi.fn()
-    await renderAction({ isOffered: true, onOfferShown })
-
-    await waitFor(() => expect(onOfferShown).toHaveBeenCalled())
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
   })
 })

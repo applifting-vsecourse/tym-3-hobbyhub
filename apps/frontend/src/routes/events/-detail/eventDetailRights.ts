@@ -131,18 +131,19 @@ const isSoonMissingPlayers = (event: EventForRights, now: Date) =>
 /** What premium lets the main organizer do on the event. */
 export type EventPremiumRights = {
   hasPremium: boolean
-  /** Promote the event to people around. */
-  canPromote: boolean
-  /** The promote button offers premium instead; only once it is known to be missing. */
-  canOfferPromotion: boolean
+  /**
+   * "Zviditelnit akci": promote the event to people around and top it in the
+   * lists. Only an event the public list can show, for anything else the server
+   * refuses both.
+   */
+  canBoost: boolean
+  /** The same button offers premium instead; only once it is known to be missing. */
+  canOfferBoost: boolean
   /**
    * ADR-0055: the notice under the roster that the event starts soon and is
    * missing players, unless the offers of premium were closed this week.
    */
   hasPromotionTeaser: boolean
-  canTop: boolean
-  /** The top button offers premium instead. */
-  canOfferTopping: boolean
   /** What premium did for the event, instead of the badge everyone else sees. */
   isCareBandShown: boolean
   /** The statistics, or their offer; only once it is known which of the two. */
@@ -163,22 +164,20 @@ export function eventPremiumRights(
   subscription: Pick<Subscription, "isPremium" | "teaserHiddenUntil"> | undefined,
   now: Date,
 ): EventPremiumRights {
-  const { isMainOrganizer, isHidden, isPrivate, isToppable, organizerActions } = rights
+  const { isMainOrganizer, isHidden, isToppable, organizerActions } = rights
   const hasPremium = subscription?.isPremium ?? false
   const isPremiumMissing = subscription !== undefined && !hasPremium
-  const canOfferPromotion = isMainOrganizer && isPremiumMissing && !isPrivate && !isHidden
+  const canOfferBoost = isMainOrganizer && isToppable && isPremiumMissing
   return {
     hasPremium,
-    canPromote: isMainOrganizer && hasPremium,
-    canOfferPromotion,
+    canBoost: isMainOrganizer && isToppable && hasPremium,
+    canOfferBoost,
     hasPromotionTeaser:
-      canOfferPromotion &&
+      canOfferBoost &&
       organizerActions.isShown &&
       event !== undefined &&
       isSoonMissingPlayers(event, now) &&
       !arePremiumOffersHidden(subscription, now),
-    canTop: isMainOrganizer && isToppable && hasPremium,
-    canOfferTopping: isMainOrganizer && isToppable && isPremiumMissing,
     isCareBandShown:
       isMainOrganizer &&
       event !== undefined &&

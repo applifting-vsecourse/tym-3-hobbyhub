@@ -110,9 +110,9 @@ export function ControlSections() {
           <Button disabled>Požádat o účast</Button>
         </Example>
         <Example label="Premium (PremiumButton): vstup do každé prémiové funkce; velikost M, S a zakázané">
-          <PremiumButton>Propagovat akci</PremiumButton>
+          <PremiumButton>Zviditelnit akci</PremiumButton>
           <PremiumButton size="sm">Najít parťáka</PremiumButton>
-          <PremiumButton disabled>Topovat akci</PremiumButton>
+          <PremiumButton disabled>Zviditelnit akci</PremiumButton>
         </Example>
         <Example label="Členská karta (PremiumCard): zlatá hlavička stránky Premium pro člena">
           <div className="w-full max-w-md">
@@ -136,7 +136,10 @@ export function ControlSections() {
                   text: "lidí z okolí dostalo pozvánku",
                   detail: "propagováno 6. 12. 2026",
                 },
-                { figure: "1.", text: "v seznamech akcí", detail: "topováno do 7. 12. 2026 6:30" },
+                {
+                  text: "Nahoře v seznamech akcí",
+                  detail: "topováno do 7. 12. 2026 6:30",
+                },
               ]}
             />
           </div>
@@ -155,7 +158,7 @@ export function ControlSections() {
         </Example>
         <Example label="Premium na tmavém povrchu soupisky (surface dark)">
           <div className="rounded-xl bg-signal p-4">
-            <PremiumButton surface="dark">Propagovat akci</PremiumButton>
+            <PremiumButton surface="dark">Zviditelnit akci</PremiumButton>
           </div>
         </Example>
         <Example label="Odznak premium (PremiumAvatar): zlatý prstenec a medaile na avataru předplatitele; velikost sm, md a lg na profilu">

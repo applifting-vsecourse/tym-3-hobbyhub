@@ -855,6 +855,39 @@
       "title": "Stránka nenalezena"
     }
   },
+  "eventBoost": {
+    "back": "Zpět",
+    "loading": "Zjišťujeme, co vám zbývá",
+    "offer": {
+      "facts": {
+        "promotions": "3 propagace měsíčně: pozvánku dostane až 50 lidí z okolí, e-mailem a do zvonečku.",
+        "toppings": "3 topování měsíčně: v seznamech bude akce mezi prvními až do svého začátku."
+      },
+      "figure": "Víc hráčů",
+      "returned": "Premium je aktivní. Teď můžete akci zviditelnit.",
+      "text": "pozvete lidi z okolí a akce bude v seznamech výš"
+    },
+    "pick": "Vyberte, jak akce získá víc hráčů",
+    "promotion": {
+      "action": "Propagovat",
+      "allSpent": "Využili jste propagace v ceně i {{limit}} za příplatek. Další budete mít {{date}}.",
+      "done": "Propagováno",
+      "paidAction": "Propagovat za {{price}}",
+      "reachedFew": "Pozvánku dostalo méně než 5 lidí z okolí. Podruhé to u této akce nejde.",
+      "reached_few": "Pozvánku dostali {{count}} lidé z okolí. Podruhé to u této akce nejde.",
+      "reached_one": "Pozvánku dostal {{count}} člověk z okolí. Podruhé to u této akce nejde.",
+      "reached_other": "Pozvánku dostalo {{count}} lidí z okolí. Podruhé to u této akce nejde.",
+      "text": "Pozvánku dostane až 50 lidí z okolí, e-mailem a do zvonečku. Vybíráme ty, kteří mají mezi oblíbenými aktivitu {{activity}}."
+    },
+    "title": "Zviditelnit akci",
+    "topping": {
+      "action": "Topovat",
+      "done": "Topováno",
+      "doneText": "Akce je v seznamech mezi prvními až do svého začátku. Podruhé to u této akce nejde.",
+      "paidAction": "Topovat za {{price}}",
+      "text": "V seznamech bude akce mezi prvními až do svého začátku. Může se zobrazit i na úvodní stránce."
+    }
+  },
   "eventMessage": {
     "audience": {
       "ALL": "Všem účastníkům ({{count}})",
@@ -937,8 +970,7 @@
   "eventPromotion": {
     "care": {
       "fewFigure": "< 5",
-      "first": "v seznamech akcí",
-      "firstFigure": "1.",
+      "first": "Nahoře v seznamech akcí",
       "note": "vidíte jen vy",
       "promotedOn": "propagováno {{date}}",
       "reached_few": "lidé z okolí dostali pozvánku",
@@ -964,11 +996,8 @@
     },
     "once": "Každou akci jde propagovat jen jednou. Když ji pak zrušíte, propagace se nevrací.",
     "open": "Propagovat akci",
-    "openPromoted": "Propagace akce",
     "paid": {
       "allSpent": "Tento měsíc jste využili všechny propagace v ceně i ty za příplatek. Další budete mít {{date}} s novým zaplaceným měsícem.",
-      "back": "Zpět",
-      "continue": "Pokračovat k platbě",
       "failed": "Platbu se nepodařilo zahájit. Zkuste to prosím znovu.",
       "outcome": {
         "CANCELLED": "Platbu jste zrušili. Akce není propagovaná a nic jste nezaplatili.",
@@ -999,12 +1028,7 @@
         "submit": "Zaplatit {{price}}",
         "title": "Shrnutí platby"
       },
-      "teaserText": "Tuto akci můžete propagovat hned za {{price}}.",
-      "teaserTitle": "Nechcete čekat?",
-      "tooFew": "Tuto akci by propagace teď poslala méně než 5 lidem. Za příplatek ji proto nenabízíme, nestála by vám za to. Propagace v ceně budete mít znovu {{date}}.",
-      "used": "Propagace v ceně jsou na tento měsíc využité. Další budete mít {{date}}.",
-      "wait": "Počkám na nový měsíc",
-      "willReach": "lidí by dostalo pozvánku na vaši akci"
+      "tooFew": "Tuto akci by propagace teď poslala méně než 5 lidem. Za příplatek ji proto nenabízíme, nestála by vám za to. Propagace v ceně budete mít znovu {{date}}."
     },
     "promotedOn": "Akci jste propagovali {{date}}. Podruhé to nejde.",
     "reached": "lidí dostalo pozvánku na vaši akci",
@@ -1081,21 +1105,17 @@
   "eventTopping": {
     "done": "Akce je topovaná.",
     "facts": {
-      "first": "Akce bude v seznamu akcí, na úvodní stránce a mezi podobnými akcemi před ostatními.",
+      "first": "Akce bude mezi prvními v seznamu akcí, na úvodní stránce i mezi podobnými akcemi.",
       "label": "Akce získá označení „Propagovaná akce“.",
       "until": "Platí až do začátku akce."
     },
     "failed": "Akci se nepodařilo topovat. Zkuste to prosím znovu.",
-    "isFirst": "je akce v seznamech na prvních místech",
+    "isFirst": "je akce v seznamech mezi prvními",
     "loadError": "Topování se nepodařilo načíst.",
     "loading": "Načítáme topování",
     "noPremium": "Topování je součástí HobbyHub Premium: s ním můžete topovat 3 akce měsíčně.",
-    "offer": {
-      "returned": "Premium je aktivní. Teď můžete akci topovat."
-    },
     "once": "Každou akci jde topovat jen jednou. Když ji pak zrušíte, topování se nevrací.",
     "open": "Topovat akci",
-    "openTopped": "Topování akce",
     "paid": {
       "failed": "Platbu se nepodařilo zahájit. Zkuste to prosím znovu.",
       "offer": "Všechna topování tohoto měsíce jsou využitá, další budete mít {{date}}. Tuto akci můžete topovat hned za {{price}}.",
@@ -1133,7 +1153,7 @@
       "NOT_PREMIUM": "Topování je součástí HobbyHub Premium.",
       "NO_TOPPING_LEFT": "Všechna topování tohoto měsíce jsou využitá. Další budete mít {{date}}."
     },
-    "willBeFirst": "bude akce v seznamech na prvních místech"
+    "willBeFirst": "bude akce v seznamech mezi prvními"
   },
   "events": {
     "addressVisibility": {
@@ -2791,6 +2811,12 @@
     "premiumButton": {
       "hint": "(funkce Premium)"
     },
+    "premiumChoice": {
+      "remaining_few": "Do {{date}} vám zbývají {{count}} ze {{limit}}.",
+      "remaining_one": "Do {{date}} vám zbývá {{count}} ze {{limit}}.",
+      "remaining_other": "Do {{date}} vám zbývá {{count}} ze {{limit}}.",
+      "spent": "Tento měsíc využito {{limit}} ze {{limit}}. Další {{limit}} budete mít {{date}}"
+    },
     "premiumTag": "Premium",
     "privateMark": "Soukromá akce",
     "profileCover": {
@@ -3718,13 +3744,13 @@
     "substitute": {
       "description": "Jsi náhradník. Až se uvolní místo a budeš první na řadě, dostaneš ho a dáme ti vědět.",
       "leave": {
-        "action": "Přestat být náhradníkem",
-        "confirm": "Přestat být náhradníkem",
+        "action": "Opustit frontu",
+        "confirm": "Opustit frontu",
         "done": "Už nejsi náhradník",
         "failed": "Nepodařilo se to. Zkus to znovu.",
-        "keep": "Zůstat náhradníkem",
+        "keep": "Zůstat ve frontě",
         "text": "Přijdeš o své místo v pořadí. Když se přihlásíš znovu, zařadíš se na konec.",
-        "title": "Přestat být náhradníkem?"
+        "title": "Opustit frontu náhradníků?"
       },
       "position": "Jsi {{position}}. v pořadí."
     },
@@ -3775,7 +3801,7 @@
     "filter": {
       "apply": "Použít",
       "button": "Filtr a nastavení",
-      "locked": "Filtrovat podle pohlaví můžete, jen když ukazujete svoje.",
+      "locked": "Filtr podle pohlaví je dostupný jen těm, kdo tento údaj sami sdílejí.",
       "options": {
         "ALL": "Všechny",
         "FEMALE": "Jen ženy",
@@ -3788,8 +3814,8 @@
       "who": "Koho chci vidět"
     },
     "gender": {
-      "hint": "Jen tak můžete filtrovat podle pohlaví.",
-      "label": "Ukázat moje pohlaví ostatním",
+      "hint": "Údaj bude na vaší kartě a vy budete moct filtrovat podle pohlaví.",
+      "label": "Zobrazit ostatním, zda jsem muž, nebo žena",
       "missing": "Pohlaví nemáte vyplněné v Soukromí."
     },
     "hint": "Přejeďte doleva nebo doprava, nebo použijte tlačítka",
@@ -3877,7 +3903,7 @@
       "promotions": "3 propagace měsíčně: pozvánka přijde až 50 lidem z okolí, e-mailem i do zvonečku.",
       "repeat": "Povedenou akci zopakujete jedním kliknutím.",
       "statistics": "Statistiky každé vaší akce.",
-      "toppings": "3 topování měsíčně, aby byla akce v seznamech první.",
+      "toppings": "3 topování měsíčně, aby byla akce v seznamech mezi prvními.",
       "unlimited": "Akce a skupiny bez omezení počtu.",
       "watching": "Hlídáte tolik plných akcí, kolik chcete."
     },
@@ -4274,8 +4300,8 @@
       },
       "toppings": {
         "link": "Vybrat akci",
-        "text": "Topování ji drží nahoře až do začátku. Tři akce měsíčně máte v ceně.",
-        "title": "Vaše akce je v seznamu první",
+        "text": "Topování ji drží nahoře až do jejího začátku. Tři akce měsíčně máte v ceně.",
+        "title": "Vaše akce je v seznamu mezi prvními",
         "without": "Bez Premium se akce řadí podle data."
       },
       "unlimited": {
@@ -4294,6 +4320,7 @@
     "validUntil": "Platí do {{date}}",
     "welcome": {
       "continue": {
+        "boost": "Pokračovat ke zviditelnění akce",
         "composition": "Pokračovat k akci",
         "cover": "Vybrat zlatou obálku",
         "events": "Pokračovat ke zveřejnění akce",
@@ -4303,7 +4330,6 @@
         "promote": "Pokračovat k propagaci akce",
         "repeat": "Pokračovat k nové akci",
         "statistics": "Pokračovat ke statistikám akce",
-        "top": "Pokračovat k topování akce",
         "watch": "Pokračovat k akci",
         "watchMore": "Pokračovat k hlídání akcí"
       },
@@ -4311,7 +4337,7 @@
         "headStart": "O volném místě víte o 15 minut dřív",
         "promotions": "Každý měsíc pozvete lidi z okolí na 3 své akce",
         "statistics": "U svých akcí vidíte statistiky",
-        "toppings": "3 akce měsíčně posunete v seznamech na první místo"
+        "toppings": "3 akce měsíčně posunete v seznamech mezi první"
       },
       "start": "Začít používat Premium",
       "title": "Vítejte mezi členy Premium",

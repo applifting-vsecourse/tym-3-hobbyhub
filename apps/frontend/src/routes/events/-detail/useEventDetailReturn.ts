@@ -15,8 +15,8 @@ const route = getRouteApi("/events/$eventId")
 
 /** The tools of the detail that offer premium, and what to say once it is paid. */
 const RETURN_TEXTS = {
+  boost: "eventBoost.offer.returned",
   promote: "eventPromotion.offer.returned",
-  top: "eventTopping.offer.returned",
   repeat: "premium.offers.repeat.returned",
   statistics: "premium.offers.statistics.returned",
   watch: "premium.offers.watch.returned",
@@ -41,9 +41,9 @@ const premiumReturnTo = (href: string) => {
  * creating the event, the result of a payment for the event, or a payment for
  * premium that started from one of its tools (said in a toast).
  *
- * `canOfferTopping`: the organizer has no premium, so topping is only offered.
+ * `canOfferBoost`: the organizer has no premium, so topping is only offered.
  */
-export function useEventDetailReturn({ canOfferTopping }: { canOfferTopping: boolean }) {
+export function useEventDetailReturn({ canOfferBoost }: { canOfferBoost: boolean }) {
   const { eventId } = route.useParams()
   const { top: isToppingOffered = false, checkout, pay } = route.useSearch()
   const navigateHere = route.useNavigate()
@@ -67,8 +67,8 @@ export function useEventDetailReturn({ canOfferTopping }: { canOfferTopping: boo
   // Right after creating the event, someone without premium is not pushed
   // the offer: the button among the tools stays. Only the flag goes.
   useEffect(() => {
-    if (isToppingOffered && canOfferTopping) dropToppingOffer()
-  }, [isToppingOffered, canOfferTopping, dropToppingOffer])
+    if (isToppingOffered && canOfferBoost) dropToppingOffer()
+  }, [isToppingOffered, canOfferBoost, dropToppingOffer])
 
   // Back from paying for premium to use one of the tools here: it opens at
   // once; a payment that did not go through is said so.
@@ -109,8 +109,15 @@ export function useEventDetailReturn({ canOfferTopping }: { canOfferTopping: boo
     toppingCheckout: isPromotionPaid ? undefined : checkout,
     promotionCheckout: isPromotionPaid ? checkout : undefined,
     dropCheckout,
-    isPromotionOpen: paidFeature === "promote",
-    isToppingOpen: isToppingOffered || paidFeature === "top",
+    /** Where "Zviditelnit akci" opens by itself, for someone who just paid for premium there. */
+    paidBoostStep:
+      paidFeature === "boost"
+        ? ("choice" as const)
+        : paidFeature === "promote"
+          ? ("promotion" as const)
+          : null,
+    /** Topping is offered once, right after the event was created. */
+    isToppingOffered,
     /** Set when they paid to watch this event beside another one, until it is called. */
     onPaidWatchingTaken: paidFeature === "watchMore" ? dropPremiumReturn : undefined,
     dropToppingOffer,

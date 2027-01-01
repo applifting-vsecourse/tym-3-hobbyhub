@@ -148,14 +148,18 @@ export function MembershipRequestSheet({
         ),
         footer: (
           <>
-            <Button onClick={close}>{t("groups.membershipRequest.withdraw.keep")}</Button>
             <Button
-              variant="outline"
               disabled={withdraw.isPending}
               onClick={() => void confirmWithdraw()}
             >
               {withdraw.isPending ? <Loader2 className="size-4 animate-spin" /> : null}
               {t("groups.membershipRequest.withdraw.confirm")}
+            </Button>
+            <Button
+              variant="outline"
+              onClick={close}
+            >
+              {t("groups.membershipRequest.withdraw.keep")}
             </Button>
           </>
         ),

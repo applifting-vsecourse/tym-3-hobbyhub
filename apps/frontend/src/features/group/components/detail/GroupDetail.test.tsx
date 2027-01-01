@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-quer
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 
+import { buttonLooks } from "@/test/buttonLooks"
 import { renderWithRouter } from "@/test/renderWithRouter"
 
 import type { Group } from "@/features/group/api/groupSchemas"
@@ -295,6 +296,10 @@ describe("GroupDetail", () => {
       await user.click(await screen.findByRole("button", { name: "Zrušit žádost" }))
       const dialog = await screen.findByRole("dialog")
       expect(within(dialog).getByText("Zrušit žádost o členství?")).toBeVisible()
+      expect(buttonLooks(dialog, ["Nechat žádost", "Zrušit žádost"])).toEqual([
+        ["Zrušit žádost", "default"],
+        ["Nechat žádost", "outline"],
+      ])
       await user.click(within(dialog).getByRole("button", { name: "Zrušit žádost" }))
 
       await waitFor(() => expect(withdrawMembershipRequest.mock.calls[0]?.[0]).toBe("g1"))

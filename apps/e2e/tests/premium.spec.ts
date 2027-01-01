@@ -15,8 +15,8 @@ test('uživatel bez premia si ho při propagaci koupí a akci propaguje', async 
 
   await test.step('místo propagace dostane nabídku premia a koupí ho', async () => {
     await hostApp.event.open(event);
-    await hostApp.event.openPromotion();
-    await expect(hostApp.promotion.sheet).toContainText(
+    await hostApp.event.openBoost();
+    await expect(hostApp.promotion.choice).toContainText(
       'Je to součást HobbyHub Premium',
     );
     await hostApp.promotion.subscribe();
@@ -26,11 +26,10 @@ test('uživatel bez premia si ho při propagaci koupí a akci propaguje', async 
   });
 
   await test.step('vrátí se k akci a propaguje ji', async () => {
-    await expect(hostApp.promotion.sheet).toContainText(
-      'vám zbývají 3 propagace z 3',
-    );
+    await expect(hostApp.promotion.choice).toContainText('vám zbývají 3 ze 3');
+    await hostApp.promotion.choosePromotion();
     await hostApp.promotion.confirm();
-    await expect(hostApp.promotion.sheet).toContainText(
+    await expect(hostApp.promotion.confirmation).toContainText(
       'dostalo pozvánku na vaši akci',
     );
     await hostApp.event.open(event);

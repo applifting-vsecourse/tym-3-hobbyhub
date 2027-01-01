@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 
+import { buttonLooks } from "@/test/buttonLooks"
 import { renderWithRouter } from "@/test/renderWithRouter"
 
 import { groupKeys } from "@/features/group/api/groupKeys"
@@ -90,7 +91,13 @@ describe("MyMembershipRequests", () => {
     expect(within(card).queryByText("Čeká na schválení")).not.toBeInTheDocument()
     expect(within(card).getByText("Podáno 2. 11. 2026")).toBeVisible()
     expect(within(card).getByText("Hraju třetí rok.")).toBeVisible()
-    expect(within(card).getByRole("button", { name: "Zrušit žádost" })).toBeVisible()
+    await userEvent.click(within(card).getByRole("button", { name: "Zrušit žádost" }))
+
+    const dialog = await screen.findByRole("dialog", { name: "Zrušit žádost o členství?" })
+    expect(buttonLooks(dialog, ["Nechat žádost", "Zrušit žádost"])).toEqual([
+      ["Zrušit žádost", "default"],
+      ["Nechat žádost", "outline"],
+    ])
   })
 
   it("shows the history with a status, dates and reason, a withdrawn one at full contrast", async () => {

@@ -31,10 +31,10 @@ vi.mock("react-i18next", () => {
 const PATH = "/events/e1"
 
 // The hook reads the route by its id, so the test router has one of the same.
-async function openDetail(address: string, { canOfferTopping = false } = {}) {
+async function openDetail(address: string, { canOfferBoost = false } = {}) {
   const result = { current: null as unknown as ReturnType<typeof useEventDetailReturn> }
   function DetailPage() {
-    result.current = useEventDetailReturn({ canOfferTopping })
+    result.current = useEventDetailReturn({ canOfferBoost })
     return null
   }
   const rootRoute = createRootRoute()
@@ -89,8 +89,8 @@ describe("useEventDetailReturn", () => {
     expect(result.current).toMatchObject({
       toppingCheckout: undefined,
       promotionCheckout: undefined,
-      isPromotionOpen: false,
-      isToppingOpen: false,
+      paidBoostStep: null,
+      isToppingOffered: false,
     })
     expect(toast).not.toHaveBeenCalled()
     expect(toast.success).not.toHaveBeenCalled()
@@ -100,21 +100,21 @@ describe("useEventDetailReturn", () => {
   describe("the topping offer after creating the event", () => {
     it("is open until it was shown, and the invite link stays", async () => {
       const { result, search } = await openDetail(`${PATH}?top=true&invite=abc`)
-      expect(result.current.isToppingOpen).toBe(true)
+      expect(result.current.isToppingOffered).toBe(true)
 
       result.current.dropToppingOffer()
 
-      await waitFor(() => expect(result.current.isToppingOpen).toBe(false))
+      await waitFor(() => expect(result.current.isToppingOffered).toBe(false))
       expect(search()).toEqual({ invite: "abc" })
     })
 
     it("goes from the address by itself for someone without premium", async () => {
       const { result, search } = await openDetail(`${PATH}?top=true&invite=abc`, {
-        canOfferTopping: true,
+        canOfferBoost: true,
       })
 
       await waitFor(() => expect(search()).toEqual({ invite: "abc" }))
-      expect(result.current.isToppingOpen).toBe(false)
+      expect(result.current.isToppingOffered).toBe(false)
     })
   })
 
@@ -147,14 +147,15 @@ describe("useEventDetailReturn", () => {
 
   describe("back from paying for premium", () => {
     it.each([
-      ["promote", "eventPromotion.offer.returned", { isPromotionOpen: true, isToppingOpen: false }],
-      ["top", "eventTopping.offer.returned", { isPromotionOpen: false, isToppingOpen: true }],
-    ] as const)("opens %s and says so once", async (feature, message, opened) => {
+      // The teaser of missing players offered the promotion alone.
+      ["promote", "eventPromotion.offer.returned", "promotion"],
+      ["boost", "eventBoost.offer.returned", "choice"],
+    ] as const)("after %s says %s and opens the %s", async (feature, message, step) => {
       payForPremium(feature, "SUCCEEDED")
 
       const { result } = await openDetail(PATH)
 
-      expect(result.current).toMatchObject(opened)
+      expect(result.current.paidBoostStep).toBe(step)
       expect(toast.success).toHaveBeenCalledExactlyOnceWith(message, { id: "premium-return" })
       expect(peekPremiumReturn(PATH, feature)).toBeNull()
     })
@@ -167,7 +168,7 @@ describe("useEventDetailReturn", () => {
 
       const { result, pathname } = await openDetail(PATH)
 
-      expect(result.current).toMatchObject({ isPromotionOpen: false, isToppingOpen: false })
+      expect(result.current.paidBoostStep).toBeNull()
       expect(toast.success).toHaveBeenCalledExactlyOnceWith(message, { id: "premium-return" })
       expect(pathname()).toBe(PATH)
     })
@@ -195,8 +196,8 @@ describe("useEventDetailReturn", () => {
     // The page stays mounted between two events.
     it.each([
       ["watchMore", "onPaidWatchingTaken"],
-      ["promote", "isPromotionOpen"],
-      ["top", "isToppingOpen"],
+      ["promote", "paidBoostStep"],
+      ["boost", "paidBoostStep"],
     ] as const)(
       "keeps %s to the event it was paid for, also after coming back",
       async (feature, key) => {
@@ -233,11 +234,11 @@ describe("useEventDetailReturn", () => {
     })
 
     it("opens nothing after a cancelled payment", async () => {
-      payForPremium("top", "CANCELLED")
+      payForPremium("boost", "CANCELLED")
 
       const { result } = await openDetail(PATH)
 
-      expect(result.current.isToppingOpen).toBe(false)
+      expect(result.current.paidBoostStep).toBeNull()
       expect(toast).toHaveBeenCalledExactlyOnceWith("premium.featureOffer.returned.cancelled", {
         id: "premium-return",
       })
@@ -248,20 +249,20 @@ describe("useEventDetailReturn", () => {
 
       const { result } = await openDetail(PATH)
 
-      expect(result.current.isPromotionOpen).toBe(false)
+      expect(result.current.paidBoostStep).toBeNull()
       expect(toast.error).toHaveBeenCalledExactlyOnceWith("premium.featureOffer.returned.failed", {
         id: "premium-return",
       })
     })
 
     it("leaves a payment that started on another event alone", async () => {
-      payForPremium("top", "SUCCEEDED", "/events/e2")
+      payForPremium("boost", "SUCCEEDED", "/events/e2")
 
       const { result } = await openDetail(PATH)
 
-      expect(result.current.isToppingOpen).toBe(false)
+      expect(result.current.paidBoostStep).toBeNull()
       expect(toast.success).not.toHaveBeenCalled()
-      expect(peekPremiumReturn("/events/e2", "top")).not.toBeNull()
+      expect(peekPremiumReturn("/events/e2", "boost")).not.toBeNull()
     })
   })
 })

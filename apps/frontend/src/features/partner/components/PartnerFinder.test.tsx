@@ -217,7 +217,13 @@ describe("PartnerFinder", () => {
     expect(await screen.findByRole("radio", { name: "Jen ženy" })).toBeDisabled()
     expect(screen.getByRole("radio", { name: "Všechny" })).toBeChecked()
     expect(
-      screen.getByText("Filtrovat podle pohlaví můžete, jen když ukazujete svoje."),
+      screen.getByText("Filtr podle pohlaví je dostupný jen těm, kdo tento údaj sami sdílejí."),
+    ).toBeVisible()
+    expect(
+      screen.getByRole("switch", { name: "Zobrazit ostatním, zda jsem muž, nebo žena" }),
+    ).not.toBeChecked()
+    expect(
+      screen.getByText("Údaj bude na vaší kartě a vy budete moct filtrovat podle pohlaví."),
     ).toBeVisible()
   })
 

@@ -9,7 +9,7 @@ import { checkoutOutcomeSchema, type CheckoutOutcome } from "@/features/premium/
 export const PREMIUM_OFFER_FEATURES = [
   "promote",
   "private",
-  "top",
+  "boost",
   "partner",
   "cover",
   "repeat",

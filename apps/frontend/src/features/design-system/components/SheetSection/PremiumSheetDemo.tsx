@@ -1,35 +1,50 @@
 import { useState } from "react"
+import { ArrowUpToLine, Megaphone } from "lucide-react"
 
-import { PremiumAllowance } from "@/components/hobbyhub/premium/PremiumAllowance"
 import { PremiumButton } from "@/components/hobbyhub/premium/PremiumButton"
+import { PremiumChoice } from "@/components/hobbyhub/premium/PremiumChoice"
 import { ResponsiveSheet } from "@/components/hobbyhub/ResponsiveSheet"
 import { Button } from "@/components/ui/button"
 
-/** The sheet of a premium feature: the gold header and the uses left. */
+const RENEWS_AT = new Date(2027, 0, 20)
+
+/** A sheet of premium: the gold header, and two features to choose from with the uses left. */
 export function PremiumSheetDemo() {
   const [isOpen, setIsOpen] = useState(false)
+  const pick = (label: string) => (
+    <Button
+      variant="outline"
+      className="w-full"
+      onClick={() => setIsOpen(false)}
+    >
+      {label}
+    </Button>
+  )
 
   return (
     <ResponsiveSheet
       isOpen={isOpen}
       onOpenChange={setIsOpen}
-      trigger={<PremiumButton>Propagovat akci</PremiumButton>}
-      title="Propagace akce"
-      premium={{ figure: "7", text: "lidí pozveme na vaši akci" }}
-      footer={
-        <Button
-          className="w-full"
-          onClick={() => setIsOpen(false)}
-        >
-          Propagovat akci
-        </Button>
-      }
+      trigger={<PremiumButton>Zviditelnit akci</PremiumButton>}
+      title="Zviditelnit akci"
+      premium={{ text: "Vyberte, jak akce získá víc hráčů" }}
     >
-      <PremiumAllowance
-        remaining={2}
-        limit={3}
-        label="Do 23. prosince vám zbývají 2 propagace z 3."
-      />
+      <div className="flex flex-col gap-6 pb-1">
+        <PremiumChoice
+          icon={Megaphone}
+          title="Propagovat akci"
+          text="Pozvánku dostane až 50 lidí z okolí, e-mailem a do zvonečku."
+          allowance={{ remaining: 2, limit: 3, renewsAt: RENEWS_AT }}
+          action={pick("Propagovat")}
+        />
+        <PremiumChoice
+          icon={ArrowUpToLine}
+          title="Topovat akci"
+          text="V seznamech bude akce mezi prvními až do svého začátku."
+          allowance={{ remaining: 0, limit: 3, renewsAt: RENEWS_AT }}
+          action={pick("Topovat za 29 Kč")}
+        />
+      </div>
     </ResponsiveSheet>
   )
 }

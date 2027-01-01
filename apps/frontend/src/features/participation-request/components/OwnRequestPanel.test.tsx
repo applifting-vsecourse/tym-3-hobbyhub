@@ -3,6 +3,8 @@ import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 
+import { buttonLooks } from "@/test/buttonLooks"
+
 import type { ApprovalMode } from "@/features/participation-request/api/participationRequestSchemas"
 import { OwnRequestPanel } from "@/features/participation-request/components/OwnRequestPanel"
 import type { OwnSeatView } from "@/features/participation-request/lib/joinPanel"
@@ -142,11 +144,13 @@ describe("OwnRequestPanel for a substitute", () => {
 
     expect(screen.getByText("Náhradník")).toBeInTheDocument()
     expect(screen.getByText("Jsi 2. v pořadí.")).toBeInTheDocument()
-    await userEvent.click(screen.getByRole("button", { name: "Přestat být náhradníkem" }))
+    await userEvent.click(screen.getByRole("button", { name: "Opustit frontu" }))
 
-    expect(
-      await screen.findByRole("heading", { name: "Přestat být náhradníkem?" }),
-    ).toBeInTheDocument()
+    const dialog = await screen.findByRole("dialog", { name: "Opustit frontu náhradníků?" })
+    expect(buttonLooks(dialog, ["Zůstat ve frontě", "Opustit frontu"])).toEqual([
+      ["Opustit frontu", "default"],
+      ["Zůstat ve frontě", "outline"],
+    ])
   })
 
   it("offers no way out once leaving is closed", () => {

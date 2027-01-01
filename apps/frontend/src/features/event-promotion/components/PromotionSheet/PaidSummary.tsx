@@ -4,14 +4,13 @@ import { useTranslation } from "react-i18next"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 
 import type { EventPromotionState } from "@/features/event-promotion/api/eventPromotionSchemas"
-import type { PromoteEventActionProps } from "@/features/event-promotion/components/PromoteEventAction/promoteEventActionProps"
 
-/** Step 2: what is paid for, before leaving for the gateway. */
+/** What is paid for, before leaving for the gateway. */
 export function PaidSummary({
   event,
   state,
 }: {
-  event: PromoteEventActionProps["event"]
+  event: { title: string; startAt: Date }
   state: EventPromotionState
 }) {
   const { t, i18n } = useTranslation()

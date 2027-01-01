@@ -18,8 +18,8 @@ type EventCareBandProps = {
 /**
  * The main organizer comes back to their promoted or topped event and
  * sees, under its time and place, that it gets extra care: whom the promotion
- * reached (from 5 exactly, below that only "< 5") and that it is first in the
- * lists until it starts. The page renders it for the main organizer only.
+ * reached (from 5 exactly, below that only "< 5") and that it is among the
+ * first in the lists until it starts. The page renders it for the main organizer only.
  */
 export function EventCareBand({ event, userId, hasPremium }: EventCareBandProps) {
   const { t, i18n } = useTranslation()
@@ -54,7 +54,6 @@ export function EventCareBand({ event, userId, hasPremium }: EventCareBandProps)
   }
   if (event.isTopped) {
     facts.push({
-      figure: t("eventPromotion.care.firstFigure"),
       text: t("eventPromotion.care.first"),
       detail: t("eventPromotion.care.toppedUntil", {
         date: format(event.startAt, { dateStyle: "medium", timeStyle: "short" }),

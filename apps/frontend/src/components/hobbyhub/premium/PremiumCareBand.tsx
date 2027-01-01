@@ -4,9 +4,9 @@ import { Crown } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 export type PremiumCareFact = {
-  /** The one number or ordinal that matters, big: "14", "1.". */
-  figure: string
-  /** What it counts: "lidí z okolí dostalo pozvánku". */
+  /** A number that matters, big: "14". Only a number: a word this big shouts. */
+  figure?: string
+  /** What it counts, "lidí z okolí dostalo pozvánku", or the whole fact in words. */
   text: string
   /** When or until when, in the quiet second line. */
   detail?: string
@@ -60,7 +60,7 @@ export function PremiumCareBand({ title, note, facts, className }: PremiumCareBa
               key={text}
               className="flex items-center gap-3 sm:px-4 sm:first:pl-0 sm:last:pr-0"
             >
-              <span className="typo-numeral text-foreground">{figure}</span>
+              {figure ? <span className="typo-numeral text-foreground">{figure}</span> : null}
               <span className="flex flex-col">
                 <span className="typo-body text-foreground">{text}</span>
                 {detail ? <span className="typo-small text-muted-foreground">{detail}</span> : null}
