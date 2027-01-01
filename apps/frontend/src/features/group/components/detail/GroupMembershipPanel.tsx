@@ -151,7 +151,8 @@ export function GroupMembershipPanel({
         <p className="typo-small text-muted-foreground">
           {t("groups.membershipRequest.refused.BLOCKED_ADMIN")}{" "}
           <Link
-            to={ROUTES.settings}
+            to={ROUTES.settingsPrivacy}
+            hash="blocked"
             className="font-medium text-foreground underline underline-offset-4"
           >
             {t("userBlocks.manageLink")}

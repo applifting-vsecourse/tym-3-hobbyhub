@@ -30,6 +30,7 @@ const profile = (overrides: Partial<Profile> = {}): Profile => ({
     latitude: 50.09,
     longitude: 14.44,
   },
+  travelRadiusKm: 25,
   friendsSeeEventHistory: true,
   friendsSeeUpcomingEvents: false,
   ratings: { asOrganizer: { count: 0, average: null }, asParticipant: { count: 0, average: null } },
@@ -73,9 +74,9 @@ describe("ProfileView", () => {
 
     expect(screen.getByText("Přátelé vidí vaši historii akcí")).toBeInTheDocument()
     expect(screen.getByText("Přátelé nevidí vaše budoucí akce")).toBeInTheDocument()
-    expect(screen.getByRole("link", { name: "úpravě profilu" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Nastavení" })).toHaveAttribute(
       "href",
-      "/profile/edit",
+      "/profile/settings/privacy",
     )
   })
 

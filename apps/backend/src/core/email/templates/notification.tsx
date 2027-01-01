@@ -19,6 +19,7 @@ export interface NotificationEmailProps {
   buttonLabel: string;
   url: string;
   notificationsUrl: string;
+  emailSettingsUrl: string;
 }
 
 export const NotificationEmail = ({
@@ -27,6 +28,7 @@ export const NotificationEmail = ({
   buttonLabel,
   url,
   notificationsUrl,
+  emailSettingsUrl,
 }: NotificationEmailProps): React.JSX.Element => (
   <Layout preview={heading} heading={heading}>
     {body ? <Text style={paragraph}>{body}</Text> : null}
@@ -37,6 +39,10 @@ export const NotificationEmail = ({
       Všechna upozornění najdeš i v aplikaci v{' '}
       <Link href={notificationsUrl} style={inlineLink}>
         přehledu upozornění
+      </Link>
+      . Které e-maily ti chodí, si{' '}
+      <Link href={emailSettingsUrl} style={inlineLink}>
+        nastavíš tady
       </Link>
       .
     </Text>

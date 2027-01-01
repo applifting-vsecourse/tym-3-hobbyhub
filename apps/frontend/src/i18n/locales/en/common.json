@@ -5,7 +5,7 @@
       "download": "Download my data",
       "downloading": "Preparing your data…",
       "failed": "We couldn't download your data. Please try again.",
-      "title": "Your data"
+      "title": "Download your data"
     },
     "delete": {
       "blockedHint": "Hand each event over to a co-organizer or cancel it; give each group another admin or cancel it. Then you can delete your account.",
@@ -757,6 +757,7 @@
       "ALREADY_FRIENDS": "You are friends already.",
       "ALREADY_REPLIED": "You already replied to this message.",
       "BAD_REQUEST": "The request could not be processed.",
+      "BIRTH_YEAR_LOCKED": "The year of birth can no longer be changed.",
       "BOARD_CLOSED": "The event is over or cancelled, reacting and voting are closed.",
       "CANCELLATION_REASON_NOT_AVAILABLE": "This cancellation reason is no longer offered. Please choose another one.",
       "CAPACITY_FROM_AFTER_CAPACITY_TO": "The smallest capacity must not be larger than the largest.",
@@ -782,7 +783,7 @@
       "EVENT_OVER": "The event is over.",
       "EXTERNAL_GROUPS_ABOVE_OCCUPIED": "The groups outside the app hold more people than the occupied seats.",
       "FORBIDDEN": "You are not allowed to do this.",
-      "GENDER_MISSING": "Fill in your gender in your profile first.",
+      "GENDER_MISSING": "Fill in your gender under Privacy first.",
       "GENDER_NOT_SHOWN": "Make your gender visible in your profile first.",
       "GROUP_LIMIT_REACHED": "Without HobbyHub Premium you can only own one group.",
       "GROUP_NEEDS_APPROVAL": "This group decides on new members. Ask to join instead.",
@@ -2217,7 +2218,7 @@
       "loadingMore": "Loading…",
       "mineEmpty": "You are not in any group yet. Find one under <discover>Discover</discover>.",
       "nearbyEmpty": "There are no groups near you yet.",
-      "nearbyNoCity": "<profile>Set your city in your profile</profile> and we will show you groups near you.",
+      "nearbyNoCity": "<settings>Add your address in Settings</settings> and we will show you groups near you.",
       "nearbyTitle": "Groups near you",
       "role": {
         "ADMIN": "Admin",
@@ -2838,6 +2839,10 @@
       "rejected": "Rejected",
       "substitute": "Substitute"
     },
+    "travelRadius": {
+      "label": "Travel distance",
+      "value": "{{km}} km"
+    },
     "viewToggle": {
       "label": "Events view",
       "list": "List",
@@ -3041,9 +3046,6 @@
       "title": "Privacy policy"
     },
     "retry": "Try again",
-    "settings": {
-      "title": "Legal documents"
-    },
     "showCurrent": "Show the valid version",
     "terms": {
       "description": "The rules of HobbyHub: responsibility for meetings, the age limit of 18 and the rules of conduct.",
@@ -3147,6 +3149,42 @@
     "bellUnread_one": "Notifications, {{count}} unread",
     "bellUnread_other": "Notifications, {{count}} unread",
     "deletedTarget": "a deleted event",
+    "emailSettings": {
+      "always": "These always come: an event changed, cancelled or hidden, the decision on your request, a place you were given, payments, a report we dealt with, password reset, e-mail verification and a group invitation.",
+      "intro": "Choose what to send to {{email}}. In the app you always see all notifications.",
+      "loadError": "The e-mail settings could not be loaded.",
+      "retry": "Try again",
+      "topics": {
+        "FREE_SPOTS": {
+          "hint": "At an event you watch.",
+          "label": "A free place"
+        },
+        "FRIEND_REQUESTS": {
+          "hint": "When someone wants to add you.",
+          "label": "Friend requests"
+        },
+        "ORGANIZER_MESSAGES": {
+          "hint": "When they write to the participants of an event you go to.",
+          "label": "Messages from the organizer"
+        },
+        "PROMOTIONS": {
+          "hint": "Paid invitations to events that match your activities.",
+          "label": "Promoted events"
+        },
+        "RATINGS": {
+          "hint": "A prompt to rate the organizer or the participants after an event.",
+          "label": "Ratings"
+        },
+        "REMINDERS": {
+          "hint": "Before an event you go to or organize.",
+          "label": "Event reminders"
+        },
+        "REQUESTS": {
+          "hint": "At events you organize and in groups you manage.",
+          "label": "Requests and cancellations"
+        }
+      }
+    },
     "friendRequest": {
       "ACCEPTED": "Accepted",
       "REJECTED": "Declined"
@@ -3300,8 +3338,6 @@
       "addressPlaceholder": "Start typing a street and city",
       "addressUnavailable": "Address search is not available right now. You can skip this step.",
       "description": "We will show you events nearby. Your location is private.",
-      "radius": "How far will you travel?",
-      "radiusValue": "{{km}} km",
       "title": "Where do you play?"
     },
     "next": "Continue",
@@ -3655,7 +3691,7 @@
     "gender": {
       "hint": "Only then can you filter by gender.",
       "label": "Show my gender to others",
-      "missing": "Your profile has no gender filled in."
+      "missing": "You have no gender filled in under Privacy."
     },
     "hint": "Swipe left or right, or use the buttons",
     "likeLabel": "Want to play together: {{name}}",
@@ -3713,6 +3749,10 @@
     "passLabel": "Skip: {{name}}",
     "retry": "Try again",
     "settingsError": "The settings could not be saved. Please try again.",
+    "settingsLink": {
+      "action": "Open Find a partner",
+      "description": "Whether others find you and see your gender is set right there."
+    },
     "subtitle": "People with shared interests near you",
     "title": "Find a partner",
     "unlimited": "Unlimited with Premium"
@@ -3962,7 +4002,6 @@
       "succeeded": "Paid. You have premium until {{date}}."
     },
     "payments": {
-      "back": "Back to Premium",
       "dateAndCard": "{{date}} · card •••• {{last4}}",
       "empty": "You have not paid for anything yet. Every payment will show up here.",
       "facts": {
@@ -4022,9 +4061,9 @@
     },
     "retry": "Try again",
     "settings": {
-      "description": "Monthly subscription: status, payments and cancellation.",
-      "manage": "Manage subscription",
-      "title": "HobbyHub Premium"
+      "discover": "What Premium can do",
+      "ended": "Your Premium ended on {{date}}.",
+      "manage": "Manage subscription"
     },
     "state": {
       "active": "Active",
@@ -4211,6 +4250,8 @@
       "hasNone": "You have not added an address yet.",
       "howTo": "Start typing your street (and house number, if you like) and we suggest places from the map. Pick your line so we know the position on the map too.",
       "notice": "Among users, only you can see your location. It is not shown to friends, organizers or group members. The app keeps no history of your location and reads your GPS position only when you ask it to (for example for “nearest to me” sorting), without storing it.",
+      "radiusHint": "We use it to choose events on the home page and people in Find a partner.",
+      "radiusNeedsAddress": "You can set the travel distance once you fill in your address. It is counted from there.",
       "remove": {
         "button": "Remove location",
         "cancel": "Keep it",
@@ -4222,8 +4263,8 @@
       "title": "Where I live"
     },
     "private": {
-      "birthYearHint": "Just the year, we don't want the exact date. You must turn at least 18 this year.",
-      "description": "You gave your gender and year of birth at sign-up. You can correct them here.",
+      "birthYearHint": "Just the year, we don't want the exact date. You must turn at least 18 this year. Once saved, you cannot change it.",
+      "birthYearLocked": "The year of birth can no longer be changed.",
       "notice": "Nobody else sees these details.",
       "title": "Private details"
     },
@@ -4252,8 +4293,8 @@
     "saveError": "Could not save the changes. Please try again.",
     "settings": {
       "action": "Open settings",
-      "description": "Language and appearance of the app.",
-      "title": "App settings"
+      "description": "Password, privacy, e-mails, language, appearance and payments.",
+      "title": "Settings"
     },
     "title": "My profile",
     "upcoming": {
@@ -4276,7 +4317,7 @@
       "addBio": "Write a few words",
       "birthYear": "Born in {{year}}",
       "edit": "Edit profile",
-      "friendVisibilityHint": "You can change this when you <edit>edit your profile</edit>.",
+      "friendVisibilityHint": "You can change this in <edit>Settings</edit>.",
       "friendsDontSeeHistory": "Friends don't see your event history",
       "friendsDontSeeUpcoming": "Friends don't see your upcoming events",
       "friendsSeeHistory": "Friends see your event history",
@@ -4459,12 +4500,54 @@
   },
   "settings": {
     "back": "Back to profile",
-    "description": "How the app speaks to you and how it looks.",
+    "backToGroups": "Back to Settings",
+    "email": {
+      "description": "The e-mails from the app come here too.",
+      "title": "Sign-in e-mail",
+      "unverified": "Not verified",
+      "verified": "Verified"
+    },
+    "groups": {
+      "account": {
+        "hint": "E-mail and password",
+        "title": "Account and sign-in"
+      },
+      "appearance": {
+        "hint": "Light or dark",
+        "title": "Appearance"
+      },
+      "data": {
+        "hint": "Download your data or delete the account",
+        "title": "Your data"
+      },
+      "emails": {
+        "hint": "Which ones you get",
+        "title": "E-mails"
+      },
+      "language": {
+        "hint": "Czech or English",
+        "title": "Language"
+      },
+      "legal": {
+        "hint": "Terms, privacy and safety",
+        "title": "Legal documents"
+      },
+      "payments": {
+        "hint": "Card, history and receipts",
+        "title": "Payments"
+      },
+      "privacy": {
+        "hint": "Home address, friends and blocked people",
+        "title": "Privacy"
+      }
+    },
     "language": {
       "description": "Applies on every device where you are signed in.",
       "label": "Language"
     },
+    "loadError": "The settings could not be loaded.",
     "loading": "Loading settings",
+    "nav": "Groups of settings",
     "save": "Save",
     "saveFailed": "The settings could not be saved. Please try again.",
     "saved": "Your settings are saved.",

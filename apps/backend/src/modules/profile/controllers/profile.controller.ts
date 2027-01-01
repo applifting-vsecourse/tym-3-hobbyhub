@@ -120,12 +120,16 @@ export class ProfileController {
   @Put('private')
   @ApiOperation({
     summary:
-      'Correct the private gender and year of birth, and choose what my friends see of my events',
+      'Correct the private gender, fill in a missing year of birth, and choose what my friends see of my events',
   })
   @ApiResponse({ status: 200, type: ProfileResponseDto })
   @ApiResponse({
     status: 400,
     description: 'Invalid input, half of a pair, or under 18',
+  })
+  @ApiResponse({
+    status: 409,
+    description: 'The year of birth is already given and cannot be changed',
   })
   async updatePrivate(
     @User() user: Identity,
@@ -168,7 +172,9 @@ export class ProfileController {
   }
 
   @Put('location')
-  @ApiOperation({ summary: 'Change my private home address' })
+  @ApiOperation({
+    summary: 'Change my private home address and how far I travel from it',
+  })
   @ApiResponse({ status: 200, type: ProfileResponseDto })
   @ApiResponse({ status: 400, description: 'Invalid input' })
   async updateLocation(

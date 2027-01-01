@@ -73,6 +73,13 @@ export class ProfileResponseDto {
   address!: HomeAddressResponseDto | null;
 
   @ApiProperty({
+    type: Number,
+    nullable: true,
+    description: 'Private: how far from the address I travel, in km',
+  })
+  travelRadiusKm!: number | null;
+
+  @ApiProperty({
     description:
       'Private: whether friends see the past events (approved participations and organized events)',
   })
@@ -109,6 +116,7 @@ export class ProfileResponseDto {
           : null,
       })),
       address: profile.address ? { ...profile.address } : null,
+      travelRadiusKm: profile.travelRadiusKm,
       friendsSeeEventHistory: profile.friendVisibility.friendsSeeEventHistory,
       friendsSeeUpcomingEvents:
         profile.friendVisibility.friendsSeeUpcomingEvents,

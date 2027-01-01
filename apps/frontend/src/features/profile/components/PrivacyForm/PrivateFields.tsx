@@ -1,4 +1,3 @@
-import { Lock } from "lucide-react"
 import { useFormContext } from "react-hook-form"
 import { useTranslation } from "react-i18next"
 
@@ -21,26 +20,23 @@ import {
 import { GENDER_LABELS, GENDERS } from "@/lib/gender"
 
 import { ProfileSection } from "@/features/profile/components/ProfileSection"
-import type { EditProfileValues } from "@/features/profile/lib/editProfile"
+import type { PrivacyValues } from "@/features/profile/lib/privacySettings"
 
-/** Soukromé údaje — gender and year of birth from the sign-up, never shown to anyone else. */
-export function PrivateFields() {
+type PrivateFieldsProps = {
+  /** ADR-0059: a year once given stays; only an account without one may fill it in. */
+  isBirthYearLocked: boolean
+}
+
+/** Soukromé údaje — gender and year of birth, never shown to anyone else. */
+export function PrivateFields({ isBirthYearLocked }: PrivateFieldsProps) {
   const { t } = useTranslation()
-  const form = useFormContext<EditProfileValues>()
+  const form = useFormContext<PrivacyValues>()
 
   return (
     <ProfileSection
       title={t("profile.private.title")}
-      description={t("profile.private.description")}
+      description={t("profile.private.notice")}
     >
-      <p className="flex items-center gap-2 typo-small text-muted-foreground">
-        <Lock
-          aria-hidden="true"
-          className="size-4"
-        />
-        {t("profile.private.notice")}
-      </p>
-
       <FormField
         control={form.control}
         name="gender"
@@ -90,9 +86,19 @@ export function PrivateFields() {
                 maxLength={4}
                 placeholder={t("auth.placeholders.birthYear")}
                 {...field}
+                // Not through the form's own `disabled`, which would drop the value.
+                disabled={isBirthYearLocked}
+                // Still to be read, unlike a field that waits for something.
+                className="disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
               />
             </FormControl>
-            <FormDescription>{t("profile.private.birthYearHint")}</FormDescription>
+            <FormDescription>
+              {t(
+                isBirthYearLocked
+                  ? "profile.private.birthYearLocked"
+                  : "profile.private.birthYearHint",
+              )}
+            </FormDescription>
             <FormMessage />
           </FormItem>
         )}

@@ -105,7 +105,8 @@ export type ProfileViolation =
   | 'IMAGE_TOO_LARGE'
   | 'INVALID_GENDER'
   | 'INVALID_BIRTH_YEAR'
-  | 'UNDERAGE';
+  | 'UNDERAGE'
+  | 'BIRTH_YEAR_LOCKED';
 
 /** Rules for the cover: one of the app's covers, or the user's own WebP picture. */
 export function coverViolations(cover: string): ProfileViolation[] {
@@ -142,6 +143,15 @@ export function privateDetailsViolations(
   if (birthYearCode) violations.push(birthYearCode);
   return violations;
 }
+
+/**
+ * ADR-0059: a year of birth once given stays. An account without one may fill
+ * it in, and that is the only change there is.
+ */
+export const isBirthYearLocked = (
+  saved: number | null,
+  requested: number,
+): boolean => saved !== null && saved !== requested;
 
 // An account as the administration lists it.
 export type AdminUserListItem = {

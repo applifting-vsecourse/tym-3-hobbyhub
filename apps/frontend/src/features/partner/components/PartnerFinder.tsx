@@ -122,7 +122,7 @@ export function PartnerFinder({
           text={t("partners.noHome.text")}
           action={
             <Button asChild>
-              <Link to={ROUTES.profileEdit}>{t("partners.noHome.cta")}</Link>
+              <Link to={ROUTES.settingsPrivacy}>{t("partners.noHome.cta")}</Link>
             </Button>
           }
         />

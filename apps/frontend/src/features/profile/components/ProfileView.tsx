@@ -209,7 +209,7 @@ export function ProfileView({
                 components={{
                   edit: (
                     <Link
-                      to={ROUTES.profileEdit}
+                      to={ROUTES.settingsPrivacy}
                       className="underline underline-offset-4"
                     />
                   ),

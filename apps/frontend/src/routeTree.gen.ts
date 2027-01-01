@@ -45,7 +45,7 @@ import { Route as ProtectedPagesProfileIndexRouteImport } from './routes/_Protec
 import { Route as ProtectedPagesProfileUserIdRouteImport } from './routes/_ProtectedPages/profile/$userId'
 import { Route as ProtectedPagesProfileEditRouteImport } from './routes/_ProtectedPages/profile/edit'
 import { Route as ProtectedPagesProfileRatingsRouteImport } from './routes/_ProtectedPages/profile/ratings'
-import { Route as ProtectedPagesProfileSettingsRouteImport } from './routes/_ProtectedPages/profile/settings'
+import { Route as ProtectedPagesProfileSettingsRouteRouteImport } from './routes/_ProtectedPages/profile/settings/route'
 import { Route as AdminAdminPagesIndexRouteImport } from './routes/admin/_AdminPages/index'
 import { Route as AdminAdminPagesAdministratorsRouteImport } from './routes/admin/_AdminPages/administrators'
 import { Route as AdminAdminPagesAuditLogRouteImport } from './routes/admin/_AdminPages/audit-log'
@@ -54,7 +54,15 @@ import { Route as ProtectedPagesEventsEventIdParticipantsRouteImport } from './r
 import { Route as ProtectedPagesEventsEventIdRatingsRouteImport } from './routes/_ProtectedPages/events/$eventId/ratings'
 import { Route as ProtectedPagesGroupsGroupIdEditRouteImport } from './routes/_ProtectedPages/groups/$groupId/edit'
 import { Route as ProtectedPagesGroupsGroupIdMembersRouteImport } from './routes/_ProtectedPages/groups/$groupId/members'
-import { Route as ProtectedPagesProfileSettingsPaymentsRouteImport } from './routes/_ProtectedPages/profile/settings_.payments'
+import { Route as ProtectedPagesProfileSettingsIndexRouteImport } from './routes/_ProtectedPages/profile/settings/index'
+import { Route as ProtectedPagesProfileSettingsAccountRouteImport } from './routes/_ProtectedPages/profile/settings/account'
+import { Route as ProtectedPagesProfileSettingsAppearanceRouteImport } from './routes/_ProtectedPages/profile/settings/appearance'
+import { Route as ProtectedPagesProfileSettingsDataRouteImport } from './routes/_ProtectedPages/profile/settings/data'
+import { Route as ProtectedPagesProfileSettingsEmailsRouteImport } from './routes/_ProtectedPages/profile/settings/emails'
+import { Route as ProtectedPagesProfileSettingsLanguageRouteImport } from './routes/_ProtectedPages/profile/settings/language'
+import { Route as ProtectedPagesProfileSettingsLegalRouteImport } from './routes/_ProtectedPages/profile/settings/legal'
+import { Route as ProtectedPagesProfileSettingsPaymentsRouteImport } from './routes/_ProtectedPages/profile/settings/payments'
+import { Route as ProtectedPagesProfileSettingsPrivacyRouteImport } from './routes/_ProtectedPages/profile/settings/privacy'
 import { Route as AdminAdminPagesEventsIndexRouteImport } from './routes/admin/_AdminPages/events/index'
 import { Route as AdminAdminPagesEventsEventIdRouteImport } from './routes/admin/_AdminPages/events/$eventId'
 import { Route as AdminAdminPagesGroupsIndexRouteImport } from './routes/admin/_AdminPages/groups/index'
@@ -249,8 +257,8 @@ const ProtectedPagesProfileRatingsRoute =
     path: '/profile/ratings',
     getParentRoute: () => ProtectedPagesRoute,
   } as any)
-const ProtectedPagesProfileSettingsRoute =
-  ProtectedPagesProfileSettingsRouteImport.update({
+const ProtectedPagesProfileSettingsRouteRoute =
+  ProtectedPagesProfileSettingsRouteRouteImport.update({
     id: '/profile/settings',
     path: '/profile/settings',
     getParentRoute: () => ProtectedPagesRoute,
@@ -301,11 +309,59 @@ const ProtectedPagesGroupsGroupIdMembersRoute =
     path: '/groups/$groupId/members',
     getParentRoute: () => ProtectedPagesRoute,
   } as any)
+const ProtectedPagesProfileSettingsIndexRoute =
+  ProtectedPagesProfileSettingsIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => ProtectedPagesProfileSettingsRouteRoute,
+  } as any)
+const ProtectedPagesProfileSettingsAccountRoute =
+  ProtectedPagesProfileSettingsAccountRouteImport.update({
+    id: '/account',
+    path: '/account',
+    getParentRoute: () => ProtectedPagesProfileSettingsRouteRoute,
+  } as any)
+const ProtectedPagesProfileSettingsAppearanceRoute =
+  ProtectedPagesProfileSettingsAppearanceRouteImport.update({
+    id: '/appearance',
+    path: '/appearance',
+    getParentRoute: () => ProtectedPagesProfileSettingsRouteRoute,
+  } as any)
+const ProtectedPagesProfileSettingsDataRoute =
+  ProtectedPagesProfileSettingsDataRouteImport.update({
+    id: '/data',
+    path: '/data',
+    getParentRoute: () => ProtectedPagesProfileSettingsRouteRoute,
+  } as any)
+const ProtectedPagesProfileSettingsEmailsRoute =
+  ProtectedPagesProfileSettingsEmailsRouteImport.update({
+    id: '/emails',
+    path: '/emails',
+    getParentRoute: () => ProtectedPagesProfileSettingsRouteRoute,
+  } as any)
+const ProtectedPagesProfileSettingsLanguageRoute =
+  ProtectedPagesProfileSettingsLanguageRouteImport.update({
+    id: '/language',
+    path: '/language',
+    getParentRoute: () => ProtectedPagesProfileSettingsRouteRoute,
+  } as any)
+const ProtectedPagesProfileSettingsLegalRoute =
+  ProtectedPagesProfileSettingsLegalRouteImport.update({
+    id: '/legal',
+    path: '/legal',
+    getParentRoute: () => ProtectedPagesProfileSettingsRouteRoute,
+  } as any)
 const ProtectedPagesProfileSettingsPaymentsRoute =
   ProtectedPagesProfileSettingsPaymentsRouteImport.update({
-    id: '/profile/settings_/payments',
-    path: '/profile/settings/payments',
-    getParentRoute: () => ProtectedPagesRoute,
+    id: '/payments',
+    path: '/payments',
+    getParentRoute: () => ProtectedPagesProfileSettingsRouteRoute,
+  } as any)
+const ProtectedPagesProfileSettingsPrivacyRoute =
+  ProtectedPagesProfileSettingsPrivacyRouteImport.update({
+    id: '/privacy',
+    path: '/privacy',
+    getParentRoute: () => ProtectedPagesProfileSettingsRouteRoute,
   } as any)
 const AdminAdminPagesEventsIndexRoute =
   AdminAdminPagesEventsIndexRouteImport.update({
@@ -386,12 +442,12 @@ export interface FileRoutesByFullPath {
   '/events/': typeof EventsIndexRoute
   '/groups/': typeof GroupsIndexRoute
   '/messages/': typeof MessagesIndexRoute
+  '/profile/settings': typeof ProtectedPagesProfileSettingsRouteRouteWithChildren
   '/events/new': typeof ProtectedPagesEventsNewRoute
   '/groups/new': typeof ProtectedPagesGroupsNewRoute
   '/profile/$userId': typeof ProtectedPagesProfileUserIdRoute
   '/profile/edit': typeof ProtectedPagesProfileEditRoute
   '/profile/ratings': typeof ProtectedPagesProfileRatingsRoute
-  '/profile/settings': typeof ProtectedPagesProfileSettingsRoute
   '/admin/administrators': typeof AdminAdminPagesAdministratorsRoute
   '/admin/audit-log': typeof AdminAdminPagesAuditLogRoute
   '/profile/': typeof ProtectedPagesProfileIndexRoute
@@ -401,11 +457,19 @@ export interface FileRoutesByFullPath {
   '/events/$eventId/ratings': typeof ProtectedPagesEventsEventIdRatingsRoute
   '/groups/$groupId/edit': typeof ProtectedPagesGroupsGroupIdEditRoute
   '/groups/$groupId/members': typeof ProtectedPagesGroupsGroupIdMembersRoute
+  '/profile/settings/account': typeof ProtectedPagesProfileSettingsAccountRoute
+  '/profile/settings/appearance': typeof ProtectedPagesProfileSettingsAppearanceRoute
+  '/profile/settings/data': typeof ProtectedPagesProfileSettingsDataRoute
+  '/profile/settings/emails': typeof ProtectedPagesProfileSettingsEmailsRoute
+  '/profile/settings/language': typeof ProtectedPagesProfileSettingsLanguageRoute
+  '/profile/settings/legal': typeof ProtectedPagesProfileSettingsLegalRoute
   '/profile/settings/payments': typeof ProtectedPagesProfileSettingsPaymentsRoute
+  '/profile/settings/privacy': typeof ProtectedPagesProfileSettingsPrivacyRoute
   '/admin/events/$eventId': typeof AdminAdminPagesEventsEventIdRoute
   '/admin/groups/$groupId': typeof AdminAdminPagesGroupsGroupIdRoute
   '/admin/reports/$reportId': typeof AdminAdminPagesReportsReportIdRoute
   '/admin/users/$userId': typeof AdminAdminPagesUsersUserIdRoute
+  '/profile/settings/': typeof ProtectedPagesProfileSettingsIndexRoute
   '/admin/events/': typeof AdminAdminPagesEventsIndexRoute
   '/admin/groups/': typeof AdminAdminPagesGroupsIndexRoute
   '/admin/reports/': typeof AdminAdminPagesReportsIndexRoute
@@ -445,7 +509,6 @@ export interface FileRoutesByTo {
   '/profile/$userId': typeof ProtectedPagesProfileUserIdRoute
   '/profile/edit': typeof ProtectedPagesProfileEditRoute
   '/profile/ratings': typeof ProtectedPagesProfileRatingsRoute
-  '/profile/settings': typeof ProtectedPagesProfileSettingsRoute
   '/admin/administrators': typeof AdminAdminPagesAdministratorsRoute
   '/admin/audit-log': typeof AdminAdminPagesAuditLogRoute
   '/profile': typeof ProtectedPagesProfileIndexRoute
@@ -455,11 +518,19 @@ export interface FileRoutesByTo {
   '/events/$eventId/ratings': typeof ProtectedPagesEventsEventIdRatingsRoute
   '/groups/$groupId/edit': typeof ProtectedPagesGroupsGroupIdEditRoute
   '/groups/$groupId/members': typeof ProtectedPagesGroupsGroupIdMembersRoute
+  '/profile/settings/account': typeof ProtectedPagesProfileSettingsAccountRoute
+  '/profile/settings/appearance': typeof ProtectedPagesProfileSettingsAppearanceRoute
+  '/profile/settings/data': typeof ProtectedPagesProfileSettingsDataRoute
+  '/profile/settings/emails': typeof ProtectedPagesProfileSettingsEmailsRoute
+  '/profile/settings/language': typeof ProtectedPagesProfileSettingsLanguageRoute
+  '/profile/settings/legal': typeof ProtectedPagesProfileSettingsLegalRoute
   '/profile/settings/payments': typeof ProtectedPagesProfileSettingsPaymentsRoute
+  '/profile/settings/privacy': typeof ProtectedPagesProfileSettingsPrivacyRoute
   '/admin/events/$eventId': typeof AdminAdminPagesEventsEventIdRoute
   '/admin/groups/$groupId': typeof AdminAdminPagesGroupsGroupIdRoute
   '/admin/reports/$reportId': typeof AdminAdminPagesReportsReportIdRoute
   '/admin/users/$userId': typeof AdminAdminPagesUsersUserIdRoute
+  '/profile/settings': typeof ProtectedPagesProfileSettingsIndexRoute
   '/admin/events': typeof AdminAdminPagesEventsIndexRoute
   '/admin/groups': typeof AdminAdminPagesGroupsIndexRoute
   '/admin/reports': typeof AdminAdminPagesReportsIndexRoute
@@ -497,12 +568,12 @@ export interface FileRoutesById {
   '/events/': typeof EventsIndexRoute
   '/groups/': typeof GroupsIndexRoute
   '/messages/': typeof MessagesIndexRoute
+  '/_ProtectedPages/profile/settings': typeof ProtectedPagesProfileSettingsRouteRouteWithChildren
   '/_ProtectedPages/events/new': typeof ProtectedPagesEventsNewRoute
   '/_ProtectedPages/groups/new': typeof ProtectedPagesGroupsNewRoute
   '/_ProtectedPages/profile/$userId': typeof ProtectedPagesProfileUserIdRoute
   '/_ProtectedPages/profile/edit': typeof ProtectedPagesProfileEditRoute
   '/_ProtectedPages/profile/ratings': typeof ProtectedPagesProfileRatingsRoute
-  '/_ProtectedPages/profile/settings': typeof ProtectedPagesProfileSettingsRoute
   '/admin/_AdminPages/administrators': typeof AdminAdminPagesAdministratorsRoute
   '/admin/_AdminPages/audit-log': typeof AdminAdminPagesAuditLogRoute
   '/_ProtectedPages/profile/': typeof ProtectedPagesProfileIndexRoute
@@ -512,11 +583,19 @@ export interface FileRoutesById {
   '/_ProtectedPages/events/$eventId/ratings': typeof ProtectedPagesEventsEventIdRatingsRoute
   '/_ProtectedPages/groups/$groupId/edit': typeof ProtectedPagesGroupsGroupIdEditRoute
   '/_ProtectedPages/groups/$groupId/members': typeof ProtectedPagesGroupsGroupIdMembersRoute
-  '/_ProtectedPages/profile/settings_/payments': typeof ProtectedPagesProfileSettingsPaymentsRoute
+  '/_ProtectedPages/profile/settings/account': typeof ProtectedPagesProfileSettingsAccountRoute
+  '/_ProtectedPages/profile/settings/appearance': typeof ProtectedPagesProfileSettingsAppearanceRoute
+  '/_ProtectedPages/profile/settings/data': typeof ProtectedPagesProfileSettingsDataRoute
+  '/_ProtectedPages/profile/settings/emails': typeof ProtectedPagesProfileSettingsEmailsRoute
+  '/_ProtectedPages/profile/settings/language': typeof ProtectedPagesProfileSettingsLanguageRoute
+  '/_ProtectedPages/profile/settings/legal': typeof ProtectedPagesProfileSettingsLegalRoute
+  '/_ProtectedPages/profile/settings/payments': typeof ProtectedPagesProfileSettingsPaymentsRoute
+  '/_ProtectedPages/profile/settings/privacy': typeof ProtectedPagesProfileSettingsPrivacyRoute
   '/admin/_AdminPages/events/$eventId': typeof AdminAdminPagesEventsEventIdRoute
   '/admin/_AdminPages/groups/$groupId': typeof AdminAdminPagesGroupsGroupIdRoute
   '/admin/_AdminPages/reports/$reportId': typeof AdminAdminPagesReportsReportIdRoute
   '/admin/_AdminPages/users/$userId': typeof AdminAdminPagesUsersUserIdRoute
+  '/_ProtectedPages/profile/settings/': typeof ProtectedPagesProfileSettingsIndexRoute
   '/admin/_AdminPages/events/': typeof AdminAdminPagesEventsIndexRoute
   '/admin/_AdminPages/groups/': typeof AdminAdminPagesGroupsIndexRoute
   '/admin/_AdminPages/reports/': typeof AdminAdminPagesReportsIndexRoute
@@ -554,12 +633,12 @@ export interface FileRouteTypes {
     | '/events/'
     | '/groups/'
     | '/messages/'
+    | '/profile/settings'
     | '/events/new'
     | '/groups/new'
     | '/profile/$userId'
     | '/profile/edit'
     | '/profile/ratings'
-    | '/profile/settings'
     | '/admin/administrators'
     | '/admin/audit-log'
     | '/profile/'
@@ -569,11 +648,19 @@ export interface FileRouteTypes {
     | '/events/$eventId/ratings'
     | '/groups/$groupId/edit'
     | '/groups/$groupId/members'
+    | '/profile/settings/account'
+    | '/profile/settings/appearance'
+    | '/profile/settings/data'
+    | '/profile/settings/emails'
+    | '/profile/settings/language'
+    | '/profile/settings/legal'
     | '/profile/settings/payments'
+    | '/profile/settings/privacy'
     | '/admin/events/$eventId'
     | '/admin/groups/$groupId'
     | '/admin/reports/$reportId'
     | '/admin/users/$userId'
+    | '/profile/settings/'
     | '/admin/events/'
     | '/admin/groups/'
     | '/admin/reports/'
@@ -613,7 +700,6 @@ export interface FileRouteTypes {
     | '/profile/$userId'
     | '/profile/edit'
     | '/profile/ratings'
-    | '/profile/settings'
     | '/admin/administrators'
     | '/admin/audit-log'
     | '/profile'
@@ -623,11 +709,19 @@ export interface FileRouteTypes {
     | '/events/$eventId/ratings'
     | '/groups/$groupId/edit'
     | '/groups/$groupId/members'
+    | '/profile/settings/account'
+    | '/profile/settings/appearance'
+    | '/profile/settings/data'
+    | '/profile/settings/emails'
+    | '/profile/settings/language'
+    | '/profile/settings/legal'
     | '/profile/settings/payments'
+    | '/profile/settings/privacy'
     | '/admin/events/$eventId'
     | '/admin/groups/$groupId'
     | '/admin/reports/$reportId'
     | '/admin/users/$userId'
+    | '/profile/settings'
     | '/admin/events'
     | '/admin/groups'
     | '/admin/reports'
@@ -664,12 +758,12 @@ export interface FileRouteTypes {
     | '/events/'
     | '/groups/'
     | '/messages/'
+    | '/_ProtectedPages/profile/settings'
     | '/_ProtectedPages/events/new'
     | '/_ProtectedPages/groups/new'
     | '/_ProtectedPages/profile/$userId'
     | '/_ProtectedPages/profile/edit'
     | '/_ProtectedPages/profile/ratings'
-    | '/_ProtectedPages/profile/settings'
     | '/admin/_AdminPages/administrators'
     | '/admin/_AdminPages/audit-log'
     | '/_ProtectedPages/profile/'
@@ -679,11 +773,19 @@ export interface FileRouteTypes {
     | '/_ProtectedPages/events/$eventId/ratings'
     | '/_ProtectedPages/groups/$groupId/edit'
     | '/_ProtectedPages/groups/$groupId/members'
-    | '/_ProtectedPages/profile/settings_/payments'
+    | '/_ProtectedPages/profile/settings/account'
+    | '/_ProtectedPages/profile/settings/appearance'
+    | '/_ProtectedPages/profile/settings/data'
+    | '/_ProtectedPages/profile/settings/emails'
+    | '/_ProtectedPages/profile/settings/language'
+    | '/_ProtectedPages/profile/settings/legal'
+    | '/_ProtectedPages/profile/settings/payments'
+    | '/_ProtectedPages/profile/settings/privacy'
     | '/admin/_AdminPages/events/$eventId'
     | '/admin/_AdminPages/groups/$groupId'
     | '/admin/_AdminPages/reports/$reportId'
     | '/admin/_AdminPages/users/$userId'
+    | '/_ProtectedPages/profile/settings/'
     | '/admin/_AdminPages/events/'
     | '/admin/_AdminPages/groups/'
     | '/admin/_AdminPages/reports/'
@@ -975,7 +1077,7 @@ declare module '@tanstack/react-router' {
       id: '/_ProtectedPages/profile/settings'
       path: '/profile/settings'
       fullPath: '/profile/settings'
-      preLoaderRoute: typeof ProtectedPagesProfileSettingsRouteImport
+      preLoaderRoute: typeof ProtectedPagesProfileSettingsRouteRouteImport
       parentRoute: typeof ProtectedPagesRoute
     }
     '/admin/_AdminPages/': {
@@ -1034,12 +1136,68 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedPagesGroupsGroupIdMembersRouteImport
       parentRoute: typeof ProtectedPagesRoute
     }
-    '/_ProtectedPages/profile/settings_/payments': {
-      id: '/_ProtectedPages/profile/settings_/payments'
-      path: '/profile/settings/payments'
+    '/_ProtectedPages/profile/settings/': {
+      id: '/_ProtectedPages/profile/settings/'
+      path: '/'
+      fullPath: '/profile/settings/'
+      preLoaderRoute: typeof ProtectedPagesProfileSettingsIndexRouteImport
+      parentRoute: typeof ProtectedPagesProfileSettingsRouteRoute
+    }
+    '/_ProtectedPages/profile/settings/account': {
+      id: '/_ProtectedPages/profile/settings/account'
+      path: '/account'
+      fullPath: '/profile/settings/account'
+      preLoaderRoute: typeof ProtectedPagesProfileSettingsAccountRouteImport
+      parentRoute: typeof ProtectedPagesProfileSettingsRouteRoute
+    }
+    '/_ProtectedPages/profile/settings/appearance': {
+      id: '/_ProtectedPages/profile/settings/appearance'
+      path: '/appearance'
+      fullPath: '/profile/settings/appearance'
+      preLoaderRoute: typeof ProtectedPagesProfileSettingsAppearanceRouteImport
+      parentRoute: typeof ProtectedPagesProfileSettingsRouteRoute
+    }
+    '/_ProtectedPages/profile/settings/data': {
+      id: '/_ProtectedPages/profile/settings/data'
+      path: '/data'
+      fullPath: '/profile/settings/data'
+      preLoaderRoute: typeof ProtectedPagesProfileSettingsDataRouteImport
+      parentRoute: typeof ProtectedPagesProfileSettingsRouteRoute
+    }
+    '/_ProtectedPages/profile/settings/emails': {
+      id: '/_ProtectedPages/profile/settings/emails'
+      path: '/emails'
+      fullPath: '/profile/settings/emails'
+      preLoaderRoute: typeof ProtectedPagesProfileSettingsEmailsRouteImport
+      parentRoute: typeof ProtectedPagesProfileSettingsRouteRoute
+    }
+    '/_ProtectedPages/profile/settings/language': {
+      id: '/_ProtectedPages/profile/settings/language'
+      path: '/language'
+      fullPath: '/profile/settings/language'
+      preLoaderRoute: typeof ProtectedPagesProfileSettingsLanguageRouteImport
+      parentRoute: typeof ProtectedPagesProfileSettingsRouteRoute
+    }
+    '/_ProtectedPages/profile/settings/legal': {
+      id: '/_ProtectedPages/profile/settings/legal'
+      path: '/legal'
+      fullPath: '/profile/settings/legal'
+      preLoaderRoute: typeof ProtectedPagesProfileSettingsLegalRouteImport
+      parentRoute: typeof ProtectedPagesProfileSettingsRouteRoute
+    }
+    '/_ProtectedPages/profile/settings/payments': {
+      id: '/_ProtectedPages/profile/settings/payments'
+      path: '/payments'
       fullPath: '/profile/settings/payments'
       preLoaderRoute: typeof ProtectedPagesProfileSettingsPaymentsRouteImport
-      parentRoute: typeof ProtectedPagesRoute
+      parentRoute: typeof ProtectedPagesProfileSettingsRouteRoute
+    }
+    '/_ProtectedPages/profile/settings/privacy': {
+      id: '/_ProtectedPages/profile/settings/privacy'
+      path: '/privacy'
+      fullPath: '/profile/settings/privacy'
+      preLoaderRoute: typeof ProtectedPagesProfileSettingsPrivacyRouteImport
+      parentRoute: typeof ProtectedPagesProfileSettingsRouteRoute
     }
     '/admin/_AdminPages/events/': {
       id: '/admin/_AdminPages/events/'
@@ -1100,6 +1258,45 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface ProtectedPagesProfileSettingsRouteRouteChildren {
+  ProtectedPagesProfileSettingsAccountRoute: typeof ProtectedPagesProfileSettingsAccountRoute
+  ProtectedPagesProfileSettingsAppearanceRoute: typeof ProtectedPagesProfileSettingsAppearanceRoute
+  ProtectedPagesProfileSettingsDataRoute: typeof ProtectedPagesProfileSettingsDataRoute
+  ProtectedPagesProfileSettingsEmailsRoute: typeof ProtectedPagesProfileSettingsEmailsRoute
+  ProtectedPagesProfileSettingsLanguageRoute: typeof ProtectedPagesProfileSettingsLanguageRoute
+  ProtectedPagesProfileSettingsLegalRoute: typeof ProtectedPagesProfileSettingsLegalRoute
+  ProtectedPagesProfileSettingsPaymentsRoute: typeof ProtectedPagesProfileSettingsPaymentsRoute
+  ProtectedPagesProfileSettingsPrivacyRoute: typeof ProtectedPagesProfileSettingsPrivacyRoute
+  ProtectedPagesProfileSettingsIndexRoute: typeof ProtectedPagesProfileSettingsIndexRoute
+}
+
+const ProtectedPagesProfileSettingsRouteRouteChildren: ProtectedPagesProfileSettingsRouteRouteChildren =
+  {
+    ProtectedPagesProfileSettingsAccountRoute:
+      ProtectedPagesProfileSettingsAccountRoute,
+    ProtectedPagesProfileSettingsAppearanceRoute:
+      ProtectedPagesProfileSettingsAppearanceRoute,
+    ProtectedPagesProfileSettingsDataRoute:
+      ProtectedPagesProfileSettingsDataRoute,
+    ProtectedPagesProfileSettingsEmailsRoute:
+      ProtectedPagesProfileSettingsEmailsRoute,
+    ProtectedPagesProfileSettingsLanguageRoute:
+      ProtectedPagesProfileSettingsLanguageRoute,
+    ProtectedPagesProfileSettingsLegalRoute:
+      ProtectedPagesProfileSettingsLegalRoute,
+    ProtectedPagesProfileSettingsPaymentsRoute:
+      ProtectedPagesProfileSettingsPaymentsRoute,
+    ProtectedPagesProfileSettingsPrivacyRoute:
+      ProtectedPagesProfileSettingsPrivacyRoute,
+    ProtectedPagesProfileSettingsIndexRoute:
+      ProtectedPagesProfileSettingsIndexRoute,
+  }
+
+const ProtectedPagesProfileSettingsRouteRouteWithChildren =
+  ProtectedPagesProfileSettingsRouteRoute._addFileChildren(
+    ProtectedPagesProfileSettingsRouteRouteChildren,
+  )
+
 interface ProtectedPagesRouteChildren {
   ProtectedPagesFriendsRoute: typeof ProtectedPagesFriendsRoute
   ProtectedPagesMyEventsRoute: typeof ProtectedPagesMyEventsRoute
@@ -1107,19 +1304,18 @@ interface ProtectedPagesRouteChildren {
   ProtectedPagesOnboardingRoute: typeof ProtectedPagesOnboardingRoute
   ProtectedPagesPartnersRoute: typeof ProtectedPagesPartnersRoute
   ProtectedPagesPremiumRoute: typeof ProtectedPagesPremiumRoute
+  ProtectedPagesProfileSettingsRouteRoute: typeof ProtectedPagesProfileSettingsRouteRouteWithChildren
   ProtectedPagesEventsNewRoute: typeof ProtectedPagesEventsNewRoute
   ProtectedPagesGroupsNewRoute: typeof ProtectedPagesGroupsNewRoute
   ProtectedPagesProfileUserIdRoute: typeof ProtectedPagesProfileUserIdRoute
   ProtectedPagesProfileEditRoute: typeof ProtectedPagesProfileEditRoute
   ProtectedPagesProfileRatingsRoute: typeof ProtectedPagesProfileRatingsRoute
-  ProtectedPagesProfileSettingsRoute: typeof ProtectedPagesProfileSettingsRoute
   ProtectedPagesProfileIndexRoute: typeof ProtectedPagesProfileIndexRoute
   ProtectedPagesEventsEventIdEditRoute: typeof ProtectedPagesEventsEventIdEditRoute
   ProtectedPagesEventsEventIdParticipantsRoute: typeof ProtectedPagesEventsEventIdParticipantsRoute
   ProtectedPagesEventsEventIdRatingsRoute: typeof ProtectedPagesEventsEventIdRatingsRoute
   ProtectedPagesGroupsGroupIdEditRoute: typeof ProtectedPagesGroupsGroupIdEditRoute
   ProtectedPagesGroupsGroupIdMembersRoute: typeof ProtectedPagesGroupsGroupIdMembersRoute
-  ProtectedPagesProfileSettingsPaymentsRoute: typeof ProtectedPagesProfileSettingsPaymentsRoute
 }
 
 const ProtectedPagesRouteChildren: ProtectedPagesRouteChildren = {
@@ -1129,12 +1325,13 @@ const ProtectedPagesRouteChildren: ProtectedPagesRouteChildren = {
   ProtectedPagesOnboardingRoute: ProtectedPagesOnboardingRoute,
   ProtectedPagesPartnersRoute: ProtectedPagesPartnersRoute,
   ProtectedPagesPremiumRoute: ProtectedPagesPremiumRoute,
+  ProtectedPagesProfileSettingsRouteRoute:
+    ProtectedPagesProfileSettingsRouteRouteWithChildren,
   ProtectedPagesEventsNewRoute: ProtectedPagesEventsNewRoute,
   ProtectedPagesGroupsNewRoute: ProtectedPagesGroupsNewRoute,
   ProtectedPagesProfileUserIdRoute: ProtectedPagesProfileUserIdRoute,
   ProtectedPagesProfileEditRoute: ProtectedPagesProfileEditRoute,
   ProtectedPagesProfileRatingsRoute: ProtectedPagesProfileRatingsRoute,
-  ProtectedPagesProfileSettingsRoute: ProtectedPagesProfileSettingsRoute,
   ProtectedPagesProfileIndexRoute: ProtectedPagesProfileIndexRoute,
   ProtectedPagesEventsEventIdEditRoute: ProtectedPagesEventsEventIdEditRoute,
   ProtectedPagesEventsEventIdParticipantsRoute:
@@ -1144,8 +1341,6 @@ const ProtectedPagesRouteChildren: ProtectedPagesRouteChildren = {
   ProtectedPagesGroupsGroupIdEditRoute: ProtectedPagesGroupsGroupIdEditRoute,
   ProtectedPagesGroupsGroupIdMembersRoute:
     ProtectedPagesGroupsGroupIdMembersRoute,
-  ProtectedPagesProfileSettingsPaymentsRoute:
-    ProtectedPagesProfileSettingsPaymentsRoute,
 }
 
 const ProtectedPagesRouteWithChildren = ProtectedPagesRoute._addFileChildren(
