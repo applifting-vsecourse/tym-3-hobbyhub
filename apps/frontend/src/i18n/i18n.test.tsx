@@ -61,9 +61,11 @@ describe("plurals", () => {
   })
 
   it("keeps 'missing' invariant in Czech and English", async () => {
-    expect(i18n.t("hobbyhub.capacity.missing", { count: 5 })).toBe("chybí 5")
+    expect(i18n.t("hobbyhub.capacity.missingToMinimum", { count: 5 })).toBe("do minima chybí 5")
     await i18n.changeLanguage("en")
-    expect(i18n.t("hobbyhub.capacity.missing", { count: 5 })).toBe("5 missing")
+    expect(i18n.t("hobbyhub.capacity.missingToMinimum", { count: 5 })).toBe(
+      "5 missing to the minimum",
+    )
     await i18n.changeLanguage("cs")
   })
 })

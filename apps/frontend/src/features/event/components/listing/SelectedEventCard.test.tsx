@@ -53,7 +53,7 @@ describe("SelectedEventCard", () => {
     )
     expect(screen.getByText("Florbal · ZŠ Kobylisy, Praha 8 · Pokročilí")).toBeInTheDocument()
     expect(screen.getByText("Dnes 19:00")).toBeInTheDocument()
-    expect(screen.getByText("chybí 1")).toBeInTheDocument()
+    expect(screen.getByText("Poslední 3 místa")).toBeInTheDocument()
   })
 
   // The map's card says it too, not only the list.

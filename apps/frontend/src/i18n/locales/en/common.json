@@ -1228,7 +1228,7 @@
       "linkLabel": "Link",
       "loadError": "Could not load the event",
       "loading": "Loading the event…",
-      "missingToMin": "{{count}} missing to the minimum",
+      "missingToPlay": "{{count}} more and it's on",
       "organizedByGroup": "Organized by group",
       "organizer": "Organized by <profile>{{name}}</profile>",
       "promoted": "Promoted event",
@@ -1390,7 +1390,7 @@
       "limitReached_few": "The event isn't published yet. Without Premium you can have {{count}} upcoming events. Wait for one to end, or cancel one.",
       "limitReached_one": "The event isn't published yet. Without Premium you can have {{count}} upcoming event. Wait for it to end, or cancel it.",
       "limitReached_other": "The event isn't published yet. Without Premium you can have {{count}} upcoming events. Wait for one to end, or cancel one.",
-      "minimumReached": "The minimum is reached",
+      "minimumReached": "Minimum reached",
       "missingHint": "The number of missing people comes from the minimum and the taken seats.",
       "missingToMinimum_one": "{{count}} missing to the minimum",
       "missingToMinimum_other": "{{count}} missing to the minimum",
@@ -1563,13 +1563,12 @@
       "cluster_other": "{{count}} events",
       "detailOf": "Details of {{title}}",
       "empty": "No event with a place on the map.",
+      "free_one": "{{count}} free",
+      "free_other": "{{count}} free",
       "label": "Events map",
       "loading": "Loading the map…",
-      "missing": "{{count}} missing",
-      "pinFull": "{{title}}, minimum reached",
-      "pinFullPromoted": "{{title}}, minimum reached, promoted event",
-      "pinMissing": "{{title}}, {{count}} missing",
-      "pinMissingPromoted": "{{title}}, {{count}} missing, promoted event",
+      "pin": "{{title}}, {{seats}}",
+      "pinPromoted": "{{title}}, {{seats}}, promoted event",
       "unavailable": "The map isn't available right now.",
       "you": "Your location"
     },
@@ -2626,16 +2625,19 @@
       "volejbalistka": "Volleyball player"
     },
     "capacity": {
-      "freeLast": "Only you are missing",
       "freeNone": "Full",
-      "freePlenty": "Spots free",
       "free_one": "{{count}} free spot",
       "free_other": "{{count}} free spots",
-      "full": "minimum reached",
-      "missing": "{{count}} missing",
+      "last_one": "Last spot",
+      "last_other": "Last {{count}} spots",
+      "minimumReached": "minimum reached",
+      "missingToMinimum": "{{count}} missing to the minimum",
       "moreSeats": "…",
-      "summaryFull": "{{taken}} of {{total}} taken, minimum reached",
-      "summaryMissing": "{{taken}} of {{total}} taken, {{count}} missing"
+      "running": "In progress",
+      "summary": "{{taken}} of {{total}} taken",
+      "summaryFree_one": "{{taken}} of {{total}} taken, {{count}} free spot",
+      "summaryFree_other": "{{taken}} of {{total}} taken, {{count}} free spots",
+      "summaryFull": "{{taken}} of {{total}} taken, full"
     },
     "chatShare": {
       "copied": "Message copied",
@@ -2649,8 +2651,6 @@
       "more": "{{label}}: more"
     },
     "eventDetail": {
-      "seatsFull": "{{taken}}/{{total}}, minimum reached",
-      "seatsMissing": "{{taken}}/{{total}}, {{count}} missing",
       "until": "until {{time}}"
     },
     "filters": {
@@ -2742,9 +2742,11 @@
     "mapPin": {
       "cluster_one": "{{count}} event",
       "cluster_other": "{{count}} events",
-      "filled": "Event, minimum reached",
-      "missing": "Event, {{count}} missing",
-      "selected": "Selected event, {{count}} missing"
+      "filled": "Event, full",
+      "missing_one": "Event, {{count}} free spot",
+      "missing_other": "Event, {{count}} free spots",
+      "selected_one": "Selected event, {{count}} free spot",
+      "selected_other": "Selected event, {{count}} free spots"
     },
     "nav": {
       "add": "Add event",
@@ -3056,8 +3058,6 @@
       "events_one": "{{count}} event",
       "events_other": "{{count}} events",
       "label": "Events this week",
-      "missing_one": "{{count}} more needed",
-      "missing_other": "{{count}} more needed",
       "nothing": "No event with a free spot here yet.",
       "organizer": "hosted by {{name}}",
       "showAll": "Show all"
@@ -3128,15 +3128,11 @@
         "find": "Browse events",
         "title": "Nothing saved yet"
       },
-      "freeSpots_one": "{{count}} spot left",
-      "freeSpots_other": "{{count}} spots left",
-      "full": "Full",
       "pastHeading": "Past and cancelled",
       "remove": "Remove from the list",
       "state": {
         "CANCELLED": "Cancelled",
-        "PAST": "Finished",
-        "STARTED": "In progress"
+        "PAST": "Finished"
       },
       "unwatch": "Stop watching for a free spot",
       "watch": "Watch for a free spot",

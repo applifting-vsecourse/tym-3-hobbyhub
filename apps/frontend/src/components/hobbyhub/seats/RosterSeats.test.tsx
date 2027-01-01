@@ -20,7 +20,7 @@ describe("RosterSeats", () => {
     // Two people, one dashed seat with a plus, three plain rings.
     expect(seats().filter((seat) => seat.querySelector("img"))).toHaveLength(2)
     expect(seats().filter((seat) => seat.classList.contains("border-dashed"))).toHaveLength(1)
-    expect(screen.getByRole("img")).toHaveAccessibleName("Obsazeno 2 z 6, chybí 1")
+    expect(screen.getByRole("img")).toHaveAccessibleName("Obsazeno 2 z 6, 4 volná místa")
   })
 
   it("treats every empty seat as missing without a minimum", () => {

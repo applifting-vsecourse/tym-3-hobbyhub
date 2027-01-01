@@ -30,6 +30,7 @@ import { MyEventsTabs } from "@/features/event/components/my-events/MyEventsOver
 import { RateParticipantsMenu } from "@/features/event/components/my-events/MyEventsOverview/RateParticipantsMenu"
 import { NoMatchingEvents } from "@/features/event/components/NoMatchingEvents"
 import { eventClock, eventDate, eventMeta, eventPrice } from "@/features/event/lib/eventLabels"
+import { eventSeatsOf } from "@/features/event/lib/eventSeats"
 
 /** Only while the event has not started: after that the server would refuse both. */
 export function applicationActionOf(
@@ -204,9 +205,9 @@ export function MyEventsOverview({
             isPromoted={event.isPromoted || event.isTopped}
             isPrivate={event.visibility === "PRIVATE"}
             subtitle={eventMeta(t, event, activityLabel(event.activity))}
-            taken={event.takenCount}
-            min={event.minParticipants}
-            max={event.maxParticipants}
+            {...eventSeatsOf(event, now, application?.isEventCancelled)}
+            // On their own events the organizer counts the people still missing.
+            seatsText={application ? "free" : "minimum"}
             // The title next to it says what the photo shows.
             photo={eventPhotoOf(event.imageUrl)}
             activity={event.activity.icon}

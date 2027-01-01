@@ -12,6 +12,7 @@ import { EventHostLine } from "@/features/event/components/EventHostLine"
 import { EventsLoadError } from "@/features/event/components/EventsLoadError"
 import { NoMatchingEvents } from "@/features/event/components/NoMatchingEvents"
 import { eventClock, eventDate, eventMeta } from "@/features/event/lib/eventLabels"
+import { eventSeatsOf } from "@/features/event/lib/eventSeats"
 
 /** Id of a row, so the page can scroll to the event that was opened on the map. */
 export const eventRowId = (eventId: string) => `event-row-${eventId}`
@@ -114,9 +115,7 @@ export function EventList({
                 isPromoted={event.isPromoted || event.isTopped}
                 subtitle={eventMeta(t, event, activityLabel(event.activity))}
                 distance={event.distanceKm !== null ? distance.format(event.distanceKm) : undefined}
-                taken={event.takenCount}
-                min={event.minParticipants}
-                max={event.maxParticipants}
+                {...eventSeatsOf(event, now)}
                 // The title next to it says what the photo shows.
                 photo={eventPhotoOf(event.imageUrl)}
                 activity={event.activity.icon}

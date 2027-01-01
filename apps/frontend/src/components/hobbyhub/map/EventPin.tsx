@@ -3,15 +3,15 @@ import { Crown } from "lucide-react"
 import { ActivityIcon, isActivityKey } from "@/components/hobbyhub/activity/ActivityIcon"
 import { cn } from "@/lib/utils"
 
-export type EventPinState = "missing" | "full" | "selected"
+export type EventPinState = "open" | "closed" | "selected"
 
 type EventPinProps = {
   /** Key of the activity icon; an unknown key just shows no icon. */
   activity: string
   title: string
-  /** How many people are missing, as words: "chybí 2". Empty for a full event. */
-  missingLabel?: string
-  /** `missing`: people are still needed; `full`: minimum reached; `selected`: the open one. */
+  /** How many seats are free, in short: "3 volná", "Plno". Empty once the event has started. */
+  seatsLabel?: string
+  /** `open`: there is a seat to take; `closed`: full or already started; `selected`: the one shown. */
   state: EventPinState
   /** Just the sport icon, for a crowded map; the name comes with a closer zoom. */
   isCompact?: boolean
@@ -21,24 +21,25 @@ type EventPinProps = {
 }
 
 const STATE_CLASSES: Record<EventPinState, string> = {
-  missing: "bg-signal text-signal-foreground",
-  full: "bg-success text-success-foreground",
-  // Light with a dark outline: the other two are solid, so it cannot be mistaken for one.
+  open: "bg-signal text-signal-foreground",
+  // Its own hairline, or the quiet grey would get lost on the map.
+  closed: "bg-muted text-muted-foreground ring-1 ring-border",
+  // The heavy dark outline is its own, so it cannot be mistaken for a closed one.
   selected: "bg-background text-foreground ring-[3px] ring-foreground",
 }
 
 /**
  * Špendlík akce na mapě — a pill with the sport icon, the event's name and how
- * many people are missing, so a pin says what it is without being opened.
- * Colour says whether people are missing (graphite), the event is full (green)
- * or it is the selected one (light, with a dark outline). A promoted or topped
+ * many seats are free, so a pin says what it is without being opened. Colour
+ * says whether there is a seat to take (graphite), there is none (grey) or it
+ * is the selected one (light, with a dark outline). A promoted or topped
  * event carries a small gold crown on its corner, the map's
  * `PromotedMark`. Wrap it in a button to make it interactive.
  */
 export function EventPin({
   activity,
   title,
-  missingLabel,
+  seatsLabel,
   state,
   isCompact = false,
   isPromoted = false,
@@ -67,8 +68,16 @@ export function EventPin({
       ) : (
         <span className="truncate typo-label">{title}</span>
       )}
-      {missingLabel && !isCompact ? (
-        <span className="shrink-0 typo-caption whitespace-nowrap opacity-80">{missingLabel}</span>
+      {seatsLabel && !isCompact ? (
+        <span
+          className={cn(
+            "shrink-0 typo-caption whitespace-nowrap",
+            // The grey of a closed pin has no contrast to spare.
+            state !== "closed" && "opacity-80",
+          )}
+        >
+          {seatsLabel}
+        </span>
       ) : null}
       {/* Decoration: the pin's button names the promotion in words. */}
       {isPromoted ? (

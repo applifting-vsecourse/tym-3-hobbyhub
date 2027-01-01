@@ -56,7 +56,7 @@ const event = (overrides: Partial<EventListItem> = {}): EventListItem => ({
 })
 
 describe("EventList", () => {
-  it("shows day, time, activity, title, approximate place and missing seats in a row", () => {
+  it("shows day, time, activity, title, approximate place and free seats in a row", () => {
     render(
       <EventList
         activityLabel={(activity) => activity.name}
@@ -72,8 +72,9 @@ describe("EventList", () => {
     expect(screen.getByText("19:00")).toBeInTheDocument()
     expect(screen.getByText("Florbal · ZŠ Kobylisy, Praha 8 · Pokročilí")).toBeInTheDocument()
     expect(screen.getByText("1 akce")).toBeInTheDocument()
-    // Missing counts towards the minimum (8), not the capacity (10).
-    expect(screen.getByText("chybí 1")).toBeInTheDocument()
+    // Free seats count up to the capacity (10), whatever is missing to the minimum (8).
+    expect(screen.getByText("Poslední 3 místa")).toBeInTheDocument()
+    expect(screen.queryByText(/chybí/)).not.toBeInTheDocument()
   })
 
   // Topping is paid promotion, marked with the same crown.
@@ -221,18 +222,35 @@ describe("EventList", () => {
     expect(row.querySelector("svg")).not.toBeNull()
   })
 
-  it("says minimum reached once the minimum is reached", () => {
+  it("tells a full event from one with the minimum reached", () => {
     render(
       <EventList
         activityLabel={(activity) => activity.name}
-        events={[event({ takenCount: 8 })]}
+        events={[event({ takenCount: 8 }), event({ id: "e2", takenCount: 10 })]}
+        total={2}
+        now={NOW}
+      />,
+    )
+
+    expect(screen.getByText("Poslední 2 místa")).toBeInTheDocument()
+    expect(screen.getByText("Plno")).toBeInTheDocument()
+    expect(screen.queryByText("minimum splněno")).not.toBeInTheDocument()
+  })
+
+  // The list keeps an event until it ends, but nobody can join it any more.
+  it("offers no seats on an event that has started", () => {
+    render(
+      <EventList
+        activityLabel={(activity) => activity.name}
+        events={[event({ startAt: new Date(2026, 9, 22, 7, 0) })]}
         total={1}
         now={NOW}
       />,
     )
 
-    expect(screen.getByText("minimum splněno")).toBeInTheDocument()
-    expect(screen.queryByText(/^chybí/)).not.toBeInTheDocument()
+    expect(screen.getByText("Probíhá")).toBeInTheDocument()
+    expect(screen.queryByText(/míst/)).not.toBeInTheDocument()
+    expect(screen.getByRole("img", { name: "Obsazeno 7 z 10" })).toBeInTheDocument()
   })
 
   it("shows the total and loads more on request", async () => {

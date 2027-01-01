@@ -24,10 +24,8 @@ import { GroupPin } from "@/components/hobbyhub/map/GroupPin"
 import { MapPin } from "@/components/hobbyhub/map/MapPin"
 import { RatingScore } from "@/components/hobbyhub/rating/RatingScore"
 import { SafetyLink } from "@/components/hobbyhub/SafetyLink"
-import { FreeSeatsLabel } from "@/components/hobbyhub/seats/FreeSeatsLabel"
 import { RosterRow } from "@/components/hobbyhub/seats/RosterRow"
 import { RosterSeats } from "@/components/hobbyhub/seats/RosterSeats"
-import { RosterSummary } from "@/components/hobbyhub/seats/RosterSummary"
 import { Seat } from "@/components/hobbyhub/seats/Seat"
 import { SeatMeter } from "@/components/hobbyhub/seats/SeatMeter"
 import { YourSeat } from "@/components/hobbyhub/seats/YourSeat"
@@ -40,6 +38,7 @@ import { BottomNavExample } from "@/features/design-system/components/DomainSect
 import { CookieBannerSection } from "@/features/design-system/components/DomainSections/CookieBannerSection"
 import { LandingSection } from "@/features/design-system/components/DomainSections/LandingSection"
 import { RatingInputDemo } from "@/features/design-system/components/DomainSections/RatingInputDemo"
+import { SeatWordsExamples } from "@/features/design-system/components/DomainSections/SeatWordsExamples"
 import { SideNavExample } from "@/features/design-system/components/DomainSections/SideNavExample"
 import { Example } from "@/features/design-system/components/Example"
 import { ShareEventDemo } from "@/features/design-system/components/ShareEventDemo"
@@ -140,7 +139,7 @@ export function DomainSections() {
       <ShowcaseSection
         id="hrdinska-plocha"
         title="Hrdinská plocha"
-        description="Tmavá plocha se soupiskou. Na mobilu pod sebou, od šířky md text vedle soupisky. Barva signal se používá jen tady, v pásu soupisky v e-mailu, na kartě Soupiska na desktopu a ve štítku „chybí N“."
+        description="Tmavá plocha se soupiskou. Na mobilu pod sebou, od šířky md text vedle soupisky. Barva signal se používá jen tady, v pásu soupisky v e-mailu, na kartě Soupiska na desktopu a na špendlíku akce s volným místem."
       >
         <Hero
           kicker="Čtvrteční florbal · dnes 19:00"
@@ -215,29 +214,7 @@ export function DomainSections() {
             />
           </div>
         </Example>
-        <Example label="Volná místa a souhrn velké soupisky">
-          <div className="flex w-full flex-col gap-3">
-            <div className="flex flex-wrap items-center gap-6">
-              <FreeSeatsLabel
-                taken={2}
-                max={8}
-              />
-              <FreeSeatsLabel
-                taken={5}
-                max={8}
-              />
-              <FreeSeatsLabel
-                taken={7}
-                max={8}
-              />
-            </div>
-            <RosterSummary
-              taken={9}
-              min={12}
-              max={20}
-            />
-          </div>
-        </Example>
+        <SeatWordsExamples />
         <Example label="Řádek rozpisu">
           <div className="flex w-full max-w-md flex-col">
             <ScheduleRow
@@ -281,7 +258,7 @@ export function DomainSections() {
             />
           </div>
         </Example>
-        <Example label="Karta akce (detail) — chybí / naplněno">
+        <Example label="Karta akce (detail) — volno / plno">
           <div className="grid w-full gap-4 sm:grid-cols-2">
             <EventDetailCard
               activity="florbal"
@@ -437,10 +414,10 @@ export function DomainSections() {
       <ShowcaseSection
         id="mapa"
         title="Pin na mapě"
-        description="Akce na mapě je špendlík-pilulka s ikonou sportu a názvem: grafitová, když lidé chybí, zelená, když je akce naplněná, černá s prstencem, když je vybraná. Za názvem je vždy napsáno, kolik lidí chybí. Shluk je neutrální pilulka „9 akcí“ a spojuje blízké akce. Starší kruhové piny níže zůstávají ve Figmě."
+        description="Akce na mapě je špendlík-pilulka s ikonou sportu a názvem: grafitová, když je na ní volné místo, šedá, když je plná nebo už začala, světlá s tmavým prstencem, když je vybraná. Za názvem je, kolik míst je volných. Shluk je neutrální pilulka „9 akcí“ a spojuje blízké akce. Starší kruhové piny níže zůstávají ve Figmě."
       >
         <Example
-          label="Chybí, naplněno, shluk, vybraný"
+          label="Volná místa, plno, shluk, vybraný"
           className="items-end gap-6"
         >
           <MapPin
@@ -458,24 +435,30 @@ export function DomainSections() {
           />
         </Example>
         <Example
-          label="Špendlík akce: chybí lidé, naplněno, vybraný, shluk"
+          label="Špendlík akce: volno, plno, probíhá, vybraný, shluk"
           className="items-end gap-6"
         >
           <EventPin
             activity="florbal"
             title="Čtvrteční florbal"
-            missingLabel="chybí 2"
-            state="missing"
+            seatsLabel="8 volných"
+            state="open"
           />
           <EventPin
             activity="tenis"
             title="Tenis na Letné"
-            state="full"
+            seatsLabel="Plno"
+            state="closed"
+          />
+          <EventPin
+            activity="beh"
+            title="Ranní běh"
+            state="closed"
           />
           <EventPin
             activity="volejbal"
             title="Plážový volejbal"
-            missingLabel="chybí 1"
+            seatsLabel="1 volné"
             state="selected"
           />
           <EventClusterPin label="9 akcí" />
@@ -484,14 +467,15 @@ export function DomainSections() {
           <EventPin
             activity="florbal"
             title="Čtvrteční florbal"
-            missingLabel="chybí 2"
-            state="missing"
+            seatsLabel="3 volná"
+            state="open"
             isPromoted
           />
           <EventPin
             activity="tenis"
             title="Tenis na Letné"
-            state="full"
+            seatsLabel="Plno"
+            state="closed"
             isPromoted
           />
         </Example>

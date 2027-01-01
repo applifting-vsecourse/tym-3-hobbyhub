@@ -406,7 +406,7 @@ describe("EventForm on a phone", () => {
     await user.clear(counterValue("Počet míst obsazených mimo aplikaci"))
     await user.type(counterValue("Počet míst obsazených mimo aplikaci"), "40")
 
-    expect(screen.getByText("Minimum je naplněné")).toBeInTheDocument()
+    expect(screen.getByText("Minimum splněno")).toBeInTheDocument()
     await continueToNextStep(user)
     expect(await screen.findByText("Krok 5 z 5 · Detaily a zveřejnění")).toBeInTheDocument()
   })
@@ -496,7 +496,7 @@ describe("EventForm on a phone", () => {
     expect(within(preview).getByText("Praha 8")).toBeInTheDocument()
     expect(within(preview).getByText("15. 1. 2030")).toBeInTheDocument()
     expect(within(preview).getByText("út 19:00")).toBeInTheDocument()
-    expect(within(preview).getByText("chybí 4")).toBeInTheDocument()
+    expect(within(preview).getByText("8 volných míst")).toBeInTheDocument()
 
     await user.click(screen.getByRole("button", { name: "Zveřejnit akci" }))
 
@@ -1267,6 +1267,26 @@ describe("EventForm editing an event", () => {
     expect(screen.getByText("Viditelnost se po vytvoření akce nemění.")).toBeVisible()
     expect(screen.getByText(label)).toBeVisible()
     expect(screen.queryByRole("button", { name: /funkce Premium/ })).not.toBeInTheDocument()
+  })
+
+  // Six approved and four from outside the app hold ten of the twelve seats.
+  it("counts the approved people into the preview and the minimum", async () => {
+    setViewport(true)
+    await renderForm({ event: EXISTING })
+
+    const preview = screen.getByRole("region", { name: "Takto uvidí akci ostatní" })
+    expect(within(preview).getByText("Poslední 2 místa")).toBeInTheDocument()
+    expect(screen.getByText("Minimum splněno")).toBeInTheDocument()
+  })
+
+  it("counts them on a phone too", async () => {
+    const { user } = await renderForm({ event: EXISTING })
+
+    await continueTo(user, "Kdo a kolik")
+    expect(screen.getByText("Minimum splněno")).toBeInTheDocument()
+    await continueTo(user, "Detaily a zveřejnění")
+    const preview = screen.getByRole("region", { name: "Takto uvidí akci ostatní" })
+    expect(within(preview).getByText("Poslední 2 místa")).toBeInTheDocument()
   })
 
   it("starts with the values of the event", async () => {

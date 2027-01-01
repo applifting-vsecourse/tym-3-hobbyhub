@@ -5,7 +5,8 @@ import LevelIcon from "@/assets/ui-icons/level.svg?react"
 import MapPinIcon from "@/assets/ui-icons/map-pin.svg?react"
 import type { Activity } from "@/components/hobbyhub/activity/ActivityIcon"
 import { ActivityToken } from "@/components/hobbyhub/activity/ActivityToken"
-import { missingCount, type Capacity } from "@/components/hobbyhub/seats/capacity"
+import type { Capacity } from "@/components/hobbyhub/seats/capacity"
+import { FreeSeatsLabel } from "@/components/hobbyhub/seats/FreeSeatsLabel"
 import { SeatMeter } from "@/components/hobbyhub/seats/SeatMeter"
 import { cn } from "@/lib/utils"
 
@@ -43,8 +44,6 @@ export function EventDetailCard({
   ...capacity
 }: EventDetailCardProps) {
   const { t } = useTranslation()
-  const missing = missingCount(capacity)
-  const total = capacity.max ?? capacity.min
 
   return (
     <article
@@ -85,11 +84,10 @@ export function EventDetailCard({
       </div>
 
       <SeatMeter {...capacity} />
-      <p className="typo-label text-foreground">
-        {missing > 0
-          ? t("hobbyhub.eventDetail.seatsMissing", { taken: capacity.taken, total, count: missing })
-          : t("hobbyhub.eventDetail.seatsFull", { taken: capacity.taken, total })}
-      </p>
+      <FreeSeatsLabel
+        taken={capacity.taken}
+        max={capacity.max ?? capacity.min}
+      />
 
       <div className="w-full *:w-full">{action}</div>
     </article>

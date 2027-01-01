@@ -1,10 +1,8 @@
-import { useTranslation } from "react-i18next"
-
 import { ActivityIcon, isActivityKey } from "@/components/hobbyhub/activity/ActivityIcon"
 import { PromotedMark } from "@/components/hobbyhub/premium/PromotedMark"
-import { missingCount } from "@/components/hobbyhub/seats/capacity"
+import type { SeatsPhase } from "@/components/hobbyhub/seats/capacity"
+import { FreeSeatsPill } from "@/components/hobbyhub/seats/FreeSeatsPill"
 import { RosterSeats } from "@/components/hobbyhub/seats/RosterSeats"
-import { StatusBadge } from "@/components/hobbyhub/StatusBadge"
 import { cn } from "@/lib/utils"
 
 type EventCardProps = {
@@ -16,10 +14,12 @@ type EventCardProps = {
   /** Place and level, e.g. "ZŠ Kobylisy · pokročilí". */
   meta: string
   taken: number
-  /** People needed for the event to happen; "chybí N" counts towards this. */
+  /** People needed for the event to happen; empty seats up to it are dashed. */
   min: number
   /** Seats on the roster. */
   max: number
+  /** Whether the event still takes people. */
+  phase?: SeatsPhase
   /** Without a photo the card shows the activity's icon on a muted band. */
   photo?: { src: string; alt: string }
   /** Icon key of the activity (`ACTIVITIES`); unknown keys leave the band empty. */
@@ -31,8 +31,8 @@ type EventCardProps = {
 
 /**
  * Karta akce (vzhled Soupiska) — a photo, title with a time pill and the
- * roster band. The event card is the only xl card; no gradient, no shadow.
- * The dark "chybí N" pill is one of the few places signal is allowed.
+ * roster band with how many seats are free. The event card is the only xl card;
+ * no gradient, no shadow.
  */
 export function EventCard({
   title,
@@ -42,15 +42,12 @@ export function EventCard({
   taken,
   min,
   max,
+  phase,
   photo,
   activity,
   isAnimated = false,
   className,
 }: EventCardProps) {
-  const { t } = useTranslation()
-  // The same count as the event list and the detail: missing to the minimum.
-  const missing = missingCount({ taken, min })
-
   return (
     <article
       className={cn(
@@ -103,16 +100,15 @@ export function EventCard({
           taken={taken}
           min={min}
           capacity={max}
+          phase={phase}
           maxVisible={10}
           isAnimated={isAnimated}
         />
-        {missing > 0 ? (
-          <span className="shrink-0 rounded-full bg-signal px-2.5 py-0.75 typo-small text-signal-foreground">
-            {t("hobbyhub.capacity.missing", { count: missing })}
-          </span>
-        ) : (
-          <StatusBadge status="approved">{t("hobbyhub.capacity.full")}</StatusBadge>
-        )}
+        <FreeSeatsPill
+          taken={taken}
+          max={max}
+          phase={phase}
+        />
       </div>
     </article>
   )

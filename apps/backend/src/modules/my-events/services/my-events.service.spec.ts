@@ -85,6 +85,38 @@ describe('MyEventsService', () => {
       );
     });
 
+    // Their own outcome stays, so only this tells them the event is not on.
+    it('says an event was called off also to those who had left or been turned down', async () => {
+      const cancelled = { eventStatus: 'CANCELLED' } as const;
+      requests.getMyApplicationFacts.mockResolvedValue({
+        items: [
+          facts('left', { ...cancelled, seat: 'CANCELLED', requests: [] }),
+          facts('refused', { ...cancelled, requests: ['REJECTED'] }),
+          facts('stayed', { ...cancelled, seat: 'APPROVED' }),
+          facts('on', { seat: 'CANCELLED', requests: [] }),
+        ],
+        total: 4,
+      });
+      events.getListItemsByIds.mockResolvedValue(
+        ['left', 'refused', 'stayed', 'on'].map(anItem),
+      );
+
+      const result = await service.getApplications(user, page, filter, now);
+
+      expect(
+        result.items.map(({ event, status, isEventCancelled }) => [
+          event.id,
+          status,
+          isEventCancelled,
+        ]),
+      ).toEqual([
+        ['left', 'WITHDRAWN', true],
+        ['refused', 'REJECTED', true],
+        ['stayed', 'EVENT_CANCELLED', true],
+        ['on', 'WITHDRAWN', false],
+      ]);
+    });
+
     // The rating rules say which events; the overview only marks them.
     it('marks the events whose organizer the person may still rate', async () => {
       requests.getMyApplicationFacts.mockResolvedValue({

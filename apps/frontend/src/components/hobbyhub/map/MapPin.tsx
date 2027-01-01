@@ -12,7 +12,7 @@ type MapPinProps =
   | { variant: "filled"; count?: never; className?: string }
 
 /**
- * Pin na mapě. The number is how many people are missing; a filled event is
+ * Pin na mapě. The number is how many seats are free; a filled event is
  * a green tick; a cluster groups nearby events; the selected pin is a circle
  * without a tail inside a full ring. Wrap it in a button to make it interactive.
  */

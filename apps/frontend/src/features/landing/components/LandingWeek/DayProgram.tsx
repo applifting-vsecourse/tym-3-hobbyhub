@@ -10,7 +10,6 @@ import {
   landingCardOf,
   landingDate,
   landingDetails,
-  landingSeats,
   landingTime,
 } from "@/features/landing/lib/landingLabels"
 import { dateOfDay } from "@/features/landing/lib/landingWeek"
@@ -47,7 +46,6 @@ export function DayProgram({ day }: { day: LandingDay }) {
                       <NameMedal isPremium={event.isOrganizerPremium} />
                     </>
                   }
-                  seats={landingSeats(t, event)}
                 />
               </Link>
             </li>

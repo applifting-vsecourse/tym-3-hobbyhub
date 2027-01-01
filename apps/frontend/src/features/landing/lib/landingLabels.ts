@@ -1,7 +1,6 @@
 import type { TFunction } from "i18next"
 
 import { eventPhotoOf } from "@/components/hobbyhub/cards/eventPhotoSource"
-import { freeCount, missingCount } from "@/components/hobbyhub/seats/capacity"
 import { capitalized } from "@/lib/text"
 
 import type { LandingEvent } from "@/features/landing/api/landingSchemas"
@@ -61,26 +60,6 @@ export function landingDetails(t: TFunction, event: LandingEvent, locale: string
   ]
     .filter(Boolean)
     .join(" · ")
-}
-
-/**
- * Who an event of the week still needs: the visitor alone, the people missing
- * for it to happen, or, once it does, how many more fit in.
- */
-export function landingSeats(
-  t: TFunction,
-  {
-    takenCount: taken,
-    minParticipants: min,
-    maxParticipants: max,
-  }: Pick<LandingEvent, "takenCount" | "minParticipants" | "maxParticipants">,
-): string {
-  const free = freeCount({ taken, max })
-  if (free === 1) return t("hobbyhub.capacity.freeLast")
-  const missing = missingCount({ taken, min })
-  return missing > 0
-    ? t("landing.week.missing", { count: missing })
-    : t("hobbyhub.capacity.free", { count: free })
 }
 
 /** What every landing card shows of an event. */

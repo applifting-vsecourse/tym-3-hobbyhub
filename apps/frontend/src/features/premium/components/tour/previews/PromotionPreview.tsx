@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next"
 
 import { PremiumCareBand } from "@/components/hobbyhub/premium/PremiumCareBand"
+import { FreeSeatsPill } from "@/components/hobbyhub/seats/FreeSeatsPill"
 import { RosterSeats } from "@/components/hobbyhub/seats/RosterSeats"
 
 const TAKEN = 5
@@ -16,15 +17,18 @@ export function PromotionPreview() {
       <div className="flex flex-col gap-3 rounded-lg bg-signal p-4 text-signal-foreground">
         <div className="flex items-center justify-between gap-3">
           <p className="typo-h3">{t("events.detail.roster")}</p>
-          <span className="rounded-full bg-signal-foreground px-2 py-1 typo-small text-signal">
-            {t("events.detail.missingToMin", { count: SEATS - TAKEN })}
-          </span>
+          <FreeSeatsPill
+            taken={TAKEN}
+            max={SEATS}
+            className="bg-signal-foreground"
+          />
         </div>
         <RosterSeats
           surface="dark"
           taken={TAKEN}
           capacity={SEATS}
         />
+        <p className="typo-label">{t("events.detail.missingToPlay", { count: SEATS - TAKEN })}</p>
       </div>
       <PremiumCareBand
         title={t("eventPromotion.care.title")}

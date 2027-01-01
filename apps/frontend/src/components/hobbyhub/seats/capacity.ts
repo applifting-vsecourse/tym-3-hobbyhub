@@ -29,17 +29,39 @@ export function seatStates(capacity: Capacity): SeatState[] {
   ]
 }
 
-/** One-line summary used as the accessible name of seat graphics. */
-export function capacityLabel(t: TFunction, capacity: Capacity) {
-  const missing = missingCount(capacity)
-  const values = { taken: capacity.taken, total: capacity.max ?? capacity.min }
-  return missing > 0
-    ? t("hobbyhub.capacity.summaryMissing", { ...values, count: missing })
+/**
+ * Where an event stands for someone who would like a seat: `upcoming` takes
+ * people, `running` has started and takes nobody, `over` has ended or was
+ * called off.
+ */
+export type SeatsPhase = "upcoming" | "running" | "over"
+
+/** The phase by the clock; a list that knows the event was called off says so. */
+export function seatsPhaseOf(
+  { startAt, endAt }: { startAt: Date; endAt: Date },
+  now: Date,
+  isCalledOff = false,
+): SeatsPhase {
+  if (isCalledOff || endAt <= now) return "over"
+  return startAt <= now ? "running" : "upcoming"
+}
+
+/**
+ * One-line summary used as the accessible name of seat graphics. How many
+ * seats are free only matters while one can still be taken.
+ */
+export function capacityLabel(t: TFunction, capacity: Capacity, phase: SeatsPhase = "upcoming") {
+  const total = capacity.max ?? capacity.min
+  const values = { taken: capacity.taken, total }
+  if (phase !== "upcoming") return t("hobbyhub.capacity.summary", values)
+  const free = freeCount({ taken: capacity.taken, max: total })
+  return free > 0
+    ? t("hobbyhub.capacity.summaryFree", { ...values, count: free })
     : t("hobbyhub.capacity.summaryFull", values)
 }
 
-/** From this many free seats a card just says "Volno". */
-export const PLENTY_OF_FREE_SEATS = 4
+/** From this many free seats down the words say they are the last ones. */
+export const LAST_SEATS = 3
 
 /** A roster with more seats than this is summed up, not drawn seat by seat. */
 export const ROSTER_SUMMARY_ABOVE = 4

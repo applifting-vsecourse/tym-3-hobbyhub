@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next"
 
 import { eventPhotoOf } from "@/components/hobbyhub/cards/eventPhotoSource"
 import { LinkPreviewCard } from "@/components/hobbyhub/cards/LinkPreviewCard"
+import { seatsPhaseOf } from "@/components/hobbyhub/seats/capacity"
 import { FreeSeatsLabel } from "@/components/hobbyhub/seats/FreeSeatsLabel"
 import { Skeleton } from "@/components/ui/skeleton"
 
@@ -46,6 +47,8 @@ export function EventLinkPreview({
       </div>
     )
   }
+  const now = new Date()
+  const phase = seatsPhaseOf(event, now)
   return (
     <Link
       to="/events/$eventId"
@@ -58,19 +61,23 @@ export function EventLinkPreview({
         title={event.title}
         isPromoted={event.isPromoted || event.isTopped}
         details={[
-          eventWhen(t, event.startAt, new Date(), i18n.language),
+          eventWhen(t, event.startAt, now, i18n.language),
           [activityLabel(event.activity), eventPlace(t, event)].filter(Boolean).join(" · "),
         ]}
         photo={eventPhotoOf(event.imageUrl)}
         activity={event.activity.icon}
         foot={
-          event.status === "PUBLISHED" ? (
+          event.status !== "PUBLISHED" ? (
+            t(`events.linkPreview.status.${event.status}`)
+          ) : // An event that has ended may still be published.
+          phase === "over" ? (
+            t("events.linkPreview.status.FINISHED")
+          ) : (
             <FreeSeatsLabel
               taken={event.takenCount}
               max={event.maxParticipants}
+              phase={phase}
             />
-          ) : (
-            t(`events.linkPreview.status.${event.status}`)
           )
         }
       />

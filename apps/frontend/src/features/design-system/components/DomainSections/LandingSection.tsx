@@ -75,7 +75,8 @@ export function LandingSection() {
             time="18:30"
             title="Čtvrteční florbal"
             details="Hala Žižkov · začátečníci · pořádá Marek"
-            seats="Chybí 3 do počtu"
+            taken={7}
+            max={10}
             photo={{ src: florbalPhoto, alt: "" }}
           />
         </div>

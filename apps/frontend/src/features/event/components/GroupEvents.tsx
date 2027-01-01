@@ -18,6 +18,7 @@ import { EventsLoadError } from "@/features/event/components/EventsLoadError"
 import { GroupEventBadges } from "@/features/event/components/GroupEvents/GroupEventBadges"
 import { HiddenEvents } from "@/features/event/components/GroupEvents/HiddenEvents"
 import { eventClock, eventDate, eventMeta } from "@/features/event/lib/eventLabels"
+import { eventSeatsOf } from "@/features/event/lib/eventSeats"
 
 type GroupEventsProps = {
   groupId: string
@@ -100,9 +101,7 @@ export function GroupEvents({
                   title={event.title}
                   isPromoted={event.isPromoted || event.isTopped}
                   subtitle={eventMeta(t, event, activityLabel(event.activity))}
-                  taken={event.takenCount}
-                  min={event.minParticipants}
-                  max={event.maxParticipants}
+                  {...eventSeatsOf(event, now, event.status !== "PUBLISHED")}
                   // The title next to it says what the photo shows.
                   photo={eventPhotoOf(event.imageUrl)}
                   activity={event.activity.icon}

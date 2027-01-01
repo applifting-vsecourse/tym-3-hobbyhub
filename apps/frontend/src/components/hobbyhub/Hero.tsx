@@ -23,7 +23,7 @@ type HeroProps = {
 /**
  * Hrdinská plocha — the dark signal surface with the roster. Stacked on
  * mobile, text beside the roster from `md`. Signal is reserved for this
- * surface, the roster band in e-mails, the desktop roster card and "chybí N".
+ * surface, the roster band in e-mails, the desktop roster card and the map pin of a free seat.
  */
 export function Hero({
   kicker,
