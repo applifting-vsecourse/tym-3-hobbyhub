@@ -12,6 +12,7 @@ import {
   UpdateEventData,
 } from '@/modules/event/domain/event';
 import { FREE_EVENTS_LIMIT } from '@/modules/event/domain/event-limit';
+import { EventAdministrationRepository } from '@/modules/event/repositories/event-administration.repository';
 import { EventRepository } from '@/modules/event/repositories/event.repository';
 import { FreeSpotNoticeRepository } from '@/modules/event/repositories/free-spot-notice.repository';
 import { GroupsService } from '@/modules/group/services/groups.service';
@@ -126,6 +127,7 @@ describe('EventsService', () => {
     isReasonAvailable = true,
   ): {
     repository: MockProxy<EventRepository>;
+    administration: MockProxy<EventAdministrationRepository>;
     notifications: MockProxy<NotificationsService>;
     groups: MockProxy<GroupsService>;
     premium: MockProxy<PremiumStatus>;
@@ -133,6 +135,7 @@ describe('EventsService', () => {
     service: EventsService;
   } => {
     const repository = mock<EventRepository>();
+    const administration = mock<EventAdministrationRepository>();
     // No substitutes waiting: a freed seat stays free.
     repository.promoteSubstitutes.mockResolvedValue({
       promotedIds: [],
@@ -155,12 +158,14 @@ describe('EventsService', () => {
     const freeSpotNotices = mock<FreeSpotNoticeRepository>();
     return {
       repository,
+      administration,
       notifications,
       groups,
       premium,
       freeSpotNotices,
       service: new EventsService(
         repository,
+        administration,
         activities,
         reasons,
         notifications,
@@ -641,6 +646,7 @@ describe('EventsService', () => {
       blocks.hiddenFor.mockResolvedValue(['co-organizer']);
       const service = new EventsService(
         repository,
+        mock<EventAdministrationRepository>(),
         mock<ActivitiesService>(),
         mock<CancellationReasonsService>(),
         mock<NotificationsService>(),
@@ -1234,6 +1240,7 @@ describe('EventsService', () => {
 
     it('leaves out a watcher blocked from an organizer', async () => {
       const repository = mock<EventRepository>();
+      const administration = mock<EventAdministrationRepository>();
       repository.promoteSubstitutes.mockResolvedValue({
         promotedIds: [],
         freeSpots: 1,
@@ -1249,6 +1256,7 @@ describe('EventsService', () => {
       premium.premiumAmong.mockResolvedValue(new Set());
       const service = new EventsService(
         repository,
+        administration,
         mock<ActivitiesService>(),
         mock<CancellationReasonsService>(),
         notifications,
@@ -2413,8 +2421,8 @@ describe('EventsService', () => {
   // only "not found" is an event that does not exist.
   describe('getEventForAdministration', () => {
     it('is not found for an unknown event', async () => {
-      const { repository, service } = setup();
-      repository.getAdministrationDetail.mockResolvedValue(null);
+      const { administration, service } = setup();
+      administration.getAdministrationDetail.mockResolvedValue(null);
 
       await expect(
         service.getEventForAdministration('missing'),
@@ -2422,8 +2430,8 @@ describe('EventsService', () => {
     });
 
     it('passes the search and page to the repository', async () => {
-      const { repository, service } = setup();
-      repository.listForAdministration.mockResolvedValue({
+      const { administration, service } = setup();
+      administration.listForAdministration.mockResolvedValue({
         items: [],
         total: 0,
       });
@@ -2433,7 +2441,7 @@ describe('EventsService', () => {
         offset: 20,
       });
 
-      expect(repository.listForAdministration).toHaveBeenCalledWith({
+      expect(administration.listForAdministration).toHaveBeenCalledWith({
         search: 'florbal',
         offset: 20,
       });

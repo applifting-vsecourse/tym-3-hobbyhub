@@ -5,6 +5,7 @@ import {
   EventFacts,
   EventSeatFacts,
 } from '@/modules/event/domain/event';
+import { EventAdministrationRepository } from '@/modules/event/repositories/event-administration.repository';
 import { EventRepository } from '@/modules/event/repositories/event.repository';
 import { FreeSpotNoticeRepository } from '@/modules/event/repositories/free-spot-notice.repository';
 import { EventsService } from '@/modules/event/services/events.service';
@@ -66,6 +67,7 @@ describe('blocks between two people', () => {
         repository,
         service: new EventsService(
           repository,
+          mock<EventAdministrationRepository>(),
           mock<ActivitiesService>(),
           mock<CancellationReasonsService>(),
           mock<NotificationsService>(),

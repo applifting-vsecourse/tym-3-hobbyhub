@@ -52,6 +52,7 @@ import {
   WaitingFreeSpotNotice,
 } from '@/modules/event/domain/free-spot-notice';
 import { statsViewOf } from '@/modules/event/domain/participant-stats';
+import { EventAdministrationRepository } from '@/modules/event/repositories/event-administration.repository';
 import { EventRepository } from '@/modules/event/repositories/event.repository';
 import { FreeSpotNoticeRepository } from '@/modules/event/repositories/free-spot-notice.repository';
 import { GroupsService } from '@/modules/group/services/groups.service';
@@ -148,6 +149,7 @@ export class EventsService {
 
   constructor(
     private readonly eventRepository: EventRepository,
+    private readonly eventAdministrationRepository: EventAdministrationRepository,
     private readonly activitiesService: ActivitiesService,
     private readonly cancellationReasonsService: CancellationReasonsService,
     private readonly notificationsService: NotificationsService,
@@ -1085,14 +1087,15 @@ export class EventsService {
   async listEventsForAdministration(
     query: AdminListQuery,
   ): Promise<AdminPage<AdminEventListItem>> {
-    return this.eventRepository.listForAdministration(query);
+    return this.eventAdministrationRepository.listForAdministration(query);
   }
 
   async getEventForAdministration(
     id: string,
     now: Date = new Date(),
   ): Promise<AdminEventDetail> {
-    const detail = await this.eventRepository.getAdministrationDetail(id, now);
+    const detail =
+      await this.eventAdministrationRepository.getAdministrationDetail(id, now);
     if (!detail) throw new NotFoundException('Event not found');
     return detail;
   }
@@ -1111,7 +1114,7 @@ export class EventsService {
     const event = await this.getEvent(id);
     const violations = eventModerationViolations(event, moderation.kind);
     if (violations.length > 0) throw moderationViolationsError(violations);
-    const changed = await this.eventRepository.setHidden(
+    const changed = await this.eventAdministrationRepository.setHidden(
       id,
       moderation.kind === 'HIDE'
         ? {
@@ -1162,6 +1165,8 @@ export class EventsService {
 
   // The events of a person, for the user detail in the administration.
   getUserEventsForAdministration(userId: string): Promise<AdminUserEvents> {
-    return this.eventRepository.getUserEventsForAdministration(userId);
+    return this.eventAdministrationRepository.getUserEventsForAdministration(
+      userId,
+    );
   }
 }

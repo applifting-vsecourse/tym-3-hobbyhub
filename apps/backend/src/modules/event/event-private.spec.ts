@@ -11,6 +11,7 @@ import {
   VenueType,
 } from '@/generated/prisma/client';
 import { RatingPromptRepository } from '@/modules/rating/repositories/rating-prompt.repository';
+import { EventAdministrationRepository } from './repositories/event-administration.repository';
 import { EventRepository } from './repositories/event.repository';
 import { FriendEventsRepository } from './repositories/friend-events.repository';
 
@@ -21,6 +22,7 @@ const describeDb = process.env.DB_TESTS ? describe : describe.skip;
 describeDb('EventRepository: private events', () => {
   const prisma = new PrismaService();
   const repository = new EventRepository(prisma);
+  const administration = new EventAdministrationRepository(prisma);
   const friendEvents = new FriendEventsRepository(prisma);
   const now = new Date('2029-12-31T10:00:00Z');
   const created = {
@@ -233,9 +235,9 @@ describeDb('EventRepository: private events', () => {
       repository.getEventById(privateId),
       repository.getOrganizedBy(organizer, now, page),
       repository.getListItemsByIds([privateId]),
-      repository.getAdministrationDetail(privateId),
-      repository.getUserEventsForAdministration(participant),
-      repository.listForAdministration({ search: 'Test 5', offset: 0 }),
+      administration.getAdministrationDetail(privateId),
+      administration.getUserEventsForAdministration(participant),
+      administration.listForAdministration({ search: 'Test 5', offset: 0 }),
     ]);
 
     for (const result of shown) {

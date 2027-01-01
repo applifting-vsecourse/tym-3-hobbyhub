@@ -6,6 +6,7 @@ import 'dotenv/config';
 import { PrismaService } from '@/core/prisma/prisma.service';
 import { EventStatus, Prisma, VenueType } from '@/generated/prisma/client';
 import { TOPPINGS_PER_MONTH } from './domain/event-topping';
+import { EventAdministrationRepository } from './repositories/event-administration.repository';
 import { EventToppingRepository } from './repositories/event-topping.repository';
 import { EventRepository } from './repositories/event.repository';
 
@@ -14,6 +15,7 @@ const describeDb = process.env.DB_TESTS ? describe : describe.skip;
 describeDb('topping an event in the database', () => {
   const prisma = new PrismaService();
   const repository = new EventRepository(prisma);
+  const administration = new EventAdministrationRepository(prisma);
   const toppings = new EventToppingRepository(prisma);
   const now = new Date('2029-12-31T00:00:00Z');
   const month = {
@@ -350,7 +352,7 @@ describeDb('topping an event in the database', () => {
       const eventId = await anEvent(scene, 1);
       await top(scene, eventId);
 
-      const detail = await repository.getAdministrationDetail(eventId, now);
+      const detail = await administration.getAdministrationDetail(eventId, now);
 
       expect(detail?.topping).toEqual({
         toppedAt: now,
@@ -554,7 +556,7 @@ describeDb('topping an event in the database', () => {
       await expect(
         toppings.getToppedEvents(scene.userId, now),
       ).resolves.toEqual([]);
-      const detail = await repository.getAdministrationDetail(eventId, now);
+      const detail = await administration.getAdministrationDetail(eventId, now);
       expect(detail?.topping?.isActive).toBe(false);
       await expect(toppings.countToppings(scene.userId, month)).resolves.toBe(
         1,
