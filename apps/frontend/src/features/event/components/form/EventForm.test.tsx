@@ -1059,6 +1059,17 @@ describe("EventForm on a desktop", () => {
     expect(onSubmit).not.toHaveBeenCalled()
   })
 
+  it("leads to a count with an error", async () => {
+    const { user } = await toWhoStep()
+    await user.clear(counterValue("Maximální počet účastníků"))
+    await user.type(counterValue("Maximální počet účastníků"), "5")
+
+    await continueToNextStep(user)
+
+    expect(await screen.findByText("Maximum musí být alespoň jako minimum")).toBeInTheDocument()
+    expect(counterValue("Maximální počet účastníků")).toHaveFocus()
+  })
+
   it("moves on with Enter and publishes with it only on the last step", async () => {
     const { onSubmit, user } = await renderForm()
     await fillNameStep(user)
@@ -1505,6 +1516,24 @@ describe("EventForm editing an event on a desktop", () => {
         startAt: new Date("2030-01-15T18:00:00").toISOString(),
       }),
     )
+  })
+
+  it("gives every section a heading right under the title of the page", async () => {
+    await renderForm({ event: EXISTING })
+
+    expect(screen.getByRole("heading", { level: 1, name: "Upravit akci" })).toBeInTheDocument()
+    expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(5)
+  })
+
+  it("stays open with hours that lead past the last date there is", async () => {
+    const { user } = await renderForm({ event: EXISTING })
+    await user.click(section(/^Kdy/))
+    await user.click(screen.getByRole("radio", { name: "Upřesnit" }))
+
+    setValue("Hodiny", "9999999999")
+
+    expect(section(/^Kdy/)).toHaveTextContent("út 15. 1. 2030 · 19:00")
+    expect(screen.getByLabelText("Hodiny")).toHaveValue(9999999999)
   })
 
   it("opens a closed section with an error when saving is refused", async () => {

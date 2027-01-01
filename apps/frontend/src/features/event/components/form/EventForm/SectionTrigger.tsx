@@ -22,8 +22,12 @@ export function SectionTrigger({ section, isOpen, activities }: SectionTriggerPr
   const values = useWatch({ control }) as EventFormValues
 
   return (
-    // The word on the right says what the arrow of the kit would.
-    <AccordionTrigger className="items-center hover:no-underline [&>svg]:hidden">
+    // The word on the right says what the arrow of the kit would. Without
+    // `min-w-0` a long summary stretches the row past the window.
+    <AccordionTrigger
+      heading="h2"
+      className="min-w-0 items-center hover:no-underline [&>svg]:hidden"
+    >
       <span className="flex min-w-0 flex-col gap-1">
         <span className="text-foreground">
           {/* An event being edited is out already: nothing here publishes it. */}

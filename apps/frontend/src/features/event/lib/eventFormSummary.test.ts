@@ -54,6 +54,16 @@ describe("stepSummary", () => {
     ).toBe("čt 14. 1. 2027 · 19:00")
   })
 
+  it("leaves the end out when the hours lead past the last date there is", () => {
+    const far = {
+      startDate: "2027-01-14",
+      startTime: "19:00",
+      durationChoice: "custom",
+      durationHours: "9999999999",
+    }
+    expect(stepSummary("when", values(far), words)).toBe("čt 14. 1. 2027 · 19:00")
+  })
+
   it("says how many people, how they get in and what it costs", () => {
     expect(stepSummary("who", values(), words)).toBe("2 až 4 lidé · ručně")
     expect(

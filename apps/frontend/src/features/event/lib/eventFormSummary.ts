@@ -43,10 +43,12 @@ const whenSummary = (values: EventFormValues, { locale }: Words) => {
     values.durationChoice === CUSTOM_DURATION
       ? customDurationMinutes(values)
       : Number(values.durationChoice)
-  const end = minutes ? new Date(start.getTime() + minutes * 60_000) : null
+  const end = new Date(start.getTime() + (minutes ?? 0) * 60_000)
+  // False also for hours typed by hand that lead past the last date there is.
+  const hasEnd = end > start
   return joined([
     day,
-    [start, end].flatMap((time) => (time ? formatEventTime(time, locale) : [])).join("–"),
+    (hasEnd ? [start, end] : [start]).map((time) => formatEventTime(time, locale)).join("–"),
   ])
 }
 

@@ -24,6 +24,7 @@ export function CounterField({ name, label, min, max, description }: CounterFiel
       render={({ field }) => (
         <FormItem>
           <Counter
+            ref={field.ref}
             label={label}
             value={field.value}
             onValueChange={field.onChange}

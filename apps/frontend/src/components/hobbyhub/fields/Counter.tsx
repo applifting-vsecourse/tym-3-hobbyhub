@@ -1,4 +1,4 @@
-import { useId, useState } from "react"
+import { useId, useState, type Ref } from "react"
 import { useTranslation } from "react-i18next"
 
 import { Button } from "@/components/ui/button"
@@ -12,6 +12,8 @@ type CounterProps = {
   max?: number
   /** Id of the number field, e.g. from `FormControl`. */
   id?: string
+  /** The number field, for a form that leads to its error. */
+  ref?: Ref<HTMLInputElement>
   /** From `md` up one row, the label beside the buttons: for counts one under another. */
   isRow?: boolean
   className?: string
@@ -30,6 +32,7 @@ export function Counter({
   min = 0,
   max = Number.POSITIVE_INFINITY,
   id,
+  ref,
   isRow = false,
   className,
 }: CounterProps) {
@@ -93,6 +96,7 @@ export function Counter({
           </span>
         </Button>
         <input
+          ref={ref}
           id={inputId}
           // Text with a numeric keyboard: a number input would draw its own
           // spinner next to the plus and minus.
