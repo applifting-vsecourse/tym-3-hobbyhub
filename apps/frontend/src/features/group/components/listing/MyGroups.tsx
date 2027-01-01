@@ -88,9 +88,9 @@ export function MyGroups({ activityLabel }: { activityLabel: ActivityLabel }) {
               <Trans
                 i18nKey="groups.list.nearbyNoCity"
                 components={{
-                  profile: (
+                  settings: (
                     <Link
-                      to={ROUTES.profile}
+                      to={ROUTES.settingsPrivacy}
                       className={linkClassName}
                     />
                   ),

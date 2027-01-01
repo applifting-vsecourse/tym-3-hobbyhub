@@ -9,7 +9,7 @@ import {
   ToppingViolation,
   toppingViolations,
 } from '@/modules/event/domain/event-topping';
-import { EventRepository } from '@/modules/event/repositories/event.repository';
+import { EventToppingRepository } from '@/modules/event/repositories/event-topping.repository';
 import { SubscriptionRefundsService } from '@/modules/subscription/services/subscription-refunds.service';
 import { SubscriptionsService } from '@/modules/subscription/services/subscriptions.service';
 import { Identity } from '@/shared/auth/domain/identity';
@@ -88,7 +88,7 @@ export class EventToppingsService {
   private readonly logger = new Logger(EventToppingsService.name);
 
   constructor(
-    private readonly eventRepository: EventRepository,
+    private readonly eventToppingRepository: EventToppingRepository,
     private readonly eventsService: EventsService,
     private readonly premium: PremiumStatus,
     private readonly gateway: PaymentGateway,
@@ -103,7 +103,7 @@ export class EventToppingsService {
   ): Promise<ToppingOverview> {
     const [allowance, events] = await Promise.all([
       this.getAllowance(user.id, now),
-      this.eventRepository.getToppedEvents(user.id, now),
+      this.eventToppingRepository.getToppedEvents(user.id, now),
     ]);
     return {
       allowance,
@@ -125,7 +125,7 @@ export class EventToppingsService {
     const month = await this.premium.paidPeriodAt(user.id, now);
     const [allowance, isTopped] = await Promise.all([
       this.allowanceIn(user.id, month),
-      this.eventRepository.isTopped(eventId),
+      this.eventToppingRepository.isTopped(eventId),
     ]);
     const violations = toppingViolations(
       { ...event, isTopped },
@@ -136,7 +136,7 @@ export class EventToppingsService {
       throw toppingViolationsError(violations);
     }
     // The write repeats the checks: another tab may have spent the last one.
-    const result = await this.eventRepository.topEvent(
+    const result = await this.eventToppingRepository.topEvent(
       eventId,
       user.id,
       month,
@@ -165,7 +165,7 @@ export class EventToppingsService {
     );
     const [allowance, isTopped] = await Promise.all([
       this.getAllowance(user.id, now),
-      this.eventRepository.isTopped(eventId),
+      this.eventToppingRepository.isTopped(eventId),
     ]);
     const violations = paidToppingViolations(
       { ...event, isTopped },
@@ -174,7 +174,7 @@ export class EventToppingsService {
     );
     if (violations.length > 0) throw toppingViolationsError(violations);
 
-    const payment = await this.eventRepository.createToppingPayment({
+    const payment = await this.eventToppingRepository.createToppingPayment({
       userId: user.id,
       eventId,
       amount: PAID_TOPPING_PRICE,
@@ -188,7 +188,7 @@ export class EventToppingsService {
       purpose: 'EVENT_TOPPING',
       returnUrl: `${this.config.frontendUrl}/events/${eventId}`,
     });
-    await this.eventRepository.setToppingCheckoutId(
+    await this.eventToppingRepository.setToppingCheckoutId(
       payment.id,
       checkout.checkoutId,
     );
@@ -212,7 +212,7 @@ export class EventToppingsService {
         message: 'The payment result is not valid',
       });
     }
-    const payment = await this.eventRepository.findToppingPayment(
+    const payment = await this.eventToppingRepository.findToppingPayment(
       result.reference,
     );
     // Someone else's payment, or one for something else, does not exist here.
@@ -220,7 +220,7 @@ export class EventToppingsService {
       throw new NotFoundException('Payment not found');
     }
 
-    const decided = await this.eventRepository.decideToppingPayment({
+    const decided = await this.eventToppingRepository.decideToppingPayment({
       paymentId: payment.id,
       userId: user.id,
       decision: {
@@ -275,7 +275,7 @@ export class EventToppingsService {
     if (!month) return null;
     return toppingAllowanceOf(
       month,
-      await this.eventRepository.countToppings(userId, month),
+      await this.eventToppingRepository.countToppings(userId, month),
     );
   }
 }

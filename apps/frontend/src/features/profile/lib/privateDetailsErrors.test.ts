@@ -18,6 +18,7 @@ const refused = (status: number, data: unknown) =>
 describe("privateDetailsErrorsOf", () => {
   it.each([
     ["UNDERAGE", "birthYear", "auth.validation.underage"],
+    ["BIRTH_YEAR_LOCKED", "birthYear", "profile.private.birthYearLocked"],
     ["INVALID_BIRTH_YEAR", "birthYear", "auth.validation.birthYearInvalid"],
     ["INVALID_GENDER", "gender", "auth.validation.genderRequired"],
   ])("puts %s under the field it is about", (code, field, message) => {

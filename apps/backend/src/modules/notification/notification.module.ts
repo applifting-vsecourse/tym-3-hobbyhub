@@ -3,7 +3,9 @@ import { AuthModule } from '@/shared/auth/auth.module';
 import { UserBlockVisibilityModule } from '@/shared/user-block/user-block.module';
 import { Module } from '@nestjs/common';
 import { NotificationsController } from './controllers/notifications.controller';
+import { UnsubscribeController } from './controllers/unsubscribe.controller';
 import { NotificationRepository } from './repositories/notification.repository';
+import { EmailSettingsService } from './services/email-settings.service';
 import { NotificationEmailsService } from './services/notification-emails.service';
 import { NotificationsService } from './services/notifications.service';
 
@@ -11,11 +13,12 @@ import { NotificationsService } from './services/notifications.service';
 // import this one and hand the facts over, so no dependency runs in a circle.
 @Module({
   imports: [UserBlockVisibilityModule, AuthModule, PrismaModule],
-  controllers: [NotificationsController],
+  controllers: [NotificationsController, UnsubscribeController],
   // The outbox comes from the global MailModule (ADR-0018).
   providers: [
     NotificationsService,
     NotificationEmailsService,
+    EmailSettingsService,
     NotificationRepository,
   ],
   exports: [NotificationsService],

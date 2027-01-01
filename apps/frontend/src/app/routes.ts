@@ -18,12 +18,23 @@ export const ROUTES = {
   // ADR-0044: Najdi parťáka.
   partners: "/partners",
   notifications: "/notifications",
+  // ADR-0061: where the link to unsubscribe in an e-mail leads; public.
+  unsubscribe: "/unsubscribe",
   // ADR-0049: private messages; the page of one conversation is /messages/$friendId.
   messages: "/messages",
   profile: "/profile",
   profileEdit: "/profile/edit",
   profileRatings: "/profile/ratings",
+  // Nastavení: the list of groups on a phone, the first group on a computer.
   settings: "/profile/settings",
+  settingsAccount: "/profile/settings/account",
+  settingsPrivacy: "/profile/settings/privacy",
+  // The address the link in every notification e-mail leads to.
+  settingsEmails: "/profile/settings/emails",
+  settingsLanguage: "/profile/settings/language",
+  settingsAppearance: "/profile/settings/appearance",
+  settingsLegal: "/profile/settings/legal",
+  settingsData: "/profile/settings/data",
   // ADR-0058: every payment of the signed-in user.
   payments: "/profile/settings/payments",
   onboarding: "/onboarding",

@@ -40,6 +40,7 @@ import { BottomNavExample } from "@/features/design-system/components/DomainSect
 import { CookieBannerSection } from "@/features/design-system/components/DomainSections/CookieBannerSection"
 import { LandingSection } from "@/features/design-system/components/DomainSections/LandingSection"
 import { RatingInputDemo } from "@/features/design-system/components/DomainSections/RatingInputDemo"
+import { SideNavExample } from "@/features/design-system/components/DomainSections/SideNavExample"
 import { Example } from "@/features/design-system/components/Example"
 import { ShareEventDemo } from "@/features/design-system/components/ShareEventDemo"
 import { ShowcaseSection } from "@/features/design-system/components/ShowcaseSection"
@@ -518,6 +519,14 @@ export function DomainSections() {
         description="Dolní lišta má vystouplé tlačítko s logem „Přidat akci“. Přihlášky a Pořádám jsou sloučené do Moje akce; tečka značí nové žádosti. Návštěvník má jen Akce, Přidat akci a Skupiny."
       >
         <BottomNavExample />
+      </ShowcaseSection>
+
+      <ShowcaseSection
+        id="seznam-vedle-obsahu"
+        title="Seznam vedle obsahu"
+        description="Stránky jednoho místa, dnes skupiny Nastavení. Od šířky md stojí seznam vedle otevřené stránky, na telefonu je sám a každý řádek říká, co je za ním."
+      >
+        <SideNavExample />
       </ShowcaseSection>
 
       <LandingSection />

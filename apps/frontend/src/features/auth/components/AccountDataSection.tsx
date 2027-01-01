@@ -18,7 +18,7 @@ export function AccountDataSection() {
   return (
     <section
       aria-labelledby={headingId}
-      className="flex flex-col gap-4 border-t border-border pt-8"
+      className="flex flex-col gap-4"
     >
       <div className="flex flex-col gap-1">
         <h2

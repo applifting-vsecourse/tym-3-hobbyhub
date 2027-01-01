@@ -15,10 +15,7 @@ import { useNicknameAvailability } from "@/hooks/useNicknameAvailability"
 import { useRevalidateOnLanguageChange } from "@/hooks/useRevalidateOnLanguageChange"
 
 import type { Profile } from "@/features/profile/api/profileSchemas"
-import { FriendVisibilityFields } from "@/features/profile/components/EditProfileForm/FriendVisibilityFields"
 import { InterestsFields } from "@/features/profile/components/EditProfileForm/InterestsFields"
-import { LocationFields } from "@/features/profile/components/EditProfileForm/LocationFields"
-import { PrivateFields } from "@/features/profile/components/EditProfileForm/PrivateFields"
 import { PublicFields } from "@/features/profile/components/EditProfileForm/PublicFields"
 import { useSaveProfile } from "@/features/profile/hooks/useSaveProfile"
 import {
@@ -39,8 +36,8 @@ type EditProfileFormProps = {
 
 /**
  * Upravit profil — one form for everything, one Uložit. The server keeps the
- * public details, the activities, the address and the private details apart,
- * so only the parts that changed are sent.
+ * public details and the activities apart, so only the parts that changed are
+ * sent. What others never see is in Nastavení (`PrivacyForm`).
  */
 export function EditProfileForm({
   profile,
@@ -61,7 +58,7 @@ export function EditProfileForm({
   const nickname = useWatch({ control: form.control, name: "name" })
   const nicknameAvailability = useNicknameAvailability(nickname, saved.name)
 
-  const { save, saveError, isSaving } = useSaveProfile({
+  const { save, hasFailed, isSaving } = useSaveProfile({
     form,
     saved,
     onSaved: setSaved,
@@ -85,21 +82,9 @@ export function EditProfileForm({
         activityLabel={activityLabel}
         levels={levels}
       />
-      <LocationFields
-        hasSavedAddress={saved.address !== null}
-        onRemoved={() => {
-          setSaved((current) => ({ ...current, address: null }))
-          form.resetField("address", { defaultValue: null })
-        }}
-      />
-      <PrivateFields />
-      <FriendVisibilityFields />
-
-      {saveError ? (
+      {hasFailed ? (
         <Alert variant="destructive">
-          <AlertDescription>
-            {t(saveError === "privateRefused" ? "profile.privateRefused" : "profile.saveError")}
-          </AlertDescription>
+          <AlertDescription>{t("profile.saveError")}</AlertDescription>
         </Alert>
       ) : null}
       <div className="flex flex-col gap-3 border-t border-border pt-6 sm:flex-row-reverse sm:justify-start">

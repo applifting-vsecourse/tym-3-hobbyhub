@@ -11,14 +11,8 @@ import {
   NICKNAME_REFUSAL_MESSAGES,
   nicknameRefusalOf,
 } from "@/features/profile/api/nicknameRefusal"
-import {
-  useUpdateInterests,
-  useUpdateLocation,
-  useUpdatePrivateDetails,
-  useUpdateProfile,
-} from "@/features/profile/hooks/useProfileMutations"
+import { useUpdateInterests, useUpdateProfile } from "@/features/profile/hooks/useProfileMutations"
 import type { EditProfileValues } from "@/features/profile/lib/editProfile"
-import { privateDetailsErrorsOf } from "@/features/profile/lib/privateDetailsErrors"
 
 const differs = (a: unknown, b: unknown) => JSON.stringify(a) !== JSON.stringify(b)
 
@@ -31,38 +25,29 @@ type SaveProfileOptions = {
 }
 
 /**
- * Saves the edited profile: the server keeps the public details, the
- * activities, the address and the private details apart, so only the parts that
- * changed are sent, one after another. Then on to the profile.
+ * Saves the edited profile: the server keeps the public details and
+ * the activities apart, so only the parts that changed are sent, one after
+ * another. Then on to the profile.
  */
 export function useSaveProfile({ form, saved, onSaved, nicknameAvailability }: SaveProfileOptions) {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  // A refused private detail has its own message: it held back the switches too.
-  const [saveError, setSaveError] = useState<"failed" | "privateRefused" | null>(null)
+  const [hasFailed, setHasFailed] = useState(false)
   const updateProfile = useUpdateProfile()
   const updateInterests = useUpdateInterests()
-  const updateLocation = useUpdateLocation()
-  const updatePrivate = useUpdatePrivateDetails()
 
-  // A refused nickname or private detail is explained at its field, anything
-  // else as a failed save.
+  // A refused nickname is explained at its field, anything else as a failed save.
   const explainFailure = (error: unknown) => {
     const refusal = nicknameRefusalOf(error)
     if (refusal) {
       form.setError("name", { message: t(NICKNAME_REFUSAL_MESSAGES[refusal], NICKNAME_LIMITS) })
       return
     }
-    // The server refused a private detail: say which, at its field.
-    const refused = privateDetailsErrorsOf(error)
-    for (const { field, message } of refused) {
-      form.setError(field, { message: t(message) })
-    }
-    setSaveError(refused.length > 0 ? "privateRefused" : "failed")
+    setHasFailed(true)
   }
 
   const save = async (values: EditProfileValues) => {
-    setSaveError(null)
+    setHasFailed(false)
     // The hint under the field already says so; the server would refuse it.
     if (nicknameAvailability === "taken") {
       form.setFocus("name")
@@ -98,31 +83,6 @@ export function useSaveProfile({ form, saved, onSaved, nicknameAvailability }: S
         await updateInterests.mutateAsync({ items: values.selection })
         done = { ...done, selection: values.selection }
       }
-      if (values.address && differs(values.address, done.address)) {
-        const { street, city, postalCode, country, latitude, longitude } = values.address
-        await updateLocation.mutateAsync({ street, city, postalCode, country, latitude, longitude })
-        done = { ...done, address: values.address }
-      }
-      // The private details and what friends see go in one request,
-      // which the server saves in one write: never one without the other.
-      const hasDetailsChange = values.gender !== done.gender || values.birthYear !== done.birthYear
-      const hasVisibilityChange =
-        values.friendsSeeEventHistory !== done.friendsSeeEventHistory ||
-        values.friendsSeeUpcomingEvents !== done.friendsSeeUpcomingEvents
-      if ((hasDetailsChange && values.gender && values.birthYear) || hasVisibilityChange) {
-        await updatePrivate.mutateAsync({
-          ...(hasDetailsChange &&
-            values.gender &&
-            values.birthYear && {
-              gender: values.gender,
-              birthYear: Number(values.birthYear.trim()),
-            }),
-          ...(hasVisibilityChange && {
-            friendsSeeEventHistory: values.friendsSeeEventHistory,
-            friendsSeeUpcomingEvents: values.friendsSeeUpcomingEvents,
-          }),
-        })
-      }
     } catch (error) {
       onSaved(done)
       explainFailure(error)
@@ -133,11 +93,7 @@ export function useSaveProfile({ form, saved, onSaved, nicknameAvailability }: S
     await navigate({ to: ROUTES.profile })
   }
 
-  const isSaving =
-    updateProfile.isPending ||
-    updateInterests.isPending ||
-    updateLocation.isPending ||
-    updatePrivate.isPending
+  const isSaving = updateProfile.isPending || updateInterests.isPending
 
-  return { save, saveError, isSaving }
+  return { save, hasFailed, isSaving }
 }

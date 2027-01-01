@@ -9,7 +9,8 @@ import {
   EventStatus,
   VenueType,
 } from '@/generated/prisma/client';
-import { EventRepository } from './repositories/event.repository';
+import { EventAdministrationRepository } from './repositories/event-administration.repository';
+import { EventDetailRepository } from './repositories/event-detail.repository';
 
 const describeDb = process.env.DB_TESTS ? describe : describe.skip;
 
@@ -17,7 +18,8 @@ const REASON = 'Akce nabízí placené služby.';
 
 describeDb('event moderation in the database', () => {
   const prisma = new PrismaService();
-  const repository = new EventRepository(prisma);
+  const repository = new EventDetailRepository(prisma);
+  const administration = new EventAdministrationRepository(prisma);
   const now = new Date('2029-12-31T10:00:00Z');
   const created = {
     eventIds: [] as string[],
@@ -138,7 +140,7 @@ describeDb('event moderation in the database', () => {
         await anEvent(await aUser()),
       ];
 
-      const event = await repository.setHidden(eventId, {
+      const event = await administration.setHidden(eventId, {
         kind: 'HIDE',
         adminId,
         reason: REASON,
@@ -165,9 +167,9 @@ describeDb('event moderation in the database', () => {
       const adminId = await anAdministrator();
       const eventId = await anEvent(await aUser());
       const hide = { kind: 'HIDE', adminId, reason: REASON, at: now } as const;
-      await repository.setHidden(eventId, hide);
+      await administration.setHidden(eventId, hide);
 
-      await expect(repository.setHidden(eventId, hide)).resolves.toBeNull();
+      await expect(administration.setHidden(eventId, hide)).resolves.toBeNull();
       await expect(
         prisma.auditLogEntry.count({ where: { targetId: eventId } }),
       ).resolves.toBe(1);
@@ -180,7 +182,7 @@ describeDb('event moderation in the database', () => {
       });
 
       await expect(
-        repository.setHidden(eventId, {
+        administration.setHidden(eventId, {
           kind: 'HIDE',
           adminId,
           reason: REASON,
@@ -192,14 +194,14 @@ describeDb('event moderation in the database', () => {
     it('brings the event back and clears who, when and why', async () => {
       const adminId = await anAdministrator();
       const eventId = await anEvent(await aUser());
-      await repository.setHidden(eventId, {
+      await administration.setHidden(eventId, {
         kind: 'HIDE',
         adminId,
         reason: REASON,
         at: now,
       });
 
-      const event = await repository.setHidden(eventId, {
+      const event = await administration.setHidden(eventId, {
         kind: 'RESTORE',
         adminId,
       });
@@ -224,7 +226,7 @@ describeDb('event moderation in the database', () => {
   it('gives the hidden detail with the reason, and no public detail', async () => {
     const adminId = await anAdministrator();
     const eventId = await anEvent(await aUser());
-    await repository.setHidden(eventId, {
+    await administration.setHidden(eventId, {
       kind: 'HIDE',
       adminId,
       reason: REASON,

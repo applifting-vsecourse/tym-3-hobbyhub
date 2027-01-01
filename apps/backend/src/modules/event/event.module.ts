@@ -20,10 +20,16 @@ import { EventsController } from './controllers/events.controller';
 import { FriendEventsController } from './controllers/friend-events.controller';
 import { GroupEventsController } from './controllers/group-events.controller';
 import { ToppingsController } from './controllers/toppings.controller';
+import { EventAdministrationRepository } from './repositories/event-administration.repository';
+import { EventDetailRepository } from './repositories/event-detail.repository';
+import { EventLandingRepository } from './repositories/event-landing.repository';
+import { EventListRepository } from './repositories/event-list.repository';
 import { EventReminderRepository } from './repositories/event-reminder.repository';
 import { EventStatisticsRepository } from './repositories/event-statistics.repository';
+import { EventToppingRepository } from './repositories/event-topping.repository';
 import { EventRepository } from './repositories/event.repository';
 import { FreeSpotNoticeRepository } from './repositories/free-spot-notice.repository';
+import { FriendEventsRepository } from './repositories/friend-events.repository';
 import { EventRemindersService } from './services/event-reminders.service';
 import { EventStatisticsService } from './services/event-statistics.service';
 import { EventToppingsService } from './services/event-toppings.service';
@@ -64,6 +70,10 @@ import { FriendEventsService } from './services/friend-events.service';
   providers: [
     EventsService,
     EventRepository,
+    EventDetailRepository,
+    EventListRepository,
+    EventLandingRepository,
+    EventAdministrationRepository,
     // ADR-0021: reminders before the start, sent by a poller.
     EventRemindersService,
     EventReminderRepository,
@@ -75,8 +85,10 @@ import { FriendEventsService } from './services/friend-events.service';
     EventStatisticsRepository,
     // Events seen through friends.
     FriendEventsService,
+    FriendEventsRepository,
     // ADR-0037: topping an event.
     EventToppingsService,
+    EventToppingRepository,
   ],
   exports: [EventsService, FriendEventsService],
 })

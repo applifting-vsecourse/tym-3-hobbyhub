@@ -106,6 +106,56 @@ export class NotificationRepository {
     }));
   }
 
+  // The types the user gets no e-mail about.
+  async disabledTypesOf(userId: string): Promise<NotificationType[]> {
+    const user = await this.prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { disabledNotifications: true },
+    });
+    return user.disabledNotifications;
+  }
+
+  // One statement, so two links opened at once both count, and a type is never
+  // kept twice. An account that is gone has nothing to switch off.
+  async disableTypes(
+    userId: string,
+    types: readonly NotificationType[],
+  ): Promise<void> {
+    await this.prisma.$executeRaw`
+      UPDATE "user"
+      SET "disabledNotifications" = ARRAY(
+        SELECT unnest("disabledNotifications")
+        UNION
+        SELECT unnest(${[...types]}::text[]::"notification_type"[]))
+      WHERE "id" = ${userId}`;
+  }
+
+  // The notifications of these types whose e-mail still waits in the queue.
+  async idsWithWaitingEmail(
+    recipientId: string,
+    types: readonly NotificationType[],
+  ): Promise<string[]> {
+    const rows = await this.prisma.notification.findMany({
+      where: {
+        recipientId,
+        type: { in: [...types] },
+        emailDelivery: { status: 'PENDING' },
+      },
+      select: { id: true },
+    });
+    return rows.map((row) => row.id);
+  }
+
+  async saveDisabledTypes(
+    userId: string,
+    types: NotificationType[],
+  ): Promise<void> {
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { disabledNotifications: types, updatedAt: new Date() },
+    });
+  }
+
   // The recipient's notifications, newest first, a page at a time; `total`
   // counts the ones the filter lets through.
   async listOf(

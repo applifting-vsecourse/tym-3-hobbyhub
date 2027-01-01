@@ -3,19 +3,10 @@ import { useTranslation } from "react-i18next"
 import { formatMoney } from "@/lib/formatMoney"
 
 import type { Subscription } from "@/features/premium/api/premiumSchemas"
-import {
-  Membership,
-  type MembershipState,
-} from "@/features/premium/components/membership/PremiumSubscription/Membership"
+import { Membership } from "@/features/premium/components/membership/PremiumSubscription/Membership"
 import { PremiumOffer } from "@/features/premium/components/membership/PremiumSubscription/PremiumOffer"
 import type { PremiumSubscriptionProps } from "@/features/premium/components/membership/PremiumSubscription/premiumSubscriptionProps"
-
-const membershipOf = (subscription: Subscription): MembershipState | null => {
-  if (!subscription.isPremium) return null
-  // Premium still runs, but nothing renews it: the renewal failed.
-  if (subscription.status === "EXPIRED") return "renewalFailed"
-  return subscription.cancelAtPeriodEnd ? "cancelled" : "active"
-}
+import { membershipOf } from "@/features/premium/lib/membershipState"
 
 /** The page by who came: the offer for someone without premium, the membership for a member. */
 export function SubscriptionState({
