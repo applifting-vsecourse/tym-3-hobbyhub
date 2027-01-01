@@ -56,10 +56,27 @@ const server = ({
   return sent
 }
 
+/** Premium that ended with the event open: one refuses, the other has no allowance. */
+const serverWithoutPremium = () =>
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((request: Request) =>
+      Promise.resolve(
+        new URL(request.url).pathname.endsWith("/promotion")
+          ? json(403, apiErrorBody(["PREMIUM_REQUIRED"], { status: 403 }))
+          : json(200, { ...toppings(0), allowance: null }),
+      ),
+    ),
+  )
+
 const renderAction = ({
+  isPromoted = false,
   isTopped = false,
   ...props
-}: Partial<Parameters<typeof BoostEventAction>[0]> & { isTopped?: boolean } = {}) =>
+}: Partial<Parameters<typeof BoostEventAction>[0]> & {
+  isPromoted?: boolean
+  isTopped?: boolean
+} = {}) =>
   renderWithRouter(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
@@ -69,6 +86,7 @@ const renderAction = ({
           id: "e1",
           title: "Čtvrteční florbal",
           startAt: new Date(2030, 0, 20, 18, 0),
+          isPromoted,
           isTopped,
         }}
         userId="u1"
@@ -264,17 +282,31 @@ describe("BoostEventAction", () => {
     ).toBeEnabled()
   })
 
-  it("says both belong to premium once it ended, with one way to it", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn((request: Request) =>
-        Promise.resolve(
-          new URL(request.url).pathname.endsWith("/promotion")
-            ? json(403, apiErrorBody(["PREMIUM_REQUIRED"], { status: 403 }))
-            : json(200, { ...toppings(0), allowance: null }),
-        ),
-      ),
+  it("offers premium for nothing once both were used and it ended", async () => {
+    serverWithoutPremium()
+    await renderAction({ isPromoted: true, isTopped: true })
+    const sheet = await openChoice()
+
+    expect(await choice("Propagováno")).toHaveTextContent(
+      "Akce už byla propagovaná, podruhé to nejde.",
     )
+    expect(await choice("Topováno")).toHaveTextContent("Podruhé to u této akce nejde.")
+    expect(within(sheet).queryByRole("link")).not.toBeInTheDocument()
+    expect(sheet).not.toHaveTextContent("součástí HobbyHub Premium")
+  })
+
+  it("leads to premium for the topping alone once the promotion was used", async () => {
+    serverWithoutPremium()
+    await renderAction({ isPromoted: true })
+    const sheet = await openChoice()
+
+    expect(await choice("Propagováno")).toBeInTheDocument()
+    expect(await choice("Topovat akci")).toHaveTextContent("Topování je součástí HobbyHub Premium")
+    expect(within(sheet).getByRole("link", { name: "Zobrazit Premium" })).toBeInTheDocument()
+  })
+
+  it("says both belong to premium once it ended, with one way to it", async () => {
+    serverWithoutPremium()
     await renderAction()
     const sheet = await openChoice()
 

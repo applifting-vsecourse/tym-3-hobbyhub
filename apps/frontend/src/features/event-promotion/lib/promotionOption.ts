@@ -12,8 +12,12 @@ import type {
  */
 export type PromotionOption = "included" | "paid" | "done" | "refused" | "noPremium"
 
-export const promotionOptionOf = (state: EventPromotionState | null): PromotionOption => {
-  if (!state) return "noPremium"
+/** Without premium there is no state; that the event had its promotion the event itself says. */
+export const promotionOptionOf = (
+  state: EventPromotionState | null,
+  isPromoted: boolean,
+): PromotionOption => {
+  if (!state) return isPromoted ? "done" : "noPremium"
   if (state.promotedAt) return "done"
   if (state.violations.length === 0) return "included"
   return state.paid.violations.length === 0 ? "paid" : "refused"

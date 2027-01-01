@@ -44,7 +44,12 @@ const refusesWithoutPremium = () => ({
 
 const open = async (
   state: object | null,
-  { startAt = new Date("2030-01-20T18:00:00Z"), onPromoted = vi.fn(), onBack = vi.fn() } = {},
+  {
+    startAt = new Date("2030-01-20T18:00:00Z"),
+    isPromoted = false,
+    onPromoted = vi.fn(),
+    onBack = vi.fn(),
+  } = {},
 ) => {
   get.mockReturnValue(state ? answers(state) : refusesWithoutPremium())
   await renderWithRouter(
@@ -55,7 +60,7 @@ const open = async (
         isOpen
         onOpenChange={vi.fn()}
         onBack={onBack}
-        event={{ id: "e1", title: "Nohejbal na Ladronce", startAt }}
+        event={{ id: "e1", title: "Nohejbal na Ladronce", startAt, isPromoted }}
         userId="u1"
         onPromoted={onPromoted}
         now={NOW}
@@ -166,6 +171,16 @@ describe("PromotionSheet", () => {
     expect(screen.queryByRole("button", { name: "Zkusit znovu" })).not.toBeInTheDocument()
   })
 
+  it("says without Premium that the event was promoted, selling nothing", async () => {
+    await open(null, { isPromoted: true })
+
+    expect(
+      await screen.findByText("Akce už byla propagovaná, podruhé to nejde."),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: "Zobrazit Premium" })).not.toBeInTheDocument()
+    expect(submit()).not.toBeInTheDocument()
+  })
+
   it("does not ask to try again when Premium ends before the confirmation", async () => {
     await open(aState())
     await screen.findByText("lidí pozveme na vaši akci")
@@ -249,6 +264,19 @@ describe("PromotionSheet over the monthly limit", () => {
     expect(
       await screen.findByText("Platbu se nepodařilo zahájit. Zkuste to prosím znovu."),
     ).toBeInTheDocument()
+    expect(goTo).not.toHaveBeenCalled()
+  })
+
+  it("leads to Premium when it ends before the payment", async () => {
+    await open(spent())
+    const button = await pay()
+    post.mockReturnValue(refusesWithoutPremium())
+    get.mockReturnValue(refusesWithoutPremium())
+
+    await userEvent.click(button)
+
+    expect(await screen.findByRole("link", { name: "Zobrazit Premium" })).toBeInTheDocument()
+    expect(screen.queryByText(/Platbu se nepodařilo zahájit/)).not.toBeInTheDocument()
     expect(goTo).not.toHaveBeenCalled()
   })
 

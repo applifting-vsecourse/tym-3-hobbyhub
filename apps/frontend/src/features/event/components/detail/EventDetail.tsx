@@ -89,7 +89,7 @@ type EventDetailProps = {
   statistics?: ReactNode
   /**
    * The "Propagovaná akce" badge, for everyone who sees a promoted or topped
-   * event; false for the main organizer, whom `careBand` tells.
+   * event; false for the main organizer while `careBand` tells them.
    */
   isPromotedBadgeShown?: boolean
   /**

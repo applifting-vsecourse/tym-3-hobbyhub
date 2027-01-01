@@ -24,7 +24,7 @@ import { ChoiceLoadError } from "./BoostEventAction/ChoiceLoadError"
 export type BoostStep = "choice" | "promotion" | "topping"
 
 type BoostEventActionProps = {
-  event: Pick<EventDetail, "id" | "title" | "startAt" | "isTopped">
+  event: Pick<EventDetail, "id" | "title" | "startAt" | "isPromoted" | "isTopped">
   /** The signed-in main organizer with premium; the page shows it to nobody else. */
   userId: string
   activityLabel: string
@@ -66,7 +66,8 @@ export function BoostEventAction({
     ...myToppingsQueryOptions(userId),
     enabled: isChoosing || isToppingOffered,
   })
-  const promotionOption = promotion.data === undefined ? null : promotionOptionOf(promotion.data)
+  const promotionOption =
+    promotion.data === undefined ? null : promotionOptionOf(promotion.data, event.isPromoted)
   const toppingOption = toppings.data
     ? toppingOptionOf(toppings.data.allowance, event.isTopped)
     : null
@@ -74,7 +75,7 @@ export function BoostEventAction({
   // stands on its own: trying one again must not hide the other, usable one.
   const isLoading = !promotion.isFetched || !toppings.isFetched
   const hasChoice = isUsable(toppingOption) || isUsable(promotionOption)
-  // Premium ended with the event open.
+  // Premium ended with the event open. One used for it already needs none.
   const isWithoutPremium = promotionOption === "noPremium" || toppingOption === "noPremium"
 
   // Once the allowance is known, unless there is nothing to offer; then the
@@ -123,6 +124,7 @@ export function BoostEventAction({
             {promotion.data !== undefined ? (
               <PromotionChoice
                 state={promotion.data}
+                isPromoted={event.isPromoted}
                 activityLabel={activityLabel}
                 onChoose={() => setStep("promotion")}
               />
