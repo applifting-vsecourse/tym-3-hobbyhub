@@ -21,6 +21,7 @@ import { FriendEventsController } from './controllers/friend-events.controller';
 import { GroupEventsController } from './controllers/group-events.controller';
 import { ToppingsController } from './controllers/toppings.controller';
 import { EventAdministrationRepository } from './repositories/event-administration.repository';
+import { EventDetailRepository } from './repositories/event-detail.repository';
 import { EventLandingRepository } from './repositories/event-landing.repository';
 import { EventListRepository } from './repositories/event-list.repository';
 import { EventReminderRepository } from './repositories/event-reminder.repository';
@@ -69,6 +70,7 @@ import { FriendEventsService } from './services/friend-events.service';
   providers: [
     EventsService,
     EventRepository,
+    EventDetailRepository,
     EventListRepository,
     EventLandingRepository,
     EventAdministrationRepository,

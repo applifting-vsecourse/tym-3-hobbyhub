@@ -7,6 +7,7 @@ import {
   EventFacts,
 } from '@/modules/event/domain/event';
 import { EventAdministrationRepository } from '@/modules/event/repositories/event-administration.repository';
+import { EventDetailRepository } from '@/modules/event/repositories/event-detail.repository';
 import { EventLandingRepository } from '@/modules/event/repositories/event-landing.repository';
 import { EventListRepository } from '@/modules/event/repositories/event-list.repository';
 import { EventRepository } from '@/modules/event/repositories/event.repository';
@@ -56,11 +57,13 @@ describe('EventsService – moderation', () => {
     event: Event | null = anEvent(),
   ): {
     repository: MockProxy<EventRepository>;
+    details: MockProxy<EventDetailRepository>;
     administration: MockProxy<EventAdministrationRepository>;
     notifications: MockProxy<NotificationsService>;
     service: EventsService;
   } => {
     const repository = mock<EventRepository>();
+    const details = mock<EventDetailRepository>();
     const administration = mock<EventAdministrationRepository>();
     repository.getEventById.mockResolvedValue(event);
     repository.getHiddenEventAudience.mockResolvedValue(audience);
@@ -70,6 +73,7 @@ describe('EventsService – moderation', () => {
     const notifications = mock<NotificationsService>();
     return {
       repository,
+      details,
       administration,
       notifications,
       service: new EventsService(
@@ -77,6 +81,7 @@ describe('EventsService – moderation', () => {
         administration,
         mock<EventLandingRepository>(),
         mock<EventListRepository>(),
+        details,
         mock<ActivitiesService>(),
         mock<CancellationReasonsService>(),
         notifications,
@@ -203,9 +208,9 @@ describe('EventsService – moderation', () => {
 
     const hiddenSetup = (): ReturnType<typeof setup> => {
       const context = setup();
-      context.repository.getShowableEventById.mockResolvedValue(null);
+      context.details.getShowableEventById.mockResolvedValue(null);
       context.repository.getEventFacts.mockResolvedValue(facts);
-      context.repository.getHiddenEventDetail.mockResolvedValue(hiddenDetail);
+      context.details.getHiddenEventDetail.mockResolvedValue(hiddenDetail);
       return context;
     };
 
@@ -221,7 +226,7 @@ describe('EventsService – moderation', () => {
     );
 
     it('does not exist for anyone else, nor for a visitor', async () => {
-      const { repository, service } = hiddenSetup();
+      const { details, service } = hiddenSetup();
 
       await expect(
         service.getEventDetail('e1', { id: 'participant' } as Identity),
@@ -229,7 +234,7 @@ describe('EventsService – moderation', () => {
       await expect(service.getEventDetail('e1')).rejects.toBeInstanceOf(
         NotFoundException,
       );
-      expect(repository.getHiddenEventDetail).not.toHaveBeenCalled();
+      expect(details.getHiddenEventDetail).not.toHaveBeenCalled();
     });
   });
 });

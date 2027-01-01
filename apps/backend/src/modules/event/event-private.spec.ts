@@ -12,6 +12,7 @@ import {
 } from '@/generated/prisma/client';
 import { RatingPromptRepository } from '@/modules/rating/repositories/rating-prompt.repository';
 import { EventAdministrationRepository } from './repositories/event-administration.repository';
+import { EventDetailRepository } from './repositories/event-detail.repository';
 import { EventLandingRepository } from './repositories/event-landing.repository';
 import { EventListRepository } from './repositories/event-list.repository';
 import { EventRepository } from './repositories/event.repository';
@@ -24,6 +25,7 @@ const describeDb = process.env.DB_TESTS ? describe : describe.skip;
 describeDb('EventRepository: private events', () => {
   const prisma = new PrismaService();
   const repository = new EventRepository(prisma);
+  const details = new EventDetailRepository(prisma);
   const lists = new EventListRepository(prisma);
   const landing = new EventLandingRepository(prisma);
   const administration = new EventAdministrationRepository(prisma);
@@ -234,8 +236,8 @@ describeDb('EventRepository: private events', () => {
     const { organizer, participant, privateId } = await aPair();
 
     const shown = await Promise.all([
-      repository.getShowableEventById(privateId),
-      repository.getParticipantInfo(privateId),
+      details.getShowableEventById(privateId),
+      details.getParticipantInfo(privateId),
       repository.getEventById(privateId),
       lists.getOrganizedBy(organizer, now, page),
       lists.getListItemsByIds([privateId]),

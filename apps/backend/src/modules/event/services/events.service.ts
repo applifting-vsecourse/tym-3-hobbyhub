@@ -53,6 +53,7 @@ import {
 } from '@/modules/event/domain/free-spot-notice';
 import { statsViewOf } from '@/modules/event/domain/participant-stats';
 import { EventAdministrationRepository } from '@/modules/event/repositories/event-administration.repository';
+import { EventDetailRepository } from '@/modules/event/repositories/event-detail.repository';
 import { EventLandingRepository } from '@/modules/event/repositories/event-landing.repository';
 import { EventListRepository } from '@/modules/event/repositories/event-list.repository';
 import { EventRepository } from '@/modules/event/repositories/event.repository';
@@ -154,6 +155,7 @@ export class EventsService {
     private readonly eventAdministrationRepository: EventAdministrationRepository,
     private readonly eventLandingRepository: EventLandingRepository,
     private readonly eventListRepository: EventListRepository,
+    private readonly eventDetailRepository: EventDetailRepository,
     private readonly activitiesService: ActivitiesService,
     private readonly cancellationReasonsService: CancellationReasonsService,
     private readonly notificationsService: NotificationsService,
@@ -823,7 +825,7 @@ export class EventsService {
         message: 'Only the organizer and approved participants can see this',
       });
     }
-    const info = await this.eventRepository.getParticipantInfo(id);
+    const info = await this.eventDetailRepository.getParticipantInfo(id);
     if (!info) throw new NotFoundException('Event not found');
     return info;
   }
@@ -923,11 +925,11 @@ export class EventsService {
     const notFound = (): NotFoundException =>
       new NotFoundException('Event not found');
 
-    let event = await this.eventRepository.getShowableEventById(id);
+    let event = await this.eventDetailRepository.getShowableEventById(id);
     if (!event && viewer) {
       const hiddenEvent = await loadFacts();
       if (hiddenEvent?.isHidden && isOrganizerOf(hiddenEvent, viewer.id)) {
-        event = await this.eventRepository.getHiddenEventDetail(id);
+        event = await this.eventDetailRepository.getHiddenEventDetail(id);
       }
     }
     if (!event) throw notFound();
@@ -958,7 +960,7 @@ export class EventsService {
     invite?: string,
     now: Date = new Date(),
   ): Promise<EventSeatFacts | null> {
-    const facts = await this.eventRepository.getShowableEventSeatFacts(
+    const facts = await this.eventDetailRepository.getShowableEventSeatFacts(
       id,
       userId,
     );

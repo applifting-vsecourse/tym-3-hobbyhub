@@ -10,7 +10,7 @@ import {
   VenueType,
 } from '@/generated/prisma/client';
 import { EventAdministrationRepository } from './repositories/event-administration.repository';
-import { EventRepository } from './repositories/event.repository';
+import { EventDetailRepository } from './repositories/event-detail.repository';
 
 const describeDb = process.env.DB_TESTS ? describe : describe.skip;
 
@@ -18,7 +18,7 @@ const REASON = 'Akce nabízí placené služby.';
 
 describeDb('event moderation in the database', () => {
   const prisma = new PrismaService();
-  const repository = new EventRepository(prisma);
+  const repository = new EventDetailRepository(prisma);
   const administration = new EventAdministrationRepository(prisma);
   const now = new Date('2029-12-31T10:00:00Z');
   const created = {

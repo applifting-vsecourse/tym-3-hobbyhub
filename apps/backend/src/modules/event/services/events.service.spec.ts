@@ -13,6 +13,7 @@ import {
 } from '@/modules/event/domain/event';
 import { FREE_EVENTS_LIMIT } from '@/modules/event/domain/event-limit';
 import { EventAdministrationRepository } from '@/modules/event/repositories/event-administration.repository';
+import { EventDetailRepository } from '@/modules/event/repositories/event-detail.repository';
 import { EventLandingRepository } from '@/modules/event/repositories/event-landing.repository';
 import { EventListRepository } from '@/modules/event/repositories/event-list.repository';
 import { EventRepository } from '@/modules/event/repositories/event.repository';
@@ -129,6 +130,7 @@ describe('EventsService', () => {
     isReasonAvailable = true,
   ): {
     repository: MockProxy<EventRepository>;
+    details: MockProxy<EventDetailRepository>;
     lists: MockProxy<EventListRepository>;
     landing: MockProxy<EventLandingRepository>;
     administration: MockProxy<EventAdministrationRepository>;
@@ -139,6 +141,7 @@ describe('EventsService', () => {
     service: EventsService;
   } => {
     const repository = mock<EventRepository>();
+    const details = mock<EventDetailRepository>();
     const lists = mock<EventListRepository>();
     const landing = mock<EventLandingRepository>();
     const administration = mock<EventAdministrationRepository>();
@@ -164,6 +167,7 @@ describe('EventsService', () => {
     const freeSpotNotices = mock<FreeSpotNoticeRepository>();
     return {
       repository,
+      details,
       lists,
       landing,
       administration,
@@ -176,6 +180,7 @@ describe('EventsService', () => {
         administration,
         landing,
         lists,
+        details,
         activities,
         reasons,
         notifications,
@@ -437,8 +442,8 @@ describe('EventsService', () => {
 
   describe('similar events', () => {
     it('is a 404 when the viewer may not open the detail', async () => {
-      const { repository, lists, service } = setup();
-      repository.getShowableEventById.mockResolvedValue(null);
+      const { details, lists, service } = setup();
+      details.getShowableEventById.mockResolvedValue(null);
 
       await expect(service.getSimilarEvents('nope')).rejects.toBeInstanceOf(
         NotFoundException,
@@ -447,9 +452,9 @@ describe('EventsService', () => {
     });
 
     it('asks the repository for events like the one in the detail', async () => {
-      const { repository, lists, service } = setup();
+      const { repository, details, lists, service } = setup();
       const now = new Date();
-      repository.getShowableEventById.mockResolvedValue({
+      details.getShowableEventById.mockResolvedValue({
         visibility: 'PUBLIC',
       } as EventDetail);
       repository.getEventFacts.mockResolvedValue({
@@ -501,8 +506,8 @@ describe('EventsService', () => {
   });
 
   it('reports an event that does not exist, or cannot be shown, as not found', async () => {
-    const { repository, service } = setup();
-    repository.getShowableEventById.mockResolvedValue(null);
+    const { details, service } = setup();
+    details.getShowableEventById.mockResolvedValue(null);
 
     await expect(service.getEventDetail('nope')).rejects.toBeInstanceOf(
       NotFoundException,
@@ -543,9 +548,9 @@ describe('EventsService', () => {
     ): ReturnType<typeof setup> => {
       const context = setup();
       const current = { ...facts, ...overrides };
-      context.repository.getShowableEventById.mockResolvedValue(detail);
+      context.details.getShowableEventById.mockResolvedValue(detail);
       context.repository.getEventFacts.mockResolvedValue(current);
-      context.repository.getShowableEventSeatFacts.mockResolvedValue({
+      context.details.getShowableEventSeatFacts.mockResolvedValue({
         ...current,
         hasSeat: false,
         isSubstitute: false,
@@ -659,6 +664,7 @@ describe('EventsService', () => {
         mock<EventAdministrationRepository>(),
         mock<EventLandingRepository>(),
         mock<EventListRepository>(),
+        mock<EventDetailRepository>(),
         mock<ActivitiesService>(),
         mock<CancellationReasonsService>(),
         mock<NotificationsService>(),
@@ -745,7 +751,7 @@ describe('EventsService', () => {
       detailStats: EventDetail['stats'] = stats,
     ): ReturnType<typeof organized> => {
       const context = organized();
-      context.repository.getShowableEventById.mockResolvedValue({
+      context.details.getShowableEventById.mockResolvedValue({
         id: 'e1',
         visibility: 'PUBLIC',
         stats: detailStats,
@@ -819,17 +825,17 @@ describe('EventsService', () => {
     const viewer = { id: 'u2' } as Identity;
 
     it('shows a public event to a visitor without asking the group', async () => {
-      const { repository, groups, service } = setup();
+      const { details, groups, service } = setup();
       const event = { visibility: 'PUBLIC' } as EventDetail;
-      repository.getShowableEventById.mockResolvedValue(event);
+      details.getShowableEventById.mockResolvedValue(event);
 
       await expect(service.getEventDetail('e1')).resolves.toMatchObject(event);
       expect(groups.getMemberRole).not.toHaveBeenCalled();
     });
 
     it('shows it to a member of the group', async () => {
-      const { repository, groups, service } = setup();
-      repository.getShowableEventById.mockResolvedValue(groupOnly);
+      const { repository, details, groups, service } = setup();
+      details.getShowableEventById.mockResolvedValue(groupOnly);
       repository.getEventFacts.mockResolvedValue(groupFacts);
       repository.isInvolvedIn.mockResolvedValue(false);
       groups.getMemberRole.mockResolvedValue('MEMBER');
@@ -841,8 +847,8 @@ describe('EventsService', () => {
     });
 
     it('shows it to someone who left the group but holds a seat', async () => {
-      const { repository, service } = setup();
-      repository.getShowableEventById.mockResolvedValue(groupOnly);
+      const { repository, details, service } = setup();
+      details.getShowableEventById.mockResolvedValue(groupOnly);
       repository.getEventFacts.mockResolvedValue(groupFacts);
       repository.isInvolvedIn.mockResolvedValue(true);
 
@@ -853,8 +859,8 @@ describe('EventsService', () => {
     });
 
     it('shows it to its organizer', async () => {
-      const { repository, service } = setup();
-      repository.getShowableEventById.mockResolvedValue(groupOnly);
+      const { repository, details, service } = setup();
+      details.getShowableEventById.mockResolvedValue(groupOnly);
       repository.getEventFacts.mockResolvedValue(groupFacts);
 
       await expect(
@@ -866,8 +872,8 @@ describe('EventsService', () => {
       ['a visitor', undefined],
       ['someone outside the group', viewer],
     ])('hides it from %s as not found', async (_name, who) => {
-      const { repository, service } = setup();
-      repository.getShowableEventById.mockResolvedValue(groupOnly);
+      const { repository, details, service } = setup();
+      details.getShowableEventById.mockResolvedValue(groupOnly);
       repository.getEventFacts.mockResolvedValue(groupFacts);
       repository.isInvolvedIn.mockResolvedValue(false);
 
@@ -877,8 +883,8 @@ describe('EventsService', () => {
     });
 
     it('loads the facts once for the organizers of an event a member may report', async () => {
-      const { repository, groups, service } = setup();
-      repository.getShowableEventById.mockResolvedValue(groupOnly);
+      const { repository, details, groups, service } = setup();
+      details.getShowableEventById.mockResolvedValue(groupOnly);
       repository.getEventFacts.mockResolvedValue(groupFacts);
       repository.isInvolvedIn.mockResolvedValue(false);
       groups.getMemberRole.mockResolvedValue('MEMBER');
@@ -890,9 +896,9 @@ describe('EventsService', () => {
     });
 
     it('gives its seat facts to a member only', async () => {
-      const { repository, groups, service } = setup();
+      const { repository, details, groups, service } = setup();
       const seatFacts = { ...groupFacts, hasSeat: false, isSubstitute: false };
-      repository.getShowableEventSeatFacts.mockResolvedValue(seatFacts);
+      details.getShowableEventSeatFacts.mockResolvedValue(seatFacts);
       repository.isInvolvedIn.mockResolvedValue(false);
 
       await expect(
@@ -918,7 +924,7 @@ describe('EventsService', () => {
       event: EventDetail | null = detail,
     ): ReturnType<typeof organized> => {
       const context = organized();
-      context.repository.getShowableEventById.mockResolvedValue(event);
+      context.details.getShowableEventById.mockResolvedValue(event);
       return context;
     };
 
@@ -1252,6 +1258,7 @@ describe('EventsService', () => {
 
     it('leaves out a watcher blocked from an organizer', async () => {
       const repository = mock<EventRepository>();
+      const details = mock<EventDetailRepository>();
       const lists = mock<EventListRepository>();
       const landing = mock<EventLandingRepository>();
       const administration = mock<EventAdministrationRepository>();
@@ -1273,6 +1280,7 @@ describe('EventsService', () => {
         administration,
         landing,
         lists,
+        details,
         mock<ActivitiesService>(),
         mock<CancellationReasonsService>(),
         notifications,
@@ -2032,11 +2040,11 @@ describe('EventsService', () => {
     };
 
     it('gives the contacts to a person holding a seat', async () => {
-      const { repository, service } = setup();
-      repository.getShowableEventSeatFacts.mockResolvedValue(
+      const { details, service } = setup();
+      details.getShowableEventSeatFacts.mockResolvedValue(
         facts({ hasSeat: true, isSubstitute: false }),
       );
-      repository.getParticipantInfo.mockResolvedValue(info);
+      details.getParticipantInfo.mockResolvedValue(info);
 
       await expect(
         service.getParticipantInfo({ id: 'u2' } as Identity, 'e1'),
@@ -2044,9 +2052,9 @@ describe('EventsService', () => {
     });
 
     it('gives them to the organizer without a seat', async () => {
-      const { repository, service } = setup();
-      repository.getShowableEventSeatFacts.mockResolvedValue(facts());
-      repository.getParticipantInfo.mockResolvedValue(info);
+      const { details, service } = setup();
+      details.getShowableEventSeatFacts.mockResolvedValue(facts());
+      details.getParticipantInfo.mockResolvedValue(info);
 
       await expect(
         service.getParticipantInfo({ id: 'u1' } as Identity, 'e1'),
@@ -2054,36 +2062,36 @@ describe('EventsService', () => {
     });
 
     it('refuses anyone else and never reads the contacts', async () => {
-      const { repository, service } = setup();
-      repository.getShowableEventSeatFacts.mockResolvedValue(facts());
+      const { details, service } = setup();
+      details.getShowableEventSeatFacts.mockResolvedValue(facts());
 
       await expect(
         service.getParticipantInfo({ id: 'u2' } as Identity, 'e1'),
       ).rejects.toBeInstanceOf(ForbiddenException);
-      expect(repository.getParticipantInfo).not.toHaveBeenCalled();
+      expect(details.getParticipantInfo).not.toHaveBeenCalled();
     });
 
     it('keeps the contacts of a cancelled or finished event to itself', async () => {
-      const { repository, service } = setup();
-      repository.getShowableEventSeatFacts.mockResolvedValue(
+      const { details, service } = setup();
+      details.getShowableEventSeatFacts.mockResolvedValue(
         facts({ hasSeat: true, status: 'CANCELLED' }),
       );
       await expect(
         service.getParticipantInfo({ id: 'u2' } as Identity, 'e1'),
       ).rejects.toBeInstanceOf(ForbiddenException);
 
-      repository.getShowableEventSeatFacts.mockResolvedValue(
+      details.getShowableEventSeatFacts.mockResolvedValue(
         facts({ hasSeat: true, endAt: new Date(Date.now() - 1000) }),
       );
       await expect(
         service.getParticipantInfo({ id: 'u2' } as Identity, 'e1'),
       ).rejects.toBeInstanceOf(ForbiddenException);
-      expect(repository.getParticipantInfo).not.toHaveBeenCalled();
+      expect(details.getParticipantInfo).not.toHaveBeenCalled();
     });
 
     it('says not found for an event that is not public', async () => {
-      const { repository, service } = setup();
-      repository.getShowableEventSeatFacts.mockResolvedValue(null);
+      const { details, service } = setup();
+      details.getShowableEventSeatFacts.mockResolvedValue(null);
 
       await expect(
         service.getParticipantInfo({ id: 'u2' } as Identity, 'e1'),
