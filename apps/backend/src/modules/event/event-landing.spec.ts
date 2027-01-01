@@ -13,7 +13,7 @@ import {
 } from '@/generated/prisma/client';
 import { LandingEventSelection } from './domain/event';
 import { EventLandingRepository } from './repositories/event-landing.repository';
-import { EventRepository } from './repositories/event.repository';
+import { EventListRepository } from './repositories/event-list.repository';
 
 const describeDb = process.env.DB_TESTS ? describe : describe.skip;
 
@@ -25,7 +25,7 @@ const HOUR = 3600 * 1000;
 
 type Fixture = {
   landing: EventLandingRepository;
-  repository: EventRepository;
+  repository: EventListRepository;
   tx: Prisma.TransactionClient;
   organizer: string;
   viewer: string;
@@ -133,7 +133,7 @@ describeDb('landing rows', () => {
         };
         await check({
           landing: new EventLandingRepository(tx as unknown as PrismaService),
-          repository: new EventRepository(tx as unknown as PrismaService),
+          repository: new EventListRepository(tx as unknown as PrismaService),
           tx,
           organizer,
           viewer,

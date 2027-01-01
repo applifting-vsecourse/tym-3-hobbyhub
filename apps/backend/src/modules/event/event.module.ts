@@ -22,6 +22,7 @@ import { GroupEventsController } from './controllers/group-events.controller';
 import { ToppingsController } from './controllers/toppings.controller';
 import { EventAdministrationRepository } from './repositories/event-administration.repository';
 import { EventLandingRepository } from './repositories/event-landing.repository';
+import { EventListRepository } from './repositories/event-list.repository';
 import { EventReminderRepository } from './repositories/event-reminder.repository';
 import { EventStatisticsRepository } from './repositories/event-statistics.repository';
 import { EventToppingRepository } from './repositories/event-topping.repository';
@@ -68,6 +69,7 @@ import { FriendEventsService } from './services/friend-events.service';
   providers: [
     EventsService,
     EventRepository,
+    EventListRepository,
     EventLandingRepository,
     EventAdministrationRepository,
     // ADR-0021: reminders before the start, sent by a poller.

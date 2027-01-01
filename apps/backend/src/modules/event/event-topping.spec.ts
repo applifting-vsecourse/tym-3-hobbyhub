@@ -8,14 +8,14 @@ import { EventStatus, Prisma, VenueType } from '@/generated/prisma/client';
 import { TOPPINGS_PER_MONTH } from './domain/event-topping';
 import { EventAdministrationRepository } from './repositories/event-administration.repository';
 import { EventLandingRepository } from './repositories/event-landing.repository';
+import { EventListRepository } from './repositories/event-list.repository';
 import { EventToppingRepository } from './repositories/event-topping.repository';
-import { EventRepository } from './repositories/event.repository';
 
 const describeDb = process.env.DB_TESTS ? describe : describe.skip;
 
 describeDb('topping an event in the database', () => {
   const prisma = new PrismaService();
-  const repository = new EventRepository(prisma);
+  const repository = new EventListRepository(prisma);
   const landing = new EventLandingRepository(prisma);
   const administration = new EventAdministrationRepository(prisma);
   const toppings = new EventToppingRepository(prisma);

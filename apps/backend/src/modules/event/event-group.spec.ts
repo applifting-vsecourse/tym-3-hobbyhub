@@ -12,6 +12,7 @@ import {
   RequestStatus,
   VenueType,
 } from '@/generated/prisma/client';
+import { EventListRepository } from './repositories/event-list.repository';
 import { EventRepository } from './repositories/event.repository';
 
 // ADR-0022: hidden means since when and why (CHECK event_hidden_all_or_nothing).
@@ -32,6 +33,7 @@ type GroupFixture = {
 describeDb('EventRepository: group events', () => {
   const prisma = new PrismaService();
   const repository = new EventRepository(prisma);
+  const lists = new EventListRepository(prisma);
   const now = new Date('2030-01-10T10:00:00Z');
   const created = {
     eventIds: [] as string[],
@@ -143,7 +145,7 @@ describeDb('EventRepository: group events', () => {
     period: 'upcoming' | 'past',
     visibilities: ('PUBLIC' | 'GROUP_ONLY')[],
   ): Promise<string[]> => {
-    const page = await repository.getGroupEvents(
+    const page = await lists.getGroupEvents(
       groupId,
       { period, visibilities, now },
       { limit: 10, offset: 0 },
@@ -190,7 +192,7 @@ describeDb('EventRepository: group events', () => {
     const newer = await anEvent(group, 8, { status: EventStatus.FINISHED });
     await anEvent(group, 12);
 
-    const page = await repository.getGroupEvents(
+    const page = await lists.getGroupEvents(
       group.groupId,
       { period: 'past', visibilities: ['PUBLIC', 'GROUP_ONLY'], now },
       { limit: 1, offset: 0 },

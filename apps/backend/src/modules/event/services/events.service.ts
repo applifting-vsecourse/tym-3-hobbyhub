@@ -54,6 +54,7 @@ import {
 import { statsViewOf } from '@/modules/event/domain/participant-stats';
 import { EventAdministrationRepository } from '@/modules/event/repositories/event-administration.repository';
 import { EventLandingRepository } from '@/modules/event/repositories/event-landing.repository';
+import { EventListRepository } from '@/modules/event/repositories/event-list.repository';
 import { EventRepository } from '@/modules/event/repositories/event.repository';
 import { FreeSpotNoticeRepository } from '@/modules/event/repositories/free-spot-notice.repository';
 import { GroupsService } from '@/modules/group/services/groups.service';
@@ -152,6 +153,7 @@ export class EventsService {
     private readonly eventRepository: EventRepository,
     private readonly eventAdministrationRepository: EventAdministrationRepository,
     private readonly eventLandingRepository: EventLandingRepository,
+    private readonly eventListRepository: EventListRepository,
     private readonly activitiesService: ActivitiesService,
     private readonly cancellationReasonsService: CancellationReasonsService,
     private readonly notificationsService: NotificationsService,
@@ -169,7 +171,7 @@ export class EventsService {
   ): Promise<EventListItem[]> {
     if (ids.length === 0) return [];
     return this.withOrganizerBadge(
-      await this.eventRepository.getListItemsByIds(ids),
+      await this.eventListRepository.getListItemsByIds(ids),
       viewer,
     );
   }
@@ -200,7 +202,7 @@ export class EventsService {
     filter: OrganizedEventFilter,
     now: Date = new Date(),
   ): Promise<EventListPage> {
-    return this.eventRepository.getOrganizedBy(user.id, now, page, filter);
+    return this.eventListRepository.getOrganizedBy(user.id, now, page, filter);
   }
 
   async createEvent(user: Identity, data: CreateEventData): Promise<Event> {
@@ -752,7 +754,7 @@ export class EventsService {
     eventIds: string[],
     userId: string,
   ): Promise<Map<string, ViewerEventState>> {
-    return this.eventRepository.getViewerStates(eventIds, userId);
+    return this.eventListRepository.getViewerStates(eventIds, userId);
   }
 
   // Without the events of people blocked from the one asking.
@@ -769,7 +771,7 @@ export class EventsService {
           'A range must not start after it ends (dateFrom/dateTo, priceFrom/priceTo, durationHoursFrom/durationHoursTo, capacityFrom/capacityTo)',
       });
     }
-    const events = await this.eventRepository.getUpcomingPublicEvents(
+    const events = await this.eventListRepository.getUpcomingPublicEvents(
       now,
       page,
       {
@@ -794,7 +796,7 @@ export class EventsService {
     invite?: string,
   ): Promise<EventListItem[]> {
     await this.loadVisibleEvent(id, viewer, invite, now);
-    return this.eventRepository.getSimilarEvents(
+    return this.eventListRepository.getSimilarEvents(
       id,
       now,
       await this.blocks.hiddenFor(viewer?.id),
@@ -999,24 +1001,27 @@ export class EventsService {
         return {
           items: [],
           total: 0,
-          hiddenCount: await this.eventRepository.countGroupEvents(groupId, {
-            period,
-            visibilities: ['PUBLIC', 'GROUP_ONLY'],
-            now,
-            hiddenOrganizerIds,
-          }),
+          hiddenCount: await this.eventListRepository.countGroupEvents(
+            groupId,
+            {
+              period,
+              visibilities: ['PUBLIC', 'GROUP_ONLY'],
+              now,
+              hiddenOrganizerIds,
+            },
+          ),
         };
       }
       if (period === 'past') {
         // The past of a public group: its public events in full, the
         // group-only ones as a count, so the page can blur them.
         const [page, hiddenCount] = await Promise.all([
-          this.eventRepository.getGroupEvents(
+          this.eventListRepository.getGroupEvents(
             groupId,
             { period, visibilities: ['PUBLIC'], now, hiddenOrganizerIds },
             { limit: GROUP_EVENTS_PAGE_SIZE, offset },
           ),
-          this.eventRepository.countGroupEvents(groupId, {
+          this.eventListRepository.countGroupEvents(groupId, {
             period,
             visibilities: ['GROUP_ONLY'],
             now,
@@ -1026,7 +1031,7 @@ export class EventsService {
         return { ...page, hiddenCount };
       }
     }
-    return this.eventRepository.getGroupEvents(
+    return this.eventListRepository.getGroupEvents(
       groupId,
       {
         period,

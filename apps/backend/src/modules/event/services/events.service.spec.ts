@@ -14,6 +14,7 @@ import {
 import { FREE_EVENTS_LIMIT } from '@/modules/event/domain/event-limit';
 import { EventAdministrationRepository } from '@/modules/event/repositories/event-administration.repository';
 import { EventLandingRepository } from '@/modules/event/repositories/event-landing.repository';
+import { EventListRepository } from '@/modules/event/repositories/event-list.repository';
 import { EventRepository } from '@/modules/event/repositories/event.repository';
 import { FreeSpotNoticeRepository } from '@/modules/event/repositories/free-spot-notice.repository';
 import { GroupsService } from '@/modules/group/services/groups.service';
@@ -128,6 +129,7 @@ describe('EventsService', () => {
     isReasonAvailable = true,
   ): {
     repository: MockProxy<EventRepository>;
+    lists: MockProxy<EventListRepository>;
     landing: MockProxy<EventLandingRepository>;
     administration: MockProxy<EventAdministrationRepository>;
     notifications: MockProxy<NotificationsService>;
@@ -137,6 +139,7 @@ describe('EventsService', () => {
     service: EventsService;
   } => {
     const repository = mock<EventRepository>();
+    const lists = mock<EventListRepository>();
     const landing = mock<EventLandingRepository>();
     const administration = mock<EventAdministrationRepository>();
     // No substitutes waiting: a freed seat stays free.
@@ -161,6 +164,7 @@ describe('EventsService', () => {
     const freeSpotNotices = mock<FreeSpotNoticeRepository>();
     return {
       repository,
+      lists,
       landing,
       administration,
       notifications,
@@ -171,6 +175,7 @@ describe('EventsService', () => {
         repository,
         administration,
         landing,
+        lists,
         activities,
         reasons,
         notifications,
@@ -340,9 +345,9 @@ describe('EventsService', () => {
   });
 
   it('passes the page and the activity filter to the list', async () => {
-    const { repository, service } = setup();
+    const { lists, service } = setup();
     const now = new Date();
-    repository.getUpcomingPublicEvents.mockResolvedValue({
+    lists.getUpcomingPublicEvents.mockResolvedValue({
       items: [],
       total: 0,
     });
@@ -353,7 +358,7 @@ describe('EventsService', () => {
       now,
     );
 
-    expect(repository.getUpcomingPublicEvents).toHaveBeenCalledWith(
+    expect(lists.getUpcomingPublicEvents).toHaveBeenCalledWith(
       now,
       { limit: 20, offset: 0 },
       { activityIds: ['a1'], hiddenOrganizerIds: [] },
@@ -388,11 +393,11 @@ describe('EventsService', () => {
     };
     const withCards = (): ReturnType<typeof setup> => {
       const context = setup();
-      context.repository.getUpcomingPublicEvents.mockResolvedValue({
+      context.lists.getUpcomingPublicEvents.mockResolvedValue({
         items: cards,
         total: 3,
       });
-      context.repository.getListItemsByIds.mockResolvedValue(cards);
+      context.lists.getListItemsByIds.mockResolvedValue(cards);
       context.premium.premiumAmong.mockResolvedValue(new Set(['gold']));
       return context;
     };
@@ -432,17 +437,17 @@ describe('EventsService', () => {
 
   describe('similar events', () => {
     it('is a 404 when the viewer may not open the detail', async () => {
-      const { repository, service } = setup();
+      const { repository, lists, service } = setup();
       repository.getShowableEventById.mockResolvedValue(null);
 
       await expect(service.getSimilarEvents('nope')).rejects.toBeInstanceOf(
         NotFoundException,
       );
-      expect(repository.getSimilarEvents).not.toHaveBeenCalled();
+      expect(lists.getSimilarEvents).not.toHaveBeenCalled();
     });
 
     it('asks the repository for events like the one in the detail', async () => {
-      const { repository, service } = setup();
+      const { repository, lists, service } = setup();
       const now = new Date();
       repository.getShowableEventById.mockResolvedValue({
         visibility: 'PUBLIC',
@@ -450,16 +455,16 @@ describe('EventsService', () => {
       repository.getEventFacts.mockResolvedValue({
         organizerIds: ['o1'],
       } as EventFacts);
-      repository.getSimilarEvents.mockResolvedValue([]);
+      lists.getSimilarEvents.mockResolvedValue([]);
 
       await service.getSimilarEvents('e1', { id: 'u1' } as Identity, now);
 
-      expect(repository.getSimilarEvents).toHaveBeenCalledWith('e1', now, []);
+      expect(lists.getSimilarEvents).toHaveBeenCalledWith('e1', now, []);
     });
   });
 
   it('refuses a date range that ends before it starts', async () => {
-    const { repository, service } = setup();
+    const { lists, service } = setup();
 
     await expect(
       service.getUpcomingPublicEvents(
@@ -467,7 +472,7 @@ describe('EventsService', () => {
         { activityIds: [], dateFrom: '2026-11-16', dateTo: '2026-11-15' },
       ),
     ).rejects.toBeInstanceOf(BadRequestException);
-    expect(repository.getUpcomingPublicEvents).not.toHaveBeenCalled();
+    expect(lists.getUpcomingPublicEvents).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -475,7 +480,7 @@ describe('EventsService', () => {
     { durationHoursFrom: 3, durationHoursTo: 1 },
     { capacityFrom: 12, capacityTo: 4 },
   ])('refuses a number range that ends before it starts: %j', async (range) => {
-    const { repository, service } = setup();
+    const { lists, service } = setup();
 
     await expect(
       service.getUpcomingPublicEvents(
@@ -483,7 +488,7 @@ describe('EventsService', () => {
         { activityIds: [], ...range },
       ),
     ).rejects.toBeInstanceOf(BadRequestException);
-    expect(repository.getUpcomingPublicEvents).not.toHaveBeenCalled();
+    expect(lists.getUpcomingPublicEvents).not.toHaveBeenCalled();
   });
 
   it('reports a missing event as not found', async () => {
@@ -653,6 +658,7 @@ describe('EventsService', () => {
         repository,
         mock<EventAdministrationRepository>(),
         mock<EventLandingRepository>(),
+        mock<EventListRepository>(),
         mock<ActivitiesService>(),
         mock<CancellationReasonsService>(),
         mock<NotificationsService>(),
@@ -960,14 +966,14 @@ describe('EventsService', () => {
     const now = new Date('2030-01-01T12:00:00Z');
 
     it('gives a member the group-only events too', async () => {
-      const { repository, groups, service } = setup();
+      const { lists, groups, service } = setup();
       groups.getMemberRole.mockResolvedValue('MEMBER');
-      repository.getGroupEvents.mockResolvedValue(page);
+      lists.getGroupEvents.mockResolvedValue(page);
 
       await expect(
         service.getGroupEvents('g1', { id: 'u1' } as Identity, 'past', 10, now),
       ).resolves.toBe(page);
-      expect(repository.getGroupEvents).toHaveBeenCalledWith(
+      expect(lists.getGroupEvents).toHaveBeenCalledWith(
         'g1',
         {
           period: 'past',
@@ -981,31 +987,31 @@ describe('EventsService', () => {
     });
 
     it('shows the events of a group that decides on requests only as a number', async () => {
-      const { repository, groups, service } = setup();
+      const { lists, groups, service } = setup();
       groups.assertPublicGroup.mockResolvedValue({
         approvalMode: 'APPROVAL',
       } as Awaited<ReturnType<typeof groups.assertPublicGroup>>);
-      repository.countGroupEvents.mockResolvedValue(5);
+      lists.countGroupEvents.mockResolvedValue(5);
 
       for (const period of ['upcoming', 'past'] as const) {
         await expect(
           service.getGroupEvents('g1', undefined, period, 0, now),
         ).resolves.toEqual({ items: [], total: 0, hiddenCount: 5 });
       }
-      expect(repository.getGroupEvents).not.toHaveBeenCalled();
+      expect(lists.getGroupEvents).not.toHaveBeenCalled();
     });
 
     it('gives anyone else the upcoming public events of a public group', async () => {
-      const { repository, groups, service } = setup();
+      const { lists, groups, service } = setup();
       groups.assertPublicGroup.mockResolvedValue({
         approvalMode: 'OPEN',
       } as Awaited<ReturnType<typeof groups.assertPublicGroup>>);
-      repository.getGroupEvents.mockResolvedValue(page);
+      lists.getGroupEvents.mockResolvedValue(page);
 
       await service.getGroupEvents('g1', undefined, 'upcoming', 0, now);
 
       expect(groups.assertPublicGroup).toHaveBeenCalledWith('g1', undefined);
-      expect(repository.getGroupEvents).toHaveBeenCalledWith(
+      expect(lists.getGroupEvents).toHaveBeenCalledWith(
         'g1',
         {
           period: 'upcoming',
@@ -1018,46 +1024,46 @@ describe('EventsService', () => {
     });
 
     it('gives a non-member the public past events and only the count of the group-only ones', async () => {
-      const { repository, groups, service } = setup();
+      const { lists, groups, service } = setup();
       groups.assertPublicGroup.mockResolvedValue({
         approvalMode: 'OPEN',
       } as Awaited<ReturnType<typeof groups.assertPublicGroup>>);
-      repository.getGroupEvents.mockResolvedValue(page);
-      repository.countGroupEvents.mockResolvedValue(3);
+      lists.getGroupEvents.mockResolvedValue(page);
+      lists.countGroupEvents.mockResolvedValue(3);
 
       await expect(
         service.getGroupEvents('g1', { id: 'u1' } as Identity, 'past', 0, now),
       ).resolves.toEqual({ ...page, hiddenCount: 3 });
       expect(groups.assertPublicGroup).toHaveBeenCalled();
-      expect(repository.getGroupEvents).toHaveBeenCalledWith(
+      expect(lists.getGroupEvents).toHaveBeenCalledWith(
         'g1',
         expect.objectContaining({ period: 'past', visibilities: ['PUBLIC'] }),
         { limit: GROUP_EVENTS_PAGE_SIZE, offset: 0 },
       );
-      expect(repository.countGroupEvents).toHaveBeenCalledWith(
+      expect(lists.countGroupEvents).toHaveBeenCalledWith(
         'g1',
         expect.objectContaining({ visibilities: ['GROUP_ONLY'] }),
       );
     });
 
     it('answers not found to a non-member asking for the past of a group without a public page', async () => {
-      const { repository, groups, service } = setup();
+      const { lists, groups, service } = setup();
       groups.assertPublicGroup.mockRejectedValue(new NotFoundException());
 
       await expect(
         service.getGroupEvents('g1', { id: 'u1' } as Identity, 'past', 0, now),
       ).rejects.toBeInstanceOf(NotFoundException);
-      expect(repository.getGroupEvents).not.toHaveBeenCalled();
+      expect(lists.getGroupEvents).not.toHaveBeenCalled();
     });
 
     it('answers not found for a group without a public page', async () => {
-      const { repository, groups, service } = setup();
+      const { lists, groups, service } = setup();
       groups.assertPublicGroup.mockRejectedValue(new NotFoundException());
 
       await expect(
         service.getGroupEvents('g1', undefined, 'upcoming', 0, now),
       ).rejects.toBeInstanceOf(NotFoundException);
-      expect(repository.getGroupEvents).not.toHaveBeenCalled();
+      expect(lists.getGroupEvents).not.toHaveBeenCalled();
     });
   });
 
@@ -1246,6 +1252,7 @@ describe('EventsService', () => {
 
     it('leaves out a watcher blocked from an organizer', async () => {
       const repository = mock<EventRepository>();
+      const lists = mock<EventListRepository>();
       const landing = mock<EventLandingRepository>();
       const administration = mock<EventAdministrationRepository>();
       repository.promoteSubstitutes.mockResolvedValue({
@@ -1265,6 +1272,7 @@ describe('EventsService', () => {
         repository,
         administration,
         landing,
+        lists,
         mock<ActivitiesService>(),
         mock<CancellationReasonsService>(),
         notifications,

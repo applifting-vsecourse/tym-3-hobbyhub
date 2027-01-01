@@ -8,6 +8,7 @@ import {
 } from '@/modules/event/domain/event';
 import { EventAdministrationRepository } from '@/modules/event/repositories/event-administration.repository';
 import { EventLandingRepository } from '@/modules/event/repositories/event-landing.repository';
+import { EventListRepository } from '@/modules/event/repositories/event-list.repository';
 import { EventRepository } from '@/modules/event/repositories/event.repository';
 import { FreeSpotNoticeRepository } from '@/modules/event/repositories/free-spot-notice.repository';
 import { GroupsService } from '@/modules/group/services/groups.service';
@@ -75,6 +76,7 @@ describe('EventsService – moderation', () => {
         repository,
         administration,
         mock<EventLandingRepository>(),
+        mock<EventListRepository>(),
         mock<ActivitiesService>(),
         mock<CancellationReasonsService>(),
         notifications,
