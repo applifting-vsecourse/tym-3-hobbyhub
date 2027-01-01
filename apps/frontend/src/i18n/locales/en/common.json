@@ -3151,7 +3151,7 @@
     "deletedTarget": "a deleted event",
     "emailSettings": {
       "always": "These always come: an event changed, cancelled or hidden, the decision on your request, a place you were given, payments, a report we dealt with, password reset, e-mail verification and a group invitation.",
-      "intro": "Choose what to send to {{email}}. In the app you still see all notifications, except promoted events.",
+      "intro": "Choose what to send to {{email}}. In the app you still see all notifications, except promoted events when you turn them off.",
       "loadError": "The e-mail settings could not be loaded.",
       "retry": "Try again",
       "topics": {

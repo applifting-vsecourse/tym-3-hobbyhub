@@ -3200,7 +3200,7 @@
     "deletedTarget": "smazaná akce",
     "emailSettings": {
       "always": "Vždycky přijde: změna, zrušení nebo skrytí akce, rozhodnutí o vaší žádosti, přidělené místo, platby, vyřízené nahlášení, obnova hesla, ověření e-mailu a pozvánka do skupiny.",
-      "intro": "Vyberte, co vám má chodit na {{email}}. V aplikaci uvidíte upozornění dál všechna, kromě propagovaných akcí.",
+      "intro": "Vyberte, co vám má chodit na {{email}}. V aplikaci uvidíte upozornění dál všechna, kromě propagovaných akcí, když je vypnete.",
       "loadError": "Nastavení e-mailů se nepodařilo načíst.",
       "retry": "Zkusit znovu",
       "topics": {
