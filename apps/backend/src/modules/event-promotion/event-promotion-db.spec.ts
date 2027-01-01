@@ -2,9 +2,14 @@
 // order, and the limits under concurrent requests. On request:
 //   DB_TESTS=1 pnpm backend test event-promotion-db
 import 'dotenv/config';
+import { EmailOutbox } from '@/core/email/outbox/email-outbox.interface';
 import { PrismaService } from '@/core/prisma/prisma.service';
 import { Prisma } from '@/generated/prisma/client';
 import { EventListRepository } from '@/modules/event/repositories/event-list.repository';
+import { NotificationRepository } from '@/modules/notification/repositories/notification.repository';
+import { EmailSettingsService } from '@/modules/notification/services/email-settings.service';
+import { Config } from '@/shared/config/config.service';
+import { mock } from 'jest-mock-extended';
 import {
   PAID_PROMOTION_MIN_RECIPIENTS,
   PromotionArea,
@@ -28,6 +33,12 @@ describeDb('event promotions in the database', () => {
   const prisma = new PrismaService();
   const repository = new EventPromotionRepository(prisma);
   const events = new EventListRepository(prisma);
+  // Only who has promotions off is asked here; nothing is queued or signed.
+  const emailSettings = new EmailSettingsService(
+    new NotificationRepository(prisma),
+    mock<EmailOutbox>(),
+    mock<Config>(),
+  );
   const now = new Date('2030-01-15T12:00:00Z');
   const period = {
     start: new Date('2030-01-01T12:00:00Z'),
@@ -190,6 +201,41 @@ describeDb('event promotions in the database', () => {
       await expect(
         repository.findRecipientIds(audienceOf(eventId, organizer), now),
       ).resolves.toEqual([]);
+    });
+
+    it('nobody who switched promotions off; another topic does not matter', async () => {
+      const organizer = await aPlayer();
+      const eventId = await anEvent(organizer);
+      const quiet = await aPlayer(1, {
+        disabledNotifications: ['EVENT_MESSAGE', 'EVENT_PROMOTED'],
+      });
+      const other = await aPlayer(2, {
+        disabledNotifications: ['EVENT_MESSAGE'],
+      });
+      const never = await aPlayer(3);
+      // The column allows NULL: nothing was ever switched off.
+      await prisma.$executeRaw`
+        UPDATE "user" SET "disabledNotifications" = NULL WHERE "id" = ${never}`;
+
+      const notInterested = await emailSettings.usersWithout('PROMOTIONS');
+      const audience = {
+        ...audienceOf(eventId, organizer),
+        excludedUserIds: [organizer, ...notInterested],
+      };
+
+      expect(notInterested).toContain(quiet);
+      await expect(repository.findRecipientIds(audience, now)).resolves.toEqual(
+        [other, never],
+      );
+      await expect(
+        repository.promote({
+          promoterId: organizer,
+          period,
+          limit: 3,
+          audience,
+          now,
+        }),
+      ).resolves.toEqual({ ok: true, recipientIds: [other, never] });
     });
 
     it('nobody who has a seat, asks for one or was refused', async () => {

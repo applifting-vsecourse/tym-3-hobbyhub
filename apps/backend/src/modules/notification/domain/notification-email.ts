@@ -19,7 +19,7 @@ export type NotificationForEmail = Notification & {
     email: string;
     emailVerified: boolean;
     // The types the recipient switched off for e-mail. The bell
-    // shows them all the same (ADR-0015).
+    // shows them all the same (ADR-0015), except promotions (ADR-0060).
     disabledNotifications: readonly NotificationType[];
   };
 };

@@ -34,6 +34,18 @@ describe('EmailSettingsService', () => {
     expect(repository.disabledTypesOf).toHaveBeenCalledWith('u1');
   });
 
+  it('says who does not want a topic', async () => {
+    const { service, repository } = setup();
+    repository.userIdsWithDisabled.mockResolvedValue(['u1', 'u2']);
+    await expect(service.usersWithout('PROMOTIONS')).resolves.toEqual([
+      'u1',
+      'u2',
+    ]);
+    expect(repository.userIdsWithDisabled).toHaveBeenCalledWith([
+      'EVENT_PROMOTED',
+    ]);
+  });
+
   it('stores the whole choice, answers with it and sends nothing that waits', async () => {
     const { service, repository, outbox } = setup();
     await expect(
