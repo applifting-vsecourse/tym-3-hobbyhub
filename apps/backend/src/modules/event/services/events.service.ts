@@ -53,6 +53,7 @@ import {
 } from '@/modules/event/domain/free-spot-notice';
 import { statsViewOf } from '@/modules/event/domain/participant-stats';
 import { EventAdministrationRepository } from '@/modules/event/repositories/event-administration.repository';
+import { EventLandingRepository } from '@/modules/event/repositories/event-landing.repository';
 import { EventRepository } from '@/modules/event/repositories/event.repository';
 import { FreeSpotNoticeRepository } from '@/modules/event/repositories/free-spot-notice.repository';
 import { GroupsService } from '@/modules/group/services/groups.service';
@@ -150,6 +151,7 @@ export class EventsService {
   constructor(
     private readonly eventRepository: EventRepository,
     private readonly eventAdministrationRepository: EventAdministrationRepository,
+    private readonly eventLandingRepository: EventLandingRepository,
     private readonly activitiesService: ActivitiesService,
     private readonly cancellationReasonsService: CancellationReasonsService,
     private readonly notificationsService: NotificationsService,
@@ -703,7 +705,7 @@ export class EventsService {
     const hidden = await this.blocks.hiddenFor(viewer?.id);
     return Promise.all(
       selections.map((selection) =>
-        this.eventRepository
+        this.eventLandingRepository
           .getLandingEventIds(now, selection, hidden, viewer?.id)
           .catch((error: unknown) => {
             this.logger.error(
@@ -723,7 +725,7 @@ export class EventsService {
     viewer?: Identity,
     now: Date = new Date(),
   ): Promise<LandingDayEvents[]> {
-    return this.eventRepository.getLandingDays(
+    return this.eventLandingRepository.getLandingDays(
       now,
       days,
       perDay,
@@ -738,7 +740,7 @@ export class EventsService {
     viewer?: Identity,
     now: Date = new Date(),
   ): Promise<LandingCity[]> {
-    return this.eventRepository.getLandingCities(
+    return this.eventLandingRepository.getLandingCities(
       now,
       await this.blocks.hiddenFor(viewer?.id),
       limit,

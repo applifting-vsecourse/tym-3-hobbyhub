@@ -12,6 +12,7 @@ import {
 } from '@/generated/prisma/client';
 import { RatingPromptRepository } from '@/modules/rating/repositories/rating-prompt.repository';
 import { EventAdministrationRepository } from './repositories/event-administration.repository';
+import { EventLandingRepository } from './repositories/event-landing.repository';
 import { EventRepository } from './repositories/event.repository';
 import { FriendEventsRepository } from './repositories/friend-events.repository';
 
@@ -22,6 +23,7 @@ const describeDb = process.env.DB_TESTS ? describe : describe.skip;
 describeDb('EventRepository: private events', () => {
   const prisma = new PrismaService();
   const repository = new EventRepository(prisma);
+  const landing = new EventLandingRepository(prisma);
   const administration = new EventAdministrationRepository(prisma);
   const friendEvents = new FriendEventsRepository(prisma);
   const now = new Date('2029-12-31T10:00:00Z');
@@ -176,7 +178,7 @@ describeDb('EventRepository: private events', () => {
   it('is not on the landing page', async () => {
     const { publicId, privateId } = await aPair();
 
-    const found = await repository.getLandingEventIds(
+    const found = await landing.getLandingEventIds(
       now,
       { order: 'soonest', limit: 100 },
       [],

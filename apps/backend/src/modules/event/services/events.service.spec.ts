@@ -13,6 +13,7 @@ import {
 } from '@/modules/event/domain/event';
 import { FREE_EVENTS_LIMIT } from '@/modules/event/domain/event-limit';
 import { EventAdministrationRepository } from '@/modules/event/repositories/event-administration.repository';
+import { EventLandingRepository } from '@/modules/event/repositories/event-landing.repository';
 import { EventRepository } from '@/modules/event/repositories/event.repository';
 import { FreeSpotNoticeRepository } from '@/modules/event/repositories/free-spot-notice.repository';
 import { GroupsService } from '@/modules/group/services/groups.service';
@@ -127,6 +128,7 @@ describe('EventsService', () => {
     isReasonAvailable = true,
   ): {
     repository: MockProxy<EventRepository>;
+    landing: MockProxy<EventLandingRepository>;
     administration: MockProxy<EventAdministrationRepository>;
     notifications: MockProxy<NotificationsService>;
     groups: MockProxy<GroupsService>;
@@ -135,6 +137,7 @@ describe('EventsService', () => {
     service: EventsService;
   } => {
     const repository = mock<EventRepository>();
+    const landing = mock<EventLandingRepository>();
     const administration = mock<EventAdministrationRepository>();
     // No substitutes waiting: a freed seat stays free.
     repository.promoteSubstitutes.mockResolvedValue({
@@ -158,6 +161,7 @@ describe('EventsService', () => {
     const freeSpotNotices = mock<FreeSpotNoticeRepository>();
     return {
       repository,
+      landing,
       administration,
       notifications,
       groups,
@@ -166,6 +170,7 @@ describe('EventsService', () => {
       service: new EventsService(
         repository,
         administration,
+        landing,
         activities,
         reasons,
         notifications,
@@ -647,6 +652,7 @@ describe('EventsService', () => {
       const service = new EventsService(
         repository,
         mock<EventAdministrationRepository>(),
+        mock<EventLandingRepository>(),
         mock<ActivitiesService>(),
         mock<CancellationReasonsService>(),
         mock<NotificationsService>(),
@@ -1240,6 +1246,7 @@ describe('EventsService', () => {
 
     it('leaves out a watcher blocked from an organizer', async () => {
       const repository = mock<EventRepository>();
+      const landing = mock<EventLandingRepository>();
       const administration = mock<EventAdministrationRepository>();
       repository.promoteSubstitutes.mockResolvedValue({
         promotedIds: [],
@@ -1257,6 +1264,7 @@ describe('EventsService', () => {
       const service = new EventsService(
         repository,
         administration,
+        landing,
         mock<ActivitiesService>(),
         mock<CancellationReasonsService>(),
         notifications,
@@ -2119,9 +2127,9 @@ describe('EventsService', () => {
   // reason is logged.
   describe('getLandingEventIds', () => {
     it('gives null for a failed row, logs why and keeps the other rows', async () => {
-      const { repository, service } = setup();
+      const { landing, service } = setup();
       const failure = new Error('db down');
-      repository.getLandingEventIds
+      landing.getLandingEventIds
         .mockRejectedValueOnce(failure)
         .mockResolvedValueOnce(['e1']);
       const logError = jest

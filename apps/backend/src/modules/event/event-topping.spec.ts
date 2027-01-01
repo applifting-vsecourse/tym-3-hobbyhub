@@ -7,6 +7,7 @@ import { PrismaService } from '@/core/prisma/prisma.service';
 import { EventStatus, Prisma, VenueType } from '@/generated/prisma/client';
 import { TOPPINGS_PER_MONTH } from './domain/event-topping';
 import { EventAdministrationRepository } from './repositories/event-administration.repository';
+import { EventLandingRepository } from './repositories/event-landing.repository';
 import { EventToppingRepository } from './repositories/event-topping.repository';
 import { EventRepository } from './repositories/event.repository';
 
@@ -15,6 +16,7 @@ const describeDb = process.env.DB_TESTS ? describe : describe.skip;
 describeDb('topping an event in the database', () => {
   const prisma = new PrismaService();
   const repository = new EventRepository(prisma);
+  const landing = new EventLandingRepository(prisma);
   const administration = new EventAdministrationRepository(prisma);
   const toppings = new EventToppingRepository(prisma);
   const now = new Date('2029-12-31T00:00:00Z');
@@ -243,8 +245,8 @@ describeDb('topping an event in the database', () => {
       await top(scene, topped);
       const row = (
         selection: object,
-      ): ReturnType<EventRepository['getLandingEventIds']> =>
-        repository.getLandingEventIds(
+      ): ReturnType<EventLandingRepository['getLandingEventIds']> =>
+        landing.getLandingEventIds(
           now,
           { limit: 10, city: scene.city, ...selection } as never,
           [],
