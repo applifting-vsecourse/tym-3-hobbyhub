@@ -36,6 +36,11 @@ export type ApplicationStatus = z.infer<typeof applicationStatusSchema>
 export const myApplicationSchema = z.object({
   status: applicationStatusSchema,
   event: eventListItemSchema,
+  /**
+   * The event was called off. `status` says so only to those who were still in;
+   * who had left or been turned down keeps WITHDRAWN or REJECTED.
+   */
+  isEventCancelled: z.boolean(),
   /** The event is over and the person may still rate its organizer. */
   canRateOrganizer: z.boolean(),
 })

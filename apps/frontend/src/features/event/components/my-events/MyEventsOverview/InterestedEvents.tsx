@@ -8,9 +8,11 @@ import { cn } from "@/lib/utils"
 import type { EventListItem } from "@/features/event/api/eventSchemas"
 import type { InterestedEvent } from "@/features/event/api/myEventsSchemas"
 import { EventHostLine } from "@/features/event/components/EventHostLine"
+import { hasInterestedBadge } from "@/features/event/components/my-events/MyEventsOverview/badges"
 import { InterestedBadges } from "@/features/event/components/my-events/MyEventsOverview/InterestedBadges"
 import { InterestedRowMenu } from "@/features/event/components/my-events/MyEventsOverview/InterestedRowMenu"
 import { eventClock, eventDate, eventMeta } from "@/features/event/lib/eventLabels"
+import { eventSeatsOf } from "@/features/event/lib/eventSeats"
 
 /**
  * The saved events, the ones still on first; what is over or was called
@@ -53,19 +55,19 @@ export function InterestedEvents({
           title={event.title}
           isPromoted={event.isPromoted || event.isTopped}
           subtitle={eventMeta(t, event, activityLabel(event.activity))}
-          taken={event.takenCount}
-          min={event.minParticipants}
-          max={event.maxParticipants}
+          {...eventSeatsOf(event, now, event.state !== "UPCOMING")}
           // The title next to it says what the photo shows.
           photo={eventPhotoOf(event.imageUrl)}
           activity={event.activity.icon}
           details={<EventHostLine event={event} />}
           className="border-t-0"
           badge={
-            <InterestedBadges
-              event={event}
-              now={now}
-            />
+            hasInterestedBadge(event, now) ? (
+              <InterestedBadges
+                event={event}
+                now={now}
+              />
+            ) : undefined
           }
         />
       </Link>

@@ -65,7 +65,14 @@ export class MyEventsService {
       const event = byId.get(eventId);
       const status = applicationStatusOf(rest);
       return event && status
-        ? [{ status, event, canRateOrganizer: toRate.includes(eventId) }]
+        ? [
+            {
+              status,
+              event,
+              isEventCancelled: rest.eventStatus === 'CANCELLED',
+              canRateOrganizer: toRate.includes(eventId),
+            },
+          ]
         : [];
     });
     const next = page.offset + facts.length;

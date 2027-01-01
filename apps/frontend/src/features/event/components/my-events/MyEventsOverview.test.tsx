@@ -109,26 +109,31 @@ describe("MyEventsOverview", () => {
       list([
         {
           status: "PENDING",
+          isEventCancelled: false,
           canRateOrganizer: false,
           event: event({ id: "e1", title: "Florbal" }),
         },
         {
           status: "APPROVED",
+          isEventCancelled: false,
           canRateOrganizer: false,
           event: event({ id: "e2", title: "Deskovky" }),
         },
         {
           status: "REJECTED",
+          isEventCancelled: false,
           canRateOrganizer: false,
           event: event({ id: "e3", title: "Squash" }),
         },
         {
           status: "WITHDRAWN",
+          isEventCancelled: false,
           canRateOrganizer: false,
           event: event({ id: "e4", title: "Plavání" }),
         },
         {
           status: "EVENT_CANCELLED",
+          isEventCancelled: true,
           canRateOrganizer: false,
           event: event({ id: "e5", title: "Šachy" }),
         },
@@ -154,10 +159,13 @@ describe("MyEventsOverview", () => {
 
   it("shows the totals in the tabs, not the number of loaded rows", async () => {
     await renderOverview(
-      list([{ status: "PENDING", canRateOrganizer: false, event: event() }], {
-        total: 45,
-        hasMore: true,
-      }),
+      list(
+        [{ status: "PENDING", isEventCancelled: false, canRateOrganizer: false, event: event() }],
+        {
+          total: 45,
+          hasMore: true,
+        },
+      ),
       list([event({ id: "h1" })], { total: 12 }),
     )
 
@@ -168,7 +176,9 @@ describe("MyEventsOverview", () => {
   // The tab lives in the URL, so a link can open either one.
   it("links the tabs to their URL and marks the one on screen", async () => {
     await renderOverview(
-      list([{ status: "PENDING", canRateOrganizer: false, event: event() }]),
+      list([
+        { status: "PENDING", isEventCancelled: false, canRateOrganizer: false, event: event() },
+      ]),
       list([event()]),
     )
 
@@ -186,6 +196,7 @@ describe("MyEventsOverview", () => {
       list([
         {
           status: "APPROVED",
+          isEventCancelled: false,
           canRateOrganizer: false,
           event: event({ id: "e1", title: "Cizí akce" }),
         },
@@ -286,7 +297,9 @@ describe("MyEventsOverview", () => {
 
   it("says so in a tab that has nothing", async () => {
     await renderOverview(
-      list([{ status: "PENDING", canRateOrganizer: false, event: event() }]),
+      list([
+        { status: "PENDING", isEventCancelled: false, canRateOrganizer: false, event: event() },
+      ]),
       list([]),
       {
         tab: "hosted",
@@ -297,7 +310,11 @@ describe("MyEventsOverview", () => {
   })
 
   it("shows the filters with the tabs", async () => {
-    await renderOverview(list([{ status: "PENDING", canRateOrganizer: false, event: event() }]))
+    await renderOverview(
+      list([
+        { status: "PENDING", isEventCancelled: false, canRateOrganizer: false, event: event() },
+      ]),
+    )
 
     expect(screen.getByText("filters-slot")).toBeInTheDocument()
   })
@@ -316,7 +333,10 @@ describe("MyEventsOverview", () => {
 
   it("marks the rows of the previous filter while the new ones load", async () => {
     await renderOverview(
-      list([{ status: "PENDING", canRateOrganizer: false, event: event() }], { isStale: true }),
+      list(
+        [{ status: "PENDING", isEventCancelled: false, canRateOrganizer: false, event: event() }],
+        { isStale: true },
+      ),
     )
 
     expect(screen.getByRole("list").parentElement?.parentElement).toHaveAttribute(
@@ -335,11 +355,21 @@ describe("MyEventsOverview", () => {
   it("loads the next page on request and keeps the rows loaded", async () => {
     const onLoadMore = vi.fn()
     await renderOverview(
-      list([{ status: "PENDING", canRateOrganizer: false, event: event({ title: "Florbal" }) }], {
-        total: 30,
-        hasMore: true,
-        onLoadMore,
-      }),
+      list(
+        [
+          {
+            status: "PENDING",
+            isEventCancelled: false,
+            canRateOrganizer: false,
+            event: event({ title: "Florbal" }),
+          },
+        ],
+        {
+          total: 30,
+          hasMore: true,
+          onLoadMore,
+        },
+      ),
     )
 
     await userEvent.click(screen.getByRole("button", { name: "Načíst další" }))
@@ -350,7 +380,10 @@ describe("MyEventsOverview", () => {
 
   it("hides the button on the last page", async () => {
     await renderOverview(
-      list([{ status: "PENDING", canRateOrganizer: false, event: event() }], { hasMore: false }),
+      list(
+        [{ status: "PENDING", isEventCancelled: false, canRateOrganizer: false, event: event() }],
+        { hasMore: false },
+      ),
     )
 
     expect(screen.queryByRole("button", { name: "Načíst další" })).not.toBeInTheDocument()
@@ -359,11 +392,21 @@ describe("MyEventsOverview", () => {
   it("keeps the rows when a later page or a reload fails, and retries that", async () => {
     const onRetry = vi.fn()
     await renderOverview(
-      list([{ status: "PENDING", canRateOrganizer: false, event: event({ title: "Florbal" }) }], {
-        error: new Error("boom"),
-        hasMore: true,
-        onRetry,
-      }),
+      list(
+        [
+          {
+            status: "PENDING",
+            isEventCancelled: false,
+            canRateOrganizer: false,
+            event: event({ title: "Florbal" }),
+          },
+        ],
+        {
+          error: new Error("boom"),
+          hasMore: true,
+          onRetry,
+        },
+      ),
     )
 
     expect(screen.getByRole("link", { name: /Florbal/ })).toBeInTheDocument()
@@ -382,11 +425,13 @@ describe("MyEventsOverview", () => {
       const onApplicationAction = vi.fn()
       const waiting = {
         status: "PENDING",
+        isEventCancelled: false,
         canRateOrganizer: false,
         event: event({ id: "e1", title: "Florbal" }),
       } as const
       const seated = {
         status: "APPROVED",
+        isEventCancelled: false,
         canRateOrganizer: false,
         event: event({ id: "e2", title: "Deskovky" }),
       } as const
@@ -411,11 +456,13 @@ describe("MyEventsOverview", () => {
         list([
           {
             status: "APPROVED",
+            isEventCancelled: false,
             canRateOrganizer: true,
             event: { ...started, id: "e1", title: "Turnaj" },
           },
           {
             status: "APPROVED",
+            isEventCancelled: false,
             canRateOrganizer: false,
             event: { ...started, id: "e2", title: "Deskovky" },
           },
@@ -439,16 +486,30 @@ describe("MyEventsOverview", () => {
     })
 
     it.each([
-      ["a rejected request", { status: "REJECTED", canRateOrganizer: false, event: event() }],
-      ["a seat given back", { status: "WITHDRAWN", canRateOrganizer: false, event: event() }],
-      ["a cancelled event", { status: "EVENT_CANCELLED", canRateOrganizer: false, event: event() }],
+      [
+        "a rejected request",
+        { status: "REJECTED", isEventCancelled: false, canRateOrganizer: false, event: event() },
+      ],
+      [
+        "a seat given back",
+        { status: "WITHDRAWN", isEventCancelled: false, canRateOrganizer: false, event: event() },
+      ],
+      [
+        "a cancelled event",
+        {
+          status: "EVENT_CANCELLED",
+          isEventCancelled: true,
+          canRateOrganizer: false,
+          event: event(),
+        },
+      ],
       [
         "a seat on an event that started",
-        { status: "APPROVED", canRateOrganizer: false, event: started },
+        { status: "APPROVED", isEventCancelled: false, canRateOrganizer: false, event: started },
       ],
       [
         "a request on an event that started",
-        { status: "PENDING", canRateOrganizer: false, event: started },
+        { status: "PENDING", isEventCancelled: false, canRateOrganizer: false, event: started },
       ],
     ] as const)("has nothing for %s", async (_, application) => {
       await renderOverview(list([application]), list([]), { onApplicationAction: vi.fn() })
@@ -465,7 +526,12 @@ describe("MyEventsOverview", () => {
         await renderWithRouter(
           <MyEventsOverview
             applications={list([
-              { status: "APPROVED", canRateOrganizer: false, event: event({ startAt }) },
+              {
+                status: "APPROVED",
+                isEventCancelled: false,
+                canRateOrganizer: false,
+                event: event({ startAt }),
+              },
             ])}
             hosted={list([])}
             interested={list([])}
@@ -487,11 +553,85 @@ describe("MyEventsOverview", () => {
     })
 
     it("is not there when the page offers no action", async () => {
-      await renderOverview(list([{ status: "APPROVED", canRateOrganizer: false, event: event() }]))
+      await renderOverview(
+        list([
+          { status: "APPROVED", isEventCancelled: false, canRateOrganizer: false, event: event() },
+        ]),
+      )
 
       expect(screen.queryByRole("button", { name: /Možnosti přihlášky/ })).not.toBeInTheDocument()
     })
   })
+
+  it("counts free seats on other people's events and the minimum on one's own", async () => {
+    const application = {
+      isEventCancelled: false,
+      canRateOrganizer: false,
+      event: event(),
+    } as const
+    const { unmount } = await renderOverview(
+      list([{ ...application, status: "APPROVED" }]),
+      list([]),
+    )
+    expect(screen.getByText("Poslední 3 místa")).toBeInTheDocument()
+    unmount()
+
+    await renderOverview(
+      list([]),
+      list([
+        event({ id: "h1", takenCount: 4 }),
+        event({ id: "h2", takenCount: 8 }),
+        event({ id: "h3", takenCount: 10 }),
+      ]),
+      { tab: "hosted" },
+    )
+    expect(screen.getByText("do minima chybí 4")).toBeInTheDocument()
+    expect(screen.getByText("minimum splněno")).toBeInTheDocument()
+    expect(screen.getByText("Plno")).toBeInTheDocument()
+  })
+
+  it("says nothing about the seats of an event that is over or called off", async () => {
+    const past = { startAt: new Date(2026, 9, 15, 19, 0), endAt: new Date(2026, 9, 15, 21, 0) }
+    await renderOverview(
+      list([
+        {
+          status: "APPROVED",
+          isEventCancelled: false,
+          canRateOrganizer: false,
+          event: event({ id: "a1", ...past }),
+        },
+        {
+          status: "EVENT_CANCELLED",
+          isEventCancelled: true,
+          canRateOrganizer: false,
+          event: event({ id: "a2" }),
+        },
+      ]),
+    )
+
+    expect(screen.getByText("Schváleno")).toBeInTheDocument()
+    expect(screen.getByText("Akce zrušena")).toBeInTheDocument()
+    expect(screen.getAllByRole("img", { name: "Obsazeno 7 z 10" })).toHaveLength(2)
+    expect(screen.queryByText(/míst|chybí|minimum|Probíhá/)).not.toBeInTheDocument()
+  })
+
+  // Their badge speaks of them, so only the missing words say the event is not on.
+  it.each(["WITHDRAWN", "REJECTED"] as const)(
+    "offers no seats of a cancelled event to someone whose application is %s",
+    async (status) => {
+      const application = { status, canRateOrganizer: false }
+      await renderOverview(
+        list([
+          { ...application, isEventCancelled: true, event: event({ id: "a1" }) },
+          { ...application, isEventCancelled: false, event: event({ id: "a2" }) },
+        ]),
+      )
+
+      // Only the event that is still on says how many seats it has left.
+      expect(screen.getAllByText("Poslední 3 místa")).toHaveLength(1)
+      expect(screen.getAllByRole("img", { name: "Obsazeno 7 z 10" })).toHaveLength(1)
+    },
+  )
 
   it("shows the error of a list that failed on its first load and reloads it", async () => {
     const onReload = vi.fn()
@@ -535,9 +675,11 @@ describe("MyEventsOverview", () => {
         "href",
         "/events/i1",
       )
-      expect(within(rows).getByText("3 volná místa")).toBeInTheDocument()
+      // Once: the words by the seats, no badge that repeats them or counts to the minimum.
+      expect(within(rows).getByText("Poslední 3 místa")).toBeInTheDocument()
+      expect(within(rows).queryByText(/chybí|volná místa/)).not.toBeInTheDocument()
       // Not green: to someone who would like to go, a full event is no success.
-      expect(within(rows).getByText("Plno")).toHaveAttribute("data-variant", "secondary")
+      expect(within(rows).getByText("Plno")).toHaveClass("text-muted-foreground")
       expect(screen.getByRole("button", { name: "Načíst další" })).toBeInTheDocument()
     })
 
@@ -546,7 +688,7 @@ describe("MyEventsOverview", () => {
       ["APPROVED", "Schváleno"],
       ["PENDING", "Čeká na schválení"],
       ["REJECTED", "Zamítnuto"],
-    ])("shows the own application %s instead of the seats", async (applicationStatus, label) => {
+    ])("shows the own application %s beside the seats", async (applicationStatus, label) => {
       await renderOverview(list([]), list([]), {
         tab: "interested",
         interested: list([
@@ -561,7 +703,17 @@ describe("MyEventsOverview", () => {
       })
 
       expect(screen.getByText(label)).toBeInTheDocument()
-      expect(screen.queryByText("Plno")).not.toBeInTheDocument()
+      expect(screen.getByText("Plno")).toBeInTheDocument()
+    })
+
+    it("says once that a saved event runs, and offers none of its seats", async () => {
+      await renderOverview(list([]), list([]), {
+        tab: "interested",
+        interested: list([saved({ id: "i2", startAt: new Date(2026, 9, 22, 7, 0) })]),
+      })
+
+      expect(screen.getByText("Probíhá")).toBeInTheDocument()
+      expect(screen.queryByText(/míst/)).not.toBeInTheDocument()
     })
 
     it.each<[string, Partial<InterestedEvent>, string]>([
@@ -599,6 +751,9 @@ describe("MyEventsOverview", () => {
       expect(within(past).getByRole("link", { name: /Tenis/ })).toBeInTheDocument()
       expect(within(past).getByText("Zrušena")).toBeInTheDocument()
       expect(within(past).getByText("Proběhla")).toBeInTheDocument()
+      // Their seats stay drawn, without a word about who could still come.
+      expect(within(past).getAllByRole("img", { name: "Obsazeno 7 z 10" })).toHaveLength(2)
+      expect(within(past).queryByText(/míst|chybí|minimum/)).not.toBeInTheDocument()
       expect(within(past).queryByRole("link", { name: /Volejbal/ })).not.toBeInTheDocument()
     })
 

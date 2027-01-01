@@ -20,6 +20,7 @@ type EventFormSectionsProps = {
   readonly title: string
   readonly error: ReactNode
   readonly fieldProps: StepFieldsProps
+  readonly approvedCount: number
   readonly isSubmitting: boolean
   readonly submitLabel: string
   readonly cancelAction?: ReactNode
@@ -34,6 +35,7 @@ export function EventFormSections({
   title,
   error,
   fieldProps,
+  approvedCount,
   isSubmitting,
   submitLabel,
   cancelAction,
@@ -74,8 +76,11 @@ export function EventFormSections({
           ))}
         </Accordion>
         <aside className="space-y-4 md:sticky md:top-20">
-          <PreviewFromForm activities={fieldProps.activities} />
-          <MissingToMinimum />
+          <PreviewFromForm
+            activities={fieldProps.activities}
+            approvedCount={approvedCount}
+          />
+          <MissingToMinimum approvedCount={approvedCount} />
           {/* At the button: the top of the form may be out of sight. */}
           {error}
           <PublishButton

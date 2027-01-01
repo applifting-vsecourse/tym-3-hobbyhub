@@ -3,7 +3,7 @@ import { cva } from "class-variance-authority"
 import { useTranslation } from "react-i18next"
 
 import { ActivityAvatar, AVATAR_KINDS } from "@/components/hobbyhub/profile/ActivityAvatar"
-import { capacityLabel, seatStates } from "@/components/hobbyhub/seats/capacity"
+import { capacityLabel, seatStates, type SeatsPhase } from "@/components/hobbyhub/seats/capacity"
 import { cn } from "@/lib/utils"
 
 const rosterVariants = cva("w-fit", {
@@ -30,6 +30,7 @@ type RosterSeatsProps = {
    * `capacity`: every empty seat is missing.
    */
   min?: number
+  phase?: SeatsPhase
   size?: keyof typeof avatarSize
   /** `dark` for the signal surface (hero, roster band in e-mails). */
   surface?: "light" | "dark"
@@ -55,6 +56,7 @@ export function RosterSeats({
   taken,
   capacity,
   min = capacity,
+  phase,
   size = "md",
   surface = "light",
   maxVisible,
@@ -72,7 +74,11 @@ export function RosterSeats({
   return (
     <div
       role="img"
-      aria-label={capacityLabel(t, { taken: filled, min: Math.min(min, capacity), max: capacity })}
+      aria-label={capacityLabel(
+        t,
+        { taken: filled, min: Math.min(min, capacity), max: capacity },
+        phase,
+      )}
       className={cn(rosterVariants({ size }), className)}
     >
       {seats.map((state, index) => {

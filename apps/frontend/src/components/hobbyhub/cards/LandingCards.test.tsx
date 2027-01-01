@@ -5,37 +5,8 @@ import { CardSeats } from "@/components/hobbyhub/cards/CardFoot/CardSeats"
 import { ClockTime } from "@/components/hobbyhub/cards/ClockTime"
 import { OrganizerCard } from "@/components/hobbyhub/cards/OrganizerCard"
 import { TicketCard } from "@/components/hobbyhub/cards/TicketCard"
-import { FreeSeatsLabel } from "@/components/hobbyhub/seats/FreeSeatsLabel"
 
 const seats = { taken: 3, min: 4, max: 6 }
-
-describe("FreeSeatsLabel", () => {
-  it("speaks of free seats, never of the minimum", () => {
-    const { rerender } = render(
-      <FreeSeatsLabel
-        taken={3}
-        max={6}
-      />,
-    )
-    expect(screen.getByText("3 volná místa")).toBeInTheDocument()
-
-    rerender(
-      <FreeSeatsLabel
-        taken={5}
-        max={6}
-      />,
-    )
-    expect(screen.getByText("Chybíš už jenom ty")).toBeInTheDocument()
-
-    rerender(
-      <FreeSeatsLabel
-        taken={2}
-        max={6}
-      />,
-    )
-    expect(screen.getByText("Volno")).toHaveClass("text-success-ink")
-  })
-})
 
 describe("CardSeats", () => {
   it("draws a small roster seat by seat", () => {
@@ -61,7 +32,7 @@ describe("CardSeats", () => {
       />,
     )
     const roster = screen.getByRole("img")
-    expect(roster).toHaveAccessibleName("Obsazeno 9 z 20, chybí 3")
+    expect(roster).toHaveAccessibleName("Obsazeno 9 z 20, 11 volných míst")
     expect(roster).toHaveTextContent("9")
     expect(roster.querySelectorAll("[data-slot=open-seat]")).toHaveLength(3)
   })
@@ -81,7 +52,7 @@ describe("TicketCard", () => {
     )
     expect(screen.getByRole("heading", { name: "Florbal pro každého" })).toBeInTheDocument()
     expect(screen.getByText("19:00")).toBeInTheDocument()
-    expect(screen.getByText("3 volná místa")).toBeInTheDocument()
+    expect(screen.getByText("Poslední 3 místa")).toBeInTheDocument()
   })
 
   it("stamps the stub with the viewer's seat or request, and keeps the free seats", () => {
@@ -93,7 +64,7 @@ describe("TicketCard", () => {
       />,
     )
     expect(screen.getByText("✓ Jdeš").parentElement).toHaveClass("bg-success-soft")
-    expect(screen.getByText("3 volná místa")).toBeInTheDocument()
+    expect(screen.getByText("Poslední 3 místa")).toBeInTheDocument()
 
     rerender(
       <TicketCard
@@ -139,7 +110,7 @@ describe("OrganizerCard", () => {
     expect(screen.getByRole("heading", { name: "Okruh kolem Slap" })).toBeInTheDocument()
     expect(screen.getByText("pedal_petra")).toBeInTheDocument()
     expect(screen.getByText("so 28. 11. · 9:00")).toBeInTheDocument()
-    expect(screen.getByText("3 volná místa")).toBeInTheDocument()
+    expect(screen.getByText("Poslední 3 místa")).toBeInTheDocument()
   })
 
   it("puts the viewer's own state in place of the free seats", () => {
@@ -149,6 +120,6 @@ describe("OrganizerCard", () => {
         viewerState="JOINED"
       />,
     )
-    expect(screen.queryByText("3 volná místa")).not.toBeInTheDocument()
+    expect(screen.queryByText("Poslední 3 místa")).not.toBeInTheDocument()
   })
 })

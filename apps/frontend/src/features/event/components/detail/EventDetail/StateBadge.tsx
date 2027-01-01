@@ -11,7 +11,7 @@ export function StateBadge({ state }: { readonly state: Exclude<EventState, "ope
     finished: "neutral",
     notHeld: "neutral",
     started: "neutral",
-    full: "approved",
+    full: "neutral",
   } as const
 
   return <StatusBadge status={status[state]}>{t(`events.detail.state.${state}`)}</StatusBadge>

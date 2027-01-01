@@ -11,6 +11,7 @@ import type { GroupEventPeriod, PersonEventPage } from "@/features/event/api/eve
 import { personEventsQueryOptions } from "@/features/event/api/friendsEventsQueryOptions"
 import type { PersonEventsProps } from "@/features/event/components/PersonEvents/personEventsProps"
 import { eventClock, eventDate, eventMeta } from "@/features/event/lib/eventLabels"
+import { eventSeatsOf } from "@/features/event/lib/eventSeats"
 
 export function PersonEventList({
   userId,
@@ -54,9 +55,7 @@ export function PersonEventList({
                 title={event.title}
                 isPromoted={event.isPromoted || event.isTopped}
                 subtitle={eventMeta(t, event, activityLabel(event.activity))}
-                taken={event.takenCount}
-                min={event.minParticipants}
-                max={event.maxParticipants}
+                {...eventSeatsOf(event, now)}
                 // The title next to it says what the photo shows.
                 photo={eventPhotoOf(event.imageUrl)}
                 activity={event.activity.icon}

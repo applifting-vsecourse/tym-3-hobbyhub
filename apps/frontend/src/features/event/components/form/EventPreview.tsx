@@ -3,9 +3,8 @@ import { useTranslation } from "react-i18next"
 import { isActivityKey } from "@/components/hobbyhub/activity/ActivityIcon"
 import { ActivityToken } from "@/components/hobbyhub/activity/ActivityToken"
 import { EventPhoto } from "@/components/hobbyhub/cards/EventPhoto"
-import { missingCount } from "@/components/hobbyhub/seats/capacity"
+import { FreeSeatsPill } from "@/components/hobbyhub/seats/FreeSeatsPill"
 import { SeatMeter } from "@/components/hobbyhub/seats/SeatMeter"
-import { StatusBadge } from "@/components/hobbyhub/StatusBadge"
 
 import { eventClock, eventDate } from "@/features/event/lib/eventLabels"
 
@@ -41,7 +40,6 @@ export function EventPreview({
   const { t, i18n } = useTranslation()
   const locale = i18n.resolvedLanguage ?? "cs"
   const capacity = { taken, min, max: Math.max(min, max) }
-  const missing = missingCount(capacity)
 
   return (
     <section aria-label={t("events.form.previewTitle")}>
@@ -87,13 +85,10 @@ export function EventPreview({
               {t("events.preview.occupied", { taken, total: capacity.max })}
             </span>
           )}
-          {missing > 0 ? (
-            <span className="shrink-0 rounded-full bg-signal px-3 py-1 typo-small text-signal-foreground">
-              {t("hobbyhub.capacity.missing", { count: missing })}
-            </span>
-          ) : (
-            <StatusBadge status="approved">{t("hobbyhub.capacity.full")}</StatusBadge>
-          )}
+          <FreeSeatsPill
+            taken={taken}
+            max={capacity.max}
+          />
         </div>
       </article>
     </section>

@@ -7,7 +7,6 @@ import { EventClusterPin } from "@/components/hobbyhub/map/EventClusterPin"
 import { EventPin } from "@/components/hobbyhub/map/EventPin"
 import { FALLBACK_CENTER, FALLBACK_ZOOM, MapMarker } from "@/components/hobbyhub/map/mapShared"
 import { useMapboxMap } from "@/components/hobbyhub/map/useMapboxMap"
-import { missingCount } from "@/components/hobbyhub/seats/capacity"
 import { env } from "@/config/env"
 
 import type { NearPoint } from "@/features/event/api/eventKeys"
@@ -21,6 +20,7 @@ import {
   type EventGroup,
   type MapBounds,
 } from "@/features/event/lib/clusterEvents"
+import { eventPinOf } from "@/features/event/lib/eventPin"
 
 // Pins closer than this on screen become one cluster. Zoomed out they are small
 // icons side by side; from `COMPACT_BELOW_ZOOM` on they are wide pills with the name.
@@ -82,6 +82,8 @@ type EventsMapProps = {
   /** The open event: the pin is highlighted and its card shown. Owned by the page, so the list can follow it. */
   selectedId: string | null
   onSelect: (id: string | null) => void
+  /** Injectable so "has started" is stable in tests. */
+  now?: Date
 }
 
 // Moves the map makes itself carry this, to tell them from the visitor's.
@@ -91,9 +93,9 @@ const AUTO = { auto: true }
 const ASKED = { asked: true }
 
 /**
- * Mapbox map of the events with a position: one pin per event (the number is
- * how many people are missing), clusters where pins would overlap, and a
- * preview of the selected event. Pins are the design's `MapPin`.
+ * Mapbox map of the events with a position: one pin per event, saying how many
+ * seats are free, clusters where pins would overlap, and a preview of the
+ * selected event.
  */
 export function EventsMap({
   events,
@@ -106,8 +108,9 @@ export function EventsMap({
   fitKey,
   selectedId,
   onSelect,
+  now = new Date(),
 }: EventsMapProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const containerRef = useRef<HTMLDivElement>(null)
   const [zoom, setZoom] = useState(FALLBACK_ZOOM)
   // The map's own handlers are set up once and must call the latest callbacks.
@@ -289,9 +292,7 @@ export function EventsMap({
       {map
         ? pins.map((pin) => {
             const { event } = pin
-            const missing = event
-              ? missingCount({ taken: event.takenCount, min: event.minParticipants })
-              : 0
+            const view = event ? eventPinOf(t, event, now, i18n.language) : null
             return (
               <MapMarker
                 key={pin.key}
@@ -306,32 +307,24 @@ export function EventsMap({
                 <button
                   type="button"
                   aria-label={
-                    event
+                    event && view
                       ? t(
                           event.isPromoted || event.isTopped
-                            ? missing > 0
-                              ? "events.map.pinMissingPromoted"
-                              : "events.map.pinFullPromoted"
-                            : missing > 0
-                              ? "events.map.pinMissing"
-                              : "events.map.pinFull",
-                          { title: event.title, count: missing },
+                            ? "events.map.pinPromoted"
+                            : "events.map.pin",
+                          { title: event.title, seats: view.seats },
                         )
                       : t("events.map.cluster", { count: pin.group.events.length })
                   }
                   className="cursor-pointer rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
                   onClick={() => (event ? onSelect(event.id) : zoomInto(pin.group))}
                 >
-                  {event ? (
+                  {event && view ? (
                     <EventPin
                       activity={event.activity.icon}
                       title={event.title}
-                      missingLabel={
-                        missing > 0 ? t("events.map.missing", { count: missing }) : undefined
-                      }
-                      state={
-                        event.id === selected?.id ? "selected" : missing > 0 ? "missing" : "full"
-                      }
+                      seatsLabel={view.label}
+                      state={event.id === selected?.id ? "selected" : view.state}
                       isCompact={pin.isCompact}
                       isPromoted={event.isPromoted || event.isTopped}
                     />
@@ -382,6 +375,7 @@ export function EventsMap({
           event={selected}
           activityLabel={activityLabel(selected.activity)}
           onClose={() => onSelect(null)}
+          now={now}
           className="absolute inset-x-3 bottom-3 drop-shadow-float lg:hidden"
         />
       ) : null}

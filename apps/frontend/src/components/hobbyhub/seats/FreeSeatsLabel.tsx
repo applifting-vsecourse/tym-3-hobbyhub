@@ -1,46 +1,55 @@
 import { useTranslation } from "react-i18next"
 
-import { freeCount, PLENTY_OF_FREE_SEATS } from "@/components/hobbyhub/seats/capacity"
+import { freeCount, LAST_SEATS, type SeatsPhase } from "@/components/hobbyhub/seats/capacity"
 import type { Seats } from "@/components/hobbyhub/seats/seats"
 import { cn } from "@/lib/utils"
 
+type FreeSeatsLabelProps = Omit<Seats, "min"> & {
+  /** A running event takes nobody, so it says that it runs; one that is over says nothing. */
+  phase?: SeatsPhase
+  /** `sm` for rows and pills, where the words stand right beside the seats. */
+  size?: "md" | "sm"
+  className?: string
+}
+
 /**
- * Volná místa — what an attendee needs to know: how many seats are
- * free, never how many are missing to the minimum (that is the organizer's
- * number). One seat left is "Chybíš už jenom ty"; from four on just "Volno".
+ * Volná místa — what someone choosing an event needs to know: how many seats
+ * are free, never how many are missing to the minimum (that is the
+ * organizer's number, `MinimumLabel`). The last three are violet, like a seat
+ * the viewer would take.
  */
 export function FreeSeatsLabel({
   taken,
   max,
+  phase = "upcoming",
+  size = "md",
   className,
-}: Omit<Seats, "min"> & { className?: string }) {
+}: FreeSeatsLabelProps) {
   const { t } = useTranslation()
-  const free = freeCount({ taken, max })
+  if (phase === "over") return null
 
-  if (free >= PLENTY_OF_FREE_SEATS) {
-    return (
-      <span className={cn("typo-label whitespace-nowrap text-success-ink", className)}>
-        {t("hobbyhub.capacity.freePlenty")}
-      </span>
-    )
-  }
-  if (free === 1) {
-    // The viewer's own place, violet like a seat they would take.
-    return (
-      <span className={cn("typo-label whitespace-nowrap text-highlight", className)}>
-        {t("hobbyhub.capacity.freeLast")}
-      </span>
-    )
-  }
+  const free = freeCount({ taken, max })
+  const isRunning = phase === "running"
+  const isLast = !isRunning && free > 0 && free <= LAST_SEATS
+
   return (
     <span
       className={cn(
-        "typo-note whitespace-nowrap",
-        free === 0 ? "text-muted-foreground" : "text-foreground",
+        "whitespace-nowrap",
+        size === "sm" ? "typo-small" : "typo-note",
+        isLast
+          ? "font-semibold text-highlight"
+          : isRunning || free === 0
+            ? "text-muted-foreground"
+            : "text-foreground",
         className,
       )}
     >
-      {free === 0 ? t("hobbyhub.capacity.freeNone") : t("hobbyhub.capacity.free", { count: free })}
+      {isRunning
+        ? t("hobbyhub.capacity.running")
+        : free === 0
+          ? t("hobbyhub.capacity.freeNone")
+          : t(isLast ? "hobbyhub.capacity.last" : "hobbyhub.capacity.free", { count: free })}
     </span>
   )
 }

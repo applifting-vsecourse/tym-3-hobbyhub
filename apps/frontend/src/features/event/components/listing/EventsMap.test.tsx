@@ -123,6 +123,7 @@ const renderMap = async (
       fitKey={0}
       selectedId={props.selectedId ?? null}
       onSelect={onSelect}
+      now={new Date(2030, 0, 14, 12, 0)}
     />,
   )
   return { onSelect }
@@ -132,16 +133,28 @@ describe("EventsMap", () => {
   it("puts a pin on the map for every event with a place, naming it for assistive technology", async () => {
     await renderMap([
       event(),
-      event({ id: "e2", title: "Šachy v kavárně", latitude: 49.2, longitude: 16.6, takenCount: 8 }),
+      event({
+        id: "e2",
+        title: "Šachy v kavárně",
+        latitude: 49.2,
+        longitude: 16.6,
+        takenCount: 10,
+      }),
+      event({
+        id: "e3",
+        title: "Ranní běh",
+        latitude: 49.8,
+        longitude: 18.2,
+        startAt: new Date(2030, 0, 14, 11, 0),
+      }),
       event({ id: "online", title: "Online šachy", latitude: null, longitude: null }),
     ])
 
     expect(
-      await screen.findByRole("button", { name: "Čtvrteční florbal, chybí 2" }),
+      await screen.findByRole("button", { name: "Čtvrteční florbal, 4 volná místa" }),
     ).toBeInTheDocument()
-    expect(
-      screen.getByRole("button", { name: "Šachy v kavárně, minimum splněno" }),
-    ).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Šachy v kavárně, plno" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Ranní běh, probíhá" })).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: /Online šachy/ })).not.toBeInTheDocument()
   })
 
@@ -150,7 +163,9 @@ describe("EventsMap", () => {
     await renderMap([event({ isTopped: true })])
 
     expect(
-      await screen.findByRole("button", { name: "Čtvrteční florbal, chybí 2, propagovaná akce" }),
+      await screen.findByRole("button", {
+        name: "Čtvrteční florbal, 4 volná místa, propagovaná akce",
+      }),
     ).toBeInTheDocument()
   })
 
@@ -169,7 +184,7 @@ describe("EventsMap", () => {
 
     await userEvent
       .setup()
-      .click(await screen.findByRole("button", { name: "Čtvrteční florbal, chybí 2" }))
+      .click(await screen.findByRole("button", { name: "Čtvrteční florbal, 4 volná místa" }))
 
     expect(onSelect).toHaveBeenCalledWith("e1")
   })

@@ -1238,7 +1238,7 @@
       "linkLabel": "Odkaz",
       "loadError": "Akci se nepodařilo načíst",
       "loading": "Načítáme akci…",
-      "missingToMin": "chybí {{count}} do minima",
+      "missingToPlay": "Ještě {{count}} a jde se na to",
       "organizedByGroup": "Pořádá skupina",
       "organizer": "Pořádá <profile>{{name}}</profile>",
       "promoted": "Propagovaná akce",
@@ -1267,7 +1267,7 @@
         "cancelledText": "Akce byla zrušena, o účast už se nedá žádat.",
         "finished": "Proběhlo",
         "finishedText": "Akce už proběhla, o účast se nedá žádat.",
-        "full": "Naplněno",
+        "full": "Plno",
         "fullSubstitutesText": "Akce je plná, přihlásit se dá už jen jako náhradník.",
         "fullText": "Akce je plná, o účast se nedá žádat.",
         "notHeld": "Neuskutečnilo se",
@@ -1405,7 +1405,7 @@
       "limitReached_few": "Akce zatím není zveřejněná. Bez Premium můžete mít {{count}} nadcházející akce. Počkejte, až některá skončí, nebo ji zrušte.",
       "limitReached_one": "Akce zatím není zveřejněná. Bez Premium můžete mít {{count}} nadcházející akci. Počkejte, až skončí, nebo ji zrušte.",
       "limitReached_other": "Akce zatím není zveřejněná. Bez Premium můžete mít {{count}} nadcházejících akcí. Počkejte, až některá skončí, nebo ji zrušte.",
-      "minimumReached": "Minimum je naplněné",
+      "minimumReached": "Minimum splněno",
       "missingHint": "Počet chybějících lidí se počítá z minima a obsazených míst.",
       "missingToMinimum_few": "Chybí {{count}} do minima",
       "missingToMinimum_one": "Chybí {{count}} do minima",
@@ -1588,13 +1588,13 @@
       "cluster_other": "{{count}} akcí",
       "detailOf": "Detail akce {{title}}",
       "empty": "Žádná akce s místem na mapě.",
+      "free_few": "{{count}} volná",
+      "free_one": "{{count}} volné",
+      "free_other": "{{count}} volných",
       "label": "Mapa akcí",
       "loading": "Načítáme mapu…",
-      "missing": "chybí {{count}}",
-      "pinFull": "{{title}}, minimum splněno",
-      "pinFullPromoted": "{{title}}, minimum splněno, propagovaná akce",
-      "pinMissing": "{{title}}, chybí {{count}}",
-      "pinMissingPromoted": "{{title}}, chybí {{count}}, propagovaná akce",
+      "pin": "{{title}}, {{seats}}",
+      "pinPromoted": "{{title}}, {{seats}}, propagovaná akce",
       "unavailable": "Mapu teď nemůžeme zobrazit.",
       "you": "Tvoje poloha"
     },
@@ -2459,7 +2459,7 @@
     },
     "nextEvent": {
       "freeSeats": "Volná místa",
-      "full": "Obsazeno",
+      "full": "Plno",
       "label": "Příští akce {{when}}",
       "none": "Zatím bez naplánované akce"
     },
@@ -2666,17 +2666,22 @@
       "volejbalistka": "Volejbalistka"
     },
     "capacity": {
-      "freeLast": "Chybíš už jenom ty",
       "freeNone": "Plno",
-      "freePlenty": "Volno",
       "free_few": "{{count}} volná místa",
       "free_one": "{{count}} volné místo",
       "free_other": "{{count}} volných míst",
-      "full": "minimum splněno",
-      "missing": "chybí {{count}}",
+      "last_few": "Poslední {{count}} místa",
+      "last_one": "Poslední místo",
+      "last_other": "Posledních {{count}} míst",
+      "minimumReached": "minimum splněno",
+      "missingToMinimum": "do minima chybí {{count}}",
       "moreSeats": "…",
-      "summaryFull": "Obsazeno {{taken}} z {{total}}, minimum splněno",
-      "summaryMissing": "Obsazeno {{taken}} z {{total}}, chybí {{count}}"
+      "running": "Probíhá",
+      "summary": "Obsazeno {{taken}} z {{total}}",
+      "summaryFree_few": "Obsazeno {{taken}} z {{total}}, {{count}} volná místa",
+      "summaryFree_one": "Obsazeno {{taken}} z {{total}}, {{count}} volné místo",
+      "summaryFree_other": "Obsazeno {{taken}} z {{total}}, {{count}} volných míst",
+      "summaryFull": "Obsazeno {{taken}} z {{total}}, plno"
     },
     "chatShare": {
       "copied": "Zpráva je zkopírovaná",
@@ -2690,8 +2695,6 @@
       "more": "{{label}}: více"
     },
     "eventDetail": {
-      "seatsFull": "{{taken}}/{{total}}, minimum splněno",
-      "seatsMissing": "{{taken}}/{{total}}, chybí {{count}}",
       "until": "do {{time}}"
     },
     "filters": {
@@ -2786,9 +2789,13 @@
       "cluster_few": "{{count}} akce",
       "cluster_one": "{{count}} akce",
       "cluster_other": "{{count}} akcí",
-      "filled": "Akce, minimum splněno",
-      "missing": "Akce, chybí {{count}}",
-      "selected": "Vybraná akce, chybí {{count}}"
+      "filled": "Akce, plno",
+      "missing_few": "Akce, {{count}} volná místa",
+      "missing_one": "Akce, {{count}} volné místo",
+      "missing_other": "Akce, {{count}} volných míst",
+      "selected_few": "Vybraná akce, {{count}} volná místa",
+      "selected_one": "Vybraná akce, {{count}} volné místo",
+      "selected_other": "Vybraná akce, {{count}} volných míst"
     },
     "nav": {
       "add": "Přidat akci",
@@ -3105,9 +3112,6 @@
       "events_one": "{{count}} akce",
       "events_other": "{{count}} akcí",
       "label": "Akce tento týden",
-      "missing_few": "Chybí {{count}} do počtu",
-      "missing_one": "Chybí {{count}} do počtu",
-      "missing_other": "Chybí {{count}} do počtu",
       "nothing": "Zatím tu žádná akce s volným místem není.",
       "organizer": "pořádá {{name}}",
       "showAll": "Zobrazit vše"
@@ -3180,16 +3184,11 @@
         "find": "Procházet akce",
         "title": "Zatím nemáte nic uloženého"
       },
-      "freeSpots_few": "{{count}} volná místa",
-      "freeSpots_one": "{{count}} volné místo",
-      "freeSpots_other": "{{count}} volných míst",
-      "full": "Plno",
       "pastHeading": "Proběhlé a zrušené",
       "remove": "Odebrat ze seznamu",
       "state": {
         "CANCELLED": "Zrušena",
-        "PAST": "Proběhla",
-        "STARTED": "Probíhá"
+        "PAST": "Proběhla"
       },
       "unwatch": "Přestat hlídat volné místo",
       "watch": "Hlídat volné místo",

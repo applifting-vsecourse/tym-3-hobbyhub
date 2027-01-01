@@ -68,6 +68,14 @@ describe("GroupEvents", () => {
     expect(within(section).getByText("1 nadcházející akce")).toBeVisible()
   })
 
+  it("offers no seats on an event called off, even before its start", async () => {
+    await renderEvents({ events: [anEvent(), anEvent({ id: "e2", status: "CANCELLED" })] })
+
+    expect(screen.getAllByText("8 volných míst")).toHaveLength(1)
+    expect(screen.getByText("Zrušeno")).toBeInTheDocument()
+    expect(screen.getByRole("img", { name: "Obsazeno 4 z 12" })).toBeInTheDocument()
+  })
+
   it("gives everyone the switch, with the period in the URL", async () => {
     await renderEvents({ period: "past" })
 

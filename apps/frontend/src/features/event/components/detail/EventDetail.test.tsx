@@ -274,8 +274,25 @@ describe("EventDetail", () => {
     expect(screen.getByText("Pořádá", { exact: false })).toHaveTextContent("Pořádá Jana Nováková")
     expect(screen.getByText("Hokejka a sálová obuv")).toBeInTheDocument()
     expect(screen.getByText(/80\s*Kč/)).toBeInTheDocument()
-    expect(screen.getByText("chybí 3 do minima")).toBeInTheDocument()
+    expect(screen.getByText("5 volných míst")).toBeInTheDocument()
+    expect(screen.getByText("Ještě 3 a jde se na to")).toBeInTheDocument()
     expect(screen.getByText("5 z 10 míst")).toBeInTheDocument()
+  })
+
+  it("stops counting to the minimum once it is reached", async () => {
+    await renderDetail({ takenCount: 8 })
+
+    expect(screen.getByText("Poslední 2 místa")).toBeInTheDocument()
+    expect(screen.queryByText(/jde se na to/)).not.toBeInTheDocument()
+  })
+
+  it("marks a full event in grey, at the title and by the roster", async () => {
+    await renderDetail({ takenCount: 10 })
+
+    const [badge, pill] = screen.getAllByText("Plno")
+    expect(badge).toHaveAttribute("data-variant", "secondary")
+    expect(pill).toHaveClass("text-muted-foreground")
+    expect(screen.queryByText("Naplněno")).not.toBeInTheDocument()
   })
 
   it("says a group-only event is for the group's members", async () => {
@@ -530,7 +547,7 @@ describe("EventDetail", () => {
   })
 
   it.each([
-    ["a full event", { takenCount: 10 }, "Naplněno", "Akce je plná, o účast se nedá žádat."],
+    ["a full event", { takenCount: 10 }, "Plno", "Akce je plná, o účast se nedá žádat."],
     [
       "a cancelled event",
       { status: "CANCELLED" as const },
@@ -564,8 +581,9 @@ describe("EventDetail", () => {
   ])("does not let anyone ask to join %s", async (_name, overrides, badge, text) => {
     await renderDetail(overrides)
 
-    expect(screen.getByText(badge)).toBeInTheDocument()
+    expect(screen.getAllByText(badge)[0]).toBeInTheDocument()
     expect(screen.getByText(text)).toBeInTheDocument()
+    expect(screen.queryByText(/volných míst/)).not.toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Obsadit místo" })).not.toBeInTheDocument()
   })
 

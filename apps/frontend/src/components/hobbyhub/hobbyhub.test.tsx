@@ -14,7 +14,7 @@ describe("SeatMeter", () => {
       />,
     )
 
-    expect(screen.getByRole("img", { name: "Obsazeno 7 z 10, chybí 3" })).toBeInTheDocument()
+    expect(screen.getByRole("img", { name: "Obsazeno 7 z 10, 3 volná místa" })).toBeInTheDocument()
   })
 })
 
