@@ -549,7 +549,10 @@ model Event {
   @@index([organizerId])
   @@index([activityId])
   @@index([groupId])
-  @@index([status, visibility, startAt])
+  // endAt first: the public list asks for what is not over yet, and an event
+  // that is over stays PUBLISHED, so behind startAt its rows would be read too.
+  // startAt stays for the queries of events starting within a window.
+  @@index([status, visibility, endAt, startAt])
   @@map("event")
 }
 
