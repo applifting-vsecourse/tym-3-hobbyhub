@@ -7,6 +7,7 @@ import { toast } from "sonner"
 
 import { ROUTES } from "@/app/routes"
 import { Loader } from "@/components/hobbyhub/Loader"
+import { PremiumButton } from "@/components/hobbyhub/premium/PremiumButton"
 import { ResponsiveSheet } from "@/components/hobbyhub/ResponsiveSheet"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -122,12 +123,13 @@ export function ToppingSheet({
               {t("eventTopping.paid.submit", { price })}
             </Button>
           ) : option === "noPremium" ? (
-            <Button
+            <PremiumButton
               asChild
+              hasHint={false}
               className="w-full"
             >
               <Link to={ROUTES.premium}>{t("eventTopping.toPremium")}</Link>
-            </Button>
+            </PremiumButton>
           ) : null}
           <Button
             type="button"

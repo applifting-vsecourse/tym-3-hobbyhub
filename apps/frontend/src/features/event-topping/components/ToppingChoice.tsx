@@ -3,6 +3,7 @@ import { ArrowUpToLine } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import { ROUTES } from "@/app/routes"
+import { PremiumButton } from "@/components/hobbyhub/premium/PremiumButton"
 import { PremiumChoice } from "@/components/hobbyhub/premium/PremiumChoice"
 import { Button } from "@/components/ui/button"
 import { formatMoney } from "@/lib/formatMoney"
@@ -44,13 +45,13 @@ export function ToppingChoice({
         title={t("eventTopping.open")}
         text={t("eventTopping.noPremium")}
         action={
-          <Button
+          <PremiumButton
             asChild
-            variant="outline"
+            hasHint={false}
             className="w-full"
           >
             <Link to={ROUTES.premium}>{t("eventTopping.toPremium")}</Link>
-          </Button>
+          </PremiumButton>
         }
       />
     )

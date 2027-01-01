@@ -228,6 +228,41 @@ describe("BoostEventAction", () => {
     ).toBeInTheDocument()
   })
 
+  it("keeps the one that loaded usable while the other is tried again", async () => {
+    let answer: (response: Response) => void = () => undefined
+    const attempts = { promotion: 0 }
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((request: Request) => {
+        if (!new URL(request.url).pathname.endsWith("/promotion")) {
+          return Promise.resolve(json(200, toppings(2)))
+        }
+        attempts.promotion += 1
+        if (attempts.promotion === 1) return Promise.resolve(json(500, {}))
+        return new Promise<Response>((resolve) => {
+          answer = resolve
+        })
+      }),
+    )
+    await renderAction()
+    const sheet = await openChoice()
+
+    const retry = await within(sheet).findByRole("button", { name: "Zkusit znovu" })
+    await userEvent.click(retry)
+
+    await waitFor(() => expect(attempts.promotion).toBe(2))
+    expect(retry).toBeDisabled()
+    expect(
+      within(await choice("Topovat akci")).getByRole("button", { name: "Topovat" }),
+    ).toBeEnabled()
+
+    answer(json(200, aPromotion()))
+
+    expect(
+      await within(await choice("Propagovat akci")).findByRole("button", { name: "Propagovat" }),
+    ).toBeEnabled()
+  })
+
   it.each([
     ["choice", "Zviditelnit akci"],
     ["promotion", "Propagace akce"],

@@ -67,7 +67,9 @@ export function BoostEventAction({
   const toppingOption = toppings.data
     ? toppingOptionOf(toppings.data.allowance, event.isTopped)
     : null
-  const isLoading = promotion.isPending || toppings.isPending
+  // One loader until both answered for the first time. After that each choice
+  // stands on its own: trying one again must not hide the other, usable one.
+  const isLoading = !promotion.isFetched || !toppings.isFetched
   const hasChoice =
     isUsable(toppingOption) || isUsable(promotion.data ? promotionOptionOf(promotion.data) : null)
 
@@ -123,6 +125,7 @@ export function BoostEventAction({
             ) : (
               <ChoiceLoadError
                 message={t("eventPromotion.loadError")}
+                isRetrying={promotion.isFetching}
                 onRetry={() => void promotion.refetch()}
               />
             )}
@@ -135,6 +138,7 @@ export function BoostEventAction({
             ) : (
               <ChoiceLoadError
                 message={t("eventTopping.loadError")}
+                isRetrying={toppings.isFetching}
                 onRetry={() => void toppings.refetch()}
               />
             )}
