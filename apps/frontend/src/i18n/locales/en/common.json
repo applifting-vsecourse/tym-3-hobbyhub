@@ -791,6 +791,7 @@
       "IMAGE_FORMAT": "The photo could not be read. Please try another one.",
       "IMAGE_TOO_LARGE": "The photo is too large.",
       "INTERNAL_SERVER_ERROR": "Something went wrong on the server. Please try again later.",
+      "INVALID_UNSUBSCRIBE_LINK": "The unsubscribe link is not valid. You can also switch e-mails off in Settings.",
       "INVITATION_SENT_MEANWHILE": "Another invitation was sent meanwhile. Please try again.",
       "IS_SUBSTITUTE": "You are already a substitute for this event.",
       "LEVEL_NOT_AVAILABLE": "This level is no longer offered. Please choose another one.",
@@ -3302,7 +3303,27 @@
       "other": "News about {{title}}"
     },
     "title": "Notifications",
-    "unread": "Unread:"
+    "unread": "Unread:",
+    "unsubscribe": {
+      "ask": {
+        "description": "Only e-mails of this kind stop coming, the others stay as they are.",
+        "title": "No more {{emails}}?"
+      },
+      "confirm": "Unsubscribe",
+      "done": {
+        "badge": "Unsubscribed",
+        "description": "You will get no more {{emails}}. You can turn them back on in Settings at any time.",
+        "title": "Done, you are unsubscribed"
+      },
+      "emails": "“{{topic}}” e-mails",
+      "invalid": {
+        "badge": "Link does not work",
+        "description": "The link is damaged or incomplete, and nothing has changed. You can also switch e-mails off in Settings once you sign in.",
+        "title": "This link cannot unsubscribe you"
+      },
+      "settings": "Open Settings",
+      "theseEmails": "these e-mails"
+    }
   },
   "onboarding": {
     "activities": {

@@ -19,12 +19,14 @@ export class ResendAdapter implements EmailService {
     to: string,
     subject: string,
     html: string,
+    headers?: Record<string, string>,
   ): Promise<SentEmail> {
     const { data, error } = await this.client.emails.send({
       from: this.config.from,
       to,
       subject,
       html,
+      ...(headers ? { headers } : {}),
     });
 
     if (error) {

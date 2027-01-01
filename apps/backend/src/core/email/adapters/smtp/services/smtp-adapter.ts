@@ -35,6 +35,7 @@ export class SMTPAdapter implements EmailService {
     to: string,
     subject: string,
     html: string,
+    headers?: Record<string, string>,
   ): Promise<SentEmail> {
     const info = (await this.transporter.sendMail({
       // An empty SMTP_FROM counts as unset.
@@ -42,6 +43,7 @@ export class SMTPAdapter implements EmailService {
       to,
       subject,
       html,
+      ...(headers ? { headers } : {}),
     })) as { messageId?: string } | undefined;
     return { messageId: info?.messageId ?? null };
   }

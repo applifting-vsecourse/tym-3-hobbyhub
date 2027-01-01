@@ -1,7 +1,4 @@
-import {
-  EMAIL_TOPICS,
-  EmailTopic,
-} from '@/modules/notification/domain/email-settings';
+import { EMAIL_TOPICS, EmailTopic } from '@/shared/unsubscribe/email-topics';
 import { ApiProperty } from '@nestjs/swagger';
 import { ArrayUnique, IsArray, IsIn } from 'class-validator';
 

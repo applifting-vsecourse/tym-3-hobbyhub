@@ -232,6 +232,7 @@ Co ostatní vidí o jednom konkrétním člověku („dotyčném“). Záleží 
 - **Verze právních dokumentů** ([#2][2], [ADR-0047](../adr/adr-0047.md)), se kterými se člověk registroval, a čas vidí jen on sám, v exportu svých dat (`profile.csv`). API je jinde nevrací, ani v administraci. Samotné dokumenty jsou veřejné ve všech verzích, které už začaly platit; verze s budoucím datem se nevydá nikomu.
 - **Lokalitu, dojezd, rok narození, věk a pohlaví nevidí nikdo** kromě vlastníka účtu. Ani přítel, ani organizátor akce, na kterou je člověk přihlášený. Věk a pohlaví se ostatním ukazují jen souhrnně ve složení účastníků akce, v rozpětí a jen tomu, kdo má premium a nevidí jmenný seznam ([#45][45], [#410][410]). Pohlaví ukáže Najdi parťáka, jen když ho tam člověk sám ukazuje; lokalitu jen jako pásmo vzdálenosti ([#302][302]).
 - **Přesné datum narození aplikace nezná.** Drží jen rok, věk ve složení účastníků je proto přesný na rok ([#174][174], [ADR-0016](../adr/adr-0016.md)).
+- **Které e-maily si vypnul**, vidí a mění jen vlastník v Nastavení ([ADR-0059](../adr/adr-0059.md)). Odkazem z e-mailu je jde vypnout i bez přihlášení ([#452][452], [ADR-0061](../adr/adr-0061.md)): stránka proto neříká, čí účet odhlašuje, a kdo dostane přeposlaný e-mail, může tím dané téma jen vypnout.
 - **E-mailovou adresu nevidí nikdo**, ani organizátor u svého účastníka.
 - **Historie akcí**, kde člověk byl a co pořádal, je až pro přátele. To je hlavní věc, kterou přátelství přináší. Jméno organizátora je i tak veřejné přes detail akce ([#8][8]).
 - **„Jen když povolil“**: historii řídí přepínač „Přátelé vidí moji historii akcí“ (výchozí zapnuto), nadcházející akce přepínač „Přátelé vidí moje budoucí akce“ (výchozí vypnuto). Když je přepínač vypnutý, část na profilu vůbec není, ani hláška, že ji dotyčný skryl. Kdo má jen čekající žádost o přátelství, je pro tuto tabulku **přihlášený**, ne přítel.
@@ -469,3 +470,4 @@ Každý zásah správce se zapisuje do audit logu: kdo, kdy a co změnil ([#70][
 [410]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/410
 [439]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/439
 [412]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/412
+[452]: https://github.com/applifting-vsecourse/tym-3-hobbyhub/issues/452

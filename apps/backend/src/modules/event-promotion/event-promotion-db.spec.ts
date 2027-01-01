@@ -2,11 +2,14 @@
 // order, and the limits under concurrent requests. On request:
 //   DB_TESTS=1 pnpm backend test event-promotion-db
 import 'dotenv/config';
+import { EmailOutbox } from '@/core/email/outbox/email-outbox.interface';
 import { PrismaService } from '@/core/prisma/prisma.service';
 import { Prisma } from '@/generated/prisma/client';
 import { EventListRepository } from '@/modules/event/repositories/event-list.repository';
 import { NotificationRepository } from '@/modules/notification/repositories/notification.repository';
 import { EmailSettingsService } from '@/modules/notification/services/email-settings.service';
+import { Config } from '@/shared/config/config.service';
+import { mock } from 'jest-mock-extended';
 import {
   PAID_PROMOTION_MIN_RECIPIENTS,
   PromotionArea,
@@ -30,8 +33,11 @@ describeDb('event promotions in the database', () => {
   const prisma = new PrismaService();
   const repository = new EventPromotionRepository(prisma);
   const events = new EventListRepository(prisma);
+  // Only who has promotions off is asked here; nothing is queued or signed.
   const emailSettings = new EmailSettingsService(
     new NotificationRepository(prisma),
+    mock<EmailOutbox>(),
+    mock<Config>(),
   );
   const now = new Date('2030-01-15T12:00:00Z');
   const period = {

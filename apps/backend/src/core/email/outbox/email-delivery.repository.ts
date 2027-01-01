@@ -59,9 +59,16 @@ export class EmailDeliveryRepository {
         html: true,
         attempts: true,
         validUntil: true,
+        notification: { select: { type: true } },
+        recipient: { select: { disabledNotifications: true } },
       },
     });
-    return rows.map(({ toAddress, ...row }) => ({ ...row, to: toAddress }));
+    return rows.map(({ toAddress, notification, recipient, ...row }) => ({
+      ...row,
+      to: toAddress,
+      notificationType: notification?.type ?? null,
+      disabledTypes: recipient?.disabledNotifications ?? [],
+    }));
   }
 
   // Takes the e-mail for sending; false when something else took it first.

@@ -796,6 +796,7 @@
       "IMAGE_FORMAT": "Fotku se nepodařilo načíst. Zkus jinou.",
       "IMAGE_TOO_LARGE": "Fotka je příliš velká.",
       "INTERNAL_SERVER_ERROR": "Na serveru se něco pokazilo. Zkus to prosím později.",
+      "INVALID_UNSUBSCRIBE_LINK": "Odkaz na odhlášení není platný. E-maily vypneš i v Nastavení.",
       "INVITATION_SENT_MEANWHILE": "Mezitím odešla jiná pozvánka. Zkus to znovu.",
       "IS_SUBSTITUTE": "Na akci už jsi náhradník.",
       "LEVEL_NOT_AVAILABLE": "Tahle úroveň už není v nabídce. Vyber jinou.",
@@ -3354,7 +3355,27 @@
       "other": "Novinka k {{title}}"
     },
     "title": "Notifikace",
-    "unread": "Nepřečtená:"
+    "unread": "Nepřečtená:",
+    "unsubscribe": {
+      "ask": {
+        "description": "Přestanou ti chodit jen e-maily tohoto druhu, ostatní se nezmění.",
+        "title": "Nechceš {{emails}}?"
+      },
+      "confirm": "Odhlásit odběr",
+      "done": {
+        "badge": "Odhlášeno",
+        "description": "Už ti nepřijdou {{emails}}. Kdykoli je zase zapneš v Nastavení.",
+        "title": "Hotovo, máš klid"
+      },
+      "emails": "e-maily „{{topic}}“",
+      "invalid": {
+        "badge": "Odkaz nefunguje",
+        "description": "Odkaz je poškozený nebo neúplný, nic se nezměnilo. E-maily vypneš i v Nastavení po přihlášení.",
+        "title": "Tímhle odkazem se odhlásit nejde"
+      },
+      "settings": "Otevřít Nastavení",
+      "theseEmails": "tyhle e-maily"
+    }
   },
   "onboarding": {
     "activities": {
