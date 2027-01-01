@@ -6,9 +6,12 @@ import { PrismaService } from '@/core/prisma/prisma.service';
 import { createUser } from '@/scripts/seed/seed/create-user';
 import { BetterAuth } from '@/shared/auth/providers/better-auth.provider';
 import { Config } from '@/shared/config/config.service';
+import { MockPaymentGateway } from '@/shared/payment-gateway/mock-payment-gateway';
+import { PaymentGateway } from '@/shared/payment-gateway/payment-gateway';
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import * as request from 'supertest';
+import type { Test as HttpCall } from 'supertest';
 
 // #367: the whole application against the test database, set up the way
 // `main.ts` does it, so a request goes through BetterAuth, the guards, the
@@ -18,13 +21,25 @@ export type HttpTestApp = {
   app: INestApplication;
   prisma: PrismaService;
   http: () => ReturnType<typeof request>;
+  /** A request under `/api` as the given person; without one, not signed in. */
+  send: (
+    person: TestUser | undefined,
+    method: HttpMethod,
+    path: string,
+    body?: object,
+  ) => HttpCall;
   /** A signed-up person with a verified e-mail and the cookie of their session. */
   aSignedInUser: (
     name: string,
     details?: { gender?: 'MALE' | 'FEMALE'; birthYear?: number },
   ) => Promise<TestUser>;
+  /** An activity nobody but the test uses, so nobody else's data matches it. */
+  anActivity: () => Promise<string>;
+  /** Removes the people, their events, groups and payments, and the activities. */
   close: () => Promise<void>;
 };
+
+export type HttpMethod = 'get' | 'post' | 'put' | 'patch' | 'delete';
 
 export type TestUser = { id: string; email: string; cookie: string };
 
@@ -39,6 +54,12 @@ export async function createHttpTestApp(): Promise<HttpTestApp> {
   })
     .overrideProvider('EmailService')
     .useFactory({ factory: () => ConsoleMailerAdapterFactory.create() })
+    // Whatever STRIPE_SECRET_KEY the env file holds, no test calls Stripe.
+    .overrideProvider(PaymentGateway)
+    .useFactory({
+      factory: (mock: MockPaymentGateway) => mock,
+      inject: [MockPaymentGateway],
+    })
     .compile();
   const app = moduleRef.createNestApplication({ logger: ['error'] });
   configureApp(app);
@@ -48,6 +69,7 @@ export async function createHttpTestApp(): Promise<HttpTestApp> {
   const betterAuth = app.get<BetterAuth>('BetterAuth');
   const config = app.get(Config);
   const userIds: string[] = [];
+  const categoryIds: string[] = [];
   const http = (): ReturnType<typeof request> => request(app.getHttpServer());
 
   const aSignedInUser: HttpTestApp['aSignedInUser'] = async (
@@ -80,10 +102,51 @@ export async function createHttpTestApp(): Promise<HttpTestApp> {
     return { id: user.id, email, cookie };
   };
 
+  const send: HttpTestApp['send'] = (person, method, path, body) => {
+    const call = http()[method](`/api${path}`);
+    if (person) void call.set('cookie', person.cookie);
+    return body ? call.send(body) : call;
+  };
+
+  const anActivity = async (): Promise<string> => {
+    const suffix = randomUUID().slice(0, 8);
+    const activity = await prisma.activity.create({
+      data: {
+        name: `http-${suffix}`,
+        icon: 'florbal',
+        defaultMinParticipants: 2,
+        defaultMaxParticipants: 10,
+        category: {
+          create: {
+            name: `http-${suffix}`,
+            icon: `http-${suffix}`,
+            order: Math.floor(Math.random() * 2_000_000_000),
+          },
+        },
+      },
+    });
+    categoryIds.push(activity.categoryId);
+    return activity.id;
+  };
+
   const close = async (): Promise<void> => {
-    await prisma.user.deleteMany({ where: { id: { in: userIds } } });
+    // A payment outlives its user (ADR-0036) and a group its owner; an event
+    // would not let its organizer go.
+    const ofOurs = { in: userIds };
+    await prisma.payment.deleteMany({ where: { userId: ofOurs } });
+    await prisma.event.deleteMany({ where: { organizerId: ofOurs } });
+    await prisma.group.deleteMany({
+      where: { memberships: { some: { userId: ofOurs } } },
+    });
+    await prisma.user.deleteMany({ where: { id: ofOurs } });
+    await prisma.activity.deleteMany({
+      where: { categoryId: { in: categoryIds } },
+    });
+    await prisma.activityCategory.deleteMany({
+      where: { id: { in: categoryIds } },
+    });
     await app.close();
   };
 
-  return { app, prisma, http, aSignedInUser, close };
+  return { app, prisma, http, send, aSignedInUser, anActivity, close };
 }
