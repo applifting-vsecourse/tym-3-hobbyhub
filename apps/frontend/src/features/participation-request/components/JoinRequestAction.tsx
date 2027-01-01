@@ -50,7 +50,8 @@ export function JoinRequestAction({ label, state, isLoading, onRequest }: JoinRe
             <>
               {" "}
               <Link
-                to={ROUTES.settings}
+                to={ROUTES.settingsPrivacy}
+                hash="blocked"
                 className="underline underline-offset-4"
               >
                 {t("userBlocks.manageLink")}

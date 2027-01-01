@@ -6,14 +6,17 @@ type ProfileSectionProps = {
   children: ReactNode
 }
 
-/** One block of the profile page: a heading, a note and the fields, set apart by a hairline. */
+/**
+ * One block of the profile form or of a group of settings: a heading, a note and
+ * the fields, set apart by a hairline from the one above.
+ */
 export function ProfileSection({ title, description, children }: ProfileSectionProps) {
   const headingId = useId()
 
   return (
     <section
       aria-labelledby={headingId}
-      className="flex flex-col gap-4 border-t border-border pt-6"
+      className="flex flex-col gap-4 border-t border-border pt-6 first:border-t-0 first:pt-0"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-col gap-1">

@@ -5,7 +5,7 @@
       "download": "Stáhnout moje data",
       "downloading": "Připravujeme data…",
       "failed": "Data se nepodařilo stáhnout. Zkuste to prosím znovu.",
-      "title": "Vaše data"
+      "title": "Stažení dat"
     },
     "delete": {
       "blockedHint": "Akci předejte spoluorganizátorovi nebo ji zrušte, skupině přidejte dalšího správce nebo ji zrušte. Pak účet smažete.",
@@ -762,6 +762,7 @@
       "ALREADY_FRIENDS": "Už jste přátelé.",
       "ALREADY_REPLIED": "Na tuhle zprávu už máš odpověď.",
       "BAD_REQUEST": "Požadavek se nepodařilo zpracovat.",
+      "BIRTH_YEAR_LOCKED": "Rok narození už změnit nejde.",
       "BOARD_CLOSED": "Akce už skončila nebo je zrušená, reagovat a hlasovat už nejde.",
       "CANCELLATION_REASON_NOT_AVAILABLE": "Tento důvod zrušení už není v nabídce. Vyber jiný.",
       "CAPACITY_FROM_AFTER_CAPACITY_TO": "Nejmenší kapacita nesmí být větší než největší.",
@@ -787,7 +788,7 @@
       "EVENT_OVER": "Akce už skončila.",
       "EXTERNAL_GROUPS_ABOVE_OCCUPIED": "Skupiny mimo aplikaci mají víc lidí, než je obsazených míst.",
       "FORBIDDEN": "K tomu nemáš oprávnění.",
-      "GENDER_MISSING": "Nejdřív si v profilu vyplň pohlaví.",
+      "GENDER_MISSING": "Nejdřív si v Soukromí vyplň pohlaví.",
       "GENDER_NOT_SHOWN": "Nejdřív v profilu zveřejni své pohlaví.",
       "GROUP_LIMIT_REACHED": "Bez HobbyHub Premium můžeš vlastnit jen jednu skupinu.",
       "GROUP_NEEDS_APPROVAL": "Tahle skupina o nových členech rozhoduje. Požádej o členství.",
@@ -2878,6 +2879,10 @@
       "rejected": "Zamítnuto",
       "substitute": "Náhradník"
     },
+    "travelRadius": {
+      "label": "Dojezd",
+      "value": "{{km}} km"
+    },
     "viewToggle": {
       "label": "Zobrazení akcí",
       "list": "Seznam",
@@ -3086,9 +3091,6 @@
       "title": "Zásady ochrany osobních údajů"
     },
     "retry": "Zkusit znovu",
-    "settings": {
-      "title": "Právní dokumenty"
-    },
     "showCurrent": "Zobrazit platnou verzi",
     "terms": {
       "description": "Pravidla HobbyHubu: odpovědnost za setkání, věková hranice 18 let a pravidla chování.",
@@ -3196,6 +3198,42 @@
     "bellUnread_one": "Notifikace, {{count}} nepřečtená",
     "bellUnread_other": "Notifikace, {{count}} nepřečtených",
     "deletedTarget": "smazaná akce",
+    "emailSettings": {
+      "always": "Vždycky přijde: změna, zrušení nebo skrytí akce, rozhodnutí o vaší žádosti, přidělené místo, platby, vyřízené nahlášení, obnova hesla, ověření e-mailu a pozvánka do skupiny.",
+      "intro": "Vyberte, co vám má chodit na {{email}}. V aplikaci uvidíte upozornění vždycky všechna.",
+      "loadError": "Nastavení e-mailů se nepodařilo načíst.",
+      "retry": "Zkusit znovu",
+      "topics": {
+        "FREE_SPOTS": {
+          "hint": "Na akci, kterou hlídáte.",
+          "label": "Volné místo"
+        },
+        "FRIEND_REQUESTS": {
+          "hint": "Když si vás chce někdo přidat.",
+          "label": "Žádosti o přátelství"
+        },
+        "ORGANIZER_MESSAGES": {
+          "hint": "Když napíše účastníkům akce, na kterou jdete.",
+          "label": "Zprávy od organizátora"
+        },
+        "PROMOTIONS": {
+          "hint": "Placené pozvánky na akce podle vašich aktivit.",
+          "label": "Propagované akce"
+        },
+        "RATINGS": {
+          "hint": "Výzva ohodnotit organizátora nebo účastníky po akci.",
+          "label": "Hodnocení"
+        },
+        "REMINDERS": {
+          "hint": "Než začne akce, na kterou jdete nebo kterou pořádáte.",
+          "label": "Připomínky akcí"
+        },
+        "REQUESTS": {
+          "hint": "Na akcích, které pořádáte, a ve skupinách, které spravujete.",
+          "label": "Žádosti a odhlášení"
+        }
+      }
+    },
     "friendRequest": {
       "ACCEPTED": "Přijato",
       "REJECTED": "Zamítnuto"
@@ -3352,8 +3390,6 @@
       "addressPlaceholder": "Začněte psát ulici a město",
       "addressUnavailable": "Hledání adres teď není dostupné. Tento krok můžete přeskočit.",
       "description": "Ukážeme vám akce poblíž. Poloha je neveřejná.",
-      "radius": "Jak daleko pojedete?",
-      "radiusValue": "{{km}} km",
       "title": "Kde hrajete?"
     },
     "next": "Pokračovat",
@@ -3718,7 +3754,7 @@
     "gender": {
       "hint": "Jen tak můžete filtrovat podle pohlaví.",
       "label": "Ukázat moje pohlaví ostatním",
-      "missing": "Pohlaví nemáte vyplněné v profilu."
+      "missing": "Pohlaví nemáte vyplněné v Soukromí."
     },
     "hint": "Přejeďte doleva nebo doprava, nebo použijte tlačítka",
     "likeLabel": "Chci hrát spolu: {{name}}",
@@ -3777,6 +3813,10 @@
     "passLabel": "Přeskočit: {{name}}",
     "retry": "Zkusit znovu",
     "settingsError": "Nastavení se nepodařilo uložit. Zkuste to znovu.",
+    "settingsLink": {
+      "action": "Otevřít Najdi parťáka",
+      "description": "Jestli vás ostatní najdou a jestli uvidí vaše pohlaví, nastavíte přímo tam."
+    },
     "subtitle": "Lidé se společnými zájmy ve vašem okolí",
     "title": "Najdi parťáka",
     "unlimited": "Neomezeně s Premium"
@@ -4026,7 +4066,6 @@
       "succeeded": "Zaplaceno. Premium máte do {{date}}."
     },
     "payments": {
-      "back": "Zpět na Premium",
       "dateAndCard": "{{date}} · karta •••• {{last4}}",
       "empty": "Zatím jste nic nezaplatili. Každá platba se objeví tady.",
       "facts": {
@@ -4086,9 +4125,9 @@
     },
     "retry": "Zkusit znovu",
     "settings": {
-      "description": "Měsíční předplatné: stav, platby a zrušení.",
-      "manage": "Spravovat předplatné",
-      "title": "HobbyHub Premium"
+      "discover": "Co umí Premium",
+      "ended": "Premium vám skončilo {{date}}.",
+      "manage": "Spravovat předplatné"
     },
     "state": {
       "active": "Aktivní",
@@ -4275,6 +4314,8 @@
       "hasNone": "Zatím nemáte zadanou adresu.",
       "howTo": "Začněte psát ulici (a číslo domu, je-li), nabídneme místa z mapy. Vyberte svůj řádek, díky tomu známe i polohu na mapě.",
       "notice": "Lokalitu z uživatelů vidíte jen vy. Nezobrazí se přátelům, organizátorům ani členům skupin. Aplikace si neukládá historii polohy a polohu z GPS čte, jen když o to sami požádáte (například u řazení „nejblíž ke mně“), a neukládá ji.",
+      "radiusHint": "Podle dojezdu vybíráme akce na úvodní stránce a lidi v Najdi parťáka.",
+      "radiusNeedsAddress": "Dojezd nastavíte, až vyplníte adresu. Počítá se od ní.",
       "remove": {
         "button": "Odstranit lokalitu",
         "cancel": "Ponechat",
@@ -4286,8 +4327,8 @@
       "title": "Kde bydlím"
     },
     "private": {
-      "birthYearHint": "Stačí rok, přesné datum nechceme. Letos vám musí být alespoň 18.",
-      "description": "Pohlaví a rok narození jste zadali při registraci. Tady je můžete opravit.",
+      "birthYearHint": "Stačí rok, přesné datum nechceme. Letos vám musí být alespoň 18. Po uložení už rok nezměníte.",
+      "birthYearLocked": "Rok narození už změnit nejde.",
       "notice": "Nikdo další tyto údaje neuvidí.",
       "title": "Soukromé údaje"
     },
@@ -4317,8 +4358,8 @@
     "saveError": "Změny se nepodařilo uložit. Zkuste to prosím znovu.",
     "settings": {
       "action": "Otevřít nastavení",
-      "description": "Jazyk a vzhled aplikace.",
-      "title": "Nastavení aplikace"
+      "description": "Heslo, soukromí, e-maily, jazyk, vzhled a platby.",
+      "title": "Nastavení"
     },
     "title": "Můj profil",
     "upcoming": {
@@ -4341,7 +4382,7 @@
       "addBio": "Napsat pár slov",
       "birthYear": "Rok narození {{year}}",
       "edit": "Upravit profil",
-      "friendVisibilityHint": "Změnit to můžete v <edit>úpravě profilu</edit>.",
+      "friendVisibilityHint": "Změnit to můžete v <edit>Nastavení</edit>.",
       "friendsDontSeeHistory": "Přátelé nevidí vaši historii akcí",
       "friendsDontSeeUpcoming": "Přátelé nevidí vaše budoucí akce",
       "friendsSeeHistory": "Přátelé vidí vaši historii akcí",
@@ -4532,12 +4573,54 @@
   },
   "settings": {
     "back": "Zpět na profil",
-    "description": "Jak s vámi aplikace mluví a jak vypadá.",
+    "backToGroups": "Zpět na Nastavení",
+    "email": {
+      "description": "Chodí na něj i e-maily z aplikace.",
+      "title": "Přihlašovací e-mail",
+      "unverified": "Neověřený",
+      "verified": "Ověřený"
+    },
+    "groups": {
+      "account": {
+        "hint": "E-mail a heslo",
+        "title": "Účet a přihlášení"
+      },
+      "appearance": {
+        "hint": "Světlý nebo tmavý",
+        "title": "Vzhled"
+      },
+      "data": {
+        "hint": "Stažení dat a smazání účtu",
+        "title": "Vaše data"
+      },
+      "emails": {
+        "hint": "Které vám budou chodit",
+        "title": "E-maily"
+      },
+      "language": {
+        "hint": "Čeština nebo angličtina",
+        "title": "Jazyk"
+      },
+      "legal": {
+        "hint": "Podmínky, zásady a bezpečnost",
+        "title": "Právní dokumenty"
+      },
+      "payments": {
+        "hint": "Karta, historie a potvrzení",
+        "title": "Platby"
+      },
+      "privacy": {
+        "hint": "Bydliště, přátelé a zablokovaní",
+        "title": "Soukromí"
+      }
+    },
     "language": {
       "description": "Platí na všech zařízeních, kde jste přihlášeni.",
       "label": "Jazyk"
     },
+    "loadError": "Nastavení se nepodařilo načíst.",
     "loading": "Načítáme nastavení",
+    "nav": "Skupiny nastavení",
     "save": "Uložit",
     "saveFailed": "Nastavení se nepodařilo uložit. Zkuste to prosím znovu.",
     "saved": "Nastavení je uložené.",

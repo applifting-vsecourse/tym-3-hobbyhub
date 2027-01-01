@@ -5,20 +5,19 @@ import { z } from "zod"
 
 import { AppForm } from "@/components/form/AppForm"
 import { AddressSearch } from "@/components/hobbyhub/fields/AddressSearch"
+import { TravelRadiusField } from "@/components/hobbyhub/fields/TravelRadiusField"
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
-import { Slider } from "@/components/ui/slider"
 import { hasAddressSuggestions, type AddressSuggestion } from "@/lib/addressSuggestions"
+import {
+  TRAVEL_RADIUS_DEFAULT_KM,
+  TRAVEL_RADIUS_MAX_KM,
+  TRAVEL_RADIUS_MIN_KM,
+} from "@/lib/travelRadius"
 
 import type { Onboarding, SaveLocationInput } from "@/features/onboarding/api/onboardingSchemas"
 import { OnboardingStepLayout } from "@/features/onboarding/components/OnboardingStepLayout"
 import { SaveError } from "@/features/onboarding/components/SaveError"
 import { StepActions } from "@/features/onboarding/components/StepActions"
-import {
-  TRAVEL_RADIUS_DEFAULT_KM,
-  TRAVEL_RADIUS_MAX_KM,
-  TRAVEL_RADIUS_MIN_KM,
-  TRAVEL_RADIUS_STEP_KM,
-} from "@/features/onboarding/lib/onboardingLimits"
 
 const schema = z.object({
   // Picked from the suggestions; nothing picked means the step is skipped.
@@ -155,27 +154,10 @@ export function LocationStep({
           name="travelRadiusKm"
           render={({ field }) => (
             <FormItem>
-              <div className="flex items-baseline justify-between gap-3">
-                <FormLabel>{t("onboarding.location.radius")}</FormLabel>
-                <span className="typo-label-lg text-foreground">
-                  {t("onboarding.location.radiusValue", { km: field.value })}
-                </span>
-              </div>
-              <FormControl>
-                <Slider
-                  aria-label={t("onboarding.location.radius")}
-                  min={TRAVEL_RADIUS_MIN_KM}
-                  max={TRAVEL_RADIUS_MAX_KM}
-                  step={TRAVEL_RADIUS_STEP_KM}
-                  value={[field.value]}
-                  onValueChange={([value]) => field.onChange(value)}
-                />
-              </FormControl>
-              <div className="flex justify-between typo-small text-muted-foreground">
-                <span>{t("onboarding.location.radiusValue", { km: TRAVEL_RADIUS_MIN_KM })}</span>
-                <span>{t("onboarding.location.radiusValue", { km: TRAVEL_RADIUS_MAX_KM })}</span>
-              </div>
-              <FormMessage />
+              <TravelRadiusField
+                value={field.value}
+                onChange={field.onChange}
+              />
             </FormItem>
           )}
         />

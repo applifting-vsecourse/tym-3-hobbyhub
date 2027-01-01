@@ -84,16 +84,13 @@ describe("LocationStep", () => {
   it("starts the range at 25 km", async () => {
     await renderStep()
 
-    expect(screen.getByRole("slider", { name: "Jak daleko pojedete?" })).toHaveAttribute(
-      "aria-valuenow",
-      "25",
-    )
+    expect(screen.getByRole("slider", { name: "Dojezd" })).toHaveAttribute("aria-valuenow", "25")
   })
 
   it("keeps the range between 5 and 100 km", async () => {
     await renderStep()
 
-    const slider = screen.getByRole("slider", { name: "Jak daleko pojedete?" })
+    const slider = screen.getByRole("slider", { name: "Dojezd" })
     expect(slider).toHaveAttribute("aria-valuemin", "5")
     expect(slider).toHaveAttribute("aria-valuemax", "100")
   })
@@ -114,7 +111,7 @@ describe("LocationStep", () => {
     const onSubmit = vi.fn()
     await renderStep(onSubmit, {}, onSkip)
 
-    screen.getByRole("slider", { name: "Jak daleko pojedete?" }).focus()
+    screen.getByRole("slider", { name: "Dojezd" }).focus()
     await userEvent.keyboard("{ArrowRight}")
     await userEvent.click(screen.getByRole("button", { name: "Pokračovat" }))
 
@@ -151,7 +148,7 @@ describe("LocationStep", () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined)
     await renderStep(onSubmit, { address: savedAddress, travelRadiusKm: 25 })
 
-    screen.getByRole("slider", { name: "Jak daleko pojedete?" }).focus()
+    screen.getByRole("slider", { name: "Dojezd" }).focus()
     await userEvent.keyboard("{ArrowRight}")
     await userEvent.click(screen.getByRole("button", { name: "Pokračovat" }))
 

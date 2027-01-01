@@ -22,6 +22,8 @@ export const homeAddressSchema = z.object({
 
 export type HomeAddress = z.infer<typeof homeAddressSchema>
 
+export type UpdateLocationInput = HomeAddress & { travelRadiusKm: number }
+
 export type ActivityOption = z.infer<typeof activitySchema>
 
 export type SaveInterestsInput = {
@@ -48,6 +50,8 @@ export const profileSchema = z.object({
   birthYear: z.number().int().nullable(),
   interests: z.array(interestSchema),
   address: homeAddressSchema.nullable(),
+  /** How far from the address I travel, in km; null without an address. */
+  travelRadiusKm: z.number().nullable(),
   /** Friends see the past events. Only I see this switch. */
   friendsSeeEventHistory: z.boolean(),
   /** Friends see the upcoming events and my name in an event's detail. */

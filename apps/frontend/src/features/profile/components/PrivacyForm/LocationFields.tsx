@@ -1,16 +1,21 @@
 import { Lock } from "lucide-react"
-import { useFormContext } from "react-hook-form"
+import { useFormContext, useWatch } from "react-hook-form"
 import { useTranslation } from "react-i18next"
 
 import { AddressSearch } from "@/components/hobbyhub/fields/AddressSearch"
+import { TravelRadiusField } from "@/components/hobbyhub/fields/TravelRadiusField"
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { hasAddressSuggestions, type AddressSuggestion } from "@/lib/addressSuggestions"
 
+import { RemoveLocation } from "@/features/profile/components/PrivacyForm/RemoveLocation"
 import { ProfileSection } from "@/features/profile/components/ProfileSection"
-import { RemoveLocation } from "@/features/profile/components/RemoveLocation"
-import type { EditProfileValues } from "@/features/profile/lib/editProfile"
+import type { PrivacyValues } from "@/features/profile/lib/privacySettings"
 
-/** Kde bydlím — the private home address, the same one the onboarding asks for. */
+/**
+ * Kde bydlím — the private home address and how far from it the person travels,
+ * the same two the onboarding asks for. The distance is counted from the
+ * address, so it shows only with one.
+ */
 export function LocationFields({
   hasSavedAddress,
   onRemoved,
@@ -19,7 +24,8 @@ export function LocationFields({
   onRemoved: () => void
 }) {
   const { t } = useTranslation()
-  const form = useFormContext<EditProfileValues>()
+  const form = useFormContext<PrivacyValues>()
+  const address = useWatch({ control: form.control, name: "address" })
 
   return (
     <ProfileSection
@@ -53,6 +59,27 @@ export function LocationFields({
           </FormItem>
         )}
       />
+      {address ? (
+        <div className="flex flex-col gap-2">
+          <FormField
+            control={form.control}
+            name="travelRadiusKm"
+            render={({ field }) => (
+              <FormItem>
+                <TravelRadiusField
+                  value={field.value}
+                  onChange={field.onChange}
+                />
+              </FormItem>
+            )}
+          />
+          <p className="typo-small text-muted-foreground">{t("profile.location.radiusHint")}</p>
+        </div>
+      ) : (
+        <p className="typo-small text-muted-foreground">
+          {t("profile.location.radiusNeedsAddress")}
+        </p>
+      )}
       <p className="flex items-start gap-2 typo-small text-muted-foreground">
         <Lock
           aria-hidden="true"

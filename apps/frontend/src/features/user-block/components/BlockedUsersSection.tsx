@@ -21,8 +21,10 @@ export function BlockedUsersSection() {
 
   return (
     <section
+      // Where "Správa zablokovaných uživatelů" leads from an event and a group.
+      id="blocked"
       aria-labelledby={headingId}
-      className="flex flex-col gap-4 border-t border-border pt-8"
+      className="flex scroll-mt-16 flex-col gap-4 border-t border-border pt-8"
     >
       <div className="flex flex-col gap-1">
         <h2
