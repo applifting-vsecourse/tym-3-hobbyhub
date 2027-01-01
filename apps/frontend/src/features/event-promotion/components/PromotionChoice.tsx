@@ -14,7 +14,9 @@ import {
 } from "@/features/event-promotion/lib/promotionOption"
 
 type PromotionChoiceProps = {
-  state: EventPromotionState
+  /** Null without premium; the sheet leads to it, once for both choices. */
+  state: EventPromotionState | null
+  isPromoted: boolean
   /** The activity as the page names it: those who like it are invited. */
   activityLabel: string
   /** Goes on to the confirmation; nothing is used before it. */
@@ -22,10 +24,34 @@ type PromotionChoiceProps = {
 }
 
 /** "Propagovat akci" in the sheet the organizer chooses from (ADR-0034, ADR-0043). */
-export function PromotionChoice({ state, activityLabel, onChoose }: PromotionChoiceProps) {
+export function PromotionChoice({
+  state,
+  isPromoted,
+  activityLabel,
+  onChoose,
+}: PromotionChoiceProps) {
   const { t, i18n } = useTranslation()
+
+  if (!state) {
+    // Whom it reached is for premium only.
+    return isPromoted ? (
+      <PremiumChoice
+        icon={Megaphone}
+        title={t("eventBoost.promotion.done")}
+        text={t("eventPromotion.violations.ALREADY_PROMOTED")}
+        isDone
+      />
+    ) : (
+      <PremiumChoice
+        icon={Megaphone}
+        title={t("eventPromotion.open")}
+        text={t("eventPromotion.noPremium")}
+      />
+    )
+  }
+
   const { recipients } = state
-  const option = promotionOptionOf(state)
+  const option = promotionOptionOf(state, isPromoted)
   const allowance = {
     remaining: state.remaining,
     limit: state.limit,

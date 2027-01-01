@@ -23,6 +23,7 @@ import { InterestAction } from "@/features/event-interest/components/InterestAct
 import { useToggleEventInterest } from "@/features/event-interest/hooks/useToggleEventInterest"
 import { EventCareBand } from "@/features/event-promotion/components/EventCareBand"
 import { PromotionCheckoutOutcome } from "@/features/event-promotion/components/PromotionCheckoutOutcome"
+import { useIsCareBandEmpty } from "@/features/event-promotion/hooks/useIsCareBandEmpty"
 import { useCountEventView } from "@/features/event-statistics/hooks/useCountEventView"
 import { ToppingCheckoutOutcome } from "@/features/event-topping/components/ToppingCheckoutOutcome"
 import { eventDetailQueryOptions } from "@/features/event/api/eventDetailQueryOptions"
@@ -141,6 +142,11 @@ function EventDetailPage() {
   const subscription = useSubscription({ isEnabled: isMainOrganizer })
   const premium = eventPremiumRights(event, rights, subscription, now)
   const { hasPremium, canOfferBoost } = premium
+  const isCareBandEmpty = useIsCareBandEmpty({
+    event,
+    userId: user?.id ?? null,
+    isBandShown: premium.isCareBandShown,
+  })
   const arrival = useEventDetailReturn({ canOfferBoost })
   const gearOffer = useGearOffer(event?.activity.icon)
   const inviteAction =
@@ -329,7 +335,7 @@ function EventDetailPage() {
                 />
               ) : undefined
             }
-            isPromotedBadgeShown={!premium.isCareBandShown}
+            isPromotedBadgeShown={!premium.isCareBandShown || isCareBandEmpty}
             careBand={
               // The main organizer sees what premium did for the event.
               premium.isCareBandShown && user ? (

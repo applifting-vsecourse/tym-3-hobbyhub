@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
+import { Link } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 
+import { ROUTES } from "@/app/routes"
 import { Loader } from "@/components/hobbyhub/Loader"
 import { PremiumButton } from "@/components/hobbyhub/premium/PremiumButton"
 import { ResponsiveSheet } from "@/components/hobbyhub/ResponsiveSheet"
@@ -22,7 +24,7 @@ import { ChoiceLoadError } from "./BoostEventAction/ChoiceLoadError"
 export type BoostStep = "choice" | "promotion" | "topping"
 
 type BoostEventActionProps = {
-  event: Pick<EventDetail, "id" | "title" | "startAt" | "isTopped">
+  event: Pick<EventDetail, "id" | "title" | "startAt" | "isPromoted" | "isTopped">
   /** The signed-in main organizer with premium; the page shows it to nobody else. */
   userId: string
   activityLabel: string
@@ -64,12 +66,17 @@ export function BoostEventAction({
     ...myToppingsQueryOptions(userId),
     enabled: isChoosing || isToppingOffered,
   })
+  const promotionOption =
+    promotion.data === undefined ? null : promotionOptionOf(promotion.data, event.isPromoted)
   const toppingOption = toppings.data
     ? toppingOptionOf(toppings.data.allowance, event.isTopped)
     : null
-  const isLoading = promotion.isPending || toppings.isPending
-  const hasChoice =
-    isUsable(toppingOption) || isUsable(promotion.data ? promotionOptionOf(promotion.data) : null)
+  // One loader until both answered for the first time. After that each choice
+  // stands on its own: trying one again must not hide the other, usable one.
+  const isLoading = !promotion.isFetched || !toppings.isFetched
+  const hasChoice = isUsable(toppingOption) || isUsable(promotionOption)
+  // Premium ended with the event open. One used for it already needs none.
+  const isWithoutPremium = promotionOption === "noPremium" || toppingOption === "noPremium"
 
   // Once the allowance is known, unless there is nothing to offer; then the
   // page drops the offer from the address.
@@ -114,15 +121,17 @@ export function BoostEventAction({
           </div>
         ) : (
           <div className="flex flex-col gap-6 pb-1">
-            {promotion.data ? (
+            {promotion.data !== undefined ? (
               <PromotionChoice
                 state={promotion.data}
+                isPromoted={event.isPromoted}
                 activityLabel={activityLabel}
                 onChoose={() => setStep("promotion")}
               />
             ) : (
               <ChoiceLoadError
                 message={t("eventPromotion.loadError")}
+                isRetrying={promotion.isFetching}
                 onRetry={() => void promotion.refetch()}
               />
             )}
@@ -135,9 +144,19 @@ export function BoostEventAction({
             ) : (
               <ChoiceLoadError
                 message={t("eventTopping.loadError")}
+                isRetrying={toppings.isFetching}
                 onRetry={() => void toppings.refetch()}
               />
             )}
+            {isWithoutPremium ? (
+              <PremiumButton
+                asChild
+                hasHint={false}
+                className="w-full"
+              >
+                <Link to={ROUTES.premium}>{t("eventBoost.toPremium")}</Link>
+              </PremiumButton>
+            ) : null}
           </div>
         )}
       </ResponsiveSheet>

@@ -3,6 +3,7 @@ import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
+import { apiErrorBody } from "@/test/apiError"
 import { renderWithRouter } from "@/test/renderWithRouter"
 
 import { BoostEventAction } from "./BoostEventAction"
@@ -55,10 +56,27 @@ const server = ({
   return sent
 }
 
+/** Premium that ended with the event open: one refuses, the other has no allowance. */
+const serverWithoutPremium = () =>
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((request: Request) =>
+      Promise.resolve(
+        new URL(request.url).pathname.endsWith("/promotion")
+          ? json(403, apiErrorBody(["PREMIUM_REQUIRED"], { status: 403 }))
+          : json(200, { ...toppings(0), allowance: null }),
+      ),
+    ),
+  )
+
 const renderAction = ({
+  isPromoted = false,
   isTopped = false,
   ...props
-}: Partial<Parameters<typeof BoostEventAction>[0]> & { isTopped?: boolean } = {}) =>
+}: Partial<Parameters<typeof BoostEventAction>[0]> & {
+  isPromoted?: boolean
+  isTopped?: boolean
+} = {}) =>
   renderWithRouter(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
@@ -68,6 +86,7 @@ const renderAction = ({
           id: "e1",
           title: "Čtvrteční florbal",
           startAt: new Date(2030, 0, 20, 18, 0),
+          isPromoted,
           isTopped,
         }}
         userId="u1"
@@ -226,6 +245,82 @@ describe("BoostEventAction", () => {
     expect(
       within(await choice("Topovat akci")).getByRole("button", { name: "Topovat" }),
     ).toBeInTheDocument()
+  })
+
+  it("keeps the one that loaded usable while the other is tried again", async () => {
+    let answer: (response: Response) => void = () => undefined
+    const attempts = { promotion: 0 }
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((request: Request) => {
+        if (!new URL(request.url).pathname.endsWith("/promotion")) {
+          return Promise.resolve(json(200, toppings(2)))
+        }
+        attempts.promotion += 1
+        if (attempts.promotion === 1) return Promise.resolve(json(500, {}))
+        return new Promise<Response>((resolve) => {
+          answer = resolve
+        })
+      }),
+    )
+    await renderAction()
+    const sheet = await openChoice()
+
+    const retry = await within(sheet).findByRole("button", { name: "Zkusit znovu" })
+    await userEvent.click(retry)
+
+    await waitFor(() => expect(attempts.promotion).toBe(2))
+    expect(retry).toBeDisabled()
+    expect(
+      within(await choice("Topovat akci")).getByRole("button", { name: "Topovat" }),
+    ).toBeEnabled()
+
+    answer(json(200, aPromotion()))
+
+    expect(
+      await within(await choice("Propagovat akci")).findByRole("button", { name: "Propagovat" }),
+    ).toBeEnabled()
+  })
+
+  it("offers premium for nothing once both were used and it ended", async () => {
+    serverWithoutPremium()
+    await renderAction({ isPromoted: true, isTopped: true })
+    const sheet = await openChoice()
+
+    expect(await choice("Propagováno")).toHaveTextContent(
+      "Akce už byla propagovaná, podruhé to nejde.",
+    )
+    expect(await choice("Topováno")).toHaveTextContent("Podruhé to u této akce nejde.")
+    expect(within(sheet).queryByRole("link")).not.toBeInTheDocument()
+    expect(sheet).not.toHaveTextContent("součástí HobbyHub Premium")
+  })
+
+  it("leads to premium for the topping alone once the promotion was used", async () => {
+    serverWithoutPremium()
+    await renderAction({ isPromoted: true })
+    const sheet = await openChoice()
+
+    expect(await choice("Propagováno")).toBeInTheDocument()
+    expect(await choice("Topovat akci")).toHaveTextContent("Topování je součástí HobbyHub Premium")
+    expect(within(sheet).getByRole("link", { name: "Zobrazit Premium" })).toBeInTheDocument()
+  })
+
+  it("says both belong to premium once it ended, with one way to it", async () => {
+    serverWithoutPremium()
+    await renderAction()
+    const sheet = await openChoice()
+
+    expect(await choice("Propagovat akci")).toHaveTextContent(
+      "Propagace je součástí HobbyHub Premium",
+    )
+    expect(await choice("Topovat akci")).toHaveTextContent("Topování je součástí HobbyHub Premium")
+    expect(within(sheet).getByRole("link", { name: "Zobrazit Premium" })).toHaveAttribute(
+      "href",
+      "/premium",
+    )
+    // Trying again would not help.
+    expect(within(sheet).queryByRole("button", { name: "Zkusit znovu" })).not.toBeInTheDocument()
+    expect(sheet).not.toHaveTextContent("Vyberte, jak akce získá víc hráčů")
   })
 
   it.each([

@@ -1,11 +1,14 @@
 import { useEffect, type RefObject } from "react"
 import { useQuery } from "@tanstack/react-query"
+import { Link } from "@tanstack/react-router"
 import type { TFunction } from "i18next"
 import { Loader2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 
+import { ROUTES } from "@/app/routes"
 import { Loader } from "@/components/hobbyhub/Loader"
+import { PremiumButton } from "@/components/hobbyhub/premium/PremiumButton"
 import { ResponsiveSheet } from "@/components/hobbyhub/ResponsiveSheet"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -14,6 +17,7 @@ import { formatMoney } from "@/lib/formatMoney"
 import { eventPromotionQueryOptions } from "@/features/event-promotion/api/eventPromotionRequests"
 import type { EventPromotionState } from "@/features/event-promotion/api/eventPromotionSchemas"
 import { PaidSummary } from "@/features/event-promotion/components/PromotionSheet/PaidSummary"
+import { PromotionLoadError } from "@/features/event-promotion/components/PromotionSheet/PromotionLoadError"
 import { PromotionState } from "@/features/event-promotion/components/PromotionSheet/PromotionState"
 import { usePromoteEvent } from "@/features/event-promotion/hooks/usePromoteEvent"
 import { useStartPromotionCheckout } from "@/features/event-promotion/hooks/useStartPromotionCheckout"
@@ -23,7 +27,7 @@ import { promotionOptionOf } from "@/features/event-promotion/lib/promotionOptio
 const LATE_EMAIL_MS = 24 * 60 * 60 * 1000
 
 type PromotionSheetProps = {
-  event: { id: string; title: string; startAt: Date }
+  event: { id: string; title: string; startAt: Date; isPromoted: boolean }
   userId: string
   isOpen: boolean
   onOpenChange: (isNextOpen: boolean) => void
@@ -62,7 +66,8 @@ export function PromotionSheet({
   const promote = usePromoteEvent(event.id, userId)
   const checkout = useStartPromotionCheckout(event.id)
   const state = stateQuery.data
-  const option = state && promotionOptionOf(state)
+  const option = state === undefined ? undefined : promotionOptionOf(state, event.isPromoted)
+  const isWithoutPremium = state === null
   const isSummary = option === "paid"
   // Stays busy while the browser leaves for the gateway.
   const isLeaving = checkout.isPending || checkout.isSuccess
@@ -122,6 +127,14 @@ export function PromotionSheet({
               {isLeaving ? <Loader2 className="size-4 animate-spin" /> : null}
               {t("eventPromotion.paid.summary.submit", { price })}
             </Button>
+          ) : option === "noPremium" ? (
+            <PremiumButton
+              asChild
+              hasHint={false}
+              className="w-full"
+            >
+              <Link to={ROUTES.premium}>{t("eventBoost.toPremium")}</Link>
+            </PremiumButton>
           ) : null}
           <Button
             type="button"
@@ -136,12 +149,13 @@ export function PromotionSheet({
       }
     >
       <div className="flex flex-col gap-4">
-        {promote.isError ? (
+        {/* Without premium another try would not help; the reason below says so. */}
+        {promote.isError && !isWithoutPremium ? (
           <Alert variant="destructive">
             <AlertDescription>{t("eventPromotion.failed")}</AlertDescription>
           </Alert>
         ) : null}
-        {checkout.isError ? (
+        {checkout.isError && !isWithoutPremium ? (
           <Alert variant="destructive">
             <AlertDescription>{t("eventPromotion.paid.failed")}</AlertDescription>
           </Alert>
@@ -158,21 +172,16 @@ export function PromotionSheet({
               isSoon={event.startAt.getTime() - now.getTime() < LATE_EMAIL_MS}
             />
           )
+        ) : isWithoutPremium ? (
+          <p className="typo-body text-foreground">
+            {t(
+              option === "done"
+                ? "eventPromotion.violations.ALREADY_PROMOTED"
+                : "eventPromotion.noPremium",
+            )}
+          </p>
         ) : stateQuery.isError ? (
-          <Alert variant="destructive">
-            <AlertDescription className="flex items-center justify-between gap-3">
-              {t("eventPromotion.loadError")}
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="max-md:h-11"
-                onClick={() => void stateQuery.refetch()}
-              >
-                {t("eventPromotion.retry")}
-              </Button>
-            </AlertDescription>
-          </Alert>
+          <PromotionLoadError onRetry={() => void stateQuery.refetch()} />
         ) : (
           <div className="flex justify-center py-4">
             <Loader

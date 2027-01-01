@@ -1,7 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { render, screen, waitFor } from "@testing-library/react"
+import { screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
+
+import { apiRefusal } from "@/test/apiError"
+import { renderWithRouter } from "@/test/renderWithRouter"
 
 import { eventPromotionStateSchema } from "@/features/event-promotion/api/eventPromotionSchemas"
 import { PromotionSheet } from "@/features/event-promotion/components/PromotionSheet"
@@ -35,13 +38,21 @@ const aState = (overrides: object = {}) => ({
   ...overrides,
 })
 const answers = (state: object) => ({ json: () => Promise.resolve(state) })
+const refusesWithoutPremium = () => ({
+  json: () => Promise.reject(apiRefusal(["PREMIUM_REQUIRED"], { status: 403 })),
+})
 
 const open = async (
-  state: object,
-  { startAt = new Date("2030-01-20T18:00:00Z"), onPromoted = vi.fn(), onBack = vi.fn() } = {},
+  state: object | null,
+  {
+    startAt = new Date("2030-01-20T18:00:00Z"),
+    isPromoted = false,
+    onPromoted = vi.fn(),
+    onBack = vi.fn(),
+  } = {},
 ) => {
-  get.mockReturnValue(answers(state))
-  render(
+  get.mockReturnValue(state ? answers(state) : refusesWithoutPremium())
+  await renderWithRouter(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
     >
@@ -49,7 +60,7 @@ const open = async (
         isOpen
         onOpenChange={vi.fn()}
         onBack={onBack}
-        event={{ id: "e1", title: "Nohejbal na Ladronce", startAt }}
+        event={{ id: "e1", title: "Nohejbal na Ladronce", startAt, isPromoted }}
         userId="u1"
         onPromoted={onPromoted}
         now={NOW}
@@ -148,6 +159,41 @@ describe("PromotionSheet", () => {
     await waitFor(() => expect(screen.getByText(/Akce je plná/)).toBeInTheDocument())
   })
 
+  it("leads to Premium when it ended meanwhile, offering no other try", async () => {
+    await open(null)
+
+    expect(await screen.findByText(/Propagace je součástí HobbyHub Premium/)).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Zobrazit Premium" })).toHaveAttribute(
+      "href",
+      "/premium",
+    )
+    expect(submit()).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Zkusit znovu" })).not.toBeInTheDocument()
+  })
+
+  it("says without Premium that the event was promoted, selling nothing", async () => {
+    await open(null, { isPromoted: true })
+
+    expect(
+      await screen.findByText("Akce už byla propagovaná, podruhé to nejde."),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: "Zobrazit Premium" })).not.toBeInTheDocument()
+    expect(submit()).not.toBeInTheDocument()
+  })
+
+  it("does not ask to try again when Premium ends before the confirmation", async () => {
+    await open(aState())
+    await screen.findByText("lidí pozveme na vaši akci")
+    post.mockReturnValue(refusesWithoutPremium())
+    get.mockReturnValue(refusesWithoutPremium())
+
+    await userEvent.click(submit()!)
+
+    expect(await screen.findByRole("link", { name: "Zobrazit Premium" })).toBeInTheDocument()
+    expect(post).toHaveBeenCalledTimes(1)
+    expect(screen.queryByText(/nepodařilo propagovat/)).not.toBeInTheDocument()
+  })
+
   it("offers another try when the state does not load", async () => {
     get.mockReset()
     await open({ nonsense: true })
@@ -218,6 +264,19 @@ describe("PromotionSheet over the monthly limit", () => {
     expect(
       await screen.findByText("Platbu se nepodařilo zahájit. Zkuste to prosím znovu."),
     ).toBeInTheDocument()
+    expect(goTo).not.toHaveBeenCalled()
+  })
+
+  it("leads to Premium when it ends before the payment", async () => {
+    await open(spent())
+    const button = await pay()
+    post.mockReturnValue(refusesWithoutPremium())
+    get.mockReturnValue(refusesWithoutPremium())
+
+    await userEvent.click(button)
+
+    expect(await screen.findByRole("link", { name: "Zobrazit Premium" })).toBeInTheDocument()
+    expect(screen.queryByText(/Platbu se nepodařilo zahájit/)).not.toBeInTheDocument()
     expect(goTo).not.toHaveBeenCalled()
   })
 
