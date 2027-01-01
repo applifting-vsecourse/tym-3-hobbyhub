@@ -192,6 +192,15 @@ export default [
     },
   },
   {
+    // Most of the event detail is the composition of its page, which splitting
+    // would only scatter; reading the URL and the return from payment already live
+    // in a hook. A higher limit instead of "off", so the route can't grow unnoticed.
+    files: ["src/routes/events/$eventId.tsx"],
+    rules: {
+      "max-lines-per-function": ["warn", { max: 400, skipBlankLines: true, skipComments: true }],
+    },
+  },
+  {
     // One component per file, named after it (CLAUDE.md). A test keeps its
     // small harness components next to the test that drives them.
     files: ["src/**/*.tsx"],
