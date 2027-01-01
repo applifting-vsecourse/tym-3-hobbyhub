@@ -23,8 +23,7 @@ export function AddressFields() {
   const addressVisibility = useWatch({ control: form.control, name: "addressVisibility" })
 
   return (
-    <fieldset className="space-y-4">
-      <legend className="mb-3 typo-label-lg text-foreground">{t("events.form.address")}</legend>
+    <>
       <AddressPicker />
       <TextField
         name="street"
@@ -32,7 +31,7 @@ export function AddressFields() {
         placeholder={t("events.placeholders.street")}
         autoComplete="street-address"
       />
-      <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-3">
+      <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-3 md:items-start">
         <TextField
           name="city"
           label={t("events.fields.city")}
@@ -46,16 +45,18 @@ export function AddressFields() {
           autoComplete="postal-code"
         />
       </div>
-      <TextField
-        name="country"
-        label={t("events.fields.country")}
-        autoComplete="country-name"
-      />
-      <TextField
-        name="placeName"
-        label={t("events.fields.placeName")}
-        placeholder={t("events.placeholders.placeName")}
-      />
+      <div className="grid gap-4 md:grid-cols-2 md:items-start md:gap-3">
+        <TextField
+          name="country"
+          label={t("events.fields.country")}
+          autoComplete="country-name"
+        />
+        <TextField
+          name="placeName"
+          label={t("events.fields.placeName")}
+          placeholder={t("events.placeholders.placeName")}
+        />
+      </div>
       {/* How to get in, for the approved only, whatever the address visibility. */}
       <FormField
         control={form.control}
@@ -83,6 +84,6 @@ export function AddressFields() {
         optionLabel={(option) => t(`events.addressVisibility.${option}`)}
         description={t(`events.addressVisibilityHint.${addressVisibility}`)}
       />
-    </fieldset>
+    </>
   )
 }

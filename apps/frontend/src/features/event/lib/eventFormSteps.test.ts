@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { firstBrokenStep, STEP_FIELDS, STEPS } from "@/features/event/lib/eventFormSteps"
+import { brokenSteps, STEP_FIELDS, STEPS, stepsOf } from "@/features/event/lib/eventFormSteps"
 
 describe("STEP_FIELDS", () => {
   it("puts every field on one step only", () => {
@@ -9,14 +9,20 @@ describe("STEP_FIELDS", () => {
   })
 })
 
-describe("firstBrokenStep", () => {
-  it("finds the earliest step with an error", () => {
-    expect(firstBrokenStep({ contact: {}, startTime: {} })).toBe(0)
-    expect(firstBrokenStep({ contact: {}, maxParticipants: {} })).toBe(1)
-    expect(firstBrokenStep({ contact: {} })).toBe(2)
+describe("stepsOf", () => {
+  it("leaves the place out for an online event", () => {
+    expect(stepsOf(false)).toEqual(["name", "when", "place", "who", "details"])
+    expect(stepsOf(true)).toEqual(["name", "when", "who", "details"])
   })
+})
 
-  it("says -1 without errors", () => {
-    expect(firstBrokenStep({})).toBe(-1)
+describe("brokenSteps", () => {
+  it("finds the steps with an error, the earliest first", () => {
+    expect(brokenSteps({ contact: {}, city: {}, startTime: {} })).toEqual([
+      "when",
+      "place",
+      "details",
+    ])
+    expect(brokenSteps({})).toEqual([])
   })
 })

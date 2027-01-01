@@ -24,11 +24,13 @@ export function CounterField({ name, label, min, max, description }: CounterFiel
       render={({ field }) => (
         <FormItem>
           <Counter
+            ref={field.ref}
             label={label}
             value={field.value}
             onValueChange={field.onChange}
             min={min}
             max={max ?? EVENT_LIMITS.participantsLimit}
+            isRow
           />
           {description ? <FormDescription>{description}</FormDescription> : null}
           <FormMessage />

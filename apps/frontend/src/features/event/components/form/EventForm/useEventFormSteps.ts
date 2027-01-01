@@ -2,42 +2,50 @@ import { useState } from "react"
 import type { FieldErrors, UseFormReturn } from "react-hook-form"
 
 import type { EventFormValues } from "@/features/event/lib/eventFormSchema"
-import { firstBrokenStep, STEP_FIELDS, STEPS, type Step } from "@/features/event/lib/eventFormSteps"
+import { brokenSteps, STEP_FIELDS, stepsOf, type Step } from "@/features/event/lib/eventFormSteps"
 
 /**
- * The step of the phone wizard shown. On a computer all steps are on one page
- * and this only keeps the index at rest.
+ * The step of the form shown. Kept above the layouts, so a window that changes
+ * its width stays on the same one.
  */
 export function useEventFormSteps({
   form,
   isDesktop,
-  initialStep = "what",
+  isOnline,
+  initialStep = "name",
 }: {
   readonly form: UseFormReturn<EventFormValues>
   readonly isDesktop: boolean
-  /** Back from paying, on the step the organizer left from. */
+  readonly isOnline: boolean
+  /** Where the form opens, when not at its start. */
   readonly initialStep?: Step
 }) {
-  const [stepIndex, setStepIndex] = useState(() => (isDesktop ? 0 : STEPS.indexOf(initialStep)))
-  const step = STEPS[stepIndex] ?? "what"
-  const isLastStep = stepIndex === STEPS.length - 1
+  const [step, setStep] = useState(initialStep)
+  const allSteps = stepsOf(isOnline)
+  const stepIndex = allSteps.indexOf(step)
+  const isLastStep = stepIndex === allSteps.length - 1
 
-  const goToStep = (index: number) => {
-    setStepIndex(index)
+  const goToStep = (next: Step | undefined) => {
+    if (!next) return
+    setStep(next)
     window.scrollTo({ top: 0 })
   }
 
+  const goBack = () => goToStep(allSteps[stepIndex - 1])
+
   const goNext = async () => {
-    if (await form.trigger(STEP_FIELDS[step])) goToStep(stepIndex + 1)
+    // On a computer the button sits under a long step, its first error far above.
+    if (await form.trigger(STEP_FIELDS[step], { shouldFocus: isDesktop })) {
+      goToStep(allSteps[stepIndex + 1])
+    }
   }
 
   // A rule broken on an earlier step (the start slipped into the past while
   // typing) must be shown, not hidden behind the last step.
   const showFirstBrokenStep = (errors: FieldErrors<EventFormValues>) => {
-    if (isDesktop) return
-    const broken = firstBrokenStep(errors)
-    if (broken >= 0 && broken !== stepIndex) goToStep(broken)
+    const [broken] = brokenSteps(errors)
+    if (broken !== step) goToStep(broken)
   }
 
-  return { stepIndex, step, isLastStep, goToStep, goNext, showFirstBrokenStep }
+  return { allSteps, stepIndex, step, isLastStep, goToStep, goBack, goNext, showFirstBrokenStep }
 }

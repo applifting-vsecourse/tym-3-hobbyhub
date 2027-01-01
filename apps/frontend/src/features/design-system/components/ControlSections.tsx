@@ -3,7 +3,6 @@ import { ChevronDown, Plus } from "lucide-react"
 import { toast } from "sonner"
 
 import { PrivateMark } from "@/components/hobbyhub/cards/PrivateMark"
-import { Counter } from "@/components/hobbyhub/fields/Counter"
 import { PageTab } from "@/components/hobbyhub/navigation/PageTab"
 import { PageTabs } from "@/components/hobbyhub/navigation/PageTabs"
 import { ScrollToTopButton } from "@/components/hobbyhub/navigation/ScrollToTopButton"
@@ -42,6 +41,7 @@ import { Textarea } from "@/components/ui/textarea"
 
 import { ActivityComboboxExample } from "@/features/design-system/components/ControlSections/ActivityComboboxExample"
 import { ActivityFilterExample } from "@/features/design-system/components/ControlSections/ActivityFilterExample"
+import { CounterExample } from "@/features/design-system/components/ControlSections/CounterExample"
 import { ExternalGroupsExample } from "@/features/design-system/components/ControlSections/ExternalGroupsExample"
 import { FilterExample } from "@/features/design-system/components/ControlSections/FilterExample"
 import { PhotoPickerExample } from "@/features/design-system/components/ControlSections/PhotoPickerExample"
@@ -65,7 +65,6 @@ const BUTTON_TYPES = [
 
 export function ControlSections() {
   const [view, setView] = useState<EventsView>("map")
-  const [minimum, setMinimum] = useState(8)
 
   return (
     <>
@@ -329,13 +328,7 @@ export function ControlSections() {
           <PhotoPickerExample />
           <ProfilePicturePickerExample />
           <ExternalGroupsExample />
-          <Counter
-            label="Minimum"
-            value={minimum}
-            onValueChange={setMinimum}
-            min={2}
-            max={30}
-          />
+          <CounterExample />
           <div className="flex min-h-11 items-center justify-between gap-3">
             <Label htmlFor="ds-remember">Zůstat přihlášen</Label>
             <Switch

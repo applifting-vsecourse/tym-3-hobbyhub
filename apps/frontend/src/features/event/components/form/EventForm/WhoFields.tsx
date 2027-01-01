@@ -26,28 +26,34 @@ export function WhoFields({ editedVisibility, canBePrivate, privateEventOffer }:
 
   return (
     <>
-      <CounterField
-        name="minParticipants"
-        label={t("events.fields.minParticipants")}
-        min={1}
-      />
-      <CounterField
-        name="maxParticipants"
-        label={t("events.fields.maxParticipants")}
-        min={1}
-      />
-      <CounterField
-        name="externalOccupiedSpots"
-        label={t("events.fields.externalOccupiedSpots")}
-        min={0}
-        // Lowering the maximum afterwards is caught by validation instead.
-        max={Math.max(maxParticipants, 0)}
-        description={t("events.form.externalHint")}
-      />
-      {/* Who they are, once there is someone outside the app to describe. */}
-      {externalOccupiedSpots > 0 || externalGroups.men + externalGroups.women > 0 ? (
-        <ExternalGroupsField seats={externalOccupiedSpots} />
-      ) : null}
+      {/* On a computer rows under one another, the buttons of all of them in one column. */}
+      <div className="space-y-4 md:space-y-0 md:divide-y md:divide-border md:border-b md:border-border md:*:py-3 md:*:first:pt-0">
+        <CounterField
+          name="minParticipants"
+          label={t("events.fields.minParticipants")}
+          min={1}
+        />
+        <CounterField
+          name="maxParticipants"
+          label={t("events.fields.maxParticipants")}
+          min={1}
+        />
+        <CounterField
+          name="externalOccupiedSpots"
+          label={t("events.fields.externalOccupiedSpots")}
+          min={0}
+          // Lowering the maximum afterwards is caught by validation instead.
+          max={Math.max(maxParticipants, 0)}
+          description={t("events.form.externalHint")}
+        />
+        {/* Who they are, once there is someone outside the app to describe. */}
+        {externalOccupiedSpots > 0 || externalGroups.men + externalGroups.women > 0 ? (
+          <ExternalGroupsField
+            seats={externalOccupiedSpots}
+            isInRows
+          />
+        ) : null}
+      </div>
       <VisibilityChoice
         editedVisibility={editedVisibility}
         canBePrivate={canBePrivate}
