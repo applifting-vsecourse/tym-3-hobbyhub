@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { fireEvent, screen, waitFor, within } from "@testing-library/react"
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -8,6 +8,7 @@ import { renderWithRouter } from "@/test/renderWithRouter"
 import type { Event } from "@/features/event/api/eventSchemas"
 import { EventForm } from "@/features/event/components/form/EventForm"
 import type { PrivateEventOfferSlot } from "@/features/event/components/form/EventVisibilityField"
+import type { Step } from "@/features/event/lib/eventFormSteps"
 import type { ActivityOption } from "@/features/event/lib/eventFormValues"
 
 // The address suggestions need a map token; the tests give one and answer the geocoder themselves.
@@ -79,7 +80,8 @@ const ACTIVITIES: ActivityOption[] = [
   },
 ]
 
-// jsdom has no matchMedia; the form picks the phone wizard or the desktop page by it.
+// jsdom has no matchMedia; the form picks its layout for a phone or a computer by it.
+const onResize = new Set<() => void>()
 const setViewport = (isDesktop: boolean) => {
   window.matchMedia = vi.fn().mockImplementation((query: string) => ({
     matches: isDesktop,
@@ -87,10 +89,15 @@ const setViewport = (isDesktop: boolean) => {
     onchange: null,
     addListener: vi.fn(),
     removeListener: vi.fn(),
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
+    addEventListener: (_type: string, listener: () => void) => onResize.add(listener),
+    removeEventListener: (_type: string, listener: () => void) => onResize.delete(listener),
     dispatchEvent: vi.fn(),
   }))
+}
+/** The window changes its width while the form is open. */
+const resizeTo = (isDesktop: boolean) => {
+  setViewport(isDesktop)
+  act(() => onResize.forEach((listener) => listener()))
 }
 
 beforeEach(() => {
@@ -128,22 +135,52 @@ const renderForm = async (props: Partial<Parameters<typeof EventForm>[0]> = {}) 
 const setValue = (label: string, value: string) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } })
 
-const fillFirstStep = async (
-  user: ReturnType<typeof userEvent.setup>,
-  { startDate = "2030-01-15" } = {},
-) => {
+const fillNameStep = async (user: ReturnType<typeof userEvent.setup>) => {
   await user.click(screen.getByRole("combobox", { name: "Aktivita" }))
   await user.click(await screen.findByRole("option", { name: "Florbal" }))
   await user.type(screen.getByLabelText("Název"), "  Čtvrteční florbal ")
+}
+
+/** Through the name to the filled step of the day and time. */
+const fillNameAndWhen = async (
+  user: ReturnType<typeof userEvent.setup>,
+  { startDate = "2030-01-15" } = {},
+) => {
+  await fillNameStep(user)
+  await continueToNextStep(user)
+  await screen.findByLabelText("Datum")
   setValue("Datum", startDate)
   setValue("Čas od", "19:00")
-  await user.type(screen.getByLabelText("Ulice a číslo"), "Chabařovická 4")
+}
+
+const fillPlaceStep = async (user: ReturnType<typeof userEvent.setup>) => {
+  await user.type(await screen.findByLabelText("Ulice a číslo"), "Chabařovická 4")
   await user.type(screen.getByLabelText("Město"), "Praha 8")
   await user.type(screen.getByLabelText("PSČ"), "182 00")
 }
 
 const continueToNextStep = async (user: ReturnType<typeof userEvent.setup>) =>
   user.click(screen.getByRole("button", { name: "Pokračovat" }))
+
+/** Through the name and the time to the filled step of the place. */
+const fillUpToPlace = async (user: ReturnType<typeof userEvent.setup>) => {
+  await fillNameAndWhen(user)
+  await continueToNextStep(user)
+  await fillPlaceStep(user)
+}
+
+/** Goes on from a filled step to the one of that name. */
+const continueTo = async (user: ReturnType<typeof userEvent.setup>, name: string) => {
+  const shown = () => screen.getByText(/^Krok \d z/).textContent
+  while (!shown().endsWith(name)) {
+    const before = shown()
+    await continueToNextStep(user)
+    await waitFor(() => expect(shown()).not.toBe(before))
+  }
+}
+
+/** An empty form opened on the step. */
+const openedOn = (step: Step) => ({ restoredDraft: { values: {}, isPrivate: false, step } })
 
 const counterButton = (label: string, direction: "více" | "méně") =>
   screen.getByRole("button", { name: `${label}: ${direction}` })
@@ -158,17 +195,40 @@ describe("EventForm on a phone", () => {
 
     expect(await screen.findByText("Zadejte název akce")).toBeInTheDocument()
     expect(screen.getByText("Vyberte aktivitu", { selector: "p" })).toBeInTheDocument()
-    expect(screen.getAllByText("Zadejte datum")).toHaveLength(1)
-    expect(screen.getAllByText("Zadejte čas")).toHaveLength(1)
-    expect(screen.getByText("Zadejte ulici a číslo")).toBeInTheDocument()
-    expect(screen.getByText("Zadejte město")).toBeInTheDocument()
-    expect(screen.getByText("Zadejte PSČ")).toBeInTheDocument()
-    expect(screen.getByText("Krok 1 ze 3 · Co a kdy")).toBeInTheDocument()
+    expect(screen.getByText("Krok 1 z 5 · Aktivita a název")).toBeInTheDocument()
+    expect(screen.queryByLabelText("Datum")).not.toBeInTheDocument()
     expect(onSubmit).not.toHaveBeenCalled()
   })
 
+  it("asks for the day and time on a step of their own", async () => {
+    const { user } = await renderForm()
+    await fillNameStep(user)
+    await continueToNextStep(user)
+    expect(await screen.findByText("Krok 2 z 5 · Kdy")).toBeInTheDocument()
+
+    await continueToNextStep(user)
+
+    expect(await screen.findByText("Zadejte datum")).toBeInTheDocument()
+    expect(screen.getByText("Zadejte čas")).toBeInTheDocument()
+    expect(screen.getByText("Krok 2 z 5 · Kdy")).toBeInTheDocument()
+  })
+
+  it("asks for the place on a step of its own", async () => {
+    const { user } = await renderForm()
+    await fillNameAndWhen(user)
+    await continueToNextStep(user)
+    expect(await screen.findByText("Krok 3 z 5 · Místo")).toBeInTheDocument()
+
+    await continueToNextStep(user)
+
+    expect(await screen.findByText("Zadejte ulici a číslo")).toBeInTheDocument()
+    expect(screen.getByText("Zadejte město")).toBeInTheDocument()
+    expect(screen.getByText("Zadejte PSČ")).toBeInTheDocument()
+    expect(screen.getByText("Krok 3 z 5 · Místo")).toBeInTheDocument()
+  })
+
   it("prefills the country", async () => {
-    await renderForm()
+    await renderForm(openedOn("place"))
 
     expect(screen.getByLabelText("Země")).toHaveValue("Česko")
   })
@@ -176,15 +236,15 @@ describe("EventForm on a phone", () => {
   it("refuses a start in the past", async () => {
     const { user } = await renderForm()
 
-    await fillFirstStep(user, { startDate: "2020-01-01" })
+    await fillNameAndWhen(user, { startDate: "2020-01-01" })
     await continueToNextStep(user)
 
     expect(await screen.findByText("Začátek musí být v budoucnu")).toBeInTheDocument()
-    expect(screen.getByText("Krok 1 ze 3 · Co a kdy")).toBeInTheDocument()
+    expect(screen.getByText("Krok 2 z 5 · Kdy")).toBeInTheDocument()
   })
 
   it("preselects a duration of 2 hours and asks for no end date", async () => {
-    await renderForm()
+    await renderForm(openedOn("when"))
 
     expect(screen.getByRole("radio", { name: "2 h" })).toBeChecked()
     expect(screen.queryByLabelText("Datum konce")).not.toBeInTheDocument()
@@ -193,34 +253,34 @@ describe("EventForm on a phone", () => {
   it("accepts a custom duration and refuses a too short one", async () => {
     const { user } = await renderForm()
 
-    await fillFirstStep(user)
+    await fillNameAndWhen(user)
     await user.click(screen.getByRole("radio", { name: "Upřesnit" }))
     setValue("Minuty", "5")
     await continueToNextStep(user)
 
     expect(await screen.findByText("Akce musí trvat alespoň 15 minut")).toBeInTheDocument()
-    expect(screen.getByText("Krok 1 ze 3 · Co a kdy")).toBeInTheDocument()
+    expect(screen.getByText("Krok 2 z 5 · Kdy")).toBeInTheDocument()
   })
 
   it("starts the counts from the usual size of the chosen activity", async () => {
     const { user } = await renderForm()
 
-    await fillFirstStep(user)
+    await fillUpToPlace(user)
     await continueToNextStep(user)
 
-    expect(await screen.findByText("Krok 2 ze 3 · Kdo a kolik")).toBeInTheDocument()
-    expect(counterValue("Minimum")).toHaveValue("8")
-    expect(counterValue("Maximum")).toHaveValue("12")
+    expect(await screen.findByText("Krok 4 z 5 · Kdo a kolik")).toBeInTheDocument()
+    expect(counterValue("Minimální počet účastníků")).toHaveValue("8")
+    expect(counterValue("Maximální počet účastníků")).toHaveValue("12")
     expect(screen.getByText("Chybí 8 do minima")).toBeInTheDocument()
   })
 
   // Without premium and without an offer to make, it is not mentioned.
   it("offers a private event only with premium", async () => {
     const { user } = await renderForm()
-    await fillFirstStep(user)
+    await fillUpToPlace(user)
     await continueToNextStep(user)
 
-    await screen.findByText("Krok 2 ze 3 · Kdo a kolik")
+    await screen.findByText("Krok 4 z 5 · Kdo a kolik")
     expect(screen.queryByText("Kdo akci uvidí")).not.toBeInTheDocument()
     expect(screen.queryByRole("button", { name: /funkce Premium/ })).not.toBeInTheDocument()
   })
@@ -232,9 +292,9 @@ describe("EventForm on a phone", () => {
       isOpen ? <p>Nabídka: {(getDraft() as { title: string }).title}</p> : null,
     )
     const { user } = await renderForm({ privateEventOffer: offer })
-    await fillFirstStep(user)
+    await fillUpToPlace(user)
     await continueToNextStep(user)
-    await screen.findByText("Krok 2 ze 3 · Kdo a kolik")
+    await screen.findByText("Krok 4 z 5 · Kdo a kolik")
     expect(screen.getByText("Veřejná")).toBeVisible()
 
     await user.click(screen.getByRole("button", { name: "Udělat akci soukromou (funkce Premium)" }))
@@ -258,8 +318,8 @@ describe("EventForm on a phone", () => {
     })
 
     // On the step where the event was made private, as it was left.
-    expect(await screen.findByText("Krok 2 ze 3 · Kdo a kolik")).toBeInTheDocument()
-    expect(counterValue("Minimum")).toHaveValue("6")
+    expect(await screen.findByText("Krok 4 z 5 · Kdo a kolik")).toBeInTheDocument()
+    expect(counterValue("Minimální počet účastníků")).toHaveValue("6")
     expect(screen.getByText("Soukromá")).toBeVisible()
     expect(screen.getByRole("radio", { name: "Automaticky" })).toBeChecked()
   })
@@ -276,7 +336,7 @@ describe("EventForm on a phone", () => {
       },
     })
 
-    expect(await screen.findByText(/Krok 3 ze 3/)).toBeInTheDocument()
+    expect(await screen.findByText(/Krok 5 z 5/)).toBeInTheDocument()
     expect(screen.getByDisplayValue("Rekreační hra.")).toBeInTheDocument()
   })
 
@@ -293,7 +353,7 @@ describe("EventForm on a phone", () => {
         </button>
       ),
     })
-    await fillFirstStep(user)
+    await fillUpToPlace(user)
 
     await user.click(screen.getByRole("button", { name: "Nabídka" }))
 
@@ -302,9 +362,9 @@ describe("EventForm on a phone", () => {
 
   it("publishes a private event, with automatic approval preselected", async () => {
     const { onSubmit, user } = await renderForm({ canBePrivate: true })
-    await fillFirstStep(user)
+    await fillUpToPlace(user)
     await continueToNextStep(user)
-    await screen.findByText("Krok 2 ze 3 · Kdo a kolik")
+    await screen.findByText("Krok 4 z 5 · Kdo a kolik")
     expect(screen.getByText("Veřejná")).toBeVisible()
     expect(screen.getByRole("radio", { name: "Ručně" })).toBeChecked()
 
@@ -337,77 +397,83 @@ describe("EventForm on a phone", () => {
 
   it("takes a typed count without clicking a hundred times", async () => {
     const { user } = await renderForm()
-    await fillFirstStep(user)
+    await fillUpToPlace(user)
     await continueToNextStep(user)
-    await screen.findByText("Krok 2 ze 3 · Kdo a kolik")
+    await screen.findByText("Krok 4 z 5 · Kdo a kolik")
 
-    await user.clear(counterValue("Maximum"))
-    await user.type(counterValue("Maximum"), "100")
-    await user.clear(counterValue("Už obsazeno mimo aplikaci"))
-    await user.type(counterValue("Už obsazeno mimo aplikaci"), "40")
+    await user.clear(counterValue("Maximální počet účastníků"))
+    await user.type(counterValue("Maximální počet účastníků"), "100")
+    await user.clear(counterValue("Počet míst obsazených mimo aplikaci"))
+    await user.type(counterValue("Počet míst obsazených mimo aplikaci"), "40")
 
     expect(screen.getByText("Minimum je naplněné")).toBeInTheDocument()
     await continueToNextStep(user)
-    expect(await screen.findByText("Krok 3 ze 3 · Detaily a zveřejnění")).toBeInTheDocument()
+    expect(await screen.findByText("Krok 5 z 5 · Detaily a zveřejnění")).toBeInTheDocument()
   })
 
   it("keeps the counts consistent with each other", async () => {
     const { user } = await renderForm()
-    await fillFirstStep(user)
+    await fillUpToPlace(user)
     await continueToNextStep(user)
-    await screen.findByText("Krok 2 ze 3 · Kdo a kolik")
+    await screen.findByText("Krok 4 z 5 · Kdo a kolik")
 
     for (let i = 0; i < 5; i += 1) {
-      await user.click(counterButton("Už obsazeno mimo aplikaci", "více"))
+      await user.click(counterButton("Počet míst obsazených mimo aplikaci", "více"))
     }
     for (let i = 0; i < 8; i += 1) {
-      await user.click(counterButton("Maximum", "méně"))
+      await user.click(counterButton("Maximální počet účastníků", "méně"))
     }
     expect(screen.getByText("Chybí 3 do minima")).toBeInTheDocument()
     await continueToNextStep(user)
 
     expect(await screen.findByText("Maximum musí být alespoň jako minimum")).toBeInTheDocument()
     expect(screen.getByText("Obsazených míst nemůže být víc než maximum")).toBeInTheDocument()
-    expect(screen.getByText("Krok 2 ze 3 · Kdo a kolik")).toBeInTheDocument()
+    expect(screen.getByText("Krok 4 z 5 · Kdo a kolik")).toBeInTheDocument()
   })
 
   it("arrives on the last step without a submit having happened", async () => {
     const { onSubmit, user } = await renderForm()
-    await fillFirstStep(user)
+    await fillUpToPlace(user)
     await continueToNextStep(user)
-    await screen.findByText("Krok 2 ze 3 · Kdo a kolik")
+    await screen.findByText("Krok 4 z 5 · Kdo a kolik")
     await continueToNextStep(user)
 
-    await screen.findByText("Krok 3 ze 3 · Detaily a zveřejnění")
+    await screen.findByText("Krok 5 z 5 · Detaily a zveřejnění")
     expect(screen.queryByText("Napište pár vět o akci")).not.toBeInTheDocument()
     expect(onSubmit).not.toHaveBeenCalled()
   })
 
   it("goes back a step without losing what was typed", async () => {
     const { user } = await renderForm()
-    await fillFirstStep(user)
+    await fillUpToPlace(user)
     await continueToNextStep(user)
-    await screen.findByText("Krok 2 ze 3 · Kdo a kolik")
+    await screen.findByText("Krok 4 z 5 · Kdo a kolik")
 
     await user.click(screen.getByRole("button", { name: "Zpět na předchozí krok" }))
+    expect(screen.getByText("Krok 3 z 5 · Místo")).toBeInTheDocument()
+    expect(screen.getByLabelText("Ulice a číslo")).toHaveValue("Chabařovická 4")
+    await user.click(screen.getByRole("button", { name: "Zpět na předchozí krok" }))
 
-    expect(screen.getByText("Krok 1 ze 3 · Co a kdy")).toBeInTheDocument()
-    expect(screen.getByLabelText("Název")).toHaveValue("  Čtvrteční florbal ")
+    expect(screen.getByText("Krok 2 z 5 · Kdy")).toBeInTheDocument()
     expect(screen.getByLabelText("Datum")).toHaveValue("2030-01-15")
+    await user.click(screen.getByRole("button", { name: "Zpět na předchozí krok" }))
+
+    expect(screen.getByText("Krok 1 z 5 · Aktivita a název")).toBeInTheDocument()
+    expect(screen.getByLabelText("Název")).toHaveValue("  Čtvrteční florbal ")
   })
 
   it("previews the event and publishes it with trimmed values", async () => {
     const { onSubmit, user } = await renderForm()
-    await fillFirstStep(user)
+    await fillUpToPlace(user)
     // Who sees the exact address, hidden until approval unless chosen.
     expect(screen.getByRole("radio", { name: "Až schválení účastníci" })).toBeChecked()
     await user.click(screen.getByRole("radio", { name: "Všichni hned" }))
     expect(screen.getByText(/Ulici, název místa i bod na mapě uvidí každý/)).toBeInTheDocument()
     await continueToNextStep(user)
-    await screen.findByText("Krok 2 ze 3 · Kdo a kolik")
+    await screen.findByText("Krok 4 z 5 · Kdo a kolik")
 
     for (let i = 0; i < 4; i += 1) {
-      await user.click(counterButton("Už obsazeno mimo aplikaci", "více"))
+      await user.click(counterButton("Počet míst obsazených mimo aplikaci", "více"))
     }
     await user.type(screen.getByLabelText("Příspěvek na místo v Kč (nepovinné)"), "80")
     await user.type(screen.getByLabelText("Poznámka k příspěvku (nepovinné)"), " na místě ")
@@ -421,7 +487,7 @@ describe("EventForm on a phone", () => {
     ).toBeInTheDocument()
     await continueToNextStep(user)
 
-    expect(await screen.findByText("Krok 3 ze 3 · Detaily a zveřejnění")).toBeInTheDocument()
+    expect(await screen.findByText("Krok 5 z 5 · Detaily a zveřejnění")).toBeInTheDocument()
     await user.type(screen.getByLabelText("Popis akce"), "Rekreační hra.")
     await user.type(screen.getByLabelText("Vybavení (nepovinné)"), "   ")
 
@@ -472,9 +538,9 @@ describe("EventForm on a phone", () => {
   describe("the groups outside the app", () => {
     const toWhoStep = async () => {
       const result = await renderForm()
-      await fillFirstStep(result.user)
+      await fillUpToPlace(result.user)
       await continueToNextStep(result.user)
-      await screen.findByText("Krok 2 ze 3 · Kdo a kolik")
+      await screen.findByText("Krok 4 z 5 · Kdo a kolik")
       return result
     }
     const setCount = async (
@@ -487,10 +553,10 @@ describe("EventForm on a phone", () => {
       await user.tab()
     }
     const setOutside = (user: ReturnType<typeof userEvent.setup>, value: number) =>
-      setCount(user, "Už obsazeno mimo aplikaci", value)
+      setCount(user, "Počet míst obsazených mimo aplikaci", value)
     const publish = async (user: ReturnType<typeof userEvent.setup>) => {
       await continueToNextStep(user)
-      await screen.findByText("Krok 3 ze 3 · Detaily a zveřejnění")
+      await screen.findByText("Krok 5 z 5 · Detaily a zveřejnění")
       await user.type(screen.getByLabelText("Popis akce"), "Rekreační hra.")
       await user.click(screen.getByRole("button", { name: "Zveřejnit akci" }))
     }
@@ -568,7 +634,7 @@ describe("EventForm on a phone", () => {
         screen.getByText("Ve složení je víc lidí (4) než míst mimo aplikaci (2)."),
       ).toBeInTheDocument()
       await continueToNextStep(user)
-      expect(screen.getByText("Krok 2 ze 3 · Kdo a kolik")).toBeInTheDocument()
+      expect(screen.getByText("Krok 4 z 5 · Kdo a kolik")).toBeInTheDocument()
       expect(onSubmit).not.toHaveBeenCalled()
     })
 
@@ -580,7 +646,7 @@ describe("EventForm on a phone", () => {
       await continueToNextStep(user)
 
       expect(await screen.findByText("Věk musí být od 18 do 99 let")).toBeInTheDocument()
-      expect(screen.getByText("Krok 2 ze 3 · Kdo a kolik")).toBeInTheDocument()
+      expect(screen.getByText("Krok 4 z 5 · Kdo a kolik")).toBeInTheDocument()
     })
   })
 
@@ -596,13 +662,13 @@ describe("EventForm on a phone", () => {
 
 describe("EventForm address suggestions", () => {
   const pickSuggestedAddress = async (user: ReturnType<typeof userEvent.setup>) => {
-    await user.click(screen.getByRole("combobox", { name: "Najít adresu" }))
+    await user.click(await screen.findByRole("combobox", { name: "Najít adresu" }))
     await user.type(screen.getByPlaceholderText("Ulice a číslo, město"), "Chabařo")
     await user.click(await screen.findByRole("option", { name: /Chabařovická 4, 182 00 Praha/ }))
   }
 
   it("fills the address fields from the picked suggestion", async () => {
-    const { user } = await renderForm()
+    const { user } = await renderForm(openedOn("place"))
 
     await pickSuggestedAddress(user)
 
@@ -642,7 +708,7 @@ describe("EventForm address suggestions", () => {
 
   it("changes the address to the one found where the pin is dragged", async () => {
     answerReverse(() => Response.json(CELETNA))
-    const { user } = await renderForm()
+    const { user } = await renderForm(openedOn("place"))
     await pickSuggestedAddress(user)
 
     await user.click(screen.getByRole("button", { name: /^Pin 50\.1297 14\.4421$/ }))
@@ -659,18 +725,15 @@ describe("EventForm address suggestions", () => {
   it("sends the moved pin together with the address found there", async () => {
     answerReverse(() => Response.json(CELETNA))
     const { onSubmit, user } = await renderForm()
+    await fillNameAndWhen(user)
+    await continueToNextStep(user)
     await pickSuggestedAddress(user)
-    await user.click(screen.getByRole("combobox", { name: "Aktivita" }))
-    await user.click(await screen.findByRole("option", { name: "Florbal" }))
-    await user.type(screen.getByLabelText("Název"), "Čtvrteční florbal")
-    setValue("Datum", "2030-01-15")
-    setValue("Čas od", "19:00")
     await user.click(screen.getByRole("button", { name: /^Pin 50\.1297 14\.4421$/ }))
     await waitFor(() => expect(screen.getByLabelText("Ulice a číslo")).toHaveValue("Celetná 10"))
     await continueToNextStep(user)
-    await screen.findByText("Krok 2 ze 3 · Kdo a kolik")
+    await screen.findByText("Krok 4 z 5 · Kdo a kolik")
     await continueToNextStep(user)
-    await screen.findByText("Krok 3 ze 3 · Detaily a zveřejnění")
+    await screen.findByText("Krok 5 z 5 · Detaily a zveřejnění")
     await user.type(screen.getByLabelText("Popis akce"), "Rekreační hra.")
     await user.click(screen.getByRole("button", { name: "Zveřejnit akci" }))
 
@@ -690,7 +753,7 @@ describe("EventForm address suggestions", () => {
 
   it("keeps the address and says so when no address is found where the pin is put", async () => {
     answerReverse(() => Response.json({ features: [] }))
-    const { user } = await renderForm()
+    const { user } = await renderForm(openedOn("place"))
     await pickSuggestedAddress(user)
 
     await user.click(screen.getByRole("button", { name: /^Pin 50\.1297 14\.4421$/ }))
@@ -719,7 +782,7 @@ describe("EventForm address suggestions", () => {
       if (!url.includes("/reverse")) return Promise.resolve(Response.json(GEOCODER_ANSWER))
       return Promise.resolve(Response.json(url.includes("types=address") ? { features: [] } : town))
     })
-    const { user } = await renderForm()
+    const { user } = await renderForm(openedOn("place"))
     await pickSuggestedAddress(user)
 
     await user.click(screen.getByRole("button", { name: /^Pin 50\.1297 14\.4421$/ }))
@@ -753,7 +816,7 @@ describe("EventForm address suggestions", () => {
         Response.json(url.includes("types=address") ? { features: [] } : kolin),
       )
     })
-    const { user } = await renderForm()
+    const { user } = await renderForm(openedOn("place"))
     await pickSuggestedAddress(user)
 
     await user.click(screen.getByRole("button", { name: /^Pin 50\.1297 14\.4421$/ }))
@@ -766,7 +829,7 @@ describe("EventForm address suggestions", () => {
 
   it("drops the pin put where no address is found once the town is changed", async () => {
     answerReverse(() => Response.json({ features: [] }))
-    const { user } = await renderForm()
+    const { user } = await renderForm(openedOn("place"))
     await pickSuggestedAddress(user)
     await user.click(screen.getByRole("button", { name: /^Pin 50\.1297 14\.4421$/ }))
     expect(await screen.findByText(/K tomuto místu jsme adresu nenašli/)).toBeInTheDocument()
@@ -784,7 +847,7 @@ describe("EventForm address suggestions", () => {
         ? Promise.reject(new Error("offline"))
         : Promise.resolve(Response.json(GEOCODER_ANSWER)),
     )
-    const { user } = await renderForm()
+    const { user } = await renderForm(openedOn("place"))
     await pickSuggestedAddress(user)
 
     await user.click(screen.getByRole("button", { name: /^Pin 50\.1297 14\.4421$/ }))
@@ -814,8 +877,8 @@ describe("EventForm address suggestions", () => {
         Response.json(urlOf(input).includes("/reverse") ? CELETNA : { features: [street] }),
       ),
     )
-    const { user } = await renderForm()
-    await user.click(screen.getByRole("combobox", { name: "Najít adresu" }))
+    const { user } = await renderForm(openedOn("place"))
+    await user.click(await screen.findByRole("combobox", { name: "Najít adresu" }))
     await user.type(screen.getByPlaceholderText("Ulice a číslo, město"), "Staromě")
     await user.click(await screen.findByRole("option", { name: /Staroměstské náměstí, 110 00/ }))
 
@@ -838,14 +901,15 @@ describe("EventForm address suggestions", () => {
         location: { ...EXISTING.location!, latitude: null, longitude: null },
       },
     })
+    await continueTo(user, "Místo")
 
     expect(await screen.findByRole("button", { name: "Map 50.1297 14.4421" })).toBeInTheDocument()
     await continueToNextStep(user)
-    expect(await screen.findByText("Krok 2 ze 3 · Kdo a kolik")).toBeInTheDocument()
+    expect(await screen.findByText("Krok 4 z 5 · Kdo a kolik")).toBeInTheDocument()
   })
 
   it("asks the geocoder for Czech addresses of what was typed", async () => {
-    const { user } = await renderForm()
+    const { user } = await renderForm(openedOn("place"))
 
     await pickSuggestedAddress(user)
 
@@ -872,9 +936,9 @@ describe("EventForm address suggestions", () => {
       },
     }
     vi.mocked(fetch).mockResolvedValue(Response.json({ features: [street] }))
-    const { user } = await renderForm()
+    const { user } = await renderForm(openedOn("place"))
 
-    await user.click(screen.getByRole("combobox", { name: "Najít adresu" }))
+    await user.click(await screen.findByRole("combobox", { name: "Najít adresu" }))
     await user.type(screen.getByPlaceholderText("Ulice a číslo, město"), "Chabařo")
     await user.click(await screen.findByRole("option", { name: /Chabařovická, 182 00 Praha/ }))
 
@@ -899,7 +963,7 @@ describe("EventForm address suggestions", () => {
   })
 
   it("forgets the position once the address is edited by hand", async () => {
-    const { user } = await renderForm()
+    const { user } = await renderForm(openedOn("place"))
     await pickSuggestedAddress(user)
 
     await user.type(screen.getByLabelText("Ulice a číslo"), "a")
@@ -912,16 +976,13 @@ describe("EventForm address suggestions", () => {
 
   it("sends the position of the picked address with the event", async () => {
     const { onSubmit, user } = await renderForm()
+    await fillNameAndWhen(user)
+    await continueToNextStep(user)
     await pickSuggestedAddress(user)
-    await user.click(screen.getByRole("combobox", { name: "Aktivita" }))
-    await user.click(await screen.findByRole("option", { name: "Florbal" }))
-    await user.type(screen.getByLabelText("Název"), "Čtvrteční florbal")
-    setValue("Datum", "2030-01-15")
-    setValue("Čas od", "19:00")
     await continueToNextStep(user)
-    await screen.findByText("Krok 2 ze 3 · Kdo a kolik")
+    await screen.findByText("Krok 4 z 5 · Kdo a kolik")
     await continueToNextStep(user)
-    await screen.findByText("Krok 3 ze 3 · Detaily a zveřejnění")
+    await screen.findByText("Krok 5 z 5 · Detaily a zveřejnění")
     await user.type(screen.getByLabelText("Popis akce"), "Rekreační hra.")
     await user.click(screen.getByRole("button", { name: "Zveřejnit akci" }))
 
@@ -941,30 +1002,199 @@ describe("EventForm address suggestions", () => {
 describe("EventForm on a desktop", () => {
   beforeEach(() => setViewport(true))
 
-  it("shows every section at once with the preview beside them", async () => {
+  const preview = () => screen.getByRole("region", { name: "Takto uvidí akci ostatní" })
+  const progress = () => within(screen.getByRole("list"))
+  const toWhoStep = async (props: Parameters<typeof renderForm>[0] = {}) => {
+    const result = await renderForm(props)
+    await fillUpToPlace(result.user)
+    await continueToNextStep(result.user)
+    await screen.findByRole("heading", { name: "Krok 4 z 5 · Kdo a kolik" })
+    return result
+  }
+
+  it("shows one step at a time with the preview beside it all the way", async () => {
+    const { user } = await renderForm()
+
+    expect(
+      screen.getByRole("heading", { name: "Krok 1 z 5 · Aktivita a název" }),
+    ).toBeInTheDocument()
+    expect(
+      progress()
+        .getAllByRole("listitem")
+        .map((stop) => stop.textContent?.trim()),
+    ).toEqual([
+      "1 · Aktivita a název",
+      "2 · Kdy",
+      "3 · Místo",
+      "4 · Kdo a kolik",
+      "5 · Detaily a zveřejnění",
+    ])
+    expect(preview()).toBeInTheDocument()
+    expect(
+      screen.queryByRole("textbox", { name: "Minimální počet účastníků" }),
+    ).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Zveřejnit akci" })).not.toBeInTheDocument()
+
+    await fillUpToPlace(user)
+    await continueToNextStep(user)
+
+    expect(await screen.findByRole("textbox", { name: "Minimální počet účastníků" })).toHaveValue(
+      "8",
+    )
+    expect(screen.queryByLabelText("Název")).not.toBeInTheDocument()
+    expect(within(preview()).getByText("Čtvrteční florbal")).toBeInTheDocument()
+    expect(screen.getByText("Chybí 8 do minima")).toBeInTheDocument()
+  })
+
+  it("does not go on until the step is right, and leads to its first error", async () => {
     const { onSubmit, user } = await renderForm()
 
-    expect(screen.getByRole("heading", { name: "1 · Co a kdy" })).toBeInTheDocument()
-    expect(screen.getByRole("heading", { name: "2 · Kdo a kolik" })).toBeInTheDocument()
-    expect(screen.getByRole("heading", { name: "3 · Detaily a zveřejnění" })).toBeInTheDocument()
-    expect(screen.getByRole("region", { name: "Takto uvidí akci ostatní" })).toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: "Pokračovat" })).not.toBeInTheDocument()
-
-    await user.click(screen.getByRole("button", { name: "Zveřejnit akci" }))
+    await continueToNextStep(user)
 
     expect(await screen.findByText("Zadejte název akce")).toBeInTheDocument()
-    expect(screen.getByText("Napište pár vět o akci")).toBeInTheDocument()
+    expect(
+      screen.getByRole("heading", { name: "Krok 1 z 5 · Aktivita a název" }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole("combobox", { name: "Aktivita" })).toHaveFocus()
     expect(onSubmit).not.toHaveBeenCalled()
   })
 
-  it("says why publishing failed at the button, not above the long form", async () => {
-    const message = "Akci se nepodařilo zveřejnit. Zkuste to prosím znovu."
-    await renderForm({ errorMessage: message })
+  it("moves on with Enter and publishes with it only on the last step", async () => {
+    const { onSubmit, user } = await renderForm()
+    await fillNameStep(user)
 
-    const beside = within(screen.getByRole("complementary"))
-    expect(beside.getByRole("alert")).toHaveTextContent(message)
-    expect(beside.getByRole("button", { name: "Zveřejnit akci" })).toBeEnabled()
-    expect(screen.getAllByRole("alert")).toHaveLength(1)
+    await user.type(screen.getByLabelText("Název"), "{Enter}")
+    expect(await screen.findByRole("heading", { name: "Krok 2 z 5 · Kdy" })).toHaveFocus()
+    setValue("Datum", "2030-01-15")
+    setValue("Čas od", "19:00")
+    await user.type(screen.getByLabelText("Datum"), "{Enter}")
+    await screen.findByRole("heading", { name: "Krok 3 z 5 · Místo" })
+    await fillPlaceStep(user)
+    await user.type(screen.getByLabelText("PSČ"), "{Enter}")
+    await screen.findByRole("heading", { name: "Krok 4 z 5 · Kdo a kolik" })
+    await user.type(screen.getByRole("textbox", { name: "Minimální počet účastníků" }), "{Enter}")
+    await screen.findByRole("heading", { name: "Krok 5 z 5 · Detaily a zveřejnění" })
+    expect(screen.queryByText("Napište pár vět o akci")).not.toBeInTheDocument()
+    expect(onSubmit).not.toHaveBeenCalled()
+
+    await user.type(screen.getByLabelText("Popis akce"), "Rekreační hra.")
+    await user.type(screen.getByLabelText("Vybavení (nepovinné)"), "Hokejka{Enter}")
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledOnce())
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "Čtvrteční florbal", equipment: "Hokejka" }),
+    )
+  })
+
+  it("goes back by the button and by a finished step, and keeps what was typed", async () => {
+    const { user } = await toWhoStep()
+    expect(progress().getAllByRole("button")).toHaveLength(3)
+    await user.click(counterButton("Maximální počet účastníků", "více"))
+
+    await user.click(screen.getByRole("button", { name: "Zpět na předchozí krok" }))
+    expect(screen.getByLabelText("Ulice a číslo")).toHaveValue("Chabařovická 4")
+    // Nothing in the progress leads forward past the check of the fields.
+    expect(progress().getAllByRole("button")).toHaveLength(2)
+
+    await continueToNextStep(user)
+    expect(await screen.findByRole("textbox", { name: "Maximální počet účastníků" })).toHaveValue(
+      "13",
+    )
+    await continueToNextStep(user)
+    await screen.findByRole("heading", { name: "Krok 5 z 5 · Detaily a zveřejnění" })
+    expect(
+      progress().getByRole("button", { name: /Kdo a kolik.*8 až 13 lidí · ručně/ }),
+    ).toBeInTheDocument()
+    expect(progress().getByRole("button", { name: /Místo.*Chabařovická 4, Praha 8/ })).toBeVisible()
+    await user.click(progress().getByRole("button", { name: /Kdy.*út 15\. 1\. · 19:00/ }))
+    expect(screen.getByLabelText("Datum")).toHaveValue("2030-01-15")
+    await user.click(
+      progress().getByRole("button", { name: /Aktivita a název.*Florbal · Čtvrteční florbal/ }),
+    )
+
+    expect(screen.getByLabelText("Název")).toHaveValue("  Čtvrteční florbal ")
+  })
+
+  it("returns to an earlier step that broke meanwhile instead of failing in silence", async () => {
+    let now = new Date(2030, 0, 15, 18, 0)
+    const { onSubmit, user } = await toWhoStep({ now: () => now })
+    await continueToNextStep(user)
+    await user.type(await screen.findByLabelText("Popis akce"), "Rekreační hra.")
+
+    now = new Date(2030, 0, 15, 19, 30)
+    await user.click(screen.getByRole("button", { name: "Zveřejnit akci" }))
+
+    expect(await screen.findByText("Začátek musí být v budoucnu")).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: "Krok 2 z 5 · Kdy" })).toBeInTheDocument()
+    await waitFor(() => expect(screen.getByLabelText("Čas od")).toHaveFocus())
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ["who", "Krok 4 z 5 · Kdo a kolik"],
+    ["details", "Krok 5 z 5 · Detaily a zveřejnění"],
+  ] as const)("comes back from paying to the step it left: %s", async (step, heading) => {
+    await renderForm({
+      canBePrivate: true,
+      restoredDraft: {
+        values: { title: "Čtvrteční florbal", description: "Rekreační hra." },
+        isPrivate: step === "who",
+        step,
+      },
+    })
+
+    expect(await screen.findByRole("heading", { name: heading })).toBeInTheDocument()
+    expect(within(preview()).getByText("Čtvrteční florbal")).toBeInTheDocument()
+    if (step === "who") expect(screen.getByText("Soukromá")).toBeVisible()
+    else expect(screen.getByLabelText("Popis akce")).toHaveValue("Rekreační hra.")
+  })
+
+  it("says why publishing failed right above the button", async () => {
+    const message = "Akci se nepodařilo zveřejnit. Zkuste to prosím znovu."
+    await renderForm({
+      errorMessage: message,
+      restoredDraft: { values: {}, isPrivate: false, step: "details" },
+    })
+
+    const alert = screen.getByRole("alert")
+    expect(alert).toHaveTextContent(message)
+    expect(alert.nextElementSibling).toContainElement(
+      screen.getByRole("button", { name: "Zveřejnit akci" }),
+    )
+  })
+
+  it("asks who the people outside the app are", async () => {
+    const { user } = await toWhoStep()
+    expect(screen.queryByLabelText("Věk party")).not.toBeInTheDocument()
+
+    await user.click(counterButton("Počet míst obsazených mimo aplikaci", "více"))
+
+    expect(screen.getByRole("textbox", { name: "Muži" })).toBeInTheDocument()
+    expect(screen.getByRole("textbox", { name: "Ženy" })).toBeInTheDocument()
+    expect(screen.getByLabelText("Věk party")).toBeInTheDocument()
+  })
+
+  it("keeps the step and the values when the window gets narrow and wide again", async () => {
+    const { user } = await toWhoStep()
+    await user.click(counterButton("Maximální počet účastníků", "více"))
+
+    resizeTo(false)
+    expect(screen.getByText("Krok 4 z 5 · Kdo a kolik")).toBeInTheDocument()
+    expect(screen.queryByRole("list")).not.toBeInTheDocument()
+    expect(counterValue("Maximální počet účastníků")).toHaveValue("13")
+
+    resizeTo(true)
+    expect(screen.getByRole("heading", { name: "Krok 4 z 5 · Kdo a kolik" })).toBeInTheDocument()
+    expect(counterValue("Maximální počet účastníků")).toHaveValue("13")
+  })
+
+  it("starts with the day chosen before the form opened", async () => {
+    const { user } = await renderForm({ startDate: "2030-02-03" })
+    await fillNameStep(user)
+    await continueToNextStep(user)
+
+    await screen.findByRole("heading", { name: "Krok 2 z 5 · Kdy" })
+    expect(screen.getByLabelText("Datum")).toHaveValue("2030-02-03")
   })
 })
 
@@ -1020,7 +1250,8 @@ describe("EventForm editing an event", () => {
     ["PRIVATE", "Soukromá"],
   ] as const)("says who sees a %s event, without a way to change it", async (visibility, label) => {
     setViewport(true)
-    await renderForm({ event: { ...EXISTING, visibility }, canBePrivate: true })
+    const { user } = await renderForm({ event: { ...EXISTING, visibility }, canBePrivate: true })
+    await user.click(screen.getByRole("button", { name: /^Kdo a kolik/ }))
 
     expect(screen.getByText("Viditelnost se po vytvoření akce nemění.")).toBeVisible()
     expect(screen.getByText(label)).toBeVisible()
@@ -1028,12 +1259,14 @@ describe("EventForm editing an event", () => {
   })
 
   it("starts with the values of the event", async () => {
-    await renderForm({ event: EXISTING })
+    const { user } = await renderForm({ event: EXISTING })
 
     expect(screen.getByRole("heading", { level: 1, name: "Upravit akci" })).toBeInTheDocument()
     expect(screen.getByLabelText("Název")).toHaveValue("Čtvrteční florbal")
+    await continueTo(user, "Kdy")
     expect(screen.getByLabelText("Datum")).toHaveValue("2030-01-15")
     expect(screen.getByLabelText("Čas od")).toHaveValue("19:00")
+    await continueTo(user, "Místo")
     expect(screen.getByLabelText("Ulice a číslo")).toHaveValue("Chabařovická 4")
   })
 
@@ -1042,8 +1275,7 @@ describe("EventForm editing an event", () => {
 
     await user.clear(screen.getByLabelText("Název"))
     await user.type(screen.getByLabelText("Název"), "Páteční florbal")
-    await continueToNextStep(user)
-    await continueToNextStep(user)
+    await continueTo(user, "Detaily a zveřejnění")
     await user.click(screen.getByRole("button", { name: "Uložit změny" }))
 
     expect(onSubmit).toHaveBeenCalledWith(
@@ -1054,8 +1286,7 @@ describe("EventForm editing an event", () => {
   it("saves the photo picked from the app's pictures", async () => {
     const { onSubmit, user } = await renderForm({ event: EXISTING })
 
-    await continueToNextStep(user)
-    await continueToNextStep(user)
+    await continueTo(user, "Detaily a zveřejnění")
     await user.click(screen.getByRole("button", { name: "Změnit fotku" }))
     await user.click(await screen.findByRole("button", { name: "Volejbal" }))
     await user.click(screen.getByRole("button", { name: "Uložit změny" }))
@@ -1068,8 +1299,7 @@ describe("EventForm editing an event", () => {
       event: { ...EXISTING, imageUrl: "florbal" },
     })
 
-    await continueToNextStep(user)
-    await continueToNextStep(user)
+    await continueTo(user, "Detaily a zveřejnění")
     await user.click(screen.getByRole("button", { name: "Změnit fotku" }))
     await user.click(await screen.findByRole("button", { name: /Bez fotky/ }))
     await user.click(screen.getByRole("button", { name: "Uložit změny" }))
@@ -1082,8 +1312,7 @@ describe("EventForm editing an event", () => {
       event: { ...EXISTING, imageUrl: "https://example.com/photo.jpg" },
     })
 
-    await continueToNextStep(user)
-    await continueToNextStep(user)
+    await continueTo(user, "Detaily a zveřejnění")
     expect(document.querySelector('img[src="https://example.com/photo.jpg"]')).not.toBeNull()
     await user.click(screen.getByRole("button", { name: "Změnit fotku" }))
 
@@ -1096,8 +1325,7 @@ describe("EventForm editing an event", () => {
       event: { ...EXISTING, imageUrl: "https://example.com/photo.jpg" },
     })
 
-    await continueToNextStep(user)
-    await continueToNextStep(user)
+    await continueTo(user, "Detaily a zveřejnění")
     await user.click(screen.getByRole("button", { name: "Uložit změny" }))
 
     expect(onSubmit).toHaveBeenCalledWith(
@@ -1108,6 +1336,7 @@ describe("EventForm editing an event", () => {
   it("saves the note on how to get in, trimmed, and refuses one over 500 characters", async () => {
     const { onSubmit, user } = await renderForm({ event: EXISTING })
 
+    await continueTo(user, "Místo")
     const note = screen.getByLabelText(/Jak se dostat dovnitř/)
     await user.click(note)
     await user.paste("a".repeat(501))
@@ -1117,8 +1346,7 @@ describe("EventForm editing an event", () => {
 
     await user.clear(screen.getByLabelText(/Jak se dostat dovnitř/))
     await user.type(screen.getByLabelText(/Jak se dostat dovnitř/), "  Kód 1234  ")
-    await continueToNextStep(user)
-    await continueToNextStep(user)
+    await continueTo(user, "Detaily a zveřejnění")
     await user.click(screen.getByRole("button", { name: "Uložit změny" }))
 
     expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ accessNote: "Kód 1234" }))
@@ -1127,8 +1355,7 @@ describe("EventForm editing an event", () => {
   it("saves the chat link and the contact, and refuses what does not fit them", async () => {
     const { onSubmit, user } = await renderForm({ event: EXISTING })
 
-    await continueToNextStep(user)
-    await continueToNextStep(user)
+    await continueTo(user, "Detaily a zveřejnění")
     await user.type(screen.getByLabelText(/Odkaz na skupinový chat/), "chat.whatsapp.com/abc")
     await user.type(screen.getByLabelText(/Kontakt na organizátora/), "2026-11-06")
     await user.click(screen.getByRole("button", { name: "Uložit změny" }))
@@ -1171,24 +1398,24 @@ describe("EventForm editing an event", () => {
       },
     })
 
-    await continueToNextStep(user)
+    await continueTo(user, "Kdo a kolik")
     expect(counterValue("Muži")).toHaveValue("3")
     expect(counterValue("Ženy")).toHaveValue("2")
     // Saved with two ages: one age now, their average.
     expect(screen.getByLabelText("Věk party")).toHaveValue("27")
-    await user.click(counterButton("Už obsazeno mimo aplikaci", "méně"))
-    await user.click(counterButton("Už obsazeno mimo aplikaci", "méně"))
+    await user.click(counterButton("Počet míst obsazených mimo aplikaci", "méně"))
+    await user.click(counterButton("Počet míst obsazených mimo aplikaci", "méně"))
     await continueToNextStep(user)
 
     expect(
       await screen.findByText("Ve složení je víc lidí (5) než míst mimo aplikaci (3)."),
     ).toBeInTheDocument()
-    expect(screen.getByText("Krok 2 ze 3 · Kdo a kolik")).toBeInTheDocument()
+    expect(screen.getByText("Krok 4 z 5 · Kdo a kolik")).toBeInTheDocument()
 
     await user.click(counterButton("Ženy", "méně"))
     await user.click(counterButton("Ženy", "méně"))
     await continueToNextStep(user)
-    await screen.findByText("Krok 3 ze 3 · Detaily a zveřejnění")
+    await screen.findByText("Krok 5 z 5 · Detaily a zveřejnění")
     await user.click(screen.getByRole("button", { name: "Uložit změny" }))
 
     await vi.waitFor(() =>
@@ -1204,10 +1431,10 @@ describe("EventForm editing an event", () => {
   it("refuses a maximum below the seats already taken", async () => {
     const { onSubmit, user } = await renderForm({ event: EXISTING })
 
-    await continueToNextStep(user)
-    await user.click(counterButton("Maximum", "méně"))
-    await user.click(counterButton("Maximum", "méně"))
-    await user.click(counterButton("Maximum", "méně"))
+    await continueTo(user, "Kdo a kolik")
+    await user.click(counterButton("Maximální počet účastníků", "méně"))
+    await user.click(counterButton("Maximální počet účastníků", "méně"))
+    await user.click(counterButton("Maximální počet účastníků", "méně"))
     await continueToNextStep(user)
 
     expect(
@@ -1220,11 +1447,12 @@ describe("EventForm editing an event", () => {
     const online: Event = { ...EXISTING, venueType: "ONLINE", location: null }
     const { onSubmit, user } = await renderForm({ event: online })
 
-    expect(screen.queryByLabelText("Ulice a číslo")).not.toBeInTheDocument()
-
+    // One step fewer, not an empty one.
+    expect(screen.getByText("Krok 1 ze 4 · Aktivita a název")).toBeInTheDocument()
+    await continueTo(user, "Kdy")
     await continueToNextStep(user)
-    await continueToNextStep(user)
-    expect(screen.queryByText("Kdo uvidí přesnou adresu")).not.toBeInTheDocument()
+    expect(await screen.findByText("Krok 3 ze 4 · Kdo a kolik")).toBeInTheDocument()
+    await continueTo(user, "Detaily a zveřejnění")
     await user.click(screen.getByRole("button", { name: "Uložit změny" }))
 
     expect(onSubmit).toHaveBeenCalledWith(
@@ -1241,9 +1469,72 @@ describe("EventForm editing an event", () => {
     [true, "Všichni hned"],
     [false, "Až schválení účastníci"],
   ])("starts an edit with the address public: %s", async (isAddressPublic, label) => {
-    await renderForm({ event: { ...EXISTING, isAddressPublic } })
+    const { user } = await renderForm({ event: { ...EXISTING, isAddressPublic } })
+    await continueTo(user, "Místo")
 
     expect(screen.getByRole("radio", { name: label })).toBeChecked()
+  })
+})
+
+describe("EventForm editing an event on a desktop", () => {
+  beforeEach(() => setViewport(true))
+
+  const section = (name: RegExp) => screen.getByRole("button", { name })
+
+  it("says what every section holds and opens only the one to change", async () => {
+    const { onSubmit, user } = await renderForm({ event: EXISTING })
+
+    expect(section(/^Aktivita a název/)).toHaveTextContent("Florbal · Čtvrteční florbal")
+    expect(section(/^Kdy/)).toHaveTextContent("út 15. 1. 2030 · 19:00–20:30")
+    expect(section(/^Místo/)).toHaveTextContent("ZŠ Kobylisy, Chabařovická 4, Praha 8")
+    expect(section(/^Kdo a kolik/)).toHaveTextContent("8 až 12 lidí · ručně · 80 Kč")
+    expect(section(/^Detaily/)).toHaveTextContent("Bez fotky · Přátelský zápas.")
+    expect(screen.queryByRole("list")).not.toBeInTheDocument()
+    expect(screen.queryByLabelText("Název")).not.toBeInTheDocument()
+
+    await user.click(section(/^Kdy/))
+    setValue("Čas od", "18:00")
+    expect(section(/^Kdy/)).toHaveTextContent("18:00–19:30")
+    await user.click(section(/^Kdy/))
+    await user.click(screen.getByRole("button", { name: "Uložit změny" }))
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledOnce())
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: "Čtvrteční florbal",
+        startAt: new Date("2030-01-15T18:00:00").toISOString(),
+      }),
+    )
+  })
+
+  it("opens a closed section with an error when saving is refused", async () => {
+    const { onSubmit, user } = await renderForm({ event: EXISTING })
+    await user.click(section(/^Aktivita a název/))
+    await user.clear(screen.getByLabelText("Název"))
+    await user.click(section(/^Aktivita a název/))
+    expect(screen.queryByLabelText("Název")).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole("button", { name: "Uložit změny" }))
+
+    expect(await screen.findByText("Zadejte název akce")).toBeInTheDocument()
+    await waitFor(() => expect(screen.getByLabelText("Název")).toHaveFocus())
+    expect(screen.queryByLabelText("Čas od")).not.toBeInTheDocument()
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
+
+  it("has no section for the place of an online event", async () => {
+    await renderForm({ event: { ...EXISTING, venueType: "ONLINE", location: null } })
+
+    expect(screen.queryByRole("button", { name: /^Místo/ })).not.toBeInTheDocument()
+    expect(section(/^Kdy/)).toBeInTheDocument()
+  })
+
+  it("says why saving failed at the button", async () => {
+    await renderForm({ event: EXISTING, errorMessage: "Změny se nepodařilo uložit." })
+
+    const beside = within(screen.getByRole("complementary"))
+    expect(beside.getByRole("alert")).toHaveTextContent("Změny se nepodařilo uložit.")
+    expect(beside.getByRole("button", { name: "Uložit změny" })).toBeEnabled()
   })
 })
 
@@ -1260,7 +1551,8 @@ describe("EventForm repeating an event", () => {
     const { onSubmit, user } = await renderForm({ repeated: PAST })
 
     expect(screen.getByRole("heading", { level: 1, name: "Nová akce" })).toBeInTheDocument()
-    expect(screen.getByLabelText("Název")).toHaveValue("Čtvrteční florbal")
+    // Opened on the day, the one thing to fill in; the name is a step back.
+    expect(screen.getByText("Krok 2 z 5 · Kdy")).toBeInTheDocument()
     expect(screen.getByLabelText("Čas od")).toHaveValue("19:00")
     expect(screen.queryByLabelText("Datum")).not.toBeInTheDocument()
     expect(screen.getByText(/19:00–21:00 jako minule/)).toHaveTextContent("Čtvrteční florbal")
@@ -1272,8 +1564,7 @@ describe("EventForm repeating an event", () => {
     if (!first) throw new Error("no day offered")
     expect(first).toHaveTextContent(/^Čt/)
     await user.click(first)
-    await continueToNextStep(user)
-    await continueToNextStep(user)
+    await continueTo(user, "Detaily a zveřejnění")
     await user.click(screen.getByRole("button", { name: "Zveřejnit akci" }))
 
     expect(onSubmit).toHaveBeenCalledOnce()
@@ -1289,24 +1580,46 @@ describe("EventForm repeating an event", () => {
     const { user } = await renderForm({ repeated: PAST })
     await continueToNextStep(user)
 
+    expect(await screen.findByText("Zadejte datum")).toBeInTheDocument()
     expect(within(dayChoice()).getAllByRole("radio")).toHaveLength(4)
-    expect(screen.getByLabelText("Název")).toBeInTheDocument()
-    expect(screen.queryByRole("textbox", { name: "Minimum" })).not.toBeInTheDocument()
+    expect(screen.getByText("Krok 2 z 5 · Kdy")).toBeInTheDocument()
   })
 
   it("takes any other day from the date field, still there a step later", async () => {
     const { user } = await renderForm({ repeated: PAST })
     await user.click(within(dayChoice()).getByRole("radio", { name: "Jiný den" }))
     setValue("Datum", "2030-01-15")
-    await continueToNextStep(user)
+    await continueTo(user, "Místo")
     await user.click(screen.getByRole("button", { name: "Zpět na předchozí krok" }))
 
     expect(screen.getByLabelText("Datum")).toHaveValue("2030-01-15")
     expect(within(dayChoice()).getByRole("radio", { name: "Jiný den" })).toBeChecked()
   })
 
+  it("asks for the day first on a desktop too", async () => {
+    setViewport(true)
+    const { user } = await renderForm({ repeated: PAST })
+    expect(
+      screen.getByRole("button", { name: /Aktivita a název.*Florbal · Čtvrteční florbal/ }),
+    ).toBeInTheDocument()
+
+    await continueToNextStep(user)
+    expect(await screen.findByText("Zadejte datum")).toBeInTheDocument()
+    const [first] = within(dayChoice()).getAllByRole("radio")
+    if (!first) throw new Error("no day offered")
+    await user.click(first)
+    await continueToNextStep(user)
+
+    expect(await screen.findByRole("heading", { name: "Krok 3 z 5 · Místo" })).toBeInTheDocument()
+    expect(screen.getByLabelText("Ulice a číslo")).toHaveValue("Chabařovická 4")
+  })
+
   it("asks for an address after an online event: a new one is always at a place", async () => {
-    await renderForm({ repeated: { ...PAST, venueType: "ONLINE", location: null } })
+    const { user } = await renderForm({
+      repeated: { ...PAST, venueType: "ONLINE", location: null },
+    })
+    await user.click(within(dayChoice()).getAllByRole("radio")[0]!)
+    await continueTo(user, "Místo")
 
     expect(screen.getByLabelText("Ulice a číslo")).toHaveValue("")
   })

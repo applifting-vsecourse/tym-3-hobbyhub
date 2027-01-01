@@ -12,6 +12,8 @@ type CounterProps = {
   max?: number
   /** Id of the number field, e.g. from `FormControl`. */
   id?: string
+  /** From `md` up one row, the label beside the buttons: for counts one under another. */
+  isRow?: boolean
   className?: string
 }
 
@@ -28,6 +30,7 @@ export function Counter({
   min = 0,
   max = Number.POSITIVE_INFINITY,
   id,
+  isRow = false,
   className,
 }: CounterProps) {
   const { t } = useTranslation()
@@ -36,6 +39,11 @@ export function Counter({
   const labelId = `${inputId}-label`
   // What is in the field while it is being edited; null shows `value`.
   const [draft, setDraft] = useState<string | null>(null)
+
+  const buttonClassName = cn(
+    "rounded-full",
+    isRow && "md:rounded-md md:border md:border-input md:bg-transparent md:hover:bg-accent",
+  )
 
   const clamp = (candidate: number) => Math.min(Math.max(candidate, min), max)
 
@@ -49,7 +57,11 @@ export function Counter({
     <div
       role="group"
       aria-labelledby={labelId}
-      className={cn("flex w-full flex-col gap-1.5", className)}
+      className={cn(
+        "flex w-full flex-col gap-1.5",
+        isRow && "md:flex-row md:items-center md:justify-between md:gap-4",
+        className,
+      )}
     >
       <label
         id={labelId}
@@ -58,7 +70,12 @@ export function Counter({
       >
         {label}
       </label>
-      <div className="flex items-center justify-between rounded-md border border-border bg-card px-3 py-2">
+      <div
+        className={cn(
+          "flex items-center justify-between rounded-md border border-border bg-card px-3 py-2",
+          isRow && "md:gap-1 md:border-0 md:bg-transparent md:p-0",
+        )}
+      >
         <Button
           type="button"
           variant="secondary"
@@ -66,7 +83,7 @@ export function Counter({
           aria-label={t("hobbyhub.counter.less", { label })}
           disabled={value <= min}
           onClick={() => onValueChange(value - 1)}
-          className="rounded-full"
+          className={buttonClassName}
         >
           <span
             aria-hidden
@@ -97,7 +114,10 @@ export function Counter({
           onKeyDown={(event) => {
             if (event.key === "Enter") commit(event.currentTarget.value)
           }}
-          className="w-20 min-w-0 rounded-sm bg-transparent text-center typo-numeral text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+          className={cn(
+            "w-20 min-w-0 rounded-sm bg-transparent text-center typo-numeral text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
+            isRow && "md:w-12 md:typo-h3",
+          )}
         />
         <Button
           type="button"
@@ -106,7 +126,7 @@ export function Counter({
           aria-label={t("hobbyhub.counter.more", { label })}
           disabled={value >= max}
           onClick={() => onValueChange(value + 1)}
-          className="rounded-full"
+          className={buttonClassName}
         >
           <span
             aria-hidden

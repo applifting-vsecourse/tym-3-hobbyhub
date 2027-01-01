@@ -14,7 +14,6 @@ import {
   type StepFieldsProps,
 } from "@/features/event/components/form/EventForm/StepFields"
 import type { useEventFormSteps } from "@/features/event/components/form/EventForm/useEventFormSteps"
-import { STEPS } from "@/features/event/lib/eventFormSteps"
 
 type EventFormWizardProps = {
   readonly steps: ReturnType<typeof useEventFormSteps>
@@ -28,7 +27,7 @@ type EventFormWizardProps = {
 
 /** A phone: one step at a time, with the way on fixed to the bottom. */
 export function EventFormWizard({
-  steps: { stepIndex, step, isLastStep, goToStep, goNext },
+  steps: { allSteps, stepIndex, step, isLastStep, goBack, goNext },
   title,
   error,
   fieldProps,
@@ -50,14 +49,14 @@ export function EventFormWizard({
           size="icon"
           className="mb-4 rounded-full"
           aria-label={t("events.form.previousStep")}
-          onClick={() => goToStep(stepIndex - 1)}
+          onClick={goBack}
         >
           <ChevronLeft aria-hidden />
         </Button>
       )}
       <p className="typo-caption text-muted-foreground">
         {[
-          t("events.form.stepOf", { step: stepIndex + 1, total: STEPS.length }),
+          t("events.form.stepOf", { step: stepIndex + 1, count: allSteps.length }),
           t(`events.form.steps.${step}`),
         ].join(" · ")}
       </p>
@@ -65,7 +64,7 @@ export function EventFormWizard({
         aria-hidden
         className="mt-2 flex gap-2"
       >
-        {STEPS.map((candidate, index) => (
+        {allSteps.map((candidate, index) => (
           <span
             key={candidate}
             className={cn(

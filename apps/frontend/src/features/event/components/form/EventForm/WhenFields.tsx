@@ -25,7 +25,7 @@ export function WhenFields({ hasDay = true }: WhenFieldsProps) {
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-3 md:items-start">
         {hasDay ? (
           <FormField
             control={form.control}
@@ -61,7 +61,7 @@ export function WhenFields({ hasDay = true }: WhenFieldsProps) {
         }
       />
       {durationChoice === CUSTOM_DURATION ? (
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-3 md:items-start">
           <TextField
             name="durationHours"
             type="number"

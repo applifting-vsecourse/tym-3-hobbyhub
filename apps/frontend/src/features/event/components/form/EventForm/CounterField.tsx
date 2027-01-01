@@ -29,6 +29,7 @@ export function CounterField({ name, label, min, max, description }: CounterFiel
             onValueChange={field.onChange}
             min={min}
             max={max ?? EVENT_LIMITS.participantsLimit}
+            isRow
           />
           {description ? <FormDescription>{description}</FormDescription> : null}
           <FormMessage />

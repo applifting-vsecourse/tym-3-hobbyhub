@@ -9,7 +9,7 @@ import { defaultValues, restoreValues } from "@/features/event/lib/eventFormValu
 export type RestoredDraft = {
   readonly values: unknown
   readonly isPrivate: boolean
-  /** The phone step the organizer left for the payment from. */
+  /** The step the organizer left for the payment from. */
   readonly step: Step
 }
 
