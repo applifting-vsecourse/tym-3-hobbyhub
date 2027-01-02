@@ -4,17 +4,15 @@ import { RefreshCw } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import { Loader } from "@/components/hobbyhub/Loader"
+import { AVATAR_KINDS, type AvatarKind } from "@/components/hobbyhub/profile/ActivityAvatar"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 
 import { onboardingQueryOptions } from "@/features/onboarding/api/onboardingQueryOptions"
-import type {
-  ActivityOption,
-  LevelOption,
-  Onboarding,
-} from "@/features/onboarding/api/onboardingSchemas"
+import type { ActivityOption, Onboarding } from "@/features/onboarding/api/onboardingSchemas"
 import { ActivitiesStep } from "@/features/onboarding/components/ActivitiesStep"
 import { LocationStep } from "@/features/onboarding/components/LocationStep"
+import { OnboardingFrame } from "@/features/onboarding/components/OnboardingFrame"
 import { ProfileStep } from "@/features/onboarding/components/ProfileStep"
 import {
   useFinishOnboarding,
@@ -33,12 +31,10 @@ type OnboardingWizardProps = {
   onReloadActivities: () => void
   /** Display name of an activity; the activity feature owns the translation. */
   activityLabel: (activity: ActivityOption) => string
-  /** The levels a person can name for an activity, from the catalogue. */
-  levels: LevelOption[]
   /** The wizard was opened from a page to return to, e.g. an event. */
   isReturningToEvent: boolean
-  /** Leaves the wizard, finished or skipped: to the page `from` or the list. */
-  onLeave: () => void | Promise<void>
+  /** Leaves the wizard: through its last step, or with "Přeskočit vše". */
+  onLeave: (how: "finished" | "skipped") => void | Promise<void>
 }
 
 /**
@@ -53,10 +49,13 @@ function firstOpenScreen({ stepsDone, completedAt, interests, address }: Onboard
   return Math.min(missing, reachable)
 }
 
+const randomAvatar = (): AvatarKind =>
+  AVATAR_KINDS[Math.floor(Math.random() * AVATAR_KINDS.length)] ?? AVATAR_KINDS[0]!
+
 /**
- * The onboarding wizard: activities with a level, location and range, photo and
- * bio. Each step is saved when confirmed, so a closed tab resumes at the first
- * open step; any step or the whole wizard can be skipped.
+ * The onboarding wizard: activities, where the person lives and how far they
+ * travel, picture and bio. Each step is saved when confirmed, so a closed tab
+ * resumes at the first open step; any step or the whole wizard can be skipped.
  */
 export function OnboardingWizard({
   activities,
@@ -64,7 +63,6 @@ export function OnboardingWizard({
   activitiesError,
   onReloadActivities,
   activityLabel,
-  levels,
   isReturningToEvent,
   onLeave,
 }: OnboardingWizardProps) {
@@ -80,6 +78,8 @@ export function OnboardingWizard({
 
   const [screenOverride, setScreenOverride] = useState<number | null>(null)
   const [isWorking, setIsWorking] = useState(false)
+  // Drawn once, here, so going back a step and forward again keeps it.
+  const [suggestedAvatar] = useState(randomAvatar)
   // After the first move between screens focus follows the heading.
   const [hasMoved, setHasMoved] = useState(false)
 
@@ -90,32 +90,36 @@ export function OnboardingWizard({
 
   if (onboardingQuery.isPending) {
     return (
-      <div className="flex justify-center py-16">
-        <Loader
-          variant="player"
-          label={t("onboarding.loading")}
-        />
-      </div>
+      <OnboardingFrame>
+        <div className="flex justify-center py-16">
+          <Loader
+            variant="player"
+            label={t("onboarding.loading")}
+          />
+        </div>
+      </OnboardingFrame>
     )
   }
 
   if (!onboarding) {
     return (
-      <Alert variant="destructive">
-        <AlertDescription className="flex items-center justify-between gap-3">
-          <span>{t("onboarding.loadError")}</span>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="max-md:h-11"
-            onClick={() => void onboardingQuery.refetch()}
-          >
-            <RefreshCw className="size-4" />
-            {t("onboarding.reload")}
-          </Button>
-        </AlertDescription>
-      </Alert>
+      <OnboardingFrame>
+        <Alert variant="destructive">
+          <AlertDescription className="flex items-center justify-between gap-3">
+            <span>{t("onboarding.loadError")}</span>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="max-md:h-11"
+              onClick={() => void onboardingQuery.refetch()}
+            >
+              <RefreshCw className="size-4" />
+              {t("onboarding.reload")}
+            </Button>
+          </AlertDescription>
+        </Alert>
+      </OnboardingFrame>
     )
   }
 
@@ -128,7 +132,7 @@ export function OnboardingWizard({
     mutations.forEach((mutation) => mutation.reset())
   }
   // Past the last step the wizard ends.
-  const afterStep = () => (isLast ? onLeave() : goTo(screen + 1))
+  const afterStep = () => (isLast ? onLeave("finished") : goTo(screen + 1))
 
   // A failed save rejects, so the form knows the submit did not succeed and
   // keeps guarding its input; the step shows the error from the request state.
@@ -144,7 +148,11 @@ export function OnboardingWizard({
   // Skipping is no form submit: nothing is waiting for the rejection.
   const settled = (promise: Promise<unknown>) => void promise.catch(() => undefined)
 
-  const skipAllSteps = () => run(() => skipAll.mutateAsync(), onLeave)
+  const skipAllSteps = () =>
+    run(
+      () => skipAll.mutateAsync(),
+      () => onLeave("skipped"),
+    )
   // Saving or skipping the last step also finishes the wizard.
   const finishIfLast = async () => {
     if (isLast) await finish.mutateAsync()
@@ -172,7 +180,6 @@ export function OnboardingWizard({
         {...stepProps}
         activities={activities}
         activityLabel={activityLabel}
-        levels={levels}
         isLoadingActivities={isLoadingActivities}
         activitiesError={activitiesError}
         onReloadActivities={onReloadActivities}
@@ -194,6 +201,7 @@ export function OnboardingWizard({
     <ProfileStep
       {...stepProps}
       initial={onboarding}
+      suggestedAvatar={suggestedAvatar}
       onSubmit={(input) =>
         run(async () => {
           await saveProfile.mutateAsync(input)

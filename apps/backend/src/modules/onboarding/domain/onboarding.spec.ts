@@ -1,4 +1,9 @@
-import { interestViolations, isProfileSetUp, stepNumber } from './onboarding';
+import {
+  interestViolations,
+  isProfileSetUp,
+  stepNumber,
+  WIZARD_ACTIVITIES_MIN,
+} from './onboarding';
 
 describe('interestViolations', () => {
   it('accepts one or more different activities', () => {
@@ -12,6 +17,20 @@ describe('interestViolations', () => {
 
   it('asks for at least one activity', () => {
     expect(interestViolations([])).toEqual(['NO_ACTIVITY']);
+  });
+
+  it('asks for as many as the wizard needs', () => {
+    const items = ['a', 'b', 'c'].map((activityId) => ({
+      activityId,
+      levelId: null,
+    }));
+    expect(interestViolations(items.slice(1), WIZARD_ACTIVITIES_MIN)).toEqual([
+      'TOO_FEW_ACTIVITIES',
+    ]);
+    expect(interestViolations(items, WIZARD_ACTIVITIES_MIN)).toEqual([]);
+    expect(interestViolations([], WIZARD_ACTIVITIES_MIN)).toEqual([
+      'NO_ACTIVITY',
+    ]);
   });
 
   it('refuses the same activity twice', () => {
@@ -38,6 +57,7 @@ describe('isProfileSetUp', () => {
 
   const address = {
     street: 'Sokolovská 12',
+    district: null,
     city: 'Praha 8',
     postalCode: '186 00',
     country: 'Česko',
@@ -51,6 +71,21 @@ describe('isProfileSetUp', () => {
     expect(isProfileSetUp({ interests: [interest], address: null })).toBe(
       false,
     );
+  });
+
+  it('takes a part of a town without a street for a home', () => {
+    expect(
+      isProfileSetUp({
+        interests: [interest],
+        address: {
+          ...address,
+          street: null,
+          postalCode: null,
+          district: 'Praha 7',
+          city: 'Praha',
+        },
+      }),
+    ).toBe(true);
   });
 });
 

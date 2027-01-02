@@ -10,7 +10,7 @@ import { Seo } from "@/components/Seo"
 import { activityName } from "@/features/activity/activityName"
 import { activitiesQueryOptions } from "@/features/activity/api/activitiesQueryOptions"
 import { redirectTargetOutside } from "@/features/auth/lib/redirect"
-import { levelsQueryOptions } from "@/features/level/api/levelsQueryOptions"
+import { requireSession } from "@/features/auth/lib/requireSession"
 import { onboardingQueryOptions } from "@/features/onboarding/api/onboardingQueryOptions"
 import { OnboardingWizard } from "@/features/onboarding/components/OnboardingWizard"
 
@@ -20,10 +20,13 @@ const onboardingSearchParamsSchema = z.object({
   from: z.string().optional(),
 })
 
-export const Route = createFileRoute("/_ProtectedPages/onboarding")({
+export const Route = createFileRoute("/onboarding/")({
   component: OnboardingPage,
   validateSearch: onboardingSearchParamsSchema,
-  loader: async ({ context }) => {
+  // Outside `_ProtectedPages`: the wizard has a frame of its own in place of
+  // the app's navigation.
+  loader: async ({ context, location }) => {
+    await requireSession({ context, location })
     // Always asked afresh: what the cache holds may be another person's.
     const onboarding = await context.queryClient.fetchQuery({
       ...onboardingQueryOptions(),
@@ -39,11 +42,10 @@ function OnboardingPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const activities = useQuery(activitiesQueryOptions())
-  // A level is optional: if the list cannot be loaded the wizard still works.
-  const levels = useQuery(levelsQueryOptions())
   // Where to go afterwards: the page the visitor came from, if it is one of ours
   // and not the onboarding itself (a sign-in that was sent here wraps it in `from`).
   const target = redirectTargetOutside(from, ROUTES.events, ROUTES.onboarding)
+  const isReturningToEvent = target !== ROUTES.events
   // A stable function, so the picker's list of options is not rebuilt on every render.
   const activityLabel = useCallback(
     (activity: { name: string; icon: string }) => activityName(t, activity),
@@ -53,19 +55,20 @@ function OnboardingPage() {
   return (
     <>
       <Seo title={t("onboarding.seoTitle")} />
-      {/* On a phone the actions are fixed to the bottom: keep room for them. */}
-      <section className="mx-auto w-full max-w-column-xl px-page py-6 max-md:pb-action-bar md:py-12">
-        <OnboardingWizard
-          activities={activities.data ?? []}
-          isLoadingActivities={activities.isPending}
-          activitiesError={activities.error}
-          onReloadActivities={() => void activities.refetch()}
-          activityLabel={activityLabel}
-          levels={levels.data ?? []}
-          isReturningToEvent={target !== ROUTES.events}
-          onLeave={() => navigate({ to: target })}
-        />
-      </section>
+      <OnboardingWizard
+        activities={activities.data ?? []}
+        isLoadingActivities={activities.isPending}
+        activitiesError={activities.error}
+        onReloadActivities={() => void activities.refetch()}
+        activityLabel={activityLabel}
+        isReturningToEvent={isReturningToEvent}
+        onLeave={(how) =>
+          // The wizard is done for good, so "back" must not lead into it.
+          how === "finished" && !isReturningToEvent
+            ? navigate({ to: ROUTES.onboardingEvents, replace: true })
+            : navigate({ to: target })
+        }
+      />
     </>
   )
 }

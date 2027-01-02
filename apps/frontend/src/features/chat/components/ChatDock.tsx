@@ -11,8 +11,11 @@ import type { RenderLinkPreview } from "@/features/chat/lib/messageParts"
 type ChatDockProps = {
   /** Signed in, and not in the administration. */
   isEnabled: boolean
-  /** The messages page shows the same things; the button would only repeat it. */
-  isOnMessagesPage: boolean
+  /**
+   * A page without the button: the messages page, which would only repeat it,
+   * and the onboarding, where nothing leads away from the question.
+   */
+  isHidden: boolean
   /** Previews belong to the features of events and groups; the app hands them in. */
   renderLinkPreview?: RenderLinkPreview
 }
@@ -24,7 +27,7 @@ type ChatDockProps = {
  * pages, so an open conversation and a half-written message stay when the
  * page changes.
  */
-export function ChatDock({ isEnabled, isOnMessagesPage, renderLinkPreview }: ChatDockProps) {
+export function ChatDock({ isEnabled, isHidden, renderLinkPreview }: ChatDockProps) {
   useChatEvents(isEnabled)
   useEffect(() => {
     if (!isEnabled) resetChatPanel()
@@ -34,7 +37,7 @@ export function ChatDock({ isEnabled, isOnMessagesPage, renderLinkPreview }: Cha
   const launcherRef = useRef<HTMLButtonElement>(null)
   const panelId = useId()
 
-  if (!isEnabled || !isDesktop || isOnMessagesPage) return null
+  if (!isEnabled || !isDesktop || isHidden) return null
 
   const close = () => {
     chatPanel.close()

@@ -39,6 +39,7 @@ import { CookieBannerSection } from "@/features/design-system/components/DomainS
 import { LandingSection } from "@/features/design-system/components/DomainSections/LandingSection"
 import { NextEventSection } from "@/features/design-system/components/DomainSections/NextEventSection"
 import { RatingInputDemo } from "@/features/design-system/components/DomainSections/RatingInputDemo"
+import { SeatCountsExample } from "@/features/design-system/components/DomainSections/SeatCountsExample"
 import { SeatWordsExamples } from "@/features/design-system/components/DomainSections/SeatWordsExamples"
 import { SideNavExample } from "@/features/design-system/components/DomainSections/SideNavExample"
 import { Example } from "@/features/design-system/components/Example"
@@ -97,6 +98,7 @@ export function DomainSections() {
             />
           </Example>
         ))}
+        <SeatCountsExample />
       </ShowcaseSection>
 
       <ShowcaseSection

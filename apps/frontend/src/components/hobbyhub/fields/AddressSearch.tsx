@@ -15,7 +15,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import {
   addressSuggestionsQueryOptions,
-  MIN_ADDRESS_QUERY_LENGTH,
+  minQueryLength,
   type AddressSuggestion,
 } from "@/lib/addressSuggestions"
 
@@ -30,6 +30,8 @@ type AddressSearchProps = {
   placeholder: string
   /** A street without a house number can be picked as it is (a home address). */
   isStreetAllowed?: boolean
+  /** A town or its part can be picked as it is too (where someone lives). */
+  isTownAllowed?: boolean
   /**
    * What happens to a street picked without a house number when it is not
    * allowed as it is. Without it such streets are not suggested at all.
@@ -51,6 +53,7 @@ export function AddressSearch({
   onSelect,
   placeholder,
   isStreetAllowed = false,
+  isTownAllowed = false,
   onSelectStreet,
   onCloseAutoFocus,
   className,
@@ -69,8 +72,12 @@ export function AddressSearch({
   }, [text])
 
   const canPickStreet = isStreetAllowed || onSelectStreet !== undefined
-  const suggestions = useQuery(addressSuggestionsQueryOptions(asked, i18n.language, canPickStreet))
-  const isTooShort = text.trim().length < MIN_ADDRESS_QUERY_LENGTH
+  const suggestions = useQuery(
+    addressSuggestionsQueryOptions(asked, i18n.language, canPickStreet, isTownAllowed),
+  )
+  const searchLabel = t(isTownAllowed ? "geo.place.search" : "geo.address.search")
+  const minLength = minQueryLength(isTownAllowed)
+  const isTooShort = text.trim().length < minLength
   // The previous text's suggestions are not offered for the new text.
   const isCurrent = asked === text.trim()
   return (
@@ -108,58 +115,67 @@ export function AddressSearch({
       >
         {/* The geocoder ranks the suggestions, so cmdk must not filter or re-sort them. */}
         <Command
-          label={t("geo.address.search")}
+          label={searchLabel}
           shouldFilter={false}
         >
           <CommandInput
             value={text}
             onValueChange={setText}
-            placeholder={t("geo.address.search")}
+            placeholder={searchLabel}
           />
           <CommandList
             id={listId}
-            label={t("geo.address.list")}
+            label={t(isTownAllowed ? "geo.place.list" : "geo.address.list")}
           >
             {isTooShort ? (
               <p className="py-6 text-center typo-small text-muted-foreground">
-                {t("geo.address.minLength", { count: MIN_ADDRESS_QUERY_LENGTH })}
+                {t(isTownAllowed ? "geo.place.minLength" : "geo.address.minLength", {
+                  count: minLength,
+                })}
               </p>
             ) : suggestions.isError && isCurrent ? (
               <p
                 role="alert"
                 className="py-6 text-center typo-small text-destructive"
               >
-                {t("geo.address.error")}
+                {t(isTownAllowed ? "geo.place.error" : "geo.address.error")}
               </p>
             ) : !isCurrent || suggestions.isFetching ? (
               <p
                 role="status"
                 className="py-6 text-center typo-small text-muted-foreground"
               >
-                {t("geo.address.loading")}
+                {t(isTownAllowed ? "geo.place.loading" : "geo.address.loading")}
               </p>
             ) : (
               <>
-                <CommandEmpty>{t("geo.address.noMatch")}</CommandEmpty>
+                <CommandEmpty>
+                  {t(isTownAllowed ? "geo.place.noMatch" : "geo.address.noMatch")}
+                </CommandEmpty>
                 <CommandGroup>
-                  {(suggestions.data ?? []).map(({ address, isStreet }) => (
-                    <CommandItem
-                      key={`${isStreet}:${address.label}:${address.latitude}:${address.longitude}`}
-                      value={address.label}
-                      onSelect={() => {
-                        if (isStreet && !isStreetAllowed) {
-                          isStreetPicked.current = true
-                          onSelectStreet?.(address)
-                        } else {
-                          onSelect(address)
-                        }
-                        setIsOpen(false)
-                      }}
-                    >
-                      <MapPinIcon aria-hidden />
-                      {address.label}
-                    </CommandItem>
-                  ))}
+                  {(suggestions.data ?? []).map(({ address, isStreet }) => {
+                    // Two towns can share a name, so the label alone would make
+                    // the arrows and Enter stop at the first of them.
+                    const id = `${isStreet}:${address.label}:${address.latitude}:${address.longitude}`
+                    return (
+                      <CommandItem
+                        key={id}
+                        value={id}
+                        onSelect={() => {
+                          if (isStreet && !isStreetAllowed) {
+                            isStreetPicked.current = true
+                            onSelectStreet?.(address)
+                          } else {
+                            onSelect(address)
+                          }
+                          setIsOpen(false)
+                        }}
+                      >
+                        <MapPinIcon aria-hidden />
+                        {address.label}
+                      </CommandItem>
+                    )
+                  })}
                 </CommandGroup>
               </>
             )}

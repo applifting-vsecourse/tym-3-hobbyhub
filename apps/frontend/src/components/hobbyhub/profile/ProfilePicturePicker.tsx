@@ -1,38 +1,14 @@
-import { useEffect, useId, useRef, useState } from "react"
+import { useId, useState } from "react"
 import { Camera, Upload, UserRound } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
-import {
-  ActivityAvatar,
-  AVATAR_KINDS,
-  type AvatarKind,
-} from "@/components/hobbyhub/profile/ActivityAvatar"
+import { ActivityAvatar, AVATAR_KINDS } from "@/components/hobbyhub/profile/ActivityAvatar"
+import { PROBLEM_KEYS, type ProfilePicture } from "@/components/hobbyhub/profile/profilePhoto"
+import { ProfilePicturePreview } from "@/components/hobbyhub/profile/ProfilePicturePreview"
+import { usePhotoChoice } from "@/components/hobbyhub/profile/usePhotoChoice"
 import { ResponsiveSheet } from "@/components/hobbyhub/ResponsiveSheet"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-
-/** What a photo may be: JPG or PNG, up to 5 MB. */
-export const PROFILE_PHOTO_TYPES = ["image/jpeg", "image/png"] as const
-export const PROFILE_PHOTO_MAX_BYTES = 5 * 1024 * 1024
-
-type PhotoProblem = "type" | "size"
-
-const photoProblem = (file: Pick<File, "type" | "size">): PhotoProblem | null => {
-  if (!(PROFILE_PHOTO_TYPES as readonly string[]).includes(file.type)) return "type"
-  if (file.size > PROFILE_PHOTO_MAX_BYTES) return "size"
-  return null
-}
-
-const PROBLEM_KEYS = {
-  type: "hobbyhub.profilePicture.errorType",
-  size: "hobbyhub.profilePicture.errorSize",
-} as const
-
-/**
- * One of our illustrated avatars, or the person's own photo as an object URL.
- * The picker only holds the choice; storing a photo is up to the screen.
- */
-export type ProfilePicture = { kind: "avatar"; avatar: AvatarKind } | { kind: "photo"; url: string }
 
 type ProfilePicturePickerProps = {
   value: ProfilePicture | null
@@ -64,27 +40,16 @@ export function ProfilePicturePicker({
 }: ProfilePicturePickerProps) {
   const { t } = useTranslation()
   const labelId = useId()
-  const fileInputRef = useRef<HTMLInputElement>(null)
   const [isOpen, setIsOpen] = useState(false)
-  const [problem, setProblem] = useState<PhotoProblem | null>(null)
-
-  // An object URL is released once the photo is replaced or the picker goes.
-  const photoUrl = value?.kind === "photo" ? value.url : null
-  useEffect(() => {
-    if (!photoUrl) return
-    return () => URL.revokeObjectURL(photoUrl)
-  }, [photoUrl])
+  const photo = usePhotoChoice(value, (next) => {
+    onChange(next)
+    setIsOpen(false)
+  })
 
   const choose = (next: ProfilePicture | null) => {
     onChange(next)
-    setProblem(null)
+    photo.clearProblem()
     setIsOpen(false)
-  }
-
-  const chooseFile = (file: File) => {
-    const found = photoProblem(file)
-    setProblem(found)
-    if (!found) choose({ kind: "photo", url: URL.createObjectURL(file) })
   }
 
   const regularTrigger = (
@@ -103,26 +68,7 @@ export function ProfilePicturePicker({
       aria-label={t("hobbyhub.profilePicture.change")}
       className="relative inline-flex rounded-full ring-4 ring-background outline-none focus-visible:ring-ring"
     >
-      {value?.kind === "photo" ? (
-        <img
-          src={value.url}
-          alt=""
-          className="size-24 rounded-full object-cover md:size-28"
-        />
-      ) : value?.kind === "avatar" ? (
-        <ActivityAvatar
-          avatar={value.avatar}
-          size="2xl"
-          className="size-24 md:size-28"
-        />
-      ) : (
-        <span className="inline-flex size-24 items-center justify-center rounded-full bg-muted text-muted-foreground md:size-28">
-          <UserRound
-            aria-hidden="true"
-            className="size-10"
-          />
-        </span>
-      )}
+      <ProfilePicturePreview picture={value} />
       <span
         aria-hidden="true"
         className="absolute right-0 bottom-0 inline-flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground ring-2 ring-background"
@@ -146,7 +92,7 @@ export function ProfilePicturePicker({
             type="button"
             variant="outline"
             className="max-md:h-11"
-            onClick={() => fileInputRef.current?.click()}
+            onClick={photo.openFiles}
           >
             <Upload className="size-4" />
             {t("hobbyhub.profilePicture.upload")}
@@ -192,25 +138,15 @@ export function ProfilePicturePicker({
           })}
         </ul>
         <input
-          ref={fileInputRef}
-          type="file"
-          accept={PROFILE_PHOTO_TYPES.join(",")}
-          className="sr-only"
-          tabIndex={-1}
+          {...photo.inputProps}
           aria-label={t("hobbyhub.profilePicture.upload")}
-          onChange={(event) => {
-            const file = event.target.files?.[0]
-            if (file) chooseFile(file)
-            // The same file can be chosen again after a refusal.
-            event.target.value = ""
-          }}
         />
-        {problem ? (
+        {photo.problem ? (
           <p
             role="alert"
             className="typo-small text-destructive"
           >
-            {t(PROBLEM_KEYS[problem])}
+            {t(PROBLEM_KEYS[photo.problem])}
           </p>
         ) : null}
       </div>

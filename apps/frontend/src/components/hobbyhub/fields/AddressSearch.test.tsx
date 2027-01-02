@@ -122,3 +122,44 @@ describe("AddressSearch streets", () => {
     expect(onCloseAutoFocus).toHaveBeenCalledTimes(1)
   })
 })
+
+describe("AddressSearch towns", () => {
+  const town = (name: string, latitude: number) => ({
+    properties: {
+      feature_type: "place",
+      name,
+      full_address: `${name}, Česko`,
+      context: { place: { name }, country: { name: "Česko" } },
+      coordinates: { latitude, longitude: 14 },
+    },
+  })
+  const answerWith = (...features: ReturnType<typeof town>[]) =>
+    vi.mocked(fetch).mockImplementation(() => Promise.resolve(Response.json({ features })))
+
+  it("finds a town of two letters where a town can be picked", async () => {
+    answerWith(town("Aš", 50.22))
+    const { onSelect, user } = await renderSearch({ isTownAllowed: true })
+    await type(user, "Aš")
+    await user.click(await screen.findByRole("option", { name: /Aš/ }))
+
+    expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ city: "Aš" }))
+  })
+
+  it("does not ask for an address by two letters", async () => {
+    const { user } = await renderSearch()
+    await type(user, "Aš")
+
+    expect(screen.getByText("Napište aspoň 3 znaky adresy")).toBeInTheDocument()
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it("reaches the second of two towns of one name with the arrows", async () => {
+    answerWith(town("Lhota", 49.1), town("Lhota", 50.2))
+    const { onSelect, user } = await renderSearch({ isTownAllowed: true })
+    await type(user, "Lhota")
+    await screen.findAllByRole("option", { name: /Lhota/ })
+    await user.keyboard("{ArrowDown}{Enter}")
+
+    expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ latitude: 50.2 }))
+  })
+})

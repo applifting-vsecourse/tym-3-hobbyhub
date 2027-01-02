@@ -1,5 +1,10 @@
 import { z } from "zod"
 
+import { homeAddressSchema, type HomeAddress } from "@/lib/homeAddress"
+
+/** The fewest activities the first step takes; mirrors the server. */
+export const WIZARD_ACTIVITIES_MIN = 3
+
 // What the wizard needs of an activity; the activity feature owns the full one.
 export const activityOptionSchema = z.object({
   id: z.string(),
@@ -12,24 +17,10 @@ export type ActivityOption = z.infer<typeof activityOptionSchema>
 // What the wizard needs of a level; the level feature owns the full one.
 export const levelOptionSchema = z.object({ id: z.string(), name: z.string() })
 
-export type LevelOption = z.infer<typeof levelOptionSchema>
-
 export const interestSchema = z.object({
   activity: activityOptionSchema,
   level: levelOptionSchema.nullable(),
 })
-
-// The home address as saved: all of it, with the position.
-export const homeAddressSchema = z.object({
-  street: z.string(),
-  city: z.string(),
-  postalCode: z.string(),
-  country: z.string(),
-  latitude: z.number(),
-  longitude: z.number(),
-})
-
-export type HomeAddress = z.infer<typeof homeAddressSchema>
 
 export const onboardingSchema = z.object({
   /** Steps done or skipped, 0 to 3. */

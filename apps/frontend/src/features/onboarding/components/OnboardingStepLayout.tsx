@@ -1,10 +1,6 @@
 import { useEffect, useRef, type ReactNode } from "react"
-import { useTranslation } from "react-i18next"
 
-import { Button } from "@/components/ui/button"
-import { cn } from "@/lib/utils"
-
-import { SCREEN_COUNT } from "@/features/onboarding/lib/onboardingLimits"
+import { OnboardingFrame } from "@/features/onboarding/components/OnboardingFrame"
 
 type OnboardingStepLayoutProps = {
   /** 1-based position of the screen in the wizard. */
@@ -18,7 +14,7 @@ type OnboardingStepLayoutProps = {
   children: ReactNode
 }
 
-/** What every screen of the wizard shares: where you are, a way out, the heading. */
+/** What every screen of the wizard shares: where you are, a way out, the one question. */
 export function OnboardingStepLayout({
   screen,
   title,
@@ -28,57 +24,28 @@ export function OnboardingStepLayout({
   shouldFocusHeading = false,
   children,
 }: OnboardingStepLayoutProps) {
-  const { t } = useTranslation()
   const headingRef = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
     if (shouldFocusHeading) headingRef.current?.focus()
   }, [shouldFocusHeading])
 
-  const progress = t("onboarding.progress", { current: screen, total: SCREEN_COUNT })
-
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-3">
-          <p className="typo-small text-muted-foreground">{progress}</p>
-          <Button
-            type="button"
-            variant="ghost"
-            className="-mr-3 text-muted-foreground max-md:h-11"
-            disabled={isBusy}
-            onClick={onSkipAll}
-          >
-            {t("onboarding.skipAll")}
-          </Button>
-        </div>
-        <div
-          role="progressbar"
-          aria-label={t("onboarding.progressLabel")}
-          aria-valuemin={1}
-          aria-valuemax={SCREEN_COUNT}
-          aria-valuenow={screen}
-          aria-valuetext={progress}
-          className="flex gap-1"
-        >
-          {Array.from({ length: SCREEN_COUNT }, (_, index) => (
-            <span
-              key={index}
-              className={cn("h-1 flex-1 rounded-full", index < screen ? "bg-primary" : "bg-muted")}
-            />
-          ))}
-        </div>
-      </div>
-      <div className="flex flex-col gap-2">
+    <OnboardingFrame
+      screen={screen}
+      onSkipAll={onSkipAll}
+      isBusy={isBusy}
+    >
+      <div className="mb-8 flex flex-col gap-2 text-center">
         <h1
           ref={headingRef}
           tabIndex={-1}
-          className="typo-h1 text-foreground outline-none"
+          className="typo-h1 text-balance text-foreground outline-none md:typo-display"
         >
           {title}
         </h1>
-        <p className="typo-body text-muted-foreground">{description}</p>
+        <p className="typo-body text-pretty text-muted-foreground">{description}</p>
       </div>
       {children}
-    </div>
+    </OnboardingFrame>
   )
 }

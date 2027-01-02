@@ -3,6 +3,7 @@ import {
   ONBOARDING_BIO_MAX_LENGTH,
   ONBOARDING_CITY_MAX_LENGTH,
   ONBOARDING_COUNTRY_MAX_LENGTH,
+  ONBOARDING_DISTRICT_MAX_LENGTH,
   ONBOARDING_POSTAL_CODE_MAX_LENGTH,
   ONBOARDING_STREET_MAX_LENGTH,
   TRAVEL_RADIUS_DEFAULT_KM,
@@ -65,33 +66,51 @@ export class SaveActivitiesDto {
   items!: InterestDto[];
 }
 
+// A town or its part is enough; the street and the postal code are optional.
 export class SaveLocationDto {
-  @ApiProperty({
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
     example: 'Sokolovská 12',
     maxLength: ONBOARDING_STREET_MAX_LENGTH,
   })
-  @Transform(trim)
+  @Transform(trimToUndefined)
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
   @CharLength(1, ONBOARDING_STREET_MAX_LENGTH)
-  street!: string;
+  street?: string | null;
 
-  @ApiProperty({ example: 'Praha 8', maxLength: ONBOARDING_CITY_MAX_LENGTH })
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    example: 'Praha 7',
+    maxLength: ONBOARDING_DISTRICT_MAX_LENGTH,
+    description: 'The part of the town, when it was picked without a street',
+  })
+  @Transform(trimToUndefined)
+  @IsOptional()
+  @IsString()
+  @CharLength(1, ONBOARDING_DISTRICT_MAX_LENGTH)
+  district?: string | null;
+
+  @ApiProperty({ example: 'Praha', maxLength: ONBOARDING_CITY_MAX_LENGTH })
   @Transform(trim)
   @IsString()
   @IsNotEmpty()
   @CharLength(1, ONBOARDING_CITY_MAX_LENGTH)
   city!: string;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
     example: '186 00',
     maxLength: ONBOARDING_POSTAL_CODE_MAX_LENGTH,
   })
-  @Transform(trim)
+  @Transform(trimToUndefined)
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
   @CharLength(1, ONBOARDING_POSTAL_CODE_MAX_LENGTH)
-  postalCode!: string;
+  postalCode?: string | null;
 
   @ApiProperty({ example: 'Česko', maxLength: ONBOARDING_COUNTRY_MAX_LENGTH })
   @Transform(trim)

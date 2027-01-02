@@ -1,21 +1,19 @@
 import { screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { describe, expect, it, vi } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { renderWithRouter } from "@/test/renderWithRouter"
 
 import { ActivitiesStep } from "@/features/onboarding/components/ActivitiesStep"
 
-const activities = [
-  { id: "a1", name: "Florbal", icon: "florbal" },
-  { id: "a3", name: "Tenis", icon: "tenis" },
-  { id: "a2", name: "Deskovky", icon: "deskove-hry" },
-]
+const ball = { id: "c1", name: "Míčové sporty", icon: "micove-sporty", order: 1 }
+const board = { id: "c2", name: "Deskové a karetní hry", icon: "deskove-a-karetni-hry", order: 2 }
 
-const levels = [
-  { id: "l1", name: "Začátečníci" },
-  { id: "l2", name: "Mírně pokročilí" },
-  { id: "l3", name: "Pokročilí" },
+const activities = [
+  { id: "a1", name: "Florbal", icon: "florbal", category: ball, popularityRank: 2 },
+  { id: "a2", name: "Šachy", icon: "sachy", category: board, popularityRank: null },
+  { id: "a3", name: "Fotbal", icon: "fotbal", category: ball, popularityRank: 1 },
+  { id: "a4", name: "Nohejbal", icon: "nohejbal", category: ball, popularityRank: null },
 ]
 
 const renderStep = async (onSubmit = vi.fn().mockResolvedValue(undefined), overrides = {}) => {
@@ -23,7 +21,6 @@ const renderStep = async (onSubmit = vi.fn().mockResolvedValue(undefined), overr
     <ActivitiesStep
       activities={activities}
       activityLabel={(activity) => activity.name}
-      levels={levels}
       isLoadingActivities={false}
       activitiesError={null}
       onReloadActivities={vi.fn()}
@@ -41,98 +38,149 @@ const renderStep = async (onSubmit = vi.fn().mockResolvedValue(undefined), overr
   return onSubmit
 }
 
-const addActivity = async (name: string) => {
-  await userEvent.click(screen.getByRole("combobox", { name: "Přidat aktivitu" }))
-  await userEvent.click(await screen.findByRole("option", { name }))
-}
-
-const chooseLevel = async (activity: string, level: string) => {
-  await userEvent.click(screen.getByRole("combobox", { name: activity }))
-  await userEvent.click(await screen.findByRole("option", { name: level }))
-}
+const popular = () => within(screen.getByRole("region", { name: "Nejoblíbenější" }))
+const tap = (name: string | RegExp) => userEvent.click(screen.getByRole("button", { name }))
 
 describe("ActivitiesStep", () => {
-  it("skips the step when nothing is picked and the way on is pressed", async () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  it("asks for at least three and says how many are still missing", async () => {
     const onSkip = vi.fn()
     const onSubmit = await renderStep(undefined, { onSkip })
 
-    await userEvent.click(screen.getByRole("button", { name: "Pokračovat" }))
-
-    expect(onSkip).toHaveBeenCalledTimes(1)
+    expect(
+      screen.getByText("Vyber si alespoň 3 aktivity. Podle nich ti najdeme akce."),
+    ).toBeInTheDocument()
+    await tap("Pokračovat · 0 ze 3")
+    expect(await screen.findByRole("alert")).toHaveTextContent("Vyber ještě 3 aktivity.")
+    await tap("Fotbal")
+    await tap("Florbal")
+    await tap("Pokračovat · 2 ze 3")
+    expect(await screen.findByRole("alert")).toHaveTextContent("Vyber ještě jednu aktivitu.")
     expect(onSubmit).not.toHaveBeenCalled()
+    expect(onSkip).not.toHaveBeenCalled()
+
+    await tap(/^Míčové sporty/)
+    await tap("Nohejbal")
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument()
+    await tap("Pokračovat · 3 vybrané")
+    expect(onSubmit).toHaveBeenCalledTimes(1)
   })
 
-  it("adds and removes an activity with a popular tag", async () => {
-    const onSubmit = await renderStep()
-    const popular = screen.getByRole("region", { name: "Rychlý výběr" })
+  it("lets the person on when the activities could not be loaded", async () => {
+    const onSkip = vi.fn()
+    await renderStep(undefined, { activities: [], activitiesError: new Error("down"), onSkip })
 
-    await userEvent.click(within(popular).getByRole("button", { name: "Tenis" }))
-    expect(within(popular).getByRole("button", { name: "Tenis" })).toHaveAttribute(
+    await tap("Pokračovat")
+
+    expect(onSkip).toHaveBeenCalledTimes(1)
+  })
+
+  it("offers the ranked activities first, the most popular in front", async () => {
+    await renderStep()
+
+    expect(
+      popular()
+        .getAllByRole("button")
+        .map((button) => button.textContent),
+    ).toEqual(["Fotbal", "Florbal"])
+  })
+
+  it("picks with a tap, takes back with another and says how many are picked", async () => {
+    const onSubmit = await renderStep()
+
+    await tap("Fotbal")
+    expect(popular().getByRole("button", { name: "Fotbal" })).toHaveAttribute(
       "aria-pressed",
       "true",
     )
-    expect(screen.getByRole("region", { name: "Vaše aktivity" })).toHaveTextContent("Tenis")
+    expect(screen.getByRole("button", { name: "Pokračovat · 1 ze 3" })).toBeInTheDocument()
 
-    await userEvent.click(within(popular).getByRole("button", { name: "Florbal" }))
-    await userEvent.click(within(popular).getByRole("button", { name: "Tenis" }))
-    await userEvent.click(screen.getByRole("button", { name: "Pokračovat" }))
+    await tap("Fotbal")
+    expect(screen.getByRole("button", { name: "Pokračovat · 0 ze 3" })).toBeInTheDocument()
 
-    expect(onSubmit).toHaveBeenCalledWith({ items: [{ activityId: "a1", levelId: null }] })
+    await tap("Florbal")
+    await tap(/^Míčové sporty/)
+    await tap("Nohejbal")
+    await tap("Deskové a karetní hry")
+    await tap("Šachy")
+    await tap("Pokračovat · 3 vybrané")
+
+    expect(onSubmit).toHaveBeenCalledWith({
+      items: ["a1", "a4", "a2"].map((activityId) => ({ activityId, levelId: null })),
+    })
   })
 
-  it("sends an activity without a level, the level is optional", async () => {
-    const onSubmit = await renderStep()
+  it("opens a category to all its activities and counts the picked ones on it", async () => {
+    await renderStep()
 
-    await addActivity("Florbal")
-    await userEvent.click(screen.getByRole("button", { name: "Pokračovat" }))
-
-    expect(onSubmit).toHaveBeenCalledWith({ items: [{ activityId: "a1", levelId: null }] })
+    await tap(/^Míčové sporty/)
+    await tap("Nohejbal")
+    expect(screen.getByRole("button", { name: /Míčové sporty.*1 vybraná/ })).toBeInTheDocument()
   })
 
-  it("sends the picked activities with the levels that were chosen", async () => {
-    const onSubmit = await renderStep()
+  it("finds an activity by typing, without accents, and gives it a tag under the field", async () => {
+    await renderStep()
 
-    await addActivity("Florbal")
-    await addActivity("Deskovky")
-    await chooseLevel("Florbal", "Pokročilí")
-    await userEvent.click(screen.getByRole("button", { name: "Pokračovat" }))
+    await userEvent.click(screen.getByRole("combobox", { name: "Hledat aktivitu" }))
+    await userEvent.type(screen.getByPlaceholderText("Hledat aktivitu…"), "sach")
+    expect(screen.queryByRole("option", { name: /Fotbal/ })).not.toBeInTheDocument()
+    await userEvent.click(await screen.findByRole("option", { name: /Šachy/ }))
+
+    expect(screen.getByRole("button", { name: "Šachy" })).toHaveAttribute("aria-pressed", "true")
+    expect(screen.getByRole("status")).toHaveTextContent("Přidáno: Šachy")
+    expect(screen.getByRole("button", { name: "Pokračovat · 1 ze 3" })).toBeInTheDocument()
+  })
+
+  it("keeps the tag of a found activity that was taken back", async () => {
+    await renderStep()
+
+    await userEvent.click(screen.getByRole("combobox", { name: "Hledat aktivitu" }))
+    await userEvent.type(screen.getByPlaceholderText("Hledat aktivitu…"), "sach")
+    await userEvent.click(await screen.findByRole("option", { name: /Šachy/ }))
+    await tap("Šachy")
+
+    expect(screen.getByRole("button", { name: "Šachy" })).toHaveAttribute("aria-pressed", "false")
+  })
+
+  it("does not offer a picked activity in the search again", async () => {
+    await renderStep()
+
+    await tap("Fotbal")
+    await userEvent.click(screen.getByRole("combobox", { name: "Hledat aktivitu" }))
+    await userEvent.type(screen.getByPlaceholderText("Hledat aktivitu…"), "bal")
+
+    expect(await screen.findByRole("option", { name: /Florbal/ })).toBeInTheDocument()
+    expect(screen.queryByRole("option", { name: /Fotbal/ })).not.toBeInTheDocument()
+  })
+
+  it("shows a tag for an activity saved before that is not among the popular ones", async () => {
+    await renderStep(undefined, { initial: [{ activity: activities[1]!, level: null }] })
+
+    expect(screen.getByRole("button", { name: "Šachy" })).toHaveAttribute("aria-pressed", "true")
+  })
+
+  it("does not ask for a level, but keeps one saved before", async () => {
+    const level = { id: "l3", name: "Pokročilí" }
+    const initial = [{ activity: activities[0]!, level }]
+    const onSubmit = await renderStep(undefined, { initial })
+
+    expect(screen.queryByText("Pokročilí")).not.toBeInTheDocument()
+    // Taken back and picked again, the activity still has its level.
+    await tap("Florbal")
+    await tap("Florbal")
+    await tap("Fotbal")
+    await tap(/^Míčové sporty/)
+    await tap("Nohejbal")
+    await tap("Pokračovat · 3 vybrané")
 
     expect(onSubmit).toHaveBeenCalledWith({
       items: [
         { activityId: "a1", levelId: "l3" },
-        { activityId: "a2", levelId: null },
+        { activityId: "a3", levelId: null },
+        { activityId: "a4", levelId: null },
       ],
     })
-  })
-
-  it("takes a level back with the no-level choice", async () => {
-    const onSubmit = await renderStep()
-
-    await addActivity("Florbal")
-    await chooseLevel("Florbal", "Mírně pokročilí")
-    await chooseLevel("Florbal", "Bez úrovně")
-    await userEvent.click(screen.getByRole("button", { name: "Pokračovat" }))
-
-    expect(onSubmit).toHaveBeenCalledWith({ items: [{ activityId: "a1", levelId: null }] })
-  })
-
-  it("lists nothing until an activity is added", async () => {
-    await renderStep()
-
-    expect(screen.queryByRole("list")).not.toBeInTheDocument()
-    await addActivity("Florbal")
-    expect(screen.getByRole("list")).toHaveTextContent("Florbal")
-  })
-
-  it("removes a picked activity from the list", async () => {
-    await renderStep()
-
-    await addActivity("Florbal")
-    await userEvent.click(screen.getByRole("button", { name: "Odebrat Florbal" }))
-
-    expect(screen.queryByRole("list")).not.toBeInTheDocument()
-    await userEvent.click(screen.getByRole("combobox", { name: "Přidat aktivitu" }))
-    expect(await screen.findByRole("option", { name: "Florbal" })).toBeInTheDocument()
   })
 
   it("has no way back on the first step", async () => {
@@ -145,47 +193,31 @@ describe("ActivitiesStep", () => {
     const onBack = vi.fn()
     const onSubmit = await renderStep(undefined, { onBack })
 
-    await userEvent.click(screen.getByRole("button", { name: "Zpět" }))
+    await tap("Zpět")
 
     expect(onBack).toHaveBeenCalledTimes(1)
     expect(onSubmit).not.toHaveBeenCalled()
   })
 
-  it("takes a picked activity out of the select", async () => {
-    await renderStep()
+  it.each([
+    ["a phone", false],
+    ["a computer", true],
+  ])("has one way to skip everything on %s", async (_name, isDesktop) => {
+    vi.spyOn(window, "matchMedia").mockImplementation(
+      (query) =>
+        ({
+          matches: isDesktop,
+          media: query,
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+        }) as unknown as MediaQueryList,
+    )
+    const onSkipAll = vi.fn()
+    await renderStep(undefined, { onSkipAll })
 
-    await addActivity("Florbal")
-    await userEvent.click(screen.getByRole("combobox", { name: "Přidat aktivitu" }))
+    await tap("Přeskočit vše")
 
-    expect(await screen.findByRole("option", { name: "Tenis" })).toBeInTheDocument()
-    expect(screen.queryByRole("option", { name: "Florbal" })).not.toBeInTheDocument()
-  })
-
-  it("finds an activity by typing, without accents", async () => {
-    await renderStep()
-
-    await userEvent.click(screen.getByRole("combobox", { name: "Přidat aktivitu" }))
-    await userEvent.type(screen.getByPlaceholderText(/Hledat/i), "flor")
-
-    expect(await screen.findByRole("option", { name: "Florbal" })).toBeInTheDocument()
-    expect(screen.queryByRole("option", { name: "Tenis" })).not.toBeInTheDocument()
-  })
-
-  it("says so when every activity is added", async () => {
-    await renderStep(undefined, { activities: [activities[0]] })
-
-    await addActivity("Florbal")
-
-    expect(screen.getByText("Už jste přidali všechny aktivity.")).toBeInTheDocument()
-    expect(screen.getByRole("combobox", { name: "Přidat aktivitu" })).toBeDisabled()
-  })
-
-  it("shows a grey prompt, not a value, while there is no level", async () => {
-    await renderStep()
-
-    await addActivity("Florbal")
-
-    expect(screen.getByRole("combobox", { name: "Florbal" })).toHaveTextContent("Přidat úroveň")
+    expect(onSkipAll).toHaveBeenCalledTimes(1)
   })
 
   it("says nothing is available when there are no activities", async () => {
@@ -198,7 +230,7 @@ describe("ActivitiesStep", () => {
     const onReloadActivities = vi.fn()
     await renderStep(undefined, { activitiesError: new Error("boom"), onReloadActivities })
 
-    await userEvent.click(screen.getByRole("button", { name: "Zkusit znovu" }))
+    await tap("Zkusit znovu")
     expect(onReloadActivities).toHaveBeenCalledTimes(1)
   })
 
@@ -209,44 +241,5 @@ describe("ActivitiesStep", () => {
       "aria-valuetext",
       "Krok 1 ze 3",
     )
-  })
-
-  it("announces an added activity to a screen reader", async () => {
-    await renderStep()
-
-    await addActivity("Florbal")
-
-    expect(screen.getByRole("status")).toHaveTextContent("Přidáno: Florbal")
-  })
-
-  it("asks for an activity when the saved ones were all removed, rather than skipping", async () => {
-    const onSkip = vi.fn()
-    const initial = [{ activity: activities[0]!, level: null }]
-    await renderStep(undefined, { initial, onSkip })
-
-    await userEvent.click(screen.getByRole("button", { name: "Odebrat Florbal" }))
-    await userEvent.click(screen.getByRole("button", { name: "Pokračovat" }))
-
-    expect(await screen.findByText("Vyberte aspoň jednu aktivitu.")).toBeInTheDocument()
-    expect(onSkip).not.toHaveBeenCalled()
-  })
-
-  it("offers the levels from the catalogue, and nothing else", async () => {
-    await renderStep()
-
-    await addActivity("Florbal")
-    await userEvent.click(screen.getByRole("combobox", { name: "Florbal" }))
-
-    expect(await screen.findByRole("option", { name: "Začátečníci" })).toBeInTheDocument()
-    expect(screen.getByRole("option", { name: "Mírně pokročilí" })).toBeInTheDocument()
-    expect(screen.getByRole("option", { name: "Pokročilí" })).toBeInTheDocument()
-    expect(screen.queryByRole("option", { name: "Všechny úrovně" })).not.toBeInTheDocument()
-  })
-
-  it("shows the level that was saved before", async () => {
-    const initial = [{ activity: activities[0]!, level: levels[2]! }]
-    await renderStep(undefined, { initial })
-
-    expect(screen.getByRole("combobox", { name: "Florbal" })).toHaveTextContent("Pokročilí")
   })
 })

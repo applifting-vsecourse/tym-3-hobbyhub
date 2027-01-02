@@ -3,10 +3,8 @@ import { render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
 
-import {
-  ProfilePicturePicker,
-  type ProfilePicture,
-} from "@/components/hobbyhub/profile/ProfilePicturePicker"
+import type { ProfilePicture } from "@/components/hobbyhub/profile/profilePhoto"
+import { ProfilePicturePicker } from "@/components/hobbyhub/profile/ProfilePicturePicker"
 
 const file = (name: string, type: string, size = 1000) => {
   const result = new File(["x"], name, { type })

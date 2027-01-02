@@ -1,10 +1,10 @@
 import { useId, useMemo, type ComponentProps } from "react"
 import { useTranslation } from "react-i18next"
 
+import { activityCategoryName } from "@/components/hobbyhub/activity/activityCategoryName"
 import { ActivityList } from "@/components/hobbyhub/activity/ActivityCombobox/ActivityList"
 import { ActivitySummary } from "@/components/hobbyhub/activity/ActivityCombobox/ActivitySummary"
 import { useActivityBrowser } from "@/components/hobbyhub/activity/ActivityCombobox/useActivityBrowser"
-import { isCategoryKey } from "@/components/hobbyhub/activity/ActivityIcon"
 import { ComboboxTrigger } from "@/components/hobbyhub/fields/ComboboxTrigger"
 import { Button } from "@/components/ui/button"
 import {
@@ -105,8 +105,7 @@ export function ActivityCombobox({
   )
   const listedOptions = [...unknownOptions, ...sortedOptions]
   const selected = listedOptions.filter((option) => chosenIds.includes(option.id))
-  const categoryLabel = (category: ActivityComboboxCategory) =>
-    isCategoryKey(category.icon) ? t(`hobbyhub.activityCategories.${category.icon}`) : category.name
+  const categoryLabel = (category: ActivityComboboxCategory) => activityCategoryName(t, category)
   const categories = groupByCategory(sortedOptions, categoryLabel)
   const isByCategory = isListedByCategory(categories, sortedOptions)
   const browser = useActivityBrowser({ isDesktop, isByCategory, categories, selected })

@@ -7,7 +7,8 @@ import { AppForm } from "@/components/form/AppForm"
 import { AddressSearch } from "@/components/hobbyhub/fields/AddressSearch"
 import { TravelRadiusField } from "@/components/hobbyhub/fields/TravelRadiusField"
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
-import { hasAddressSuggestions, type AddressSuggestion } from "@/lib/addressSuggestions"
+import { hasAddressSuggestions } from "@/lib/addressSuggestions"
+import { homeAddressOf, pickedAddressOf, pickedAddressSchema } from "@/lib/homeAddress"
 import {
   TRAVEL_RADIUS_DEFAULT_KM,
   TRAVEL_RADIUS_MAX_KM,
@@ -21,28 +22,11 @@ import { StepActions } from "@/features/onboarding/components/StepActions"
 
 const schema = z.object({
   // Picked from the suggestions; nothing picked means the step is skipped.
-  address: z
-    .object({
-      label: z.string(),
-      street: z.string(),
-      city: z.string(),
-      postalCode: z.string(),
-      country: z.string(),
-      latitude: z.number(),
-      longitude: z.number(),
-    })
-    .nullable(),
+  address: pickedAddressSchema.nullable(),
   travelRadiusKm: z.number().min(TRAVEL_RADIUS_MIN_KM).max(TRAVEL_RADIUS_MAX_KM),
 })
 
 type LocationFormValues = z.infer<typeof schema>
-
-// The saved address as the picker shows it: the same one line the suggestions use.
-const savedAddress = (address: Onboarding["address"]): AddressSuggestion | null =>
-  address && {
-    ...address,
-    label: `${address.street}, ${address.postalCode} ${address.city}, ${address.country}`,
-  }
 
 type LocationStepProps = {
   initial: Pick<Onboarding, "address" | "travelRadiusKm">
@@ -73,7 +57,7 @@ export function LocationStep({
   const form = useForm<LocationFormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
-      address: savedAddress(initial.address),
+      address: initial.address && pickedAddressOf(initial.address),
       travelRadiusKm: initial.travelRadiusKm ?? TRAVEL_RADIUS_DEFAULT_KM,
     },
   })
@@ -90,15 +74,7 @@ export function LocationStep({
 
   const submit = async ({ address, travelRadiusKm }: LocationFormValues) => {
     if (!address) return onSkip()
-    return onSubmit({
-      street: address.street,
-      city: address.city,
-      postalCode: address.postalCode,
-      country: address.country,
-      latitude: address.latitude,
-      longitude: address.longitude,
-      travelRadiusKm,
-    })
+    return onSubmit({ ...homeAddressOf(address), travelRadiusKm })
   }
 
   return (
@@ -113,7 +89,7 @@ export function LocationStep({
       <AppForm
         form={form}
         onSubmit={submit}
-        className="flex flex-col gap-6"
+        className="flex flex-1 flex-col gap-8"
       >
         <SaveError isVisible={hasSaveError} />
 
@@ -122,26 +98,27 @@ export function LocationStep({
           name="address"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>{t("onboarding.location.address")}</FormLabel>
+              <FormLabel>{t("onboarding.location.place")}</FormLabel>
               {hasAddressSuggestions() ? (
                 <>
                   <FormControl>
                     <AddressSearch
                       isStreetAllowed
+                      isTownAllowed
                       value={field.value?.label ?? ""}
-                      placeholder={t("onboarding.location.addressPlaceholder")}
+                      placeholder={t("onboarding.location.placePlaceholder")}
                       onSelect={(selected) =>
                         field.onChange(selected, { shouldDirty: true, shouldTouch: true })
                       }
                     />
                   </FormControl>
                   <p className="typo-small text-muted-foreground">
-                    {t("onboarding.location.addressHint")}
+                    {t("onboarding.location.placeHint")}
                   </p>
                 </>
               ) : (
                 <p className="typo-small text-muted-foreground">
-                  {t("onboarding.location.addressUnavailable")}
+                  {t("onboarding.location.unavailable")}
                 </p>
               )}
               <FormMessage />
@@ -155,6 +132,7 @@ export function LocationStep({
           render={({ field }) => (
             <FormItem>
               <TravelRadiusField
+                label={t("onboarding.location.radius")}
                 value={field.value}
                 onChange={field.onChange}
               />
@@ -168,6 +146,7 @@ export function LocationStep({
           isLast={isLast}
           isReturningToEvent={isReturningToEvent}
           onSkip={leaveWith(onSkip)}
+          onSkipAll={leaveWith(onSkipAll)}
           onBack={onBack}
         />
       </AppForm>

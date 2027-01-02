@@ -11,6 +11,7 @@ import { DirectMessageModule } from './modules/direct-message/direct-message.mod
 import { EventInterestModule } from './modules/event-interest/event-interest.module';
 import { EventMessageModule } from './modules/event-message/event-message.module';
 import { EventPromotionModule } from './modules/event-promotion/event-promotion.module';
+import { EventSuggestionModule } from './modules/event-suggestion/event-suggestion.module';
 import { EventModule } from './modules/event/event.module';
 import { FriendshipModule } from './modules/friendship/friendship.module';
 import { GroupInvitationModule } from './modules/group-invitation/group-invitation.module';
@@ -79,6 +80,8 @@ const imports = [
   RatingModule,
   // The pre-filtered rows of the landing page.
   LandingModule,
+  // The events at the end of the onboarding.
+  EventSuggestionModule,
   // ADR-0032: HobbyHub Premium and the mock payment gateway.
   SubscriptionModule,
 ];

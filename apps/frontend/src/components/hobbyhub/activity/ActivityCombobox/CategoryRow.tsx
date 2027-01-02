@@ -1,8 +1,8 @@
 import { ChevronRightIcon } from "lucide-react"
-import { useTranslation } from "react-i18next"
 
 import { isCategoryKey } from "@/components/hobbyhub/activity/ActivityIcon"
 import { CategoryIcon } from "@/components/hobbyhub/activity/CategoryIcon"
+import { ChosenCount } from "@/components/hobbyhub/activity/ChosenCount"
 import { CommandItem } from "@/components/ui/command"
 import type { CategoryGroup } from "@/lib/activityOptions"
 import { CATEGORY_ROW } from "@/lib/activityOptions"
@@ -18,8 +18,6 @@ type CategoryRowProps = {
 
 /** A category that opens its activities. */
 export function CategoryRow({ category, chosenCount, isActive, onSelect }: CategoryRowProps) {
-  const { t } = useTranslation()
-
   return (
     <CommandItem
       value={CATEGORY_ROW + category.id}
@@ -34,14 +32,7 @@ export function CategoryRow({ category, chosenCount, isActive, onSelect }: Categ
         />
       ) : null}
       <span className="flex-1">{category.label}</span>
-      {chosenCount > 0 ? (
-        <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 typo-caption text-primary-foreground">
-          <span aria-hidden>{chosenCount}</span>
-          <span className="sr-only">
-            {t("hobbyhub.activityCombobox.chosenCount", { count: chosenCount })}
-          </span>
-        </span>
-      ) : null}
+      <ChosenCount count={chosenCount} />
       <ChevronRightIcon
         aria-hidden
         className="size-4"

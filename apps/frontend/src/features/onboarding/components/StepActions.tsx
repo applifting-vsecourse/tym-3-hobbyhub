@@ -2,16 +2,25 @@ import { ArrowLeft, Loader2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import { Button } from "@/components/ui/button"
+import { DESKTOP_QUERY, useMediaQuery } from "@/hooks/useMediaQuery"
+
+import { ActionBar } from "@/features/onboarding/components/ActionBar"
 
 type StepActionsProps = {
   isSaving: boolean
   /** Nothing is filled in on the step: the same button then skips it. */
-  isEmpty: boolean
+  isEmpty?: boolean
   /** The last step: the way on ends the wizard. */
   isLast: boolean
   /** The wizard was opened from a page to return to, e.g. an event. */
   isReturningToEvent: boolean
-  onSkip: () => void
+  /** How many things are picked on the step and how many it asks for; the way on says it. */
+  chosen?: { count: number; min: number }
+  /** Why the way on did not go through. */
+  error?: string
+  /** Passes an empty step; a step that is never empty has none. */
+  onSkip?: () => void
+  onSkipAll: () => void
   /** The previous step, without saving; absent on the first one. */
   onBack?: () => void
 }
@@ -22,43 +31,68 @@ type StepActionsProps = {
  */
 export function StepActions({
   isSaving,
-  isEmpty,
+  isEmpty = false,
   isLast,
   isReturningToEvent,
+  chosen,
+  error,
   onSkip,
+  onSkipAll,
   onBack,
 }: StepActionsProps) {
   const { t } = useTranslation()
+  const isDesktop = useMediaQuery(DESKTOP_QUERY)
 
   let label = t("onboarding.next")
   if (isLast) label = t(isReturningToEvent ? "onboarding.finishReturn" : "onboarding.finish")
+  else if (chosen && chosen.count < chosen.min) label = t("onboarding.nextOf", chosen)
+  else if (chosen && chosen.count > 0) label = t("onboarding.nextChosen", { count: chosen.count })
 
   return (
-    // On a phone fixed to the bottom, under the BottomNav (z-40) so its raised
-    // "Přidat akci" stays on top, and padded clear of it: the way on stays at the
-    // bottom of the screen for a short step as for a long one. The page keeps
-    // room for it (see the onboarding route).
-    <div className="flex gap-2 pt-3 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-30 max-md:border-t max-md:border-border max-md:bg-background max-md:px-4 max-md:pb-above-bottom-nav md:pb-3">
-      {onBack ? (
+    <ActionBar>
+      {error ? (
+        <p
+          role="alert"
+          className="typo-small text-destructive"
+        >
+          {error}
+        </p>
+      ) : null}
+      <div className="flex w-full gap-2 md:max-w-96">
+        {onBack ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="lg"
+            disabled={isSaving}
+            onClick={onBack}
+          >
+            <ArrowLeft className="size-4" />
+            {t("onboarding.back")}
+          </Button>
+        ) : null}
+        <Button
+          type={isEmpty ? "button" : "submit"}
+          size="lg"
+          className="min-w-0 flex-1"
+          disabled={isSaving}
+          onClick={isEmpty ? onSkip : undefined}
+        >
+          {isSaving ? <Loader2 className="size-4 animate-spin motion-reduce:animate-none" /> : null}
+          {label}
+        </Button>
+      </div>
+      {isDesktop ? null : (
         <Button
           type="button"
-          variant="outline"
+          variant="ghost"
+          className="text-muted-foreground"
           disabled={isSaving}
-          onClick={onBack}
+          onClick={onSkipAll}
         >
-          <ArrowLeft className="size-4" />
-          {t("onboarding.back")}
+          {t("onboarding.skipAll")}
         </Button>
-      ) : null}
-      <Button
-        type={isEmpty ? "button" : "submit"}
-        className="flex-1"
-        disabled={isSaving}
-        onClick={isEmpty ? onSkip : undefined}
-      >
-        {isSaving ? <Loader2 className="size-4 animate-spin motion-reduce:animate-none" /> : null}
-        {label}
-      </Button>
-    </div>
+      )}
+    </ActionBar>
   )
 }

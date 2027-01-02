@@ -12,14 +12,26 @@ export class InterestResponseDto {
 }
 
 export class HomeAddressResponseDto {
-  @ApiProperty()
-  street!: string;
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'Null when only the town or its part was given',
+  })
+  street!: string | null;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: 'Praha 7',
+    description: 'The part of the town, when it was picked without a street',
+  })
+  district!: string | null;
 
   @ApiProperty()
   city!: string;
 
-  @ApiProperty()
-  postalCode!: string;
+  @ApiProperty({ type: String, nullable: true })
+  postalCode!: string | null;
 
   @ApiProperty()
   country!: string;

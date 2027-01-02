@@ -70,6 +70,25 @@ describe("toSuggestion", () => {
     expect(suggestion.address.label).toBe("Chabařovická 4, 182 00 Praha, Česko")
   })
 
+  it("keeps a part of a town apart from its town, without a street", () => {
+    const part = feature({ address: undefined, postcode: undefined }, "locality")
+    const suggestion = toSuggestion({ properties: { ...part.properties, name: "Praha 7" } })
+    expect(suggestion.isStreet).toBe(false)
+    expect(suggestion.address).toMatchObject({
+      street: "",
+      district: "Praha 7",
+      city: "Praha",
+      postalCode: "",
+    })
+  })
+
+  it("takes a town found itself for the town, not for a part of one", () => {
+    const town = feature({ address: undefined, place: undefined }, "place")
+    const { address } = toSuggestion({ properties: { ...town.properties, name: "Brno" } })
+    expect(address).toMatchObject({ street: "", city: "Brno" })
+    expect(address.district).toBeUndefined()
+  })
+
   it("marks a whole street, which has no house number", () => {
     expect(toSuggestion(feature({}, "street")).isStreet).toBe(true)
   })
@@ -108,6 +127,20 @@ describe("addressSuggestionsQueryOptions", () => {
     expect(await ask("17. listopadu 5")).toBe("address")
     expect(await ask("Vodičkova 1/3 Praha")).toBe("address")
     expect(await ask("Vodičkova", false)).toBe("address")
+  })
+
+  it("asks for towns and their parts too where someone lives, whatever number is typed", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(Response.json({ features: [] }))
+    vi.stubGlobal("fetch", fetchMock)
+    await (
+      addressSuggestionsQueryOptions("Praha 7", "cs", true, true).queryFn as (context: {
+        signal: AbortSignal
+      }) => Promise<unknown>
+    )({ signal: new AbortController().signal })
+
+    expect(new URL(fetchMock.mock.calls[0]?.[0] as string).searchParams.get("types")).toBe(
+      "place,locality,neighborhood,street,address",
+    )
   })
 
   it("asks for nearby places first, as the same street name is in many towns", async () => {

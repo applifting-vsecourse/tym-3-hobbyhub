@@ -30,16 +30,16 @@ type UserRow = PrismaUser & {
   })[];
 };
 
-// All or nothing, as the database demands; the position is stored as decimals.
+// The town, the country and the position come together, as the database demands;
+// the position is stored as decimals.
 const mapHomeAddress = (user: PrismaUser): HomeAddress | null =>
-  user.homeStreet !== null &&
   user.homeCity !== null &&
-  user.homePostalCode !== null &&
   user.homeCountry !== null &&
   user.homeLatitude !== null &&
   user.homeLongitude !== null
     ? {
         street: user.homeStreet,
+        district: user.homeDistrict,
         city: user.homeCity,
         postalCode: user.homePostalCode,
         country: user.homeCountry,
@@ -136,9 +136,9 @@ export class OnboardingRepository {
           homeCountry: data.address.country,
           homeLatitude: data.address.latitude,
           homeLongitude: data.address.longitude,
-          // A district or place name of an address saved before would not
-          // belong to this one.
-          homeDistrict: null,
+          homeDistrict: data.address.district,
+          // A place name saved with an earlier address would not belong to
+          // this one.
           homePlaceName: null,
           travelRadiusKm: data.travelRadiusKm,
         },

@@ -35,15 +35,15 @@ const finishOnboarding = async (
   api: Api,
   { likes }: AccountOptions,
 ): Promise<void> => {
-  if (!likes) {
-    await api.post('onboarding/skip');
-    return;
-  }
-  await api.put('onboarding/activities', {
+  await api.post('onboarding/skip');
+  if (!likes) return;
+  // Through the profile: the wizard asks for three activities, and a scenario
+  // needs to know exactly what the person likes.
+  await api.put('profile/activities', {
     items: [{ activityId: await activityIdOf(api, likes) }],
   });
   const { street, city, postalCode, country, latitude, longitude } = address;
-  await api.put('onboarding/location', {
+  await api.put('profile/location', {
     street,
     city,
     postalCode,
@@ -52,7 +52,6 @@ const finishOnboarding = async (
     longitude,
     travelRadiusKm: 10,
   });
-  await api.post('onboarding/skip');
 };
 
 export const activityIdOf = async (

@@ -17,17 +17,37 @@ export const pickActivity = async (
     .click();
 };
 
-export const pickAddress = async (
+const pickPlace = async (
+  page: Page,
+  field: string,
+  place: string,
+  { search, list }: { search: string; list: string },
+): Promise<void> => {
+  await page.getByRole('combobox', { name: field }).click();
+  await page.getByRole('combobox', { name: search }).fill(place);
+  await page
+    .getByRole('listbox', { name: list })
+    .getByRole('option', { name: place })
+    .click();
+};
+
+export const pickAddress = (
   page: Page,
   field: string,
   address: string,
-): Promise<void> => {
-  await page.getByRole('combobox', { name: field }).click();
-  await page
-    .getByRole('combobox', { name: 'Ulice a číslo, město' })
-    .fill(address);
-  await page
-    .getByRole('listbox', { name: 'Nalezené adresy' })
-    .getByRole('option', { name: address })
-    .click();
-};
+): Promise<void> =>
+  pickPlace(page, field, address, {
+    search: 'Ulice a číslo, město',
+    list: 'Nalezené adresy',
+  });
+
+/** Where someone lives: the same search, which takes a town or its part too. */
+export const pickHome = (
+  page: Page,
+  field: string,
+  place: string,
+): Promise<void> =>
+  pickPlace(page, field, place, {
+    search: 'Město, čtvrť nebo ulice',
+    list: 'Nalezená místa',
+  });

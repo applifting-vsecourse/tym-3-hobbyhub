@@ -37,14 +37,15 @@ export function LocationFields({
         name="address"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>{t("onboarding.location.address")}</FormLabel>
+            <FormLabel>{t("profile.location.address")}</FormLabel>
             {hasAddressSuggestions() ? (
               <>
                 <FormControl>
                   <AddressSearch
                     isStreetAllowed
+                    isTownAllowed
                     value={field.value?.label ?? ""}
-                    placeholder={t("onboarding.location.addressPlaceholder")}
+                    placeholder={t("profile.location.addressPlaceholder")}
                     onSelect={(selected: AddressSuggestion) => field.onChange(selected)}
                   />
                 </FormControl>
@@ -52,7 +53,7 @@ export function LocationFields({
               </>
             ) : (
               <p className="typo-small text-muted-foreground">
-                {t("onboarding.location.addressUnavailable")}
+                {t("profile.location.addressUnavailable")}
               </p>
             )}
             <FormMessage />
