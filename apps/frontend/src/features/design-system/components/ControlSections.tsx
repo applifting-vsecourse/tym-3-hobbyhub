@@ -49,6 +49,7 @@ import { PhotoPickerExample } from "@/features/design-system/components/ControlS
 import { PremiumExtrasExample } from "@/features/design-system/components/ControlSections/PremiumExtrasExample"
 import { PremiumPageExample } from "@/features/design-system/components/ControlSections/PremiumPageExample"
 import { PremiumRemindersExample } from "@/features/design-system/components/ControlSections/PremiumRemindersExample"
+import { ProfilePictureChoiceExample } from "@/features/design-system/components/ControlSections/ProfilePictureChoiceExample"
 import { ProfilePicturePickerExample } from "@/features/design-system/components/ControlSections/ProfilePicturePickerExample"
 import { UnsavedChangesExample } from "@/features/design-system/components/ControlSections/UnsavedChangesExample"
 import { Example } from "@/features/design-system/components/Example"
@@ -326,6 +327,7 @@ export function ControlSections() {
           <ActivityChoicesExample />
           <UnsavedChangesExample />
           <PhotoPickerExample />
+          <ProfilePictureChoiceExample />
           <ProfilePicturePickerExample />
           <ExternalGroupsExample />
           <CounterExample />

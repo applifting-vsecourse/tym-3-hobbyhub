@@ -3,6 +3,7 @@ import { screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
 
+import { suggestedEventsRootKey } from "@/lib/onboarding-keys"
 import { renderWithRouter } from "@/test/renderWithRouter"
 
 import type { Onboarding } from "@/features/onboarding/api/onboardingSchemas"
@@ -31,13 +32,14 @@ const onboarding = (overrides: Partial<Onboarding> = {}): Onboarding => ({
   ...overrides,
 })
 
-const renderWizard = async (state: Onboarding) => {
+const renderWizard = async (
+  state: Onboarding,
+  client = new QueryClient({ defaultOptions: { queries: { retry: false } } }),
+) => {
   requests.getOnboarding.mockResolvedValue(state)
   const onLeave = vi.fn()
   await renderWithRouter(
-    <QueryClientProvider
-      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
-    >
+    <QueryClientProvider client={client}>
       <OnboardingWizard
         activities={[{ id: "a1", name: "Florbal", icon: "florbal" }]}
         isLoadingActivities={false}
@@ -104,6 +106,19 @@ describe("OnboardingWizard", () => {
 
     expect(requests.skipStep.mock.calls[0]?.[0]).toBe("ACTIVITIES")
     expect(await screen.findByRole("heading", { name: "Kde hraješ?" })).toBeInTheDocument()
+  })
+
+  it("throws away the events picked by the previous answers", async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const key = [...suggestedEventsRootKey, "me"]
+    client.setQueryData(key, { isOwnActivities: true, events: [] })
+    requests.skipStep.mockResolvedValue(onboarding({ stepsDone: 1, skipped: true }))
+    await renderWizard(onboarding(), client)
+
+    await userEvent.click(await screen.findByRole("button", { name: "Pokračovat" }))
+
+    await screen.findByRole("heading", { name: "Kde hraješ?" })
+    expect(client.getQueryData(key)).toBeUndefined()
   })
 
   it("skips everything and leaves", async () => {

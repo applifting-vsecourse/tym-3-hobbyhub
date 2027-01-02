@@ -1,7 +1,7 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { screen, within } from "@testing-library/react"
+import { focusManager, QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { act, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { OnboardingEnding } from "@/routes/onboarding/-events/OnboardingEnding"
 import { renderWithRouter } from "@/test/renderWithRouter"
@@ -168,6 +168,7 @@ describe("OnboardingEnding", () => {
     api.detail.mockResolvedValue(detail())
     api.myRequest.mockResolvedValue(myRequest())
   })
+  afterEach(() => focusManager.setFocused(undefined))
 
   it("asks for a seat right from the row and then says it waits for the organizer", async () => {
     await renderEnding(answers(), { isOwnActivities: true, events: [event()] })
@@ -189,6 +190,31 @@ describe("OnboardingEnding", () => {
     expect(within(row).getByText("Čeká na schválení")).toBeInTheDocument()
     expect(within(row).queryByRole("button")).not.toBeInTheDocument()
     expect(api.suggestions).toHaveBeenCalledTimes(1)
+  })
+
+  it("keeps the page and a half-written request when reading again on return fails", async () => {
+    await renderEnding(answers(), { isOwnActivities: true, events: [event()] })
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Požádat o účast: Fotbal 5 na 5" }),
+    )
+    const message = within(await screen.findByRole("dialog")).getByRole("textbox")
+    await userEvent.type(message, "Hraju v bráně")
+
+    api.onboarding.mockRejectedValue(new Error("offline"))
+    api.detail.mockRejectedValue(new Error("offline"))
+    api.myRequest.mockRejectedValue(new Error("offline"))
+    const reads = api.onboarding.mock.calls.length
+    await act(async () => {
+      focusManager.setFocused(false)
+      focusManager.setFocused(true)
+      await Promise.resolve()
+    })
+    await waitFor(() => expect(api.onboarding.mock.calls.length).toBeGreaterThan(reads))
+    // The failure reaches the page one turn later than the call.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 20)))
+
+    expect(screen.queryByText("Akce se teď nepodařilo načíst.")).not.toBeInTheDocument()
+    expect(within(screen.getByRole("dialog")).getByRole("textbox")).toHaveValue("Hraju v bráně")
   })
 
   it("takes the seat at once where the organizer approves nobody", async () => {

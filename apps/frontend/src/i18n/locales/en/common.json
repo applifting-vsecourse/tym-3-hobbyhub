@@ -3403,6 +3403,7 @@
       "invitation": "The time or place does not suit you? Add your own event and others can join.",
       "invitationActivity": "Missing your activity? Add an event and others can join.",
       "joinEvent": "{{action}}: {{title}}",
+      "list": "Picked events",
       "loadError": "The events could not be loaded right now.",
       "loading": "Finding you events",
       "others": "These events still have a spot, though.",

@@ -53,7 +53,10 @@ export function OnboardingEnding() {
     </Button>
   )
 
-  if (onboarding.isError || suggestions.isError) {
+  // Only when there is nothing to show. Both are read again on the return to the
+  // window, and a failure then must not take away the page, and with it the
+  // message to an organizer somebody is in the middle of.
+  if (onboarding.isLoadingError || suggestions.isLoadingError) {
     return (
       <OnboardingFrame>
         <h1 className="mb-8 text-center typo-h1 text-balance text-foreground md:typo-display">
@@ -111,6 +114,7 @@ export function OnboardingEnding() {
       </div>
       {isEmpty ? null : (
         <div className="flex flex-col gap-4 pb-6">
+          <h2 className="sr-only">{t("onboarding.end.list")}</h2>
           <ul>
             {user
               ? events.map((event) => (

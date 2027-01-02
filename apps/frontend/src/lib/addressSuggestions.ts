@@ -9,8 +9,11 @@ const MAX_SUGGESTIONS = 5
 // The app is for Czechia and Slovakia for now.
 const COUNTRIES = "cz,sk"
 
-/** Texts shorter than this are too vague to suggest anything from. */
-export const MIN_ADDRESS_QUERY_LENGTH = 3
+/**
+ * Texts shorter than this are too vague to suggest anything from. A town can be
+ * as short as "Aš".
+ */
+export const minQueryLength = (isTownWanted: boolean): number => (isTownWanted ? 2 : 3)
 
 const nameOf = z.object({ name: z.string() }).optional()
 
@@ -163,7 +166,7 @@ export const addressSuggestionsQueryOptions = (
         MAX_SUGGESTIONS,
         signal,
       ),
-    enabled: hasAddressSuggestions() && query.trim().length >= MIN_ADDRESS_QUERY_LENGTH,
+    enabled: hasAddressSuggestions() && query.trim().length >= minQueryLength(isTownWanted),
     // The same text gives the same suggestions for a while; typing back and forth is free.
     staleTime: 5 * 60 * 1000,
   })

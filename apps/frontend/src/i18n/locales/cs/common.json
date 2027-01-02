@@ -3465,6 +3465,7 @@
       "invitation": "Nesedí ti termín nebo místo? Přidej vlastní akci a ostatní se můžou přihlásit.",
       "invitationActivity": "Chybí ti tu tvoje aktivita? Přidej akci a ostatní se můžou přihlásit.",
       "joinEvent": "{{action}}: {{title}}",
+      "list": "Vybrané akce",
       "loadError": "Akce se teď nepodařilo načíst.",
       "loading": "Hledáme ti akce",
       "others": "Místo je ale na těchto akcích.",
