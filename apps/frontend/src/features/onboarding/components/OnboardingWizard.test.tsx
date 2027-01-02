@@ -44,7 +44,6 @@ const renderWizard = async (state: Onboarding) => {
         activitiesError={null}
         onReloadActivities={vi.fn()}
         activityLabel={(activity) => activity.name}
-        levels={[]}
         isReturningToEvent={false}
         onLeave={onLeave}
       />
@@ -71,28 +70,30 @@ describe("OnboardingWizard", () => {
   it("starts at the first step", async () => {
     await renderWizard(onboarding())
 
-    expect(await screen.findByRole("heading", { name: "Co rádi hrajete?" })).toBeInTheDocument()
-    expect(screen.getByText("Krok 1 ze 3")).toBeInTheDocument()
+    expect(await screen.findByRole("heading", { name: "Co tě baví?" })).toBeInTheDocument()
+    expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuetext", "Krok 1 ze 3")
   })
 
   it("resumes at the first step that is still open", async () => {
     await renderWizard(onboarding({ stepsDone: 1 }))
 
-    expect(await screen.findByRole("heading", { name: "Kde hrajete?" })).toBeInTheDocument()
-    expect(screen.getByText("Krok 2 ze 3")).toBeInTheDocument()
+    expect(await screen.findByRole("heading", { name: "Kde hraješ?" })).toBeInTheDocument()
+    expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuetext", "Krok 2 ze 3")
   })
 
   it("opens the last step again when every step is done but it was not finished", async () => {
     await renderWizard(onboarding({ stepsDone: 3 }))
 
-    expect(await screen.findByRole("heading", { name: "Ukažte se ostatním" })).toBeInTheDocument()
-    expect(screen.getByText("Krok 3 ze 3")).toBeInTheDocument()
+    expect(
+      await screen.findByRole("heading", { name: "Jak tě uvidí ostatní?" }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuetext", "Krok 3 ze 3")
   })
 
   it("reopens a finished wizard at the first thing the profile lacks", async () => {
     await renderWizard(onboarding({ stepsDone: 3, skipped: true, completedAt: new Date() }))
 
-    expect(await screen.findByRole("heading", { name: "Co rádi hrajete?" })).toBeInTheDocument()
+    expect(await screen.findByRole("heading", { name: "Co tě baví?" })).toBeInTheDocument()
   })
 
   it("skips a step and moves on", async () => {
@@ -102,7 +103,7 @@ describe("OnboardingWizard", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Pokračovat" }))
 
     expect(requests.skipStep.mock.calls[0]?.[0]).toBe("ACTIVITIES")
-    expect(await screen.findByRole("heading", { name: "Kde hrajete?" })).toBeInTheDocument()
+    expect(await screen.findByRole("heading", { name: "Kde hraješ?" })).toBeInTheDocument()
   })
 
   it("skips everything and leaves", async () => {
@@ -114,7 +115,7 @@ describe("OnboardingWizard", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Přeskočit vše" }))
 
     expect(requests.skipOnboarding).toHaveBeenCalledTimes(1)
-    expect(onLeave).toHaveBeenCalledTimes(1)
+    expect(onLeave.mock.calls).toEqual([["skipped"]])
   })
 
   it("stays on the step and says so when saving fails", async () => {
@@ -123,8 +124,8 @@ describe("OnboardingWizard", () => {
 
     await userEvent.click(await screen.findByRole("button", { name: "Pokračovat" }))
 
-    expect(await screen.findByText("Uložení se nepodařilo. Zkuste to znovu.")).toBeInTheDocument()
-    expect(screen.getByRole("heading", { name: "Co rádi hrajete?" })).toBeInTheDocument()
+    expect(await screen.findByText("Uložení se nepodařilo. Zkus to znovu.")).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: "Co tě baví?" })).toBeInTheDocument()
     expect(onLeave).not.toHaveBeenCalled()
   })
 
@@ -133,8 +134,8 @@ describe("OnboardingWizard", () => {
 
     await userEvent.click(await screen.findByRole("button", { name: "Zpět" }))
 
-    expect(await screen.findByRole("heading", { name: "Co rádi hrajete?" })).toBeInTheDocument()
-    expect(screen.getByText("Krok 1 ze 3")).toBeInTheDocument()
+    expect(await screen.findByRole("heading", { name: "Co tě baví?" })).toBeInTheDocument()
+    expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuetext", "Krok 1 ze 3")
   })
 
   it("moves focus to the heading of the step it opens", async () => {
@@ -142,13 +143,13 @@ describe("OnboardingWizard", () => {
 
     await userEvent.click(await screen.findByRole("button", { name: "Zpět" }))
 
-    expect(await screen.findByRole("heading", { name: "Co rádi hrajete?" })).toHaveFocus()
+    expect(await screen.findByRole("heading", { name: "Co tě baví?" })).toHaveFocus()
   })
 
   it("leaves focus alone on the step the page opens at", async () => {
     await renderWizard(onboarding())
 
-    const heading = await screen.findByRole("heading", { name: "Co rádi hrajete?" })
+    const heading = await screen.findByRole("heading", { name: "Co tě baví?" })
     expect(heading).not.toHaveFocus()
   })
 
@@ -159,25 +160,51 @@ describe("OnboardingWizard", () => {
     )
     const onLeave = await renderWizard(onboarding({ stepsDone: 2 }))
 
-    await userEvent.type(await screen.findByLabelText("Krátké bio (nepovinné)"), "Hraju rok")
+    await userEvent.type(await screen.findByLabelText("Něco o tobě (nepovinné)"), "Hraju rok")
     await userEvent.click(screen.getByRole("button", { name: "Dokončit" }))
 
-    expect(requests.saveProfile.mock.calls[0]?.[0]).toEqual({ bio: "Hraju rok" })
+    expect(requests.saveProfile.mock.calls[0]?.[0]).toMatchObject({ bio: "Hraju rok" })
     expect(requests.finishOnboarding).toHaveBeenCalledTimes(1)
-    expect(onLeave).toHaveBeenCalledTimes(1)
+    expect(onLeave.mock.calls).toEqual([["finished"]])
   })
 
-  it("skips the last step, finishes the wizard and leaves", async () => {
-    requests.skipStep.mockResolvedValue(onboarding({ stepsDone: 3, skipped: true }))
+  it("saves the avatar it drew when the last step is left as it is", async () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.5)
+    requests.saveProfile.mockResolvedValue(onboarding({ stepsDone: 3 }))
     requests.finishOnboarding.mockResolvedValue(
       onboarding({ stepsDone: 3, completedAt: new Date() }),
     )
     const onLeave = await renderWizard(onboarding({ stepsDone: 2 }))
 
-    await userEvent.click(await screen.findByRole("button", { name: "Dokončit" }))
+    expect(await screen.findByRole("button", { name: "Fotbalista" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Dokončit" }))
 
-    expect(requests.skipStep.mock.calls[0]?.[0]).toBe("PROFILE")
+    expect(requests.saveProfile.mock.calls[0]?.[0]).toEqual({
+      bio: undefined,
+      image: "avatar:fotbalista",
+    })
+    expect(requests.skipStep).not.toHaveBeenCalled()
     expect(requests.finishOnboarding).toHaveBeenCalledTimes(1)
-    expect(onLeave).toHaveBeenCalledTimes(1)
+    expect(onLeave.mock.calls).toEqual([["finished"]])
+    vi.mocked(Math.random).mockRestore()
+  })
+
+  it("keeps the drawn avatar when the person goes back a step and returns", async () => {
+    requests.skipStep.mockResolvedValue(onboarding({ stepsDone: 2 }))
+    await renderWizard(onboarding({ stepsDone: 2 }))
+    const drawn = () =>
+      screen.getAllByRole("button", { pressed: true }).map((button) => button.ariaLabel)
+
+    await screen.findByRole("heading", { name: "Jak tě uvidí ostatní?" })
+    const first = drawn()
+    expect(first).toHaveLength(1)
+    await userEvent.click(screen.getByRole("button", { name: "Zpět" }))
+    await userEvent.click(await screen.findByRole("button", { name: "Pokračovat" }))
+    await screen.findByRole("heading", { name: "Jak tě uvidí ostatní?" })
+
+    expect(drawn()).toEqual(first)
   })
 })

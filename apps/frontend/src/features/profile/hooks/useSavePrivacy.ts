@@ -5,10 +5,10 @@ import type { UseFormReturn } from "react-hook-form"
 import { useTranslation } from "react-i18next"
 
 import { isRefusedFor } from "@/lib/apiError"
+import { homeAddressOf, type HomeAddress } from "@/lib/homeAddress"
 import { TRAVEL_RADIUS_DEFAULT_KM } from "@/lib/travelRadius"
 
 import { profileKeys } from "@/features/profile/api/profileKeys"
-import type { HomeAddress } from "@/features/profile/api/profileSchemas"
 import {
   useUpdateLocation,
   useUpdatePrivateDetails,
@@ -17,15 +17,8 @@ import type { PrivacyValues } from "@/features/profile/lib/privacySettings"
 import { privateDetailsErrorsOf } from "@/features/profile/lib/privateDetailsErrors"
 
 /** What the server keeps of the address: not the line the picker shows. */
-const homeAddressOf = (address: PrivacyValues["address"]): HomeAddress | null =>
-  address && {
-    street: address.street,
-    city: address.city,
-    postalCode: address.postalCode,
-    country: address.country,
-    latitude: address.latitude,
-    longitude: address.longitude,
-  }
+const addressToSave = (address: PrivacyValues["address"]): HomeAddress | null =>
+  address && homeAddressOf(address)
 
 /**
  * Saves the group Soukromí. The server keeps the location apart from the
@@ -60,10 +53,10 @@ export function useSavePrivacy(form: UseFormReturn<PrivacyValues>, saved: Privac
   const save = async (values: PrivacyValues) => {
     setSaveError(null)
     try {
-      const address = homeAddressOf(values.address)
+      const address = addressToSave(values.address)
       const { travelRadiusKm } = values
       const hasLocationChange =
-        !deepEqual(address, homeAddressOf(saved.address)) || travelRadiusKm !== saved.travelRadiusKm
+        !deepEqual(address, addressToSave(saved.address)) || travelRadiusKm !== saved.travelRadiusKm
       if (address && hasLocationChange) {
         await updateLocation.mutateAsync({ ...address, travelRadiusKm })
       }

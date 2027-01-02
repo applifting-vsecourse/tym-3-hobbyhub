@@ -24,6 +24,7 @@ const profile = (overrides: Partial<Profile> = {}): Profile => ({
   ],
   address: {
     street: "Sokolovská 12",
+    district: null,
     city: "Praha 8",
     postalCode: "186 00",
     country: "Česko",

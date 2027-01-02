@@ -39,13 +39,13 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 
+import { ActivityChoicesExample } from "@/features/design-system/components/ControlSections/ActivityChoicesExample"
 import { ActivityComboboxExample } from "@/features/design-system/components/ControlSections/ActivityComboboxExample"
 import { ActivityFilterExample } from "@/features/design-system/components/ControlSections/ActivityFilterExample"
 import { CounterExample } from "@/features/design-system/components/ControlSections/CounterExample"
 import { ExternalGroupsExample } from "@/features/design-system/components/ControlSections/ExternalGroupsExample"
 import { FilterExample } from "@/features/design-system/components/ControlSections/FilterExample"
 import { PhotoPickerExample } from "@/features/design-system/components/ControlSections/PhotoPickerExample"
-import { PopularActivitiesExample } from "@/features/design-system/components/ControlSections/PopularActivitiesExample"
 import { PremiumExtrasExample } from "@/features/design-system/components/ControlSections/PremiumExtrasExample"
 import { PremiumPageExample } from "@/features/design-system/components/ControlSections/PremiumPageExample"
 import { PremiumRemindersExample } from "@/features/design-system/components/ControlSections/PremiumRemindersExample"
@@ -323,7 +323,7 @@ export function ControlSections() {
           </div>
           <ActivityComboboxExample />
           <ActivityFilterExample />
-          <PopularActivitiesExample />
+          <ActivityChoicesExample />
           <UnsavedChangesExample />
           <PhotoPickerExample />
           <ProfilePicturePickerExample />

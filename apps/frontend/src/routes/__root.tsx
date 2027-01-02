@@ -27,17 +27,15 @@ function RootComponent() {
   useAccountLanguage()
   const { user } = useSession()
   const pathname = useLocation({ select: (location) => location.pathname })
-  const isAdministration = pathname === ROUTES.admin || pathname.startsWith(`${ROUTES.admin}/`)
+  const isUnder = (path: string) => pathname === path || pathname.startsWith(`${path}/`)
 
   return (
     <>
       <Outlet />
       {/* ADR-0049: above the pages, so an open conversation outlives a page change. */}
       <ChatDock
-        isEnabled={user !== null && !isAdministration}
-        isOnMessagesPage={
-          pathname === ROUTES.messages || pathname.startsWith(`${ROUTES.messages}/`)
-        }
+        isEnabled={user !== null && !isUnder(ROUTES.admin)}
+        isHidden={isUnder(ROUTES.messages) || isUnder(ROUTES.onboarding)}
         renderLinkPreview={(link, fallback) => (
           <ChatLinkPreview
             link={link}

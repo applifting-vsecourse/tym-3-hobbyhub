@@ -16,7 +16,7 @@ vi.mock("@/lib/api-client", async (importOriginal) => ({
 
 const answers = (body: unknown) => ({ json: () => Promise.resolve(body) })
 
-const renderDock = async (props = { isEnabled: true, isOnMessagesPage: false }) => {
+const renderDock = async (props = { isEnabled: true, isHidden: false }) => {
   get.mockImplementation((url: string) =>
     url === "conversations/unread-count"
       ? answers({ count: 2 })
@@ -54,8 +54,8 @@ describe("ChatDock", () => {
   })
 
   it.each([
-    ["a visitor or the administration", { isEnabled: false, isOnMessagesPage: false }],
-    ["the messages page", { isEnabled: true, isOnMessagesPage: true }],
+    ["a visitor or the administration", { isEnabled: false, isHidden: false }],
+    ["the messages page", { isEnabled: true, isHidden: true }],
   ])("is not there for %s", async (_, props) => {
     await renderDock(props)
     expect(screen.queryByRole("button", { name: /Zprávy/ })).toBeNull()
@@ -64,7 +64,7 @@ describe("ChatDock", () => {
   it("forgets the open conversation and what was half-written after a sign-out", async () => {
     chatPanel.open("libor")
     chatDrafts.set("libor", "Rozepsané")
-    await renderDock({ isEnabled: false, isOnMessagesPage: false })
+    await renderDock({ isEnabled: false, isHidden: false })
     expect(chatDrafts.get("libor")).toBe("")
     await renderDock()
     expect(await screen.findByRole("button", { name: /Zprávy/ })).toHaveAttribute(

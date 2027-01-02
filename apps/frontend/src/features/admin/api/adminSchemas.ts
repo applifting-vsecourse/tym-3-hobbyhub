@@ -57,9 +57,10 @@ export const adminUserDetailSchema = z.object({
     ),
     address: z
       .object({
-        street: z.string(),
+        street: z.string().nullable(),
+        district: z.string().nullable(),
         city: z.string(),
-        postalCode: z.string(),
+        postalCode: z.string().nullable(),
         country: z.string(),
       })
       .nullable(),

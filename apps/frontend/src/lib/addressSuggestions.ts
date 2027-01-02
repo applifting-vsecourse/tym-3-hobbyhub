@@ -2,6 +2,7 @@ import { queryOptions } from "@tanstack/react-query"
 import { z } from "zod"
 
 import { env } from "@/config/env"
+import { plain } from "@/lib/text"
 
 const GEOCODING_URL = "https://api.mapbox.com/search/geocode/v6/forward"
 const MAX_SUGGESTIONS = 5
@@ -46,7 +47,10 @@ type Feature = z.infer<typeof responseSchema>["features"][number]
 export type AddressSuggestion = {
   /** One line for the list: "Chabařovická 4, 182 00 Praha 8, Česko". */
   label: string
+  /** Empty for a town or its part, which has no street. */
   street: string
+  /** The part of a town that was picked as it is: "Praha 7". */
+  district?: string
   city: string
   postalCode: string
   country: string
@@ -57,19 +61,27 @@ export type AddressSuggestion = {
 /** A suggestion as the geocoder returns it; `isStreet` marks a whole street, without a house number. */
 export type AddressSuggestionItem = { address: AddressSuggestion; isStreet: boolean }
 
+// A town, its official part ("Praha 7") and what people call a part of it ("Letná").
+const TOWN_TYPES = ["place", "locality", "neighborhood"]
+
 export function toSuggestion({ properties }: Feature): AddressSuggestionItem {
   const { context } = properties
-  const street = context.address?.name ?? context.street?.name ?? properties.name
+  const isTown = TOWN_TYPES.includes(properties.feature_type ?? "")
+  const street = isTown ? "" : (context.address?.name ?? context.street?.name ?? properties.name)
+  // A part of a town names the town in its context; a town or a village does not.
+  const isPartOfTown =
+    isTown && context.place !== undefined && context.place.name !== properties.name
   return {
     isStreet: properties.feature_type === "street",
     address: {
       label: properties.full_address ?? [properties.name, properties.place_formatted].join(", "),
       street,
+      ...(isPartOfTown ? { district: properties.name } : {}),
       city:
         context.place?.name ??
         context.locality?.name ??
         // A town found itself has its name as its own, not in its context.
-        (["place", "locality"].includes(properties.feature_type ?? "") ? properties.name : ""),
+        (isTown ? properties.name : ""),
       postalCode: context.postcode?.name ?? "",
       country: context.country?.name ?? "",
       latitude: properties.coordinates.latitude,
@@ -92,6 +104,10 @@ const HAS_HOUSE_NUMBER = /(^|\s)\d+[a-z]?(\/\d+[a-z]?)?(?![\d.])(\s|$)/i
  */
 const typesFor = (query: string, isStreetWanted: boolean) =>
   isStreetWanted && !HAS_HOUSE_NUMBER.test(query) ? "address,street" : "address"
+
+// For a home a town is enough. Always every type: the number in "Praha 7" is no
+// house number, so it must not narrow the search to addresses.
+const HOME_TYPES = "place,locality,neighborhood,street,address"
 
 // The geocoder takes "cs", not a regional "cs-CZ".
 const bareLanguageOf = (language: string) => language.split("-")[0] ?? language
@@ -121,12 +137,14 @@ const askGeocoder = async (
 
 /**
  * `isStreetWanted`: a whole street can be used as it is (or taken over by the
- * caller); without it only exact addresses are asked for.
+ * caller); without it only exact addresses are asked for. `isTownWanted`: a
+ * town or its part can be used as it is too.
  */
 export const addressSuggestionsQueryOptions = (
   query: string,
   language: string,
   isStreetWanted = true,
+  isTownWanted = false,
 ) =>
   queryOptions({
     queryKey: [
@@ -135,16 +153,21 @@ export const addressSuggestionsQueryOptions = (
       bareLanguageOf(language),
       query,
       isStreetWanted,
+      isTownWanted,
     ] as const,
     queryFn: ({ signal }) =>
-      askGeocoder(query, language, typesFor(query, isStreetWanted), MAX_SUGGESTIONS, signal),
+      askGeocoder(
+        query,
+        language,
+        isTownWanted ? HOME_TYPES : typesFor(query, isStreetWanted),
+        MAX_SUGGESTIONS,
+        signal,
+      ),
     enabled: hasAddressSuggestions() && query.trim().length >= MIN_ADDRESS_QUERY_LENGTH,
     // The same text gives the same suggestions for a while; typing back and forth is free.
     staleTime: 5 * 60 * 1000,
   })
 
-export const plain = (text: string) =>
-  text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim()
 const digitsOf = (text: string) => text.replace(/\D/g, "")
 const GEOCODE_TIMEOUT_MS = 5000
 

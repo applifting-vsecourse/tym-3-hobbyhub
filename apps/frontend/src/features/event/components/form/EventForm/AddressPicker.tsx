@@ -10,10 +10,10 @@ import { useDebouncedValue } from "@/hooks/useDebouncedValue"
 import {
   approximatePosition,
   hasAddressSuggestions,
-  plain,
   reverseGeocode,
   type AddressSuggestion,
 } from "@/lib/addressSuggestions"
+import { plain } from "@/lib/text"
 
 import { EventLocationPicker } from "@/features/event/components/form/EventLocationPicker"
 import type { EventFormValues } from "@/features/event/lib/eventFormSchema"

@@ -7,18 +7,18 @@ import { useTranslation } from "react-i18next"
 import { z } from "zod"
 
 import { AppForm } from "@/components/form/AppForm"
-import { ActivityPicker } from "@/components/hobbyhub/activity/ActivityPicker"
+import { ActivityChoices } from "@/components/hobbyhub/activity/ActivityChoices"
 import { Loader } from "@/components/hobbyhub/Loader"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { FormField, FormItem, FormMessage } from "@/components/ui/form"
+import { FormField } from "@/components/ui/form"
 import { useRevalidateOnLanguageChange } from "@/hooks/useRevalidateOnLanguageChange"
 
-import type {
-  ActivityOption,
-  LevelOption,
-  Onboarding,
-  SaveActivitiesInput,
+import {
+  WIZARD_ACTIVITIES_MIN,
+  type ActivityOption,
+  type Onboarding,
+  type SaveActivitiesInput,
 } from "@/features/onboarding/api/onboardingSchemas"
 import { OnboardingStepLayout } from "@/features/onboarding/components/OnboardingStepLayout"
 import { SaveError } from "@/features/onboarding/components/SaveError"
@@ -29,7 +29,14 @@ const createSchema = (t: TFunction) =>
   z.object({
     selection: z
       .array(z.object({ activityId: z.string(), levelId: z.string().nullable() }))
-      .min(1, t("onboarding.activities.validation.none")),
+      .superRefine((selection, context) => {
+        const missing = WIZARD_ACTIVITIES_MIN - selection.length
+        if (missing <= 0) return
+        context.addIssue({
+          code: "custom",
+          message: t("onboarding.activities.validation.missing", { count: missing }),
+        })
+      }),
   })
 
 type ActivitiesFormValues = z.infer<ReturnType<typeof createSchema>>
@@ -38,7 +45,6 @@ type ActivitiesStepProps = {
   activities: ActivityOption[]
   /** Display name of an activity; the activity feature owns the translation. */
   activityLabel: (activity: ActivityOption) => string
-  levels: LevelOption[]
   isLoadingActivities: boolean
   activitiesError: Error | null
   onReloadActivities: () => void
@@ -57,7 +63,6 @@ type ActivitiesStepProps = {
 export function ActivitiesStep({
   activities,
   activityLabel,
-  levels,
   isLoadingActivities,
   activitiesError,
   onReloadActivities,
@@ -84,7 +89,14 @@ export function ActivitiesStep({
     },
   })
   const selection = useWatch({ control: form.control, name: "selection" })
-  const isEmpty = selection.length === 0 && initial.length === 0
+  // Without the list nobody could pick enough, so the way on passes the step.
+  const isPassable =
+    !isLoadingActivities &&
+    activities.length < WIZARD_ACTIVITIES_MIN &&
+    selection.length < WIZARD_ACTIVITIES_MIN
+  // The level is not asked here; one saved in the profile goes back with its activity.
+  const savedLevelOf = (id: string) =>
+    initial.find((interest) => interest.activity.id === id)?.level?.id ?? null
 
   useRevalidateOnLanguageChange(form)
 
@@ -106,7 +118,7 @@ export function ActivitiesStep({
     <OnboardingStepLayout
       screen={1}
       title={t("onboarding.activities.title")}
-      description={t("onboarding.activities.description")}
+      description={t("onboarding.activities.description", { count: WIZARD_ACTIVITIES_MIN })}
       onSkipAll={leaveWith(onSkipAll)}
       isBusy={isSaving}
       shouldFocusHeading={shouldFocusHeading}
@@ -114,7 +126,7 @@ export function ActivitiesStep({
       <AppForm
         form={form}
         onSubmit={submit}
-        className="flex flex-col gap-6"
+        className="flex flex-1 flex-col gap-6"
       >
         <SaveError isVisible={hasSaveError} />
 
@@ -148,27 +160,32 @@ export function ActivitiesStep({
             control={form.control}
             name="selection"
             render={({ field }) => (
-              <FormItem className="gap-3">
-                <ActivityPicker
-                  activities={activities}
-                  activityLabel={activityLabel}
-                  levels={levels}
-                  value={field.value}
-                  onChange={field.onChange}
-                  hasPopular
-                />
-                <FormMessage />
-              </FormItem>
+              <ActivityChoices
+                activities={activities}
+                activityLabel={activityLabel}
+                chosenIds={field.value.map((item) => item.activityId)}
+                onToggle={(id) =>
+                  field.onChange(
+                    field.value.some((item) => item.activityId === id)
+                      ? field.value.filter((item) => item.activityId !== id)
+                      : [...field.value, { activityId: id, levelId: savedLevelOf(id) }],
+                  )
+                }
+              />
             )}
           />
         )}
 
         <StepActions
           isSaving={isSaving}
-          isEmpty={isEmpty}
+          isEmpty={isPassable}
           isLast={isLast}
           isReturningToEvent={isReturningToEvent}
+          chosen={{ count: selection.length, min: isPassable ? 0 : WIZARD_ACTIVITIES_MIN }}
+          // By the button: the list is long, and at its end nobody would see it.
+          error={form.formState.errors.selection?.message}
           onSkip={leaveWith(onSkip)}
+          onSkipAll={leaveWith(onSkipAll)}
           onBack={onBack}
         />
       </AppForm>

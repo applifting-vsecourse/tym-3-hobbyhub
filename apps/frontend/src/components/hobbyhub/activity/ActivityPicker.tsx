@@ -5,7 +5,6 @@ import { useTranslation } from "react-i18next"
 import { ActivityCombobox } from "@/components/hobbyhub/activity/ActivityCombobox"
 import type { ActivityOption } from "@/components/hobbyhub/activity/activityOption"
 import { ActivityName } from "@/components/hobbyhub/activity/ActivityPicker/ActivityName"
-import { PopularActivities } from "@/components/hobbyhub/activity/PopularActivities"
 import { Button } from "@/components/ui/button"
 import {
   Select,
@@ -32,8 +31,6 @@ type ActivityPickerProps = {
   onChange: (value: PickedActivity[]) => void
   /** Off where the level is not asked (the profile); a level already chosen is kept. */
   hasLevels?: boolean
-  /** The onboarding's quick pick: the most popular activities as tags under the select. */
-  hasPopular?: boolean
 }
 
 /**
@@ -48,7 +45,6 @@ export function ActivityPicker({
   value,
   onChange,
   hasLevels = true,
-  hasPopular = false,
 }: ActivityPickerProps) {
   const { t } = useTranslation()
 
@@ -74,8 +70,6 @@ export function ActivityPicker({
     if (added) setAnnouncement(t("onboarding.activities.added", { activity: activityLabel(added) }))
   }
   const remove = (id: string) => onChange(value.filter((item) => item.activityId !== id))
-  const toggle = (id: string) =>
-    value.some((item) => item.activityId === id) ? remove(id) : add(id)
   const setLevel = (id: string, levelId: string | null) =>
     onChange(value.map((item) => (item.activityId === id ? { ...item, levelId } : item)))
 
@@ -106,15 +100,6 @@ export function ActivityPicker({
           <p className="typo-small text-muted-foreground">{t("onboarding.activities.allPicked")}</p>
         ) : null}
       </div>
-
-      {hasPopular ? (
-        <PopularActivities
-          activities={activities}
-          activityLabel={activityLabel}
-          chosenIds={value.map((item) => item.activityId)}
-          onToggle={toggle}
-        />
-      ) : null}
 
       <p
         role="status"

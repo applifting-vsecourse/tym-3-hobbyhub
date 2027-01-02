@@ -6,7 +6,8 @@ import {
   externalGroupsInputOf,
   externalGroupValuesOf,
 } from "@/components/hobbyhub/fields/ExternalGroupsField"
-import { geocodeAddress, plain } from "@/lib/addressSuggestions"
+import { geocodeAddress } from "@/lib/addressSuggestions"
+import { plain } from "@/lib/text"
 
 import type { Event, EventFormInput } from "@/features/event/api/eventSchemas"
 import { combineDateTime, splitDateTime } from "@/features/event/lib/eventDateTime"

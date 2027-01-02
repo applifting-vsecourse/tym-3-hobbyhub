@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
-import { pickActivity, pickAddress } from './fields.ts';
+import { pickHome } from './fields.ts';
 
 export class OnboardingPage {
   readonly title: Locator;
@@ -10,26 +10,37 @@ export class OnboardingPage {
     this.title = page.getByRole('heading', { level: 1 });
   }
 
-  async chooseActivity(activity: string): Promise<void> {
-    await pickActivity(this.page, 'Přidat aktivitu', activity);
+  /** The step asks for at least three. */
+  async chooseActivities(activities: readonly string[]): Promise<void> {
+    for (const activity of activities) {
+      await this.page
+        .getByRole('button', { name: activity, exact: true })
+        .click();
+    }
     await this.continue();
   }
 
   async chooseAddress(address: string): Promise<void> {
-    await pickAddress(this.page, 'Adresa', address);
+    await pickHome(this.page, 'Město nebo čtvrť', address);
     await this.continue();
   }
 
   async introduceAs(bio: string): Promise<void> {
-    await this.page.getByLabel('Krátké bio (nepovinné)').fill(bio);
+    await this.page.getByLabel('Něco o tobě (nepovinné)').fill(bio);
     await this.page
       .getByRole('button', { name: 'Dokončit', exact: true })
       .click();
   }
 
-  private async continue(): Promise<void> {
+  /** From the events the onboarding ends with to the list of all of them. */
+  async openAllEvents(): Promise<void> {
     await this.page
-      .getByRole('button', { name: 'Pokračovat', exact: true })
+      .getByRole('link', { name: 'Zobrazit všechny akce' })
       .click();
+  }
+
+  // The button says how many activities are picked too.
+  private async continue(): Promise<void> {
+    await this.page.getByRole('button', { name: /^Pokračovat/ }).click();
   }
 }

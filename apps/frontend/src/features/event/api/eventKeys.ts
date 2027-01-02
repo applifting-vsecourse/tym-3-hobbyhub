@@ -51,6 +51,8 @@ export const eventKeys = {
   // The few events like the one in a detail; they follow who asks (blocks).
   similarFor: (id: string, viewerId: string | null, invite?: string) =>
     [...eventKeys.all(), "similar", id, viewerId, invite ?? null] as const,
+  // The few events at the end of the onboarding, by the viewer's own answers.
+  suggestedFor: (viewerId: string) => [...eventKeys.all(), "suggested", viewerId] as const,
   // The events of a group on its page. Members get the group-only and
   // past ones too, so whether the viewer is one is part of the key.
   groupEvents: (
