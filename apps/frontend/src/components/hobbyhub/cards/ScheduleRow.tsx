@@ -120,19 +120,24 @@ export function ScheduleRow({
           )}
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5 pt-0.5 @3xl:contents">
-          <h3
-            className={cn(
-              "line-clamp-2 typo-title text-foreground @3xl:col-start-2 @3xl:row-start-1 @3xl:line-clamp-none",
-              hasCornerMenu && "pr-10 @3xl:pr-0",
-            )}
-          >
-            {title}
-            {isPrivate ? <PrivateMark /> : null}
-            {isPromoted ? <PromotedMark /> : null}
-          </h3>
-          <p className="truncate typo-small text-muted-foreground @3xl:col-start-2 @3xl:row-start-2 @3xl:whitespace-normal">
-            {subtitle}
-          </p>
+          {/* Wide: one block across both rows of the grid. Placed in a row each,
+            the place would drop away from the title whenever the details beside
+            them take two lines, and the badge from the details after a long title. */}
+          <div className="flex min-w-0 flex-col gap-0.5 @3xl:col-start-2 @3xl:row-span-2 @3xl:row-start-1">
+            <h3
+              className={cn(
+                "line-clamp-2 typo-title text-foreground @3xl:line-clamp-none",
+                hasCornerMenu && "pr-10 @3xl:pr-0",
+              )}
+            >
+              {title}
+              {isPrivate ? <PrivateMark /> : null}
+              {isPromoted ? <PromotedMark /> : null}
+            </h3>
+            <p className="truncate typo-small text-muted-foreground @3xl:whitespace-normal">
+              {subtitle}
+            </p>
+          </div>
           {details ? (
             <p className="hidden typo-small text-muted-foreground lg:block @3xl:col-start-3 @3xl:row-start-1 @3xl:pt-0.5">
               {details}
