@@ -120,22 +120,22 @@ describe("EventDetail", () => {
     expect(screen.getByRole("button", { name: "Nahlásit akci" })).toBeInTheDocument()
   })
 
-  // The page decides when "Zajímá mě" is offered; the detail places it
+  // The page decides when "Uložit" is offered; the detail places it
   // beside the title, also on an event that is over (to take it off the list).
   it.each<Partial<EventDetailData>>([{}, { status: "FINISHED" }])(
-    "shows the Zajímá mě action the page hands in (%j)",
+    "shows the Uložit action the page hands in (%j)",
     async (overrides) => {
       await renderWithRouter(
         <EventDetail
           event={event(overrides)}
           activityLabel="Florbal"
           joinAction={null}
-          interestAction={<button type="button">Zajímá mě</button>}
+          interestAction={<button type="button">Uložit</button>}
           now={NOW}
         />,
       )
 
-      expect(screen.getByRole("button", { name: "Zajímá mě" })).toBeInTheDocument()
+      expect(screen.getByRole("button", { name: "Uložit" })).toBeInTheDocument()
     },
   )
 
@@ -152,18 +152,18 @@ describe("EventDetail", () => {
     expect(screen.queryByRole("link", { name })).not.toBeInTheDocument()
   })
 
-  it("offers no Zajímá mě on an event an administrator hid", async () => {
+  it("offers no Uložit on an event an administrator hid", async () => {
     await renderWithRouter(
       <EventDetail
         event={event({ hiddenReason: "Nabízí placené služby." })}
         activityLabel="Florbal"
         joinAction={null}
-        interestAction={<button type="button">Zajímá mě</button>}
+        interestAction={<button type="button">Uložit</button>}
         now={NOW}
       />,
     )
 
-    expect(screen.queryByRole("button", { name: "Zajímá mě" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Uložit" })).not.toBeInTheDocument()
   })
 
   // The page decides when watching is offered; the detail puts it in

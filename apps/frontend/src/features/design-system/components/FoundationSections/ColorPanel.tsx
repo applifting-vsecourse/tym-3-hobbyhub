@@ -21,7 +21,14 @@ const COLOR_GROUPS = [
   },
   {
     label: "Stav: chybí lidé (grafit a čárkování)",
-    tokens: ["signal", "signal-foreground", "signal-soft", "signal-ink"],
+    tokens: [
+      "signal",
+      "signal-foreground",
+      "signal-soft",
+      "signal-ink",
+      "signal-accent",
+      "signal-accent-foreground",
+    ],
   },
   {
     label: "Stav: úspěch",

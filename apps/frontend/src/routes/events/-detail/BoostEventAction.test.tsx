@@ -123,7 +123,7 @@ describe("BoostEventAction", () => {
     expect(sheet).toHaveTextContent("Vyberte, jak akce získá víc hráčů")
     const promotion = await choice("Propagovat akci")
     expect(promotion).toHaveTextContent(
-      "Pozvánku dostane až 50 lidí z okolí, e-mailem a do zvonečku. Vybíráme ty, kteří mají mezi oblíbenými aktivitu Florbal.",
+      "Pozvánku může dostat až 50 lidí z okolí, e-mailem a do zvonečku. Vybíráme ty, kteří mají mezi oblíbenými aktivitu Florbal.",
     )
     expect(promotion).toHaveTextContent("Do 10. 2. vám zbývají 2 ze 3.")
     const topping = await choice("Topovat akci")

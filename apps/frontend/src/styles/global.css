@@ -53,6 +53,9 @@
   --color-signal-foreground: var(--signal-foreground);
   --color-signal-soft: var(--signal-soft);
   --color-signal-ink: var(--signal-ink);
+  /* Violet on the signal surface, which turns the page's colours around. */
+  --color-signal-accent: var(--signal-accent);
+  --color-signal-accent-foreground: var(--signal-accent-foreground);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-success-soft: var(--success-soft);
@@ -255,6 +258,8 @@
   --signal-foreground: #ffffff;
   --signal-soft: #ece9f1;
   --signal-ink: #1f1a29;
+  --signal-accent: #a78bfa;
+  --signal-accent-foreground: #1a0f3a;
   --success: #15803d;
   --success-foreground: #ffffff;
   --success-soft: #dcfce7;
@@ -319,6 +324,8 @@
   --signal-foreground: #15121c;
   --signal-soft: #2a2535;
   --signal-ink: #f3f0f8;
+  --signal-accent: #6d28d9;
+  --signal-accent-foreground: #ffffff;
   --success: #4ade80;
   --success-foreground: #052e16;
   --success-soft: #12301f;

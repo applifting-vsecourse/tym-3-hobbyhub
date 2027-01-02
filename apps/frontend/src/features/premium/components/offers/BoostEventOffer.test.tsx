@@ -61,7 +61,7 @@ describe("BoostEventOffer", () => {
     await user.click(screen.getByRole("button", { name: "Zviditelnit akci (funkce Premium)" }))
 
     const sheet = await screen.findByRole("dialog", { name: "Zviditelnit akci" })
-    expect(sheet).toHaveTextContent("3 propagace měsíčně: pozvánku dostane až 50 lidí z okolí")
+    expect(sheet).toHaveTextContent("3 propagace měsíčně: pozvánku může dostat až 50 lidí z okolí")
     expect(sheet).toHaveTextContent("3 topování měsíčně: v seznamech bude akce mezi prvními")
     expect(sheet).toHaveTextContent(/součást HobbyHub Premium/)
     expect(screen.getByRole("link", { name: /Co všechno premium umí/ })).toBeInTheDocument()

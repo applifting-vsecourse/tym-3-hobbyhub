@@ -1,10 +1,9 @@
 import { useState } from "react"
-import { ArrowUpToLine, BadgeCheck, Megaphone } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import { PremiumButton } from "@/components/hobbyhub/premium/PremiumButton"
 
-import { PremiumOfferSheet } from "@/features/premium/components/offers/PremiumOfferSheet"
+import { BoostOfferSheet } from "@/features/premium/components/offers/BoostOfferSheet"
 
 /**
  * "Zviditelnit akci" among the tools of a main organizer without premium: the
@@ -25,18 +24,9 @@ export function BoostEventOffer({ surface }: { surface?: "light" | "dark" }) {
       >
         {t("eventBoost.title")}
       </PremiumButton>
-      <PremiumOfferSheet
+      <BoostOfferSheet
         isOpen={isOpen}
         onOpenChange={setIsOpen}
-        feature="boost"
-        title={t("eventBoost.title")}
-        figure={t("eventBoost.offer.figure")}
-        text={t("eventBoost.offer.text")}
-        facts={[
-          { icon: Megaphone, text: t("eventBoost.offer.facts.promotions") },
-          { icon: ArrowUpToLine, text: t("eventBoost.offer.facts.toppings") },
-          { icon: BadgeCheck, text: t("eventPromotion.facts.label") },
-        ]}
       />
     </>
   )

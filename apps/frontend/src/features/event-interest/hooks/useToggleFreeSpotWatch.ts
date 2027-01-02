@@ -29,7 +29,7 @@ export type FreeSpotWatchChange = {
 const watchedAfter = ({ eventId, shouldWatch, insteadOf }: FreeSpotWatchChange) =>
   new Map([...(insteadOf ? [[insteadOf, false] as const] : []), [eventId, shouldWatch] as const])
 
-/** What this hook reads of a page of the "Zajímá mě" list; the event feature owns its schema. */
+/** What this hook reads of a page of the "Uložené" list; the event feature owns its schema. */
 type InterestedPage = { items: { id: string; watchesFreeSpot: boolean }[] }
 
 type Snapshot = {
@@ -39,7 +39,7 @@ type Snapshot = {
 
 /**
  * Starts (`shouldWatch`) or stops watching a full event for a free seat,
- * on the detail and in the rows of "Zajímá mě". The control flips at once, on
+ * on the detail and in the rows of "Uložené". The control flips at once, on
  * both; watching saves the event to the list too. A failure flips it back,
  * says so, and calls `onFailure`, where the page refreshes the event: a seat
  * may have freed up meanwhile, and then the way to join is what to show.
@@ -67,12 +67,12 @@ export function useToggleFreeSpotWatch(
         ...[...changed.keys()].map((id) =>
           queryClient.cancelQueries({ queryKey: eventInterestKeys.state(id, userId) }),
         ),
-        queryClient.cancelQueries({ queryKey: myEventsKeys.interestedAll() }),
+        queryClient.cancelQueries({ queryKey: myEventsKeys.savedAll() }),
       ])
       const snapshot: Snapshot = {
         states: [],
         lists: queryClient.getQueriesData<InfiniteData<InterestedPage>>({
-          queryKey: myEventsKeys.interestedAll(),
+          queryKey: myEventsKeys.savedAll(),
         }),
       }
       for (const [id, isWatching] of changed) {
@@ -87,7 +87,7 @@ export function useToggleFreeSpotWatch(
         })
       }
       queryClient.setQueriesData<InfiniteData<InterestedPage>>(
-        { queryKey: myEventsKeys.interestedAll() },
+        { queryKey: myEventsKeys.savedAll() },
         (data) =>
           data && {
             ...data,
@@ -127,8 +127,10 @@ export function useToggleFreeSpotWatch(
         ...[...watchedAfter(change).keys()].map((id) =>
           queryClient.invalidateQueries({ queryKey: eventInterestKeys.state(id, userId) }),
         ),
-        queryClient.invalidateQueries({ queryKey: myEventsKeys.interestedAll() }),
+        queryClient.invalidateQueries({ queryKey: myEventsKeys.savedAll() }),
         queryClient.invalidateQueries({ queryKey: myEventsKeys.freeLimitsAll() }),
+        // A freed seat reminds only who watches for it.
+        queryClient.invalidateQueries({ queryKey: myEventsKeys.remindersAll() }),
       ]),
   })
 }

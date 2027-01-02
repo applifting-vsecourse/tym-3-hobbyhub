@@ -46,10 +46,11 @@ export function useRemoveFromInterestList() {
           .then(() =>
             // The list loses the row before it shows again, so it does not flash.
             Promise.all([
-              queryClient.invalidateQueries({ queryKey: myEventsKeys.interestedAll() }),
+              queryClient.invalidateQueries({ queryKey: myEventsKeys.savedAll() }),
               queryClient.invalidateQueries({ queryKey: eventInterestKeys.all() }),
               // The watching went with it.
               queryClient.invalidateQueries({ queryKey: myEventsKeys.freeLimitsAll() }),
+              queryClient.invalidateQueries({ queryKey: myEventsKeys.remindersAll() }),
             ]),
           )
           .catch(() => {

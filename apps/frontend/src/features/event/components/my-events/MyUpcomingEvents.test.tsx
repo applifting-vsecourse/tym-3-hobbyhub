@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { renderWithRouter } from "@/test/renderWithRouter"
 
+import { anUpcoming } from "@/features/event/components/my-events/myEventsFixtures"
 import { MyUpcomingEvents } from "@/features/event/components/my-events/MyUpcomingEvents"
 
 const { get } = vi.hoisted(() => ({ get: vi.fn() }))
@@ -14,40 +15,22 @@ vi.mock("@/lib/api-client", async (importOriginal) => ({
 
 const NOW = new Date(2030, 0, 10, 12, 0)
 
-const event = (id: string, title: string, day: number) => ({
-  id,
-  title,
-  imageUrl: null,
-  startAt: new Date(2030, 0, day, 18, 0).toISOString(),
-  endAt: new Date(2030, 0, day, 20, 0).toISOString(),
-  venueType: "PLACE",
-  isAddressPublic: true,
-  placeName: null,
-  district: null,
-  city: "Praha",
-  level: null,
-  latitude: null,
-  longitude: null,
-  approximateRadiusM: null,
-  distanceKm: null,
-  activity: { id: "a1", name: "Florbal", icon: "florbal" },
-  minParticipants: 8,
-  maxParticipants: 10,
-  takenCount: 7,
-  organizerName: "Jana Nováková",
-  group: null,
-  contributionAmount: null,
-  isPromoted: false,
-  isTopped: false,
-})
+const upcoming = (id: string, title: string, day: number, overrides: object = {}) => {
+  const item = anUpcoming({
+    id,
+    title,
+    startAt: new Date(2030, 0, day, 18, 0),
+    endAt: new Date(2030, 0, day, 20, 0),
+  })
+  return { ...item, ...overrides }
+}
 
-const respond = (applications: unknown[], hosted: unknown[]) =>
-  get.mockImplementation((path: string) => ({
+// As the server sends it: dates as text.
+const respond = (items: object[]) =>
+  get.mockImplementation(() => ({
     json: () =>
       Promise.resolve(
-        path === "my-events/applications"
-          ? { items: applications, total: applications.length, nextOffset: null }
-          : { items: hosted, total: hosted.length },
+        JSON.parse(JSON.stringify({ items, total: items.length, nextOffset: null })) as unknown,
       ),
   }))
 
@@ -67,38 +50,14 @@ beforeEach(() => get.mockReset())
 
 describe("MyUpcomingEvents", () => {
   it("lists the events ahead with a seat or organized, soonest first", async () => {
-    respond(
-      [
-        {
-          status: "APPROVED",
-          isEventCancelled: false,
-          canRateOrganizer: false,
-          event: event("e2", "Volejbal", 14),
-        },
-        {
-          status: "PENDING",
-          isEventCancelled: false,
-          canRateOrganizer: false,
-          event: event("e3", "Čeká na schválení", 12),
-        },
-        {
-          status: "APPROVED",
-          isEventCancelled: false,
-          canRateOrganizer: false,
-          event: event("e4", "Už proběhlo", 2),
-        },
-      ],
-      // The hosted list says whether an administrator hid the event.
-      [
-        {
-          ...event("e1", "Můj florbal", 11),
-          isHidden: false,
-          visibility: "PUBLIC",
-          participantsToRate: 0,
-          isPromoted: true,
-        },
-      ],
-    )
+    const mine = upcoming("e1", "Můj florbal", 11, { status: "HOST" })
+    respond([
+      // Kept for a while, so one has ended since.
+      upcoming("e4", "Už proběhlo", 2),
+      { ...mine, event: { ...mine.event, isPromoted: true } },
+      upcoming("e3", "Čeká na schválení", 12, { status: "PENDING" }),
+      upcoming("e2", "Volejbal", 14),
+    ])
     await renderPanel()
 
     const items = await screen.findAllByRole("listitem")
@@ -117,17 +76,7 @@ describe("MyUpcomingEvents", () => {
   })
 
   it("says there is nothing ahead and where to find something", async () => {
-    respond(
-      [
-        {
-          status: "APPROVED",
-          isEventCancelled: false,
-          canRateOrganizer: false,
-          event: event("e4", "Už proběhlo", 2),
-        },
-      ],
-      [],
-    )
+    respond([upcoming("e4", "Už proběhlo", 2)])
     await renderPanel()
 
     expect(await screen.findByText("Zatím nikam nejdete a nic nepořádáte.")).toBeInTheDocument()

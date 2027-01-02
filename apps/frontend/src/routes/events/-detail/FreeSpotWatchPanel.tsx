@@ -84,7 +84,7 @@ export function FreeSpotWatchPanel({
         eventId={eventId}
         onClose={watching.dismissLimit}
         onSwap={watching.watchInsteadOf}
-        onShowWatched={() => void navigate({ to: ROUTES.myEvents, search: { tab: "interested" } })}
+        onShowWatched={() => void navigate({ to: ROUTES.myEventsSaved })}
       />
     </>
   )

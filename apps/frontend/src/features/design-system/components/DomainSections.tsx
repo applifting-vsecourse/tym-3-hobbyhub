@@ -37,6 +37,7 @@ import { AddressSearchExample } from "@/features/design-system/components/Domain
 import { BottomNavExample } from "@/features/design-system/components/DomainSections/BottomNavExample"
 import { CookieBannerSection } from "@/features/design-system/components/DomainSections/CookieBannerSection"
 import { LandingSection } from "@/features/design-system/components/DomainSections/LandingSection"
+import { NextEventSection } from "@/features/design-system/components/DomainSections/NextEventSection"
 import { RatingInputDemo } from "@/features/design-system/components/DomainSections/RatingInputDemo"
 import { SeatWordsExamples } from "@/features/design-system/components/DomainSections/SeatWordsExamples"
 import { SideNavExample } from "@/features/design-system/components/DomainSections/SideNavExample"
@@ -139,7 +140,7 @@ export function DomainSections() {
       <ShowcaseSection
         id="hrdinska-plocha"
         title="Hrdinská plocha"
-        description="Tmavá plocha se soupiskou. Na mobilu pod sebou, od šířky md text vedle soupisky. Barva signal se používá jen tady, v pásu soupisky v e-mailu, na kartě Soupiska na desktopu a na špendlíku akce s volným místem."
+        description="Tmavá plocha se soupiskou. Na mobilu pod sebou, od šířky md text vedle soupisky. Barva signal se používá jen tady, na nejbližší akci v Moje akce, v pásu soupisky v e-mailu, na kartě Soupiska na desktopu a na špendlíku akce s volným místem."
       >
         <Hero
           kicker="Čtvrteční florbal · dnes 19:00"
@@ -151,6 +152,8 @@ export function DomainSections() {
           secondaryAction={<Button variant="secondary">Vypsat akci</Button>}
         />
       </ShowcaseSection>
+
+      <NextEventSection />
 
       <ShowcaseSection
         id="karty"

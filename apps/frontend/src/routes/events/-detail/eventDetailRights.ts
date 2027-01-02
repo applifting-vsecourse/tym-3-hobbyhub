@@ -66,7 +66,7 @@ export type EventDetailRights = {
   canShareInvite: boolean
   /** An event the public list can show. */
   isToppable: boolean
-  /** The person's own "Zajímá mě" and watching may be asked for. */
+  /** The person's own "Uložené" and watching may be asked for. */
   hasInterestState: boolean
 }
 
@@ -220,7 +220,7 @@ const isUpcoming = (event: EventForRights, now: Date) =>
   event.status === "PUBLISHED" && event.startAt > now
 
 /**
- * "Zajímá mě", offered while the event may still be saved (published,
+ * "Uložené", offered while the event may still be saved (published,
  * not started, not one's own, as the server says), and to take off an event
  * saved earlier whatever happened to it since.
  */

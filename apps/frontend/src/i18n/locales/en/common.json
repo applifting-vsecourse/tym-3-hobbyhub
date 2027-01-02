@@ -855,7 +855,7 @@
     "loading": "Checking what you have left",
     "offer": {
       "facts": {
-        "promotions": "3 promotions a month: up to 50 people around get an invitation, by e-mail and in the bell.",
+        "promotions": "3 promotions a month: up to 50 people around can get an invitation, by e-mail and in the bell.",
         "toppings": "3 toppings a month: the event is among the first in the lists until it starts."
       },
       "figure": "More players",
@@ -871,7 +871,7 @@
       "reachedFew": "Fewer than 5 people around got an invitation. This event cannot be promoted again.",
       "reached_one": "{{count}} person around got an invitation. This event cannot be promoted again.",
       "reached_other": "{{count}} people around got an invitation. This event cannot be promoted again.",
-      "text": "Up to 50 people around get an invitation, by e-mail and in the bell. We pick those who have {{activity}} among their favourites."
+      "text": "Up to 50 people around can get an invitation, by e-mail and in the bell. We pick those who have {{activity}} among their favourites."
     },
     "title": "Get the event noticed",
     "toPremium": "See Premium",
@@ -2874,6 +2874,8 @@
       "approved": "Approved",
       "cancelled": "Cancelled",
       "deadline": "Deadline",
+      "freed": "A spot has opened up",
+      "hosting": "Hosting",
       "neutral": "Full",
       "pending": "Awaiting approval",
       "rejected": "Rejected",
@@ -2910,7 +2912,7 @@
     },
     "removeError": "The event could not be removed from the list. Please try again.",
     "removed": "Removed from the list",
-    "save": "Interested",
+    "save": "Save",
     "saveError": "The event could not be saved. Please try again.",
     "saved": "Saved",
     "undo": "Undo",
@@ -3100,18 +3102,9 @@
   },
   "myEvents": {
     "actions": {
-      "hostedLabel": "Options for the event: {{title}}",
       "label": "Application options: {{title}}"
     },
-    "applications": {
-      "empty": "You have not applied to any event yet."
-    },
-    "awaitingRating": "To rate",
-    "empty": {
-      "description": "Once you sign up for an event or post one, you will find it here.",
-      "find": "Find an event",
-      "title": "Nothing here yet"
-    },
+    "back": "Back to My events",
     "freeLimits": {
       "events_one": "You have {{count}} event on. Without Premium you could have just {{freeLimit}}.",
       "events_other": "You have {{count}} events on. Without Premium you could have just {{freeLimit}}.",
@@ -3119,47 +3112,119 @@
       "watching_other": "Thanks to Premium you are watching {{count}} events at once. Without it there would be one."
     },
     "hidden": "Hidden by an administrator",
-    "hosted": {
-      "empty": "You are not organizing any event yet."
+    "history": {
+      "back": "Back to the event history",
+      "empty": "Nothing here yet. Once an event of yours is over, you will find it here.",
+      "link": "History",
+      "rateOrganizer": "Rate the organizer",
+      "rateParticipants_one": "Rate {{count}} participant",
+      "rateParticipants_other": "Rate {{count}} participants",
+      "role": {
+        "guest": "Joined",
+        "host": "Hosted"
+      },
+      "search": "Search the history",
+      "sortNote": "From the latest event to the oldest.",
+      "status": {
+        "APPROVED": "Joined",
+        "EVENT_CANCELLED": "Event cancelled",
+        "HOSTED": "Hosted",
+        "PENDING": "No answer",
+        "REJECTED": "Rejected",
+        "SUBSTITUTE": "Substitute",
+        "WITHDRAWN": "Signed off"
+      },
+      "title": "Event history",
+      "toRate": "Still to rate"
     },
-    "interested": {
+    "invite": {
+      "boostTitle": "Friends not enough? Reach people around",
+      "description_one": "It starts {{when}} and {{count}} person is missing to the minimum.",
+      "description_other": "It starts {{when}} and {{count}} people are missing to the minimum.",
+      "loadError": "The Premium options could not be loaded.",
+      "price": "Both are part of HobbyHub Premium for {{price}} a month, cancel any time.",
+      "title": "Invite people",
+      "unlock": "Unlock with Premium"
+    },
+    "loadMore": "Load more",
+    "loading": "Loading your events",
+    "next": {
+      "cancel": "I can't make it",
+      "decide_one": "Decide {{count}} request",
+      "decide_other": "Decide {{count}} requests",
+      "freeSeats_one": "{{count}} free spot",
+      "freeSeats_other": "{{count}} free spots",
+      "full": "full",
+      "going_one": "Only you are going so far",
+      "going_other": "{{count}} of you are going",
+      "invite": "Invite people",
+      "lastSeats_one": "last spot left",
+      "lastSeats_other": "last {{count}} spots left",
+      "lastsUntil": "until {{time}}",
+      "navigate": "Navigate",
+      "open": "Show event",
+      "running": "On right now",
+      "startsIn": "Starts {{when}}",
+      "until": "Until {{time}}"
+    },
+    "none": {
+      "add": "Add event",
+      "description": "Join someone, or host an event of your own.",
+      "find": "Find an event",
+      "title": "Nothing ahead of you yet"
+    },
+    "others": {
+      "showMore_one": "Show {{count}} more",
+      "showMore_other": "Show {{count}} more",
+      "title": "Other events"
+    },
+    "reminders": {
+      "action": {
+        "FREED_SEAT": "Show",
+        "JOIN_REQUESTS": "Decide",
+        "MISSING_PEOPLE": "Invite",
+        "RATE_ORGANIZER": "Rate",
+        "RATE_PARTICIPANTS": "Rate"
+      },
+      "actionLabel": "{{action}}: {{title}}",
+      "count_one": "{{count}} thing",
+      "count_other": "{{count}} things",
+      "kind": {
+        "FREED_SEAT_one": "A spot has opened up",
+        "FREED_SEAT_other": "A spot has opened up",
+        "JOIN_REQUESTS_one": "{{count}} request to join",
+        "JOIN_REQUESTS_other": "{{count}} requests to join",
+        "MISSING_PEOPLE_one": "{{count}} person missing to the minimum",
+        "MISSING_PEOPLE_other": "{{count}} people missing to the minimum",
+        "RATE_ORGANIZER_one": "Rate the organizer",
+        "RATE_ORGANIZER_other": "Rate the organizer",
+        "RATE_PARTICIPANTS_one": "Rate {{count}} participant",
+        "RATE_PARTICIPANTS_other": "Rate {{count}} participants"
+      },
+      "title": "To do"
+    },
+    "saved": {
       "actionsLabel": "Options of the saved event: {{title}}",
+      "back": "Back to the saved events",
       "empty": {
-        "description": "Found an event you cannot decide on yet? Tap “Interested” on its detail and you will find it here, along with whether you can still join. Saving reserves nothing.",
+        "description": "Found an event you cannot decide on yet? Tap “Save” on its detail and you will find it here, along with whether you can still join. Saving reserves nothing.",
         "find": "Browse events",
         "title": "Nothing saved yet"
       },
-      "pastHeading": "Past and cancelled",
+      "freed": "A spot has opened up",
       "remove": "Remove from the list",
-      "state": {
-        "CANCELLED": "Cancelled",
-        "PAST": "Finished"
-      },
+      "showAll_one": "Show {{count}} saved",
+      "showAll_other": "Show all {{count}} saved",
+      "title": "Saved",
       "unwatch": "Stop watching for a free spot",
       "watch": "Watch for a free spot",
       "watching": "Watching"
     },
-    "loadMore": "Load more",
-    "loading": "Loading your events",
-    "rate": "Rate the organizer",
-    "rateParticipants": "Rate the participants",
-    "sortNote": "Events still ahead of you come first, soonest first. Then past, rejected and cancelled ones, latest first.",
     "status": {
-      "APPROVED": "Approved",
-      "EVENT_CANCELLED": "Event cancelled",
+      "APPROVED": "Going",
+      "HOST": "Hosting",
       "PENDING": "Awaiting approval",
-      "REJECTED": "Rejected",
-      "SUBSTITUTE": "Substitute",
-      "WITHDRAWN": "Signed off"
-    },
-    "tabs": {
-      "applications": "Applications",
-      "applicationsWithCount": "Applications ({{count}})",
-      "hosted": "Organizing",
-      "hostedWithCount": "Organizing ({{count}})",
-      "interested": "Interested",
-      "interestedWithCount": "Interested ({{count}})",
-      "label": "My events"
+      "SUBSTITUTE": "Substitute"
     },
     "title": "My events"
   },
@@ -3828,7 +3893,7 @@
       "partners": "Find a partner without the daily limit.",
       "player": "When you are looking for a game",
       "private": "Private events only for people with your link.",
-      "promotions": "3 promotions a month: the invitation reaches up to 50 people nearby, by e-mail and in the bell.",
+      "promotions": "3 promotions a month: the invitation can reach up to 50 people nearby, by e-mail and in the bell.",
       "repeat": "You repeat a good event with one click.",
       "statistics": "Statistics of each of your events.",
       "toppings": "3 toppings a month, so the event is among the first in the lists.",

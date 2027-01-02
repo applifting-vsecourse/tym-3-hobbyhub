@@ -5,7 +5,6 @@ import { useTranslation } from "react-i18next"
 
 import { AppShell } from "@/app/AppShell"
 import { ROUTES } from "@/app/routes"
-import { BackLink } from "@/components/BackLink"
 import { NotFound } from "@/components/Error/NotFound"
 import { Loader } from "@/components/hobbyhub/Loader"
 import { Seo } from "@/components/Seo"
@@ -56,6 +55,7 @@ import { RateParticipantsPrompt } from "@/features/rating/components/RatePartici
 import { ReportAction } from "@/features/report/components/ReportAction"
 
 import { BoostEventAction } from "./-detail/BoostEventAction"
+import { EventBackLink } from "./-detail/EventBackLink"
 import {
   eventDetailRights,
   eventPremiumRights,
@@ -91,7 +91,7 @@ const pinOf = (event: EventDetailData) => ({
   state: eventState(event, new Date()) === "open" ? ("open" as const) : ("closed" as const),
 })
 
-// "Zajímá mě" as the rules offer it; a visitor is sent to sign in.
+// "Uložit" as the rules offer it; a visitor is sent to sign in.
 function interestActionOf(offer: ToggleOffer, from: string, onToggle: (isSaved: boolean) => void) {
   if (offer === null) return undefined
   if (offer.kind === "signIn") return <InterestAction signInFrom={from} />
@@ -165,7 +165,7 @@ function EventDetailPage() {
     enabled: rights.canHaveRating,
   })
 
-  // "Zajímá mě". The signed-in person's own state comes from its own
+  // "Uložené". The signed-in person's own state comes from its own
   // query, never from the public detail, which is the same for everyone.
   const interestQuery = useQuery({
     ...eventInterestQueryOptions(eventId, user?.id ?? ""),
@@ -246,10 +246,7 @@ function EventDetailPage() {
     <>
       <Seo title={eventQuery.data?.title ?? t("events.detail.title")} />
       <AppShell className="mx-auto w-full max-w-column-6xl px-page py-6 md:py-12">
-        <BackLink
-          to={ROUTES.events}
-          label={t("events.detail.back")}
-        />
+        <EventBackLink />
         {user ? (
           <>
             <ToppingCheckoutOutcome

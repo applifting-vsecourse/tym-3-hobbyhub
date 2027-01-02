@@ -2,26 +2,45 @@ import { z } from "zod"
 
 import { eventListItemSchema } from "@/features/event/api/eventSchemas"
 
-/** An event the person organizes; only this list holds one an administrator hid. */
-export const hostedEventSchema = eventListItemSchema.extend({
-  isHidden: z.boolean(),
-  /** Participants the organizer may still rate; 0 when nobody or the period is not on. */
-  participantsToRate: z.number().int(),
-  /** The organizer sees which of their events are private. */
-  visibility: z.enum(["PUBLIC", "GROUP_ONLY", "PRIVATE"]),
+const pageOf = <T extends z.ZodType>(item: T) =>
+  z.object({
+    items: z.array(item),
+    /** Everything on the list, not just this page. */
+    total: z.number(),
+    /** Where the next page starts; null on the last one. */
+    nextOffset: z.number().nullable(),
+  })
+
+/** An administrator hid the event, or it is private; only its host gets true. */
+const hostMarks = { isHidden: z.boolean(), isPrivate: z.boolean() }
+
+/**
+ * Where the person stands on an event ahead of them. HOST organizes it; the rest
+ * is their own application, SUBSTITUTE waits for a freed seat (ADR-0051).
+ */
+export const upcomingStatusSchema = z.enum(["HOST", "APPROVED", "SUBSTITUTE", "PENDING"])
+
+export type UpcomingStatus = z.infer<typeof upcomingStatusSchema>
+
+export const upcomingEventSchema = z.object({
+  status: upcomingStatusSchema,
+  event: eventListItemSchema,
+  ...hostMarks,
+  /** Requests waiting for the host to decide; 0 to anyone else. */
+  pendingRequestCount: z.number().int(),
+  /** It starts soon and people are missing to its minimum; only its host gets true. */
+  needsPeople: z.boolean(),
+  /** They may have it promoted and topped, premium aside: its main organizer, while it is public. */
+  canBoost: z.boolean(),
 })
 
-export type HostedEvent = z.infer<typeof hostedEventSchema>
+export type UpcomingEvent = z.infer<typeof upcomingEventSchema>
 
-export const hostedEventsPageSchema = z.object({
-  items: z.array(hostedEventSchema),
-  /** All events the person organizes that match the filter, not just this page. */
-  total: z.number(),
-})
+/** What is ahead of the person, soonest first. */
+export const upcomingEventsPageSchema = pageOf(upcomingEventSchema)
 
 // WITHDRAWN: the person cancelled the request or gave up the seat.
 // EVENT_CANCELLED: the organizer called the event off.
-// SUBSTITUTE: waits for a freed seat (ADR-0051).
 export const applicationStatusSchema = z.enum([
   "PENDING",
   "APPROVED",
@@ -33,58 +52,63 @@ export const applicationStatusSchema = z.enum([
 
 export type ApplicationStatus = z.infer<typeof applicationStatusSchema>
 
-export const myApplicationSchema = z.object({
-  status: applicationStatusSchema,
+export const pastEventSchema = z.object({
+  isHost: z.boolean(),
+  /** How the person's application ended; null on an event they organized. */
+  status: applicationStatusSchema.nullable(),
   event: eventListItemSchema,
   /**
    * The event was called off. `status` says so only to those who were still in;
    * who had left or been turned down keeps WITHDRAWN or REJECTED.
    */
   isEventCancelled: z.boolean(),
-  /** The event is over and the person may still rate its organizer. */
+  ...hostMarks,
+  /** The person may still rate the organizer. */
   canRateOrganizer: z.boolean(),
+  /** Participants the organizer may still rate; 0 when nobody or the period is not on. */
+  participantsToRate: z.number().int(),
 })
 
-export type MyApplication = z.infer<typeof myApplicationSchema>
+export type PastEvent = z.infer<typeof pastEventSchema>
 
-/** A page of applications: waiting and approved ones to events still on first, then the rest. */
-export const myApplicationsPageSchema = z.object({
-  items: z.array(myApplicationSchema),
-  /** All applications that match the filter, not just this page. */
-  total: z.number(),
-  /** Where the next page starts; null on the last one. */
-  nextOffset: z.number().nullable(),
+/** The person's history, latest first. */
+export const pastEventsPageSchema = pageOf(pastEventSchema)
+
+export const reminderSchema = z.object({
+  kind: z.enum([
+    "JOIN_REQUESTS",
+    "MISSING_PEOPLE",
+    "FREED_SEAT",
+    "RATE_ORGANIZER",
+    "RATE_PARTICIPANTS",
+  ]),
+  /** The waiting requests, the people missing, or the participants to rate; 1 otherwise. */
+  count: z.number().int(),
+  event: eventListItemSchema,
+  isPrivate: z.boolean(),
+  canBoost: z.boolean(),
 })
 
-/**
- * Where an event on the "Zajímá mě" list stands. UPCOMING while it is on
- * (it may have started); PAST once it is over; CANCELLED when called off.
- */
-export const interestedEventStateSchema = z.enum(["UPCOMING", "PAST", "CANCELLED"])
+/** One thing that waits for the person. */
+export type Reminder = z.infer<typeof reminderSchema>
 
-export type InterestedEventState = z.infer<typeof interestedEventStateSchema>
+export const remindersSchema = z.object({ items: z.array(reminderSchema) })
 
 /**
- * An event on the person's "Zajímá mě" list: the card of the event list and
- * where it stands; whether they watch it for a free seat, whether they
- * may start to now, and where their own application to it stands (the same
- * status as under "Přihlášky"; null when they never applied).
+ * An event on the "Uložené" list: the card of the event list, whether the person
+ * watches it for a free seat, whether one is there for them now, and whether they
+ * may start to watch.
  */
-export const interestedEventSchema = eventListItemSchema.extend({
-  state: interestedEventStateSchema,
+export const savedEventSchema = eventListItemSchema.extend({
   watchesFreeSpot: z.boolean(),
+  hasFreedSpot: z.boolean(),
   canWatchFreeSpot: z.boolean(),
-  applicationStatus: applicationStatusSchema.nullable(),
 })
 
-export type InterestedEvent = z.infer<typeof interestedEventSchema>
+export type SavedEvent = z.infer<typeof savedEventSchema>
 
-/** A page of the list: what is still on first, soonest first; then the rest, latest first. */
-export const interestedEventsPageSchema = z.object({
-  items: z.array(interestedEventSchema),
-  /** All saved events the person may still see that match the filter. */
-  total: z.number(),
-})
+/** What the person still decides about: a freed seat first, then the watched, then the soonest. */
+export const savedEventsPageSchema = pageOf(savedEventSchema)
 
 const limitUseSchema = z.object({ count: z.number(), freeLimit: z.number() })
 

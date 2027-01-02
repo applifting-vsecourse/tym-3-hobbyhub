@@ -211,12 +211,14 @@ export function ControlSections() {
         title="Štítek stavu (Štítek)"
         description="Stav přihlášky nebo vlastnost akce. Údaj o chybějících lidech patří do Místa, ne do štítku."
       >
-        <Example label="Čeká na schválení, Schváleno, Zamítnuto, Uzávěrka, Neutrální">
+        <Example label="Čeká na schválení, Schváleno, Zamítnuto, Uzávěrka, Neutrální, Pořádám, Uvolnilo se místo">
           <StatusBadge status="pending" />
           <StatusBadge status="approved" />
           <StatusBadge status="rejected" />
           <StatusBadge status="deadline">Uzávěrka za 2 dny</StatusBadge>
           <StatusBadge status="neutral" />
+          <StatusBadge status="hosting" />
+          <StatusBadge status="freed" />
         </Example>
       </ShowcaseSection>
 

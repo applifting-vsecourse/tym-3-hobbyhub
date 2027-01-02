@@ -20,6 +20,11 @@ type EventShareSheetProps = {
   readonly isOpen: boolean
   readonly onOpenChange: (isOpen: boolean) => void
   readonly trigger?: ReactNode
+  /** What the window is for and why, where it is about more than a chat. */
+  readonly title?: string
+  readonly description?: string
+  /** More ways to get people, under the message. */
+  readonly more?: ReactNode
 }
 
 /** The link of an event with a ready message for a chat; whoever opens it owns the state. */
@@ -29,6 +34,9 @@ export function EventShareSheet({
   isOpen,
   onOpenChange,
   trigger,
+  title,
+  description,
+  more,
 }: EventShareSheetProps) {
   const { t, i18n } = useTranslation()
   const missing = missingCount({ taken: event.takenCount, min: event.minParticipants })
@@ -51,9 +59,12 @@ export function EventShareSheet({
       message={message}
       url={eventUrl(event.id, invite)}
       note={invite ? t("events.inviteLink.shareNote") : undefined}
+      title={title}
       description={
-        missing > 0 ? t("events.share.descriptionMissing", { count: missing }) : undefined
+        description ??
+        (missing > 0 ? t("events.share.descriptionMissing", { count: missing }) : undefined)
       }
+      more={more}
       trigger={trigger}
     />
   )

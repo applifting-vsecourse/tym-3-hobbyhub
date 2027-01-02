@@ -14,6 +14,8 @@ export const ROUTES = {
   events: "/events",
   newEvent: "/events/new",
   myEvents: "/my-events",
+  myEventsHistory: "/my-events/history",
+  myEventsSaved: "/my-events/saved",
   friends: "/friends",
   // ADR-0044: Najdi parťáka.
   partners: "/partners",

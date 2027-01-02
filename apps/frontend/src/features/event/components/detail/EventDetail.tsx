@@ -39,7 +39,7 @@ type EventDetailProps = {
    */
   shareAction?: ReactNode
   /**
-   * "Zajímá mě": save the event to one's list, or take it off. The page
+   * "Uložit": save the event to one's list, or take it off. The page
    * decides when it is offered; shown beside the title whatever the state.
    */
   interestAction?: ReactNode

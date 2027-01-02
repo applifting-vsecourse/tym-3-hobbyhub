@@ -1,4 +1,4 @@
-import type { EventLocation } from "@/features/event/api/eventSchemas"
+import type { EventListItem, EventLocation } from "@/features/event/api/eventSchemas"
 
 export type MapsPlatform = "ios" | "android" | "other"
 
@@ -7,6 +7,12 @@ export type NavigationLink = {
   /** A web page opens in a new tab; a `geo:` link hands over to the phone's own choice of app. */
   isWebPage: boolean
 }
+
+/** The platform of the browser the page runs in. */
+export const currentMapsPlatform = (): MapsPlatform =>
+  typeof navigator === "undefined"
+    ? "other"
+    : mapsPlatform(navigator.userAgent, navigator.maxTouchPoints)
 
 /**
  * iPadOS reports itself as a Mac, with a touch screen only a tablet has.
@@ -35,11 +41,26 @@ function destinationOf(location: EventLocation): string {
  * map app it has; iOS cannot offer a choice from a web page, so it opens Apple
  * Maps; a computer opens Google Maps.
  */
-export function navigationLink(location: EventLocation, platform: MapsPlatform): NavigationLink {
-  const destination = encodeURIComponent(destinationOf(location))
+export const navigationLink = (location: EventLocation, platform: MapsPlatform): NavigationLink =>
+  linkTo(destinationOf(location), hasPosition(location), platform)
+
+/**
+ * The same from a list, which knows no street: only to a public address on the
+ * map. Of a hidden one a list has just the area, and nobody navigates to that.
+ */
+export const listNavigationLink = (
+  event: Pick<EventListItem, "isAddressPublic" | "latitude" | "longitude">,
+  platform: MapsPlatform,
+): NavigationLink | null =>
+  event.isAddressPublic && event.latitude !== null && event.longitude !== null
+    ? linkTo(`${event.latitude},${event.longitude}`, true, platform)
+    : null
+
+function linkTo(target: string, isPosition: boolean, platform: MapsPlatform): NavigationLink {
+  const destination = encodeURIComponent(target)
   if (platform === "android") {
     // Coordinates stay readable as such; only a written address is encoded.
-    const query = hasPosition(location) ? destinationOf(location) : destination
+    const query = isPosition ? target : destination
     return { href: `geo:0,0?q=${query}`, isWebPage: false }
   }
   if (platform === "ios") {
