@@ -11,6 +11,8 @@ const STATUSES = {
   cancelled: "secondary",
   deadline: "signal",
   neutral: "secondary",
+  hosting: "accent",
+  freed: "signal",
 } as const
 
 export type Status = keyof typeof STATUSES

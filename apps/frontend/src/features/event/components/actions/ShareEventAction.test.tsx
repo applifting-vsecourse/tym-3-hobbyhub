@@ -20,6 +20,7 @@ const event = {
   startAt: new Date(2030, 9, 22, 19, 0),
   takenCount: 7,
   minParticipants: 8,
+  visibility: "PUBLIC" as const,
 }
 
 describe("ShareEventAction", () => {
@@ -35,6 +36,17 @@ describe("ShareEventAction", () => {
       "href",
       `${window.location.origin}/events/e1`,
     )
+  })
+
+  it.each([
+    ["PUBLIC" as const, /veřejnou stránku akce/],
+    ["GROUP_ONLY" as const, /jen pro členy skupiny/],
+  ])("says whom the link of a %s event lets in", async (visibility, note) => {
+    render(<ShareEventAction event={{ ...event, visibility }} />)
+
+    await userEvent.click(screen.getByRole("button", { name: "Sdílet do chatu" }))
+
+    expect(await screen.findByText(note)).toBeInTheDocument()
   })
 
   it("leaves out the missing count once the minimum is reached", async () => {

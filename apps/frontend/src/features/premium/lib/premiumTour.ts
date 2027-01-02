@@ -6,15 +6,15 @@ import type { PremiumOfferFeature } from "@/features/premium/lib/premiumReturn"
 
 /** Where a member uses each benefit the page of premium shows. */
 export const TOUR_LINKS = {
-  headStart: linkOptions({ to: ROUTES.myEvents, search: { tab: "interested" } }),
+  headStart: linkOptions({ to: ROUTES.myEventsSaved }),
   composition: linkOptions({ to: ROUTES.events }),
-  watching: linkOptions({ to: ROUTES.myEvents, search: { tab: "interested" } }),
+  watching: linkOptions({ to: ROUTES.myEventsSaved }),
   look: linkOptions({ to: ROUTES.profileEdit }),
   partners: linkOptions({ to: ROUTES.partners }),
-  promotions: linkOptions({ to: ROUTES.myEvents, search: { tab: "hosted" } }),
-  toppings: linkOptions({ to: ROUTES.myEvents, search: { tab: "hosted" } }),
-  statistics: linkOptions({ to: ROUTES.myEvents, search: { tab: "hosted" } }),
-  repeat: linkOptions({ to: ROUTES.myEvents, search: { tab: "hosted" } }),
+  promotions: linkOptions({ to: ROUTES.myEvents }),
+  toppings: linkOptions({ to: ROUTES.myEvents }),
+  statistics: linkOptions({ to: ROUTES.myEvents }),
+  repeat: linkOptions({ to: ROUTES.myEventsHistory, search: { role: "host" } }),
   unlimited: linkOptions({ to: ROUTES.newEvent }),
   private: linkOptions({ to: ROUTES.newEvent }),
 } as const

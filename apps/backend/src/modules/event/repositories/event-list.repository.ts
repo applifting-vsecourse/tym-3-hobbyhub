@@ -12,8 +12,6 @@ import {
   GroupEventListItem,
   GroupEventPage,
   GroupEventsPeriod,
-  NO_EVENT_FILTER,
-  OrganizedEventFilter,
   Page,
   SIMILAR_EVENTS_LIMIT,
   SIMILAR_EVENTS_WINDOW_DAYS,
@@ -21,10 +19,8 @@ import {
 } from '@/modules/event/domain/event';
 import { Injectable } from '@nestjs/common';
 import {
-  aheadFirstOrder,
   allOf,
   distanceKmSql,
-  eventFilterConditions,
   eventListRangeConditions,
   listCondition,
   notOrganizedBy,
@@ -169,48 +165,6 @@ export class EventListRepository {
       include: listInclude,
     });
     return events.map((event) => mapPrismaEventToListItem(event));
-  }
-
-  // A page of the events a person organizes (or co-organizes),
-  // whoever else may see them, narrowed by the filter. The ones still on come first,
-  // soonest first; then the ones that are over, latest first. A draft and an
-  // event that was called off are left out: the list has no word for them.
-  async getOrganizedBy(
-    userId: string,
-    now: Date,
-    { limit, offset }: Page,
-    filter: OrganizedEventFilter = NO_EVENT_FILTER,
-  ): Promise<EventListPage> {
-    // A hidden event stays on the organizer's own list (ADR-0022).
-    const where = allOf([
-      Prisma.sql`e."status" IN ('PUBLISHED', 'FINISHED')`,
-      Prisma.sql`(e."organizerId" = ${userId} OR EXISTS (
-        SELECT 1 FROM "_EventCoOrganizers" c
-        WHERE c."A" = e."id" AND c."B" = ${userId}))`,
-      ...eventFilterConditions(filter),
-      ...(filter.onlyPrivate ? [Prisma.sql`e."visibility" = 'PRIVATE'`] : []),
-    ]);
-    const isAhead = Prisma.sql`(e."status" = 'PUBLISHED' AND e."endAt" >= ${now})`;
-    const [pageRows, totalRows] = await Promise.all([
-      this.prisma.$queryRaw<{ id: string }[]>`
-        SELECT e."id" FROM "event" e
-        JOIN "activity" a ON a."id" = e."activityId"
-        WHERE ${where}
-        ORDER BY ${aheadFirstOrder(isAhead)}
-        LIMIT ${limit} OFFSET ${offset}`,
-      this.prisma.$queryRaw<{ total: bigint }[]>`
-        SELECT count(*) AS "total" FROM "event" e
-        JOIN "activity" a ON a."id" = e."activityId"
-        WHERE ${where}`,
-    ]);
-    return {
-      items: await this.listItemsInOrder(
-        pageRows.map((row) => row.id),
-        new Map(),
-        now,
-      ),
-      total: Number(totalRows[0]?.total ?? 0),
-    };
   }
 
   // A page of a group's events. Upcoming: not over yet, soonest

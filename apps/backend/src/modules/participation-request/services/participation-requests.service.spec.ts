@@ -635,7 +635,7 @@ describe('ParticipationRequestsService', () => {
     });
   });
 
-  // What the "Zajímá mě" list asks before letting someone watch.
+  // What the "Uložené" list asks before letting someone watch.
   describe('getJoinViolations', () => {
     it('says why the person may not ask to join, as on the detail', async () => {
       const { service } = setup(anEvent({ freeSpots: 0 }), [

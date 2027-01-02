@@ -26,16 +26,23 @@ export function eventTime(startAt: Date, locale: string): string {
 
 /**
  * The date a row leads with: "Dnes", "Zítra", then "15. 10.", with the year
- * ("15. 1. 2027") only when the event is not in the current year.
+ * ("15. 1. 2027") only when the event is not in the current year and nothing
+ * above the row names its year (`hasYearAbove`).
  */
-export function eventDate(t: TFunction, startAt: Date, now: Date, locale: string): string {
+export function eventDate(
+  t: TFunction,
+  startAt: Date,
+  now: Date,
+  locale: string,
+  hasYearAbove = false,
+): string {
   const near = nearDay(t, startAt, now)
   if (near) return near
-  const isThisYear = startAt.getFullYear() === now.getFullYear()
+  const isYearKnown = hasYearAbove || startAt.getFullYear() === now.getFullYear()
   return new Intl.DateTimeFormat(locale, {
     day: "numeric",
     month: "numeric",
-    ...(isThisYear ? {} : { year: "numeric" }),
+    ...(isYearKnown ? {} : { year: "numeric" }),
   }).format(startAt)
 }
 

@@ -37,7 +37,6 @@ import {
   LandingDayEvents,
   LandingEventSelection,
   moderationConcernsPeople,
-  OrganizedEventFilter,
   Page,
   ParticipantEventInfo,
   promotesSubstitutes,
@@ -194,17 +193,6 @@ export class EventsService {
       ...item,
       isOrganizerPremium: premium.has(item.organizerId),
     }));
-  }
-
-  // A page of what the person organizes, what is still ahead
-  // first. The caller has checked the filter.
-  getOrganizedEvents(
-    user: Identity,
-    page: Page,
-    filter: OrganizedEventFilter,
-    now: Date = new Date(),
-  ): Promise<EventListPage> {
-    return this.eventListRepository.getOrganizedBy(user.id, now, page, filter);
   }
 
   async createEvent(user: Identity, data: CreateEventData): Promise<Event> {

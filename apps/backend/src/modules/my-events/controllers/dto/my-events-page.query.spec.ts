@@ -1,6 +1,6 @@
 import { myEventsValidationPipe } from '@/modules/my-events/controllers/my-events-validation.pipe';
 import { ArgumentMetadata, BadRequestException } from '@nestjs/common';
-import { MyEventsPageQuery, MyHostedEventsQuery } from './my-events-page.query';
+import { MyEventsPageQuery, MyHistoryQuery } from './my-events-page.query';
 
 // Through the endpoints' own pipe, so the spec checks what they do.
 const metadata: ArgumentMetadata = {
@@ -31,10 +31,44 @@ describe('MyEventsPageQuery', () => {
     await expect(parse(input)).rejects.toBeInstanceOf(BadRequestException);
   });
 
+  it.each([{ search: 'florbal' }, { role: 'HOST' }, { onlyPrivate: 'true' }])(
+    'refuses %j: only the history is searched and filtered',
+    async (input) => {
+      await expect(parse(input)).rejects.toBeInstanceOf(BadRequestException);
+    },
+  );
+
+  // The overview is always the caller's own: whose it is never comes from the
+  // request (docs/visibility-matrix).
+  it.each([{ userId: 'someone-else' }, { user: 'someone-else' }])(
+    'refuses %j, the overview of another user cannot be asked for',
+    async (input) => {
+      await expect(parse(input)).rejects.toBeInstanceOf(BadRequestException);
+    },
+  );
+});
+
+describe('MyHistoryQuery', () => {
+  const parseHistory = (input: Record<string, unknown>): Promise<unknown> =>
+    myEventsValidationPipe.transform(input, {
+      type: 'query',
+      metatype: MyHistoryQuery,
+    });
+
+  it('pages like the other lists', async () => {
+    await expect(parseHistory({ offset: '20' })).resolves.toMatchObject({
+      limit: 20,
+      offset: 20,
+    });
+    await expect(parseHistory({ limit: '51' })).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+  });
+
   // The same filter as the public event list.
   it('takes the filter of the event list', async () => {
     await expect(
-      parse({
+      parseHistory({
         activityIds: 'a1',
         search: 'florbal',
         location: 'Praha 8',
@@ -51,7 +85,7 @@ describe('MyEventsPageQuery', () => {
   });
 
   it('filters by nothing without a filter', async () => {
-    await expect(parse({})).resolves.toMatchObject({ activityIds: [] });
+    await expect(parseHistory({})).resolves.toMatchObject({ activityIds: [] });
   });
 
   it.each([
@@ -62,48 +96,29 @@ describe('MyEventsPageQuery', () => {
     // The overview sorts by its own rule; a position means nothing here.
     { lat: '50', lng: '14' },
   ])('refuses the filter %j', async (input) => {
-    await expect(parse(input)).rejects.toBeInstanceOf(BadRequestException);
+    await expect(parseHistory(input)).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
   });
-
-  // The overview is always the caller's own: whose it is never comes from the
-  // request (docs/visibility-matrix).
-  it.each([{ userId: 'someone-else' }, { user: 'someone-else' }])(
-    'refuses %j, the overview of another user cannot be asked for',
-    async (input) => {
-      await expect(parse(input)).rejects.toBeInstanceOf(BadRequestException);
-    },
-  );
-});
-
-// "Pořádám" alone can be narrowed to the private events.
-describe('MyHostedEventsQuery', () => {
-  const parseHosted = (input: Record<string, unknown>): Promise<unknown> =>
-    myEventsValidationPipe.transform(input, {
-      type: 'query',
-      metatype: MyHostedEventsQuery,
-    });
 
   it.each([
     [{ onlyPrivate: 'true' }, true],
     [{ onlyPrivate: '1' }, true],
     [{ onlyPrivate: 'false' }, false],
   ])('reads %j', async (input, onlyPrivate) => {
-    await expect(parseHosted(input)).resolves.toMatchObject({ onlyPrivate });
+    await expect(parseHistory(input)).resolves.toMatchObject({ onlyPrivate });
   });
 
-  it('lists every event without it', async () => {
-    await expect(parseHosted({})).resolves.not.toHaveProperty('onlyPrivate');
+  it.each(['HOST', 'GUEST'])('takes the side %s', async (role) => {
+    await expect(parseHistory({ role })).resolves.toMatchObject({ role });
   });
 
-  it('refuses anything else', async () => {
-    await expect(parseHosted({ onlyPrivate: 'yes' })).rejects.toBeInstanceOf(
-      BadRequestException,
-    );
-  });
-
-  it('is not taken by the other lists', async () => {
-    await expect(parse({ onlyPrivate: 'true' })).rejects.toBeInstanceOf(
-      BadRequestException,
-    );
-  });
+  it.each([{ onlyPrivate: 'yes' }, { role: 'ADMIN' }, { userId: 'else' }])(
+    'refuses %j',
+    async (input) => {
+      await expect(parseHistory(input)).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
+    },
+  );
 });

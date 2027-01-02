@@ -8,11 +8,7 @@ import {
 } from '@/modules/event-interest/domain/event-interest';
 import { watchLimitOf } from '@/modules/event-interest/domain/watch-limit';
 import { EventInterestRepository } from '@/modules/event-interest/repositories/event-interest.repository';
-import {
-  EventFilter,
-  EventSeatFacts,
-  Page,
-} from '@/modules/event/domain/event';
+import { EventSeatFacts, Page } from '@/modules/event/domain/event';
 import { EventsService } from '@/modules/event/services/events.service';
 import { ParticipationRequestsService } from '@/modules/participation-request/services/participation-requests.service';
 import { Identity } from '@/shared/auth/domain/identity';
@@ -57,7 +53,11 @@ const violationsError = <V extends string>(
 ): HttpException =>
   apiError(HttpStatus.BAD_REQUEST, violations, { messages: messages });
 
-// ADR-0030: the signed-in person's "Zajímá mě" list, and the
+// Nothing keeps the person from the event any more but that it has a free seat.
+const isOnlyNotFull = (violations: readonly WatchRuleViolation[]): boolean =>
+  violations.length === 1 && violations[0] === 'EVENT_NOT_FULL';
+
+// ADR-0030: the signed-in person's "Uložené" list, and the
 // watching of a full event for a free seat. Only ever about the person asking:
 // nothing here tells anyone who else saved or watches an event, or how many.
 @Injectable()
@@ -84,10 +84,7 @@ export class EventInterestsService {
       this.getWatchViolationsOf(user, event, now),
     ]);
     // Only while the seat is there for them to take.
-    const mayTakeSeat =
-      row.isWatching &&
-      watchViolations.length === 1 &&
-      watchViolations[0] === 'EVENT_NOT_FULL';
+    const mayTakeSeat = row.isWatching && isOnlyNotFull(watchViolations);
     return {
       ...row,
       violations: interestRuleViolations(event, user.id, now),
@@ -177,7 +174,7 @@ export class EventInterestsService {
   }
 
   // Which of the person's saved events they may start watching now,
-  // for the rows of "Zajímá mě". One look per event; a page is short.
+  // for the rows of "Uložené". One look per event; a page is short.
   async getWatchableEventIds(
     user: Identity,
     eventIds: readonly string[],
@@ -193,18 +190,57 @@ export class EventInterestsService {
     return new Set(watchable.flat());
   }
 
-  // A page of the list for "Moje akce". The caller has checked the filter.
+  // A page of the list for "Moje akce".
   async getMyPage(
     user: Identity,
     page: Page,
-    filter: EventFilter,
     now: Date = new Date(),
   ): Promise<EventInterestPage> {
-    return this.repository.getPage(user.id, now, page, {
-      ...filter,
+    const { items, total } = await this.repository.getPage(
+      user.id,
+      now,
+      page,
       // An event of someone blocked from them is not on the list.
-      hiddenOrganizerIds: await this.blocks.hiddenFor(user.id),
-    });
+      await this.blocks.hiddenFor(user.id),
+    );
+    const takeable = await this.getTakeableEventIds(
+      user,
+      items.filter((row) => row.hasFreedSpot).map((row) => row.eventId),
+      now,
+    );
+    return {
+      items: items.map((row) => ({
+        ...row,
+        hasFreedSpot: takeable.has(row.eventId),
+      })),
+      total,
+    };
+  }
+
+  // The events the person watches that have a seat for them right now. They
+  // lead the list, so its first page holds them.
+  async getFreedEventIds(
+    user: Identity,
+    limit: number,
+    now: Date = new Date(),
+  ): Promise<string[]> {
+    const { items } = await this.getMyPage(user, { limit, offset: 0 }, now);
+    return items.filter((row) => row.hasFreedSpot).map((row) => row.eventId);
+  }
+
+  // A free seat is theirs to take when nothing but the lack of one kept them
+  // from asking.
+  private async getTakeableEventIds(
+    user: Identity,
+    eventIds: readonly string[],
+    now: Date,
+  ): Promise<Set<string>> {
+    const violations = await Promise.all(
+      eventIds.map((eventId) => this.getWatchViolations(user, eventId, now)),
+    );
+    return new Set(
+      eventIds.filter((_eventId, index) => isOnlyNotFull(violations[index]!)),
+    );
   }
 
   // A private event is never saved, so there is nothing to watch; the

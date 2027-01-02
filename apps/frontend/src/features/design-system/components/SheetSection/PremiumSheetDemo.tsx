@@ -33,7 +33,7 @@ export function PremiumSheetDemo() {
         <PremiumChoice
           icon={Megaphone}
           title="Propagovat akci"
-          text="Pozvánku dostane až 50 lidí z okolí, e-mailem a do zvonečku."
+          text="Pozvánku může dostat až 50 lidí z okolí, e-mailem a do zvonečku."
           allowance={{ remaining: 2, limit: 3, renewsAt: RENEWS_AT }}
           action={pick("Propagovat")}
         />

@@ -1,12 +1,15 @@
 import { Crown } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
+import { cn } from "@/lib/utils"
+
 /**
  * The small gold crown after the title of a promoted event in a list.
  * Paid promotion is labelled wherever the event is shown (visibility matrix);
- * screen readers hear it in words, a mouse sees them on hover.
+ * screen readers hear it in words, a mouse sees them on hover. `surface`: `dark`
+ * on the signal surface, whose colours are the page's turned around.
  */
-export function PromotedMark() {
+export function PromotedMark({ surface = "light" }: { surface?: "light" | "dark" }) {
   const { t } = useTranslation()
   const label = t("hobbyhub.promotedMark")
 
@@ -20,7 +23,10 @@ export function PromotedMark() {
       {" "}
       <span
         title={label}
-        className="relative inline-flex align-[-0.125em] text-premium"
+        className={cn(
+          "relative inline-flex align-[-0.125em]",
+          surface === "dark" ? "text-premium-inverse" : "text-premium",
+        )}
       >
         <Crown
           aria-hidden

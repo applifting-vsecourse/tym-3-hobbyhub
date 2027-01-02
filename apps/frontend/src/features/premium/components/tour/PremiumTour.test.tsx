@@ -38,7 +38,7 @@ describe("PremiumTour", () => {
     )
     expect(screen.getByRole("link", { name: "Proběhlé akce" })).toHaveAttribute(
       "href",
-      "/my-events?tab=hosted",
+      "/my-events/history?role=host",
     )
   })
 

@@ -60,7 +60,7 @@ const imports = [
   AccountModule,
   EventModule,
   ParticipationRequestModule,
-  // ADR-0030: the "Zajímá mě" list.
+  // ADR-0030: the "Uložené" list.
   EventInterestModule,
   // ADR-0034: paid promotion of an event.
   EventPromotionModule,

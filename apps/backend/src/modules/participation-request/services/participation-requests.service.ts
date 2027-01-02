@@ -1,14 +1,8 @@
-import {
-  EventFacts,
-  EventFilter,
-  EventSeatFacts,
-  Page,
-} from '@/modules/event/domain/event';
+import { EventFacts, EventSeatFacts, Page } from '@/modules/event/domain/event';
 import { EventsService } from '@/modules/event/services/events.service';
 import { NotificationsService } from '@/modules/notification/services/notifications.service';
 import {
   ApplicantProfile,
-  ApplicationFactsPage,
   AttendanceRuleViolation,
   attendanceViolations,
   CancelRuleViolation,
@@ -113,25 +107,9 @@ export class ParticipationRequestsService {
     private readonly premium: PremiumStatus,
   ) {}
 
-  // A page of the person's own applications, the ones still on
-  // first; the overview turns them into one status per event. The caller has
-  // checked the filter.
-  // Without the events of people blocked from them.
-  async getMyApplicationFacts(
-    user: Identity,
-    page: Page,
-    filter: EventFilter,
-    now: Date = new Date(),
-  ): Promise<ApplicationFactsPage> {
-    return this.repository.getApplicationFacts(user.id, now, page, {
-      ...filter,
-      hiddenOrganizerIds: await this.blocks.hiddenFor(user.id),
-    });
-  }
-
-  // The same facts for the given events, for the "Zajímá mě" list, which
-  // shows the person's own status next to a saved event. The caller has
-  // decided which events the person may see.
+  // The person's own seat and requests on the given events, for "Moje akce",
+  // which turns them into one status per event. The caller has decided which
+  // events the person may see.
   async getMyApplicationFactsOf(
     user: Identity,
     eventIds: readonly string[],
@@ -343,6 +321,19 @@ export class ParticipationRequestsService {
     );
   }
 
+  // How many requests wait on each of the events the person organizes, for
+  // "Moje akce". The caller has checked that they organize them.
+  async countPendingRequests(
+    user: Identity,
+    eventIds: readonly string[],
+  ): Promise<Map<string, number>> {
+    if (eventIds.length === 0) return new Map();
+    return this.repository.countPending(
+      eventIds,
+      await this.blocks.hiddenFor(user.id),
+    );
+  }
+
   // Who has a seat, who waits as a substitute and who gave theirs back, for
   // the event's organizers.
   async getParticipants(
@@ -532,7 +523,7 @@ export class ParticipationRequestsService {
 
   // Why the person may not ask to join the event now, as on the detail, and
   // whether it is full (a seat would go to a substitute first, ADR-0051);
-  // the "Zajímá mě" list lets them watch a full event when nothing else
+  // the "Uložené" list lets them watch a full event when nothing else
   // stops them. Null for an event they may not see.
   async getJoinViolations(
     user: Identity,

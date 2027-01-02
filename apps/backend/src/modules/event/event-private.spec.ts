@@ -165,20 +165,6 @@ describeDb('EventRepository: private events', () => {
     expect(list.total).toBe(1);
   });
 
-  it("stays on its organizer's list, and alone when asked for the private ones", async () => {
-    const { organizer, publicId, privateId } = await aPair();
-
-    const all = await lists.getOrganizedBy(organizer, now, page);
-    const onlyPrivate = await lists.getOrganizedBy(organizer, now, page, {
-      activityIds: [],
-      onlyPrivate: true,
-    });
-
-    expect(ids(all).sort()).toEqual([publicId, privateId].sort());
-    expect(ids(onlyPrivate)).toEqual([privateId]);
-    expect(onlyPrivate.total).toBe(1);
-  });
-
   it('is not on the landing page', async () => {
     const { publicId, privateId } = await aPair();
 
@@ -233,13 +219,12 @@ describeDb('EventRepository: private events', () => {
   });
 
   it('keeps its invite token out of everything that is shown', async () => {
-    const { organizer, participant, privateId } = await aPair();
+    const { participant, privateId } = await aPair();
 
     const shown = await Promise.all([
       details.getShowableEventById(privateId),
       details.getParticipantInfo(privateId),
       repository.getEventById(privateId),
-      lists.getOrganizedBy(organizer, now, page),
       lists.getListItemsByIds([privateId]),
       administration.getAdministrationDetail(privateId),
       administration.getUserEventsForAdministration(participant),

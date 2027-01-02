@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import type { ReactNode, RefObject } from "react"
 import { Link, useLocation } from "@tanstack/react-router"
 import { Ban, Loader2, type LucideIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
@@ -52,6 +52,8 @@ type PremiumOfferSheetProps = {
    * It always closes the sheet.
    */
   dismiss?: { label: string; onDismiss?: () => void }
+  /** What opened it, where that is outside of it. */
+  returnFocusRef?: RefObject<HTMLElement | null>
 }
 
 /**
@@ -76,6 +78,7 @@ export function PremiumOfferSheet({
   onLeave,
   goldLabel,
   dismiss,
+  returnFocusRef,
 }: PremiumOfferSheetProps) {
   const { t, i18n } = useTranslation()
   const returnPath = useLocation({ select: (location) => location.href })
@@ -113,6 +116,7 @@ export function PremiumOfferSheet({
     <ResponsiveSheet
       isOpen={isOpen}
       onOpenChange={changeOpen}
+      returnFocusRef={returnFocusRef}
       title={title}
       premium={{ figure, text, isFigureInTitle }}
       footer={

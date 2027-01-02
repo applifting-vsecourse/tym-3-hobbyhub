@@ -404,11 +404,6 @@ export type ApplicationFacts = {
 
 export type EventApplicationFacts = ApplicationFacts & { eventId: string };
 
-export type ApplicationFactsPage = {
-  items: EventApplicationFacts[];
-  total: number;
-};
-
 // ADR-0056: why the organizers cannot mark who came.
 export const ATTENDANCE_RULE_VIOLATIONS = [
   'EVENT_NOT_PUBLISHED',

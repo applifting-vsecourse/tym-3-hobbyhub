@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 
 type InterestActionProps =
   | {
-      /** The event is on the signed-in person's "Zajímá mě" list. */
+      /** The event is on the signed-in person's "Uložené" list. */
       isSaved: boolean
       onToggle: () => void
     }
@@ -17,7 +17,7 @@ type InterestActionProps =
     }
 
 /**
- * "Zajímá mě" on the event detail. One button that saves the event to
+ * "Uložit" on the event detail. One button that saves the event to
  * the person's list and shows "Uloženo" until tapped again (`aria-pressed`).
  * A visitor is sent to sign in (the sign-in links to the sign-up) and brought
  * back here.

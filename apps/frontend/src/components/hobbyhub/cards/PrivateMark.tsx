@@ -1,12 +1,15 @@
 import { Lock } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
+import { cn } from "@/lib/utils"
+
 /**
  * The small lock after the title of a private event in its organizer's
  * list. Not gold: gold after a title means paid promotion (`PromotedMark`).
- * Screen readers hear it in words, a mouse sees them on hover.
+ * Screen readers hear it in words, a mouse sees them on hover. `surface`: `dark`
+ * on the signal surface, whose colours are the page's turned around.
  */
-export function PrivateMark() {
+export function PrivateMark({ surface = "light" }: { surface?: "light" | "dark" }) {
   const { t } = useTranslation()
   const label = t("hobbyhub.privateMark")
 
@@ -18,7 +21,10 @@ export function PrivateMark() {
       {" "}
       <span
         title={label}
-        className="relative inline-flex align-[-0.125em] text-muted-foreground"
+        className={cn(
+          "relative inline-flex align-[-0.125em]",
+          surface === "dark" ? "text-signal-soft" : "text-muted-foreground",
+        )}
       >
         <Lock
           aria-hidden

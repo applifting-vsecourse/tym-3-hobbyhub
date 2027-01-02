@@ -67,8 +67,9 @@ type ScheduleRowProps = Capacity & {
  *   gets every pixel the date leaves, so a row stays about 100px tall.
  * - Wide (Moje akce on a computer): a grid — date and photo, what and where,
  *   who runs it and the person's state, and the seats in a column aligned to
- *   the right edge. The same elements, placed by `display: contents`,
- *   so nothing is rendered twice.
+ *   the right edge. Every row is a grid of its own, so no column may take its
+ *   width from what is in it, or the rows of a list would not line up. The
+ *   same elements, placed by `display: contents`, so nothing is rendered twice.
  */
 export function ScheduleRow({
   day,
@@ -92,7 +93,7 @@ export function ScheduleRow({
 
   return (
     <div className={cn("@container border-t border-border", className)}>
-      <div className="flex items-start gap-3 py-3 @3xl:grid @3xl:grid-cols-[auto_minmax(0,3fr)_minmax(0,2fr)_auto] @3xl:grid-rows-[auto_1fr] @3xl:gap-x-6 @3xl:gap-y-0.5 @3xl:py-4">
+      <div className="flex items-start gap-3 py-3 @3xl:grid @3xl:grid-cols-[auto_minmax(0,3fr)_minmax(0,2fr)_--spacing(36)] @3xl:grid-rows-[auto_1fr] @3xl:gap-x-6 @3xl:gap-y-0.5 @3xl:py-4">
         <div className="flex shrink-0 @3xl:row-span-2 @3xl:items-center @3xl:gap-4">
           <div className="flex w-24 flex-col">
             <p className="typo-h3 break-words text-foreground">{day}</p>
@@ -119,19 +120,24 @@ export function ScheduleRow({
           )}
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5 pt-0.5 @3xl:contents">
-          <h3
-            className={cn(
-              "line-clamp-2 typo-title text-foreground @3xl:col-start-2 @3xl:row-start-1 @3xl:line-clamp-none",
-              hasCornerMenu && "pr-10 @3xl:pr-0",
-            )}
-          >
-            {title}
-            {isPrivate ? <PrivateMark /> : null}
-            {isPromoted ? <PromotedMark /> : null}
-          </h3>
-          <p className="truncate typo-small text-muted-foreground @3xl:col-start-2 @3xl:row-start-2 @3xl:whitespace-normal">
-            {subtitle}
-          </p>
+          {/* Wide: one block across both rows of the grid. Placed in a row each,
+            the place would drop away from the title whenever the details beside
+            them take two lines, and the badge from the details after a long title. */}
+          <div className="flex min-w-0 flex-col gap-0.5 @3xl:col-start-2 @3xl:row-span-2 @3xl:row-start-1">
+            <h3
+              className={cn(
+                "line-clamp-2 typo-title text-foreground @3xl:line-clamp-none",
+                hasCornerMenu && "pr-10 @3xl:pr-0",
+              )}
+            >
+              {title}
+              {isPrivate ? <PrivateMark /> : null}
+              {isPromoted ? <PromotedMark /> : null}
+            </h3>
+            <p className="truncate typo-small text-muted-foreground @3xl:whitespace-normal">
+              {subtitle}
+            </p>
+          </div>
           {details ? (
             <p className="hidden typo-small text-muted-foreground lg:block @3xl:col-start-3 @3xl:row-start-1 @3xl:pt-0.5">
               {details}
@@ -143,7 +149,7 @@ export function ScheduleRow({
               Wide: one width for every row and aligned to the right edge, so
               the seats and the word under them stay in one column whatever the
               word says. */}
-            <div className="contents @3xl:col-start-4 @3xl:row-span-2 @3xl:row-start-1 @3xl:flex @3xl:min-w-28 @3xl:flex-col @3xl:items-end @3xl:gap-2 @3xl:text-right">
+            <div className="contents @3xl:col-start-4 @3xl:row-span-2 @3xl:row-start-1 @3xl:flex @3xl:flex-col @3xl:items-end @3xl:gap-2 @3xl:text-right">
               <SeatMeter
                 size="sm"
                 phase={phase}

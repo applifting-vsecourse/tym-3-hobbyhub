@@ -4,12 +4,13 @@ import { api } from "@/lib/api-client"
 import { myEventsKeys } from "@/lib/my-events-keys"
 
 import { type EventListFilters } from "@/features/event/api/eventKeys"
-import { filterSearchParams, NO_FILTERS } from "@/features/event/api/eventsQueryOptions"
+import { filterSearchParams } from "@/features/event/api/eventsQueryOptions"
 import {
   freeLimitsSchema,
-  hostedEventsPageSchema,
-  interestedEventsPageSchema,
-  myApplicationsPageSchema,
+  pastEventsPageSchema,
+  remindersSchema,
+  savedEventsPageSchema,
+  upcomingEventsPageSchema,
 } from "@/features/event/api/myEventsSchemas"
 
 const MY_EVENTS_PAGE_SIZE = 20
@@ -19,75 +20,60 @@ const MY_EVENTS_PAGE_SIZE = 20
 // the change at once.
 const MY_EVENTS_STALE_TIME = 60_000
 
-// The overview is sorted by the server (what is still on first), never by distance.
-type MyEventsFilters = Omit<EventListFilters, "near">
+// Offset paging, like the event list. The server says where the next page
+// starts, because it may skip a row it cannot show.
+const paging = {
+  staleTime: MY_EVENTS_STALE_TIME,
+  initialPageParam: 0,
+  getNextPageParam: (lastPage: { nextOffset: number | null }) => lastPage.nextOffset ?? undefined,
+}
 
-/** The organizer's own events can be narrowed to the private ones. */
-type MyHostedEventsFilters = MyEventsFilters & { onlyPrivate?: boolean }
+const pageParams = (offset: number) => ({ limit: MY_EVENTS_PAGE_SIZE, offset })
 
-// Offset paging, like the event list, and the same filter. The
-// applications page says where the next one starts, because the server may
-// skip a row it cannot show; the hosted list drops nothing, so its next page
-// starts after the rows it has.
-export const myApplicationsQueryOptions = (userId: string, filters: MyEventsFilters = NO_FILTERS) =>
+export const myUpcomingEventsQueryOptions = (userId: string) =>
   infiniteQueryOptions({
-    queryKey: myEventsKeys.applications(userId, filters),
-    staleTime: MY_EVENTS_STALE_TIME,
+    ...paging,
+    queryKey: myEventsKeys.upcoming(userId),
     queryFn: async ({ pageParam }) =>
-      myApplicationsPageSchema.parse(
-        await api
-          .get("my-events/applications", {
-            searchParams: filterSearchParams(filters, MY_EVENTS_PAGE_SIZE, pageParam),
-          })
-          .json(),
+      upcomingEventsPageSchema.parse(
+        await api.get("my-events/upcoming", { searchParams: pageParams(pageParam) }).json(),
       ),
-    initialPageParam: 0,
-    getNextPageParam: (lastPage) => lastPage.nextOffset ?? undefined,
   })
 
-export const myHostedEventsQueryOptions = (
-  userId: string,
-  filters: MyHostedEventsFilters = NO_FILTERS,
-) =>
+/** The history is sorted by time, never by distance, and narrowed by the side the person was on. */
+export type MyHistoryFilters = Omit<EventListFilters, "near"> & {
+  role?: "HOST" | "GUEST"
+  onlyPrivate?: boolean
+}
+
+export const myHistoryQueryOptions = (userId: string, filters: MyHistoryFilters) =>
   infiniteQueryOptions({
-    queryKey: myEventsKeys.hosted(userId, filters),
-    staleTime: MY_EVENTS_STALE_TIME,
+    ...paging,
+    queryKey: myEventsKeys.history(userId, filters),
     queryFn: async ({ pageParam }) => {
       const searchParams = filterSearchParams(filters, MY_EVENTS_PAGE_SIZE, pageParam)
+      if (filters.role) searchParams.set("role", filters.role)
       if (filters.onlyPrivate) searchParams.set("onlyPrivate", "true")
-      return hostedEventsPageSchema.parse(
-        await api.get("my-events/hosted", { searchParams }).json(),
-      )
-    },
-    initialPageParam: 0,
-    getNextPageParam: (lastPage, _pages, lastPageParam) => {
-      const next = lastPageParam + lastPage.items.length
-      return next < lastPage.total && lastPage.items.length > 0 ? next : undefined
+      return pastEventsPageSchema.parse(await api.get("my-events/history", { searchParams }).json())
     },
   })
 
-// The "Zajímá mě" list pages like the hosted one: it drops nothing, so
-// its next page starts after the rows it has.
-export const myInterestedEventsQueryOptions = (
-  userId: string,
-  filters: MyEventsFilters = NO_FILTERS,
-) =>
+export const mySavedEventsQueryOptions = (userId: string) =>
   infiniteQueryOptions({
-    queryKey: myEventsKeys.interested(userId, filters),
-    staleTime: MY_EVENTS_STALE_TIME,
+    ...paging,
+    queryKey: myEventsKeys.saved(userId),
     queryFn: async ({ pageParam }) =>
-      interestedEventsPageSchema.parse(
-        await api
-          .get("my-events/interested", {
-            searchParams: filterSearchParams(filters, MY_EVENTS_PAGE_SIZE, pageParam),
-          })
-          .json(),
+      savedEventsPageSchema.parse(
+        await api.get("my-events/saved", { searchParams: pageParams(pageParam) }).json(),
       ),
-    initialPageParam: 0,
-    getNextPageParam: (lastPage, _pages, lastPageParam) => {
-      const next = lastPageParam + lastPage.items.length
-      return next < lastPage.total && lastPage.items.length > 0 ? next : undefined
-    },
+  })
+
+/** What waits for the person, over all their events. */
+export const myRemindersQueryOptions = (userId: string) =>
+  queryOptions({
+    queryKey: myEventsKeys.reminders(userId),
+    staleTime: MY_EVENTS_STALE_TIME,
+    queryFn: async () => remindersSchema.parse(await api.get("my-events/reminders").json()).items,
   })
 
 /** Counts what the limits do, whatever the filter of the lists says. */

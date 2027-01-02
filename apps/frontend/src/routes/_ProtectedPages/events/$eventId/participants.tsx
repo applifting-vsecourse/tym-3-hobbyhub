@@ -10,6 +10,7 @@ import { Seo } from "@/components/Seo"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { HTTPError } from "@/lib/api-client"
+import { myEventsKeys } from "@/lib/my-events-keys"
 
 import { EventMessageAction } from "@/features/event-message/components/EventMessageAction"
 import { eventKeys } from "@/features/event/api/eventKeys"
@@ -43,8 +44,13 @@ function ParticipantsPage() {
   const eventQuery = useQuery(manageEventQueryOptions(eventId))
   const requestsQuery = useInfiniteQuery(pendingRequestsQueryOptions(eventId))
 
-  // A decision changes the seats, here, on the detail and in the lists.
-  const refreshEvents = () => queryClient.invalidateQueries({ queryKey: eventKeys.all() })
+  // A decision changes the seats, here, on the detail and in the lists, and
+  // takes the request off what waits for the organizer.
+  const refreshEvents = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: eventKeys.all() }),
+      queryClient.invalidateQueries({ queryKey: myEventsKeys.all() }),
+    ])
 
   if (isNotFound(eventQuery.error) || isNotFound(requestsQuery.error)) {
     return (

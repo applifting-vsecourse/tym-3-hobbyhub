@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import type { ReactNode, RefObject } from "react"
 import { Link2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
@@ -24,6 +24,12 @@ type ShareEventSheetProps = {
   /** What the link opens; by default the public page of the event. */
   note?: string
   trigger?: ReactNode
+  /** What opened it, where that is not `trigger`. */
+  returnFocusRef?: RefObject<HTMLElement | null>
+  /** What the window is for, where sharing is only a part of it. */
+  title?: string
+  /** More ways to get people, under a line; the words about the link give way to them. */
+  more?: ReactNode
 }
 
 // Share targets look like filter chips (Figma "Kam poslat") but are links or buttons.
@@ -48,6 +54,9 @@ export function ShareEventSheet({
   description,
   note,
   trigger,
+  returnFocusRef,
+  title,
+  more,
 }: ShareEventSheetProps) {
   const { t } = useTranslation()
   const text = `${message} ${url}`
@@ -97,7 +106,8 @@ export function ShareEventSheet({
       isOpen={isOpen}
       onOpenChange={onOpenChange}
       trigger={trigger}
-      title={t("hobbyhub.shareSheet.title")}
+      returnFocusRef={returnFocusRef}
+      title={title ?? t("hobbyhub.shareSheet.title")}
       description={description ?? t("hobbyhub.shareSheet.description")}
     >
       <div className="flex flex-col gap-4">
@@ -106,9 +116,11 @@ export function ShareEventSheet({
           url={url}
         />
 
-        <h3 className="border-t border-border pt-4 typo-h3 text-foreground">
-          {t("hobbyhub.shareSheet.where")}
-        </h3>
+        {more ? null : (
+          <h3 className="border-t border-border pt-4 typo-h3 text-foreground">
+            {t("hobbyhub.shareSheet.where")}
+          </h3>
+        )}
         <ul className="flex flex-wrap gap-3">
           {targets.map((target) => (
             <li key={target.key}>
@@ -136,7 +148,13 @@ export function ShareEventSheet({
             </li>
           ))}
         </ul>
-        <p className="typo-small text-muted-foreground">{note ?? t("hobbyhub.shareSheet.note")}</p>
+        {more ? (
+          <div className="border-t border-border pt-4">{more}</div>
+        ) : (
+          <p className="typo-small text-muted-foreground">
+            {note ?? t("hobbyhub.shareSheet.note")}
+          </p>
+        )}
       </div>
     </ResponsiveSheet>
   )

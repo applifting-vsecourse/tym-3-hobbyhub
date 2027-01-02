@@ -2,7 +2,7 @@ import { PrismaService } from '@/core/prisma/prisma.service';
 import { User } from '@/generated/prisma/client';
 
 /**
- * ADR-0030: the "Zajímá mě" list of the second example user, so every
+ * ADR-0030: the "Uložené" list of the second example user, so every
  * state of it can be clicked through: events still on,
  * one that is over, one that was called off, and one an administrator hid,
  * which the list leaves out. Every example event is the first user's, so the

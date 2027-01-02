@@ -18,13 +18,6 @@ import {
 import { applicationStatusOf } from '@/modules/my-events/domain/my-events';
 import { ParticipationRequestRepository } from './participation-request.repository';
 
-// ADR-0022: hidden means since when and why (CHECK event_hidden_all_or_nothing).
-const HIDDEN = {
-  isHidden: true,
-  hiddenAt: new Date('2030-01-01T00:00:00Z'),
-  hiddenReason: 'Skryto správcem v testu.',
-} as const;
-
 const describeDb = process.env.DB_TESTS ? describe : describe.skip;
 
 describeDb('ParticipationRequestRepository', () => {
@@ -125,7 +118,7 @@ describeDb('ParticipationRequestRepository', () => {
     return { eventId: event.id, userIds };
   };
 
-  // The "Zajímá mě" list asks about the events it shows.
+  // "Moje akce" asks about the events it shows.
   describe('getApplicationFactsOf', () => {
     it('returns the own seat and requests of the given events, in the order given', async () => {
       const applied = await eventWith(2, 2);
@@ -173,273 +166,38 @@ describeDb('ParticipationRequestRepository', () => {
     });
   });
 
-  describe('getApplicationFacts', () => {
-    const before = new Date('2029-12-31T10:00:00Z');
-    const page = { limit: 10, offset: 0 };
-    const february = {
-      startAt: new Date('2030-02-01T18:00:00Z'),
-      endAt: new Date('2030-02-01T20:00:00Z'),
-    };
-
-    it('returns only the own seat and requests, soonest event first', async () => {
-      const first = await eventWith(2, 2);
-      const second = await eventWith(2, 2);
-      const [me, other] = first.userIds as [string, string];
-      await prisma.event.update({
-        where: { id: second.eventId },
-        data: february,
-      });
+  describe('countPending', () => {
+    it('counts the waiting requests of each event, without those of hidden people', async () => {
+      const first = await eventWith(2, 3);
+      const second = await eventWith(2, 1);
+      const none = await eventWith(2, 1);
+      const [one, two, blocked] = first.userIds as [string, string, string];
       await prisma.participationRequest.createMany({
         data: [
-          { eventId: first.eventId, userId: me },
-          { eventId: first.eventId, userId: other },
+          { eventId: first.eventId, userId: one },
+          { eventId: first.eventId, userId: two },
+          { eventId: first.eventId, userId: blocked },
+          { eventId: second.eventId, userId: second.userIds[0]! },
           {
-            eventId: second.eventId,
-            userId: me,
+            eventId: none.eventId,
+            userId: none.userIds[0]!,
             status: 'REJECTED',
-            decidedAt: before,
+            decidedAt: at,
           },
         ],
       });
-      await prisma.participation.create({
-        data: {
-          eventId: second.eventId,
-          userId: me,
-          status: ParticipationStatus.CANCELLED,
-        },
-      });
 
-      const result = await repository.getApplicationFacts(me, before, page);
-
-      expect(result.total).toBe(2);
-      expect(result.items).toEqual([
-        {
-          eventId: first.eventId,
-          eventStatus: 'PUBLISHED',
-          seat: null,
-          requests: ['PENDING'],
-        },
-        {
-          eventId: second.eventId,
-          eventStatus: 'PUBLISHED',
-          seat: 'CANCELLED',
-          requests: ['REJECTED'],
-        },
-      ]);
-    });
-
-    it('pages the events and counts them all', async () => {
-      const { eventId, userIds } = await eventWith(2, 1);
-      const later = await eventWith(2, 0);
-      const me = userIds[0]!;
-      await prisma.event.update({
-        where: { id: later.eventId },
-        data: february,
-      });
-      await prisma.participationRequest.createMany({
-        data: [
-          { eventId, userId: me },
-          { eventId: later.eventId, userId: me },
-        ],
-      });
-
-      const result = await repository.getApplicationFacts(me, before, {
-        limit: 1,
-        offset: 1,
-      });
-
-      expect(result.total).toBe(2);
-      expect(result.items.map((item) => item.eventId)).toEqual([later.eventId]);
-    });
-
-    it.each([
-      ['hidden', HIDDEN],
-      ['a draft', { status: 'DRAFT' as const }],
-    ])('leaves out an event that is %s', async (_, change) => {
-      const { eventId, userIds } = await eventWith(2, 1);
-      await prisma.participationRequest.create({
-        data: { eventId, userId: userIds[0]! },
-      });
-      await prisma.event.update({ where: { id: eventId }, data: change });
-
-      const result = await repository.getApplicationFacts(
-        userIds[0]!,
-        before,
-        page,
+      const counts = await repository.countPending(
+        [first.eventId, second.eventId, none.eventId],
+        [blocked],
       );
 
-      expect(result).toEqual({ items: [], total: 0 });
-    });
-
-    // Waiting and approved applications to events still on first,
-    // soonest first; everything else after them, latest first.
-    it('puts what is still on first and the rest after it, latest first', async () => {
-      const {
-        eventId: pendingSoon,
-        userIds: [me],
-      } = await eventWith(2, 1);
-      const on = async (
-        day: string,
-        change: Prisma.EventUpdateInput = {},
-      ): Promise<string> => {
-        const { eventId } = await eventWith(2, 0);
-        await prisma.event.update({
-          where: { id: eventId },
-          data: {
-            startAt: new Date(`${day}T18:00:00Z`),
-            endAt: new Date(`${day}T20:00:00Z`),
-            ...change,
-          },
-        });
-        return eventId;
-      };
-      const approvedLate = await on('2030-02-01');
-      const approvedByRequest = await on('2030-03-01');
-      const rejected = await on('2030-01-15');
-      const withdrawn = await on('2030-01-20');
-      const calledOff = await on('2030-01-10', { status: 'CANCELLED' });
-      const seatGivenUp = await on('2030-01-05');
-      const overApproved = await on('2029-12-20');
-      const finished = await on('2029-12-25', { status: 'FINISHED' });
-      const userId = me!;
-      const decided = { decidedAt: before };
-      await prisma.participationRequest.createMany({
-        data: [
-          { eventId: pendingSoon, userId },
-          { eventId: approvedLate, userId, status: 'APPROVED', ...decided },
-          {
-            eventId: approvedByRequest,
-            userId,
-            status: 'APPROVED',
-            ...decided,
-          },
-          { eventId: rejected, userId, status: 'REJECTED', ...decided },
-          { eventId: withdrawn, userId, status: 'WITHDRAWN', ...decided },
-          { eventId: calledOff, userId },
-          { eventId: seatGivenUp, userId, status: 'APPROVED', ...decided },
-          { eventId: overApproved, userId, status: 'APPROVED', ...decided },
-        ],
-      });
-      await prisma.participation.createMany({
-        data: [
-          { eventId: approvedLate, userId, status: 'APPROVED' },
-          { eventId: seatGivenUp, userId, status: 'CANCELLED' },
-          { eventId: overApproved, userId, status: 'APPROVED' },
-          { eventId: finished, userId, status: 'APPROVED' },
-        ],
-      });
-
-      const result = await repository.getApplicationFacts(userId, before, {
-        limit: 20,
-        offset: 0,
-      });
-
-      expect(result.total).toBe(9);
-      expect(
-        result.items.map((item) => [item.eventId, applicationStatusOf(item)]),
-      ).toEqual([
-        [pendingSoon, 'PENDING'],
-        [approvedLate, 'APPROVED'],
-        [approvedByRequest, 'APPROVED'],
-        [withdrawn, 'WITHDRAWN'],
-        [rejected, 'REJECTED'],
-        [calledOff, 'EVENT_CANCELLED'],
-        [seatGivenUp, 'WITHDRAWN'],
-        [finished, 'APPROVED'],
-        [overApproved, 'APPROVED'],
-      ]);
-    });
-
-    it('narrows the events by the filter of the event list', async () => {
-      const {
-        eventId: florbal,
-        userIds: [me],
-      } = await eventWith(2, 1);
-      const { eventId: other } = await eventWith(2, 0);
-      await prisma.event.update({
-        where: { id: florbal },
-        data: { title: 'Večerní florbal' },
-      });
-      await prisma.participationRequest.createMany({
-        data: [
-          { eventId: florbal, userId: me! },
-          { eventId: other, userId: me! },
-        ],
-      });
-
-      const result = await repository.getApplicationFacts(me!, before, page, {
-        activityIds: [],
-        search: 'VECERNI',
-        location: 'praha',
-        dateFrom: '2030-01-01',
-        dateTo: '2030-01-01',
-      });
-
-      expect(result.total).toBe(1);
-      expect(result.items.map((item) => item.eventId)).toEqual([florbal]);
-    });
-
-    // ADR-0035: the list follows who may see the event, so a private or
-    // a group-only one stays while the person is on it and goes with the access.
-    it.each(['PRIVATE', 'GROUP_ONLY'] as const)(
-      'keeps a %s event only for someone still on it',
-      async (visibility) => {
-        const { eventId, userIds } = await eventWith(3, 4);
-        await prisma.event.update({
-          where: { id: eventId },
-          data: { visibility },
-        });
-        const [seated, pending, rejected, gone] = userIds as [
-          string,
-          string,
-          string,
-          string,
-        ];
-        await prisma.participation.createMany({
-          data: [
-            { eventId, userId: seated, status: 'APPROVED' },
-            { eventId, userId: gone, status: 'CANCELLED' },
-          ],
-        });
-        await prisma.participationRequest.createMany({
-          data: [
-            { eventId, userId: pending },
-            { eventId, userId: rejected, status: 'REJECTED', decidedAt: at },
-          ],
-        });
-
-        const totals = await Promise.all(
-          [seated, pending, rejected, gone].map(
-            async (userId) =>
-              (await repository.getApplicationFacts(userId, before, page))
-                .total,
-          ),
-        );
-
-        expect(totals).toEqual([1, 1, 0, 0]);
-      },
-    );
-
-    // ADR-0051: a substitute waits for a seat on the event.
-    it('lists an event where the person waits as a substitute, as one still on', async () => {
-      const { eventId, userIds } = await eventWith(0, 1);
-      await repository.createApproved({ eventId, userId: userIds[0]!, at });
-
-      const result = await repository.getApplicationFacts(
-        userIds[0]!,
-        before,
-        page,
+      expect(counts).toEqual(
+        new Map([
+          [first.eventId, 2],
+          [second.eventId, 1],
+        ]),
       );
-
-      expect(result.items).toEqual([
-        {
-          eventId,
-          eventStatus: 'PUBLISHED',
-          seat: 'WAITLISTED',
-          requests: ['APPROVED'],
-        },
-      ]);
-      expect(applicationStatusOf(result.items[0]!)).toBe('SUBSTITUTE');
     });
   });
 

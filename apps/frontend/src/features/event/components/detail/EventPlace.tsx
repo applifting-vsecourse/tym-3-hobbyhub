@@ -7,7 +7,7 @@ import type { EventPinState } from "@/components/hobbyhub/map/EventPin"
 import { Button } from "@/components/ui/button"
 
 import type { EventLocation } from "@/features/event/api/eventSchemas"
-import { mapsPlatform, navigationLink } from "@/features/event/lib/navigationLink"
+import { currentMapsPlatform, navigationLink } from "@/features/event/lib/navigationLink"
 
 // Mapbox is large; the detail of an event does not wait for it (and most visitors never get the map).
 const EventLocationMap = lazy(() =>
@@ -31,11 +31,7 @@ type EventPlaceProps = {
  */
 export function EventPlace({ location, pin }: EventPlaceProps) {
   const { t } = useTranslation()
-  const platform =
-    typeof navigator === "undefined"
-      ? "other"
-      : mapsPlatform(navigator.userAgent, navigator.maxTouchPoints)
-  const link = navigationLink(location, platform)
+  const link = navigationLink(location, currentMapsPlatform())
   const address = [
     location.placeName,
     location.street,

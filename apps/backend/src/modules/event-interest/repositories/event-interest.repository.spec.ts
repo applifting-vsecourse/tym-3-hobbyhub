@@ -1,4 +1,4 @@
-// The "Zajímá mě" list against a real PostgreSQL: the uniqueness that
+// The "Uložené" list against a real PostgreSQL: the uniqueness that
 // keeps a double tap to one row, and the SQL that leaves out what the person
 // may no longer see. Like the schema specs it only runs on request:
 //   DB_TESTS=1 pnpm backend test event-interest.repository
@@ -181,7 +181,7 @@ describeDb('EventInterestRepository', () => {
       isWatching: true,
     });
     expect((await repository.getPage(me, now, page)).items).toEqual([
-      { eventId, status: 'PUBLISHED', watchesFreeSpot: true },
+      { eventId, watchesFreeSpot: true, hasFreedSpot: true },
     ]);
 
     await repository.unwatch(me, eventId);
@@ -353,45 +353,148 @@ describeDb('EventInterestRepository', () => {
     ).resolves.toEqual([watcher]);
   });
 
-  it('lists what is still on soonest first, then the rest latest first', async () => {
+  it('leads with a freed seat, then the watched ones, then the soonest', async () => {
     const [organizer, me, activity] = await Promise.all([
       aUser(),
       aUser(),
       anActivity(),
     ]);
+    const full = { externalOccupiedSpots: 4 };
     const later = await anEvent(organizer, activity, { day: 25 });
     const sooner = await anEvent(organizer, activity, { day: 15 });
-    const cancelled = await anEvent(organizer, activity, {
-      day: 20,
-      status: EventStatus.CANCELLED,
-      cancelledAt: now,
-    });
-    const longAgo = await anEvent(organizer, activity, {
-      day: 1,
-      status: EventStatus.FINISHED,
-    });
-    const lastWeek = await anEvent(organizer, activity, { day: 5 });
-    const draft = await anEvent(organizer, activity, {
-      day: 22,
-      status: EventStatus.DRAFT,
-    });
-    for (const eventId of [later, sooner, cancelled, longAgo, lastWeek, draft])
-      await repository.save(me, eventId);
+    const watched = await anEvent(organizer, activity, { day: 26, ...full });
+    const freed = await anEvent(organizer, activity, { day: 27 });
+    for (const eventId of [later, sooner]) await repository.save(me, eventId);
+    for (const eventId of [watched, freed]) await watch(me, eventId);
     // Someone else's list is not mine.
-    const someoneElse = await aUser();
-    const theirs = await anEvent(organizer, activity, { day: 16 });
-    await repository.save(someoneElse, theirs);
+    await repository.save(await aUser(), later);
 
     const result = await repository.getPage(me, now, page);
 
-    expect(result.items).toEqual([
-      { eventId: sooner, status: 'PUBLISHED', watchesFreeSpot: false },
-      { eventId: later, status: 'PUBLISHED', watchesFreeSpot: false },
-      { eventId: cancelled, status: 'CANCELLED', watchesFreeSpot: false },
-      { eventId: lastWeek, status: 'PUBLISHED', watchesFreeSpot: false },
-      { eventId: longAgo, status: 'FINISHED', watchesFreeSpot: false },
+    expect(result).toEqual({
+      items: [
+        { eventId: freed, watchesFreeSpot: true, hasFreedSpot: true },
+        { eventId: watched, watchesFreeSpot: true, hasFreedSpot: false },
+        { eventId: sooner, watchesFreeSpot: false, hasFreedSpot: false },
+        { eventId: later, watchesFreeSpot: false, hasFreedSpot: false },
+      ],
+      total: 4,
+    });
+  });
+
+  // Neither the row nor its place on the list may tell them before the others.
+  it('keeps a freed seat to itself while others have a head start', async () => {
+    const [organizer, me, activity] = await Promise.all([
+      aUser(),
+      aUser(),
+      anActivity(),
     ]);
-    expect(result.total).toBe(5);
+    const dueAt = new Date(now.getTime() + 60_000);
+    const full = await anEvent(organizer, activity, {
+      day: 15,
+      externalOccupiedSpots: 4,
+    });
+    const freed = await anEvent(organizer, activity, { day: 27 });
+    for (const eventId of [full, freed]) await watch(me, eventId);
+    const listed = async (at: Date): Promise<[string, boolean][]> => {
+      const { items } = await repository.getPage(me, at, page);
+      return items.map((row) => [row.eventId, row.hasFreedSpot]);
+    };
+    const tellFirst = (skippedUserIds: string[]): Promise<unknown> =>
+      prisma.freeSpotNotice.upsert({
+        where: { eventId: freed },
+        create: { eventId: freed, dueAt, skippedUserIds },
+        update: { skippedUserIds },
+      });
+
+    await tellFirst([]);
+    await expect(listed(now)).resolves.toEqual([
+      [full, false],
+      [freed, false],
+    ]);
+    await expect(listed(dueAt)).resolves.toEqual([
+      [freed, true],
+      [full, false],
+    ]);
+
+    await tellFirst([me]);
+    await expect(listed(now)).resolves.toEqual([
+      [freed, true],
+      [full, false],
+    ]);
+  });
+
+  // ADR-0064: the list is what the person still decides about.
+  it('leaves out what is over, called off, or has an answer, and keeps the rows', async () => {
+    const [organizer, me, activity] = await Promise.all([
+      aUser(),
+      aUser(),
+      anActivity(),
+    ]);
+    const open = await anEvent(organizer, activity, { day: 15 });
+    const left = await anEvent(organizer, activity, { day: 16 });
+    const going = await anEvent(organizer, activity, { day: 17 });
+    const substitute = await anEvent(organizer, activity, { day: 18 });
+    const waiting = await anEvent(organizer, activity, { day: 19 });
+    const rejected = await anEvent(organizer, activity, { day: 20 });
+    const byRequest = await anEvent(organizer, activity, { day: 21 });
+    const gone = [
+      await anEvent(organizer, activity, { day: 5 }),
+      await anEvent(organizer, activity, {
+        day: 1,
+        status: EventStatus.FINISHED,
+      }),
+      await anEvent(organizer, activity, {
+        day: 22,
+        status: EventStatus.CANCELLED,
+        cancelledAt: now,
+      }),
+      await anEvent(organizer, activity, {
+        day: 23,
+        status: EventStatus.DRAFT,
+      }),
+    ];
+    const all = [
+      open,
+      left,
+      going,
+      substitute,
+      waiting,
+      rejected,
+      byRequest,
+      ...gone,
+    ];
+    for (const eventId of all) await repository.save(me, eventId);
+    await prisma.participation.createMany({
+      data: [
+        { eventId: left, userId: me, status: 'CANCELLED' },
+        { eventId: going, userId: me, status: 'APPROVED' },
+        {
+          eventId: substitute,
+          userId: me,
+          status: 'WAITLISTED',
+          waitlistPosition: 1,
+        },
+      ],
+    });
+    const decided = { decidedAt: now };
+    await prisma.participationRequest.createMany({
+      data: [
+        { eventId: left, userId: me, status: 'APPROVED', ...decided },
+        { eventId: waiting, userId: me },
+        { eventId: rejected, userId: me, status: 'REJECTED', ...decided },
+        { eventId: byRequest, userId: me, status: 'APPROVED', ...decided },
+      ],
+    });
+
+    const result = await repository.getPage(me, now, page);
+
+    // Who signed off decides again.
+    expect(result.items.map(({ eventId }) => eventId)).toEqual([open, left]);
+    expect(result.total).toBe(2);
+    expect(await prisma.eventInterest.count({ where: { userId: me } })).toBe(
+      all.length,
+    );
   });
 
   it('leaves out, also from the total, what the person may no longer see', async () => {
@@ -421,13 +524,10 @@ describeDb('EventInterestRepository', () => {
     for (const eventId of [visible, hidden, groupOnly, ofBlocked])
       await repository.save(me, eventId);
 
-    const outside = await repository.getPage(me, now, page, {
-      activityIds: [],
-      hiddenOrganizerIds: [blocked],
-    });
+    const outside = await repository.getPage(me, now, page, [blocked]);
     expect(outside).toEqual({
       items: [
-        { eventId: visible, status: 'PUBLISHED', watchesFreeSpot: false },
+        { eventId: visible, watchesFreeSpot: false, hasFreedSpot: false },
       ],
       total: 1,
     });
@@ -437,51 +537,11 @@ describeDb('EventInterestRepository', () => {
     await prisma.groupMembership.create({
       data: { groupId: group.id, userId: me },
     });
-    const member = await repository.getPage(me, now, page, {
-      activityIds: [],
-      hiddenOrganizerIds: [blocked],
-    });
+    const member = await repository.getPage(me, now, page, [blocked]);
     expect(member.items.map((item) => item.eventId)).toEqual([
       visible,
       groupOnly,
     ]);
     expect(member.total).toBe(2);
-  });
-
-  it('narrows the list by the filter of the event list', async () => {
-    const [organizer, me, activity, other] = await Promise.all([
-      aUser(),
-      aUser(),
-      anActivity(),
-      anActivity(),
-    ]);
-    const florbal = await anEvent(organizer, activity, {
-      day: 15,
-      title: 'Florbal v Kobylisích',
-    });
-    const chess = await anEvent(organizer, other, {
-      day: 16,
-      title: 'Šachy',
-    });
-    await repository.save(me, florbal);
-    await repository.save(me, chess);
-
-    expect(
-      await repository.getPage(me, now, page, {
-        activityIds: [],
-        search: 'kobylisich',
-      }),
-    ).toEqual({
-      items: [
-        { eventId: florbal, status: 'PUBLISHED', watchesFreeSpot: false },
-      ],
-      total: 1,
-    });
-    expect(
-      await repository.getPage(me, now, page, { activityIds: [other] }),
-    ).toEqual({
-      items: [{ eventId: chess, status: 'PUBLISHED', watchesFreeSpot: false }],
-      total: 1,
-    });
   });
 });

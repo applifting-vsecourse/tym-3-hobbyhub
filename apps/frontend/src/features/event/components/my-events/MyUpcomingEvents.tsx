@@ -10,10 +10,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
-import {
-  myApplicationsQueryOptions,
-  myHostedEventsQueryOptions,
-} from "@/features/event/api/myEventsQueryOptions"
+import { myUpcomingEventsQueryOptions } from "@/features/event/api/myEventsQueryOptions"
 import { eventWhen } from "@/features/event/lib/eventLabels"
 
 /** How many events the panel lists; the rest is one click away in "Moje akce". */
@@ -35,29 +32,15 @@ type MyUpcomingEventsProps = {
 export function MyUpcomingEvents({ userId, className, now = new Date() }: MyUpcomingEventsProps) {
   const { t, i18n } = useTranslation()
   const headingId = useId()
-  // The first page of each list holds what is still ahead first, soonest first.
-  const applications = useInfiniteQuery(myApplicationsQueryOptions(userId))
-  const hosted = useInfiniteQuery(myHostedEventsQueryOptions(userId))
-
-  const isAhead = (endAt: Date) => endAt >= now
-  const events = [
-    ...(applications.data?.pages[0]?.items ?? [])
-      .filter(({ status, event }) => status === "APPROVED" && isAhead(event.endAt))
-      .map(({ event }) => ({ event, isHost: false })),
-    ...(hosted.data?.pages[0]?.items ?? [])
-      .filter((event) => isAhead(event.endAt))
-      .map((event) => ({ event, isHost: true })),
-  ]
-    // An event the person organizes and also has a seat on is listed once, as theirs.
+  // The first page holds what is soonest.
+  const upcoming = useInfiniteQuery(myUpcomingEventsQueryOptions(userId))
+  const { isPending, error } = upcoming
+  // A page kept for a while may hold an event that has ended since.
+  const events = (upcoming.data?.pages[0]?.items ?? [])
     .filter(
-      ({ event, isHost }, _, all) =>
-        isHost || !all.some((other) => other.isHost && other.event.id === event.id),
+      ({ status, event }) => (status === "HOST" || status === "APPROVED") && event.endAt >= now,
     )
-    .sort((a, b) => a.event.startAt.getTime() - b.event.startAt.getTime())
     .slice(0, MY_UPCOMING_EVENTS_COUNT)
-
-  const isPending = applications.isPending || hosted.isPending
-  const error = applications.error ?? hosted.error
 
   return (
     <section
@@ -84,10 +67,7 @@ export function MyUpcomingEvents({ userId, className, now = new Date() }: MyUpco
             <Button
               variant="outline"
               size="sm"
-              onClick={() => {
-                void applications.refetch()
-                void hosted.refetch()
-              }}
+              onClick={() => void upcoming.refetch()}
             >
               {t("profile.upcoming.retry")}
             </Button>
@@ -107,7 +87,7 @@ export function MyUpcomingEvents({ userId, className, now = new Date() }: MyUpco
       ) : (
         <>
           <ul className="flex flex-col">
-            {events.map(({ event, isHost }) => (
+            {events.map(({ event, status }) => (
               <li
                 key={event.id}
                 className="border-t border-border"
@@ -120,7 +100,7 @@ export function MyUpcomingEvents({ userId, className, now = new Date() }: MyUpco
                   <span className="typo-small text-muted-foreground">
                     {[
                       eventWhen(t, event.startAt, now, i18n.language),
-                      isHost ? t("profile.upcoming.hosting") : null,
+                      status === "HOST" ? t("profile.upcoming.hosting") : null,
                     ]
                       .filter(Boolean)
                       .join(" · ")}

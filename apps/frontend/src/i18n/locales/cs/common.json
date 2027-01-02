@@ -861,7 +861,7 @@
     "loading": "Zjišťujeme, co vám zbývá",
     "offer": {
       "facts": {
-        "promotions": "3 propagace měsíčně: pozvánku dostane až 50 lidí z okolí, e-mailem a do zvonečku.",
+        "promotions": "3 propagace měsíčně: pozvánku může dostat až 50 lidí z okolí, e-mailem a do zvonečku.",
         "toppings": "3 topování měsíčně: v seznamech bude akce mezi prvními až do svého začátku."
       },
       "figure": "Víc hráčů",
@@ -878,7 +878,7 @@
       "reached_few": "Pozvánku dostali {{count}} lidé z okolí. Podruhé to u této akce nejde.",
       "reached_one": "Pozvánku dostal {{count}} člověk z okolí. Podruhé to u této akce nejde.",
       "reached_other": "Pozvánku dostalo {{count}} lidí z okolí. Podruhé to u této akce nejde.",
-      "text": "Pozvánku dostane až 50 lidí z okolí, e-mailem a do zvonečku. Vybíráme ty, kteří mají mezi oblíbenými aktivitu {{activity}}."
+      "text": "Pozvánku může dostat až 50 lidí z okolí, e-mailem a do zvonečku. Vybíráme ty, kteří mají mezi oblíbenými aktivitu {{activity}}."
     },
     "title": "Zviditelnit akci",
     "toPremium": "Zobrazit Premium",
@@ -1669,6 +1669,7 @@
     "share": {
       "button": "Sdílet do chatu",
       "descriptionMissing": "Chybí {{count}} do minima. Pošli zprávu do skupiny, kde už jste, a zbytek vyřeší odkaz.",
+      "groupOnlyNote": "Akce je jen pro členy skupiny. Odkaz ji otevře jen jim, po přihlášení.",
       "message": "{{title}} ({{when}}). Potvrď, jestli jdeš:",
       "messageMissing": "{{title}} ({{when}}), chybí {{count}}. Potvrď, jestli jdeš:"
     },
@@ -2935,6 +2936,8 @@
       "approved": "Schváleno",
       "cancelled": "Odhlášeno",
       "deadline": "Uzávěrka",
+      "freed": "Uvolnilo se místo",
+      "hosting": "Pořádám",
       "neutral": "Plno",
       "pending": "Čeká na schválení",
       "rejected": "Zamítnuto",
@@ -2972,7 +2975,7 @@
     },
     "removeError": "Akci se nepodařilo odebrat ze seznamu. Zkuste to prosím znovu.",
     "removed": "Odebráno ze seznamu",
-    "save": "Zajímá mě",
+    "save": "Uložit",
     "saveError": "Akci se nepodařilo uložit. Zkuste to prosím znovu.",
     "saved": "Uloženo",
     "undo": "Vrátit",
@@ -3165,18 +3168,9 @@
   },
   "myEvents": {
     "actions": {
-      "hostedLabel": "Možnosti akce: {{title}}",
       "label": "Možnosti přihlášky: {{title}}"
     },
-    "applications": {
-      "empty": "Zatím nemáte žádnou přihlášku na akci."
-    },
-    "awaitingRating": "K hodnocení",
-    "empty": {
-      "description": "Až se přihlásíte na akci nebo nějakou vypíšete, najdete ji tady.",
-      "find": "Najít akci",
-      "title": "Zatím tu nic není"
-    },
+    "back": "Zpět na Moje akce",
     "freeLimits": {
       "events_few": "Máte {{count}} vypsané akce. Bez Premium byste jich mohli mít jen {{freeLimit}}.",
       "events_one": "Máte {{count}} vypsanou akci. Bez Premium byste jich mohli mít jen {{freeLimit}}.",
@@ -3186,47 +3180,135 @@
       "watching_other": "Díky Premium hlídáte {{count}} akcí najednou. Bez něj by to byla jedna."
     },
     "hidden": "Skrytá správcem",
-    "hosted": {
-      "empty": "Zatím nepořádáte žádnou akci."
+    "history": {
+      "back": "Zpět na historii akcí",
+      "empty": "Zatím tu nic není. Až nějaká vaše akce proběhne, najdete ji tady.",
+      "link": "Historie",
+      "rateOrganizer": "Ohodnotit organizátora",
+      "rateParticipants_few": "Ohodnotit {{count}} účastníky",
+      "rateParticipants_one": "Ohodnotit {{count}} účastníka",
+      "rateParticipants_other": "Ohodnotit {{count}} účastníků",
+      "role": {
+        "guest": "Účasti",
+        "host": "Pořádané"
+      },
+      "search": "Hledat v historii",
+      "sortNote": "Od nejnovější akce po nejstarší.",
+      "status": {
+        "APPROVED": "Účast",
+        "EVENT_CANCELLED": "Akce zrušena",
+        "HOSTED": "Pořádáno",
+        "PENDING": "Bez odpovědi",
+        "REJECTED": "Zamítnuto",
+        "SUBSTITUTE": "Náhradník",
+        "WITHDRAWN": "Odhlášeno"
+      },
+      "title": "Historie akcí",
+      "toRate": "Ještě ohodnoťte"
     },
-    "interested": {
+    "invite": {
+      "boostTitle": "Nestačí známí? Oslovte lidi z okolí",
+      "description_few": "Začíná {{when}} a do minima chybí {{count}} lidé.",
+      "description_one": "Začíná {{when}} a do minima chybí {{count}} člověk.",
+      "description_other": "Začíná {{when}} a do minima chybí {{count}} lidí.",
+      "loadError": "Možnosti Premium se nepodařilo načíst.",
+      "price": "Obojí je součástí HobbyHub Premium za {{price}} měsíčně, zrušíte ho kdykoli.",
+      "title": "Pozvat lidi",
+      "unlock": "Odemknout s Premium"
+    },
+    "loadMore": "Načíst další",
+    "loading": "Načítáme vaše akce",
+    "next": {
+      "cancel": "Nemůžu přijít",
+      "decide_few": "Vyřídit {{count}} žádosti",
+      "decide_one": "Vyřídit {{count}} žádost",
+      "decide_other": "Vyřídit {{count}} žádostí",
+      "freeSeats_few": "zbývají {{count}} volná místa",
+      "freeSeats_one": "zbývá {{count}} volné místo",
+      "freeSeats_other": "zbývá {{count}} volných míst",
+      "full": "je plno",
+      "going_few": "Jdou vás {{count}}",
+      "going_one": "Zatím jdete jen vy",
+      "going_other": "Jde vás {{count}}",
+      "invite": "Pozvat lidi",
+      "lastSeats_few": "zbývají poslední {{count}} místa",
+      "lastSeats_one": "zbývá poslední místo",
+      "lastSeats_other": "zbývá posledních {{count}} míst",
+      "lastsUntil": "do {{time}}",
+      "navigate": "Navigovat",
+      "open": "Zobrazit akci",
+      "running": "Právě probíhá",
+      "startsIn": "Začíná {{when}}",
+      "until": "Do {{time}}"
+    },
+    "none": {
+      "add": "Přidat akci",
+      "description": "Přidejte se k někomu, nebo uspořádejte vlastní akci.",
+      "find": "Najít akci",
+      "title": "Zatím vás nic nečeká"
+    },
+    "others": {
+      "showMore_few": "Zobrazit {{count}} další",
+      "showMore_one": "Zobrazit {{count}} další",
+      "showMore_other": "Zobrazit {{count}} dalších",
+      "title": "Další akce"
+    },
+    "reminders": {
+      "action": {
+        "FREED_SEAT": "Zobrazit",
+        "JOIN_REQUESTS": "Vyřídit",
+        "MISSING_PEOPLE": "Pozvat",
+        "RATE_ORGANIZER": "Ohodnotit",
+        "RATE_PARTICIPANTS": "Ohodnotit"
+      },
+      "actionLabel": "{{action}}: {{title}}",
+      "count_few": "{{count}} věci",
+      "count_one": "{{count}} věc",
+      "count_other": "{{count}} věcí",
+      "kind": {
+        "FREED_SEAT_few": "Uvolnilo se místo",
+        "FREED_SEAT_one": "Uvolnilo se místo",
+        "FREED_SEAT_other": "Uvolnilo se místo",
+        "JOIN_REQUESTS_few": "{{count}} žádosti o účast",
+        "JOIN_REQUESTS_one": "{{count}} žádost o účast",
+        "JOIN_REQUESTS_other": "{{count}} žádostí o účast",
+        "MISSING_PEOPLE_few": "Chybí {{count}} lidé do minima",
+        "MISSING_PEOPLE_one": "Chybí {{count}} člověk do minima",
+        "MISSING_PEOPLE_other": "Chybí {{count}} lidí do minima",
+        "RATE_ORGANIZER_few": "Ohodnoťte organizátora",
+        "RATE_ORGANIZER_one": "Ohodnoťte organizátora",
+        "RATE_ORGANIZER_other": "Ohodnoťte organizátora",
+        "RATE_PARTICIPANTS_few": "Ohodnoťte {{count}} účastníky",
+        "RATE_PARTICIPANTS_one": "Ohodnoťte {{count}} účastníka",
+        "RATE_PARTICIPANTS_other": "Ohodnoťte {{count}} účastníků"
+      },
+      "loadError": "Nepodařilo se načíst",
+      "loading": "Načítáme, co čeká na vyřízení…",
+      "title": "K vyřízení"
+    },
+    "saved": {
       "actionsLabel": "Možnosti uložené akce: {{title}}",
+      "back": "Zpět na uložené",
       "empty": {
-        "description": "Narazíte na akci, o které se ještě nechcete rozhodnout? Na jejím detailu klepněte na „Zajímá mě“ a najdete ji tady, i s tím, jestli se na ni ještě dá přihlásit. Uložením nic nerezervujete.",
+        "description": "Narazíte na akci, o které se ještě nechcete rozhodnout? Na jejím detailu klepněte na „Uložit“ a najdete ji tady, i s tím, jestli se na ni ještě dá přihlásit. Uložením nic nerezervujete.",
         "find": "Procházet akce",
         "title": "Zatím nemáte nic uloženého"
       },
-      "pastHeading": "Proběhlé a zrušené",
+      "freed": "Uvolnilo se místo",
       "remove": "Odebrat ze seznamu",
-      "state": {
-        "CANCELLED": "Zrušena",
-        "PAST": "Proběhla"
-      },
+      "showAll_few": "Zobrazit všechny {{count}} uložené",
+      "showAll_one": "Zobrazit {{count}} uloženou",
+      "showAll_other": "Zobrazit všech {{count}} uložených",
+      "title": "Uložené",
       "unwatch": "Přestat hlídat volné místo",
       "watch": "Hlídat volné místo",
       "watching": "Hlídám místo"
     },
-    "loadMore": "Načíst další",
-    "loading": "Načítáme vaše akce",
-    "rate": "Ohodnotit organizátora",
-    "rateParticipants": "Ohodnotit účastníky",
-    "sortNote": "Nejdřív akce, které vás teprve čekají, od nejbližší. Pak proběhlé, zamítnuté a zrušené, od nejnovější.",
     "status": {
-      "APPROVED": "Schváleno",
-      "EVENT_CANCELLED": "Akce zrušena",
+      "APPROVED": "Jdu",
+      "HOST": "Pořádám",
       "PENDING": "Čeká na schválení",
-      "REJECTED": "Zamítnuto",
-      "SUBSTITUTE": "Náhradník",
-      "WITHDRAWN": "Odhlášeno"
-    },
-    "tabs": {
-      "applications": "Přihlášky",
-      "applicationsWithCount": "Přihlášky ({{count}})",
-      "hosted": "Pořádám",
-      "hostedWithCount": "Pořádám ({{count}})",
-      "interested": "Zajímá mě",
-      "interestedWithCount": "Zajímá mě ({{count}})",
-      "label": "Moje akce"
+      "SUBSTITUTE": "Náhradník"
     },
     "title": "Moje akce"
   },
@@ -3944,7 +4026,7 @@
       "partners": "Najdi parťáka bez denního limitu.",
       "player": "Když hledáte, kde si zahrát",
       "private": "Soukromé akce jen pro lidi s vaším odkazem.",
-      "promotions": "3 propagace měsíčně: pozvánka přijde až 50 lidem z okolí, e-mailem i do zvonečku.",
+      "promotions": "3 propagace měsíčně: pozvánku může dostat až 50 lidí z okolí, e-mailem i do zvonečku.",
       "repeat": "Povedenou akci zopakujete jedním kliknutím.",
       "statistics": "Statistiky každé vaší akce.",
       "toppings": "3 topování měsíčně, aby byla akce v seznamech mezi prvními.",

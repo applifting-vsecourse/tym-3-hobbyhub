@@ -7,7 +7,7 @@ import { renderWithRouter } from "@/test/renderWithRouter"
 import { InterestAction } from "@/features/event-interest/components/InterestAction"
 
 describe("InterestAction", () => {
-  it("is a toggle: Zajímá mě, then Uloženo, pressed", async () => {
+  it("is a toggle: Uložit, then Uloženo, pressed", async () => {
     const onToggle = vi.fn()
     const { rerender } = await renderWithRouter(
       <InterestAction
@@ -16,7 +16,7 @@ describe("InterestAction", () => {
       />,
     )
 
-    const button = screen.getByRole("button", { name: "Zajímá mě" })
+    const button = screen.getByRole("button", { name: "Uložit" })
     expect(button).toHaveAttribute("aria-pressed", "false")
     await userEvent.click(button)
     expect(onToggle).toHaveBeenCalledOnce()
@@ -36,7 +36,7 @@ describe("InterestAction", () => {
   it("sends a visitor to sign in and back to the event", async () => {
     await renderWithRouter(<InterestAction signInFrom="/events/e1" />)
 
-    expect(screen.getByRole("link", { name: "Zajímá mě" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Uložit" })).toHaveAttribute(
       "href",
       "/login?from=%2Fevents%2Fe1",
     )

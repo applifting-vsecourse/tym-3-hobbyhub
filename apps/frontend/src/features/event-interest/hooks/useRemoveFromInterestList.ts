@@ -8,6 +8,8 @@ import { myEventsKeys } from "@/lib/my-events-keys"
 import { removeEventInterest } from "@/features/event-interest/api/eventInterest"
 import { eventInterestKeys } from "@/features/event-interest/api/eventInterestKeys"
 
+const toastId = (eventId: string) => `interest-removed-${eventId}`
+
 /**
  * "Odebrat ze seznamu" with a way back. The row leaves the list at once
  * and a toast offers "Vrátit"; the server hears about it only once the toast
@@ -15,8 +17,9 @@ import { eventInterestKeys } from "@/features/event-interest/api/eventInterestKe
  * over or was called off, which could not be saved again.
  *
  * The removal is sent when the toast closes by itself or is dismissed, or
- * when the page goes away (the overview unmounts, the tab closes). A failure
- * brings the row back and says so.
+ * when whoever holds this hook goes away (it unmounts, the tab closes); the toast
+ * then goes too, for its "Vrátit" would do nothing. A failure brings the row
+ * back and says so.
  */
 export function useRemoveFromInterestList() {
   const { t } = useTranslation()
@@ -46,10 +49,11 @@ export function useRemoveFromInterestList() {
           .then(() =>
             // The list loses the row before it shows again, so it does not flash.
             Promise.all([
-              queryClient.invalidateQueries({ queryKey: myEventsKeys.interestedAll() }),
+              queryClient.invalidateQueries({ queryKey: myEventsKeys.savedAll() }),
               queryClient.invalidateQueries({ queryKey: eventInterestKeys.all() }),
               // The watching went with it.
               queryClient.invalidateQueries({ queryKey: myEventsKeys.freeLimitsAll() }),
+              queryClient.invalidateQueries({ queryKey: myEventsKeys.remindersAll() }),
             ]),
           )
           .catch(() => {
@@ -65,7 +69,7 @@ export function useRemoveFromInterestList() {
       }
       pendingRef.current.set(eventId, commit)
       toast(t("interest.removed"), {
-        id: `interest-removed-${eventId}`,
+        id: toastId(eventId),
         // Twice sonner's default, so there is time to read it and reach "Vrátit".
         duration: 8000,
         action: { label: t("interest.undo"), onClick: undo },
@@ -79,7 +83,10 @@ export function useRemoveFromInterestList() {
   useEffect(() => {
     const pending = pendingRef.current
     const flush = () => {
-      for (const commit of [...pending.values()]) commit(true)
+      for (const [eventId, commit] of [...pending]) {
+        commit(true)
+        toast.dismiss(toastId(eventId))
+      }
     }
     window.addEventListener("pagehide", flush)
     return () => {

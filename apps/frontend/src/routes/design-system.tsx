@@ -12,7 +12,11 @@ import { ControlSections } from "@/features/design-system/components/ControlSect
 import { DomainSections } from "@/features/design-system/components/DomainSections"
 import { FoundationSections } from "@/features/design-system/components/FoundationSections"
 import { MessagesSection } from "@/features/design-system/components/MessagesSection"
+import { MyEventsSection } from "@/features/design-system/components/MyEventsSection"
 import { SheetSection } from "@/features/design-system/components/SheetSection"
+import { NoNextEvent } from "@/features/event/components/my-events/NoNextEvent"
+
+import { RemindersDemo } from "./-design-system/RemindersDemo"
 
 export const Route = createFileRoute("/design-system")({
   component: DesignSystemPage,
@@ -34,6 +38,7 @@ const CONTENTS = [
   { id: "mista", label: "Místa" },
   { id: "soupiska", label: "Soupiska" },
   { id: "hrdinska-plocha", label: "Hrdinská plocha" },
+  { id: "nejblizsi-akce", label: "Nejbližší akce" },
   { id: "karty", label: "Karty akce" },
   { id: "radek-soupisky", label: "Soupiska a žádosti" },
   { id: "hodnoceni", label: "Hodnocení" },
@@ -41,6 +46,7 @@ const CONTENTS = [
   { id: "navigace", label: "Navigace" },
   { id: "cookie-lista", label: "Cookie lišta" },
   { id: "loadery", label: "Loadery" },
+  { id: "moje-akce", label: "Moje akce" },
   { id: "zpravy", label: "Zprávy" },
 ]
 
@@ -89,7 +95,11 @@ function DesignSystemPage() {
           <ControlSections />
           <SheetSection />
           <DomainSections />
-          {/* The chat feature owns its demo; a feature may not import another one. */}
+          {/* The event and chat features own these parts; a feature may not import another one. */}
+          <MyEventsSection
+            reminders={<RemindersDemo />}
+            noNextEvent={<NoNextEvent />}
+          />
           <MessagesSection
             panel={<ChatDockDemo />}
             messages={<ChatMessagesDemo />}

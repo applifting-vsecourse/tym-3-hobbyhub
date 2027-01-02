@@ -1,5 +1,5 @@
 import { PrismaService } from '@/core/prisma/prisma.service';
-import { Prisma } from '@/generated/prisma/client';
+import { Prisma, RequestStatus } from '@/generated/prisma/client';
 import {
   EventInterestPage,
   EventInterestRow,
@@ -8,22 +8,19 @@ import {
   WatchedEvent,
   watchLimitViolations,
 } from '@/modules/event-interest/domain/watch-limit';
+import { Page } from '@/modules/event/domain/event';
 import {
-  EventFilter,
-  EventStatus,
-  NO_EVENT_FILTER,
-  Page,
-} from '@/modules/event/domain/event';
-import {
-  aheadFirstOrder,
   allOf,
-  eventFilterConditions,
+  hasFreeSeat,
+  headStartOfOthers,
   notOrganizedBy,
+  ownRequest,
+  signedUp,
   visibleTo,
 } from '@/modules/event/repositories/event-list.sql';
 import { Injectable } from '@nestjs/common';
 
-// ADR-0030: the rows of the "Zajímá mě" list. Validates nothing: the
+// ADR-0030: the rows of the "Uložené" list. Validates nothing: the
 // service has checked who saves what.
 @Injectable()
 export class EventInterestRepository {
@@ -158,51 +155,48 @@ export class EventInterestRepository {
     return { isSaved: row !== null, isWatching: row?.watchesFreeSpot ?? false };
   }
 
-  // A page of the person's list, narrowed by the filter of the event list.
-  // What is still on comes first, soonest first; then what is over or was
-  // called off, latest first. An event the person may no longer see (hidden
-  // by an administrator, a group they left, an organizer blocked from them
-  // through `filter.hiddenOrganizerIds`) is left out of the page and of the
-  // total alike, and comes back once it is visible again: the row stays.
+  // A page of the saved events the person still decides about: on, and one they
+  // neither signed up for nor were turned down on. Signing off brings the event
+  // back, for the row stays (ADR-0064). Watched ones come first, and before them
+  // those with a free seat, which is not told, by the order either, while
+  // others have a head start; then the soonest. An event the person may no longer
+  // see (hidden by an administrator, a group they left, an organizer blocked
+  // from them) is left out of the page and of the total alike, and comes back
+  // once it is visible again.
   async getPage(
     userId: string,
     now: Date,
     { limit, offset }: Page,
-    filter: EventFilter = NO_EVENT_FILTER,
+    hiddenOrganizerIds: string[] = [],
   ): Promise<EventInterestPage> {
     const where = allOf([
-      Prisma.sql`EXISTS (SELECT 1 FROM "event_interest" i
-        WHERE i."eventId" = e."id" AND i."userId" = ${userId})`,
-      Prisma.sql`e."status" IN ('PUBLISHED', 'CANCELLED', 'FINISHED', 'NOT_HELD')`,
+      Prisma.sql`i."userId" = ${userId}`,
+      Prisma.sql`e."status" = 'PUBLISHED' AND e."endAt" >= ${now}`,
       Prisma.sql`NOT e."isHidden"`,
       visibleTo(userId),
-      ...eventFilterConditions(filter),
+      Prisma.sql`NOT ${signedUp(userId)}`,
+      Prisma.sql`NOT ${ownRequest(userId, RequestStatus.REJECTED)}`,
+      ...(hiddenOrganizerIds.length > 0
+        ? [notOrganizedBy(hiddenOrganizerIds)]
+        : []),
     ]);
-    const isAhead = Prisma.sql`(e."status" = 'PUBLISHED' AND e."endAt" >= ${now})`;
-    const [pageRows, totalRows] = await Promise.all([
-      this.prisma.$queryRaw<
-        { id: string; status: EventStatus; watchesFreeSpot: boolean }[]
-      >`
-        SELECT e."id", e."status"::text AS "status",
-          (SELECT i."watchesFreeSpot" FROM "event_interest" i
-            WHERE i."eventId" = e."id" AND i."userId" = ${userId}) AS "watchesFreeSpot"
+    const isWatched = Prisma.sql`(i."watchesFreeSpot" AND e."startAt" > ${now})`;
+    const hasFreedSpot = Prisma.sql`(${isWatched} AND ${hasFreeSeat()}
+      AND NOT ${headStartOfOthers(userId, now)})`;
+    const [items, totalRows] = await Promise.all([
+      this.prisma.$queryRaw<EventInterestPage['items']>`
+        SELECT e."id" AS "eventId", i."watchesFreeSpot",
+          ${hasFreedSpot} AS "hasFreedSpot"
         FROM "event" e
-        JOIN "activity" a ON a."id" = e."activityId"
+        JOIN "event_interest" i ON i."eventId" = e."id"
         WHERE ${where}
-        ORDER BY ${aheadFirstOrder(isAhead)}
+        ORDER BY "hasFreedSpot" DESC, ${isWatched} DESC, e."startAt" ASC, e."id" ASC
         LIMIT ${limit} OFFSET ${offset}`,
       this.prisma.$queryRaw<{ total: bigint }[]>`
         SELECT count(*) AS "total" FROM "event" e
-        JOIN "activity" a ON a."id" = e."activityId"
+        JOIN "event_interest" i ON i."eventId" = e."id"
         WHERE ${where}`,
     ]);
-    return {
-      items: pageRows.map((row) => ({
-        eventId: row.id,
-        status: row.status,
-        watchesFreeSpot: row.watchesFreeSpot,
-      })),
-      total: Number(totalRows[0]?.total ?? 0),
-    };
+    return { items, total: Number(totalRows[0]?.total ?? 0) };
   }
 }

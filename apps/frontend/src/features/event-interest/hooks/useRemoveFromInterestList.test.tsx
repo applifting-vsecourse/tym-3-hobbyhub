@@ -15,7 +15,7 @@ const { removeEventInterest, toast } = vi.hoisted(() => {
   const show = vi.fn()
   return {
     removeEventInterest: vi.fn(),
-    toast: Object.assign(show, { error: vi.fn() }),
+    toast: Object.assign(show, { error: vi.fn(), dismiss: vi.fn() }),
   }
 })
 vi.mock("@/features/event-interest/api/eventInterest", () => ({ removeEventInterest }))
@@ -81,7 +81,8 @@ describe("useRemoveFromInterestList", () => {
     )
   })
 
-  it("sends what is still pending when the page goes away", () => {
+  // A "Vrátit" left on the screen would do nothing and not say so.
+  it("sends what is still pending when the page goes away, and closes its toast", () => {
     removeEventInterest.mockResolvedValue(undefined)
     const { result, unmount } = setup()
 
@@ -89,5 +90,6 @@ describe("useRemoveFromInterestList", () => {
     unmount()
 
     expect(removeEventInterest).toHaveBeenCalledWith("e1", { shouldKeepAlive: true })
+    expect(toast.dismiss).toHaveBeenCalledWith("interest-removed-e1")
   })
 })

@@ -1,5 +1,10 @@
 import { ApplicationFacts } from '@/modules/participation-request/domain/participation-request';
-import { applicationStatusOf } from './my-events';
+import {
+  applicationStatusOf,
+  canBoost,
+  needsPeople,
+  upcomingStatusOf,
+} from './my-events';
 
 const facts = (override: Partial<ApplicationFacts>): ApplicationFacts => ({
   eventStatus: 'PUBLISHED',
@@ -69,5 +74,69 @@ describe('applicationStatusOf', () => {
 
   it('shows nothing without an application', () => {
     expect(applicationStatusOf(facts({}))).toBeNull();
+  });
+});
+
+describe('upcomingStatusOf', () => {
+  it.each(['APPROVED', 'SUBSTITUTE', 'PENDING'] as const)(
+    'keeps %s, which still waits for something',
+    (status) => {
+      expect(upcomingStatusOf(status)).toBe(status);
+    },
+  );
+
+  it.each(['REJECTED', 'WITHDRAWN', 'EVENT_CANCELLED', null] as const)(
+    'has no place for %s',
+    (status) => {
+      expect(upcomingStatusOf(status)).toBeNull();
+    },
+  );
+});
+
+describe('needsPeople', () => {
+  const now = new Date('2030-01-01T12:00:00Z');
+  const event = {
+    startAt: new Date('2030-01-04T12:00:00Z'),
+    isHidden: false,
+    takenCount: 3,
+    minParticipants: 5,
+  };
+
+  it('tells the host from three days before the start', () => {
+    expect(needsPeople(event, now)).toBe(true);
+    expect(needsPeople(event, new Date(now.getTime() - 1))).toBe(false);
+  });
+
+  it.each([
+    ['the minimum is met', { takenCount: 5 }],
+    ['the event has started', { startAt: now }],
+    ['an administrator hid the event', { isHidden: true }],
+  ])('says nothing once %s', (_, change) => {
+    expect(needsPeople({ ...event, ...change }, now)).toBe(false);
+  });
+});
+
+// The same events the public list shows, and only their main organizer.
+describe('canBoost', () => {
+  const now = new Date('2030-01-01T12:00:00Z');
+  const event = {
+    organizerId: 'me',
+    visibility: 'PUBLIC' as const,
+    isHidden: false,
+    startAt: new Date('2030-01-02T12:00:00Z'),
+  };
+
+  it('lets the main organizer get a public event noticed', () => {
+    expect(canBoost(event, 'me', now)).toBe(true);
+  });
+
+  it.each([
+    ['a co-organizer', { organizerId: 'other' }],
+    ['a private event', { visibility: 'PRIVATE' as const }],
+    ['an event of a group only', { visibility: 'GROUP_ONLY' as const }],
+    ['an event an administrator hid', { isHidden: true }],
+    ['an event that has started', { startAt: now }],
+  ])('leaves out %s', (_, change) => {
+    expect(canBoost({ ...event, ...change }, 'me', now)).toBe(false);
   });
 });

@@ -4,6 +4,7 @@ import { Example } from "@/features/design-system/components/Example"
 import { SearchWithFilters } from "@/features/design-system/components/SearchWithFilters"
 import { ShareEventDemo } from "@/features/design-system/components/ShareEventDemo"
 import { FiltersPanelDemo } from "@/features/design-system/components/SheetSection/FiltersPanelDemo"
+import { InviteSheetDemo } from "@/features/design-system/components/SheetSection/InviteSheetDemo"
 import { PremiumSheetDemo } from "@/features/design-system/components/SheetSection/PremiumSheetDemo"
 import { ShowcaseSection } from "@/features/design-system/components/ShowcaseSection"
 
@@ -25,6 +26,10 @@ export function SheetSection() {
       </Example>
       <Example label="Prémiová funkce (premium): zlatá hlavička a možnosti k výběru (PremiumChoice) se zbývajícím použitím (PremiumAllowance)">
         <PremiumSheetDemo />
+      </Example>
+      <Example label="Pozvat lidi v Moje akce: zpráva pro známé zdarma a s hlavním tlačítkem, pod čarou lidé z okolí">
+        <InviteSheetDemo isMember={false} />
+        <InviteSheetDemo isMember />
       </Example>
     </ShowcaseSection>
   )

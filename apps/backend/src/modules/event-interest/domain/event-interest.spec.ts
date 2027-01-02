@@ -1,9 +1,5 @@
 import { EventFacts } from '@/modules/event/domain/event';
-import {
-  interestedEventStateOf,
-  interestRuleViolations,
-  watchRuleViolations,
-} from './event-interest';
+import { interestRuleViolations, watchRuleViolations } from './event-interest';
 
 const now = new Date('2030-01-01T12:00:00Z');
 const hour = 60 * 60 * 1000;
@@ -34,7 +30,7 @@ describe('interestRuleViolations', () => {
   });
 
   it.each(['organizer', 'co-organizer'])(
-    'refuses the %s: they have the event under "Pořádám"',
+    'refuses the %s: they have the event in "Moje akce"',
     (userId) => {
       expect(interestRuleViolations(event(), userId, now)).toEqual([
         'IS_ORGANIZER',
@@ -93,43 +89,6 @@ describe('interestRuleViolations', () => {
   });
 });
 
-describe('interestedEventStateOf', () => {
-  it('keeps an event that has started but not ended among the upcoming', () => {
-    expect(
-      interestedEventStateOf(
-        { status: 'PUBLISHED', endAt: new Date(now.getTime() + hour) },
-        now,
-      ),
-    ).toBe('UPCOMING');
-  });
-
-  it('moves an event that ended to the past, even before it is closed', () => {
-    expect(
-      interestedEventStateOf(
-        { status: 'PUBLISHED', endAt: new Date(now.getTime() - hour) },
-        now,
-      ),
-    ).toBe('PAST');
-  });
-
-  it.each<[string, string]>([
-    ['FINISHED', 'PAST'],
-    ['NOT_HELD', 'PAST'],
-    ['CANCELLED', 'CANCELLED'],
-  ])('maps %s to %s', (status, state) => {
-    expect(
-      interestedEventStateOf(
-        {
-          status: status as 'FINISHED',
-          endAt: new Date(now.getTime() + hour),
-        },
-        now,
-      ),
-    ).toBe(state);
-  });
-});
-
-// Watching is for an event one would join now if it were not full.
 describe('watchRuleViolations', () => {
   it('allows watching when being full is the one reason joining is refused', () => {
     expect(watchRuleViolations(['EVENT_FULL'], true)).toEqual([]);

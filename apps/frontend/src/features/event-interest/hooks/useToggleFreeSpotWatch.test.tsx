@@ -23,7 +23,7 @@ vi.mock("@/features/event-interest/api/eventInterest", async (importOriginal) =>
 vi.mock("sonner", () => ({ toast }))
 
 const stateKey = eventInterestKeys.state("e1", "u1")
-const listKey = myEventsKeys.interested("u1", {})
+const listKey = myEventsKeys.saved("u1")
 
 type Page = { items: { id: string; watchesFreeSpot: boolean }[]; total: number }
 
