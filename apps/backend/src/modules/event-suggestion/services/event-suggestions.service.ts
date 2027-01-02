@@ -31,9 +31,11 @@ export class EventSuggestionsService {
     user: Identity,
     now: Date = new Date(),
   ): Promise<EventSuggestions> {
-    const [{ interests, address, travelRadiusKm }, hidden] = await Promise.all([
+    const [{ interests, address, travelRadiusKm }, muted] = await Promise.all([
       this.onboarding.getOnboarding(user),
-      this.blocks.hiddenFor(user.id),
+      // Not only who is hidden from the person: one they blocked themselves
+      // stays in the lists, but would refuse their request.
+      this.blocks.mutedFor(user.id),
     ]);
     const selection: SuggestionSelection = {
       activityIds: interests.map(({ activity }) => activity.id),
@@ -48,7 +50,7 @@ export class EventSuggestionsService {
       limit: SUGGESTED_EVENTS_LIMIT,
     };
     if (selection.activityIds.length > 0) {
-      const own = await this.find(user, now, selection, hidden);
+      const own = await this.find(user, now, selection, muted);
       if (own.length > 0) return { isOwnActivities: true, events: own };
     }
     return {
@@ -57,7 +59,7 @@ export class EventSuggestionsService {
         user,
         now,
         { ...selection, activityIds: [] },
-        hidden,
+        muted,
       ),
     };
   }

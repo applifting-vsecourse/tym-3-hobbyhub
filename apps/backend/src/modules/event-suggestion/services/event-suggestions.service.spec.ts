@@ -46,7 +46,7 @@ describe('EventSuggestionsService', () => {
     events = mock<EventsService>();
     onboarding = mock<OnboardingService>();
     blocks = mock<UserBlockVisibility>();
-    blocks.hiddenFor.mockResolvedValue(['blocked']);
+    blocks.mutedFor.mockResolvedValue(['blocked']);
     // The cards come in another order than they were asked for.
     events.getListItemsByIds.mockImplementation((ids) =>
       Promise.resolve(

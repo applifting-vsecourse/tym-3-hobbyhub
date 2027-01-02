@@ -8,6 +8,7 @@ import {
   EventStatus,
   ParticipationStatus,
   Prisma,
+  RequestStatus,
   VenueType,
 } from '@/generated/prisma/client';
 import {
@@ -251,6 +252,15 @@ describeDb('suggested events', () => {
         const asked = await event(football, 7);
         await tx.participationRequest.create({
           data: { eventId: asked, userId: viewer },
+        });
+        const refused = await event(football, 8);
+        await tx.participationRequest.create({
+          data: {
+            eventId: refused,
+            userId: viewer,
+            status: RequestStatus.REJECTED,
+            decidedAt: NOW,
+          },
         });
 
         await expect(suggest()).resolves.toEqual([open]);

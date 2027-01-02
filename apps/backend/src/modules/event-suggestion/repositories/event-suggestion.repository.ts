@@ -13,8 +13,9 @@ import {
 } from '@/modules/event/repositories/event-list.sql';
 import { Injectable } from '@nestjs/common';
 
-// Nothing the person already holds, awaits or asked for: a suggestion is an
-// event they can still join.
+// Nothing the person already holds, awaits or asked for, and nothing they were
+// refused on, which is final (ADR-0013): a suggestion is an event they can still
+// join. Kept in step with `joinRuleViolations` by hand.
 const notInvolvedIn = (userId: string): Prisma.Sql =>
   Prisma.sql`(NOT EXISTS (
       SELECT 1 FROM "participation" p
@@ -23,7 +24,7 @@ const notInvolvedIn = (userId: string): Prisma.Sql =>
     AND NOT EXISTS (
       SELECT 1 FROM "participation_request" r
       WHERE r."eventId" = e."id" AND r."userId" = ${userId}
-      AND r."status" = 'PENDING'))`;
+      AND r."status" IN ('PENDING', 'REJECTED')))`;
 
 @Injectable()
 export class EventSuggestionRepository {
