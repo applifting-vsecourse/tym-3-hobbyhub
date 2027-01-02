@@ -6,10 +6,8 @@ import type { ActivityOption } from "@/components/hobbyhub/activity/activityOpti
 import { NicknameAvailabilityHint } from "@/components/hobbyhub/profile/NicknameAvailabilityHint"
 import { OverCover } from "@/components/hobbyhub/profile/OverCover"
 import { ProfileCoverPicker } from "@/components/hobbyhub/profile/ProfileCoverPicker"
-import {
-  ProfilePicturePicker,
-  type ProfilePicture,
-} from "@/components/hobbyhub/profile/ProfilePicturePicker"
+import type { ProfilePicture } from "@/components/hobbyhub/profile/profilePhoto"
+import { ProfilePicturePicker } from "@/components/hobbyhub/profile/ProfilePicturePicker"
 import {
   FormControl,
   FormDescription,

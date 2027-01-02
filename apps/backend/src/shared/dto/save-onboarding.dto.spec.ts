@@ -87,8 +87,33 @@ describe('SaveLocationDto', () => {
     },
   );
 
-  it.each(['street', 'city', 'postalCode', 'country'])(
-    'asks for the %s, the address is all or nothing',
+  it('takes a town or its part without a street and a postal code', async () => {
+    const place = {
+      city: 'Praha',
+      district: 'Praha 7',
+      country: 'Česko',
+      latitude: 50.1,
+      longitude: 14.43,
+      travelRadiusKm: 25,
+    };
+    await expect(validate(SaveLocationDto, place)).resolves.toEqual(place);
+    await expect(
+      validate(SaveLocationDto, { ...place, street: null, postalCode: ' ' }),
+    ).resolves.toEqual({ ...place, street: null, postalCode: undefined });
+  });
+
+  it.each([
+    ['street', 201],
+    ['district', 101],
+    ['postalCode', 21],
+  ])('refuses a %s of %i characters', async (field, length) => {
+    await expect(
+      validate(SaveLocationDto, { ...valid, [field]: 'a'.repeat(length) }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  it.each(['city', 'country'])(
+    'asks for the %s, a place has no meaning without it',
     async (field) => {
       await expect(
         validate(SaveLocationDto, { ...valid, [field]: '   ' }),

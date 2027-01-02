@@ -29,9 +29,10 @@ export const PROFILE_AVATAR_PREFIX = 'avatar:';
 const BASE64_PATTERN = /^[A-Za-z0-9+/]+={0,2}$/;
 
 export type HomeLocation = {
-  street: string;
+  street: string | null;
+  district: string | null;
   city: string;
-  postalCode: string;
+  postalCode: string | null;
   country: string;
   latitude: number;
   longitude: number;

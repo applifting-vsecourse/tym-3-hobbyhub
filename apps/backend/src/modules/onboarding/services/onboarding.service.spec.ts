@@ -11,6 +11,7 @@ const user = new Identity('u1', 'jana@example.com', 'Jana', true);
 
 const anAddress = {
   street: 'Sokolovská 12',
+  district: null,
   city: 'Praha 8',
   postalCode: '186 00',
   country: 'Česko',
@@ -59,7 +60,11 @@ describe('OnboardingService', () => {
   });
 
   describe('saveActivities', () => {
-    const items = [{ activityId: 'a1', levelId: 'l3' }];
+    const items = [
+      { activityId: 'a1', levelId: 'l3' },
+      { activityId: 'a2', levelId: null },
+      { activityId: 'a3', levelId: null },
+    ];
 
     it('saves the activities for the signed-in user and counts step 1 done', async () => {
       const { repository, service } = setup();
@@ -73,6 +78,23 @@ describe('OnboardingService', () => {
         BadRequestException,
       );
       expect(repository.saveInterests).not.toHaveBeenCalled();
+    });
+
+    it('refuses fewer than three, which the profile still takes', async () => {
+      const { repository, service } = setup();
+      await expect(
+        service.saveActivities(user, items.slice(0, 2)),
+      ).rejects.toMatchObject({
+        response: { code: 'TOO_FEW_ACTIVITIES' },
+      });
+      expect(repository.saveInterests).not.toHaveBeenCalled();
+
+      await service.replaceActivities(user, items.slice(0, 2));
+      expect(repository.saveInterests).toHaveBeenCalledWith(
+        'u1',
+        items.slice(0, 2),
+        0,
+      );
     });
 
     it('refuses a level that a person cannot name', async () => {

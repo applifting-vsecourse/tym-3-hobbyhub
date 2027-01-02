@@ -8,7 +8,7 @@ Team 3's project for [4IT580](https://4it580.vse.cz), built on the course's full
 
 What the app does today:
 
-- **Accounts** — sign-up and login (BetterAuth), onboarding after registration: profile photo and bio, favourite activities with a level, and where you play and how far you'll travel.
+- **Accounts** — sign-up and login (BetterAuth), onboarding after registration: favourite activities, the town or neighbourhood you live in and how far you'll travel, a picture and a bio, and at the end a few events you can join.
 - **Events** — create an event in three steps (what and when, who and how many, details), edit or cancel it; browse upcoming events as a list or on a map, search and filter them, and open a public event detail with participant statistics.
 - **Participation** — ask to join an event; the organizer approves or rejects the requests and sees the participants. A rejected request is final for that event ([ADR-0013](docs/adr/adr-0013.md)).
 - **Groups** — create a group, browse the list of groups, ask to become a member; the group's founder and admins handle the requests and manage members ([ADR-0007](docs/adr/adr-0007.md), [ADR-0014](docs/adr/adr-0014.md)).

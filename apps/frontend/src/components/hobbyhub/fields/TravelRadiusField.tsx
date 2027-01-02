@@ -11,23 +11,26 @@ import {
 type TravelRadiusFieldProps = {
   value: number
   onChange: (km: number) => void
+  /** Defaults to "Dojezd". */
+  label?: string
 }
 
 /** Dojezd — how far from the address, the same in the onboarding and in Nastavení. Goes into a `FormItem`. */
-export function TravelRadiusField({ value, onChange }: TravelRadiusFieldProps) {
+export function TravelRadiusField({ value, onChange, label }: TravelRadiusFieldProps) {
   const { t } = useTranslation()
+  const name = label ?? t("hobbyhub.travelRadius.label")
 
   return (
     <>
       <div className="flex items-baseline justify-between gap-3">
-        <FormLabel>{t("hobbyhub.travelRadius.label")}</FormLabel>
+        <FormLabel>{name}</FormLabel>
         <span className="typo-label-lg text-foreground">
           {t("hobbyhub.travelRadius.value", { km: value })}
         </span>
       </div>
       <FormControl>
         <Slider
-          aria-label={t("hobbyhub.travelRadius.label")}
+          aria-label={name}
           min={TRAVEL_RADIUS_MIN_KM}
           max={TRAVEL_RADIUS_MAX_KM}
           step={TRAVEL_RADIUS_STEP_KM}

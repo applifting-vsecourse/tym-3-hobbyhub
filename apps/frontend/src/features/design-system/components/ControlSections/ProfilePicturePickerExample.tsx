@@ -1,9 +1,7 @@
 import { useState } from "react"
 
-import {
-  ProfilePicturePicker,
-  type ProfilePicture,
-} from "@/components/hobbyhub/profile/ProfilePicturePicker"
+import type { ProfilePicture } from "@/components/hobbyhub/profile/profilePhoto"
+import { ProfilePicturePicker } from "@/components/hobbyhub/profile/ProfilePicturePicker"
 
 export function ProfilePicturePickerExample() {
   const [picture, setPicture] = useState<ProfilePicture | null>(null)

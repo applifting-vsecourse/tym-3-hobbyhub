@@ -8,18 +8,17 @@ import { ProfileStep } from "@/features/onboarding/components/ProfileStep"
 
 const renderStep = async (
   onSubmit = vi.fn().mockResolvedValue(undefined),
-  onSkip = vi.fn(),
-  bio: string | null = null,
+  initial: { bio?: string; image?: string } = {},
 ) => {
   await renderWithRouter(
     <ProfileStep
-      initial={{ bio, image: null }}
+      initial={{ bio: null, image: null, ...initial }}
+      suggestedAvatar="joginka"
       isLast={true}
       isReturningToEvent={false}
       isSaving={false}
       hasSaveError={false}
       onSubmit={onSubmit}
-      onSkip={onSkip}
       onSkipAll={vi.fn()}
     />,
   )
@@ -41,14 +40,14 @@ describe("ProfileStep", () => {
     await renderStep()
 
     expect(screen.getByText("0 / 300 znaků")).toBeInTheDocument()
-    await userEvent.type(screen.getByLabelText("Krátké bio (nepovinné)"), "Hraju rok")
+    await userEvent.type(screen.getByLabelText("Něco o tobě (nepovinné)"), "Hraju rok")
     expect(screen.getByText("9 / 300 znaků")).toBeInTheDocument()
   })
 
   it("refuses a bio over 300 characters", async () => {
     const onSubmit = await renderStep()
 
-    await userEvent.click(screen.getByLabelText("Krátké bio (nepovinné)"))
+    await userEvent.click(screen.getByLabelText("Něco o tobě (nepovinné)"))
     await userEvent.paste("a".repeat(301))
     await userEvent.click(screen.getByRole("button", { name: "Dokončit" }))
 
@@ -56,51 +55,58 @@ describe("ProfileStep", () => {
     expect(onSubmit).not.toHaveBeenCalled()
   })
 
-  it("passes the step when the bio is empty and the way on is pressed", async () => {
-    const onSkip = vi.fn()
-    const onSubmit = await renderStep(undefined, onSkip)
+  it("starts with the suggested avatar and saves it even when nothing is touched", async () => {
+    const onSubmit = await renderStep()
 
+    expect(screen.getByRole("button", { name: "Jogínka" })).toHaveAttribute("aria-pressed", "true")
     await userEvent.click(screen.getByRole("button", { name: "Dokončit" }))
 
-    expect(onSkip).toHaveBeenCalledTimes(1)
-    expect(onSubmit).not.toHaveBeenCalled()
+    expect(onSubmit).toHaveBeenCalledWith({ bio: undefined, image: "avatar:joginka" })
+  })
+
+  it("keeps a picture saved before instead of suggesting another one", async () => {
+    const onSubmit = await renderStep(undefined, { image: "avatar:bezec" })
+
+    expect(screen.getByRole("button", { name: "Běžec" })).toHaveAttribute("aria-pressed", "true")
+    expect(screen.getByRole("button", { name: "Jogínka" })).toHaveAttribute("aria-pressed", "false")
+    await userEvent.click(screen.getByRole("button", { name: "Dokončit" }))
+
+    expect(onSubmit).toHaveBeenCalledWith({ bio: undefined, image: undefined })
   })
 
   it("finishes with the bio that was written", async () => {
     const onSubmit = await renderStep()
 
-    await userEvent.type(screen.getByLabelText("Krátké bio (nepovinné)"), "Hraju rok")
+    await userEvent.type(screen.getByLabelText("Něco o tobě (nepovinné)"), "Hraju rok")
     await userEvent.click(screen.getByRole("button", { name: "Dokončit" }))
 
-    expect(onSubmit).toHaveBeenCalledWith({ bio: "Hraju rok" })
+    expect(onSubmit).toHaveBeenCalledWith({ bio: "Hraju rok", image: "avatar:joginka" })
   })
 
-  it("saves an emptied bio that was saved before instead of skipping", async () => {
-    const onSkip = vi.fn()
-    const onSubmit = await renderStep(undefined, onSkip, "Hraju rok")
+  it("saves an emptied bio that was saved before", async () => {
+    const onSubmit = await renderStep(undefined, { bio: "Hraju rok" })
 
-    await userEvent.clear(screen.getByLabelText("Krátké bio (nepovinné)"))
+    await userEvent.clear(screen.getByLabelText("Něco o tobě (nepovinné)"))
     await userEvent.click(screen.getByRole("button", { name: "Dokončit" }))
 
-    expect(onSubmit).toHaveBeenCalledWith({ bio: undefined })
-    expect(onSkip).not.toHaveBeenCalled()
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ bio: undefined }))
   })
 
   it("asks before the page is left with a bio that was not saved", async () => {
     const { navigateAway } = await renderWithRouter(
       <ProfileStep
         initial={{ bio: null, image: null }}
+        suggestedAvatar="joginka"
         isLast={true}
         isReturningToEvent={false}
         isSaving={false}
         hasSaveError={false}
         onSubmit={vi.fn().mockResolvedValue(undefined)}
-        onSkip={vi.fn()}
         onSkipAll={vi.fn()}
       />,
     )
 
-    await userEvent.type(screen.getByLabelText("Krátké bio (nepovinné)"), "Hraju rok")
+    await userEvent.type(screen.getByLabelText("Něco o tobě (nepovinné)"), "Hraju rok")
     void navigateAway()
 
     expect(await screen.findByRole("dialog")).toBeInTheDocument()
@@ -110,42 +116,43 @@ describe("ProfileStep", () => {
     const { navigateAway } = await renderWithRouter(
       <ProfileStep
         initial={{ bio: null, image: null }}
+        suggestedAvatar="joginka"
         isLast={true}
         isReturningToEvent={false}
         isSaving={false}
         hasSaveError={false}
         onSubmit={vi.fn().mockRejectedValue(new Error("down"))}
-        onSkip={vi.fn()}
         onSkipAll={vi.fn()}
       />,
     )
 
-    await userEvent.type(screen.getByLabelText("Krátké bio (nepovinné)"), "Hraju rok")
+    await userEvent.type(screen.getByLabelText("Něco o tobě (nepovinné)"), "Hraju rok")
     await userEvent.click(screen.getByRole("button", { name: "Dokončit" }))
     void navigateAway()
 
     expect(await screen.findByRole("dialog")).toBeInTheDocument()
   })
 
-  it("saves the illustration chosen as the picture instead of skipping the step", async () => {
-    const onSubmit = vi.fn().mockResolvedValue(undefined)
-    const onSkip = vi.fn()
-    await renderStep(onSubmit, onSkip)
+  it("saves another avatar that was tapped; a second tap does not empty the place", async () => {
+    const onSubmit = await renderStep()
 
-    await userEvent.click(screen.getByRole("button", { name: "Vybrat obrázek" }))
-    await userEvent.click(await screen.findByRole("button", { name: /Florbalista/ }))
+    await userEvent.click(screen.getByRole("button", { name: "Florbalista" }))
+    await userEvent.click(screen.getByRole("button", { name: "Florbalista" }))
+    expect(screen.getByRole("button", { name: "Jogínka" })).toHaveAttribute("aria-pressed", "false")
     await userEvent.click(screen.getByRole("button", { name: "Dokončit" }))
 
-    expect(onSkip).not.toHaveBeenCalled()
     expect(onSubmit).toHaveBeenCalledWith({ bio: undefined, image: "avatar:florbalista" })
   })
 
-  it("sends no picture when it was not touched", async () => {
-    const onSubmit = await renderStep()
+  it("says why a file cannot be the photo", async () => {
+    await renderStep()
 
-    await userEvent.type(screen.getByLabelText("Krátké bio (nepovinné)"), "Hraju rok")
-    await userEvent.click(screen.getByRole("button", { name: "Dokončit" }))
+    await userEvent.upload(
+      screen.getByLabelText("Nahrát vlastní fotku", { selector: "input" }),
+      new File(["x"], "foto.gif", { type: "image/gif" }),
+      { applyAccept: false },
+    )
 
-    expect(onSubmit.mock.calls[0]?.[0]).toEqual({ bio: "Hraju rok", image: undefined })
+    expect(await screen.findByRole("alert")).toHaveTextContent("Fotka musí být JPG nebo PNG.")
   })
 })

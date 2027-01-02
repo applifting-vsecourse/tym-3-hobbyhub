@@ -1,16 +1,15 @@
 import { useMemo, useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import type { TFunction } from "i18next"
-import { useForm, useWatch } from "react-hook-form"
+import { useForm } from "react-hook-form"
 import { useTranslation } from "react-i18next"
 import { z } from "zod"
 
 import { AppForm } from "@/components/form/AppForm"
+import type { AvatarKind } from "@/components/hobbyhub/profile/ActivityAvatar"
 import { avatarPicture, illustrationOf } from "@/components/hobbyhub/profile/PersonAvatar"
-import {
-  ProfilePicturePicker,
-  type ProfilePicture,
-} from "@/components/hobbyhub/profile/ProfilePicturePicker"
+import type { ProfilePicture } from "@/components/hobbyhub/profile/profilePhoto"
+import { ProfilePictureChoice } from "@/components/hobbyhub/profile/ProfilePictureChoice"
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Textarea } from "@/components/ui/textarea"
 import { useRevalidateOnLanguageChange } from "@/hooks/useRevalidateOnLanguageChange"
@@ -38,15 +37,13 @@ const createSchema = (t: TFunction) =>
 type ProfileFormValues = z.infer<ReturnType<typeof createSchema>>
 
 /** What the picker shows for the stored picture: an illustration or the photo. */
-const pictureOfImage = (image: string | null): ProfilePicture | null => {
-  if (!image) return null
+const pictureOfImage = (image: string): ProfilePicture => {
   const avatar = illustrationOf(image)
   return avatar ? { kind: "avatar", avatar } : { kind: "photo", url: image }
 }
 
 /** The stored form of the chosen picture: an illustration's name or a shrunk WebP photo. */
-const pictureToImage = async (picture: ProfilePicture | null): Promise<string | null> => {
-  if (!picture) return null
+const pictureToImage = async (picture: ProfilePicture): Promise<string> => {
   if (picture.kind === "avatar") return avatarPicture(picture.avatar)
   // A photo saved before is already WebP text; a new one is an object URL.
   return picture.url.startsWith("data:") ? picture.url : toWebpDataUrl(picture.url)
@@ -54,12 +51,13 @@ const pictureToImage = async (picture: ProfilePicture | null): Promise<string | 
 
 type ProfileStepProps = {
   initial: Pick<Onboarding, "bio" | "image">
+  /** Chosen from the start for someone without a picture, so the place is never empty. */
+  suggestedAvatar: AvatarKind
   isLast: boolean
   isReturningToEvent: boolean
   isSaving: boolean
   hasSaveError: boolean
   onSubmit: (input: SaveProfileInput) => Promise<void>
-  onSkip: () => void
   onSkipAll: () => void
   onBack?: () => void
   shouldFocusHeading?: boolean
@@ -67,12 +65,12 @@ type ProfileStepProps = {
 
 export function ProfileStep({
   initial,
+  suggestedAvatar,
   isLast,
   isReturningToEvent,
   isSaving,
   hasSaveError,
   onSubmit,
-  onSkip,
   onSkipAll,
   onBack,
   shouldFocusHeading,
@@ -83,13 +81,13 @@ export function ProfileStep({
     resolver: zodResolver(schema),
     defaultValues: { bio: initial.bio ?? "" },
   })
-  const bio = useWatch({ control: form.control, name: "bio" })
-  // The picture saved before, or none; a change is sent, an untouched one is not.
-  const [picture, setPicture] = useState<ProfilePicture | null>(() => pictureOfImage(initial.image))
-  const [isPictureChanged, setIsPictureChanged] = useState(false)
+  // The picture saved before is sent only when it was changed. The suggested
+  // one is not saved yet, so it goes even untouched: what is seen is what others get.
+  const [picture, setPicture] = useState<ProfilePicture>(() =>
+    initial.image ? pictureOfImage(initial.image) : { kind: "avatar", avatar: suggestedAvatar },
+  )
+  const [isPictureChanged, setIsPictureChanged] = useState(!initial.image)
   const [photoProblem, setPhotoProblem] = useState<PhotoProblem | null>(null)
-  // An emptied bio that was saved before is a change to save, not a skip.
-  const isEmpty = bio.trim() === "" && !initial.bio && !picture
 
   useRevalidateOnLanguageChange(form)
 
@@ -101,7 +99,7 @@ export function ProfileStep({
 
   const submit = async ({ bio }: ProfileFormValues) => {
     setPhotoProblem(null)
-    let image: string | null | undefined
+    let image: string | undefined
     if (isPictureChanged) {
       try {
         image = await pictureToImage(picture)
@@ -125,18 +123,17 @@ export function ProfileStep({
       <AppForm
         form={form}
         onSubmit={submit}
-        className="flex flex-col gap-6"
+        className="flex flex-1 flex-col gap-6"
       >
         <SaveError isVisible={hasSaveError} />
 
-        <ProfilePicturePicker
+        <ProfilePictureChoice
           value={picture}
           onChange={(next) => {
             setPicture(next)
             setIsPictureChanged(true)
           }}
-          label={t("onboarding.profile.pictureLabel")}
-          hint={t("onboarding.profile.pictureHint")}
+          label={t("onboarding.profile.pictures")}
         />
         {photoProblem ? (
           <p
@@ -152,10 +149,10 @@ export function ProfileStep({
           name="bio"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>{t("onboarding.profile.bio")}</FormLabel>
+              <FormLabel>{t("onboarding.profile.about")}</FormLabel>
               <FormControl>
                 <Textarea
-                  placeholder={t("onboarding.profile.bioPlaceholder")}
+                  placeholder={t("onboarding.profile.aboutPlaceholder")}
                   {...field}
                 />
               </FormControl>
@@ -172,10 +169,9 @@ export function ProfileStep({
 
         <StepActions
           isSaving={isSaving}
-          isEmpty={isEmpty}
           isLast={isLast}
           isReturningToEvent={isReturningToEvent}
-          onSkip={leaveWith(onSkip)}
+          onSkipAll={leaveWith(onSkipAll)}
           onBack={onBack}
         />
       </AppForm>

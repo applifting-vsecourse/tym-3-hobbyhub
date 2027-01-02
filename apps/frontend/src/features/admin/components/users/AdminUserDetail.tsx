@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
 
+import { homeAddressLine } from "@/lib/homeAddress"
+
 import { adminUserQueryOptions } from "@/features/admin/api/adminQueryOptions"
 import { AdminFacts } from "@/features/admin/components/AdminFacts"
 import { AdminSection } from "@/features/admin/components/AdminSection"
@@ -52,9 +54,7 @@ export function AdminUserDetail({ userId }: { userId: string }) {
             { label: t("admin.user.birthYear"), value: profile.birthYear },
             {
               label: t("admin.user.address"),
-              value: address
-                ? `${address.street}, ${address.postalCode} ${address.city}, ${address.country}`
-                : null,
+              value: address && homeAddressLine(address),
             },
             {
               label: t("admin.user.interests"),

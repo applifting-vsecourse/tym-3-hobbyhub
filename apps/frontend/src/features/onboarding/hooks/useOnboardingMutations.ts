@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 
-import { onboardingKeys } from "@/lib/onboarding-keys"
+import { onboardingKeys, suggestedEventsRootKey } from "@/lib/onboarding-keys"
 
 import {
   finishOnboarding,
@@ -12,7 +12,8 @@ import {
 } from "@/features/onboarding/api/onboardingRequests"
 
 // Every request answers with the new state: it replaces what the cache holds,
-// so the wizard and the profile prompt read the same progress.
+// so the wizard and the profile prompt read the same progress. The events picked
+// by the previous answers go.
 function useOnboardingMutation<TInput>(mutationFn: (input: TInput) => ReturnType<typeof skipStep>) {
   const queryClient = useQueryClient()
 
@@ -20,6 +21,7 @@ function useOnboardingMutation<TInput>(mutationFn: (input: TInput) => ReturnType
     mutationFn,
     onSuccess: (onboarding) => {
       queryClient.setQueryData(onboardingKeys.state(), onboarding)
+      queryClient.removeQueries({ queryKey: suggestedEventsRootKey })
     },
   })
 }

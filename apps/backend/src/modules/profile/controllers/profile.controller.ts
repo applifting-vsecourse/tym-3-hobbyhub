@@ -173,7 +173,8 @@ export class ProfileController {
 
   @Put('location')
   @ApiOperation({
-    summary: 'Change my private home address and how far I travel from it',
+    summary:
+      'Change where I live (private), at least a town or its part, and how far I travel from it',
   })
   @ApiResponse({ status: 200, type: ProfileResponseDto })
   @ApiResponse({ status: 400, description: 'Invalid input' })
@@ -182,7 +183,16 @@ export class ProfileController {
     @Body() body: UpdateProfileLocationDto,
   ): Promise<ProfileResponseDto> {
     return ProfileResponseDto.fromDomain(
-      await this.profileService.updateLocation(user, { ...body }),
+      await this.profileService.updateLocation(user, {
+        street: body.street ?? null,
+        district: body.district ?? null,
+        city: body.city,
+        postalCode: body.postalCode ?? null,
+        country: body.country,
+        latitude: body.latitude,
+        longitude: body.longitude,
+        travelRadiusKm: body.travelRadiusKm,
+      }),
     );
   }
 

@@ -59,7 +59,7 @@ export class OnboardingController {
   }
 
   @Put('activities')
-  @ApiOperation({ summary: 'Save the activities with a level (step 1)' })
+  @ApiOperation({ summary: 'Save at least three activities (step 1)' })
   @ApiResponse({ status: 200, type: OnboardingResponseDto })
   @ApiResponse({ status: 400, description: 'Invalid input or activity' })
   async saveActivities(
@@ -78,7 +78,10 @@ export class OnboardingController {
   }
 
   @Put('location')
-  @ApiOperation({ summary: 'Save the private home address and range (step 2)' })
+  @ApiOperation({
+    summary:
+      'Save where I live, at least a town or its part, and the range (step 2)',
+  })
   @ApiResponse({ status: 200, type: OnboardingResponseDto })
   @ApiResponse({ status: 400, description: 'Invalid input' })
   async saveLocation(
@@ -88,9 +91,10 @@ export class OnboardingController {
     return OnboardingResponseDto.fromDomain(
       await this.onboardingService.saveLocation(user, {
         address: {
-          street: body.street,
+          street: body.street ?? null,
+          district: body.district ?? null,
           city: body.city,
-          postalCode: body.postalCode,
+          postalCode: body.postalCode ?? null,
           country: body.country,
           latitude: body.latitude,
           longitude: body.longitude,

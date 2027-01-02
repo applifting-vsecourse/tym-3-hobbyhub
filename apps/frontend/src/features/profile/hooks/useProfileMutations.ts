@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 
 import { authKeys } from "@/lib/auth-keys"
-import { onboardingKeys } from "@/lib/onboarding-keys"
+import { onboardingKeys, suggestedEventsRootKey } from "@/lib/onboarding-keys"
 
 import { profileKeys } from "@/features/profile/api/profileKeys"
 import {
@@ -15,7 +15,8 @@ import type { Profile } from "@/features/profile/api/profileSchemas"
 
 // Every request answers with the whole profile: it replaces what the cache
 // holds. The onboarding state is read from elsewhere and is asked again, and so
-// is the session when the request can change what it carries (the nickname).
+// is the session when the request can change what it carries (the nickname). The
+// events the onboarding ended with were picked by the previous answers: they go.
 function useProfileMutation<TInput>(
   mutationFn: (input: TInput) => Promise<Profile>,
   { isSessionAffected = false } = {},
@@ -27,6 +28,7 @@ function useProfileMutation<TInput>(
     onSuccess: (profile) => {
       queryClient.setQueryData(profileKeys.me(), profile)
       void queryClient.invalidateQueries({ queryKey: onboardingKeys.all() })
+      queryClient.removeQueries({ queryKey: suggestedEventsRootKey })
       if (isSessionAffected) void queryClient.invalidateQueries({ queryKey: authKeys.session() })
     },
   })

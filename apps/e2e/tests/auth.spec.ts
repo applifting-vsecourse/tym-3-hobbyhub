@@ -22,10 +22,11 @@ test('uživatel se zaregistruje, ověří e-mail a přihlásí se novým účtem
   await test.step('vyplní registraci a úvodní nastavení', async () => {
     await app.signUp.open();
     await app.signUp.signUp({ ...newcomer, birthYear: 1995, gender: 'Žena' });
-    await expect(app.onboarding.title).toHaveText('Co rádi hrajete?');
-    await app.onboarding.chooseActivity(activities.tennis);
+    await expect(app.onboarding.title).toHaveText('Co tě baví?');
+    await app.onboarding.chooseActivities(Object.values(activities));
     await app.onboarding.chooseAddress(address.label);
     await app.onboarding.introduceAs('Hraju rok, ráda zkusím nové aktivity.');
+    await app.onboarding.openAllEvents();
     await expect(app.events.heading).toBeVisible();
   });
 

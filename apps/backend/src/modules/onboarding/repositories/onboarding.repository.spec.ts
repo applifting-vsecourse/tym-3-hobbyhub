@@ -18,6 +18,7 @@ const aUserRow = (
   onboardingStepsDone: 3,
   onboardingCompletedAt: new Date('2026-10-20T12:00:00Z'),
   homeStreet: 'Sokolovská 12',
+  homeDistrict: null,
   homeCity: 'Praha 8',
   homePostalCode: '186 00',
   homeCountry: 'Česko',
@@ -63,12 +64,35 @@ describe('OnboardingRepository', () => {
     const onboarding = await repository.getOnboarding('u1');
     expect(onboarding?.address).toEqual({
       street: 'Sokolovská 12',
+      district: null,
       city: 'Praha 8',
       postalCode: '186 00',
       country: 'Česko',
       latitude: 50.0942,
       longitude: 14.4421,
     });
+  });
+
+  it('reads a home that is only a part of a town', async () => {
+    const { repository } = setup(
+      aUserRow({
+        homeStreet: null,
+        homePostalCode: null,
+        homeDistrict: 'Praha 7',
+        homeCity: 'Praha',
+      }),
+    );
+    const onboarding = await repository.getOnboarding('u1');
+    expect(onboarding?.address).toEqual({
+      street: null,
+      district: 'Praha 7',
+      city: 'Praha',
+      postalCode: null,
+      country: 'Česko',
+      latitude: 50.0942,
+      longitude: 14.4421,
+    });
+    expect(onboarding?.skipped).toBe(false);
   });
 
   it('has no address while the home address is empty', async () => {

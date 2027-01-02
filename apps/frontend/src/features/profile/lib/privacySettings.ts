@@ -3,6 +3,7 @@ import { z } from "zod"
 
 import { BIRTH_YEAR_MESSAGES, birthYearProblem } from "@/lib/birthYear"
 import { genderSchema } from "@/lib/gender"
+import { pickedAddressOf, pickedAddressSchema } from "@/lib/homeAddress"
 import {
   TRAVEL_RADIUS_DEFAULT_KM,
   TRAVEL_RADIUS_MAX_KM,
@@ -15,18 +16,8 @@ import type { Profile } from "@/features/profile/api/profileSchemas"
 export const createPrivacySchema = (t: TFunction) =>
   z
     .object({
-      // Picked from the suggestions; the address is saved whole or not at all.
-      address: z
-        .object({
-          label: z.string(),
-          street: z.string(),
-          city: z.string(),
-          postalCode: z.string(),
-          country: z.string(),
-          latitude: z.number(),
-          longitude: z.number(),
-        })
-        .nullable(),
+      // Picked from the suggestions, never typed: it always has its position.
+      address: pickedAddressSchema.nullable(),
       // Counted from the address, so it is saved only with one.
       travelRadiusKm: z.number().min(TRAVEL_RADIUS_MIN_KM).max(TRAVEL_RADIUS_MAX_KM),
       // What friends see of the events.
@@ -65,10 +56,7 @@ export type PrivacyValues = z.infer<ReturnType<typeof createPrivacySchema>>
 
 /** What the server has, as the form holds it. */
 export const privacyValuesOf = (profile: Profile): PrivacyValues => ({
-  address: profile.address && {
-    ...profile.address,
-    label: `${profile.address.street}, ${profile.address.postalCode} ${profile.address.city}, ${profile.address.country}`,
-  },
+  address: profile.address && pickedAddressOf(profile.address),
   travelRadiusKm: profile.travelRadiusKm ?? TRAVEL_RADIUS_DEFAULT_KM,
   friendsSeeEventHistory: profile.friendsSeeEventHistory,
   friendsSeeUpcomingEvents: profile.friendsSeeUpcomingEvents,

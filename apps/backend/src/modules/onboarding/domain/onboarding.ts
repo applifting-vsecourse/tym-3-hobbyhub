@@ -4,6 +4,7 @@ import { Level } from '@/modules/level/domain/level';
 export const ONBOARDING_BIO_MAX_LENGTH = 300;
 export const ONBOARDING_STREET_MAX_LENGTH = 200;
 export const ONBOARDING_CITY_MAX_LENGTH = 100;
+export const ONBOARDING_DISTRICT_MAX_LENGTH = 100;
 export const ONBOARDING_POSTAL_CODE_MAX_LENGTH = 20;
 export const ONBOARDING_COUNTRY_MAX_LENGTH = 100;
 
@@ -28,12 +29,15 @@ export type InterestInput = {
   levelId: string | null;
 };
 
-// The home address as picked from the address suggestions: all of it, with the
-// position (user_home_location_all_or_nothing).
+// Where the person lives, as picked from the suggestions: a town or its part is
+// enough, a street is theirs to add (ADR-0063). The position always comes with
+// it (user_home_location_all_or_nothing).
 export type HomeAddress = {
-  street: string;
+  street: string | null;
+  /** The part of the town, when it was picked instead of a street: "Praha 7". */
+  district: string | null;
   city: string;
-  postalCode: string;
+  postalCode: string | null;
   country: string;
   latitude: number;
   longitude: number;
@@ -56,14 +60,23 @@ export type Onboarding = {
   image: string | null;
 };
 
-export type OnboardingViolation = 'NO_ACTIVITY' | 'DUPLICATE_ACTIVITY';
+/**
+ * The wizard asks for a few, so the events it ends with have something to go
+ * by. The profile keeps any number from one up.
+ */
+export const WIZARD_ACTIVITIES_MIN = 3;
+
+export type OnboardingViolation =
+  'NO_ACTIVITY' | 'TOO_FEW_ACTIVITIES' | 'DUPLICATE_ACTIVITY';
 
 /** Rules for the picked activities; the codes are never thrown from here. */
 export function interestViolations(
   items: readonly InterestInput[],
+  min = 1,
 ): OnboardingViolation[] {
   const violations: OnboardingViolation[] = [];
   if (items.length === 0) violations.push('NO_ACTIVITY');
+  else if (items.length < min) violations.push('TOO_FEW_ACTIVITIES');
   if (new Set(items.map((item) => item.activityId)).size !== items.length) {
     violations.push('DUPLICATE_ACTIVITY');
   }
