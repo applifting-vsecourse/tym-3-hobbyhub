@@ -42,6 +42,25 @@ describe("NextEvent", () => {
     )
   })
 
+  it.each([{ isPromoted: true }, { isTopped: true }])(
+    "marks paid promotion after the title: %j",
+    async (promotion) => {
+      await renderNext(anUpcoming(promotion))
+
+      expect(
+        screen.getByRole("heading", { name: "Čtvrteční florbal Propagovaná akce" }),
+      ).toBeInTheDocument()
+    },
+  )
+
+  it("marks a private event of its host after the title", async () => {
+    await renderNext(anUpcoming({}, { status: "HOST", isPrivate: true }))
+
+    expect(
+      screen.getByRole("heading", { name: "Čtvrteční florbal Soukromá akce" }),
+    ).toBeInTheDocument()
+  })
+
   it("lets the person say they cannot come, until the event starts", async () => {
     const upcoming = anUpcoming()
     const { onCancel } = await renderNext(upcoming)

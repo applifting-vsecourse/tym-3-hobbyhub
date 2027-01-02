@@ -1,3 +1,4 @@
+import type { RefObject } from "react"
 import { ArrowUpToLine, BadgeCheck, Megaphone } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
@@ -8,16 +9,24 @@ type BoostOfferSheetProps = {
   onOpenChange: (isNextOpen: boolean) => void
   /** The event it was opened for, where the page it returns to has more of them. */
   eventId?: string
+  /** What opened it, where that is outside of it. */
+  returnFocusRef?: RefObject<HTMLElement | null>
 }
 
 /** Premium for getting an event noticed: one offer for promoting and topping, which it unlocks at once. */
-export function BoostOfferSheet({ isOpen, onOpenChange, eventId }: BoostOfferSheetProps) {
+export function BoostOfferSheet({
+  isOpen,
+  onOpenChange,
+  eventId,
+  returnFocusRef,
+}: BoostOfferSheetProps) {
   const { t } = useTranslation()
 
   return (
     <PremiumOfferSheet
       isOpen={isOpen}
       onOpenChange={onOpenChange}
+      returnFocusRef={returnFocusRef}
       feature="boost"
       title={t("eventBoost.title")}
       figure={t("eventBoost.offer.figure")}

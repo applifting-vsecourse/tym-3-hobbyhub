@@ -15,6 +15,7 @@ const aReminder = (
   kind,
   count,
   isPrivate: false,
+  isGroupOnly: false,
   canBoost: true,
   event: {
     id: "demo",
@@ -58,7 +59,7 @@ const sample = () => {
   }
 }
 
-/** "K vyřízení" in the side column and folded on a phone, for the design-system page. */
+/** "K vyřízení" in the side column, folded on a phone, and when it did not load, for the design-system page. */
 export function RemindersDemo() {
   const [{ now, reminders }] = useState(sample)
   const onInvite = () => toast("Otevře se okno Pozvat lidi")
@@ -74,6 +75,14 @@ export function RemindersDemo() {
           onInvite={onInvite}
         />
       ))}
+      <Reminders
+        reminders={[]}
+        error={new Error("Zkuste to prosím znovu.")}
+        onRetry={() => toast("Načte se znovu")}
+        now={now}
+        isFolded={false}
+        onInvite={onInvite}
+      />
     </div>
   )
 }

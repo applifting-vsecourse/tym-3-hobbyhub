@@ -15,12 +15,20 @@ import { SavedEvents } from "@/features/event/components/my-events/SavedEvents"
 /** The overview shows this many saved events; the page of the list has them all. */
 const PREVIEW_COUNT = 3
 
+type SavedPreviewProps = {
+  userId: string
+  now: Date
+  /** The page has its loader already, and there is only one at a time. */
+  isPageLoading: boolean
+}
+
 /** The start of the "Uložené" list on the overview. Nothing while nothing is saved. */
-export function SavedPreview({ userId, now }: { userId: string; now: Date }) {
+export function SavedPreview({ userId, now, isPageLoading }: SavedPreviewProps) {
   const { t } = useTranslation()
   const headingId = useId()
   const saved = useSavedEvents(userId)
   const { list } = saved
+  if (list.isLoading && isPageLoading) return null
   if (!list.isLoading && !list.error && list.items.length === 0) return null
 
   return (

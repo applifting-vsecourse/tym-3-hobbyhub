@@ -4,19 +4,25 @@ import { useTranslation } from "react-i18next"
 
 import { Button } from "@/components/ui/button"
 
+import type { EventDetail } from "@/features/event/api/eventSchemas"
 import {
   EventShareSheet,
   type SharedEvent,
 } from "@/features/event/components/actions/EventShareSheet"
 
-/** Copy the public link of an event, with a ready message for a chat. */
-export function ShareEventAction({ event }: { readonly event: SharedEvent }) {
+/** Copy the link of an event's page, with a ready message for a chat. */
+export function ShareEventAction({
+  event,
+}: {
+  readonly event: SharedEvent & Pick<EventDetail, "visibility">
+}) {
   const { t } = useTranslation()
   const [isOpen, setIsOpen] = useState(false)
 
   return (
     <EventShareSheet
       event={event}
+      isGroupOnly={event.visibility === "GROUP_ONLY"}
       isOpen={isOpen}
       onOpenChange={setIsOpen}
       trigger={

@@ -19,7 +19,7 @@ export function MyEventsSection({ reminders, noNextEvent }: MyEventsSectionProps
       description="Pod nejbližší akcí jsou další akce jako řádky, vedle nich K vyřízení a Uložené. Každá akce je na stránce jednou a štítek říká, jestli na ni jdu, pořádám ji, nebo čekám."
     >
       <AlignedRowsExample />
-      <Example label="K vyřízení: od šířky lg v postranním sloupci, na telefonu jeden řádek s počtem, který se rozbalí">
+      <Example label="K vyřízení: od šířky lg v postranním sloupci, na telefonu jeden řádek s počtem, který se rozbalí; když se nenačte, řekne to">
         {reminders}
       </Example>
       <Example label="Když nic nečeká: místo nejbližší akce čárkovaná výzva">

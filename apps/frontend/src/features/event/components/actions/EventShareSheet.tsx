@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import type { ReactNode, RefObject } from "react"
 import { useTranslation } from "react-i18next"
 
 import { missingCount } from "@/components/hobbyhub/seats/capacity"
@@ -17,9 +17,13 @@ type EventShareSheetProps = {
   readonly event: SharedEvent
   /** The invite link of a private event; without it the link is the public page. */
   readonly invite?: string
+  /** Only the members of its group may open the event, whoever gets the link. */
+  readonly isGroupOnly?: boolean
   readonly isOpen: boolean
   readonly onOpenChange: (isOpen: boolean) => void
   readonly trigger?: ReactNode
+  /** What opened it, where that is not `trigger`. */
+  readonly returnFocusRef?: RefObject<HTMLElement | null>
   /** What the window is for and why, where it is about more than a chat. */
   readonly title?: string
   readonly description?: string
@@ -31,9 +35,11 @@ type EventShareSheetProps = {
 export function EventShareSheet({
   event,
   invite,
+  isGroupOnly = false,
   isOpen,
   onOpenChange,
   trigger,
+  returnFocusRef,
   title,
   description,
   more,
@@ -58,7 +64,13 @@ export function EventShareSheet({
       onOpenChange={onOpenChange}
       message={message}
       url={eventUrl(event.id, invite)}
-      note={invite ? t("events.inviteLink.shareNote") : undefined}
+      note={
+        invite
+          ? t("events.inviteLink.shareNote")
+          : isGroupOnly
+            ? t("events.share.groupOnlyNote")
+            : undefined
+      }
       title={title}
       description={
         description ??
@@ -66,6 +78,7 @@ export function EventShareSheet({
       }
       more={more}
       trigger={trigger}
+      returnFocusRef={returnFocusRef}
     />
   )
 }

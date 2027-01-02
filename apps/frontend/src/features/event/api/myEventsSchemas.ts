@@ -14,6 +14,9 @@ const pageOf = <T extends z.ZodType>(item: T) =>
 /** An administrator hid the event, or it is private; only its host gets true. */
 const hostMarks = { isHidden: z.boolean(), isPrivate: z.boolean() }
 
+/** Only the members of its group may open it; only its host gets true. */
+const isGroupOnly = z.boolean()
+
 /**
  * Where the person stands on an event ahead of them. HOST organizes it; the rest
  * is their own application, SUBSTITUTE waits for a freed seat (ADR-0051).
@@ -26,6 +29,7 @@ export const upcomingEventSchema = z.object({
   status: upcomingStatusSchema,
   event: eventListItemSchema,
   ...hostMarks,
+  isGroupOnly,
   /** Requests waiting for the host to decide; 0 to anyone else. */
   pendingRequestCount: z.number().int(),
   /** It starts soon and people are missing to its minimum; only its host gets true. */
@@ -86,6 +90,7 @@ export const reminderSchema = z.object({
   count: z.number().int(),
   event: eventListItemSchema,
   isPrivate: z.boolean(),
+  isGroupOnly,
   canBoost: z.boolean(),
 })
 

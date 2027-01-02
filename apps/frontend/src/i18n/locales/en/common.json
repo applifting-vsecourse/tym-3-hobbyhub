@@ -1642,6 +1642,7 @@
     "share": {
       "button": "Share to chat",
       "descriptionMissing": "{{count}} still needed to reach the minimum. Send a message to a group you're already in and the link does the rest.",
+      "groupOnlyNote": "The event is only for members of the group. The link opens it only to them, once they sign in.",
       "message": "{{title}} ({{when}}). Let me know if you're in:",
       "messageMissing": "{{title}} ({{when}}), {{count}} missing. Let me know if you're in:"
     },
@@ -3201,6 +3202,8 @@
         "RATE_PARTICIPANTS_one": "Rate {{count}} participant",
         "RATE_PARTICIPANTS_other": "Rate {{count}} participants"
       },
+      "loadError": "Could not load",
+      "loading": "Loading what is waiting for you…",
       "title": "To do"
     },
     "saved": {

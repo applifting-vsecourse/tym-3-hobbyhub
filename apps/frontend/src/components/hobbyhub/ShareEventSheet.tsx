@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import type { ReactNode, RefObject } from "react"
 import { Link2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
@@ -24,6 +24,8 @@ type ShareEventSheetProps = {
   /** What the link opens; by default the public page of the event. */
   note?: string
   trigger?: ReactNode
+  /** What opened it, where that is not `trigger`. */
+  returnFocusRef?: RefObject<HTMLElement | null>
   /** What the window is for, where sharing is only a part of it. */
   title?: string
   /** More ways to get people, under a line; the words about the link give way to them. */
@@ -52,6 +54,7 @@ export function ShareEventSheet({
   description,
   note,
   trigger,
+  returnFocusRef,
   title,
   more,
 }: ShareEventSheetProps) {
@@ -103,6 +106,7 @@ export function ShareEventSheet({
       isOpen={isOpen}
       onOpenChange={onOpenChange}
       trigger={trigger}
+      returnFocusRef={returnFocusRef}
       title={title ?? t("hobbyhub.shareSheet.title")}
       description={description ?? t("hobbyhub.shareSheet.description")}
     >

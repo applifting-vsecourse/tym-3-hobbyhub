@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, type RefObject } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
 
@@ -16,8 +16,11 @@ import { BoostOfferSheet } from "@/features/premium/components/offers/BoostOffer
 
 import { InviteBoost } from "./InviteSheet/InviteBoost"
 
-/** An event to find people for; `canBoost`: its main organizer asks, and it is public. */
-export type InviteTarget = { event: EventListItem; canBoost: boolean }
+/**
+ * An event to find people for. `canBoost`: its main organizer asks, and it is
+ * public; `isGroupOnly`: its link opens it to the members of its group only.
+ */
+export type InviteTarget = { event: EventListItem; canBoost: boolean; isGroupOnly: boolean }
 
 type Step = "invite" | "offer" | "promotion" | "topping"
 
@@ -27,6 +30,8 @@ type InviteSheetProps = {
   now: Date
   isOpen: boolean
   onOpenChange: (isOpen: boolean) => void
+  /** The button that opened it; it stands on the page, not in this window. */
+  returnFocusRef?: RefObject<HTMLElement | null>
 }
 
 /**
@@ -35,15 +40,23 @@ type InviteSheetProps = {
  * lead to its offer; with it every pick goes on to its own confirmation and has
  * the way back here. Who may not get the event noticed has just the message.
  */
-export function InviteSheet({ target, userId, now, isOpen, onOpenChange }: InviteSheetProps) {
+export function InviteSheet({
+  target,
+  userId,
+  now,
+  isOpen,
+  onOpenChange,
+  returnFocusRef,
+}: InviteSheetProps) {
   const { t, i18n } = useTranslation()
   const queryClient = useQueryClient()
   const [step, setStep] = useState<Step>("invite")
-  const { event, canBoost } = target
+  const { event, canBoost, isGroupOnly } = target
   const missing = missingCount({ taken: event.takenCount, min: event.minParticipants })
 
   const sheetOf = (own: Step) => ({
     isOpen: isOpen && step === own,
+    returnFocusRef,
     onOpenChange: (isNextOpen: boolean) => {
       // The step before closes because the next one opened, not the window.
       if (isNextOpen || step !== own) return
@@ -58,6 +71,7 @@ export function InviteSheet({ target, userId, now, isOpen, onOpenChange }: Invit
       <EventShareSheet
         {...sheetOf("invite")}
         event={event}
+        isGroupOnly={isGroupOnly}
         title={t("myEvents.invite.title")}
         description={
           missing > 0

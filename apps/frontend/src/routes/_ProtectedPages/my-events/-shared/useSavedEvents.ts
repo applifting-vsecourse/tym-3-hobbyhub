@@ -1,16 +1,17 @@
 import { useInfiniteQuery } from "@tanstack/react-query"
 
-import { useRemoveFromInterestList } from "@/features/event-interest/hooks/useRemoveFromInterestList"
 import { useToggleFreeSpotWatch } from "@/features/event-interest/hooks/useToggleFreeSpotWatch"
 import { mySavedEventsQueryOptions } from "@/features/event/api/myEventsQueryOptions"
 import type { SavedEvent } from "@/features/event/api/myEventsSchemas"
 import { toPagedList } from "@/features/event/lib/pagedList"
 
+import { useSavedRemoval } from "./savedRemoval"
+
 /** The "Uložené" list with what its rows do, for the overview and the page of its own. */
 export function useSavedEvents(userId: string) {
   const query = useInfiniteQuery(mySavedEventsQueryOptions(userId))
   // A removed row leaves at once; the toast offers it back.
-  const removal = useRemoveFromInterestList()
+  const removal = useSavedRemoval()
   // The row switches the watching at once; a failure reloads the list.
   const toggleWatch = useToggleFreeSpotWatch(userId)
   const loaded = toPagedList(query)

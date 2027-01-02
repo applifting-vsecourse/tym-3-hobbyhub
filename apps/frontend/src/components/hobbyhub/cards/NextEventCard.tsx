@@ -2,6 +2,8 @@ import { useId, type ReactNode } from "react"
 import { Clock } from "lucide-react"
 
 import { SignalSeats } from "@/components/hobbyhub/cards/NextEventCard/SignalSeats"
+import { PrivateMark } from "@/components/hobbyhub/cards/PrivateMark"
+import { PromotedMark } from "@/components/hobbyhub/premium/PromotedMark"
 import type { Capacity, SeatsPhase } from "@/components/hobbyhub/seats/capacity"
 
 type NextEventCardProps = Capacity & {
@@ -10,6 +12,10 @@ type NextEventCardProps = Capacity & {
   /** The main thing on it: "Dnes 18:00", or "Do 19:30" once it runs. */
   when: string
   title: string
+  /** Marked after the title, as in every list. */
+  isPromoted?: boolean
+  /** The same for a private event, which only its host is told. */
+  isPrivate?: boolean
   /** The place, and until when it lasts. */
   place: string
   /** The seats in words. */
@@ -29,6 +35,8 @@ export function NextEventCard({
   countdown,
   when,
   title,
+  isPromoted = false,
+  isPrivate = false,
   place,
   summary,
   phase,
@@ -58,9 +66,12 @@ export function NextEventCard({
           <p className="typo-display">{when}</p>
           <h2
             id={titleId}
-            className="typo-h2 break-words"
+            // The marks grow with the title, or they would hang under its letters.
+            className="typo-h2 break-words [&_svg]:size-5.5"
           >
             {title}
+            {isPrivate ? <PrivateMark surface="dark" /> : null}
+            {isPromoted ? <PromotedMark surface="dark" /> : null}
           </h2>
           <p className="typo-body text-signal-soft">{place}</p>
         </div>

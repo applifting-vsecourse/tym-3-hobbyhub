@@ -47,6 +47,7 @@ export const anUpcoming = (
   event: anEvent(event),
   isHidden: false,
   isPrivate: false,
+  isGroupOnly: false,
   pendingRequestCount: 0,
   needsPeople: false,
   canBoost: false,
@@ -86,6 +87,7 @@ export const aReminder = (kind: Reminder["kind"], overrides: Partial<Reminder> =
   count: 1,
   event: anEvent(),
   isPrivate: false,
+  isGroupOnly: false,
   canBoost: false,
   ...overrides,
 })

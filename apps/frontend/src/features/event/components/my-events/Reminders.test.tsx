@@ -71,6 +71,41 @@ describe("Reminders", () => {
     expect(screen.getAllByRole("listitem")).toHaveLength(2)
   })
 
+  // Without a word it would look like nothing waits.
+  it.each([false, true])("says that it did not load, folded: %s", async (isFolded) => {
+    const onRetry = vi.fn()
+    await renderWithRouter(
+      <Reminders
+        reminders={[]}
+        error={new Error("offline")}
+        onRetry={onRetry}
+        now={NOW}
+        isFolded={isFolded}
+        onInvite={vi.fn()}
+      />,
+    )
+
+    const section = screen.getByRole("region", { name: "K vyřízení" })
+    expect(within(section).getByRole("alert")).toHaveTextContent("Nepodařilo se načíst")
+    await userEvent.click(within(section).getByRole("button", { name: "Načíst znovu" }))
+    expect(onRetry).toHaveBeenCalledOnce()
+  })
+
+  it("keeps what it had when a later load fails", async () => {
+    await renderWithRouter(
+      <Reminders
+        reminders={[aReminder("FREED_SEAT")]}
+        error={new Error("offline")}
+        now={NOW}
+        isFolded
+        onInvite={vi.fn()}
+      />,
+    )
+
+    expect(screen.getByRole("button", { name: "K vyřízení 1 věc" })).toBeInTheDocument()
+    expect(screen.getByRole("alert")).toBeInTheDocument()
+  })
+
   it("is not there when nothing waits", async () => {
     await renderReminders([])
 

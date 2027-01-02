@@ -1668,6 +1668,7 @@
     "share": {
       "button": "Sdílet do chatu",
       "descriptionMissing": "Chybí {{count}} do minima. Pošli zprávu do skupiny, kde už jste, a zbytek vyřeší odkaz.",
+      "groupOnlyNote": "Akce je jen pro členy skupiny. Odkaz ji otevře jen jim, po přihlášení.",
       "message": "{{title}} ({{when}}). Potvrď, jestli jdeš:",
       "messageMissing": "{{title}} ({{when}}), chybí {{count}}. Potvrď, jestli jdeš:"
     },
@@ -3270,6 +3271,8 @@
         "RATE_PARTICIPANTS_one": "Ohodnoťte {{count}} účastníka",
         "RATE_PARTICIPANTS_other": "Ohodnoťte {{count}} účastníků"
       },
+      "loadError": "Nepodařilo se načíst",
+      "loading": "Načítáme, co čeká na vyřízení…",
       "title": "K vyřízení"
     },
     "saved": {

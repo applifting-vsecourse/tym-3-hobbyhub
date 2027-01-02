@@ -22,6 +22,7 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
 import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as ProtectedPagesFriendsRouteImport } from './routes/_ProtectedPages/friends'
+import { Route as ProtectedPagesMyEventsRouteRouteImport } from './routes/_ProtectedPages/my-events/route'
 import { Route as ProtectedPagesNotificationsRouteImport } from './routes/_ProtectedPages/notifications'
 import { Route as ProtectedPagesOnboardingRouteImport } from './routes/_ProtectedPages/onboarding'
 import { Route as ProtectedPagesPartnersRouteImport } from './routes/_ProtectedPages/partners'
@@ -139,6 +140,12 @@ const ProtectedPagesFriendsRoute = ProtectedPagesFriendsRouteImport.update({
   path: '/friends',
   getParentRoute: () => ProtectedPagesRoute,
 } as any)
+const ProtectedPagesMyEventsRouteRoute =
+  ProtectedPagesMyEventsRouteRouteImport.update({
+    id: '/my-events',
+    path: '/my-events',
+    getParentRoute: () => ProtectedPagesRoute,
+  } as any)
 const ProtectedPagesNotificationsRoute =
   ProtectedPagesNotificationsRouteImport.update({
     id: '/notifications',
@@ -238,21 +245,21 @@ const ProtectedPagesGroupsNewRoute = ProtectedPagesGroupsNewRouteImport.update({
 } as any)
 const ProtectedPagesMyEventsIndexRoute =
   ProtectedPagesMyEventsIndexRouteImport.update({
-    id: '/my-events/',
-    path: '/my-events/',
-    getParentRoute: () => ProtectedPagesRoute,
+    id: '/',
+    path: '/',
+    getParentRoute: () => ProtectedPagesMyEventsRouteRoute,
   } as any)
 const ProtectedPagesMyEventsHistoryRoute =
   ProtectedPagesMyEventsHistoryRouteImport.update({
-    id: '/my-events/history',
-    path: '/my-events/history',
-    getParentRoute: () => ProtectedPagesRoute,
+    id: '/history',
+    path: '/history',
+    getParentRoute: () => ProtectedPagesMyEventsRouteRoute,
   } as any)
 const ProtectedPagesMyEventsSavedRoute =
   ProtectedPagesMyEventsSavedRouteImport.update({
-    id: '/my-events/saved',
-    path: '/my-events/saved',
-    getParentRoute: () => ProtectedPagesRoute,
+    id: '/saved',
+    path: '/saved',
+    getParentRoute: () => ProtectedPagesMyEventsRouteRoute,
   } as any)
 const ProtectedPagesProfileIndexRoute =
   ProtectedPagesProfileIndexRouteImport.update({
@@ -445,6 +452,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/verify-email': typeof VerifyEmailRoute
+  '/my-events': typeof ProtectedPagesMyEventsRouteRouteWithChildren
   '/friends': typeof ProtectedPagesFriendsRoute
   '/notifications': typeof ProtectedPagesNotificationsRoute
   '/onboarding': typeof ProtectedPagesOnboardingRoute
@@ -577,6 +585,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/verify-email': typeof VerifyEmailRoute
+  '/_ProtectedPages/my-events': typeof ProtectedPagesMyEventsRouteRouteWithChildren
   '/_ProtectedPages/friends': typeof ProtectedPagesFriendsRoute
   '/_ProtectedPages/notifications': typeof ProtectedPagesNotificationsRoute
   '/_ProtectedPages/onboarding': typeof ProtectedPagesOnboardingRoute
@@ -645,6 +654,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/unsubscribe'
     | '/verify-email'
+    | '/my-events'
     | '/friends'
     | '/notifications'
     | '/onboarding'
@@ -776,6 +786,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/unsubscribe'
     | '/verify-email'
+    | '/_ProtectedPages/my-events'
     | '/_ProtectedPages/friends'
     | '/_ProtectedPages/notifications'
     | '/_ProtectedPages/onboarding'
@@ -952,6 +963,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedPagesFriendsRouteImport
       parentRoute: typeof ProtectedPagesRoute
     }
+    '/_ProtectedPages/my-events': {
+      id: '/_ProtectedPages/my-events'
+      path: '/my-events'
+      fullPath: '/my-events'
+      preLoaderRoute: typeof ProtectedPagesMyEventsRouteRouteImport
+      parentRoute: typeof ProtectedPagesRoute
+    }
     '/_ProtectedPages/notifications': {
       id: '/_ProtectedPages/notifications'
       path: '/notifications'
@@ -1087,24 +1105,24 @@ declare module '@tanstack/react-router' {
     }
     '/_ProtectedPages/my-events/': {
       id: '/_ProtectedPages/my-events/'
-      path: '/my-events'
+      path: '/'
       fullPath: '/my-events/'
       preLoaderRoute: typeof ProtectedPagesMyEventsIndexRouteImport
-      parentRoute: typeof ProtectedPagesRoute
+      parentRoute: typeof ProtectedPagesMyEventsRouteRoute
     }
     '/_ProtectedPages/my-events/history': {
       id: '/_ProtectedPages/my-events/history'
-      path: '/my-events/history'
+      path: '/history'
       fullPath: '/my-events/history'
       preLoaderRoute: typeof ProtectedPagesMyEventsHistoryRouteImport
-      parentRoute: typeof ProtectedPagesRoute
+      parentRoute: typeof ProtectedPagesMyEventsRouteRoute
     }
     '/_ProtectedPages/my-events/saved': {
       id: '/_ProtectedPages/my-events/saved'
-      path: '/my-events/saved'
+      path: '/saved'
       fullPath: '/my-events/saved'
       preLoaderRoute: typeof ProtectedPagesMyEventsSavedRouteImport
-      parentRoute: typeof ProtectedPagesRoute
+      parentRoute: typeof ProtectedPagesMyEventsRouteRoute
     }
     '/_ProtectedPages/profile/': {
       id: '/_ProtectedPages/profile/'
@@ -1319,6 +1337,24 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface ProtectedPagesMyEventsRouteRouteChildren {
+  ProtectedPagesMyEventsHistoryRoute: typeof ProtectedPagesMyEventsHistoryRoute
+  ProtectedPagesMyEventsSavedRoute: typeof ProtectedPagesMyEventsSavedRoute
+  ProtectedPagesMyEventsIndexRoute: typeof ProtectedPagesMyEventsIndexRoute
+}
+
+const ProtectedPagesMyEventsRouteRouteChildren: ProtectedPagesMyEventsRouteRouteChildren =
+  {
+    ProtectedPagesMyEventsHistoryRoute: ProtectedPagesMyEventsHistoryRoute,
+    ProtectedPagesMyEventsSavedRoute: ProtectedPagesMyEventsSavedRoute,
+    ProtectedPagesMyEventsIndexRoute: ProtectedPagesMyEventsIndexRoute,
+  }
+
+const ProtectedPagesMyEventsRouteRouteWithChildren =
+  ProtectedPagesMyEventsRouteRoute._addFileChildren(
+    ProtectedPagesMyEventsRouteRouteChildren,
+  )
+
 interface ProtectedPagesProfileSettingsRouteRouteChildren {
   ProtectedPagesProfileSettingsAccountRoute: typeof ProtectedPagesProfileSettingsAccountRoute
   ProtectedPagesProfileSettingsAppearanceRoute: typeof ProtectedPagesProfileSettingsAppearanceRoute
@@ -1359,6 +1395,7 @@ const ProtectedPagesProfileSettingsRouteRouteWithChildren =
   )
 
 interface ProtectedPagesRouteChildren {
+  ProtectedPagesMyEventsRouteRoute: typeof ProtectedPagesMyEventsRouteRouteWithChildren
   ProtectedPagesFriendsRoute: typeof ProtectedPagesFriendsRoute
   ProtectedPagesNotificationsRoute: typeof ProtectedPagesNotificationsRoute
   ProtectedPagesOnboardingRoute: typeof ProtectedPagesOnboardingRoute
@@ -1367,12 +1404,9 @@ interface ProtectedPagesRouteChildren {
   ProtectedPagesProfileSettingsRouteRoute: typeof ProtectedPagesProfileSettingsRouteRouteWithChildren
   ProtectedPagesEventsNewRoute: typeof ProtectedPagesEventsNewRoute
   ProtectedPagesGroupsNewRoute: typeof ProtectedPagesGroupsNewRoute
-  ProtectedPagesMyEventsHistoryRoute: typeof ProtectedPagesMyEventsHistoryRoute
-  ProtectedPagesMyEventsSavedRoute: typeof ProtectedPagesMyEventsSavedRoute
   ProtectedPagesProfileUserIdRoute: typeof ProtectedPagesProfileUserIdRoute
   ProtectedPagesProfileEditRoute: typeof ProtectedPagesProfileEditRoute
   ProtectedPagesProfileRatingsRoute: typeof ProtectedPagesProfileRatingsRoute
-  ProtectedPagesMyEventsIndexRoute: typeof ProtectedPagesMyEventsIndexRoute
   ProtectedPagesProfileIndexRoute: typeof ProtectedPagesProfileIndexRoute
   ProtectedPagesEventsEventIdEditRoute: typeof ProtectedPagesEventsEventIdEditRoute
   ProtectedPagesEventsEventIdParticipantsRoute: typeof ProtectedPagesEventsEventIdParticipantsRoute
@@ -1382,6 +1416,8 @@ interface ProtectedPagesRouteChildren {
 }
 
 const ProtectedPagesRouteChildren: ProtectedPagesRouteChildren = {
+  ProtectedPagesMyEventsRouteRoute:
+    ProtectedPagesMyEventsRouteRouteWithChildren,
   ProtectedPagesFriendsRoute: ProtectedPagesFriendsRoute,
   ProtectedPagesNotificationsRoute: ProtectedPagesNotificationsRoute,
   ProtectedPagesOnboardingRoute: ProtectedPagesOnboardingRoute,
@@ -1391,12 +1427,9 @@ const ProtectedPagesRouteChildren: ProtectedPagesRouteChildren = {
     ProtectedPagesProfileSettingsRouteRouteWithChildren,
   ProtectedPagesEventsNewRoute: ProtectedPagesEventsNewRoute,
   ProtectedPagesGroupsNewRoute: ProtectedPagesGroupsNewRoute,
-  ProtectedPagesMyEventsHistoryRoute: ProtectedPagesMyEventsHistoryRoute,
-  ProtectedPagesMyEventsSavedRoute: ProtectedPagesMyEventsSavedRoute,
   ProtectedPagesProfileUserIdRoute: ProtectedPagesProfileUserIdRoute,
   ProtectedPagesProfileEditRoute: ProtectedPagesProfileEditRoute,
   ProtectedPagesProfileRatingsRoute: ProtectedPagesProfileRatingsRoute,
-  ProtectedPagesMyEventsIndexRoute: ProtectedPagesMyEventsIndexRoute,
   ProtectedPagesProfileIndexRoute: ProtectedPagesProfileIndexRoute,
   ProtectedPagesEventsEventIdEditRoute: ProtectedPagesEventsEventIdEditRoute,
   ProtectedPagesEventsEventIdParticipantsRoute:

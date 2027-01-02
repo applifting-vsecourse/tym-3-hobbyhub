@@ -36,12 +36,13 @@ export function NextEventSection() {
           </NextEventCard>
         </div>
       </Example>
-      <Example label="Pořádám a chybí lidé">
+      <Example label="Pořádám a chybí lidé; akce je propagovaná (korunka za názvem)">
         <div className="w-full">
           <NextEventCard
             countdown="Začíná zítra"
             when="Zítra 14:00"
             title="Nedělní deskovky"
+            isPromoted
             place="Kavárna Pod Lípou, Praha 2 · do 18:00"
             summary="Obsazeno 3 z 8, do minima chybí 2"
             badge={<StatusBadge status="hosting" />}

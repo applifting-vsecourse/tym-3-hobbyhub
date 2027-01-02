@@ -1,3 +1,4 @@
+import { useRef, useState } from "react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
@@ -58,14 +59,14 @@ const server = (isPremium: boolean | "down") => {
   return asked
 }
 
-const renderSheet = async ({ canBoost = true, isPromoted = false } = {}) => {
+const renderSheet = async ({ canBoost = true, isPromoted = false, isGroupOnly = false } = {}) => {
   const onOpenChange = vi.fn()
   await renderWithRouter(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
     >
       <InviteSheet
-        target={{ event: anEvent({ takenCount: 6, isPromoted }), canBoost }}
+        target={{ event: anEvent({ takenCount: 6, isPromoted }), canBoost, isGroupOnly }}
         userId="u1"
         now={NOW}
         isOpen
@@ -74,6 +75,30 @@ const renderSheet = async ({ canBoost = true, isPromoted = false } = {}) => {
     </QueryClientProvider>,
   )
   return { onOpenChange, sheet: await screen.findByRole("dialog", { name: "Pozvat lidi" }) }
+}
+
+/** The page's own button opens it, as on the overview. */
+function Page() {
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const [isOpen, setIsOpen] = useState(false)
+  return (
+    <>
+      <button
+        ref={buttonRef}
+        onClick={() => setIsOpen(true)}
+      >
+        Pozvat
+      </button>
+      <InviteSheet
+        target={{ event: anEvent({ takenCount: 6 }), canBoost: true, isGroupOnly: false }}
+        userId="u1"
+        now={NOW}
+        isOpen={isOpen}
+        onOpenChange={setIsOpen}
+        returnFocusRef={buttonRef}
+      />
+    </>
+  )
 }
 
 afterEach(() => vi.unstubAllGlobals())
@@ -141,6 +166,42 @@ describe("InviteSheet", () => {
     expect(within(sheet).getByRole("button", { name: "Zkusit znovu" })).toBeInTheDocument()
     expect(within(sheet).getByRole("button", { name: "Zkopírovat zprávu" })).toBeInTheDocument()
   })
+
+  it("says that the link of a group's own event is for its members", async () => {
+    server(true)
+    const { sheet } = await renderSheet({ canBoost: false, isGroupOnly: true })
+
+    expect(within(sheet).getByText(/jen pro členy skupiny/)).toBeInTheDocument()
+    expect(within(sheet).queryByText(/veřejnou stránku/)).not.toBeInTheDocument()
+  })
+
+  it.each(["Pozvat lidi", "Zviditelnit akci"])(
+    "gives the focus back to the button of the page from %s",
+    async (step) => {
+      server(false)
+      await renderWithRouter(
+        <QueryClientProvider
+          client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+        >
+          <Page />
+        </QueryClientProvider>,
+      )
+      const button = screen.getByRole("button", { name: "Pozvat" })
+      await userEvent.click(button)
+      const sheet = await screen.findByRole("dialog", { name: "Pozvat lidi" })
+      if (step !== "Pozvat lidi") {
+        await userEvent.click(
+          await within(sheet).findByRole("button", { name: "Odemknout s Premium" }),
+        )
+        await screen.findByRole("dialog", { name: new RegExp(step) })
+      }
+
+      await userEvent.keyboard("{Escape}")
+
+      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
+      await waitFor(() => expect(button).toHaveFocus())
+    },
+  )
 
   it("closes from the message", async () => {
     server(false)

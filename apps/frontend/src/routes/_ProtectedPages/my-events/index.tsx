@@ -1,5 +1,5 @@
-import { useState } from "react"
-import { useInfiniteQuery, useQuery, useSuspenseQuery } from "@tanstack/react-query"
+import { useRef, useState } from "react"
+import { useSuspenseQuery } from "@tanstack/react-query"
 import { createFileRoute, Link, redirect } from "@tanstack/react-router"
 import { History } from "lucide-react"
 import { useTranslation } from "react-i18next"
@@ -13,22 +13,18 @@ import { useNow } from "@/hooks/useNow"
 
 import { activityName } from "@/features/activity/activityName"
 import { authSessionQueryOptions } from "@/features/auth/api/authSessionQueryOptions"
-import {
-  myRemindersQueryOptions,
-  myUpcomingEventsQueryOptions,
-} from "@/features/event/api/myEventsQueryOptions"
 import { NextEvent } from "@/features/event/components/my-events/NextEvent"
 import { NoNextEvent } from "@/features/event/components/my-events/NoNextEvent"
 import { PagedListBody } from "@/features/event/components/my-events/PagedListBody"
 import { Reminders } from "@/features/event/components/my-events/Reminders"
 import { UpcomingEvents } from "@/features/event/components/my-events/UpcomingEvents"
-import { splitNextEvent } from "@/features/event/lib/myEvents"
-import { toPagedList } from "@/features/event/lib/pagedList"
 import { usePremiumReturn } from "@/features/premium/hooks/usePremiumReturn"
 
 import { ApplicationSheet, type ApplicationSheetState } from "./-index/ApplicationSheet"
 import { InviteSheet, type InviteTarget } from "./-index/InviteSheet"
 import { SavedPreview } from "./-index/SavedPreview"
+import { useReminders } from "./-index/useReminders"
+import { useUpcomingEvents } from "./-index/useUpcomingEvents"
 import { FreeLimitNote } from "./-shared/FreeLimitNote"
 
 export const Route = createFileRoute("/_ProtectedPages/my-events/")({
@@ -53,18 +49,21 @@ function MyEventsPage() {
   // Renewed every minute, so a page left open stops offering what its time has passed.
   const now = useNow()
   const isWide = useMediaQuery(WIDE_QUERY)
-  const upcoming = toPagedList(useInfiniteQuery(myUpcomingEventsQueryOptions(userId)))
-  // A failure hides the reminders, not the page: each of them is also on its event.
-  const reminders = useQuery(myRemindersQueryOptions(userId)).data ?? []
+  const { list: upcoming, ahead, next, others } = useUpcomingEvents(userId, now)
+  const reminders = useReminders(userId)
   // The event stays chosen after its sheet closes, so it animates out with its content.
   const [sheet, setSheet] = useState<ApplicationSheetState>({ eventId: null, step: null })
   const [invited, setInvited] = useState<(InviteTarget & { isOpen: boolean }) | null>(null)
-  const invite = ({ event, canBoost }: InviteTarget) =>
-    setInvited({ event, canBoost, isOpen: true })
+  const invite = ({ event, canBoost, isGroupOnly }: InviteTarget) =>
+    setInvited({ event, canBoost, isGroupOnly, isOpen: true })
+  // "Pozvat lidi" of the next event, or "Pozvat" of a reminder.
+  const inviteButtonRef = useRef<HTMLElement | null>(null)
+  const inviteFromButton = (target: InviteTarget) => {
+    inviteButtonRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null
+    invite(target)
+  }
 
-  // A page kept for a while may hold an event that has ended since.
-  const ahead = upcoming.items.filter(({ event }) => event.endAt > now)
-  const { next, others } = splitNextEvent(ahead)
   // Back from paying for premium to get an event noticed: on to the choice.
   const paid = usePremiumReturn("boost", t("eventBoost.offer.returned"))
   const [hasResumed, setHasResumed] = useState(false)
@@ -75,10 +74,10 @@ function MyEventsPage() {
   }
   const reminderList = (
     <Reminders
-      reminders={reminders}
+      {...reminders}
       now={now}
       isFolded={!isWide}
-      onInvite={invite}
+      onInvite={inviteFromButton}
     />
   )
 
@@ -111,9 +110,9 @@ function MyEventsPage() {
                     upcoming={next}
                     now={now}
                     onCancel={(event) => setSheet({ eventId: event.id, step: "cancel" })}
-                    onInvite={invite}
+                    onInvite={inviteFromButton}
                   />
-                ) : (
+                ) : upcoming.hasMore ? null : (
                   <NoNextEvent />
                 )
               }
@@ -139,6 +138,7 @@ function MyEventsPage() {
             <SavedPreview
               userId={userId}
               now={now}
+              isPageLoading={upcoming.isLoading}
             />
           </div>
         </div>
@@ -157,6 +157,7 @@ function MyEventsPage() {
           now={now}
           isOpen={invited.isOpen}
           onOpenChange={(isOpen) => setInvited({ ...invited, isOpen })}
+          returnFocusRef={inviteButtonRef}
         />
       ) : null}
     </>

@@ -30,7 +30,7 @@ type NextEventProps = {
  */
 export function NextEvent({ upcoming, now, onCancel, onInvite }: NextEventProps) {
   const { t, i18n } = useTranslation()
-  const { event, status, isHidden } = upcoming
+  const { event, status, isHidden, isPrivate } = upcoming
   const isHost = status === "HOST"
   const seats = eventSeatsOf(event, now)
   const isRunning = seats.phase === "running"
@@ -52,6 +52,8 @@ export function NextEvent({ upcoming, now, onCancel, onInvite }: NextEventProps)
           : eventWhen(t, event.startAt, now, i18n.language)
       }
       title={event.title}
+      isPromoted={event.isPromoted || event.isTopped}
+      isPrivate={isPrivate}
       place={[eventPlace(t, event), isRunning ? null : t("myEvents.next.lastsUntil", { time: end })]
         .filter(Boolean)
         .join(" · ")}
