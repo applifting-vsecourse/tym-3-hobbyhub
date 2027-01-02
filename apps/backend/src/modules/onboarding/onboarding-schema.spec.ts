@@ -58,6 +58,28 @@ describeDb('onboarding schema constraints', () => {
     ).rejects.toThrow();
   });
 
+  it('takes a part of a town with its position, without a street', async () => {
+    await inRolledBackTransaction((tx) =>
+      createUser(tx, {
+        homeCity: 'Praha',
+        homeDistrict: 'Praha 7',
+        homeCountry: 'Česko',
+        homeLatitude: 50.1,
+        homeLongitude: 14.43,
+      }),
+    );
+  });
+
+  it.each([
+    ['street', { homeStreet: 'Sokolovská 12' }],
+    ['part of a town', { homeDistrict: 'Praha 7' }],
+    ['postal code', { homePostalCode: '186 00' }],
+  ])('refuses a %s without its town', async (_name, extra) => {
+    await expect(
+      inRolledBackTransaction((tx) => createUser(tx, extra)),
+    ).rejects.toThrow('user_home_location_all_or_nothing');
+  });
+
   it('accepts the edges of the allowed ranges', async () => {
     await inRolledBackTransaction(async (tx) => {
       await createUser(tx, {

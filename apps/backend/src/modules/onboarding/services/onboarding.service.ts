@@ -9,6 +9,7 @@ import {
   ONBOARDING_STEP_COUNT,
   OnboardingStep,
   stepNumber,
+  WIZARD_ACTIVITIES_MIN,
 } from '@/modules/onboarding/domain/onboarding';
 import { OnboardingRepository } from '@/modules/onboarding/repositories/onboarding.repository';
 import { imageViolations } from '@/modules/profile/domain/profile';
@@ -62,8 +63,9 @@ export class OnboardingService {
 
   private async assertValidActivities(
     items: readonly InterestInput[],
+    min?: number,
   ): Promise<void> {
-    const violations = interestViolations(items);
+    const violations = interestViolations(items, min);
     if (violations.length > 0) {
       throw apiError(HttpStatus.BAD_REQUEST, violations);
     }
@@ -87,7 +89,7 @@ export class OnboardingService {
     user: Identity,
     items: readonly InterestInput[],
   ): Promise<Onboarding> {
-    await this.assertValidActivities(items);
+    await this.assertValidActivities(items, WIZARD_ACTIVITIES_MIN);
     await this.assertReachable(user, 'ACTIVITIES');
     await this.onboardingRepository.saveInterests(
       user.id,
