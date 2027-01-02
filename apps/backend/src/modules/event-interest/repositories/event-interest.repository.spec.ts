@@ -382,6 +382,48 @@ describeDb('EventInterestRepository', () => {
     });
   });
 
+  // Neither the row nor its place on the list may tell them before the others.
+  it('keeps a freed seat to itself while others have a head start', async () => {
+    const [organizer, me, activity] = await Promise.all([
+      aUser(),
+      aUser(),
+      anActivity(),
+    ]);
+    const dueAt = new Date(now.getTime() + 60_000);
+    const full = await anEvent(organizer, activity, {
+      day: 15,
+      externalOccupiedSpots: 4,
+    });
+    const freed = await anEvent(organizer, activity, { day: 27 });
+    for (const eventId of [full, freed]) await watch(me, eventId);
+    const listed = async (at: Date): Promise<[string, boolean][]> => {
+      const { items } = await repository.getPage(me, at, page);
+      return items.map((row) => [row.eventId, row.hasFreedSpot]);
+    };
+    const tellFirst = (skippedUserIds: string[]): Promise<unknown> =>
+      prisma.freeSpotNotice.upsert({
+        where: { eventId: freed },
+        create: { eventId: freed, dueAt, skippedUserIds },
+        update: { skippedUserIds },
+      });
+
+    await tellFirst([]);
+    await expect(listed(now)).resolves.toEqual([
+      [full, false],
+      [freed, false],
+    ]);
+    await expect(listed(dueAt)).resolves.toEqual([
+      [freed, true],
+      [full, false],
+    ]);
+
+    await tellFirst([me]);
+    await expect(listed(now)).resolves.toEqual([
+      [freed, true],
+      [full, false],
+    ]);
+  });
+
   // ADR-0064: the list is what the person still decides about.
   it('leaves out what is over, called off, or has an answer, and keeps the rows', async () => {
     const [organizer, me, activity] = await Promise.all([

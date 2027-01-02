@@ -586,26 +586,6 @@ export class EventsService {
       : null;
   }
 
-  // Which of these events' watchers have been told about a free seat by now,
-  // as far as this person goes: while the head start of others runs, the seat
-  // is no news to them yet.
-  async withoutRunningHeadStart(
-    eventIds: readonly string[],
-    userId: string,
-    now: Date = new Date(),
-  ): Promise<string[]> {
-    const waiting = await this.freeSpotNotices.getWaitingOf(eventIds);
-    const held = new Set(
-      waiting
-        .filter(
-          ({ dueAt, skippedUserIds }) =>
-            dueAt.getTime() > now.getTime() && !skippedUserIds.includes(userId),
-        )
-        .map(({ eventId }) => eventId),
-    );
-    return eventIds.filter((eventId) => !held.has(eventId));
-  }
-
   private logSpotNoticeFailure(eventId: string, error: unknown): void {
     this.logger.error(
       `Could not tell the watchers of event ${eventId} about a free seat`,

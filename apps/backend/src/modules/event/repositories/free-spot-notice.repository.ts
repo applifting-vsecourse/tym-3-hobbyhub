@@ -29,15 +29,6 @@ export class FreeSpotNoticeRepository {
     return this.prisma.freeSpotNotice.findUnique({ where: { eventId } });
   }
 
-  async getWaitingOf(
-    eventIds: readonly string[],
-  ): Promise<(WaitingFreeSpotNotice & { dueAt: Date })[]> {
-    if (eventIds.length === 0) return [];
-    return this.prisma.freeSpotNotice.findMany({
-      where: { eventId: { in: [...eventIds] } },
-    });
-  }
-
   // Takes the oldest notice that is due, or null. Deleting the row is the claim:
   // a second pass or a second instance skips it. One at a time, so a restart in
   // the middle leaves the others for the next pass.

@@ -45,11 +45,38 @@ describe('UpcomingEventsResponseDto', () => {
           event: EventListItemResponseDto.fromDomain(event),
           isHidden: isTold,
           isPrivate: isTold,
+          isGroupOnly: false,
           pendingRequestCount: 0,
           needsPeople: false,
           canBoost: false,
         },
       ]);
+    },
+  );
+
+  it.each([
+    ['HOST' as const, true],
+    ['APPROVED' as const, false],
+  ])(
+    'tells %s whether the event is only for its group: %s',
+    (status, isTold) => {
+      const { items } = UpcomingEventsResponseDto.fromDomain({
+        ...page,
+        items: [
+          {
+            status,
+            event: { ...event, visibility: 'GROUP_ONLY' },
+            pendingRequestCount: 0,
+            needsPeople: false,
+            canBoost: false,
+          },
+        ],
+      });
+
+      expect(items[0]).toMatchObject({
+        isPrivate: false,
+        isGroupOnly: isTold,
+      });
     },
   );
 });

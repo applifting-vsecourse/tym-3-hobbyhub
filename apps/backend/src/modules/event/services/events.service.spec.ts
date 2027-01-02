@@ -1390,24 +1390,6 @@ describe('EventsService', () => {
         );
       });
 
-      // While others have a head start, the seat is no news to the rest.
-      it('holds a freed seat back from who did not hear first, until the end', async () => {
-        const { freeSpotNotices, service } = withPremium();
-        const skippedUserIds = ['gold'];
-        freeSpotNotices.getWaitingOf.mockResolvedValue([
-          { eventId: 'running', skippedUserIds, dueAt: new Date(NOW + 60_000) },
-          { eventId: 'ended', skippedUserIds, dueAt: now },
-        ]);
-        const ids = ['running', 'ended', 'none'];
-
-        await expect(
-          service.withoutRunningHeadStart(ids, 'plain', now),
-        ).resolves.toEqual(['ended', 'none']);
-        await expect(
-          service.withoutRunningHeadStart(ids, 'gold', now),
-        ).resolves.toEqual(ids);
-      });
-
       describe('getHeadStartUntil', () => {
         const dueAt = new Date(NOW + 60 * 1000);
         const waiting = { eventId: 'e1', skippedUserIds: ['gold'], dueAt };

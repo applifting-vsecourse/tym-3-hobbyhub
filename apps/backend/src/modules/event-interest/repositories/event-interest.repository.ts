@@ -12,6 +12,7 @@ import { Page } from '@/modules/event/domain/event';
 import {
   allOf,
   hasFreeSeat,
+  headStartOfOthers,
   notOrganizedBy,
   ownRequest,
   signedUp,
@@ -157,7 +158,8 @@ export class EventInterestRepository {
   // A page of the saved events the person still decides about: on, and one they
   // neither signed up for nor were turned down on. Signing off brings the event
   // back, for the row stays (ADR-0064). Watched ones come first, and before them
-  // those with a free seat; then the soonest. An event the person may no longer
+  // those with a free seat, which is not told, by the order either, while
+  // others have a head start; then the soonest. An event the person may no longer
   // see (hidden by an administrator, a group they left, an organizer blocked
   // from them) is left out of the page and of the total alike, and comes back
   // once it is visible again.
@@ -179,10 +181,12 @@ export class EventInterestRepository {
         : []),
     ]);
     const isWatched = Prisma.sql`(i."watchesFreeSpot" AND e."startAt" > ${now})`;
+    const hasFreedSpot = Prisma.sql`(${isWatched} AND ${hasFreeSeat()}
+      AND NOT ${headStartOfOthers(userId, now)})`;
     const [items, totalRows] = await Promise.all([
       this.prisma.$queryRaw<EventInterestPage['items']>`
         SELECT e."id" AS "eventId", i."watchesFreeSpot",
-          (${isWatched} AND ${hasFreeSeat()}) AS "hasFreedSpot"
+          ${hasFreedSpot} AS "hasFreedSpot"
         FROM "event" e
         JOIN "event_interest" i ON i."eventId" = e."id"
         WHERE ${where}

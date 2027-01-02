@@ -180,6 +180,14 @@ export const hasFreeSeat = (): Prisma.Sql =>
     WHERE p."eventId" = e."id" AND p."status" IN (${Prisma.join(LIST_TAKEN_STATUSES)})
   ) > 0`;
 
+// Others heard about a free seat on the event first and their head start still
+// runs, so the seat is no news to this person yet (ADR-0053).
+export const headStartOfOthers = (userId: string, now: Date): Prisma.Sql =>
+  Prisma.sql`EXISTS (
+    SELECT 1 FROM "free_spot_notice" n
+    WHERE n."eventId" = e."id" AND n."dueAt" > ${now}
+      AND NOT (${userId} = ANY(n."skippedUserIds")))`;
+
 // The number ranges and the free-seat switch of the public list. An event
 // without a contribution costs 0.
 export const eventListRangeConditions = ({

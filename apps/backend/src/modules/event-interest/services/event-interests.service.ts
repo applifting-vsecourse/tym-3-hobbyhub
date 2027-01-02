@@ -229,23 +229,17 @@ export class EventInterestsService {
   }
 
   // A free seat is theirs to take when nothing but the lack of one kept them
-  // from asking, and news to them only once the head start of others is over.
+  // from asking.
   private async getTakeableEventIds(
     user: Identity,
     eventIds: readonly string[],
     now: Date,
   ): Promise<Set<string>> {
-    const [violations, told] = await Promise.all([
-      Promise.all(
-        eventIds.map((eventId) => this.getWatchViolations(user, eventId, now)),
-      ),
-      this.eventsService.withoutRunningHeadStart(eventIds, user.id, now),
-    ]);
+    const violations = await Promise.all(
+      eventIds.map((eventId) => this.getWatchViolations(user, eventId, now)),
+    );
     return new Set(
-      eventIds.filter(
-        (eventId, index) =>
-          told.includes(eventId) && isOnlyNotFull(violations[index]!),
-      ),
+      eventIds.filter((_eventId, index) => isOnlyNotFull(violations[index]!)),
     );
   }
 

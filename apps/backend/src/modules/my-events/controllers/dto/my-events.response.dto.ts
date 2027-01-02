@@ -49,6 +49,12 @@ export class UpcomingEventResponseDto {
   isPrivate!: boolean;
 
   @ApiProperty({
+    description:
+      'Only for members of its group: a link to its page opens it to nobody else. Only its host ever gets true',
+  })
+  isGroupOnly!: boolean;
+
+  @ApiProperty({
     description: 'Requests waiting for the host to decide; 0 to anyone else',
   })
   pendingRequestCount!: number;
@@ -72,6 +78,7 @@ export class UpcomingEventResponseDto {
       status,
       event: EventListItemResponseDto.fromDomain(event),
       ...hostMarksOf(event, status === 'HOST'),
+      isGroupOnly: isGroupOnlyOf(event, status === 'HOST'),
       pendingRequestCount,
       needsPeople,
       canBoost,
@@ -176,6 +183,12 @@ export class ReminderResponseDto {
 
   @ApiProperty({
     description:
+      'Only for members of its group: a link to its page opens it to nobody else. Only its host ever gets true',
+  })
+  isGroupOnly!: boolean;
+
+  @ApiProperty({
+    description:
       'The user may have the event promoted and topped, premium aside: they are its main organizer and the public list shows it',
   })
   canBoost!: boolean;
@@ -192,6 +205,7 @@ export class ReminderResponseDto {
       count,
       event: EventListItemResponseDto.fromDomain(event),
       isPrivate: hostMarksOf(event, isHost).isPrivate,
+      isGroupOnly: isGroupOnlyOf(event, isHost),
       canBoost,
     };
   }
@@ -247,6 +261,11 @@ export class SavedEventsResponseDto extends MyEventsPageResponseDto {
     };
   }
 }
+
+const isGroupOnlyOf = (
+  event: MyUpcomingEvent['event'],
+  isHost: boolean,
+): boolean => isHost && event.visibility === 'GROUP_ONLY';
 
 // What an administrator hid, or the organizer made private, is the host's to
 // know: a guest gets neither.
