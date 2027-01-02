@@ -432,7 +432,7 @@ export class EventRepository {
   // Who watches the event for a free seat and could still ask for it:
   // no seat, and no request waiting or rejected (ADR-0013: a rejection is
   // final). Asking switches the watching off already; this is the safety net.
-  // The rows are the "Zajímá mě" list's (ADR-0030); reading their ids here
+  // The rows are the "Uložené" list's (ADR-0030); reading their ids here
   // spares the event module a dependency on that module, which depends on this
   // one. Who of them may still see the event is the service's to decide.
   async getFreeSpotWatcherIds(eventId: string): Promise<string[]> {
@@ -501,7 +501,7 @@ export class EventRepository {
         },
       });
       const promotedIds = promoted.map((row) => row.userId);
-      // The "Zajímá mě" rows (ADR-0030): someone with a seat watches for
+      // The "Uložené" rows (ADR-0030): someone with a seat watches for
       // none, as taking a seat in the request module clears it too.
       await tx.eventInterest.updateMany({
         where: { eventId, userId: { in: promotedIds }, watchesFreeSpot: true },

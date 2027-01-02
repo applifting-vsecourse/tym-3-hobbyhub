@@ -1,14 +1,13 @@
 import { EventInterestsService } from '@/modules/event-interest/services/event-interests.service';
-import {
-  EventFilter,
-  EventListItem,
-  OrganizedEventFilter,
-} from '@/modules/event/domain/event';
+import { EventListItem } from '@/modules/event/domain/event';
 import { EventsService } from '@/modules/event/services/events.service';
+import { MyHistoryFilter } from '@/modules/my-events/domain/my-events';
+import { MyEventsRepository } from '@/modules/my-events/repositories/my-events.repository';
 import { EventApplicationFacts } from '@/modules/participation-request/domain/participation-request';
 import { ParticipationRequestsService } from '@/modules/participation-request/services/participation-requests.service';
 import { RatingsService } from '@/modules/rating/services/ratings.service';
 import { Identity } from '@/shared/auth/domain/identity';
+import { UserBlockVisibility } from '@/shared/user-block/user-block-visibility';
 import { BadRequestException } from '@nestjs/common';
 import { mock, MockProxy } from 'jest-mock-extended';
 import { MyEventsService } from './my-events.service';
@@ -16,10 +15,22 @@ import { MyEventsService } from './my-events.service';
 const user = { id: 'u1' } as Identity;
 const now = new Date('2030-01-01T12:00:00Z');
 const page = { limit: 20, offset: 0 };
-const filter: EventFilter = { activityIds: [] };
+const filter: MyHistoryFilter = { activityIds: [] };
 
-const anItem = (id: string): EventListItem =>
-  ({ id, startAt: new Date('2030-01-02T10:00:00Z') }) as EventListItem;
+const aCard = (
+  id: string,
+  override: Partial<EventListItem> = {},
+): EventListItem =>
+  ({
+    id,
+    startAt: new Date('2030-01-02T10:00:00Z'),
+    endAt: new Date('2030-01-02T12:00:00Z'),
+    isHidden: false,
+    takenCount: 4,
+    minParticipants: 2,
+    maxParticipants: 4,
+    ...override,
+  }) as EventListItem;
 
 const facts = (
   eventId: string,
@@ -32,373 +43,380 @@ const facts = (
   ...override,
 });
 
+const host = (
+  eventId: string,
+): { eventId: string; isHost: boolean; isCancelled: boolean } => ({
+  eventId,
+  isHost: true,
+  isCancelled: false,
+});
+const guest = (
+  eventId: string,
+): { eventId: string; isHost: boolean; isCancelled: boolean } => ({
+  ...host(eventId),
+  isHost: false,
+});
+
 describe('MyEventsService', () => {
+  let repository: MockProxy<MyEventsRepository>;
   let events: MockProxy<EventsService>;
   let requests: MockProxy<ParticipationRequestsService>;
   let ratings: MockProxy<RatingsService>;
   let interests: MockProxy<EventInterestsService>;
+  let blocks: MockProxy<UserBlockVisibility>;
   let service: MyEventsService;
 
   beforeEach(() => {
+    repository = mock<MyEventsRepository>();
     events = mock<EventsService>();
     requests = mock<ParticipationRequestsService>();
+    requests.getMyApplicationFactsOf.mockResolvedValue([]);
+    requests.countPendingRequests.mockResolvedValue(new Map());
     ratings = mock<RatingsService>();
     ratings.getEventsToRateOrganizer.mockResolvedValue([]);
     ratings.getParticipantsToRate.mockResolvedValue(new Map());
     interests = mock<EventInterestsService>();
-    service = new MyEventsService(events, requests, ratings, interests);
+    interests.getWatchableEventIds.mockResolvedValue(new Set());
+    blocks = mock<UserBlockVisibility>();
+    blocks.hiddenFor.mockResolvedValue(['blocked']);
+    service = new MyEventsService(
+      repository,
+      events,
+      requests,
+      ratings,
+      interests,
+      blocks,
+    );
   });
 
-  describe('getApplications', () => {
-    it('pairs each event with its status and keeps the order of the page', async () => {
-      requests.getMyApplicationFacts.mockResolvedValue({
-        items: [
-          facts('soon', { seat: 'APPROVED', requests: ['APPROVED'] }),
-          facts('cancelled', { eventStatus: 'CANCELLED' }),
-          facts('late'),
-        ],
+  describe('getUpcoming', () => {
+    it('says where the person stands on each event, in the order of the page', async () => {
+      repository.getPage.mockResolvedValue({
+        items: [guest('going'), host('mine'), guest('waiting'), guest('next')],
         total: 45,
       });
-      // The repository returns the cards in no particular order.
-      events.getListItemsByIds.mockResolvedValue([
-        anItem('late'),
-        anItem('soon'),
-        anItem('cancelled'),
+      // The cards come in no particular order.
+      events.getListItemsByIds.mockResolvedValue(
+        ['next', 'waiting', 'mine', 'going'].map((id) => aCard(id)),
+      );
+      requests.getMyApplicationFactsOf.mockResolvedValue([
+        facts('going', { seat: 'APPROVED', requests: ['APPROVED'] }),
+        // A seat on an own event changes nothing: they run it.
+        facts('mine', { seat: 'APPROVED', requests: [] }),
+        facts('waiting'),
+        facts('next', { seat: 'WAITLISTED', requests: ['APPROVED'] }),
       ]);
 
-      const result = await service.getApplications(user, page, filter, now);
+      const result = await service.getUpcoming(user, page, now);
 
-      expect(result.total).toBe(45);
-      expect(result.nextOffset).toBe(3);
       expect(
         result.items.map(({ event, status }) => [event.id, status]),
       ).toEqual([
-        ['soon', 'APPROVED'],
-        ['cancelled', 'EVENT_CANCELLED'],
-        ['late', 'PENDING'],
+        ['going', 'APPROVED'],
+        ['mine', 'HOST'],
+        ['waiting', 'PENDING'],
+        ['next', 'SUBSTITUTE'],
       ]);
-      expect(requests.getMyApplicationFacts).toHaveBeenCalledWith(
-        user,
-        page,
-        filter,
+      expect(result).toMatchObject({ total: 45, nextOffset: 4 });
+      expect(repository.getPage).toHaveBeenCalledWith(
+        'u1',
+        'ahead',
         now,
+        page,
+        {
+          hiddenOrganizerIds: ['blocked'],
+        },
       );
     });
 
-    // Their own outcome stays, so only this tells them the event is not on.
-    it('says an event was called off also to those who had left or been turned down', async () => {
-      const cancelled = { eventStatus: 'CANCELLED' } as const;
-      requests.getMyApplicationFacts.mockResolvedValue({
-        items: [
-          facts('left', { ...cancelled, seat: 'CANCELLED', requests: [] }),
-          facts('refused', { ...cancelled, requests: ['REJECTED'] }),
-          facts('stayed', { ...cancelled, seat: 'APPROVED' }),
-          facts('on', { seat: 'CANCELLED', requests: [] }),
-        ],
+    it('tells the host, and nobody else, what the event needs', async () => {
+      const short = { takenCount: 1 };
+      repository.getPage.mockResolvedValue({
+        items: [host('mine'), guest('theirs'), host('started'), host('hidden')],
         total: 4,
       });
-      events.getListItemsByIds.mockResolvedValue(
-        ['left', 'refused', 'stayed', 'on'].map(anItem),
-      );
-
-      const result = await service.getApplications(user, page, filter, now);
-
-      expect(
-        result.items.map(({ event, status, isEventCancelled }) => [
-          event.id,
-          status,
-          isEventCancelled,
-        ]),
-      ).toEqual([
-        ['left', 'WITHDRAWN', true],
-        ['refused', 'REJECTED', true],
-        ['stayed', 'EVENT_CANCELLED', true],
-        ['on', 'WITHDRAWN', false],
-      ]);
-    });
-
-    // The rating rules say which events; the overview only marks them.
-    it('marks the events whose organizer the person may still rate', async () => {
-      requests.getMyApplicationFacts.mockResolvedValue({
-        items: [
-          facts('played', { seat: 'APPROVED', requests: ['APPROVED'] }),
-          facts('rated', { seat: 'APPROVED', requests: ['APPROVED'] }),
-        ],
-        total: 2,
-      });
       events.getListItemsByIds.mockResolvedValue([
-        anItem('played'),
-        anItem('rated'),
+        aCard('mine', short),
+        aCard('theirs', short),
+        aCard('started', { ...short, startAt: now }),
+        aCard('hidden', { ...short, isHidden: true }),
       ]);
-      ratings.getEventsToRateOrganizer.mockResolvedValue(['played']);
+      requests.getMyApplicationFactsOf.mockResolvedValue([
+        facts('theirs', { seat: 'APPROVED' }),
+      ]);
+      requests.countPendingRequests.mockResolvedValue(new Map([['mine', 3]]));
 
-      const result = await service.getApplications(user, page, filter, now);
+      const { items } = await service.getUpcoming(user, page, now);
 
       expect(
-        result.items.map(({ event, canRateOrganizer }) => [
+        items.map(({ event, pendingRequestCount, needsPeople }) => [
           event.id,
-          canRateOrganizer,
+          pendingRequestCount,
+          needsPeople,
         ]),
       ).toEqual([
-        ['played', true],
-        ['rated', false],
+        ['mine', 3, true],
+        ['theirs', 0, false],
+        ['started', 0, false],
+        ['hidden', 0, false],
       ]);
-      expect(ratings.getEventsToRateOrganizer).toHaveBeenCalledWith(
-        user,
-        ['played', 'rated'],
-        now,
-      );
+      // Nothing can be decided on the others any more.
+      expect(requests.countPendingRequests).toHaveBeenCalledWith(user, [
+        'mine',
+      ]);
     });
 
     it('counts the next offset from the rows passed, not the rows shown', async () => {
-      requests.getMyApplicationFacts.mockResolvedValue({
-        items: [facts('gone'), facts('last')],
-        total: 22,
+      repository.getPage.mockResolvedValue({
+        items: [guest('gone'), guest('left'), host('last')],
+        total: 23,
       });
-      events.getListItemsByIds.mockResolvedValue([anItem('last')]);
+      events.getListItemsByIds.mockResolvedValue([
+        aCard('left'),
+        aCard('last'),
+      ]);
+      requests.getMyApplicationFactsOf.mockResolvedValue([
+        facts('left', { seat: 'CANCELLED', requests: ['APPROVED'] }),
+      ]);
 
-      const result = await service.getApplications(
+      const result = await service.getUpcoming(
         user,
-        { limit: 2, offset: 20 },
-        filter,
+        { limit: 3, offset: 20 },
         now,
       );
 
-      expect(result.items).toHaveLength(1);
+      expect(result.items.map(({ event }) => event.id)).toEqual(['last']);
       expect(result.nextOffset).toBeNull();
     });
-
-    it('leaves out events without an application worth showing', async () => {
-      requests.getMyApplicationFacts.mockResolvedValue({
-        items: [facts('none', { requests: [] })],
-        total: 1,
-      });
-      events.getListItemsByIds.mockResolvedValue([anItem('none')]);
-
-      const result = await service.getApplications(user, page, filter, now);
-
-      expect(result.items).toEqual([]);
-    });
   });
 
-  describe('getHosted', () => {
-    it('returns the page of events the user organizes', async () => {
-      events.getOrganizedEvents.mockResolvedValue({
-        items: [anItem('mine')],
-        total: 1,
-      });
-
-      await expect(service.getHosted(user, page, filter, now)).resolves.toEqual(
-        { items: [{ ...anItem('mine'), participantsToRate: 0 }], total: 1 },
-      );
-      expect(events.getOrganizedEvents).toHaveBeenCalledWith(
-        user,
-        page,
-        filter,
-        now,
-      );
-    });
-
-    // The rating rules, not this overview, decide whom they may rate.
-    it('says how many participants the organizer may still rate, page by page', async () => {
-      events.getOrganizedEvents.mockResolvedValue({
-        items: [anItem('over'), anItem('soon')],
-        total: 2,
-      });
-      ratings.getParticipantsToRate.mockResolvedValue(new Map([['over', 3]]));
-
-      const hosted = await service.getHosted(user, page, filter, now);
-
-      expect(
-        hosted.items.map(({ id, participantsToRate }) => [
-          id,
-          participantsToRate,
-        ]),
-      ).toEqual([
-        ['over', 3],
-        ['soon', 0],
-      ]);
-      expect(ratings.getParticipantsToRate).toHaveBeenCalledWith(
-        user,
-        ['over', 'soon'],
-        now,
-      );
-    });
-
-    it('passes the filter on as it came, the private ones only too', async () => {
-      const narrowed: OrganizedEventFilter = {
-        activityIds: ['a1'],
-        search: 'florbal',
-        location: 'Praha',
-        dateFrom: '2030-01-01',
-        dateTo: '2030-01-31',
-        onlyPrivate: true,
-      };
-      events.getOrganizedEvents.mockResolvedValue({ items: [], total: 0 });
-
-      await service.getHosted(user, page, narrowed, now);
-
-      expect(events.getOrganizedEvents).toHaveBeenCalledWith(
-        user,
-        page,
-        narrowed,
-        now,
-      );
-    });
-  });
-
-  describe('getInterested', () => {
-    const anEvent = (
-      id: string,
-      endAt: string,
-      { takenCount = 4, maxParticipants = 4 } = {},
-    ): EventListItem =>
-      ({
-        id,
-        startAt: new Date(new Date(endAt).getTime() - 2 * 3600 * 1000),
-        endAt: new Date(endAt),
-        takenCount,
-        maxParticipants,
-      }) as EventListItem;
-
-    beforeEach(() => {
-      interests.getWatchableEventIds.mockResolvedValue(new Set());
-      requests.getMyApplicationFactsOf.mockResolvedValue([]);
-    });
-
-    it('keeps the order of the page and tells where each event stands', async () => {
-      interests.getMyPage.mockResolvedValue({
+  describe('getHistory', () => {
+    // Their own outcome stays, so only this tells them the event was not on.
+    it('says how each event ended, also that it was called off', async () => {
+      const cancelled = { eventStatus: 'CANCELLED' } as const;
+      repository.getPage.mockResolvedValue({
         items: [
-          { eventId: 'soon', status: 'PUBLISHED', watchesFreeSpot: false },
-          { eventId: 'ended', status: 'PUBLISHED', watchesFreeSpot: false },
-          { eventId: 'cancelled', status: 'CANCELLED', watchesFreeSpot: false },
-          { eventId: 'finished', status: 'FINISHED', watchesFreeSpot: false },
-        ],
-        total: 30,
-      });
-      // The repository returns the cards in no particular order.
-      events.getListItemsByIds.mockResolvedValue([
-        anEvent('finished', '2029-12-01T10:00:00Z'),
-        anEvent('cancelled', '2030-01-05T10:00:00Z'),
-        anEvent('soon', '2030-01-02T10:00:00Z'),
-        // Over, though nobody has closed it yet.
-        anEvent('ended', '2030-01-01T11:00:00Z'),
-      ]);
-
-      const result = await service.getInterested(user, page, filter, now);
-
-      expect(result.items.map(({ id, state }) => [id, state])).toEqual([
-        ['soon', 'UPCOMING'],
-        ['ended', 'PAST'],
-        ['cancelled', 'CANCELLED'],
-        ['finished', 'PAST'],
-      ]);
-      expect(result.total).toBe(30);
-      expect(interests.getMyPage).toHaveBeenCalledWith(user, page, filter, now);
-    });
-
-    // Whether each is watched, and whether it may be: only a full
-    // event that has not started is even asked about.
-    it('tells which events are watched and which may be', async () => {
-      interests.getMyPage.mockResolvedValue({
-        items: [
-          { eventId: 'watched', status: 'PUBLISHED', watchesFreeSpot: true },
-          { eventId: 'full', status: 'PUBLISHED', watchesFreeSpot: false },
-          { eventId: 'started', status: 'PUBLISHED', watchesFreeSpot: false },
-          { eventId: 'open', status: 'PUBLISHED', watchesFreeSpot: false },
-        ],
-        total: 4,
-      });
-      events.getListItemsByIds.mockResolvedValue([
-        anEvent('watched', '2030-01-03T10:00:00Z'),
-        anEvent('full', '2030-01-04T10:00:00Z'),
-        anEvent('started', '2030-01-01T13:00:00Z'),
-        anEvent('open', '2030-01-05T10:00:00Z', { takenCount: 2 }),
-      ]);
-      interests.getWatchableEventIds.mockResolvedValue(new Set(['full']));
-
-      const result = await service.getInterested(user, page, filter, now);
-
-      expect(
-        result.items.map(({ id, watchesFreeSpot, canWatchFreeSpot }) => [
-          id,
-          watchesFreeSpot,
-          canWatchFreeSpot,
-        ]),
-      ).toEqual([
-        ['watched', true, false],
-        ['full', false, true],
-        ['started', false, false],
-        ['open', false, false],
-      ]);
-      expect(interests.getWatchableEventIds).toHaveBeenCalledWith(
-        user,
-        ['watched', 'full'],
-        now,
-      );
-    });
-
-    // The list keeps an event the person signed up for, so each row carries
-    // their own application, the same status as under "Přihlášky".
-    it('tells where the own application to each saved event stands', async () => {
-      interests.getMyPage.mockResolvedValue({
-        items: [
-          { eventId: 'going', status: 'PUBLISHED', watchesFreeSpot: false },
-          { eventId: 'waiting', status: 'PUBLISHED', watchesFreeSpot: false },
-          { eventId: 'refused', status: 'PUBLISHED', watchesFreeSpot: false },
-          { eventId: 'left', status: 'PUBLISHED', watchesFreeSpot: false },
-          { eventId: 'never', status: 'PUBLISHED', watchesFreeSpot: false },
+          guest('been'),
+          host('hosted'),
+          { ...guest('left'), isCancelled: true },
+          { ...guest('stayed'), isCancelled: true },
+          { ...host('mineOff'), isCancelled: true },
         ],
         total: 5,
       });
       events.getListItemsByIds.mockResolvedValue(
-        ['going', 'waiting', 'refused', 'left', 'never'].map((id) =>
-          anEvent(id, '2030-01-03T10:00:00Z'),
-        ),
+        ['been', 'hosted', 'left', 'stayed', 'mineOff'].map((id) => aCard(id)),
       );
       requests.getMyApplicationFactsOf.mockResolvedValue([
-        facts('going', { seat: 'APPROVED', requests: ['APPROVED'] }),
-        facts('waiting'),
-        facts('refused', { requests: ['REJECTED'] }),
-        facts('left', { seat: 'CANCELLED', requests: ['APPROVED'] }),
-        facts('never', { requests: [] }),
+        facts('been', { seat: 'APPROVED' }),
+        facts('hosted', { requests: [] }),
+        facts('left', { ...cancelled, seat: 'CANCELLED', requests: [] }),
+        facts('stayed', { ...cancelled, seat: 'APPROVED' }),
+        facts('mineOff', { ...cancelled, requests: [] }),
       ]);
 
-      const result = await service.getInterested(user, page, filter, now);
+      const result = await service.getHistory(user, page, filter, now);
 
       expect(
-        result.items.map(({ id, applicationStatus }) => [
-          id,
-          applicationStatus,
+        result.items.map(({ event, isHost, status, isEventCancelled }) => [
+          event.id,
+          isHost,
+          status,
+          isEventCancelled,
         ]),
       ).toEqual([
-        ['going', 'APPROVED'],
-        ['waiting', 'PENDING'],
-        ['refused', 'REJECTED'],
-        ['left', 'WITHDRAWN'],
-        ['never', null],
+        ['been', false, 'APPROVED', false],
+        ['hosted', true, null, false],
+        ['left', false, 'WITHDRAWN', true],
+        ['stayed', false, 'EVENT_CANCELLED', true],
+        ['mineOff', true, null, true],
       ]);
-      expect(requests.getMyApplicationFactsOf).toHaveBeenCalledWith(user, [
-        'going',
-        'waiting',
-        'refused',
-        'left',
-        'never',
+    });
+
+    // The rating rules, not this overview, decide whom they may rate.
+    it('marks what the person may still rate', async () => {
+      repository.getPage.mockResolvedValue({
+        items: [guest('been'), host('hosted')],
+        total: 2,
+      });
+      events.getListItemsByIds.mockResolvedValue([
+        aCard('been'),
+        aCard('hosted'),
       ]);
+      requests.getMyApplicationFactsOf.mockResolvedValue([
+        facts('been', { seat: 'APPROVED' }),
+      ]);
+      ratings.getEventsToRateOrganizer.mockResolvedValue(['been']);
+      ratings.getParticipantsToRate.mockResolvedValue(new Map([['hosted', 4]]));
+
+      const { items } = await service.getHistory(user, page, filter, now);
+
+      expect(
+        items.map(({ canRateOrganizer, participantsToRate }) => [
+          canRateOrganizer,
+          participantsToRate,
+        ]),
+      ).toEqual([
+        [true, 0],
+        [false, 4],
+      ]);
+    });
+
+    it('passes the filter on as it came', async () => {
+      const narrowed: MyHistoryFilter = {
+        activityIds: ['a1'],
+        search: 'florbal',
+        role: 'HOST',
+        onlyPrivate: true,
+      };
+      repository.getPage.mockResolvedValue({ items: [], total: 0 });
+      events.getListItemsByIds.mockResolvedValue([]);
+
+      await service.getHistory(user, page, narrowed, now);
+
+      expect(repository.getPage).toHaveBeenCalledWith('u1', 'past', now, page, {
+        filter: narrowed,
+        hiddenOrganizerIds: ['blocked'],
+      });
+    });
+
+    // The same rule between fields as the public list.
+    it('refuses a date range that ends before it starts', async () => {
+      await expect(
+        service.getHistory(
+          user,
+          page,
+          { ...filter, dateFrom: '2030-02-01', dateTo: '2030-01-01' },
+          now,
+        ),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(repository.getPage).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('getReminders', () => {
+    it('lists everything that waits for the person, kind by kind', async () => {
+      repository.getHostedNotStarted.mockResolvedValue(['short', 'asked']);
+      interests.getFreedEventIds.mockResolvedValue(['freed']);
+      repository.getEndedSince.mockResolvedValue(['been', 'hosted', 'rated']);
+      events.getListItemsByIds.mockResolvedValue([
+        aCard('short', {
+          takenCount: 3,
+          minParticipants: 5,
+          organizerId: 'u1',
+          visibility: 'PUBLIC',
+        }),
+        aCard('asked'),
+        aCard('freed'),
+        aCard('been'),
+        aCard('hosted'),
+        aCard('rated'),
+      ]);
+      requests.countPendingRequests.mockResolvedValue(new Map([['asked', 3]]));
+      ratings.getEventsToRateOrganizer.mockResolvedValue(['been']);
+      ratings.getParticipantsToRate.mockResolvedValue(new Map([['hosted', 4]]));
+
+      const reminders = await service.getReminders(user, now);
+
+      expect(
+        reminders.map(({ kind, count, event }) => [kind, count, event.id]),
+      ).toEqual([
+        ['JOIN_REQUESTS', 3, 'asked'],
+        ['MISSING_PEOPLE', 2, 'short'],
+        ['FREED_SEAT', 1, 'freed'],
+        ['RATE_ORGANIZER', 1, 'been'],
+        ['RATE_PARTICIPANTS', 4, 'hosted'],
+      ]);
+      // Only where people are missing, and only to the main organizer.
+      expect(
+        reminders.filter((item) => item.canBoost).map(({ event }) => event.id),
+      ).toEqual(['short']);
+      // A week is how long ratings may be given.
+      expect(repository.getEndedSince).toHaveBeenCalledWith(
+        'u1',
+        new Date('2029-12-25T12:00:00Z'),
+        now,
+      );
+    });
+
+    it('is empty when nothing waits', async () => {
+      repository.getHostedNotStarted.mockResolvedValue(['fine']);
+      interests.getFreedEventIds.mockResolvedValue([]);
+      repository.getEndedSince.mockResolvedValue([]);
+      events.getListItemsByIds.mockResolvedValue([aCard('fine')]);
+
+      await expect(service.getReminders(user, now)).resolves.toEqual([]);
+    });
+  });
+
+  describe('getSaved', () => {
+    const saved = (
+      eventId: string,
+      watchesFreeSpot = false,
+      hasFreedSpot = false,
+    ): {
+      eventId: string;
+      watchesFreeSpot: boolean;
+      hasFreedSpot: boolean;
+    } => ({ eventId, watchesFreeSpot, hasFreedSpot });
+
+    // Only a full event that has not started is even asked about.
+    it('tells which events are watched, freed, and which may be watched', async () => {
+      interests.getMyPage.mockResolvedValue({
+        items: [
+          saved('freed', true, true),
+          saved('watched', true),
+          saved('full'),
+          saved('started'),
+          saved('open'),
+        ],
+        total: 30,
+      });
+      events.getListItemsByIds.mockResolvedValue([
+        aCard('open', { takenCount: 2 }),
+        aCard('started', { startAt: now }),
+        aCard('full'),
+        aCard('watched'),
+        aCard('freed', { takenCount: 3 }),
+      ]);
+      interests.getWatchableEventIds.mockResolvedValue(new Set(['full']));
+
+      const result = await service.getSaved(user, page, now);
+
+      expect(
+        result.items.map((item) => [
+          item.id,
+          item.watchesFreeSpot,
+          item.hasFreedSpot,
+          item.canWatchFreeSpot,
+        ]),
+      ).toEqual([
+        ['freed', true, true, false],
+        ['watched', true, false, false],
+        ['full', false, false, true],
+        ['started', false, false, false],
+        ['open', false, false, false],
+      ]);
+      expect(result).toMatchObject({ total: 30, nextOffset: 5 });
+      expect(interests.getWatchableEventIds).toHaveBeenCalledWith(
+        user,
+        ['full', 'watched'],
+        now,
+      );
     });
 
     it('drops an event that disappeared between the two queries', async () => {
       interests.getMyPage.mockResolvedValue({
-        items: [
-          { eventId: 'gone', status: 'PUBLISHED', watchesFreeSpot: false },
-        ],
+        items: [saved('gone')],
         total: 1,
       });
       events.getListItemsByIds.mockResolvedValue([]);
 
-      const result = await service.getInterested(user, page, filter, now);
-
-      expect(result.items).toEqual([]);
+      await expect(service.getSaved(user, page, now)).resolves.toEqual({
+        items: [],
+        total: 1,
+        nextOffset: null,
+      });
     });
   });
 
@@ -414,36 +432,6 @@ describe('MyEventsService', () => {
       });
       expect(events.countEventsOn).toHaveBeenCalledWith(user, now);
       expect(interests.countWatched).toHaveBeenCalledWith(user, now);
-    });
-  });
-
-  // The same rule between fields as the public list.
-  describe('a date range that ends before it starts', () => {
-    const reversed: EventFilter = {
-      activityIds: [],
-      dateFrom: '2030-02-01',
-      dateTo: '2030-01-01',
-    };
-
-    it('is refused for the applications', async () => {
-      await expect(
-        service.getApplications(user, page, reversed, now),
-      ).rejects.toBeInstanceOf(BadRequestException);
-      expect(requests.getMyApplicationFacts).not.toHaveBeenCalled();
-    });
-
-    it('is refused for the hosted events', async () => {
-      await expect(
-        service.getHosted(user, page, reversed, now),
-      ).rejects.toBeInstanceOf(BadRequestException);
-      expect(events.getOrganizedEvents).not.toHaveBeenCalled();
-    });
-
-    it('is refused for the saved events', async () => {
-      await expect(
-        service.getInterested(user, page, reversed, now),
-      ).rejects.toBeInstanceOf(BadRequestException);
-      expect(interests.getMyPage).not.toHaveBeenCalled();
     });
   });
 });

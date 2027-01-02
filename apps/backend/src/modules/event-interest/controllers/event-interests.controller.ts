@@ -24,10 +24,10 @@ import { EventInterestStateResponseDto } from './dto/event-interest.response.dto
 import { WatchEventQueryDto } from './dto/watch-event.query.dto';
 import { eventInterestsValidationPipe } from './event-interests-validation.pipe';
 
-// ADR-0030: the signed-in user saves an event to their "Zajímá mě" list
+// ADR-0030: the signed-in user saves an event to their "Uložené" list
 // and removes it again, and watches a full one for a free seat. Who saves or
 // watches is the session, never the request. The list itself is
-// `GET /api/my-events/interested`.
+// `GET /api/my-events/saved`.
 @ApiTags('event-interest')
 @Controller('events/:eventId/interest')
 @UseGuards(AuthenticatedUserGuard)
@@ -40,7 +40,7 @@ export class EventInterestsController {
   @Get()
   @ApiOperation({
     summary:
-      'Whether the event is on the signed-in user\'s "Zajímá mě" list and whether they may save it',
+      'Whether the event is on the signed-in user\'s "Uložené" list and whether they may save it',
   })
   @ApiResponse({ status: 200, type: EventInterestStateResponseDto })
   @ApiResponse({ status: 404, description: 'Event not found' })

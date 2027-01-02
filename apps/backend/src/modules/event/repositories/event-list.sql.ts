@@ -1,4 +1,8 @@
-import { ParticipationStatus, Prisma } from '@/generated/prisma/client';
+import {
+  ParticipationStatus,
+  Prisma,
+  RequestStatus,
+} from '@/generated/prisma/client';
 import {
   APPROXIMATE_LAT_CELLS_PER_DEGREE,
   APPROXIMATE_LNG_CELLS_PER_DEGREE,
@@ -128,9 +132,56 @@ export const LIST_TAKEN_STATUSES: ParticipationStatus[] = [
   ParticipationStatus.ATTENDED,
 ];
 
-// The number ranges and the free-seat switch of the public list. A seat
-// is taken by an approved or attended person and by someone outside the app, the
-// same count the list cards show. An event without a contribution costs 0.
+// The person's own request or seat on the event, for a list of what they
+// signed up for.
+export const ownRequest = (
+  userId: string,
+  status?: RequestStatus,
+): Prisma.Sql =>
+  Prisma.sql`EXISTS (SELECT 1 FROM "participation_request" r
+    WHERE r."eventId" = e."id" AND r."userId" = ${userId}
+    ${status ? Prisma.sql`AND r."status"::text = ${status}` : Prisma.empty})`;
+export const ownSeat = (
+  userId: string,
+  statuses: readonly ParticipationStatus[],
+): Prisma.Sql =>
+  Prisma.sql`EXISTS (SELECT 1 FROM "participation" p
+    WHERE p."eventId" = e."id" AND p."userId" = ${userId}
+    AND p."status"::text IN (${Prisma.join([...statuses])}))`;
+
+// The seats that say how an application ended: taken, waiting, or given back.
+export const STORY_SEATS: ParticipationStatus[] = [
+  ParticipationStatus.APPROVED,
+  ParticipationStatus.WAITLISTED,
+  ParticipationStatus.CANCELLED,
+];
+
+// The person goes, waits for the answer or waits as a substitute. An approved
+// request without a seat row counts as the seat (ADR-0003).
+export const signedUp = (userId: string): Prisma.Sql =>
+  Prisma.sql`(${ownSeat(userId, [
+    ParticipationStatus.APPROVED,
+    ParticipationStatus.WAITLISTED,
+  ])}
+    OR ${ownRequest(userId, RequestStatus.PENDING)}
+    OR (${ownRequest(userId, RequestStatus.APPROVED)} AND NOT ${ownSeat(userId, STORY_SEATS)}))`;
+
+// The person runs the event, as its organizer or a co-organizer.
+export const organizedBy = (userId: string): Prisma.Sql =>
+  Prisma.sql`(e."organizerId" = ${userId} OR EXISTS (
+    SELECT 1 FROM "_EventCoOrganizers" c
+    WHERE c."A" = e."id" AND c."B" = ${userId}))`;
+
+// A seat is taken by an approved or attended person and by someone outside the
+// app, the same count the list cards show.
+export const hasFreeSeat = (): Prisma.Sql =>
+  Prisma.sql`e."maxParticipants" - e."externalOccupiedSpots" - (
+    SELECT count(*) FROM "participation" p
+    WHERE p."eventId" = e."id" AND p."status" IN (${Prisma.join(LIST_TAKEN_STATUSES)})
+  ) > 0`;
+
+// The number ranges and the free-seat switch of the public list. An event
+// without a contribution costs 0.
 export const eventListRangeConditions = ({
   onlyWithFreeSpots,
   priceFrom,
@@ -143,14 +194,7 @@ export const eventListRangeConditions = ({
   const price = Prisma.sql`coalesce(e."contributionAmount", 0)`;
   const durationHours = Prisma.sql`(extract(epoch FROM (e."endAt" - e."startAt")) / 3600)`;
   return [
-    ...(onlyWithFreeSpots
-      ? [
-          Prisma.sql`e."maxParticipants" - e."externalOccupiedSpots" - (
-            SELECT count(*) FROM "participation" p
-            WHERE p."eventId" = e."id" AND p."status" IN (${Prisma.join(LIST_TAKEN_STATUSES)})
-          ) > 0`,
-        ]
-      : []),
+    ...(onlyWithFreeSpots ? [hasFreeSeat()] : []),
     ...(priceFrom !== undefined ? [Prisma.sql`${price} >= ${priceFrom}`] : []),
     ...(priceTo !== undefined ? [Prisma.sql`${price} <= ${priceTo}`] : []),
     ...(durationHoursFrom !== undefined
@@ -171,15 +215,6 @@ export const eventListRangeConditions = ({
 // The conditions joined with AND; `TRUE` keeps an empty list valid SQL.
 export const allOf = (conditions: Prisma.Sql[]): Prisma.Sql =>
   conditions.length > 0 ? Prisma.join(conditions, ' AND ') : Prisma.sql`TRUE`;
-
-// The order of a person's own lists: what is still ahead first, soonest
-// first, then everything else, latest first. `isAhead` is a condition on the
-// row; offset paging stays stable because the database does all the sorting.
-export const aheadFirstOrder = (isAhead: Prisma.Sql): Prisma.Sql =>
-  Prisma.sql`CASE WHEN ${isAhead} THEN 0 ELSE 1 END ASC,
-    CASE WHEN ${isAhead} THEN e."startAt" END ASC,
-    e."startAt" DESC,
-    e."id" ASC`;
 
 // The position of the event as `mapPosition` gives it, in SQL with the alias
 // `e`: exact for a public address, the middle of the grid cell for a hidden one

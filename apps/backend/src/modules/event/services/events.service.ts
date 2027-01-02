@@ -37,7 +37,6 @@ import {
   LandingDayEvents,
   LandingEventSelection,
   moderationConcernsPeople,
-  OrganizedEventFilter,
   Page,
   ParticipantEventInfo,
   promotesSubstitutes,
@@ -194,17 +193,6 @@ export class EventsService {
       ...item,
       isOrganizerPremium: premium.has(item.organizerId),
     }));
-  }
-
-  // A page of what the person organizes, what is still ahead
-  // first. The caller has checked the filter.
-  getOrganizedEvents(
-    user: Identity,
-    page: Page,
-    filter: OrganizedEventFilter,
-    now: Date = new Date(),
-  ): Promise<EventListPage> {
-    return this.eventListRepository.getOrganizedBy(user.id, now, page, filter);
   }
 
   async createEvent(user: Identity, data: CreateEventData): Promise<Event> {
@@ -596,6 +584,26 @@ export class EventsService {
       waiting.skippedUserIds.includes(userId)
       ? waiting.dueAt
       : null;
+  }
+
+  // Which of these events' watchers have been told about a free seat by now,
+  // as far as this person goes: while the head start of others runs, the seat
+  // is no news to them yet.
+  async withoutRunningHeadStart(
+    eventIds: readonly string[],
+    userId: string,
+    now: Date = new Date(),
+  ): Promise<string[]> {
+    const waiting = await this.freeSpotNotices.getWaitingOf(eventIds);
+    const held = new Set(
+      waiting
+        .filter(
+          ({ dueAt, skippedUserIds }) =>
+            dueAt.getTime() > now.getTime() && !skippedUserIds.includes(userId),
+        )
+        .map(({ eventId }) => eventId),
+    );
+    return eventIds.filter((eventId) => !held.has(eventId));
   }
 
   private logSpotNoticeFailure(eventId: string, error: unknown): void {

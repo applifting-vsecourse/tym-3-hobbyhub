@@ -1,8 +1,8 @@
-import { InterestedEventState } from '@/modules/event-interest/domain/event-interest';
-import { EventListItem } from '@/modules/event/domain/event';
+import { EventFilter, EventListItem } from '@/modules/event/domain/event';
+import { isToppable } from '@/modules/event/domain/event-topping';
 import { ApplicationFacts } from '@/modules/participation-request/domain/participation-request';
 
-// The overview pages like the event list: a page of each of its two lists.
+// Every list of the overview pages like the event list.
 export const MY_EVENTS_DEFAULT_LIMIT = 20;
 export const MY_EVENTS_MAX_LIMIT = 50;
 
@@ -55,52 +55,146 @@ export const applicationStatusOf = (
   return null;
 };
 
-export type MyApplication = {
-  status: ApplicationStatus;
-  event: EventListItem;
-  // The event was called off. The status says so only to those who were still
-  // in; a person who had left or been turned down keeps their own outcome, and
-  // without this their row would offer the seats of an event that is not on.
-  isEventCancelled: boolean;
-  // The event is over and the person may still rate its organizer, so
-  // the overview points to the rating page. Only ever about the person asking.
-  canRateOrganizer: boolean;
+// Ahead: what the person goes to, waits for or organizes and is not over yet.
+// Past: everything else they ever signed up for or organized.
+export type MyEventsPeriod = 'ahead' | 'past';
+
+// The side the person is on. Who organizes an event and has a seat on it too
+// is its host: it is listed once.
+export const MY_EVENT_ROLES = ['HOST', 'GUEST'] as const;
+export type MyEventRole = (typeof MY_EVENT_ROLES)[number];
+
+// The history narrows by the filter of the event list, by the side the person
+// was on, and to their own private events, so one whose invite link got lost
+// is easy to find again.
+export type MyHistoryFilter = EventFilter & {
+  role?: MyEventRole;
+  onlyPrivate?: boolean;
 };
 
-// An event the person organizes, with how many participants they may
-// still rate now (0 when nobody, or when the rating period is not on). Only
-// ever about the person asking.
-export type MyHostedEvent = EventListItem & { participantsToRate: number };
+// A row as the repository finds it; the service adds the card and the rest.
+export type MyEventRow = {
+  eventId: string;
+  isHost: boolean;
+  isCancelled: boolean;
+};
 
-export type MyHostedEventPage = { items: MyHostedEvent[]; total: number };
+export type MyEventRowPage = { items: MyEventRow[]; total: number };
 
-export type MyApplicationPage = {
-  items: MyApplication[];
+// `nextOffset`: where the next page starts, or null on the last one. A row the
+// overview cannot show is left out of `items` but still passed, so the client
+// cannot count the offset itself.
+export type MyEventsPage<T> = {
+  items: T[];
   total: number;
-  // Where the next page starts, or null on the last one. A row the overview
-  // cannot show is left out of `items` but still passed, so the client cannot
-  // count the offset itself.
   nextOffset: number | null;
 };
 
-// An event on the person's "Zajímá mě" list, with where it stands, so
-// the list can put what is over or called off apart; whether they watch
-// it for a free seat, and whether they may start to now (full, and nothing
-// else keeps them from asking to join).
-// `applicationStatus`: where the person's own application to it stands, the
-// same status as under "Přihlášky"; null when they never applied. Saving and
-// applying are apart (ADR-0030), so a saved event stays on the list once they
-// go, and the row says so.
-export type MyInterestedEvent = EventListItem & {
-  state: InterestedEventState;
-  watchesFreeSpot: boolean;
-  canWatchFreeSpot: boolean;
-  applicationStatus: ApplicationStatus | null;
+// Where the person stands on an event that is ahead.
+export const UPCOMING_STATUSES = [
+  'HOST',
+  'APPROVED',
+  'SUBSTITUTE',
+  'PENDING',
+] as const;
+export type UpcomingStatus = (typeof UPCOMING_STATUSES)[number];
+
+// Null for an application that no longer waits for anything: the event left
+// the list between two queries.
+export const upcomingStatusOf = (
+  status: ApplicationStatus | null,
+): Exclude<UpcomingStatus, 'HOST'> | null =>
+  status === 'APPROVED' || status === 'SUBSTITUTE' || status === 'PENDING'
+    ? status
+    : null;
+
+// The last three tell the host what to do about the event; 0 and false to
+// everyone else.
+export type MyUpcomingEvent = {
+  status: UpcomingStatus;
+  event: EventListItem;
+  pendingRequestCount: number;
+  needsPeople: boolean;
+  canBoost: boolean;
 };
 
-export type MyInterestedEventPage = {
-  items: MyInterestedEvent[];
-  total: number;
+export type MyPastEvent = {
+  isHost: boolean;
+  // How the person's application ended; null on an event they organized.
+  status: ApplicationStatus | null;
+  event: EventListItem;
+  // Called off; true also where the status is WITHDRAWN or REJECTED, which
+  // says only what became of the application.
+  isEventCancelled: boolean;
+  // Only ever about the person asking: nobody else learns who rated whom.
+  canRateOrganizer: boolean;
+  participantsToRate: number;
+};
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// How long before the start the host hears that people are missing: late enough
+// not to nag for weeks, early enough to still invite someone.
+export const NEEDS_PEOPLE_NOTICE_MS = 3 * DAY_MS;
+
+// The organizers of an event an administrator hid can do nothing about it.
+export const isOpenToHost = (
+  event: Pick<EventListItem, 'startAt' | 'isHidden'>,
+  now: Date,
+): boolean => !event.isHidden && event.startAt.getTime() > now.getTime();
+
+export const needsPeople = (
+  event: Pick<
+    EventListItem,
+    'startAt' | 'isHidden' | 'takenCount' | 'minParticipants'
+  >,
+  now: Date,
+): boolean =>
+  isOpenToHost(event, now) &&
+  event.startAt.getTime() - now.getTime() <= NEEDS_PEOPLE_NOTICE_MS &&
+  event.takenCount < event.minParticipants;
+
+// Whether the person may have the event promoted and topped, premium aside:
+// its main organizer, while the public list shows it. Every list here holds
+// only published events ahead where this is asked.
+export const canBoost = (
+  event: Pick<
+    EventListItem,
+    'organizerId' | 'visibility' | 'isHidden' | 'startAt'
+  >,
+  userId: string,
+  now: Date,
+): boolean =>
+  event.organizerId === userId &&
+  isToppable({ ...event, status: 'PUBLISHED' }, now);
+
+// What waits for the person, in the order the overview lists it. `count`: the
+// waiting requests, the people missing, or the participants to rate; 1 for the
+// kinds that are about one thing.
+export const REMINDER_KINDS = [
+  'JOIN_REQUESTS',
+  'MISSING_PEOPLE',
+  'FREED_SEAT',
+  'RATE_ORGANIZER',
+  'RATE_PARTICIPANTS',
+] as const;
+export type ReminderKind = (typeof REMINDER_KINDS)[number];
+
+export type MyReminder = {
+  kind: ReminderKind;
+  count: number;
+  event: EventListItem;
+  // Where people are missing: the host may also get the event noticed.
+  canBoost: boolean;
+};
+
+// A saved event the person still decides about, with whether they watch it for
+// a free seat, whether one is there for them now, and whether they may start
+// to watch (full, and nothing else keeps them from asking to join).
+export type MySavedEvent = EventListItem & {
+  watchesFreeSpot: boolean;
+  hasFreedSpot: boolean;
+  canWatchFreeSpot: boolean;
 };
 
 // ADR-0057: what the person has that would count to the limits without

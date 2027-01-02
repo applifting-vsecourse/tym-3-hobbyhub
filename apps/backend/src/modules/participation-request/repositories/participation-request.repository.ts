@@ -6,22 +6,9 @@ import {
   ParticipationRequest as PrismaParticipationRequest,
   RequestStatus,
 } from '@/generated/prisma/client';
-import {
-  EventFilter,
-  NO_EVENT_FILTER,
-  occupancyOf,
-  Page,
-  SpotChange,
-} from '@/modules/event/domain/event';
-import {
-  aheadFirstOrder,
-  allOf,
-  eventFilterConditions,
-  visibleTo,
-} from '@/modules/event/repositories/event-list.sql';
+import { occupancyOf, Page, SpotChange } from '@/modules/event/domain/event';
 import {
   ApplicantProfile,
-  ApplicationFactsPage,
   CancelRuleViolation,
   DecidedRequestPage,
   DecidedStatus,
@@ -184,7 +171,7 @@ export type Joined = {
 
 // Whoever asks to join or gets a seat stops watching the event for a
 // free seat, in the same transaction: the notification is for someone who
-// could still ask. The flag is a column of the "Zajímá mě" row (ADR-0030);
+// could still ask. The flag is a column of the "Uložené" row (ADR-0030);
 // clearing it here spares this module a dependency on that one, which depends
 // on this one. The event stays on the list.
 const stopWatching = async (
@@ -294,74 +281,10 @@ export class ParticipationRequestRepository {
     return requests.map(mapToDomain);
   }
 
-  // One page of the events a person has applied to, narrowed by
-  // the filter, with their own seat and requests on each. Hidden, non-public
-  // and draft events are left out, as everywhere a person reaches an event.
-  //
-  // Waiting and approved applications to events that are still on come first,
-  // soonest first; everything else (over, rejected, signed off, called off)
-  // follows, latest first. Which is which mirrors `applicationStatusOf`: on a
-  // published event, a seat or a waiting request makes it APPROVED or PENDING.
-  // A group-only or a private event only while the person may see it
-  // (`visibleTo`): a withdrawn or rejected one is gone with the access.
-  // The database sorts, so offset paging stays stable across pages.
-  async getApplicationFacts(
-    userId: string,
-    now: Date,
-    { limit, offset }: Page,
-    filter: EventFilter = NO_EVENT_FILTER,
-  ): Promise<ApplicationFactsPage> {
-    const ownRequest = (status?: RequestStatus): Prisma.Sql =>
-      Prisma.sql`EXISTS (SELECT 1 FROM "participation_request" r
-        WHERE r."eventId" = e."id" AND r."userId" = ${userId}
-        ${status ? Prisma.sql`AND r."status"::text = ${status}` : Prisma.empty})`;
-    const ownSeat = (statuses: ParticipationStatus[]): Prisma.Sql =>
-      Prisma.sql`EXISTS (SELECT 1 FROM "participation" p
-        WHERE p."eventId" = e."id" AND p."userId" = ${userId}
-        AND p."status"::text IN (${Prisma.join(statuses)}))`;
-    const storySeats = [
-      ParticipationStatus.APPROVED,
-      ParticipationStatus.WAITLISTED,
-      ParticipationStatus.CANCELLED,
-    ];
-    const where = allOf([
-      Prisma.sql`e."status" IN ('PUBLISHED', 'CANCELLED', 'FINISHED')`,
-      visibleTo(userId),
-      Prisma.sql`NOT e."isHidden"`,
-      Prisma.sql`(${ownRequest()} OR ${ownSeat(storySeats)})`,
-      ...eventFilterConditions(filter),
-    ]);
-    // An approved request without a seat row counts as the seat (ADR-0003).
-    const isAhead = Prisma.sql`(e."status" = 'PUBLISHED' AND e."endAt" >= ${now} AND (
-      ${ownSeat([ParticipationStatus.APPROVED, ParticipationStatus.WAITLISTED])}
-      OR ${ownRequest(RequestStatus.PENDING)}
-      OR (${ownRequest(RequestStatus.APPROVED)} AND NOT ${ownSeat(storySeats)})))`;
-    const [pageRows, totalRows] = await Promise.all([
-      this.prisma.$queryRaw<{ id: string }[]>`
-        SELECT e."id" FROM "event" e
-        JOIN "activity" a ON a."id" = e."activityId"
-        WHERE ${where}
-        ORDER BY ${aheadFirstOrder(isAhead)}
-        LIMIT ${limit} OFFSET ${offset}`,
-      this.prisma.$queryRaw<{ total: bigint }[]>`
-        SELECT count(*) AS "total" FROM "event" e
-        JOIN "activity" a ON a."id" = e."activityId"
-        WHERE ${where}`,
-    ]);
-    return {
-      items: await this.getApplicationFactsOf(
-        userId,
-        pageRows.map((row) => row.id),
-      ),
-      total: Number(totalRows[0]?.total ?? 0),
-    };
-  }
-
   // The person's own seat and requests on each of the given events, in the
   // order given; an event that is gone is left out. One they never applied to
   // comes back with no seat and no requests. Which events the person may see
-  // is the caller's to decide: the page above, or the "Zajímá mě" list, which
-  // shows the same status next to a saved event.
+  // is the caller's to decide.
   async getApplicationFactsOf(
     userId: string,
     eventIds: readonly string[],
@@ -517,6 +440,24 @@ export class ParticipationRequestRepository {
       })),
       total,
     };
+  }
+
+  // How many requests wait on each of the events; one with none is left out.
+  // The same requests as the list above.
+  async countPending(
+    eventIds: readonly string[],
+    hiddenUserIds: string[] = [],
+  ): Promise<Map<string, number>> {
+    const counts = await this.prisma.participationRequest.groupBy({
+      by: ['eventId'],
+      where: {
+        eventId: { in: [...eventIds] },
+        status: RequestStatus.PENDING,
+        ...notAmong(hiddenUserIds),
+      },
+      _count: { _all: true },
+    });
+    return new Map(counts.map(({ eventId, _count }) => [eventId, _count._all]));
   }
 
   // The requests that ended without a seat, the latest change first.

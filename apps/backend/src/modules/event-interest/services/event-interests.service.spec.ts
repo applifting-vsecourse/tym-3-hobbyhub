@@ -1,6 +1,6 @@
 import { FREE_WATCHED_EVENTS_LIMIT } from '@/modules/event-interest/domain/watch-limit';
 import { EventInterestRepository } from '@/modules/event-interest/repositories/event-interest.repository';
-import { EventFilter, EventSeatFacts } from '@/modules/event/domain/event';
+import { EventSeatFacts } from '@/modules/event/domain/event';
 import { EventsService } from '@/modules/event/services/events.service';
 import { JoinRuleViolation } from '@/modules/participation-request/domain/participation-request';
 import { ParticipationRequestsService } from '@/modules/participation-request/services/participation-requests.service';
@@ -14,7 +14,6 @@ import { EventInterestsService } from './event-interests.service';
 const user = { id: 'u1' } as Identity;
 const now = new Date('2030-01-01T12:00:00Z');
 const page = { limit: 20, offset: 0 };
-const filter: EventFilter = { activityIds: [] };
 
 // What the rules of joining say, full when they say so.
 const joining = (
@@ -374,17 +373,67 @@ describe('EventInterestsService', () => {
   });
 
   describe('getMyPage', () => {
+    const row = (
+      eventId: string,
+      hasFreedSpot: boolean,
+    ): {
+      eventId: string;
+      watchesFreeSpot: boolean;
+      hasFreedSpot: boolean;
+    } => ({
+      eventId,
+      watchesFreeSpot: true,
+      hasFreedSpot,
+    });
+
     it('leaves out the events of people blocked from the user', async () => {
       blocks.hiddenFor.mockResolvedValue(['blocked']);
+      events.withoutRunningHeadStart.mockResolvedValue([]);
       repository.getPage.mockResolvedValue({ items: [], total: 0 });
 
-      await service.getMyPage(user, page, filter, now);
+      await service.getMyPage(user, page, now);
 
       expect(blocks.hiddenFor).toHaveBeenCalledWith('u1');
-      expect(repository.getPage).toHaveBeenCalledWith('u1', now, page, {
-        ...filter,
-        hiddenOrganizerIds: ['blocked'],
+      expect(repository.getPage).toHaveBeenCalledWith('u1', now, page, [
+        'blocked',
+      ]);
+    });
+
+    // A free seat is news only to who may take it and has been told by now.
+    it('names a seat freed only where the user may take it and may know', async () => {
+      repository.getPage.mockResolvedValue({
+        items: [
+          row('mine', true),
+          row('blocked', true),
+          row('headStart', true),
+          row('full', false),
+        ],
+        total: 4,
       });
+      requests.getJoinViolations.mockImplementation((_user, eventId) =>
+        Promise.resolve(
+          joining(eventId === 'blocked' ? ['BLOCKED_ORGANIZER'] : []),
+        ),
+      );
+      events.withoutRunningHeadStart.mockResolvedValue(['mine', 'blocked']);
+
+      const { items, total } = await service.getMyPage(user, page, now);
+
+      expect(items.map((item) => [item.eventId, item.hasFreedSpot])).toEqual([
+        ['mine', true],
+        ['blocked', false],
+        ['headStart', false],
+        ['full', false],
+      ]);
+      expect(total).toBe(4);
+      expect(events.withoutRunningHeadStart).toHaveBeenCalledWith(
+        ['mine', 'blocked', 'headStart'],
+        'u1',
+        now,
+      );
+      await expect(service.getFreedEventIds(user, 50, now)).resolves.toEqual([
+        'mine',
+      ]);
     });
   });
 

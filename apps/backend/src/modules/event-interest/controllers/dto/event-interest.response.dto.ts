@@ -11,7 +11,7 @@ import { ApiProperty } from '@nestjs/swagger';
 // who saved or watches the event, nor how many do (visibility matrix).
 export class EventInterestStateResponseDto {
   @ApiProperty({
-    description: 'The event is on the signed-in user\'s "Zajímá mě" list',
+    description: 'The event is on the signed-in user\'s "Uložené" list',
   })
   isSaved!: boolean;
 

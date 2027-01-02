@@ -1,15 +1,15 @@
 import {
+  MY_EVENT_ROLES,
   MY_EVENTS_DEFAULT_LIMIT,
   MY_EVENTS_MAX_LIMIT,
+  MyEventRole,
 } from '@/modules/my-events/domain/my-events';
 import { EventFilterQuery } from '@/shared/dto/event-filter.query';
-import { ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiPropertyOptional, IntersectionType } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
-import { IsBoolean, IsInt, IsOptional, Max, Min } from 'class-validator';
+import { IsBoolean, IsIn, IsInt, IsOptional, Max, Min } from 'class-validator';
 
-// A page of one of the two lists, narrowed by the same filter as the public
-// event list.
-export class MyEventsPageQuery extends EventFilterQuery {
+export class MyEventsPageQuery {
   @ApiPropertyOptional({
     default: MY_EVENTS_DEFAULT_LIMIT,
     minimum: 1,
@@ -30,9 +30,22 @@ export class MyEventsPageQuery extends EventFilterQuery {
   offset: number = 0;
 }
 
-// "Pořádám" can be narrowed to the private events.
-export class MyHostedEventsQuery extends MyEventsPageQuery {
-  @ApiPropertyOptional({ description: 'Only the private events' })
+// Only the history is long enough to search and filter, the same way as the
+// public event list.
+export class MyHistoryQuery extends IntersectionType(
+  MyEventsPageQuery,
+  EventFilterQuery,
+) {
+  @ApiPropertyOptional({
+    enum: MY_EVENT_ROLES,
+    description:
+      'Only what the user organized, or only what they signed up for',
+  })
+  @IsOptional()
+  @IsIn(MY_EVENT_ROLES)
+  role?: MyEventRole;
+
+  @ApiPropertyOptional({ description: 'Only own private events' })
   // "true" and "1" switch it on, "false" and "0" off; anything else is refused.
   @Transform(({ value }: { value: unknown }) => {
     const text = String(value).toLowerCase();
